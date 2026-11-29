@@ -26,7 +26,12 @@
         { "$ref": "components/label.tokens.json" },
         { "$ref": "components/form-field.tokens.json" },
         { "$ref": "components/character-count.tokens.json" },
-        { "$ref": "components/required-mark.tokens.json" }
+        { "$ref": "components/required-mark.tokens.json" },
+        { "$ref": "components/dialog.tokens.json" },
+        { "$ref": "components/alert-dialog.tokens.json" },
+        { "$ref": "components/dropdown-menu.tokens.json" },
+        { "$ref": "components/tooltip.tokens.json" },
+        { "$ref": "components/kbd.tokens.json" }
       ]
     }
   },
@@ -41,7 +46,8 @@
           { "$ref": "components/input.dark.tokens.json" },
           { "$ref": "components/textarea.dark.tokens.json" },
           { "$ref": "components/select.dark.tokens.json" },
-          { "$ref": "components/checkbox.dark.tokens.json" }
+          { "$ref": "components/checkbox.dark.tokens.json" },
+          { "$ref": "components/dropdown-menu.dark.tokens.json" }
         ]
       },
       "default": "light"

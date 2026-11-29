@@ -1,0 +1,100 @@
+{
+  "alert-dialog": {
+    "$description": "AlertDialog(src/shared/ui/atoms/alert-dialog.tsx)의 부품 토큰. 응답을 받아야 하는 확인 창이다. 부위와 값은 Dialog와 같다: 뒤 덮개(overlay), 창 본체(content), 닫기 버튼(close), 제목(title), 설명(description). 레시피는 같은 이름의 부품 파일만 읽게 되어 있어 파일을 따로 둔다. 당근 SEED도 dialog와 alert-dialog 명세가 따로다. 창 바탕은 떠 있는 층 bg.layer-floating이다(다크만 gray.950에서 gray.900, 2026-11-28 게이트 5 ④). 당근의 확인 창 명세는 설명 글자를 본문 글자 fg.neutral로 둔다. 우리는 부품 기본값이 fg.neutral-muted이고, 앱의 확인 창(GlobalAlertDialogs)이 쓰는 쪽에서 본문 글자로 덮어쓴다. 테두리 색은 따로 적지 않아 토큰 CSS의 기본 테두리색(stroke.neutral-weak)이 된다. 화면 폭으로 갈리는 모서리 반경, 자리와 폭, 겹침 순서, 움직임과 시간, 닫기 버튼의 키보드 초점 링은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "overlay": {
+      "base": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.overlay}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.8
+            }
+          },
+          "$description": "창 뒤를 덮는 검정 80%."
+        }
+      }
+    },
+    "content": {
+      "base": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.layer-floating}"
+        },
+        "border-width": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "px"
+          }
+        },
+        "shadow": {
+          "$type": "shadow",
+          "$value": "{shadow.s4}"
+        },
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.5,
+            "unit": "rem"
+          }
+        },
+        "gap": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "rem"
+          }
+        }
+      }
+    },
+    "close": {
+      "base": {
+        "radius": {
+          "$type": "dimension",
+          "$value": "{radius.sm}"
+        },
+        "opacity": {
+          "$type": "number",
+          "$value": 0.7,
+          "$description": "평소에는 흐리게 두고 호버하면 또렷해진다."
+        },
+        "opacity-hover": {
+          "$type": "number",
+          "$value": 1
+        }
+      }
+    },
+    "title": {
+      "base": {
+        "font-size": {
+          "$type": "dimension",
+          "$value": "{text.section-title.font-size}",
+          "$description": "글자 역할 section-title을 가리킨다. 레시피에서는 역할 클래스 하나가 되어 줄 높이와 두께도 함께 정한다."
+        }
+      }
+    },
+    "description": {
+      "base": {
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.neutral-muted}"
+        },
+        "font-size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.875,
+            "unit": "rem"
+          }
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.25,
+            "unit": "rem"
+          }
+        }
+      }
+    }
+  }
+}

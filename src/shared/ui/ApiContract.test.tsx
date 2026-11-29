@@ -486,21 +486,16 @@ const PENDING_PHASE_5B = 'Phase 5b에서 옮긴다(docs/plans/2026-11-28-design-
  */
 const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
   // atoms
-  'alert-dialog': PENDING_PHASE_5B,
   avatar: PENDING_PHASE_5B,
   badge: PENDING_PHASE_5B,
   card: PENDING_PHASE_5B,
-  dialog: PENDING_PHASE_5B,
   divider: PENDING_PHASE_5B,
-  'dropdown-menu': PENDING_PHASE_5B,
   'featured-icon': PENDING_PHASE_5B,
-  kbd: PENDING_PHASE_5B,
   'labeled-divider': PENDING_PHASE_5B,
   'link-thumbnail': PENDING_PHASE_5B,
   skeleton: PENDING_PHASE_5B,
   sonner: PENDING_PHASE_5B,
   spinner: PENDING_PHASE_5B,
-  tooltip: PENDING_PHASE_5B,
   // elements·layouts
   ActionButton: PENDING_PHASE_5B,
   ActionChip: PENDING_PHASE_5B,
@@ -524,22 +519,27 @@ const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
   FormInput: 'Input과 FormField를 감싼다. 오류일 때 테두리와 링 색만 의미 색 클래스로 덧칠한다',
   FormInputPassword:
     'PasswordInput과 FormField를 감싼다. 오류일 때 테두리와 링 색만 의미 색 클래스로 덧칠한다',
-  GlobalAlertDialogs: PENDING_PHASE_5B,
-  GlobalImageViewer: PENDING_PHASE_5B,
+  GlobalAlertDialogs:
+    'AlertDialog와 Button을 조립한다. 창의 폭, 머리말과 버튼 줄의 정렬·간격, 버튼 폭을 배치하고, 설명 글을 본문 글자색(의미 색 클래스)·가운데 정렬·두께로 덧칠한다. 설명 글의 줄바꿈을 살리고 제목이 없으면 위 여백을 준다',
+  GlobalImageViewer:
+    'ImageViewer에 스토어와 뒤로가기 규약을 이어 주기만 한다(앱 전용). 클래스가 없다',
   ImageAttachmentButton: PENDING_PHASE_5B,
   ImageAttachmentPreviews: PENDING_PHASE_5B,
-  ImageViewer: PENDING_PHASE_5B,
-  KebabMenu: PENDING_PHASE_5B,
+  ImageViewer:
+    'Dialog를 감싸 창을 화면 크기에 맞추고 바탕·테두리·그림자·여백·모서리 둥글기를 지워 이미지를 가운데 둔다. 이미지의 크기 상한과 모서리 둥글기, 이전·다음·닫기 버튼과 장수 표시의 자리, 둥근 모양, 여백, 글자 크기, 딤 색과 호버 때의 진한 딤(의미 색 클래스에 투명도), 딤 위 글자색(의미 색 클래스), 꺼진 버튼 숨김을 직접 적는다',
+  KebabMenu:
+    'Button과 DropdownMenu를 감싼다. 색은 없고, 숨겼다가 호버·열림·초점 때(터치 기기에서는 늘) 보이는 투명도와 아이콘 크기만 직접 적는다',
   LoadMoreError: PENDING_PHASE_5B,
   MarkdownContent: PENDING_PHASE_5B,
   PasswordInput: 'Input과 ToggleButton을 감싼다. 보기 버튼의 자리, 둥근 모양, 글자색을 덧칠한다',
   RelativeTime: PENDING_PHASE_5B,
-  RouteAlertDialogs: PENDING_PHASE_5B,
+  RouteAlertDialogs: 'GlobalAlertDialogs에 라우터 위치를 이어 주기만 한다(앱 전용). 클래스가 없다',
   SearchInput:
     'Input과 Kbd를 감싼다. 검색칸의 배경, 테두리 없앰, 초점 색, 아이콘 자리와 단축키 표시의 자리와 모양을 덧칠한다',
-  SheetDialogContent: PENDING_PHASE_5B,
+  SheetDialogContent:
+    'Dialog의 덮개와 창 본체를 조립한다. 모바일에서 덮개를 옅게(의미 색 클래스에 투명도) 칠하고, 창의 자리·폭·높이 상한·세로 쌓기·넘침 숨김·위 모서리 둥글기·여백과 아래 테두리 없앰·밀기 움직임과 시간을 덧칠한다. 데스크톱에서는 폭과 높이 상한, 여백 없앰만 덧칠한다',
   ToggleButton: PENDING_PHASE_5B,
-  TooltipWrapper: PENDING_PHASE_5B,
+  TooltipWrapper: 'Tooltip을 감싼다. 색은 없고 트리거를 감싼 칸의 배치와 꺼짐 커서만 직접 적는다',
 };
 
 const COMPONENT_FILES = import.meta.glob<string>(

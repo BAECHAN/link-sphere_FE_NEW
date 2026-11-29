@@ -105,7 +105,7 @@ function AlertDialogItem({ dialog, dismissKey }: AlertDialogItemProps) {
             </AlertDialogTitle>
           )}
           <AlertDialogDescription
-            className={cn('text-center text-foreground font-medium', !title && 'pt-4')}
+            className={cn('text-center text-fg-neutral font-medium', !title && 'pt-4')}
           >
             {typeof message === 'string' ? (
               <span className="whitespace-pre-wrap">{message.replace(/([.?])\s+/g, '$1\n')}</span>

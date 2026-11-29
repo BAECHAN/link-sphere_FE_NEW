@@ -1,0 +1,354 @@
+{
+  "dropdown-menu": {
+    "$description": "DropdownMenu(src/shared/ui/atoms/dropdown-menu.tsx)의 부품 토큰(라이트). 부위는 목록(content), 항목(item), 체크·라디오 항목(indicator-item), 하위 메뉴를 여는 항목(sub-trigger), 묶음 이름(label), 구분선(separator), 단축키 글자(shortcut)다. 목록의 종류는 뿌리 목록(root)과 하위 목록(sub)이고 그림자만 다르다. 항목의 종류는 보통(default)과 위험(destructive)이다. 키보드나 포인터로 고른 항목의 글자는 옛 보조 글자 이름에서 fg.neutral로 합쳤다(라이트 gray.900에서 gray.950, 2026-11-28 게이트 5 ①). 구분선은 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로, 게이트 5 ③마). 당근 SEED의 menu 명세도 목록을 bg.layer-floating과 그림자 s3으로 두고, menu-item 명세는 눌린 항목 바탕을 bg.transparent-pressed, 글자를 fg.neutral(위험 항목은 fg.critical)로 둔다. 당근과 다른 점: 당근은 묶음 이름을 fg.neutral-subtle, 구분선을 stroke.neutral-muted로 두는데 우리 의미 색에는 둘이 없어 묶음 이름은 색을 적지 않고(본문 글자) 구분선은 stroke.neutral-weak다. 위험 항목의 고른 바탕(위험 채움의 10%, 다크 20%)은 당근 명세에 없는 우리 값이다. 배치, 아이콘 크기 고정, 최소 폭, 겹침 순서, 움직임, Radix 속성으로 거는 꺼짐 흐림은 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.",
+    "content": {
+      "base": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.layer-floating}"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.neutral}"
+        },
+        "border-color": {
+          "$type": "color",
+          "$value": "{color.stroke.neutral-weak}"
+        },
+        "border-width": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "px"
+          }
+        },
+        "radius": {
+          "$type": "dimension",
+          "$value": "{radius.md}"
+        },
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.25,
+            "unit": "rem"
+          }
+        }
+      },
+      "variant": {
+        "root": {
+          "shadow": {
+            "$type": "shadow",
+            "$value": "{shadow.s3}"
+          }
+        },
+        "sub": {
+          "shadow": {
+            "$type": "shadow",
+            "$value": "{shadow.s4}"
+          }
+        }
+      }
+    },
+    "item": {
+      "base": {
+        "icon-color": {
+          "$type": "color",
+          "$value": "{color.fg.neutral-muted}"
+        },
+        "radius": {
+          "$type": "dimension",
+          "$value": "{radius.sm}"
+        },
+        "gap": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.5,
+            "unit": "rem"
+          }
+        },
+        "padding-x": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.5,
+            "unit": "rem"
+          }
+        },
+        "padding-y": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.375,
+            "unit": "rem"
+          }
+        },
+        "padding-left-inset": {
+          "$type": "dimension",
+          "$value": {
+            "value": 2,
+            "unit": "rem"
+          },
+          "$description": "왼쪽을 비운 항목(inset)의 왼쪽 여백."
+        },
+        "font-size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.875,
+            "unit": "rem"
+          }
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.25,
+            "unit": "rem"
+          }
+        }
+      },
+      "variant": {
+        "default": {
+          "background-focus": {
+            "$type": "color",
+            "$value": "{color.bg.transparent-pressed}"
+          },
+          "foreground-focus": {
+            "$type": "color",
+            "$value": "{color.fg.neutral}"
+          }
+        },
+        "destructive": {
+          "foreground": {
+            "$type": "color",
+            "$value": "{color.fg.critical}"
+          },
+          "background-focus": {
+            "$type": "color",
+            "$value": "{color.bg.critical-solid}",
+            "$extensions": {
+              "baechan.ui": {
+                "alpha": 0.1
+              }
+            }
+          },
+          "foreground-focus": {
+            "$type": "color",
+            "$value": "{color.fg.critical}"
+          },
+          "icon-color-forced": {
+            "$type": "color",
+            "$value": "{color.fg.critical}",
+            "$description": "바로 아래 아이콘은 자기 글자색이 있어도 위험색으로 칠한다."
+          }
+        }
+      }
+    },
+    "indicator-item": {
+      "base": {
+        "background-focus": {
+          "$type": "color",
+          "$value": "{color.bg.transparent-pressed}"
+        },
+        "foreground-focus": {
+          "$type": "color",
+          "$value": "{color.fg.neutral}"
+        },
+        "radius": {
+          "$type": "dimension",
+          "$value": "{radius.sm}"
+        },
+        "gap": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.5,
+            "unit": "rem"
+          }
+        },
+        "padding-y": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.375,
+            "unit": "rem"
+          }
+        },
+        "padding-right": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.5,
+            "unit": "rem"
+          }
+        },
+        "padding-left": {
+          "$type": "dimension",
+          "$value": {
+            "value": 2,
+            "unit": "rem"
+          },
+          "$description": "체크·라디오 표시 자리까지 비운다."
+        },
+        "font-size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.875,
+            "unit": "rem"
+          }
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.25,
+            "unit": "rem"
+          }
+        }
+      }
+    },
+    "sub-trigger": {
+      "base": {
+        "background-focus": {
+          "$type": "color",
+          "$value": "{color.bg.transparent-pressed}"
+        },
+        "foreground-focus": {
+          "$type": "color",
+          "$value": "{color.fg.neutral}"
+        },
+        "background-open": {
+          "$type": "color",
+          "$value": "{color.bg.transparent-pressed}",
+          "$description": "하위 메뉴가 열려 있는 동안의 바탕."
+        },
+        "foreground-open": {
+          "$type": "color",
+          "$value": "{color.fg.neutral}"
+        },
+        "icon-color": {
+          "$type": "color",
+          "$value": "{color.fg.neutral-muted}"
+        },
+        "radius": {
+          "$type": "dimension",
+          "$value": "{radius.sm}"
+        },
+        "gap": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.5,
+            "unit": "rem"
+          }
+        },
+        "padding-x": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.5,
+            "unit": "rem"
+          }
+        },
+        "padding-y": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.375,
+            "unit": "rem"
+          }
+        },
+        "padding-left-inset": {
+          "$type": "dimension",
+          "$value": {
+            "value": 2,
+            "unit": "rem"
+          }
+        },
+        "font-size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.875,
+            "unit": "rem"
+          }
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.25,
+            "unit": "rem"
+          }
+        }
+      }
+    },
+    "label": {
+      "base": {
+        "padding-x": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.5,
+            "unit": "rem"
+          }
+        },
+        "padding-y": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.375,
+            "unit": "rem"
+          }
+        },
+        "padding-left-inset": {
+          "$type": "dimension",
+          "$value": {
+            "value": 2,
+            "unit": "rem"
+          }
+        },
+        "font-size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.875,
+            "unit": "rem"
+          }
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.25,
+            "unit": "rem"
+          }
+        },
+        "font-weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        }
+      }
+    },
+    "separator": {
+      "base": {
+        "border-color": {
+          "$type": "color",
+          "$value": "{color.stroke.neutral-weak}"
+        },
+        "border-top-width": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "shortcut": {
+      "base": {
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.neutral-muted}"
+        },
+        "font-size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.75,
+            "unit": "rem"
+          }
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "rem"
+          }
+        }
+      }
+    }
+  }
+}

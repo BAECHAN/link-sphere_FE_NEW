@@ -137,7 +137,7 @@ export function ImageViewer({
                 e.stopPropagation();
                 onPrev();
               }}
-              className="fixed left-2 top-1/2 -translate-y-1/2 rounded-full bg-scrim/60 p-2 text-scrim-foreground transition-colors hover:bg-scrim/80 disabled:opacity-0"
+              className="fixed left-2 top-1/2 -translate-y-1/2 rounded-full bg-bg-overlay/60 p-2 text-fg-on-overlay transition-colors hover:bg-bg-overlay/80 disabled:opacity-0"
             >
               <ChevronLeft className="size-5" />
               <span className="sr-only">{uiTexts.imageViewer.prev}</span>
@@ -149,18 +149,18 @@ export function ImageViewer({
                 e.stopPropagation();
                 onNext();
               }}
-              className="fixed right-2 top-1/2 -translate-y-1/2 rounded-full bg-scrim/60 p-2 text-scrim-foreground transition-colors hover:bg-scrim/80 disabled:opacity-0"
+              className="fixed right-2 top-1/2 -translate-y-1/2 rounded-full bg-bg-overlay/60 p-2 text-fg-on-overlay transition-colors hover:bg-bg-overlay/80 disabled:opacity-0"
             >
               <ChevronRight className="size-5" />
               <span className="sr-only">{uiTexts.imageViewer.next}</span>
             </button>
-            <span className="fixed bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-scrim/60 px-3 py-1 text-xs text-scrim-foreground">
+            <span className="fixed bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-bg-overlay/60 px-3 py-1 text-xs text-fg-on-overlay">
               {currentIndex + 1} / {images.length}
             </span>
           </>
         )}
         <DialogClose
-          className="fixed right-2 top-4 rounded-full bg-scrim/60 p-2 text-scrim-foreground transition-colors hover:bg-scrim/80"
+          className="fixed right-2 top-4 rounded-full bg-bg-overlay/60 p-2 text-fg-on-overlay transition-colors hover:bg-bg-overlay/80"
           onClick={(e) => e.stopPropagation()}
         >
           <X className="size-5" />
