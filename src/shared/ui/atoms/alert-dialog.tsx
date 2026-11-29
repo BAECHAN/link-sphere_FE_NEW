@@ -3,6 +3,7 @@ import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 import { X } from 'lucide-react';
 
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { ALERT_DIALOG_RECIPE } from '@baechan/ui/recipes/alert-dialog.recipe.gen';
 import { useOpenClickGuard } from '@/shared/hooks/useOpenClickGuard';
 import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 
@@ -11,6 +12,14 @@ import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 // 따른다. 바깥(오버레이) 클릭은 Radix AlertDialog가 항상 막으므로 dialog.tsx의 바깥 클릭용
 // 가드(열린 직후 pointerdown·마우스 뒤로가기 버튼)와 dismissOnOutsideClick은 두지 않는다
 // (docs/DECISIONS.md 2026-09-30 "확인창을 Radix AlertDialog로 교체").
+// 부위마다의 색·테두리·그림자·여백·글자는 부품 토큰(alert-dialog.tokens.json)의 ALERT_DIALOG_RECIPE가 갖는다. 이 파일에는
+// 자리와 폭, 겹침 순서, 화면 폭으로 갈리는 모서리 반경, 움직임과 시간, 닫기 버튼의 초점 링과 열림 상태 색(지금은 걸리는 곳이
+// 없다, docs/DESIGN-SYSTEM.md §11)만 둔다(같은 문서 §5)
+
+/** 닫기 버튼의 초점 링. 링과 버튼 사이 간격은 창 바탕과 같은 색을 쓴다(dialog.tsx의 CLOSE_FOCUS_RING과 같은 이유) */
+const CLOSE_FOCUS_RING =
+  // eslint-disable-next-line custom-tailwind/semantic-color-kind -- 링 간격은 선이 아니라 창 바탕을 비워 보이게 하는 칸이라 창 바탕색과 같아야 한다
+  'ring-offset-bg-layer-floating focus:outline-none focus:ring-2 focus:ring-stroke-focus-ring focus:ring-offset-2';
 
 const AlertDialog = AlertDialogPrimitive.Root;
 
@@ -26,7 +35,8 @@ const AlertDialogOverlay = React.forwardRef<
   <AlertDialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-modal bg-scrim/80 duration-d4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      'fixed inset-0 z-modal duration-d4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      ALERT_DIALOG_RECIPE.overlay.base,
       className
     )}
     {...props}
@@ -75,14 +85,21 @@ const AlertDialogContentPanel = React.forwardRef<
           onClickCapture?.(e);
         }}
         className={cn(
-          'fixed left-[50%] top-[50%] z-modal grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-s4 duration-d4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:rounded-lg',
+          'fixed left-[50%] top-[50%] z-modal grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] duration-d4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:rounded-lg',
+          ALERT_DIALOG_RECIPE.content.base,
           className
         )}
         {...props}
       >
         {children}
         {showCloseButton && (
-          <AlertDialogPrimitive.Cancel className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+          <AlertDialogPrimitive.Cancel
+            className={cn(
+              'absolute right-4 top-4 transition-opacity disabled:pointer-events-none data-[state=open]:bg-bg-transparent-pressed data-[state=open]:text-fg-neutral-muted',
+              ALERT_DIALOG_RECIPE.close.base,
+              CLOSE_FOCUS_RING
+            )}
+          >
             <X className="size-4" />
             <span className="sr-only">{uiTexts.common.close}</span>
           </AlertDialogPrimitive.Cancel>
@@ -132,7 +149,7 @@ const AlertDialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Title
     ref={ref}
-    className={cn('text-section-title tracking-tight', className)}
+    className={cn('tracking-tight', ALERT_DIALOG_RECIPE.title.base, className)}
     {...props}
   />
 ));
@@ -144,7 +161,7 @@ const AlertDialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Description
     ref={ref}
-    className={cn('text-sm text-muted-foreground', className)}
+    className={cn(ALERT_DIALOG_RECIPE.description.base, className)}
     {...props}
   />
 ));

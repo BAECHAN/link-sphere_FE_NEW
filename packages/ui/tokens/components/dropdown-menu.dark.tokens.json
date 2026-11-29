@@ -1,0 +1,19 @@
+{
+  "dropdown-menu": {
+    "item": {
+      "variant": {
+        "destructive": {
+          "background-focus": {
+            "$type": "color",
+            "$value": "{color.bg.critical-solid}",
+            "$extensions": {
+              "baechan.ui": {
+                "alpha": 0.2
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -732,21 +732,27 @@ const STATIC_UTILITIES = {
   gap: { utility: 'gap', scale: true },
   height: { utility: 'h', scale: true },
   square: { utility: 'size', scale: true },
+  padding: { utility: 'p', scale: true },
   'padding-x': { utility: 'px', scale: true },
   'padding-y': { utility: 'py', scale: true },
   'padding-left': { utility: 'pl', scale: true },
   'padding-right': { utility: 'pr', scale: true },
   'margin-left': { utility: 'ml', scale: true },
   width: { utility: 'w', scale: true },
+  'min-width': { utility: 'min-w', scale: true },
   'min-height': { utility: 'min-h', scale: true },
   'border-top-width': { utility: 'border-t' },
   'icon-size': { utility: 'size', prefix: "[&_svg:not([class*='size-'])]:", scale: true },
   // 쓰는 쪽이 글자색 클래스를 준 아이콘은 그대로 둔다
   'icon-color': { utility: 'text', prefix: "[&_svg:not([class*='text-'])]:" },
+  // 바로 아래 아이콘은 글자색 클래스가 있어도 이 색으로 칠한다(위험 메뉴 항목)
+  'icon-color-forced': { utility: 'text', prefix: '*:[svg]:!' },
+  opacity: { utility: 'opacity' },
   'disabled-opacity': { utility: 'opacity', prefix: 'disabled:' },
 };
 // 입력 부품(2026-11-28 Phase 5b PR 10)부터: placeholder·selection·file은 입력칸의 가상 요소, checked·unchecked는
-// Radix의 켬·끔, no-value는 값을 고르지 않은 Radix 선택, focus는 키보드로 고른 Radix 선택 항목이다
+// Radix의 켬·끔, no-value는 값을 고르지 않은 Radix 선택, focus는 키보드로 고른 Radix 선택 항목이다.
+// 대화창·메뉴(2026-11-29 PR 12)부터: open은 열린 Radix 하위 메뉴 트리거, inset은 왼쪽을 비운 메뉴 항목이다
 const STATE_PREFIXES = {
   hover: 'hover:',
   'with-icon': 'has-[>svg]:',
@@ -757,6 +763,8 @@ const STATE_PREFIXES = {
   unchecked: 'data-[state=unchecked]:',
   'no-value': 'data-[placeholder]:',
   focus: 'focus:',
+  open: 'data-[state=open]:',
+  inset: 'data-[inset]:',
 };
 // Tailwind 4의 이름 붙은 글자 두께(theme.css --font-weight-*)
 const FONT_WEIGHT_NAMES = { 400: 'normal', 500: 'medium', 600: 'semibold', 700: 'bold' };

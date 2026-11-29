@@ -33,9 +33,9 @@ describe('SheetDialogContent', () => {
     const { panel, overlay } = renderSheet(false);
 
     expect(panel.sort().join(' ')).toBe(
-      'bg-background border data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 duration-d4 fixed flex flex-col gap-0 left-[50%] max-h-[calc(100dvh-2rem)] max-w-sm overflow-hidden p-0 shadow-s4 sm:rounded-lg top-[50%] translate-x-[-50%] translate-y-[-50%] w-full z-modal'
+      'bg-bg-layer-floating border data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 duration-d4 fixed flex flex-col gap-0 left-[50%] max-h-[calc(100dvh-2rem)] max-w-sm overflow-hidden p-0 shadow-s4 sm:rounded-lg top-[50%] translate-x-[-50%] translate-y-[-50%] w-full z-modal'
     );
-    expect(overlay).toContain('bg-scrim/80');
+    expect(overlay).toContain('bg-bg-overlay/80');
   });
 
   it('모바일 분기는 창 전체가 보이는 화면 높이의 70%를 넘지 않는다', () => {
@@ -49,8 +49,8 @@ describe('SheetDialogContent', () => {
     const { panel, overlay } = renderSheet(true);
     const timing = ['duration-d6', 'ease-sheet'];
 
-    expect(overlay).toContain('bg-scrim/32');
-    expect(overlay).not.toContain('bg-scrim/80');
+    expect(overlay).toContain('bg-bg-overlay/32');
+    expect(overlay).not.toContain('bg-bg-overlay/80');
     expect(overlay).toEqual(expect.arrayContaining(timing));
     expect(panel).toEqual(expect.arrayContaining(timing));
     expect(panel).toEqual(

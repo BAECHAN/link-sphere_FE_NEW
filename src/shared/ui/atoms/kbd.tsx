@@ -1,16 +1,20 @@
 import { forwardRef } from 'react';
 
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { KBD_RECIPE } from '@baechan/ui/recipes/kbd.recipe.gen';
 
 const Kbd = forwardRef<HTMLElement, React.ComponentPropsWithoutRef<'kbd'>>(
   ({ className, ...props }, ref) => (
     <kbd
       ref={ref}
       data-slot="kbd"
+      // 색·크기·여백·글자는 부품 토큰(kbd.tokens.json)의 KBD_RECIPE가 갖는다. 여기에는 배치, 글꼴, 아이콘 크기 고정,
+      // 툴팁 안에 놓였을 때의 덧칠만 둔다(docs/DESIGN-SYSTEM.md §5)
       className={cn(
-        'bg-muted text-muted-foreground pointer-events-none inline-flex h-5 w-fit min-w-5 select-none items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium',
+        'pointer-events-none inline-flex w-fit select-none items-center justify-center font-sans',
+        KBD_RECIPE.base,
         "[&_svg:not([class*='size-'])]:size-3",
-        '[[data-slot=tooltip-content]_&]:bg-background/20 [[data-slot=tooltip-content]_&]:text-background dark:[[data-slot=tooltip-content]_&]:bg-background/10',
+        '[[data-slot=tooltip-content]_&]:bg-bg-layer-basement/20 [[data-slot=tooltip-content]_&]:text-fg-on-brand-solid dark:[[data-slot=tooltip-content]_&]:bg-bg-layer-basement/10',
         className
       )}
       {...props}

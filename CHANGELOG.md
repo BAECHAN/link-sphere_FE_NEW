@@ -94,6 +94,14 @@
 
 ### Changed
 
+- `shared` 다크 대화창 바탕을 밝게, 메뉴에서 고른 항목 글자를 진하게, 툴팁이 트리거 쪽에서 커지게
+  <details><summary>배경·구현</summary>
+
+  디자인 토큰 2단계 Phase 5b의 PR 12(대화창·메뉴·툴팁)다. 대화창·확인 창·메뉴·툴팁·단축키 칸이 부품 토큰(`packages/ui/tokens/components/`)에서 만든 레시피(`packages/ui/src/recipes/`)를 읽는다. 화면이 바뀌는 것은 게이트 5(2026-11-28 사용자 결정)에서 정한 것 가운데 이 묶음 몫과 툴팁 하나다. ① 다크에서 대화창·확인 창·북마크 폴더 시트·로그인 창의 바탕이 gray.950 → gray.900(떠 있는 층 `bg.layer-floating`, 메뉴·선택 목록과 같은 색, 당근 대화창 명세와 같음). 닫기 버튼의 키보드 초점 링 간격도 창 바탕을 따라 같은 색으로 바뀐다. ② 메뉴에서 키보드나 포인터로 고른 항목의 글자가 라이트에서 gray.900 → gray.950(본문 글자 `fg.neutral`, 당근 메뉴 항목 명세와 같음). ③ 메뉴 구분선은 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로). ④ 툴팁이 뜰 때 가운데가 아니라 트리거 쪽 가장자리를 기준으로 커진다. 기준점을 정하는 클래스의 변수 문법(대괄호)이 Tailwind 4에서 `var()` 없이 나가 선언이 무효였는데, 괄호 문법으로 고쳐 메뉴·선택 목록과 같아졌다. 단축키 칸이 툴팁 안에 놓였을 때의 글자색 이름도 바꿨지만 그 규칙이 걸리는 곳이 없어 화면은 그대로다. 생성기에 상태 꼬리 2개와 속성 4개를 더했다. 메뉴의 위험 항목 모양은 종류 속성을 보는 선택자에서 종류별 클래스로 바뀌어, 쓰는 쪽이 글자색을 넘기면 이제 그쪽이 이긴다(앱에는 위험 종류를 쓰는 곳이 없다).
+  (`packages/ui/tokens/components/{dialog,alert-dialog,dropdown-menu,tooltip,kbd}.tokens.json`(신규)·`dropdown-menu.dark.tokens.json`(신규), `packages/ui/scripts/build-tokens.js`, `packages/ui/src/recipes/*.recipe.gen.ts`, `src/shared/ui/atoms/{dialog,alert-dialog,dropdown-menu,kbd}.tsx`, `packages/ui/src/atoms/tooltip.tsx`, `src/shared/ui/elements/dialog/SheetDialogContent.tsx`, `src/shared/ui/elements/dialog/alert-dialog/GlobalAlertDialogs.tsx`, `src/shared/ui/elements/dialog/image-viewer/ImageViewer.tsx`, `src/shared/ui/ApiContract.test.tsx`, `docs/DESIGN-SYSTEM.md`, [PR #710](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/710))
+
+  </details>
+
 - `shared` 다크 입력칸·선택·체크박스 테두리를 옅게, 선택 항목·버튼 글자를 진하게
   <details><summary>배경·구현</summary>
 

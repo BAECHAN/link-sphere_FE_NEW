@@ -1,0 +1,33 @@
+{
+  "tooltip": {
+    "$description": "Tooltip(packages/ui/src/atoms/tooltip.tsx)의 부품 토큰. 부위는 말풍선 하나다. 바탕은 브랜드 채움 bg.brand-solid, 글자는 그 위 글자 fg.on-brand-solid다(옛 primary 이름과 같은 값). 당근 SEED에는 툴팁 명세가 없고 가까운 help-bubble 명세는 바탕을 bg.neutral-solid, 글자를 fg.on-neutral-solid로 둔다. 우리 의미 색에는 그 둘이 없고 브랜드 색이 무채색이라 브랜드 채움을 쓴다. 글자 크기는 화면 폭으로 갈려(좁은 화면 0.75rem, 넓은 화면 1rem) 부품 파일에 남긴다. 겹침 순서와 움직임도 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "base": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.bg.brand-solid}"
+      },
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.fg.on-brand-solid}"
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{radius.md}"
+      },
+      "padding-x": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        }
+      },
+      "padding-y": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.375,
+          "unit": "rem"
+        }
+      }
+    }
+  }
+}

@@ -44,7 +44,7 @@ export const SheetDialogContent = React.forwardRef<
   SheetDialogContentProps
 >(({ isMobile, className, showCloseButton = false, ...props }, ref) => (
   <DialogPortal>
-    <DialogOverlay className={cn(isMobile && ['bg-scrim/32', SHEET_TIMING])} />
+    <DialogOverlay className={cn(isMobile && ['bg-bg-overlay/32', SHEET_TIMING])} />
     <DialogContentPanel
       ref={ref}
       showCloseButton={showCloseButton}

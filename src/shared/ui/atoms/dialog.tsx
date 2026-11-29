@@ -3,6 +3,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { DIALOG_RECIPE } from '@baechan/ui/recipes/dialog.recipe.gen';
 import { useOpenClickGuard } from '@/shared/hooks/useOpenClickGuard';
 import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 
@@ -18,6 +19,18 @@ function isBackForwardMouseButton(button: number): boolean {
   return button === 3 || button === 4;
 }
 
+// 부위마다의 색·테두리·그림자·여백·글자는 부품 토큰(dialog.tokens.json)의 DIALOG_RECIPE가 갖는다. 이 파일에는 자리와 폭,
+// 겹침 순서, 화면 폭으로 갈리는 모서리 반경, 움직임과 시간, 닫기 버튼의 초점 링과 열림 상태 색(지금은 걸리는 곳이 없다,
+// docs/DESIGN-SYSTEM.md §11)만 둔다(같은 문서 §5)
+
+/**
+ * 닫기 버튼의 초점 링. 링과 버튼 사이 간격은 선이 아니라 창 바탕이 비쳐 보이는 칸이라, 창 바탕(DIALOG_RECIPE.content)과
+ * 같은 색을 쓴다(2026-11-28 게이트 5 ③나).
+ */
+const CLOSE_FOCUS_RING =
+  // eslint-disable-next-line custom-tailwind/semantic-color-kind -- 링 간격은 선이 아니라 창 바탕을 비워 보이게 하는 칸이라 창 바탕색과 같아야 한다
+  'ring-offset-bg-layer-floating focus:outline-none focus:ring-2 focus:ring-stroke-focus-ring focus:ring-offset-2';
+
 /**
  * 딤은 창(DIALOG_CONTENT_MOTION)과 같은 시간(d4)으로 나타나고 사라진다. 둘은 형제 요소라 시간이 상속되지 않아
  * 따로 붙인다 — 없으면 tw-animate 기본값 150ms로 움직여 창보다 먼저 끝난다(2026-11-26). 시트는 자기 시간을
@@ -30,7 +43,8 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-modal bg-scrim/80 duration-d4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      'fixed inset-0 z-modal duration-d4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      DIALOG_RECIPE.overlay.base,
       className
     )}
     {...props}
@@ -142,14 +156,21 @@ const DialogContentPanel = React.forwardRef<
           onClickCapture?.(e);
         }}
         className={cn(
-          'fixed left-[50%] top-[50%] z-modal grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-s4 sm:rounded-lg',
+          'fixed left-[50%] top-[50%] z-modal grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] sm:rounded-lg',
+          DIALOG_RECIPE.content.base,
           className
         )}
         {...props}
       >
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+          <DialogPrimitive.Close
+            className={cn(
+              'absolute right-4 top-4 transition-opacity disabled:pointer-events-none data-[state=open]:bg-bg-transparent-pressed data-[state=open]:text-fg-neutral-muted',
+              DIALOG_RECIPE.close.base,
+              CLOSE_FOCUS_RING
+            )}
+          >
             <X className="size-4" />
             <span className="sr-only">{uiTexts.common.close}</span>
           </DialogPrimitive.Close>
@@ -199,7 +220,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn('text-section-title tracking-tight', className)}
+    className={cn('tracking-tight', DIALOG_RECIPE.title.base, className)}
     {...props}
   />
 ));
@@ -211,7 +232,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn('text-sm text-muted-foreground', className)}
+    className={cn(DIALOG_RECIPE.description.base, className)}
     {...props}
   />
 ));
