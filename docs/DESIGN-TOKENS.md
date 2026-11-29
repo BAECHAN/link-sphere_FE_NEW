@@ -2,7 +2,7 @@
 
 > `pnpm tokens`가 [`packages/ui/tokens/`](../packages/ui/tokens/)의 원본에서 만든 파일이다. 직접 고치지 않는다.
 
-공용 UI 패키지(`@baechan/ui`)의 토큰 286개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
+공용 UI 패키지(`@baechan/ui`)의 토큰 301개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
 앱 전용 토큰(카테고리·차트·사이드바 등)은 [`src/app/globals.css`](../src/app/globals.css)에 있고 이 표에 없다.
 원본과 생성물이 어떻게 이어지는지, 값을 고치는 순서는
 [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) §5 "토큰 원본과 생성물"에 있다.
@@ -428,3 +428,45 @@ Label(src/shared/ui/atoms/label.tsx)의 부품 토큰. 글자 크기·줄 높이
 | `base.line-height` | `1`        | 라이트와 같음 | 글자 크기의 1배다. |
 | `base.font-weight` | `500`      | 라이트와 같음 |                    |
 | `base.gap`         | `0.5rem`   | 라이트와 같음 |                    |
+
+## 부품 토큰: form-field
+
+FormField(src/shared/ui/elements/form/_base/FormField.tsx)의 부품 토큰. 부위는 라벨·입력칸·안내 글을 세로로 쌓는 틀(root)과 입력칸 아래 안내 글(message)이다. 당근 SEED의 field 명세는 안내 글을 fg.neutral-subtle, 오류 글을 fg.critical로 둔다. 우리는 오류 글이 같은 이름이고, 안내 글은 지금 화면의 색인 fg.neutral-muted를 가리킨다(우리 의미 색에는 neutral-subtle이 없다). 당근은 안내 글과 오류 글을 부위 둘로 두지만 우리는 한 줄에 둘 중 하나만 그려서 부위 하나에 종류(default, success, error)로 나눴다. 성공 글(success)은 당근 명세에 없는 우리 종류다. error는 쓰는 쪽이 고르는 값이 아니라 검증 오류가 있을 때 부품이 고른다. 라벨은 Label, 필수 표시는 RequiredMark의 부품 토큰이 맡는다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/form-field.tokens.json`](../packages/ui/tokens/components/form-field.tokens.json)
+
+| 토큰                                 | 라이트                                                  | 다크                                                    | 설명                                                                 |
+| ------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
+| `root.base.gap`                      | `0.5rem`                                                | 라이트와 같음                                           | 라벨, 입력칸, 안내 글 사이.                                          |
+| `message.base.font-size`             | `0.875rem`                                              | 라이트와 같음                                           |                                                                      |
+| `message.base.line-height`           | `1.25rem`                                               | 라이트와 같음                                           |                                                                      |
+| `message.base.font-weight`           | `500`                                                   | 라이트와 같음                                           |                                                                      |
+| `message.base.min-height`            | `1.25rem`                                               | 라이트와 같음                                           | 한 줄 높이. 글이 없어도 자리를 잡아 둘 때 아래 요소가 밀리지 않는다. |
+| `message.base.padding-left`          | `0.125rem`                                              | 라이트와 같음                                           | 입력칸 테두리 바로 아래에서 글이 딱 붙어 시작하지 않게 2px 띄운다.   |
+| `message.variant.default.foreground` | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)`     | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)`     |                                                                      |
+| `message.variant.success.foreground` | `--bui-color-fg-positive` → `oklch(0.543 0.194 142)`    | `--bui-color-fg-positive` → `oklch(0.749 0.155 152)`    |                                                                      |
+| `message.variant.error.foreground`   | `--bui-color-fg-critical` → `oklch(0.577 0.245 27.325)` | `--bui-color-fg-critical` → `oklch(0.704 0.191 22.216)` |                                                                      |
+
+## 부품 토큰: character-count
+
+CharacterCount(src/shared/ui/elements/CharacterCount.tsx)의 부품 토큰. 글자 크기·줄 높이와, 상한 안(default)과 상한을 넘었을 때(over)의 글자색을 둔다. 당근 SEED는 글자 수를 field 명세의 부위로 두고 넘으면 fg.critical로 바꾼다. 우리도 넘었을 때는 같은 이름을 가리키되 부품 파일이 따로 있어 묶음을 나눴다. 상한 안의 색은 당근이 지금 글자 수(fg.neutral)와 상한(fg.neutral-subtle)을 부위 둘로 나누는 것과 달리 지금 화면대로 한 색(fg.neutral-muted)이다. over는 쓰는 쪽이 고르는 값이 아니라 지금 길이가 상한을 넘으면 부품이 고른다. 숫자 폭 맞춤과 줄바꿈 막기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/character-count.tokens.json`](../packages/ui/tokens/components/character-count.tokens.json)
+
+| 토큰                         | 라이트                                                  | 다크                                                    | 설명 |
+| ---------------------------- | ------------------------------------------------------- | ------------------------------------------------------- | ---- |
+| `base.font-size`             | `0.75rem`                                               | 라이트와 같음                                           |      |
+| `base.line-height`           | `1rem`                                                  | 라이트와 같음                                           |      |
+| `variant.default.foreground` | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)`     | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)`     |      |
+| `variant.over.foreground`    | `--bui-color-fg-critical` → `oklch(0.577 0.245 27.325)` | `--bui-color-fg-critical` → `oklch(0.704 0.191 22.216)` |      |
+
+## 부품 토큰: required-mark
+
+RequiredMark(src/shared/ui/atoms/required-mark.tsx)의 부품 토큰. 라벨 옆 필수 표시(별표)의 글자색과 라벨 글자와의 간격을 둔다. 당근 SEED는 필수 표시를 field 명세의 부위로 두고 fg.critical로 칠한다. 우리도 같은 색을 가리키되 부품 파일이 따로 있어 묶음을 나눴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/required-mark.tokens.json`](../packages/ui/tokens/components/required-mark.tokens.json)
+
+| 토큰               | 라이트                                                  | 다크                                                    | 설명                                                            |
+| ------------------ | ------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------- |
+| `base.foreground`  | `--bui-color-fg-critical` → `oklch(0.577 0.245 27.325)` | `--bui-color-fg-critical` → `oklch(0.704 0.191 22.216)` |                                                                 |
+| `base.margin-left` | `0.25rem`                                               | 라이트와 같음                                           | 라벨 글자와의 간격 4px. Label의 간격에 기대지 않고 직접 띄운다. |

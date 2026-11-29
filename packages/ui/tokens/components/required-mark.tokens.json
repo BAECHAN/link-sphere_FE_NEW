@@ -1,0 +1,19 @@
+{
+  "required-mark": {
+    "$description": "RequiredMark(src/shared/ui/atoms/required-mark.tsx)의 부품 토큰. 라벨 옆 필수 표시(별표)의 글자색과 라벨 글자와의 간격을 둔다. 당근 SEED는 필수 표시를 field 명세의 부위로 두고 fg.critical로 칠한다. 우리도 같은 색을 가리키되 부품 파일이 따로 있어 묶음을 나눴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "base": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.fg.critical}"
+      },
+      "margin-left": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.25,
+          "unit": "rem"
+        },
+        "$description": "라벨 글자와의 간격 4px. Label의 간격에 기대지 않고 직접 띄운다."
+      }
+    }
+  }
+}

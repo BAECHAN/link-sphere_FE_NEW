@@ -18,7 +18,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, InputProps>(
           size="icon-sm"
           onClick={() => setShowPassword((prev) => !prev)}
           disabled={disabled}
-          className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full text-muted-foreground hover:text-foreground"
+          className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full text-fg-neutral-muted hover:text-fg-neutral"
         >
           {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           <span className="sr-only">

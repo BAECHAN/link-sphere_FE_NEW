@@ -11,7 +11,7 @@ export interface SearchInputProps extends InputProps {
 }
 
 const inputVariant =
-  'pl-8 pr-10 bg-muted/50 border-none transition-all focus:bg-background focus:ring-1 focus:ring-primary/20';
+  'pl-8 pr-10 bg-bg-neutral-muted/50 border-none transition-all focus:bg-bg-layer-basement focus:ring-1 focus:ring-stroke-brand-solid/20';
 
 const kbdVariant =
   'pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 select-none items-center gap-1 rounded border px-1.5 font-mono font-bold opacity-100 flex';
@@ -30,7 +30,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
 
     return (
       <div className="relative w-full">
-        <SearchIcon className="absolute left-2 top-2.5 size-4 text-muted-foreground" />
+        <SearchIcon className="absolute left-2 top-2.5 size-4 text-fg-neutral-muted" />
         <Input ref={mergedRef} className={cn(inputVariant, className)} {...props} />
         {shortcut && !props.value && (
           <Kbd className={cn(kbdVariant, kbdVariantSize)}>

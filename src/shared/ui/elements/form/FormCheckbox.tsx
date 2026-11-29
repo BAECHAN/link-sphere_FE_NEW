@@ -41,9 +41,9 @@ export const FormCheckbox = ({
         </Label>
       </div>
       {fieldState.error ? (
-        <p className="text-sm font-medium text-destructive">{fieldState.error.message}</p>
+        <p className="text-sm font-medium text-fg-critical">{fieldState.error.message}</p>
       ) : (
-        description && <p className="text-sm text-muted-foreground">{description}</p>
+        description && <p className="text-sm text-fg-neutral-muted">{description}</p>
       )}
     </div>
   );

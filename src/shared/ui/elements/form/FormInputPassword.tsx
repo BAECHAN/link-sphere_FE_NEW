@@ -54,7 +54,9 @@ export const FormInputPassword = ({
       <PasswordInput
         id={name}
         required={required}
-        className={error ? 'border-destructive focus-visible:ring-destructive' : ''}
+        className={
+          error ? 'border-stroke-critical-solid focus-visible:ring-stroke-critical-solid' : ''
+        }
         {...props}
         {...registration}
         // 호출자가 onBlur를 넘겨도 RHF의 blur 처리(touched)가 덮어써지지 않게 둘 다 부른다. register의

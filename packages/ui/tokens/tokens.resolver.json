@@ -23,7 +23,10 @@
         { "$ref": "components/select.tokens.json" },
         { "$ref": "components/checkbox.tokens.json" },
         { "$ref": "components/switch.tokens.json" },
-        { "$ref": "components/label.tokens.json" }
+        { "$ref": "components/label.tokens.json" },
+        { "$ref": "components/form-field.tokens.json" },
+        { "$ref": "components/character-count.tokens.json" },
+        { "$ref": "components/required-mark.tokens.json" }
       ]
     }
   },
