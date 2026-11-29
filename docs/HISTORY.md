@@ -1,4 +1,9 @@
 ### 2026-11-29 (FE)
+- UI 디자인 시스템 고도화 및 컴포넌트 레이어 구조 개선
+로그:
+- refactor(ui): 대화창·메뉴·툴팁의 색·크기 결정을 부품 토큰으로 옮기고 창 바탕을 떠 있는 층으로 바꿈 ([#710](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/710))
+
+### 2026-11-29 (FE)
 - 디자인 시스템 토큰화 및 UI 컴포넌트 리팩토링
 로그:
 - refactor(ui): 폼 조립 부품의 색·글자 결정을 부품 토큰으로 옮기고 옛 색 이름을 새 이름으로 바꿈 ([#709](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/709))
