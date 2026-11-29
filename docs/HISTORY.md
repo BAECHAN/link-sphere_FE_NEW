@@ -1,4 +1,9 @@
 ### 2026-11-29 (FE)
+- 디자인 시스템 토큰화 및 UI 컴포넌트 리팩토링
+로그:
+- refactor(ui): 폼 조립 부품의 색·글자 결정을 부품 토큰으로 옮기고 옛 색 이름을 새 이름으로 바꿈 ([#709](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/709))
+
+### 2026-11-29 (FE)
 - 디자인 시스템 고도화: 입력 컴포넌트의 스타일 속성을 토큰화하고 의미론적 색상 체계로 통합하여 관리 효율성 향상 ([#708](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/708))
 
 ### 2026-11-28 (FE)
