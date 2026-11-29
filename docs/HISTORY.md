@@ -1,3 +1,6 @@
+### 2026-11-29 (FE)
+- 디자인 시스템 고도화: 입력 컴포넌트의 스타일 속성을 토큰화하고 의미론적 색상 체계로 통합하여 관리 효율성 향상 ([#708](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/708))
+
 ### 2026-11-28 (FE)
 - 디자인 시스템 고도화를 위한 컴포넌트 토큰 적용 기반 마련 ([#706](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/706))
 
