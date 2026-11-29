@@ -12,11 +12,11 @@ describe('CharacterCount', () => {
   it('상한과 같으면 초과 색이 아니고, 하나라도 넘으면 초과 색이다', () => {
     const { rerender } = render(<CharacterCount current={15} max={15} />);
 
-    expect(screen.getByText('15 / 15')).not.toHaveClass('text-destructive');
+    expect(screen.getByText('15 / 15')).not.toHaveClass('text-fg-critical');
 
     rerender(<CharacterCount current={16} max={15} />);
 
-    expect(screen.getByText('16 / 15')).toHaveClass('text-destructive');
+    expect(screen.getByText('16 / 15')).toHaveClass('text-fg-critical');
   });
 
   it('입력칸의 aria-describedby로 이으면 그 입력칸의 설명으로 읽힌다', () => {

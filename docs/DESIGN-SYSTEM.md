@@ -497,10 +497,10 @@ flowchart LR
 ### 부품 토큰 (2026-11-28)
 
 부품 토큰은 한 부품만의 결정(변형·크기마다의 색, 높이, 여백, 글자)을 적은 토큰이다. 의미 색이 "브랜드 채움"처럼 여러 부품이 함께
-쓰는 뜻이라면, 부품 토큰은 "주 버튼의 호버 배경은 브랜드 채움의 90%"처럼 그 부품 안에서만 쓰는 값이다. 지금은 Button(#705)과
-입력 부품 여섯(input, textarea, select, checkbox, switch, label, Phase 5b PR 10)에 있다(`packages/ui/tokens/components/`. 값은
-[토큰 표](./DESIGN-TOKENS.md) "부품 토큰"). 나머지 부품은 후속 계획([Phase 5b](./plans/2026-11-28-design-tokens-phase5b.md))의
-묶음 PR에서 같은 방식으로 더한다.
+쓰는 뜻이라면, 부품 토큰은 "주 버튼의 호버 배경은 브랜드 채움의 90%"처럼 그 부품 안에서만 쓰는 값이다. 지금은 Button(#705),
+입력 부품 여섯(input, textarea, select, checkbox, switch, label, Phase 5b PR 10), 폼 조립 셋(FormField, CharacterCount,
+RequiredMark, PR 11)에 있다(`packages/ui/tokens/components/`. 값은 [토큰 표](./DESIGN-TOKENS.md) "부품 토큰"). 나머지 부품은
+후속 계획([Phase 5b](./plans/2026-11-28-design-tokens-phase5b.md))의 묶음 PR에서 같은 방식으로 더한다.
 
 - **당근은** 부품마다 명세 파일(`components/action-button.yaml`)에 변형·상태·부위별 값을 적고, 빌드 때 정적 CSS 클래스로
   굳힌다. 부품별 CSS 변수는 두지 않고 클래스가 의미 색 변수를 바로 읽는다(2단계 계획 "당근 근거"에 적은 자료, 굳히는 과정은 웹
@@ -541,7 +541,8 @@ flowchart LR
   일곱을 더했다: 입력칸의 가상 요소인 `-placeholder`·`-selection`·`-file`, Radix 켬·끔인 `-checked`·`-unchecked`, 값을 고르지
   않은 Radix 선택인 `-no-value`, 키보드로 고른 Radix 선택 항목인 `-focus`(가상 클래스 focus. 키보드 초점만 보는 focus-visible과
   다르다). 속성도 여섯을 더했다(왼쪽·오른쪽 여백, 너비, 최소 높이, 위 테두리 두께, 아이콘 색). 줄 높이를 글자 크기의 배수(숫자)로
-  적으면 1은 Tailwind의 none 줄 높이, 그 밖은 임의 값이 된다(label).
+  적으면 1은 Tailwind의 none 줄 높이, 그 밖은 임의 값이 된다(label). 폼 조립(PR 11)에서는 속성 하나(왼쪽 바깥 여백)만 더했고
+  상태 꼬리는 더하지 않았다. 오류·상한 넘김은 가상 클래스가 아니라 부품이 고르는 종류(variant)로 적었기 때문이다.
   글자 크기는 Tailwind 기본 크기 sm(0.875rem, 줄 높이 1.25rem)과 같은 값을 적었다. 우리 눈금 t4는 크기가 같지만 줄 높이가 달라
   (1.1875rem) 옮기면 화면이 바뀐다. 그래서 레시피에서는 크기와 줄 높이가 임의 값 클래스 두 개가 된다.
 - **레시피 위치**: `src/generated`는 패키지 CSS가 훑지 않는다(설명 글의 클래스 이름이 쓰지 않는 규칙이 되는 것을 막으려고).
@@ -566,7 +567,7 @@ flowchart LR
   지우는 것이라 부품에 남겼다.
 - **쓰는 쪽 덮어쓰기**: 지금처럼 `className`만이다(`cn(자기 클래스, className)`). 레시피 클래스도 tailwind-merge가 같은 묶음으로
   알아본다. 바꾸기 전과 후로 앱의 Button 95곳(#705, PR 10에서 Button 레시피를 고친 뒤 감싼 부품까지 102곳을 다시 비교),
-  입력 부품 16곳에서 쓰는 쪽 클래스가 살아남는지 비교해 모두 같았다(§9).
+  입력 부품 16곳에서 쓰는 쪽 클래스가 살아남는지 비교해 모두 같았다(§9). 폼 조립(PR 11)은 14가지를 비교해 모두 같았다(§9).
   선택 트리거의 높이는 전에는 크기 속성(data-size)을 보는 클래스 둘이었고, 지금은 레시피가 크기마다 높이 클래스 하나를 준다.
   그래서 쓰는 쪽이 높이 클래스를 넘기면 이제 그쪽이 이긴다(앱에는 넘기는 곳이 없고 북마크 정렬 트리거는 최소 높이를 넘긴다.
   Storybook의 `IconOnly` 스토리만 넘겨서 트리거가 36px → 32px가 됐다).
@@ -601,6 +602,35 @@ flowchart LR
   색 이름만 바꾸고 이유를 적는다. 그 표가 계약 테스트의 `COMPONENT_TOKENS_OUTSIDE`(`src/shared/ui/ApiContract.test.tsx`)이고, 부품
   파일마다 자기 레시피를 import하거나 표에 이유가 있어야 통과한다. 레시피를 읽게 된 부품이 표에 남아 있어도 실패한다. 아직
   옮기지 않은 부품은 "Phase 5b에서 옮긴다"로 있고 묶음 PR마다 빠진다.
+- **폼 조립 묶음**(2026-11-29, Phase 5b PR 11): 입력칸 둘레의 틀과 안내 글(FormField), 글자 수(CharacterCount), 필수 표시
+  (RequiredMark)를 토큰으로 옮겼다. 값은 지금 화면 그대로다.
+  - **당근은** field 명세 하나에 틀의 간격, 필수 표시, 안내 글, 오류 글, 글자 수를 부위로 함께 둔다. 필수 표시와 오류 글은
+    `fg.critical`, 안내 글은 `fg.neutral-subtle`이고 글자 수는 상한을 넘으면 `fg.critical`이 된다
+    ([field 명세](https://github.com/daangn/seed-design/blob/dev/packages/rootage/components/field.yaml), 2026-11-29 직접 읽음).
+    **토스는** 안내 글과 오류를 TextField의 속성 둘(`help`, `hasError`)로 주고, 필수 표시와 글자 수는 문서에 없으며 색 변수를
+    열지 않는다([TDS TextField](https://tossmini-docs.toss.im/tds-mobile/components/TextField/text-field/), 2026-11-29 웹 조회
+    에이전트로 읽음). **우리는** 부품 파일이 셋이라 토큰 묶음도 셋으로 나눴다. **이유**: 레시피는 같은 이름의 부품 파일만 읽게
+    의존성 규칙이 짝을 짓는다. 그리고 CharacterCount는 FormField 없이 댓글 입력칸과 북마크 폴더 이름 칸에서 따로 쓰인다(import하는
+    파일 6개, `pnpm graph:focus`).
+  - 당근과 다른 점 셋. ① 당근은 안내 글과 오류 글이 부위 둘이지만 우리는 한 줄에 하나만 그려서 부위 하나(message)에 종류 셋
+    (default·success·error)이다. 성공 글은 당근 명세에 없다. ② 안내 글과 글자 수의 보통 색은 지금 화면대로 `fg.neutral-muted`다.
+    우리 의미 색에는 `neutral-subtle`이 없다. ③ 오류와 상한 넘김은 쓰는 쪽이 고르는 값이 아니라 부품이 상태를 보고 고른다. 검증
+    오류가 있으면 쓰는 쪽이 고른 종류보다 오류가 먼저다.
+  - 토큰 파일 없이 이유를 적은 부품은 여섯이다(계약 테스트의 이유 표). FormInput·FormInputPassword는 입력칸과 FormField를 감싸고
+    오류일 때 테두리·링 색만 덧칠한다. PasswordInput은 보기 버튼의 자리·둥근 모양·글자색을, SearchInput은 검색칸의 배경·테두리
+    없앰·초점 색과 아이콘 자리, 단축키 표시(Kbd)의 자리와 모양을 덧칠한다. FormCheckbox는 Checkbox와 Label을 감싸고 안내·오류
+    글의 글자와 색을 직접 적는다. FormCheckboxGroup은 칸 배치와 선택지 라벨의 글자(크기·두께·줄 높이), 꺼짐 흐림을 적는다. 계획은
+    FormCheckbox를 "감싸 덧칠만", FormCheckboxGroup을 "배치만"으로 분류했는데 읽어 보니 둘 다 글자를 직접 적는다. 둘 다 다른
+    공용 부품을 감싸는 조립 부품이라 위 Phase 5b 기준대로 토큰 파일 없이 이유 표에 뒀고, 직접 적는 글자를 한 곳으로 모을지는
+    §11에 남겼다.
+  - **당근은** 검색 입력과 체크박스 묶음에도 명세를 둔다. 검색 입력은 텍스트 입력을 감싸지 않고 자체 높이·모서리·배경을 적고,
+    체크박스 묶음은 세로 간격 하나를 적는다
+    ([검색 입력 명세](https://github.com/daangn/seed-design/blob/dev/packages/rootage/components/search-input.yaml),
+    [체크박스 묶음 명세](https://github.com/daangn/seed-design/blob/dev/packages/rootage/components/checkbox-group.yaml),
+    2026-11-29 직접 읽음). **토스는** SearchField 문서를 TextField와 따로 두고 속성 셋만 적는다
+    ([TDS SearchField](https://tossmini-docs.toss.im/tds-mobile/components/search-field/), 2026-11-29 웹 조회 에이전트로 읽음).
+    **우리는** 둘 다 토큰 파일을 만들지 않았다. **이유**: 우리 SearchInput은 Input을 감싸서 높이·모서리·글자가 Input 토큰에 이미
+    있고, 따로 적으면 같은 결정이 두 곳에 생긴다(위 "배치만 하는 부품"의 Phase 5b 기준).
 
 **신규 shared/ui/atoms**: 위 재사용성 절 이후 `RequiredMark`(`required-mark.tsx`),
 `Divider`(`divider.tsx`), `FeaturedIcon`(`featured-icon.tsx`), `LabeledDivider`(`labeled-divider.tsx`),
@@ -1248,6 +1278,49 @@ PR #108·#110·#111·#112·#113·#114·#115·#116 머지 후 신선한 `main` �
   - 검사 묶음 전에 배터리에서 덮개를 닫아 Mac이 잠든 동안 돌린 `pnpm test`는 시간 초과로 실패했다(`pmset -g log`에 잠듦·깨어남이
     반복). 전원을 연결하고 다시 돌린 것이 위 결과다.
 
+2026-11-29 실측 (Phase 5b PR 11 폼 조립, 워크트리 `ds-tokens-pr11-form-parts`, `main` `e6538fc1` 기준) — 직접 측정. 기준 빌드
+(Storybook·앱·예제 앱)는 부품을 고치기 전에 같은 워크트리에서 만들어 스크래치패드에 보관했고, 임시 스크립트도 저장소 밖에 뒀다.
+이 묶음에는 게이트 5 답으로 값이 바뀌는 곳이 없어 통과 기준은 차이 0이다.
+
+- **옛 이름**: 부품 파일 아홉에서 18곳 → 0곳이다(옛 이름 린트와 같은 정규식으로 셈).
+- **Storybook 계산값 전후 비교**(Playwright, 정적 빌드를 로컬에서 띄움): 부품 아홉의 스토리 42개(RequiredMark 2, CharacterCount 6,
+  FormField 7, FormInput 6, FormInputPassword 6, FormCheckbox 4, FormCheckboxGroup 4, PasswordInput 3, SearchInput 4)를 라이트·다크로
+  열었다. 스토리 안 모든 요소의 계산 스타일 28개 속성(색, 테두리, 그림자, 크기, 여백, 글자 등)과 입력칸의 placeholder 색을, 보통
+  상태와 입력칸·버튼·라벨마다의 호버·키보드 포커스에서 읽었다. 상태 448개(보통 84, 호버 262, 포커스 102), 요소 6,560개, 값
+  184,878개에서 다른 값은 0개다. 측정에 오류 글·필수 표시의 위험 색, 성공 글 색, 오류 입력칸의 테두리, 검색칸의 반투명 배경과
+  초점 배경이 들어 있는 것은 값 종류를 세어 확인했다.
+  - 체크·눌림 상태(대조에서 빠졌다고 짚인 뒤 보완): 체크박스나 비밀번호 보기 버튼이 있는 스토리 17개(FormCheckbox 4,
+    FormCheckboxGroup 4, PasswordInput 3, FormInputPassword 6)에서 켤 수 있는 체크박스를 모두 체크하고 보기 버튼을 누른 뒤 같은
+    방식으로 읽었다(두 모드를 합쳐 체크된 체크박스 36개, 글자가 보이게 된 입력칸 16개). 상태 304개, 요소 8,106개, 값 228,038개에서
+    다른 값은 0개다. 이 묶음에는 열리는 부품이 없다.
+  - 스토리가 없는 경로가 둘이다: FormInputPassword의 오류 테두리, FormCheckbox의 오류 글. 같은 클래스가 FormInput·FormField의 오류
+    스토리에서 측정됐고, 아래 병합 비교와 CSS 규칙 비교가 이 둘을 덮는다.
+- **쓰는 쪽 클래스 병합**(임시 스크립트, 바꾸기 전 정의와 지금 정의를 같은 `cn()`에 넣음): 14가지가 모두 같다. CharacterCount 6가지
+  (상한 안·넘김 × 쓰는 쪽 클래스 없음과 앱이 넘기는 두 가지), RequiredMark, FormField의 틀과 안내 글 세 종류, 오류 클래스를 받은
+  Input, 검색칸 덧칠을 받은 Input, 보기 버튼 덧칠을 받은 Button이다. 앱에서 이 묶음에 `className`을 넘기는 곳은 CharacterCount
+  6곳뿐이고(밀어 붙이기와 줄어들지 않기 또는 가운데 맞춤), 나머지 부품에 넘기는 앱 코드는 없다. 대상은 `pnpm graph:focus`가 내는
+  부품 아홉의 import 사용처(앱 파일 17개와 공용 부품 4개)다.
+- **검사가 실제로 막는지**(고쳤다가 되돌림): 생성기의 속성 표에서 왼쪽 바깥 여백을 빼면 필수 표시 토큰을 짚고 "클래스로 바꿀
+  규칙이 없는 속성"으로 생성이 멈춘다. FormField가 CharacterCount 레시피를 import하면 `pnpm check:deps`가
+  `component-recipe-only-in-own-component`로 막고, 자기 레시피만 읽는 지금 상태는 통과한다(하위 폴더 `form/_base/`에 있는 부품이
+  레시피를 읽는 첫 사례다). 계약 테스트의 이유 표에서 FormInput 줄을 지우고 FormField 줄을 되살리면 검사 둘이 각각 그 이름을
+  짚어 실패한다.
+- **빌드된 CSS 규칙 비교**(임시 스크립트, 감싼 at 규칙과 선택자 묶음을 키로 셈): 앱 진입 CSS는 규칙 1,155 → 1,150개, 115,355 →
+  114,936바이트이고 선언이 바뀐 규칙은 없다. 빠진 9개 가운데 5개는 이 묶음만 쓰던 옛 이름 규칙(흐린 배경 50%, 초점 때 바닥 배경,
+  초점 때 브랜드 링 20%)이다. 나머지 4개와 더해진 4개는 같은 선언의 선택자 묶음에서 옛 이름(위험 테두리, 키보드 초점 때 위험
+  링)이 빠지고 새 이름이 들어간 것이다. 다른 새 이름 규칙은 기준 빌드에 이미 있었다. 예제 앱 진입 CSS는 289 → 294개, 39,822 →
+  40,054바이트다(복사본을 다시 만든 뒤). 더해진 5개는 새 레시피의 규칙(왼쪽 바깥 여백, 최소 높이, 왼쪽 안쪽 여백, 위험 글자색,
+  긍정 글자색)이고 예제 앱에는 아직 폼 부품이 없어 쓰이지 않는다.
+- **검사 묶음**(`caffeinate -dims`로 묶음, 전원 연결): 생성물 최신성(`pnpm tokens`를 한 번 더 돌려도 변경 없음), `pnpm check`,
+  `pnpm check:docs`, `pnpm test`(파일 232개, 테스트 3,526개), `pnpm build`, `pnpm build-storybook`, `pnpm test:storybook`(파일 60개,
+  테스트 222개), 예제 앱 빌드(복사본을 다시 만든 뒤), `pnpm test:e2e`(chromium·mobile-chrome 396개, 재시도 없음)가 통과했다. 문서와
+  토큰 설명을 고친 뒤 다시 빌드한 앱·Storybook·예제 앱 CSS는 계산값을 잰 빌드와 해시가 같다(문서 글자가 새 규칙을 만들지 않음).
+  클래스 문자열을 단언하는 테스트 세 줄은 새 이름으로 바꿨다(CharacterCount 테스트 둘, FormInputPassword 테스트 하나. 옛 이름을
+  새 이름으로 바꾸는 것이 이 PR의 요구다). 규칙 비교가 못 보는 것(동작 줄이기, 열림·닫힘 시간, JS 타이머)은 임시 브라우저 스펙을
+  만들지 않았다. 이 PR은 전환 클래스와 JS를 바꾸지 않았고(e2e 전에 밝힘), Storybook 계산값이 호버·포커스·오류·다크를 봤다.
+- **계획 밖 관찰**(기준 빌드에서도 같음, 고치지 않음): SearchInput이 덧칠하는 것 가운데 라이트 배경만 적용된다. 다크에서는
+  보통·초점 모두 Input의 다크 배경이 이기고, 초점 링(1px, 브랜드 20%)은 두 모드 모두 Input의 키보드 초점 링(3px)에 진다(§11).
+
 ## 10. 시행착오
 
 **Tailwind 스캐너가 CSS/JS 주석·마크다운 문서도 전부 텍스트로 훑는다.** `globals.css`에
@@ -1568,18 +1641,26 @@ https://claude.ai/artifact/HFhnbYBfxXTYL2HmbQQY12). 나머지 15곳(브랜드
   `text-6xl font-bold`의 기존 계산값 그대로 신설했다 — group-label과 같은
   "이름만 붙이는 순수 정리"라 별도 Artifact 승인 없이 반영했다.
 
-### 부품 토큰 Phase 5b에서 남은 것 (2026-11-29, PR 10 뒤)
+### 부품 토큰 Phase 5b에서 남은 것 (2026-11-29, PR 11 뒤)
 
-[Phase 5b 계획](./plans/2026-11-28-design-tokens-phase5b.md)의 묶음 PR 가운데 PR 9(기반)·PR 10(입력 부품)이 끝났다. 남은 묶음은
-PR 11(폼 조립), 12(대화창·메뉴·툴팁), 13(알림·상태), 14(칩·표면·틀과 공용 UI 옛 이름 린트)이고 그 뒤가 3단계(패키지화)다.
+[Phase 5b 계획](./plans/2026-11-28-design-tokens-phase5b.md)의 묶음 PR 가운데 PR 9(기반)·PR 10(입력 부품)·PR 11(폼 조립)이
+끝났다. 남은 묶음은 PR 12(대화창·메뉴·툴팁), 13(알림·상태), 14(칩·표면·틀과 공용 UI 옛 이름 린트)이고 그 뒤가 3단계(패키지화)다.
 
 - **게이트 5 답 가운데 아직 반영하지 않은 것**: §5 "부품 토큰"의 "화면이 바뀌는 이름 정리" 끝 "반영" 줄에 PR별로 적었다.
 - **입력칸 테두리 대비**: 라이트 1.26, 다크 1.25로 두 모드 모두 3:1에 못 미친다. 게이트 5 ②는 이 한계를 고치지 않았다
   ([`DECISIONS.md`](./DECISIONS.md) 2026-11-28 "공용 UI 옛 색 이름"의 "대가"). 보완할지는 따로 정한다.
 - **값이 다른 옛 이름 별칭 셋**(`accent-foreground`, `secondary-foreground`, `input`): 별칭 값은 그대로라, 공용 UI가 다 옮겨 간
   뒤에는 부품과 값이 다른 별칭으로 남는다. 지울지는 3단계에서 정한다.
-- **예제 앱 CSS의 쓰지 않는 규칙**: 패키지 CSS가 레시피 폴더를 훑어 예제 앱에 입력 부품 레시피 규칙이 3.5KB쯤 든다. 부품이
-  패키지로 옮겨 가는 3단계에서 쓰인다.
+- **예제 앱 CSS의 쓰지 않는 규칙**: 패키지 CSS가 레시피 폴더를 훑어 예제 앱에 입력 부품·폼 조립 레시피 규칙이 3.8KB쯤 든다
+  (36,259 → 40,054바이트). 부품이 패키지로 옮겨 가는 3단계에서 쓰인다.
+- **SearchInput의 덧칠이 일부만 적용된다**(PR 11 측정에서 봄, 그 전부터 같음): 검색칸은 반투명 배경, 초점 때 바닥 배경, 초점 때
+  1px 브랜드 링을 Input에 덧칠하는데 실제로 보이는 것은 라이트 배경(보통·초점)뿐이다. 다크에서는 Input의 다크 배경 클래스가
+  이기고, 초점 링은 두 모드 모두 Input의 3px 초점 링이 이긴다(Tab으로 초점을 줘서 잰 값이고 마우스 클릭은 재지 않았다). 맞추면
+  화면이 바뀌므로 어느 쪽을 의도로 볼지 따로 정한다.
+- **FormCheckbox의 안내·오류 글**: FormField를 쓰지 않고 글자와 색을 직접 적는다. FormField의 안내 글과 견주면 안내 글 두께, 최소
+  높이, 왼쪽 여백이 다르다. 한 곳으로 모을지는 따로 정한다(모으면 화면이 바뀐다).
+- **FormCheckboxGroup의 선택지 라벨**: Label 부품이 아니라 라벨 요소에 글자 크기·두께·줄 높이와 꺼짐 흐림을 직접 적는다(글자
+  값은 Label 토큰과 같다).
 - **다크에서만 다른 호버 배경**: 다크 전용 토큰을 만들 수 없어 선택 트리거에 라이트 호버 배경(투명) 클래스가 붙는다(§5 "쓰는 쪽
   덮어쓰기"). 없애려면 생성기가 다크 값만 있는 토큰을 받아야 한다(시험하지 않았다).
 - **상태 꼬리 `-focus`**: 가상 클래스 focus에 붙였다(키보드로 고른 Radix 선택 항목). 계획 표가 예로 든 focus-visible이 필요한

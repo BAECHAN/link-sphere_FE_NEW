@@ -22,7 +22,10 @@ export type TokenGroup =
   | 'select'
   | 'checkbox'
   | 'switch'
-  | 'label';
+  | 'label'
+  | 'form-field'
+  | 'character-count'
+  | 'required-mark';
 
 export interface DesignToken {
   /** 원본에서의 경로(점으로 이음) */
@@ -32,7 +35,7 @@ export interface DesignToken {
   name: string;
   /** 글자 역할(text)에서만 값이 있다. 한 역할이 글자 크기, 줄 높이, 두께로 나뉜다 */
   part: 'font-size' | 'line-height' | 'font-weight' | null;
-  /** 부품 토큰(button, input, textarea, select, checkbox, switch, label)은 CSS로 내보내지 않아 이 변수가 없다. 레시피(src/recipes)의 클래스로만 쓴다 */
+  /** 부품 토큰(button, input, textarea, select, checkbox, switch, label, form-field, character-count, required-mark)은 CSS로 내보내지 않아 이 변수가 없다. 레시피(src/recipes)의 클래스로만 쓴다 */
   cssVar: string;
   /** CSS에 적힌 값(부품 토큰은 CSS에 적히지 않고 같은 꼴로만 적는다). 다른 토큰을 가리키면 var(--...)다 */
   value: string;
@@ -142,6 +145,21 @@ export const TOKEN_GROUPS = [
     id: 'label',
     description:
       'Label(src/shared/ui/atoms/label.tsx)의 부품 토큰. 글자 크기·줄 높이·두께와 아이콘과의 간격을 둔다. 색은 쓰는 곳의 글자색을 따른다. 짝 입력칸(peer)·묶음(group)이 꺼졌을 때의 흐림은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+  },
+  {
+    id: 'form-field',
+    description:
+      'FormField(src/shared/ui/elements/form/_base/FormField.tsx)의 부품 토큰. 부위는 라벨·입력칸·안내 글을 세로로 쌓는 틀(root)과 입력칸 아래 안내 글(message)이다. 당근 SEED의 field 명세는 안내 글을 fg.neutral-subtle, 오류 글을 fg.critical로 둔다. 우리는 오류 글이 같은 이름이고, 안내 글은 지금 화면의 색인 fg.neutral-muted를 가리킨다(우리 의미 색에는 neutral-subtle이 없다). 당근은 안내 글과 오류 글을 부위 둘로 두지만 우리는 한 줄에 둘 중 하나만 그려서 부위 하나에 종류(default, success, error)로 나눴다. 성공 글(success)은 당근 명세에 없는 우리 종류다. error는 쓰는 쪽이 고르는 값이 아니라 검증 오류가 있을 때 부품이 고른다. 라벨은 Label, 필수 표시는 RequiredMark의 부품 토큰이 맡는다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+  },
+  {
+    id: 'character-count',
+    description:
+      'CharacterCount(src/shared/ui/elements/CharacterCount.tsx)의 부품 토큰. 글자 크기·줄 높이와, 상한 안(default)과 상한을 넘었을 때(over)의 글자색을 둔다. 당근 SEED는 글자 수를 field 명세의 부위로 두고 넘으면 fg.critical로 바꾼다. 우리도 넘었을 때는 같은 이름을 가리키되 부품 파일이 따로 있어 묶음을 나눴다. 상한 안의 색은 당근이 지금 글자 수(fg.neutral)와 상한(fg.neutral-subtle)을 부위 둘로 나누는 것과 달리 지금 화면대로 한 색(fg.neutral-muted)이다. over는 쓰는 쪽이 고르는 값이 아니라 지금 길이가 상한을 넘으면 부품이 고른다. 숫자 폭 맞춤과 줄바꿈 막기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+  },
+  {
+    id: 'required-mark',
+    description:
+      'RequiredMark(src/shared/ui/atoms/required-mark.tsx)의 부품 토큰. 라벨 옆 필수 표시(별표)의 글자색과 라벨 글자와의 간격을 둔다. 당근 SEED는 필수 표시를 field 명세의 부위로 두고 fg.critical로 칠한다. 우리도 같은 색을 가리키되 부품 파일이 따로 있어 묶음을 나눴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
 ] as const satisfies readonly {
   id: TokenGroup;
@@ -3895,6 +3913,201 @@ export const TOKENS = [
     description: null,
     darkDescription: null,
   },
+  {
+    id: 'form-field.root.base.gap',
+    group: 'form-field',
+    name: 'root-base-gap',
+    part: null,
+    cssVar: '--bui-form-field-root-base-gap',
+    value: '0.5rem',
+    resolved: '0.5rem',
+    darkValue: null,
+    darkResolved: '0.5rem',
+    description: '라벨, 입력칸, 안내 글 사이.',
+    darkDescription: null,
+  },
+  {
+    id: 'form-field.message.base.font-size',
+    group: 'form-field',
+    name: 'message-base-font-size',
+    part: null,
+    cssVar: '--bui-form-field-message-base-font-size',
+    value: '0.875rem',
+    resolved: '0.875rem',
+    darkValue: null,
+    darkResolved: '0.875rem',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'form-field.message.base.line-height',
+    group: 'form-field',
+    name: 'message-base-line-height',
+    part: null,
+    cssVar: '--bui-form-field-message-base-line-height',
+    value: '1.25rem',
+    resolved: '1.25rem',
+    darkValue: null,
+    darkResolved: '1.25rem',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'form-field.message.base.font-weight',
+    group: 'form-field',
+    name: 'message-base-font-weight',
+    part: null,
+    cssVar: '--bui-form-field-message-base-font-weight',
+    value: '500',
+    resolved: '500',
+    darkValue: null,
+    darkResolved: '500',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'form-field.message.base.min-height',
+    group: 'form-field',
+    name: 'message-base-min-height',
+    part: null,
+    cssVar: '--bui-form-field-message-base-min-height',
+    value: '1.25rem',
+    resolved: '1.25rem',
+    darkValue: null,
+    darkResolved: '1.25rem',
+    description: '한 줄 높이. 글이 없어도 자리를 잡아 둘 때 아래 요소가 밀리지 않는다.',
+    darkDescription: null,
+  },
+  {
+    id: 'form-field.message.base.padding-left',
+    group: 'form-field',
+    name: 'message-base-padding-left',
+    part: null,
+    cssVar: '--bui-form-field-message-base-padding-left',
+    value: '0.125rem',
+    resolved: '0.125rem',
+    darkValue: null,
+    darkResolved: '0.125rem',
+    description: '입력칸 테두리 바로 아래에서 글이 딱 붙어 시작하지 않게 2px 띄운다.',
+    darkDescription: null,
+  },
+  {
+    id: 'form-field.message.variant.default.foreground',
+    group: 'form-field',
+    name: 'message-variant-default-foreground',
+    part: null,
+    cssVar: '--bui-form-field-message-variant-default-foreground',
+    value: 'var(--bui-color-fg-neutral-muted)',
+    resolved: 'oklch(0.542 0 0)',
+    darkValue: null,
+    darkResolved: 'oklch(0.708 0 0)',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'form-field.message.variant.success.foreground',
+    group: 'form-field',
+    name: 'message-variant-success-foreground',
+    part: null,
+    cssVar: '--bui-form-field-message-variant-success-foreground',
+    value: 'var(--bui-color-fg-positive)',
+    resolved: 'oklch(0.543 0.194 142)',
+    darkValue: null,
+    darkResolved: 'oklch(0.749 0.155 152)',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'form-field.message.variant.error.foreground',
+    group: 'form-field',
+    name: 'message-variant-error-foreground',
+    part: null,
+    cssVar: '--bui-form-field-message-variant-error-foreground',
+    value: 'var(--bui-color-fg-critical)',
+    resolved: 'oklch(0.577 0.245 27.325)',
+    darkValue: null,
+    darkResolved: 'oklch(0.704 0.191 22.216)',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'character-count.base.font-size',
+    group: 'character-count',
+    name: 'base-font-size',
+    part: null,
+    cssVar: '--bui-character-count-base-font-size',
+    value: '0.75rem',
+    resolved: '0.75rem',
+    darkValue: null,
+    darkResolved: '0.75rem',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'character-count.base.line-height',
+    group: 'character-count',
+    name: 'base-line-height',
+    part: null,
+    cssVar: '--bui-character-count-base-line-height',
+    value: '1rem',
+    resolved: '1rem',
+    darkValue: null,
+    darkResolved: '1rem',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'character-count.variant.default.foreground',
+    group: 'character-count',
+    name: 'variant-default-foreground',
+    part: null,
+    cssVar: '--bui-character-count-variant-default-foreground',
+    value: 'var(--bui-color-fg-neutral-muted)',
+    resolved: 'oklch(0.542 0 0)',
+    darkValue: null,
+    darkResolved: 'oklch(0.708 0 0)',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'character-count.variant.over.foreground',
+    group: 'character-count',
+    name: 'variant-over-foreground',
+    part: null,
+    cssVar: '--bui-character-count-variant-over-foreground',
+    value: 'var(--bui-color-fg-critical)',
+    resolved: 'oklch(0.577 0.245 27.325)',
+    darkValue: null,
+    darkResolved: 'oklch(0.704 0.191 22.216)',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'required-mark.base.foreground',
+    group: 'required-mark',
+    name: 'base-foreground',
+    part: null,
+    cssVar: '--bui-required-mark-base-foreground',
+    value: 'var(--bui-color-fg-critical)',
+    resolved: 'oklch(0.577 0.245 27.325)',
+    darkValue: null,
+    darkResolved: 'oklch(0.704 0.191 22.216)',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'required-mark.base.margin-left',
+    group: 'required-mark',
+    name: 'base-margin-left',
+    part: null,
+    cssVar: '--bui-required-mark-base-margin-left',
+    value: '0.25rem',
+    resolved: '0.25rem',
+    darkValue: null,
+    darkResolved: '0.25rem',
+    description: '라벨 글자와의 간격 4px. Label의 간격에 기대지 않고 직접 띄운다.',
+    darkDescription: null,
+  },
 ] as const satisfies readonly DesignToken[];
 
 /** 글자 크기를 정하는 토큰 이름. cn()이 이 이름들을 글자 색이 아니라 글자 크기로 알아야 한다(lib/tailwind/utils.ts) */
@@ -3951,4 +4164,7 @@ export const COMPONENT_TOKEN_GROUPS = [
   'checkbox',
   'switch',
   'label',
+  'form-field',
+  'character-count',
+  'required-mark',
 ] as const satisfies readonly TokenGroup[];

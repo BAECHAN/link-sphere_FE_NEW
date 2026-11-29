@@ -1,4 +1,5 @@
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { CHARACTER_COUNT_RECIPE } from '@baechan/ui/recipes/CharacterCount.recipe.gen';
 import { CommonUtil } from '@/shared/utils/common.util';
 
 export interface CharacterCountProps {
@@ -31,12 +32,14 @@ export interface CharacterCountProps {
 export function CharacterCount({ current, max, suffix, id, className }: CharacterCountProps) {
   const isOver = current > max;
 
+  // 글자 크기와 색은 부품 토큰(character-count.tokens.json)의 CHARACTER_COUNT_RECIPE, 여기에는 숫자 폭 맞춤과 줄바꿈 막기만 둔다
   return (
     <p
       id={id}
       className={cn(
-        'text-xs tabular-nums whitespace-nowrap',
-        isOver ? 'text-destructive' : 'text-muted-foreground',
+        'tabular-nums whitespace-nowrap',
+        CHARACTER_COUNT_RECIPE.base,
+        CHARACTER_COUNT_RECIPE.variant[isOver ? 'over' : 'default'],
         className
       )}
     >

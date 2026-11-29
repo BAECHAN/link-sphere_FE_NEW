@@ -1,0 +1,40 @@
+{
+  "character-count": {
+    "$description": "CharacterCount(src/shared/ui/elements/CharacterCount.tsx)의 부품 토큰. 글자 크기·줄 높이와, 상한 안(default)과 상한을 넘었을 때(over)의 글자색을 둔다. 당근 SEED는 글자 수를 field 명세의 부위로 두고 넘으면 fg.critical로 바꾼다. 우리도 넘었을 때는 같은 이름을 가리키되 부품 파일이 따로 있어 묶음을 나눴다. 상한 안의 색은 당근이 지금 글자 수(fg.neutral)와 상한(fg.neutral-subtle)을 부위 둘로 나누는 것과 달리 지금 화면대로 한 색(fg.neutral-muted)이다. over는 쓰는 쪽이 고르는 값이 아니라 지금 길이가 상한을 넘으면 부품이 고른다. 숫자 폭 맞춤과 줄바꿈 막기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$extensions": {
+      "baechan.ui": {
+        "file": "CharacterCount"
+      }
+    },
+    "base": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        }
+      }
+    },
+    "variant": {
+      "default": {
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.neutral-muted}"
+        }
+      },
+      "over": {
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.critical}"
+        }
+      }
+    }
+  }
+}

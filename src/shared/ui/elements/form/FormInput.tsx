@@ -73,7 +73,9 @@ export const FormInput = ({
         <Input
           id={name}
           required={required}
-          className={error ? 'border-destructive focus-visible:ring-destructive' : ''}
+          className={
+            error ? 'border-stroke-critical-solid focus-visible:ring-stroke-critical-solid' : ''
+          }
           hasValue={hasValue}
           onClear={enableClear ? handleClear : undefined}
           {...props}

@@ -3,6 +3,7 @@ import { Label } from '@/shared/ui/atoms/label';
 import { RequiredMark } from '@/shared/ui/atoms/required-mark';
 import { PropsWithChildren } from 'react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { FORM_FIELD_RECIPE } from '@baechan/ui/recipes/FormField.recipe.gen';
 
 export interface FormFieldProps extends PropsWithChildren {
   name: string;
@@ -39,17 +40,12 @@ export const FormField = ({
 
   const visibleError = hideErrorMessage ? undefined : error;
   const message = visibleError?.message ?? description;
-  const messageClassName = cn(
-    'text-sm font-medium',
-    visibleError
-      ? 'text-destructive'
-      : descriptionVariant === 'success'
-        ? 'text-success'
-        : 'text-muted-foreground'
-  );
+  // 검증 오류가 있으면 쓰는 쪽이 고른 종류보다 오류 색이 먼저다
+  const messageVariant = visibleError ? 'error' : descriptionVariant;
 
+  // 간격과 안내 글의 글자·색은 부품 토큰(form-field.tokens.json)의 FORM_FIELD_RECIPE, 여기에는 세로로 쌓는 배치만 둔다
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className={cn('flex flex-col', FORM_FIELD_RECIPE.root.base, className)}>
       {label && (
         <Label htmlFor={name}>
           <span>
@@ -60,9 +56,16 @@ export const FormField = ({
       )}
       {children}
       {(message || reserveDescriptionSpace) && (
-        // pl-0.5(2px) - 입력칸 테두리 바로 아래 텍스트가 딱 붙어 시작하면 살짝
+        // 왼쪽 2px 띄움(부품 토큰) - 입력칸 테두리 바로 아래 텍스트가 딱 붙어 시작하면 살짝
         // 답답해 보인다는 지적으로 추가(비밀번호 재설정 화면 검토 중 발견)
-        <p className={cn(messageClassName, 'min-h-5 pl-0.5')}>{message}</p>
+        <p
+          className={cn(
+            FORM_FIELD_RECIPE.message.base,
+            FORM_FIELD_RECIPE.message.variant[messageVariant]
+          )}
+        >
+          {message}
+        </p>
       )}
     </div>
   );

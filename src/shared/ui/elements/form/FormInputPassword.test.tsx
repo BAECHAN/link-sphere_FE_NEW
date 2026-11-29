@@ -112,7 +112,7 @@ describe('FormInputPassword', () => {
     await user.click(screen.getByRole('button', { name: 'submit' }));
 
     expect(screen.queryByText('mismatch')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('confirm')).toHaveClass('border-destructive');
+    expect(screen.getByLabelText('confirm')).toHaveClass('border-stroke-critical-solid');
     expect(screen.getByText('below')).toBeInTheDocument();
   });
 

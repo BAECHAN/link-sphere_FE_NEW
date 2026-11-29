@@ -736,6 +736,7 @@ const STATIC_UTILITIES = {
   'padding-y': { utility: 'py', scale: true },
   'padding-left': { utility: 'pl', scale: true },
   'padding-right': { utility: 'pr', scale: true },
+  'margin-left': { utility: 'ml', scale: true },
   width: { utility: 'w', scale: true },
   'min-height': { utility: 'min-h', scale: true },
   'border-top-width': { utility: 'border-t' },
