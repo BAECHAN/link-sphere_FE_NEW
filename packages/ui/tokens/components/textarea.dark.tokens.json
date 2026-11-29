@@ -1,0 +1,15 @@
+{
+  "textarea": {
+    "base": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.bg.neutral-weak-alpha}",
+        "$extensions": {
+          "baechan.ui": {
+            "alpha": 0.3
+          }
+        }
+      }
+    }
+  }
+}

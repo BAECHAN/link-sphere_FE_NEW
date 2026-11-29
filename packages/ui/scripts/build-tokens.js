@@ -734,10 +734,29 @@ const STATIC_UTILITIES = {
   square: { utility: 'size', scale: true },
   'padding-x': { utility: 'px', scale: true },
   'padding-y': { utility: 'py', scale: true },
+  'padding-left': { utility: 'pl', scale: true },
+  'padding-right': { utility: 'pr', scale: true },
+  width: { utility: 'w', scale: true },
+  'min-height': { utility: 'min-h', scale: true },
+  'border-top-width': { utility: 'border-t' },
   'icon-size': { utility: 'size', prefix: "[&_svg:not([class*='size-'])]:", scale: true },
+  // 쓰는 쪽이 글자색 클래스를 준 아이콘은 그대로 둔다
+  'icon-color': { utility: 'text', prefix: "[&_svg:not([class*='text-'])]:" },
   'disabled-opacity': { utility: 'opacity', prefix: 'disabled:' },
 };
-const STATE_PREFIXES = { hover: 'hover:', 'with-icon': 'has-[>svg]:' };
+// 입력 부품(2026-11-28 Phase 5b PR 10)부터: placeholder·selection·file은 입력칸의 가상 요소, checked·unchecked는
+// Radix의 켬·끔, no-value는 값을 고르지 않은 Radix 선택, focus는 키보드로 고른 Radix 선택 항목이다
+const STATE_PREFIXES = {
+  hover: 'hover:',
+  'with-icon': 'has-[>svg]:',
+  placeholder: 'placeholder:',
+  selection: 'selection:',
+  file: 'file:',
+  checked: 'data-[state=checked]:',
+  unchecked: 'data-[state=unchecked]:',
+  'no-value': 'data-[placeholder]:',
+  focus: 'focus:',
+};
 // Tailwind 4의 이름 붙은 글자 두께(theme.css --font-weight-*)
 const FONT_WEIGHT_NAMES = { 400: 'normal', 500: 'medium', 600: 'semibold', 700: 'bold' };
 
@@ -758,7 +777,7 @@ function toStaticClass(token, { dark }) {
   } else if (token.type === 'dimension') {
     const { value, unit } = raw;
 
-    if (base === 'border-width' && value === 1 && unit === 'px') {
+    if ((base === 'border-width' || base === 'border-top-width') && value === 1 && unit === 'px') {
       suffix = null;
     } else if (rule.scale && unit === 'rem' && Number.isInteger(value * 8)) {
       // Tailwind 간격 눈금(--spacing 0.25rem의 배수, 0.5 단위까지)
@@ -768,6 +787,9 @@ function toStaticClass(token, { dark }) {
     }
   } else if (token.type === 'fontWeight') {
     suffix = FONT_WEIGHT_NAMES[raw] ?? `[${raw}]`;
+  } else if (token.type === 'number' && base === 'line-height') {
+    // 글자 크기의 배수인 줄 높이. 1은 Tailwind의 leading-none이다
+    suffix = raw === 1 ? 'none' : `[${raw}]`;
   } else if (token.type === 'number') {
     suffix = String(toPercent(raw));
   } else {

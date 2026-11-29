@@ -1,6 +1,7 @@
 import { forwardRef } from 'react';
 
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { TEXTAREA_RECIPE } from '@baechan/ui/recipes/textarea.recipe.gen';
 
 const Textarea = forwardRef<HTMLTextAreaElement, React.ComponentProps<'textarea'>>(
   ({ className, ...props }, ref) => {
@@ -9,7 +10,12 @@ const Textarea = forwardRef<HTMLTextAreaElement, React.ComponentProps<'textarea'
         ref={ref}
         data-slot="textarea"
         className={cn(
-          'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 flex field-sizing-content min-h-16 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-s1 transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+          // 색·테두리·여백은 부품 토큰(textarea.tokens.json)의 TEXTAREA_RECIPE, 여기에는 배치·입력칸 공통 글자 크기·
+          // 키보드 초점·오류 표시만 둔다(input.tsx와 같다)
+          'flex field-sizing-content w-full text-base transition-[color,box-shadow] outline-none disabled:cursor-not-allowed md:text-sm',
+          TEXTAREA_RECIPE.base,
+          'focus-visible:border-stroke-focus-ring focus-visible:ring-stroke-focus-ring/50 focus-visible:ring-[3px]',
+          'aria-invalid:ring-stroke-critical-solid/20 dark:aria-invalid:ring-stroke-critical-solid/40 aria-invalid:border-stroke-critical-solid',
           className
         )}
         {...props}

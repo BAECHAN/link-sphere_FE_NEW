@@ -1,0 +1,26 @@
+{
+  "select": {
+    "trigger": {
+      "base": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.neutral-weak-alpha}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.3
+            }
+          }
+        },
+        "background-hover": {
+          "$type": "color",
+          "$value": "{color.bg.neutral-weak-alpha}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.5
+            }
+          }
+        }
+      }
+    }
+  }
+}

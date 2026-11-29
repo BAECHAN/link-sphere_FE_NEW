@@ -115,7 +115,7 @@ export function BookmarkPage() {
               {isMobile ? (
                 // 제목과 같은 줄에 두려고 글자 대신 ↕ 아이콘만 둔다. 기본(최신 북마크순)이 아니면 점을 찍고,
                 // 지금 정렬은 이름(aria-label)으로 알린다(docs/BOOKMARK.md §5 "모바일 정렬 아이콘").
-                // min-h-11 — SelectTrigger의 data-[size=default]:h-9가 높이를 36px로 묶어 최소 높이로 올린다.
+                // min-h-11 — SelectTrigger가 높이를 36px로 정해(부품 토큰 select.trigger.size.default) 최소 높이로 올린다.
                 // -mr-1.5는 44px 상자에서도 아이콘이 전과 같은 자리에 보이게 한다
                 <SelectTrigger
                   hideIcon

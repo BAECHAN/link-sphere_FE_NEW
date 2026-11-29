@@ -99,6 +99,16 @@
         "$value": "{palette.gray.100}",
         "$description": "옅은 채움(보조 버튼)."
       },
+      "neutral-weak-alpha": {
+        "$type": "color",
+        "$value": "{palette.gray.200}",
+        "$description": "입력칸 꼴 부품의 채움(꺼진 스위치의 트랙, 다크의 입력칸·선택·체크박스 바탕). 옛 shadcn 이름 input을 배경으로 쓰던 자리를 같은 값으로 옮겼다(2026-11-28 게이트 5 ③가). 이름은 당근 SEED의 bg.neutral-weak-alpha(옅은 반투명 회색 채움)를 따랐다. 당근은 두 모드 모두 반투명 회색이지만, 우리는 옛 값을 그대로 둬 라이트는 불투명 gray.200, 다크는 흰색 15%다. 쓰는 곳은 투명도 수식자를 붙여 쓰기도 한다."
+      },
+      "transparent": {
+        "$type": "color",
+        "$value": "{palette.transparent}",
+        "$description": "칠하지 않은 배경. 입력칸처럼 브라우저가 기본으로 칠하는 요소의 라이트 바탕을 부품 토큰에 적을 때 쓴다. 당근 SEED의 bg.transparent와 같다."
+      },
       "transparent-pressed": {
         "$type": "color",
         "$value": "{palette.gray.100}",

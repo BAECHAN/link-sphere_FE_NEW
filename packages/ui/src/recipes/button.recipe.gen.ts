@@ -10,10 +10,10 @@ export const BUTTON_RECIPE = {
     destructive:
       'bg-bg-critical-solid dark:bg-bg-critical-solid/60 hover:bg-bg-critical-solid/90 dark:hover:bg-bg-critical-solid/60 text-fg-on-critical-solid focus-visible:ring-stroke-critical-solid/20 dark:focus-visible:ring-stroke-critical-solid/40',
     outline:
-      'bg-bg-layer-basement dark:bg-input/30 hover:bg-bg-transparent-pressed dark:hover:bg-input/50 hover:text-accent-foreground border-stroke-neutral-weak dark:border-input border shadow-s1',
-    secondary: 'bg-bg-neutral-weak hover:bg-bg-neutral-weak/80 text-secondary-foreground',
+      'bg-bg-layer-basement dark:bg-bg-neutral-weak-alpha/30 hover:bg-bg-transparent-pressed dark:hover:bg-bg-neutral-weak-alpha/50 hover:text-fg-neutral border-stroke-neutral-weak border shadow-s1',
+    secondary: 'bg-bg-neutral-weak hover:bg-bg-neutral-weak/80 text-fg-neutral',
     ghost:
-      'hover:bg-bg-transparent-pressed dark:hover:bg-bg-transparent-pressed/50 hover:text-accent-foreground',
+      'hover:bg-bg-transparent-pressed dark:hover:bg-bg-transparent-pressed/50 hover:text-fg-neutral',
     link: 'text-fg-brand',
   },
   size: {
