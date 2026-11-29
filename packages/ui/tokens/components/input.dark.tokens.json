@@ -1,0 +1,18 @@
+{
+  "input": {
+    "root": {
+      "base": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.neutral-weak-alpha}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.3
+            }
+          },
+          "$description": "다크에서는 입력칸 바탕을 옅게 칠한다."
+        }
+      }
+    }
+  }
+}

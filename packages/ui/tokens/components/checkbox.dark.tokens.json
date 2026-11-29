@@ -1,0 +1,20 @@
+{
+  "checkbox": {
+    "base": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.bg.neutral-weak-alpha}",
+        "$extensions": {
+          "baechan.ui": {
+            "alpha": 0.3
+          }
+        }
+      },
+      "background-checked": {
+        "$type": "color",
+        "$value": "{color.bg.brand-solid}",
+        "$description": "다크의 꺼짐 바탕보다 앞서도록 다크에도 한 번 더 적는다."
+      }
+    }
+  }
+}

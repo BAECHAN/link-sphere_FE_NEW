@@ -16,6 +16,7 @@
       "layer-floating": { "$type": "color", "$value": "{palette.gray.900}" },
       "neutral-muted": { "$type": "color", "$value": "{palette.gray.800}" },
       "neutral-weak": { "$type": "color", "$value": "{palette.gray.800}" },
+      "neutral-weak-alpha": { "$type": "color", "$value": "{palette.white-alpha.15}" },
       "transparent-pressed": { "$type": "color", "$value": "{palette.gray.800}" },
       "brand-solid": { "$type": "color", "$value": "{palette.gray.200}" },
       "critical-solid": { "$type": "color", "$value": "{palette.red.400}" },

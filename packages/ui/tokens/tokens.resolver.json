@@ -17,7 +17,13 @@
         { "$ref": "timing-function.tokens.json" },
         { "$ref": "shadow.tokens.json" },
         { "$ref": "spacing.tokens.json" },
-        { "$ref": "components/button.tokens.json" }
+        { "$ref": "components/button.tokens.json" },
+        { "$ref": "components/input.tokens.json" },
+        { "$ref": "components/textarea.tokens.json" },
+        { "$ref": "components/select.tokens.json" },
+        { "$ref": "components/checkbox.tokens.json" },
+        { "$ref": "components/switch.tokens.json" },
+        { "$ref": "components/label.tokens.json" }
       ]
     }
   },
@@ -28,7 +34,11 @@
         "dark": [
           { "$ref": "color.dark.tokens.json" },
           { "$ref": "shadcn.dark.tokens.json" },
-          { "$ref": "components/button.dark.tokens.json" }
+          { "$ref": "components/button.dark.tokens.json" },
+          { "$ref": "components/input.dark.tokens.json" },
+          { "$ref": "components/textarea.dark.tokens.json" },
+          { "$ref": "components/select.dark.tokens.json" },
+          { "$ref": "components/checkbox.dark.tokens.json" }
         ]
       },
       "default": "light"

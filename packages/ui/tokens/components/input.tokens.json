@@ -1,0 +1,94 @@
+{
+  "input": {
+    "$description": "Input(src/shared/ui/atoms/input.tsx)의 부품 토큰(라이트). 부위는 입력칸(root)과 지우기 버튼(clear-button)이다. 당근 SEED의 텍스트 입력 명세처럼 테두리는 stroke.neutral-weak, 안내 글자는 fg.placeholder를 가리킨다. 옛 shadcn 이름 input을 테두리로 쓰던 자리는 stroke.neutral-weak로 합쳤다(다크 흰색 15%에서 10%, 2026-11-28 게이트 5 ②). 배치, 글자 크기(모바일에서 16px로 두어 iOS가 화면을 키우지 않게 하는 입력칸 공통 규칙), 다른 부품과 함께 쓰는 키보드 초점·오류 표시는 부품 파일에 남긴다(Button과 같다, 2026-11-28 게이트 4). 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.",
+    "root": {
+      "base": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.transparent}"
+        },
+        "background-selection": {
+          "$type": "color",
+          "$value": "{color.bg.brand-solid}"
+        },
+        "foreground-selection": {
+          "$type": "color",
+          "$value": "{color.fg.on-brand-solid}"
+        },
+        "foreground-placeholder": {
+          "$type": "color",
+          "$value": "{color.fg.placeholder}"
+        },
+        "foreground-file": {
+          "$type": "color",
+          "$value": "{color.fg.neutral}",
+          "$description": "파일 고르기 입력칸의 버튼 글자."
+        },
+        "border-color": {
+          "$type": "color",
+          "$value": "{color.stroke.neutral-weak}"
+        },
+        "border-width": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "px"
+          }
+        },
+        "radius": {
+          "$type": "dimension",
+          "$value": "{radius.md}"
+        },
+        "shadow": {
+          "$type": "shadow",
+          "$value": "{shadow.s1}"
+        },
+        "height": {
+          "$type": "dimension",
+          "$value": {
+            "value": 2.25,
+            "unit": "rem"
+          }
+        },
+        "padding-left": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.75,
+            "unit": "rem"
+          }
+        },
+        "padding-right": {
+          "$type": "dimension",
+          "$value": {
+            "value": 2,
+            "unit": "rem"
+          },
+          "$description": "지우기 버튼 자리까지 비운다."
+        },
+        "padding-y": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.25,
+            "unit": "rem"
+          }
+        },
+        "disabled-opacity": {
+          "$type": "number",
+          "$value": 0.5
+        }
+      }
+    },
+    "clear-button": {
+      "base": {
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.neutral-muted}"
+        },
+        "foreground-hover": {
+          "$type": "color",
+          "$value": "{color.fg.neutral}"
+        }
+      }
+    }
+  }
+}

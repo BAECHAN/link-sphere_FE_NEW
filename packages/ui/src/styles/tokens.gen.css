@@ -24,6 +24,8 @@
   --color-bg-layer-floating: var(--bui-color-bg-layer-floating);
   --color-bg-neutral-muted: var(--bui-color-bg-neutral-muted);
   --color-bg-neutral-weak: var(--bui-color-bg-neutral-weak);
+  --color-bg-neutral-weak-alpha: var(--bui-color-bg-neutral-weak-alpha);
+  --color-bg-transparent: var(--bui-color-bg-transparent);
   --color-bg-transparent-pressed: var(--bui-color-bg-transparent-pressed);
   --color-bg-brand-solid: var(--bui-color-bg-brand-solid);
   --color-bg-critical-solid: var(--bui-color-bg-critical-solid);
@@ -180,6 +182,7 @@
   --bui-color-palette-gray-900: oklch(0.205 0 0);
   --bui-color-palette-gray-950: oklch(0.145 0 0);
   --bui-color-palette-black: oklch(0 0 0);
+  --bui-color-palette-transparent: oklch(0 0 0 / 0%);
   --bui-color-palette-white-alpha-10: oklch(1 0 0 / 10%);
   --bui-color-palette-white-alpha-15: oklch(1 0 0 / 15%);
   --bui-color-palette-red-400: oklch(0.704 0.191 22.216);
@@ -208,6 +211,8 @@
   --bui-color-bg-layer-floating: var(--bui-color-palette-white);
   --bui-color-bg-neutral-muted: var(--bui-color-palette-gray-100);
   --bui-color-bg-neutral-weak: var(--bui-color-palette-gray-100);
+  --bui-color-bg-neutral-weak-alpha: var(--bui-color-palette-gray-200);
+  --bui-color-bg-transparent: var(--bui-color-palette-transparent);
   --bui-color-bg-transparent-pressed: var(--bui-color-palette-gray-100);
   --bui-color-bg-brand-solid: var(--bui-color-palette-gray-900);
   --bui-color-bg-critical-solid: var(--bui-color-palette-red-600);
@@ -264,6 +269,7 @@
   --bui-color-bg-layer-floating: var(--bui-color-palette-gray-900);
   --bui-color-bg-neutral-muted: var(--bui-color-palette-gray-800);
   --bui-color-bg-neutral-weak: var(--bui-color-palette-gray-800);
+  --bui-color-bg-neutral-weak-alpha: var(--bui-color-palette-white-alpha-15);
   --bui-color-bg-transparent-pressed: var(--bui-color-palette-gray-800);
   --bui-color-bg-brand-solid: var(--bui-color-palette-gray-200);
   --bui-color-bg-critical-solid: var(--bui-color-palette-red-400);

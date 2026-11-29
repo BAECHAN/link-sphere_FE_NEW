@@ -48,6 +48,11 @@
       "$type": "color",
       "$value": { "colorSpace": "oklch", "components": [0, 0, 0] }
     },
+    "transparent": {
+      "$type": "color",
+      "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0 },
+      "$description": "완전히 투명한 색. 당근 SEED의 bg.transparent(#00000000)와 같은 값이다. 모드와 무관하다."
+    },
     "white-alpha": {
       "10": {
         "$type": "color",

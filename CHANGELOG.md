@@ -94,6 +94,14 @@
 
 ### Changed
 
+- `shared` 다크 입력칸·선택·체크박스 테두리를 옅게, 선택 항목·버튼 글자를 진하게
+  <details><summary>배경·구현</summary>
+
+  디자인 토큰 2단계 Phase 5b의 PR 10(입력 부품)이다. 입력칸·여러 줄 입력·선택·체크박스·스위치·라벨이 Button(#705)처럼 부품 토큰(`packages/ui/tokens/components/`)에서 만든 레시피(`packages/ui/src/recipes/`)를 읽는다. 화면이 바뀌는 것은 게이트 5(2026-11-28 사용자 결정)에서 정한 둘뿐이다. ① 선택 목록에서 키보드로 고른 항목, 버튼 outline·ghost의 호버 글자, secondary 버튼 글자가 라이트에서 gray.900 → gray.950(본문 글자 `fg.neutral`, 당근 menu-item·select-item과 같음). ② 다크에서 입력칸·여러 줄 입력·선택 트리거·체크박스·outline 버튼의 테두리가 흰색 15% → 10%(카드와 같은 선 `stroke.neutral-weak`, 당근 텍스트 입력 명세와 같음). 배경으로 쓰던 옛 이름 `input`은 같은 값의 새 의미 색 `bg.neutral-weak-alpha`로, 입력칸 라이트 바탕은 새 의미 색 `bg.transparent`로 옮겨 화면이 그대로다. ②의 결과로 다크 outline 버튼의 키보드 포커스 테두리도 라이트·입력칸처럼 포커스 링 색으로 보인다. 전에는 다크 테두리 지정이 CSS에서 뒤에 와 포커스 테두리를 가렸다(2026-11-29 사용자 확인). 선택 구분선은 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로). 생성기에 상태 꼬리 7개와 속성 6개를 더했다. 선택 트리거의 높이는 크기마다 클래스 하나라, 쓰는 쪽이 높이 클래스를 넘기면 이제 그쪽이 이긴다(앱에는 그런 곳이 없고, Storybook의 선택 `IconOnly` 스토리만 36px → 32px가 됐다).
+  (`packages/ui/tokens/components/{input,textarea,select,checkbox,switch,label}.tokens.json`(신규)·`.dark.tokens.json`(신규 4), `packages/ui/tokens/components/button*.tokens.json`, `packages/ui/tokens/color*.tokens.json`, `packages/ui/tokens/palette.tokens.json`, `packages/ui/scripts/build-tokens.js`, `packages/ui/src/recipes/*.recipe.gen.ts`, `src/shared/ui/atoms/{input,textarea,select,checkbox,switch,label}.tsx`, `src/shared/ui/ApiContract.test.tsx`, `docs/DESIGN-SYSTEM.md`, `docs/DECISIONS.md`, [PR #708](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/708))
+
+  </details>
+
 - `shared` 앱 화면의 색 클래스를 새 이름으로 옮기고 최근 검색에서 고른 줄 글자를 진하게
   <details><summary>배경·구현</summary>
 

@@ -1,6 +1,6 @@
 {
   "button": {
-    "$description": "Button(packages/ui/src/atoms/button.tsx)의 부품 토큰(라이트). 당근(SEED)의 부품 명세(action-button.yaml)처럼 변형(variant)·크기(size)마다 부위의 값을 적는다. 상태는 이름 꼬리(-hover, -with-icon)로 붙인다. 색은 의미 색(color)을 가리키고, 아직 의미 색과 값이 다른 옛 이름 세 개(accent-foreground, secondary-foreground, input)만 shadcn을 가리킨다. 투명도는 DTCG에 별칭+투명도 꼴이 없어 $extensions의 baechan.ui.alpha로 적는다. 다크에서 달라지는 값은 button.dark.tokens.json에 있다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/button.recipe.gen.ts에 쓴다. 그 파일은 button.tsx만 가져다 쓴다(2026-11-28 게이트 4).",
+    "$description": "Button(packages/ui/src/atoms/button.tsx)의 부품 토큰(라이트). 당근(SEED)의 부품 명세(action-button.yaml)처럼 변형(variant)·크기(size)마다 부위의 값을 적는다. 상태는 이름 꼬리(-hover, -with-icon)로 붙인다. 색은 의미 색(color)을 가리킨다. 처음에 남겨 둔 옛 이름 셋은 2026-11-28 게이트 5에서 옮겼다(보조 글자 둘은 fg.neutral, 다크 테두리는 stroke.neutral-weak, 다크 바탕은 같은 값의 bg.neutral-weak-alpha). 투명도는 DTCG에 별칭+투명도 꼴이 없어 $extensions의 baechan.ui.alpha로 적는다. 다크에서 달라지는 값은 button.dark.tokens.json에 있다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/button.recipe.gen.ts에 쓴다. 그 파일은 button.tsx만 가져다 쓴다(2026-11-28 게이트 4).",
     "base": {
       "radius": { "$type": "dimension", "$value": "{radius.md}" },
       "font-size": {
@@ -41,7 +41,7 @@
       "outline": {
         "background": { "$type": "color", "$value": "{color.bg.layer-basement}" },
         "background-hover": { "$type": "color", "$value": "{color.bg.transparent-pressed}" },
-        "foreground-hover": { "$type": "color", "$value": "{shadcn.accent-foreground}" },
+        "foreground-hover": { "$type": "color", "$value": "{color.fg.neutral}" },
         "border-color": { "$type": "color", "$value": "{color.stroke.neutral-weak}" },
         "border-width": { "$type": "dimension", "$value": { "value": 1, "unit": "px" } },
         "shadow": { "$type": "shadow", "$value": "{shadow.s1}" }
@@ -53,11 +53,11 @@
           "$value": "{color.bg.neutral-weak}",
           "$extensions": { "baechan.ui": { "alpha": 0.8 } }
         },
-        "foreground": { "$type": "color", "$value": "{shadcn.secondary-foreground}" }
+        "foreground": { "$type": "color", "$value": "{color.fg.neutral}" }
       },
       "ghost": {
         "background-hover": { "$type": "color", "$value": "{color.bg.transparent-pressed}" },
-        "foreground-hover": { "$type": "color", "$value": "{shadcn.accent-foreground}" }
+        "foreground-hover": { "$type": "color", "$value": "{color.fg.neutral}" }
       },
       "link": {
         "foreground": { "$type": "color", "$value": "{color.fg.brand}" }

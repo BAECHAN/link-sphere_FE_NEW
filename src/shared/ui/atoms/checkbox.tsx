@@ -2,6 +2,7 @@ import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import { Check } from 'lucide-react';
 
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { CHECKBOX_RECIPE } from '@baechan/ui/recipes/checkbox.recipe.gen';
 import { forwardRef } from 'react';
 
 const Checkbox = forwardRef<
@@ -11,7 +12,11 @@ const Checkbox = forwardRef<
   <CheckboxPrimitive.Root
     ref={ref}
     className={cn(
-      'peer border-input dark:bg-input/30 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:data-[state=checked]:bg-primary data-[state=checked]:border-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-4 shrink-0 rounded-[4px] border shadow-s1 transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
+      // 꺼짐·켜짐의 색과 크기는 부품 토큰(checkbox.tokens.json)의 CHECKBOX_RECIPE, 여기에는 배치와 키보드 초점·오류 표시만 둔다
+      'peer shrink-0 transition-shadow outline-none disabled:cursor-not-allowed',
+      CHECKBOX_RECIPE.base,
+      'focus-visible:border-stroke-focus-ring focus-visible:ring-stroke-focus-ring/50 focus-visible:ring-[3px]',
+      'aria-invalid:ring-stroke-critical-solid/20 dark:aria-invalid:ring-stroke-critical-solid/40 aria-invalid:border-stroke-critical-solid',
       className
     )}
     {...props}

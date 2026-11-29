@@ -1,6 +1,7 @@
 import { forwardRef, useRef } from 'react';
 
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { INPUT_RECIPE } from '@baechan/ui/recipes/input.recipe.gen';
 import { Button } from '@baechan/ui/atoms/button';
 import { useMergedRef } from '@/shared/hooks/useMergedRef';
 import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
@@ -36,10 +37,14 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={mergedRef}
           type={type}
+          // 입력칸만의 결정(색·테두리·높이·여백)은 부품 토큰(packages/ui/tokens/components/input.tokens.json)에서 만든
+          // INPUT_RECIPE가 갖는다. 여기에는 배치, 입력칸 공통 글자 크기(모바일 16px), 파일 버튼의 모양 초기화, 다른 부품과
+          // 함께 쓰는 키보드 초점·오류 표시만 둔다(docs/DESIGN-SYSTEM.md §5 "부품 토큰")
           className={cn(
-            'file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input h-9 w-full min-w-0 rounded-md border bg-transparent pl-3 pr-8 py-1 text-base shadow-s1 transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
-            'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
-            'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive',
+            'w-full min-w-0 text-base transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed md:text-sm',
+            INPUT_RECIPE.root.base,
+            'focus-visible:border-stroke-focus-ring focus-visible:ring-stroke-focus-ring/50 focus-visible:ring-[3px]',
+            'aria-invalid:ring-stroke-critical-solid/20 dark:aria-invalid:ring-stroke-critical-solid/40 aria-invalid:border-stroke-critical-solid',
             className
           )}
           {...props}
@@ -50,7 +55,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             variant="ghost"
             size="icon-sm"
             onClick={handleClear}
-            className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full text-muted-foreground hover:text-foreground"
+            className={cn(
+              'absolute right-1 top-1/2 -translate-y-1/2 rounded-full',
+              INPUT_RECIPE['clear-button'].base
+            )}
           >
             <X className="size-4" />
             <span className="sr-only">{uiTexts.input.clear}</span>
