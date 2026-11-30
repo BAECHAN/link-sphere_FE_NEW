@@ -2,6 +2,7 @@ import { ImageOff } from 'lucide-react';
 import { forwardRef, useState } from 'react';
 import { hasImageFailed, recordImageFailure } from '@baechan/ui/lib/image/failedImageCache';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { LINK_THUMBNAIL_RECIPE } from '@baechan/ui/recipes/link-thumbnail.recipe.gen';
 
 interface LinkThumbnailProps extends Omit<React.ComponentPropsWithoutRef<'div'>, 'children'> {
   src?: string | null;
@@ -28,6 +29,10 @@ interface LinkThumbnailProps extends Omit<React.ComponentPropsWithoutRef<'div'>,
  * 밀려 올라와 레이아웃 시프트가 생기고, 그 순간 마우스가 고정돼 있어도 커서 아래 있던
  * 요소가 바뀌어 pointer/default가 반복 전환되는 문제가 있었다(2026-09-11, Playwright로
  * 마우스 고정 좌표를 이미지 성공/실패 조건만 바꿔 재현 — 41개 지점 중 30개에서 전환 확인).
+ *
+ * 자리의 바탕과 안내 아이콘의 크기·색은 부품 토큰(link-thumbnail.tokens.json)의 LINK_THUMBNAIL_RECIPE가 갖는다. 여기에는
+ * 자리 기준(relative), 16:9 비율, 가로 폭, 넘치는 그림 자르기, 안내 아이콘 칸의 채우기와 가운데 맞춤, 그림의 채우기만 둔다
+ * (docs/DESIGN-SYSTEM.md §5 "부품 토큰").
  */
 const LinkThumbnail = forwardRef<HTMLDivElement, LinkThumbnailProps>(
   ({ src, alt, className, imageClassName, priority = false, ...props }, ref) => {
@@ -58,12 +63,16 @@ const LinkThumbnail = forwardRef<HTMLDivElement, LinkThumbnailProps>(
     return (
       <div
         ref={ref}
-        className={cn('relative aspect-video w-full overflow-hidden bg-muted', className)}
+        className={cn(
+          'relative aspect-video w-full overflow-hidden',
+          LINK_THUMBNAIL_RECIPE.root.base,
+          className
+        )}
         {...props}
       >
         {showFallback ? (
           <div className="flex h-full w-full items-center justify-center">
-            <ImageOff className="h-7 w-7 text-muted-foreground" />
+            <ImageOff className={LINK_THUMBNAIL_RECIPE.icon.base} />
           </div>
         ) : (
           <img

@@ -10,7 +10,7 @@ export function AuthLayout({ children }: Readonly<AuthLayoutProps>) {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center bg-background p-4"
+      className="min-h-screen flex items-center justify-center bg-bg-layer-basement p-4"
       aria-label={uiTexts.authLayout.root}
     >
       <div className="w-full max-w-480" aria-label={uiTexts.authLayout.content}>

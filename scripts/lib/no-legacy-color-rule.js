@@ -1,7 +1,7 @@
 // 옛 shadcn 색 이름의 클래스를 막는 ESLint 규칙(eslint.config.js의 custom-tailwind/no-legacy-color).
 // 옛 이름 27개는 새 의미 색(fg·bg·stroke)의 별칭으로 계속 동작하지만, 쓰는 곳을 새 이름으로 옮긴 층부터 다시 들이지
-// 않게 막는다(2026-11-27 게이트 3 ④, docs/DESIGN-SYSTEM.md §5 "색 이름"). 앱 층은 PR 7에서 옮겼고, 공용 UI 부품은
-// 5단계에서 옮긴 뒤 같은 규칙을 건다.
+// 않게 막는다(2026-11-27 게이트 3 ④, docs/DESIGN-SYSTEM.md §5 "색 이름"). 앱 층은 PR 7에서, 공용 UI 부품(src/shared,
+// packages/ui)은 2026-11-30 Phase 5b PR 14에서 옮기고 같은 규칙을 걸었다. 스토리·테스트는 대상 밖이다.
 // 목록이 원본(packages/ui/tokens/shadcn.tokens.json)과 같은지는 단위 테스트가 본다
 // (src/test/scripts/no-legacy-color-rule.test.ts). no-raw-color-rule.js와 같은 이유로 설정 파일 밖에 둔다.
 // 패키지는 import하지 않는다 - dependency-cruiser가 이 디렉터리 안까지 따라간다.

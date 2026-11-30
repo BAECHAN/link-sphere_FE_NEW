@@ -790,6 +790,7 @@ const STATIC_UTILITIES = {
   width: { utility: 'w', scale: true },
   'min-width': { utility: 'min-w', scale: true },
   'min-height': { utility: 'min-h', scale: true },
+  'max-height': { utility: 'max-h', scale: true },
   'border-top-width': { utility: 'border-t' },
   'icon-size': { utility: 'size', prefix: "[&_svg:not([class*='size-'])]:", scale: true },
   // 쓰는 쪽이 글자색 클래스를 준 아이콘은 그대로 둔다

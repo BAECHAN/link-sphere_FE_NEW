@@ -27,7 +27,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-stroke-neutral-weak outline-stroke-focus-ring/50;
   }
 }
 

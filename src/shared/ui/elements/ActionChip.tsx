@@ -1,6 +1,7 @@
 import { forwardRef } from 'react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { Button } from '@baechan/ui/atoms/button';
+import { ACTION_CHIP_RECIPE } from '@baechan/ui/recipes/ActionChip.recipe.gen';
 
 // type·children은 이 부품이 정한다 - 쓰는 쪽이 바꿀 수 없게 타입에서 뺀다(docs/DESIGN-SYSTEM-PRINCIPLES.md §1.4)
 export interface ActionChipProps extends Omit<
@@ -24,6 +25,10 @@ export interface ActionChipProps extends Omit<
  *
  * 칩 모양은 그대로 두고 버튼의 py-0.5 -my-0.5로 누르는 영역만 24px 이상으로 넓힌다 - 카드 전체가
  * 링크인 자리에서는 WCAG 2.5.8 간격 예외를 받을 수 없어서다(docs/SEARCH.md).
+ *
+ * 눈에 보이는 칩의 색·테두리 두께·여백·간격·글자는 부품 토큰(action-chip.tokens.json)의 ACTION_CHIP_RECIPE가 갖는다. 여기에는
+ * 버튼의 누르는 영역 덧칠·알약 모양·호버 묶음 이름, 칩의 배치, 폭을 내용에 맞춤, 줄어듦 막기, 알약 모양, 투명 테두리 색, 넘침
+ * 자르기, 줄바꿈·글자 선택 막기, 전환, 호버 때 밑줄과 그 간격만 둔다(docs/DESIGN-SYSTEM.md §5 "부품 토큰").
  */
 export const ActionChip = forwardRef<HTMLButtonElement, ActionChipProps>(
   ({ label, onClick, className, labelClassName, ...props }, ref) => (
@@ -37,7 +42,8 @@ export const ActionChip = forwardRef<HTMLButtonElement, ActionChipProps>(
     >
       <span
         className={cn(
-          'inline-flex items-center justify-center gap-1 w-fit shrink-0 overflow-hidden rounded-full border border-transparent bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground whitespace-nowrap select-none transition-[color,box-shadow] group-hover:underline underline-offset-2',
+          'inline-flex items-center justify-center w-fit shrink-0 overflow-hidden rounded-full border-transparent whitespace-nowrap select-none transition-[color,box-shadow] group-hover:underline underline-offset-2',
+          ACTION_CHIP_RECIPE.base,
           labelClassName
         )}
       >
