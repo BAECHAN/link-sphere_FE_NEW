@@ -391,8 +391,8 @@ skill에 있다. 값은 전과 같아 화면은 바뀌지 않는다(§9 2026-11-
 
 범용 의미 색에 당근 꼴의 새 이름 32개를 더하고, shadcn/ui에서 온 옛 이름 27개는 새 이름(셋은 팔레트)을 가리키는 별칭으로
 돌렸다. 이 단계에서는 쓰는 곳을 바꾸지 않아 화면은 같다(§9 2026-11-27 "색 이름"). 앱 층은 PR 7에서 새 이름으로 옮겼고(아래
-"앱 층 옮기기"), 공용 UI는 5단계에서 부품 토큰을 넣을 때 옮긴다([2단계 계획](./plans/2026-11-24-design-tokens-stage2.md)
-Phase 4·5). 이름·값·옛 이름 대응은 [토큰 표](./DESIGN-TOKENS.md) "의미 색"·"옛 shadcn 이름(별칭)"에 있다.
+"앱 층 옮기기"), 공용 UI는 5단계에서 부품 토큰을 넣으며 옮겼다([2단계 계획](./plans/2026-11-24-design-tokens-stage2.md)
+Phase 4·5. 마지막 묶음은 2026-11-30 Phase 5b PR 14, 아래 "부품 토큰"). 이름·값·옛 이름 대응은 [토큰 표](./DESIGN-TOKENS.md) "의미 색"·"옛 shadcn 이름(별칭)"에 있다.
 
 - **당근은** 색 이름을 속성·역할·변형·상태 순으로 짓는다. [색 역할 문서](https://seed-design.io/llms/foundations/color/color-role.txt)는
   _"Property(속성), Role(역할), Variant(변형), State(상태)"_ 로 적는다. 속성은 `fg`(글자)·`bg`(배경)·`stroke`(선)이고, Tailwind 4
@@ -406,12 +406,12 @@ Phase 4·5). 이름·값·옛 이름 대응은 [토큰 표](./DESIGN-TOKENS.md) 
 
 2026-11-27 게이트 3에서 사용자가 정한 것(질문과 답은 계획 결과 블록):
 
-| 정한 것      | 내용                                                                                                                                        | 이유                                                                                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| 브랜드 색    | shadcn의 `primary`는 `brand`가 된다. 배경 `bg.brand-solid`, 글자 `fg.brand`, 선 `stroke.brand-solid`, 그 배경 위 글자 `fg.on-brand-solid`   | 값이 바뀌지 않고, 나중에 브랜드에 색을 넣을 때 한 곳만 고친다. `neutral`로 두면 브랜드 글자가 본문 글자(`fg.neutral`)와 값이 달라 합칠 수 없다 |
-| 클래스 꼴    | (가) 당근 그대로. 유틸리티 뒤에 속성부터 붙인다. 배경 클래스는 `bg`가 두 번 나온다                                                          | 당근 공식 테마와 같고 Tailwind 문서에 있는 `--color-*` 이름공간만 쓴다. 대신 속성과 색 종류가 어긋난 짝을 막는 린트를 새로 쓴다                |
-| 변수 접두사  | 색의 원시 변수에 `--bui-`를 붙인다: `--bui-color-fg-neutral`, `--bui-color-palette-gray-900`. 시간·곡선·그림자·간격 변수 이름은 그대로 둔다 | 당근의 `--seed-`와 같은 방식이고, 다른 앱에 패키지를 넣어도 변수 이름이 부딪히지 않는다                                                        |
-| 옛 이름 린트 | 층을 다 옮긴 뒤 옛 shadcn 이름을 막는다: 앱 층은 PR 7 끝(`custom-tailwind/no-legacy-color`로 걸었다), 공용 UI는 5단계 끝                    | 별칭은 계속 동작하지만, 옮긴 층에 새 코드가 옛 이름을 다시 들이지 않게 한다                                                                    |
+| 정한 것      | 내용                                                                                                                                                                       | 이유                                                                                                                                           |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 브랜드 색    | shadcn의 `primary`는 `brand`가 된다. 배경 `bg.brand-solid`, 글자 `fg.brand`, 선 `stroke.brand-solid`, 그 배경 위 글자 `fg.on-brand-solid`                                  | 값이 바뀌지 않고, 나중에 브랜드에 색을 넣을 때 한 곳만 고친다. `neutral`로 두면 브랜드 글자가 본문 글자(`fg.neutral`)와 값이 달라 합칠 수 없다 |
+| 클래스 꼴    | (가) 당근 그대로. 유틸리티 뒤에 속성부터 붙인다. 배경 클래스는 `bg`가 두 번 나온다                                                                                         | 당근 공식 테마와 같고 Tailwind 문서에 있는 `--color-*` 이름공간만 쓴다. 대신 속성과 색 종류가 어긋난 짝을 막는 린트를 새로 쓴다                |
+| 변수 접두사  | 색의 원시 변수에 `--bui-`를 붙인다: `--bui-color-fg-neutral`, `--bui-color-palette-gray-900`. 시간·곡선·그림자·간격 변수 이름은 그대로 둔다                                | 당근의 `--seed-`와 같은 방식이고, 다른 앱에 패키지를 넣어도 변수 이름이 부딪히지 않는다                                                        |
+| 옛 이름 린트 | 층을 다 옮긴 뒤 옛 shadcn 이름을 막는다: 앱 층은 PR 7 끝(`custom-tailwind/no-legacy-color`로 걸었다), 공용 UI는 5단계 끝(2026-11-30 Phase 5b PR 14에서 같은 규칙을 걸었다) | 별칭은 계속 동작하지만, 옮긴 층에 새 코드가 옛 이름을 다시 들이지 않게 한다                                                                    |
 
 ```mermaid
 flowchart LR
@@ -419,7 +419,7 @@ flowchart LR
     C["color.tokens.json · color.dark.tokens.json<br/>fg 14 · bg 12 · stroke 6<br/>--bui-color-fg-* 등"]
     S["shadcn.tokens.json · shadcn.dark.tokens.json<br/>옛 이름 27개(별칭)<br/>--background 등, 이름은 예전 그대로"]
     T["@theme inline<br/>새 이름 32개<br/>옛 이름 27개(키는 예전 그대로)"]
-    U["클래스<br/>새 이름: 앱 층(PR 7)<br/>옛 이름: 공용 UI(5단계까지)"]
+    U["클래스<br/>새 이름: 앱 층(PR 7), 공용 UI 부품(Phase 5b)<br/>옛 이름: 공용 UI의 스토리·테스트 일부"]
     P --> C
     P -->|"예외 3개"| S
     C --> S
@@ -437,7 +437,8 @@ flowchart LR
   규칙은 한 글자도 바뀌지 않는다. 이름만 있으면 `bg`, `-foreground`로 끝나면 `fg`, `border`·`input`·`ring`이면 `stroke`의 의미
   색을 가리킨다. 예외 셋은 같은 값의 의미 색이 없어 팔레트를 가리킨다. `secondary-foreground`·`accent-foreground`(라이트 gray-900)는
   본문 글자 `fg.neutral`(gray-950)과 합칠지 PR 7 시작 때 미리보기로 묻고, `input`(다크 15%)은 `stroke.neutral-weak`(다크 10%)와
-  합칠지 5단계에서 정한다. 별칭이 의미 색이나 팔레트가 아닌 것을 가리키면 `pnpm tokens`가 멈춘다(`build-tokens.js`의
+  합칠지 5단계에서 정한다고 했다. 쓰는 곳은 게이트 5에서 모두 의미 색으로 합쳤고(아래 "부품 토큰"의 "화면이 바뀌는 이름 정리")
+  별칭 셋의 값은 그대로다(§11). 별칭이 의미 색이나 팔레트가 아닌 것을 가리키면 `pnpm tokens`가 멈춘다(`build-tokens.js`의
   `assertShadcnUsesColor`).
 - **안쪽 `.dark`**: CSS 변수 안의 `var()`는 그 변수를 적은 요소에서 풀린다. 별칭을 `:root`에만 적으면, 문서 뿌리(`html`)가 아닌
   안쪽 요소에 `.dark`를 붙였을 때 옛 이름이 `:root`에서 이미 풀린 라이트 값을 내려받는다. 그래서 생성 스크립트는 다크에서 최종
@@ -467,7 +468,7 @@ flowchart LR
 - 옛 이름의 종류 어긋남. 옛 이름에는 종류가 없어 짝 린트가 보지 않는다. 앱 층에 8곳 있었다: 피드 카드의 구분선(글자 색을 배경에,
   `PostCard.tsx`), 인증 카드 4곳의 테두리(글자 색을 선에, `features/auth`), 해시로 이동한 댓글 강조 2곳(배경 색을 링에,
   `CommentList.tsx`), 알림 점의 테두리(배경 색을 링에, `Navbar.tsx`). PR 7에서 새 이름으로 옮기며 이유를 단 예외로 뒀다(아래
-  "앱 층 옮기기"). 공용 UI의 같은 짝은 5단계에서 본다.
+  "앱 층 옮기기"). 공용 UI의 같은 짝 다섯 가지는 게이트 5 ③에서 정했다(아래 "부품 토큰"의 "화면이 바뀌는 이름 정리").
 - SVG의 `fill-*`·`stroke-*`, 그림자 색·`accent` 색, 대괄호·괄호 값, 인라인 `style`의 `var()`, 실행 중에 조각을 이어 만든 클래스
   이름. 짝 린트가 보지 않는다.
 
@@ -488,11 +489,13 @@ flowchart LR
   링은 `bg.transparent-pressed`, 알림 점 링은 `bg.layer-basement`). 짝 린트가 잡으므로 그 줄마다 이유를 단
   `eslint-disable-next-line custom-tailwind/semantic-color-kind`를 뒀다. 댓글 강조 링은 선이 아니라 배경을 8px 넓혀 칠하는 용도라
   배경 색과 같아야 하고, 알림 점 링은 페이지 바닥색으로 아바타와 점을 떼어 보이게 한다.
-- **옛 이름 린트**(`custom-tailwind/no-legacy-color`): 색을 받는 유틸리티 뒤에 옛 이름 27개 가운데 하나가 오면 막는다. 앱 층에만 건다
-  (`eslint.config.js` 마지막 블록, `src/shared`·스토리·테스트 제외). 목록이 토큰 원본의 옛 이름과 같은지는 단위 테스트가 본다. 본체는
-  `scripts/lib/no-legacy-color-rule.js`, 테스트는 `src/test/scripts/no-legacy-color-rule.test.ts`다. 못 보는 것: CSS의 `@apply`
-  (`globals.css`의 다섯 곳도 함께 옮기고 다시 검색해 0곳임을 봤다), 임의 값 안의 변수 참조(진행 표시줄 그림자의 옛 이름 변수 하나를
-  계획 대조 뒤에 찾아 옮겼다), 스토리·테스트 파일, 실행 중에 조각을 이어 만든 클래스 이름.
+- **옛 이름 린트**(`custom-tailwind/no-legacy-color`): 색을 받는 유틸리티 뒤에 옛 이름 27개 가운데 하나가 오면 막는다. PR 7에서는
+  앱 층에만 걸었고(`src/shared` 제외), 공용 UI 부품을 다 옮긴 2026-11-30 Phase 5b PR 14에서 공용 UI(`src/shared`,
+  `packages/ui/src`)까지 넓혔다(`eslint.config.js` 마지막 블록, 스토리·테스트 제외). 목록이 토큰 원본의 옛 이름과 같은지는 단위
+  테스트가 본다. 본체는 `scripts/lib/no-legacy-color-rule.js`, 테스트는 `src/test/scripts/no-legacy-color-rule.test.ts`다. 못 보는
+  것: CSS의 `@apply`(`globals.css`의 다섯 곳은 PR 7에서, 패키지 토큰 CSS의 한 줄은 PR 14에서 옮기고 다시 검색해 0곳임을 봤다),
+  임의 값 안의 변수 참조(진행 표시줄 그림자의 옛 이름 변수 하나를 계획 대조 뒤에 찾아 옮겼다), 스토리·테스트 파일(공용 UI에는
+  옛 이름이 남아 있다, §11), 주석, 실행 중에 조각을 이어 만든 클래스 이름.
 
 ### 부품 토큰 (2026-11-28)
 
@@ -500,9 +503,11 @@ flowchart LR
 쓰는 뜻이라면, 부품 토큰은 "주 버튼의 호버 배경은 브랜드 채움의 90%"처럼 그 부품 안에서만 쓰는 값이다. 지금은 Button(#705),
 입력 부품 여섯(input, textarea, select, checkbox, switch, label, Phase 5b PR 10), 폼 조립 셋(FormField, CharacterCount,
 RequiredMark, PR 11), 대화창·메뉴·툴팁 다섯(dialog, alert-dialog, dropdown-menu, tooltip, kbd, PR 12), 알림·상태 여덟(sonner,
-badge, featured-icon, FormAlert, skeleton, spinner, EmptyState, ErrorState, PR 13)에 있다
-(`packages/ui/tokens/components/`. 값은 [토큰 표](./DESIGN-TOKENS.md) "부품 토큰"). 나머지 부품은
-후속 계획([Phase 5b](./plans/2026-11-28-design-tokens-phase5b.md))의 묶음 PR에서 같은 방식으로 더한다.
+badge, featured-icon, FormAlert, skeleton, spinner, EmptyState, ErrorState, PR 13), 칩·표면·틀 아홉(ActionChip, FilterChip,
+DropTargetOverlay, card, avatar, divider, labeled-divider, link-thumbnail, ImageAttachmentPreviews, PR 14)에 있다
+(`packages/ui/tokens/components/`. 값은 [토큰 표](./DESIGN-TOKENS.md) "부품 토큰"). 후속 계획
+([Phase 5b](./plans/2026-11-28-design-tokens-phase5b.md))의 묶음 PR이 2026-11-30 PR 14로 끝나, 공용 UI 부품 59개 가운데 32개가
+레시피를 읽고 27개는 토큰 파일 없이 이유를 적었다(아래 "배치만 하는 부품").
 
 - **당근은** 부품마다 명세 파일(`components/action-button.yaml`)에 변형·상태·부위별 값을 적고, 빌드 때 정적 CSS 클래스로
   굳힌다. 부품별 CSS 변수는 두지 않고 클래스가 의미 색 변수를 바로 읽는다(2단계 계획 "당근 근거"에 적은 자료, 굳히는 과정은 웹
@@ -550,6 +555,9 @@ flowchart LR
   항목(Radix가 아니라 우리 메뉴 부품이 항목에 다는 표시 속성)인 `-inset`이다. 속성은 사방 여백, 최소 너비, 투명도, 그리고 바로 아래 아이콘을 자기 글자색 클래스가
   있어도 칠하는 아이콘 색(`icon-color-forced`, 위험 메뉴 항목)이다. 대화창 제목처럼 글자 크기가 글자 역할(`text.section-title`)을
   가리키면 레시피에서는 역할 클래스 하나가 되어 줄 높이와 두께도 함께 정한다.
+  칩·표면·틀(PR 14)에서는 속성 하나(최대 높이)만 더했고 상태 꼬리는 더하지 않았다. 필터 칩의 켜짐·꺼짐은 가상 클래스가 아니라
+  쓰는 쪽이 속성으로 고르는 값이라 종류(variant)로 적었다. 1px이 아닌 테두리 두께(끌어 놓기 덮개의 2px)는 임의 값 클래스가 되고,
+  가로와 세로가 같은 크기(아바타, 아이콘)는 정사각 속성 하나로 적는다.
   글자 크기는 Tailwind 기본 크기 sm(0.875rem, 줄 높이 1.25rem)과 같은 값을 적었다. 우리 눈금 t4는 크기가 같지만 줄 높이가 달라
   (1.1875rem) 옮기면 화면이 바뀐다. 그래서 레시피에서는 크기와 줄 높이가 임의 값 클래스 두 개가 된다.
 - **라이브러리가 읽는 변수**(2026-11-30, PR 13): 색을 우리 클래스가 아니라 라이브러리의 CSS가 정하는 부품(토스트)은 클래스로
@@ -613,15 +621,16 @@ flowchart LR
     Button outline 다크), ③마(선택 구분선). PR 12에서 ①(메뉴의 항목, 체크·라디오 항목, 하위 메뉴를 여는 항목), ③나(대화창·
     확인 창 닫기 버튼의 링 간격), ③다(단축키 칸의 툴팁 안 글자. 그 규칙이 걸리는 곳이 없어 화면은 그대로다, §11), ③마(메뉴
     구분선), ④(대화창·확인 창과 그것으로 만드는 시트·로그인 창). PR 13에서 ①(보조 배지의 글자), ④(토스트. 위 정정대로 다시
-    정한 값). 남은 것은 ③ 라(PR 14), ③ 마의 divider·labeled-divider(PR 14)다.
+    정한 값). PR 14에서 ③라(이미지 빼기 버튼의 테두리 삭제), ③마(구분선과 글이 든 구분선). 이것으로 게이트 5 답은 모두
+    반영됐다.
     입력칸 라이트 바탕을 토큰으로 적으려고 당근의 `bg.transparent`(팔레트 `transparent`)도 더했다. 계산값은 전과 같은
     투명이지만 글자 표기가 다르다(§9).
 - **배치만 하는 부품**(2026-11-28 게이트 4, 사용자 결정): 부품만의 결정이 없는 부품은 토큰 파일을 만들지 않는다. 대신 계약 표에
   "부품 토큰 없음: 배치만"과 이유를 적는다. 당근의 Box·Flex·Stack과 같다. 빈 파일을 두는 안은 모양은 고르지만 내용 없는 파일이
   생겨 기각했다. Phase 5b에서 기준을 넓혔다(2026-11-28 사용자 결정): 다른 공용 부품을 감싸 덧칠만 하는 조립 부품도 토큰 파일 없이
   색 이름만 바꾸고 이유를 적는다. 그 표가 계약 테스트의 `COMPONENT_TOKENS_OUTSIDE`(`src/shared/ui/ApiContract.test.tsx`)이고, 부품
-  파일마다 자기 레시피를 import하거나 표에 이유가 있어야 통과한다. 레시피를 읽게 된 부품이 표에 남아 있어도 실패한다. 아직
-  옮기지 않은 부품은 "Phase 5b에서 옮긴다"로 있고 묶음 PR마다 빠진다.
+  파일마다 자기 레시피를 import하거나 표에 이유가 있어야 통과한다. 레시피를 읽게 된 부품이 표에 남아 있어도 실패한다. 묶음
+  PR을 하는 동안 아직 옮기지 않은 부품은 "Phase 5b에서 옮긴다"로 있었고, PR 14에서 그 줄이 모두 빠져 표의 27줄은 전부 이유다.
 - **폼 조립 묶음**(2026-11-29, Phase 5b PR 11): 입력칸 둘레의 틀과 안내 글(FormField), 글자 수(CharacterCount), 필수 표시
   (RequiredMark)를 토큰으로 옮겼다. 값은 지금 화면 그대로다.
   - **당근은** field 명세 하나에 틀의 간격, 필수 표시, 안내 글, 오류 글, 글자 수를 부위로 함께 둔다. 필수 표시와 오류 글은
@@ -764,6 +773,73 @@ flowchart LR
   - 토큰 파일 없이 이유를 적은 부품은 셋이다(계약 테스트의 이유 표). LoadMoreError는 Button을 감싸고 안내 글의 글자 크기와
     글자색을 직접 적는다(색 이름만 새 이름으로 바꿨다). CenteredSpinner는 Spinner를 감싸 부모를 채우는 칸의 가운데에 두고
     스피너 크기를 덧씌우며 회전을 다시 적는다. DelayedFallback은 자식을 지연 뒤에 나타나게 감싸기만 한다. 둘 다 색이 없다.
+- **칩·표면·틀 묶음**(2026-11-30, Phase 5b PR 14): 누르는 칩(ActionChip), 필터 칩(FilterChip), 끌어 놓기 덮개(DropTargetOverlay),
+  카드(card), 아바타(avatar), 구분선(divider), 글이 든 구분선(labeled-divider), 링크 썸네일(link-thumbnail), 첨부 이미지
+  미리보기(ImageAttachmentPreviews)를 토큰으로 옮겼다. 보이는 화면이 바뀌는 것은 하나다. 게이트 5 ③라대로 첨부 이미지의 빼기
+  버튼에서 테두리를 지워, 호버 때 옅어진 바탕 둘레에 보이던 1px 고리가 사라진다. ③마의 구분선 둘은 계산값만 바뀌고(배경 칠 →
+  1px 위 테두리) 보이는 모양은 그대로다(실측은 §9). 이 묶음으로 공용 UI 부품을 모두 옮겨 옛 이름 린트를 공용 UI까지 넓혔다(위
+  "색 이름"의 "옛 이름 린트").
+  - **당근은** 칩 명세에서 채운 칩의 바탕을 `bg.neutral-weak-alpha`, 글자를 `fg.neutral`로 두고 고른 칩은 `bg.neutral-solid` 위
+    `fg.on-neutral-solid`로 바꾼다. 누르는 칩 명세는 폐기 예정으로 표시돼 있고 채운 칩 버튼을 쓰라고 적는다. 아바타 명세는
+    크기 정의 열 가지(20~108px. 고르는 값 목록에는 80·96을 뺀 여덟 가지만 있다)와 1px 둘레 선 `stroke.neutral-subtle`을 두고
+    대체 칸 부위는 없다. 구분선 명세는 두께 1px만 적는다.
+    첨부 끌어 놓기 칸 명세는 평소 상태에 1px 선(팔레트 회색)을 두고 끌어 올린 동안 선 색을 `stroke.neutral-solid`로 바꾼다(점선
+    모양은 주석에 나중에 넣을 수 있다고만 적혀 있다). 첨부 항목 명세는 그림 항목을 80px 정사각형에 1px
+    `stroke.neutral-subtle` 테두리로, 그 빼기 버튼 명세는 20px 원에 `bg.layer-default` 바탕과 1px `stroke.neutral-weak` 테두리,
+    10px `fg.neutral` 아이콘으로 둔다. 내용 자리 명세는 자리와 안 그림을 팔레트 회색 둘로 칠하고, 그림 틀 명세는 테두리를 켜면
+    1px `stroke.neutral-subtle`이다. 카드와 글이 든 구분선에 해당하는 명세는 목록(파일 106개)에 없다
+    ([chip](https://github.com/daangn/seed-design/blob/dev/packages/rootage/components/chip.yaml),
+    [action-chip](https://github.com/daangn/seed-design/blob/dev/packages/rootage/components/action-chip.yaml),
+    [avatar](https://github.com/daangn/seed-design/blob/dev/packages/rootage/components/avatar.yaml),
+    [divider](https://github.com/daangn/seed-design/blob/dev/packages/rootage/components/divider.yaml),
+    [attachment-input-dropzone](https://github.com/daangn/seed-design/blob/dev/packages/rootage/components/attachment-input-dropzone.yaml),
+    [attachment-input-item](https://github.com/daangn/seed-design/blob/dev/packages/rootage/components/attachment-input-item.yaml),
+    [attachment-input-item-remove-button](https://github.com/daangn/seed-design/blob/dev/packages/rootage/components/attachment-input-item-remove-button.yaml),
+    [content-placeholder](https://github.com/daangn/seed-design/blob/dev/packages/rootage/components/content-placeholder.yaml),
+    [image-frame](https://github.com/daangn/seed-design/blob/dev/packages/rootage/components/image-frame.yaml),
+    [목록](https://github.com/daangn/seed-design/tree/dev/packages/rootage/components), 2026-11-30 직접 읽음). **토스는** 구분선
+    (Border) 문서에 종류와 높이 속성만, 그림 틀(Asset) 문서에 바탕색 속성만, 아이콘 버튼 문서에 속성만 적고 색 변수를 열지
+    않는다. 칩·아바타·카드·첨부에 해당하는 문서는 찾지 못했다
+    ([Border](https://tossmini-docs.toss.im/tds-mobile/components/border/),
+    [Asset 프레임](https://tossmini-docs.toss.im/tds-mobile/components/Asset/frame/),
+    [IconButton](https://tossmini-docs.toss.im/tds-mobile/components/icon-button/), 2026-11-30 웹 조회 에이전트로 읽음). **우리는**
+    지금 화면의 값을 그대로 옮겼다. 부위는 카드가 여섯(뿌리, 머리, 제목, 설명, 본문, 바닥), 첨부 미리보기가 다섯(목록, 틀, 그림,
+    빼기 버튼, 빼기 아이콘), 끌어 놓기 덮개가 셋(덮개, 아이콘, 안내 글), 아바타(뿌리, 대체 칸)·글이 든 구분선(뿌리, 선)·링크
+    썸네일(자리, 안내 아이콘)이 둘이고, 칩 둘과 구분선은 부위가 하나다. **이유**: 이 PR은 값을 옮기는 PR이고, 칩 색이나 아바타
+    크기 단계를 당근에 맞추는 것은 화면과 공개 속성이 바뀌는 다른 결정이다.
+  - 당근과 다른 점 다섯. ① 칩의 색이다. 누르는 칩은 브랜드 채움(`bg.brand-solid` 위 `fg.on-brand-solid`)이 기본이고 쓰는 쪽이
+    칩 색을 덧씌운다(게시글 카드의 카테고리 색). 필터 칩은 꺼졌을 때 `bg.neutral-muted` 위 `fg.neutral-muted`이고, 켜졌을 때의
+    색은 필터마다 달라 쓰는 쪽이 넘기며 부품은 그림자만 더한다. 그래서 필터 칩의 켜짐·꺼짐은 상태 꼬리가 아니라 종류 칸에
+    적었다. ② 아바타는 기본 크기가 하나(2rem)이고 둘레 선이 없다. 다른 크기는 쓰는 쪽이 덧씌운다. ③ 끌어 놓기 덮개는 끌어 올린
+    동안에만 그리고, 2px 점선 `stroke.brand-solid`에 브랜드 채움 10%를 깔고 아이콘과 글을 `fg.brand`로 칠한다. ④ 첨부
+    미리보기는 그림을 정사각형으로 자르지 않고 높이만 묶는다(최대 8rem). 빼기 버튼은 판 색이 아니라 딤 색(`bg.overlay` 위
+    `fg.on-overlay`)이고 테두리가 없다. ⑤ 링크 썸네일의 자리와 안내 아이콘은 팔레트가 아니라 의미 색(`bg.neutral-muted`,
+    `fg.neutral-muted`)이다. 카드와 글이 든 구분선은 견줄 명세가 없다.
+  - 부품에 남긴 것: 배치(세로·가로 쌓기, 가운데 정렬, 카드 머리의 격자, 줄바꿈), 자리와 겹침 순서(덮개, 빼기 버튼, 카드의 동작
+    칸), 둥근 끝(칩, 아바타, 빼기 버튼. 반경 토큰에 둥근 끝이 없다), 칩의 투명 테두리 색(투명 선 토큰이 없다), 덮개의 점선
+    모양과 포인터 통과, 전환과 누르거나 호버할 때 크기가 바뀌는 움직임(필터 칩, 빼기 버튼), 필터 칩의 높이를 내용에 맞추는
+    덧칠, 누르는 칩의 호버 밑줄·줄바꿈과 글자 선택 막기와 누르는 영역을 넓히는 바깥 버튼의 덧칠, 줄어듦 막기(칩, 아바타, 구분선),
+    그림의 비율·맞춤과 넘침 자르기(썸네일, 아바타, 첨부 그림), 구분선의 높이 1px 자리와 폭이다. 카드 머리와
+    바닥에는 쓰는 쪽이 구분선 클래스를 붙였을 때만 걸리는 여백도 남겼다. 카드 테두리의 색은 토큰에 적지 않아 토큰 CSS의 기본
+    테두리색이 된다(대화창 본체와 같은 방식).
+  - 아이콘 크기를 가로·세로 값 둘에서 정사각 값 하나로 적은 곳이 넷이다(썸네일의 안내 아이콘, 덮개의 아이콘, 빼기 버튼, 빼기
+    아이콘). 계산값은 같다. 다만 Button, 메뉴·선택 목록의 항목, 단축키 칸은 "크기 클래스가 없는 안쪽 아이콘"에만 기본 아이콘
+    크기를 거는 선택자를 쓰므로, 그 안에 놓이는 아이콘이면 정사각 클래스로 바꾸는 순간 그 선택자가 걸리지 않게 된다. 넷은 그런
+    부품 안에 놓이지 않는다(썸네일 사용처 4곳과 덮개 사용처 2곳은 링크나 일반 칸 안이고, 빼기 버튼은 Button 부품이 아닌 일반
+    버튼이다).
+  - 쓰는 쪽 덮어쓰기는 앱의 사용처에서 뽑은 68가지를 비교해 모두 같았다(§9). 카드 제목의 줄 높이(글자 크기의 1배)와 설명의 글자
+    크기·줄 높이 임의 값 둘은, 쓰는 쪽이 글자 크기를 넘기면(게시글 등록·수정 화면의 카드 제목) tailwind-merge가 줄 높이까지 함께
+    지워 전과 결과가 같다.
+  - 토큰 파일 없이 이유를 적은 부품은 열하나다(계약 테스트의 이유 표). EditButton·BackToTopButton·ImageAttachmentButton은
+    Button을 감싸 덧칠한다(색 이름만 새 이름으로 바꿨다. Button 종류로 올릴지는 §11). EditButton은 크기·줄어듦 막기·글자색과
+    아이콘 크기를, BackToTopButton은 칸의 고정 자리·겹침 순서·나타나고 사라지는 움직임과 버튼의 둥근 모양·크기·그림자·바탕과 호버
+    바탕·전환·누를 때 줄어듦·아이콘 크기를, ImageAttachmentButton은 높이·간격·좌우 여백·글자 크기·글자색과 호버 글자색·아이콘
+    크기를 적는다. AuthLayout과 ErrorLayout은 페이지 틀이고 판 바탕을(ErrorLayout은 제목·설명의 글자색도) 의미 색으로 칠한다.
+    MarkdownContent는 앱 전용이고 본문·링크·이미지와 그 자리·코드 칸·제목의 모양을 직접 적는다(색은 링크 글자색, 이미지 자리와
+    코드 칸의 바탕). ActionButton은 Button을 감싸고 색 없이 아이콘과 글의 배치·간격, 높이와 여백 없앰, 색 전환, 아이콘 크기를 적는다.
+    ToggleButton, RelativeTime, AppErrorFallback, AsyncBoundary는 자기 클래스가 없다. 이 PR에서 부품 파일 밖의 두 군데(옛 이름
+    3곳)도 옮겼다. 패키지 토큰 CSS가 모든 요소에 거는 기본 테두리색·외곽선색 한 줄(옛 이름 둘. 값은 같고 가리키는 변수 이름만
+    바뀐다)과 안내 토스트(`NoticeToast.tsx`)의 설명 글자색(옛 이름 하나)이다.
 
 **신규 shared/ui/atoms**: 위 재사용성 절 이후 `RequiredMark`(`required-mark.tsx`),
 `Divider`(`divider.tsx`), `FeaturedIcon`(`featured-icon.tsx`), `LabeledDivider`(`labeled-divider.tsx`),
@@ -825,6 +901,8 @@ URL처럼 공백 없이 긴 토큰이 넘칠 때만 `overflow-wrap: break-word`�
 | 시간·곡선 토큰 더하기                                                                  | 원본 `packages/ui/tokens/duration.tokens.json`·`timing-function.tokens.json`                                                                                                     | 토큰을 더한다(시간은 `{ "value": 250, "unit": "ms" }`, 곡선은 숫자 4개 배열이고 첫째·셋째는 0~1) → `pnpm tokens`(`cn()` 등록 목록과 JS 값 `DURATION_MS`가 함께 만들어진다) → 쓰는 곳에 클래스. 닫힘을 기다리는 JS 타이머는 `DURATION_MS.<이름>`을 읽는다(`motion-ux` skill "exit 애니메이션 동기화 함정"). 토큰 표와 카탈로그(`DesignTokens.stories.tsx`의 `Motion`)는 생성 목록을 읽어 따로 고치지 않는다                                                                                                                                                                                                                                                                                                               |
 | 그림자 단계 더하기                                                                     | 원본 `packages/ui/tokens/shadow.tokens.json`                                                                                                                                     | 깊이 순서에 맞는 자리에 토큰을 더한다(값은 층 배열, 층마다 `color`는 `{ "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.1 }` 꼴, `offsetX`·`offsetY`·`blur`·`spread`는 `{ "value": 4, "unit": "px" }` 꼴) → `pnpm tokens`(`cn()` 등록 목록 `SHADOW_TOKEN_NAMES`가 함께 만들어진다) → 쓰는 곳에 클래스. 토큰 표와 카탈로그(`DesignTokens.stories.tsx`의 `Shadow`)는 생성 목록을 읽어 따로 고치지 않는다                                                                                                                                                                                                                                                                                                        |
 | 역할 간격 더하기                                                                       | 원본 `packages/ui/tokens/spacing.tokens.json`                                                                                                                                    | 같은 뜻으로 여러 곳에 되풀이되는 간격인지 먼저 본다(한 곳뿐이면 숫자 간격을 그대로 쓴다, §5 "역할 간격") → 토큰을 더한다(값은 `{ "value": 0.75, "unit": "rem" }`처럼 rem, 이름은 `xs`~`7xl` 꼴을 피한다 — 같은 테마 키를 읽는 크기 클래스의 값이 바뀐다) → `pnpm tokens`(`cn()` 등록 목록 `SPACING_TOKEN_NAMES`가 함께 만들어진다) → 쓰는 곳에 `gap-<이름>`. 토큰 표와 카탈로그(`DesignTokens.stories.tsx`의 `Spacing`)는 생성 목록을 읽어 따로 고치지 않는다 → `design-tokens` skill "역할 간격 토큰"에 쓰는 곳 추가                                                                                                                                                                                                    |
+| 공용 부품의 색·크기·여백·글자 바꾸기                                                   | 원본 `packages/ui/tokens/components/<부품>.tokens.json`(다크에서만 다른 값은 `<부품>.dark.tokens.json`)                                                                          | 부품 파일의 클래스가 아니라 토큰 값을 고친다(색은 의미 색 별칭, 길이는 rem) → `pnpm tokens`(레시피 `packages/ui/src/recipes/<부품 파일 이름>.recipe.gen.ts`, 토큰 표, 카탈로그가 함께 바뀐다) → 원본과 생성물을 함께 커밋. 표에 없는 속성이나 상태 꼬리를 쓰면 생성이 멈추므로 `build-tokens.js`의 `STATIC_UTILITIES`·`STATE_PREFIXES`에 한 줄을 더한다(§5 "레시피로 굳히는 규칙"). 화면이 바뀌면 미리보기로 먼저 확인받는다. 토큰 파일이 없는 부품(계약 테스트의 이유 표 `COMPONENT_TOKENS_OUTSIDE`에 있는 부품)은 부품 파일의 클래스를 고친다                                                                                                                                                                          |
+| 새 공용 UI 부품에 부품 토큰을 둘지 정하기                                              | `packages/ui/tokens/components/`, `packages/ui/tokens/tokens.resolver.json`, `src/shared/ui/ApiContract.test.tsx`                                                                | 색·크기·여백을 스스로 정하는 부품이면 토큰 파일을 만들어 모드 파일에 등록하고(부품 파일 이름이 PascalCase면 `$extensions`의 `file`에 적는다) `pnpm tokens`가 만든 레시피를 그 부품 파일에서만 읽는다. 다른 공용 부품을 감싸 덧칠만 하거나 배치만 하면 토큰 파일 없이 이유 표 `COMPONENT_TOKENS_OUTSIDE`에 한 줄을 적는다. 둘 다 아니면 계약 테스트가 실패한다(§5 "파일 등록과 이름"·"배치만 하는 부품"). 색 클래스는 새 이름만 쓴다(옛 이름은 `custom-tailwind/no-legacy-color`가 막는다)                                                                                                                                                                                                                                |
 | 토스트의 버튼 자리·닫기 X 바꾸기                                                       | `packages/ui/src/lib/toast/toast-layout.ts`                                                                                                                                      | 호출부는 모양 옵션을 넘길 수 없고 래퍼가 정한다(`FE-ARCHITECTURE.md` §14 "버튼 배치"). 새 모양은 `packages/ui/src/lib/toast/`에 함수로 만들고 `sonner.stories.tsx`에 견본을 더한다                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | 토스트 색 바꾸기                                                                       | 원본 `packages/ui/tokens/components/sonner.tokens.json`(칸 `vars`)                                                                                                               | 토스트의 색은 sonner가 자기 CSS에서 읽는 변수로 정하고, 그 값을 부품 토큰이 만든다(§5 "부품 토큰"의 "라이브러리가 읽는 변수"). 기본·로딩 토스트와 토스트 안 버튼은 `normal-*` 셋(떠 있는 층 바탕, 옅은 선, 본문 글자)을 읽는다. 오류·경고·성공·안내 토스트는 그 뜻의 채움 색을 떠 있는 층에 섞은 바탕(8%)·테두리(30%)와, 그 뜻의 글자색을 본문 글자에 섞은 글자(60%)를 읽는다. 값을 고치고 `pnpm tokens`를 돌린다. 비율이나 가리키는 의미 색을 바꾸면 Storybook `Kinds`·`Notice`에서 밝은·어두운 테마의 제목 대비(4.5:1 이상)를 다시 잰다. sonner가 문서화하지 않은 변수 이름에 기대므로 sonner를 올릴 때도 같은 스토리를 확인한다(`DECISIONS.md` 2026-11-18 "토스트 색", 2026-11-30 "토스트 바탕")                      |
 | 범용 부품이 스스로 보여 주는 글자 더하기                                               | `packages/ui/src/texts/`(타입·한국어 묶음·Provider), `src/app/providers/UiTextsProvider.tsx`(이 앱이 넘기는 값)                                                                  | 부품에 `TEXTS`를 import하지 않는다. `ui-texts.ts` 타입 → `ko-ui-texts.ts` 묶음 → `APP_UI_TEXTS` 순서로 키를 더하고 부품에서 `useUiTexts()`로 읽는다. 순서와 묶는 규칙은 `texts-conventions` skill "공용 UI 부품이 스스로 보여 주는 글자", 배경은 [DESIGN-SYSTEM-PRINCIPLES.md](./DESIGN-SYSTEM-PRINCIPLES.md) §1.2                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -1610,6 +1688,88 @@ PR #108·#110·#111·#112·#113·#114·#115·#116 머지 후 신선한 `main` �
   `pnpm check:docs`·`pnpm test`·`pnpm build`만 다시 돌렸다(Storybook 테스트·예제 앱·e2e는 다시 돌리지 않았다). 다시 빌드한 앱
   CSS는 검사 묶음 때와 해시가 같다.
 
+2026-11-30 실측 (Phase 5b PR 14 칩·표면·틀, 워크트리 `ds-tokens-pr14-chip-surface-parts`, `main` `955e5923` 기준) — 직접 측정. 기준 빌드
+(Storybook·앱·예제 앱)는 부품을 고치기 전에 같은 워크트리에서 만들어 스크래치패드에 보관했고, 임시 스크립트도 저장소 밖에 뒀다.
+통과 기준은 "게이트 5 답의 이 묶음 몫(③라의 빼기 버튼 테두리, ③마의 구분선 둘) 말고는 차이 0"이다.
+
+- **옛 이름**: 이 묶음의 부품 파일 열다섯에서 36곳 → 0곳이다(옛 이름 린트와 같은 정규식으로 셈, 주석 줄은 뺌). 카드 3, 아바타 1,
+  구분선 1, 글이 든 구분선 3, 링크 썸네일 2, 누르는 칩 2, 필터 칩 2, 끌어 놓기 덮개 4, 첨부 미리보기 5, EditButton 1,
+  BackToTopButton 2, ImageAttachmentButton 2, AuthLayout 1, ErrorLayout 3, MarkdownContent 4다. 부품 파일 밖의 3곳(토큰 CSS의
+  `@apply` 한 줄에 둘, 안내 토스트 `NoticeToast.tsx`에 하나)과 주석의 3곳(FormAlert, EmptyState, `cn()` 설정 파일)도 0곳이 됐다.
+  ActionButton·ToggleButton·RelativeTime·AppErrorFallback·AsyncBoundary는 원래 0곳이다. 린트 밖에 둔 스토리(18개 파일 56곳)는
+  그대로이고, 테스트는 5곳 → 4곳이다(§11. 줄어든 하나는 아래 "검사 묶음"의 기대값 변경).
+- **Storybook 계산값 전후 비교**(Playwright, 정적 빌드를 로컬에서 띄움): 이 묶음 부품 스무 개의 스토리 57개(Avatar 2, Card 3,
+  Divider 2, LabeledDivider 1, LinkThumbnail 5, ActionButton 4, ActionChip 2, AppErrorFallback 2, AsyncBoundary 5, BackToTopButton 1,
+  DropTargetOverlay 1, EditButton 2, FilterChip 4, ImageAttachmentButton 2, ImageAttachmentPreviews 1, MarkdownContent 5,
+  RelativeTime 4, ToggleButton 2, AuthLayout 2, ErrorLayout 7)를 라이트·다크로 열어 스토리 안 요소의 계산 스타일 77개 속성(배치,
+  색, 테두리의 색·두께·모양, 그림자, 외곽선, 크기와 최소·최대·비율, 그림 맞춤, 여백, 간격, 모서리, 글자와 밑줄·줄바꿈, 넘침, 글자
+  선택·포인터·커서, 보임·투명도, 크기 변환·이동, 채움·선 색, 애니메이션, 전환)을 읽었다. 상태는 310개다: 보통 114, 버튼·링크마다
+  호버 96, 키보드 포커스 98, 맨 위로 버튼이 그려지게 스크롤한 뒤 2. 요소 8,124개, 값 625,548개다. 바깥 그림은 요청을 가로채 고정
+  그림으로 답했고(네트워크에 따라 그림과 대체 표시가 갈리지 않게), 끝없이 도는 움직임은 읽기 전에 멈췄다.
+  - 폭 900, 폭 390, 동작 줄이기(폭 900) 셋 모두 다른 값은 176개이고 목록이 줄 단위로 같다. 모두 게이트 5 답이다.
+    - ③라 160개: 첨부 미리보기 스토리의 빼기 버튼 둘에서 상태 다섯(보통, 호버 둘, 포커스 둘)과 테마 둘마다 테두리 두께 넷이
+      1px → 0px, 테두리 색 넷이 검정 → 토큰 CSS의 기본 테두리색(라이트 gray.200, 다크 흰색 10%)이다. 두께가 0이라 그 색은 보이지
+      않는다. 버튼의 크기와 바탕·그림자는 차이가 없다.
+    - ③마 16개: 구분선 스토리 둘의 선 하나씩과 글이 든 구분선 스토리의 선 둘에서 테마 둘마다 배경색이 기본 테두리색 → 투명, 위
+      테두리 두께가 0px → 1px이다. 위 테두리의 색은 전부터 기본 테두리색이어서 차이로 나오지 않고 높이 1px도 그대로라, 같은 색의
+      1px 선이 그대로 보인다.
+    - 나머지 열일곱 부품은 차이가 없다.
+- **나머지 스토리**(같은 스크립트, 보통 상태만): 토큰 CSS의 전역 기본 규칙을 고쳤으므로 이 묶음 밖의 스토리 165개도 라이트·다크로
+  열어 같은 77개 속성을 읽었다. 상태 330개, 요소 15,360개, 값 1,179,948개다. 164개 스토리는 차이가 없다. 다른 값 42개는 모두 토큰
+  카탈로그의 부품 토큰 스토리 하나에서 나왔고, 새 부품 토큰 70개의 표가 더해져 스토리가 길어진 것이다(요소 3,123 → 3,891개,
+  높이 13,510px → 17,360px. 나머지는 뒤따르는 요소 18개의 순번이 밀린 것).
+- **토스트**(PR 13의 임시 스크립트. 안내 토스트의 설명 글자색 클래스를 새 이름으로 바꿔서 봤다): 토스트 스토리 넷의 버튼을
+  라이트·다크에서 눌러 토스트 34개(테마마다 17개)를 띄우고 부위 여섯의 계산값 3,778개를 읽었다. 폭 900에서 차이가 없다. 클래스
+  문자열까지 견주면 다른 것은 안내 토스트 설명 12곳(테마마다 6곳)의 이름뿐이고, 그 글자색의 계산값은 같다.
+- **쓰는 쪽 클래스 병합**(임시 스크립트, 바꾸기 전 정의와 지금 정의를 같은 `cn()`에 넣음): 68가지를 봤고 모두 쓰는 쪽 클래스가
+  살아남는지와 남는 부품 클래스가 같다. 카드 27(뿌리 9, 머리 5, 제목 2, 설명 1, 본문 6, 바닥 4), 누르는 칩 9, 필터 칩 6, 아바타 5,
+  첨부 미리보기 5, 구분선 3, 끌어 놓기 덮개 3, 글이 든 구분선 2, 링크 썸네일 2, EditButton 2, MarkdownContent 2, BackToTopButton 1,
+  ImageAttachmentButton 1이다. Button을 감싼 부품은 Button의 클래스를 앞에 두고 견줬다. 쓰는 쪽 클래스는 앱의 실제 사용처에서
+  뽑았다(스토리·테스트 제외).
+- **검사가 실제로 막는지**(고쳤다가 되돌림, 출력은 파일로 남김): 생성기는 워크트리 대신 생성기와 토큰 원본의 사본에서 이 묶음의
+  토큰으로 일곱 가지를 봤고 모두 생성이 멈춘다(고치지 않은 사본은 통과). 속성 표에서 이번에 더한 최대 높이 줄을 뺌, 표에 없는
+  속성(카드 뿌리에 자간), 표에 없는 상태 꼬리(필터 칩에 눌림 바탕), 칸 이름이 정해진 넷 밖(필터 칩의 종류 칸을 다른 이름으로), 부위
+  있는 토큰과 부위 없는 토큰을 섞음(아바타), 색이 의미 색이 아니라 팔레트를 가리킴(구분선의 선 색), 모드 파일에 등록하지 않은 부품
+  토큰 파일이다. 오류는 토큰 이름을 짚는다(예: `divider.base.border-color: 부품 토큰의 색은 의미 색을 가리킨다`). 계약 테스트의
+  이유 표에서 EditButton 줄을 지우고 카드 줄을 되살리면 검사 둘이 각각 그 이름을 짚어 실패한다. 구분선이 카드 레시피를 import하면
+  `pnpm check:deps`가 `component-recipe-only-in-own-component`로 막는다. 이번에 넓힌 옛 이름 린트는 `src/shared/ui`의 구분선과
+  `packages/ui/src`의 링크 썸네일에 옛 이름 클래스를 하나씩 되살려 봤고 둘 다 `custom-tailwind/no-legacy-color`로 막힌다. 대상에서
+  뺀 스토리와 테스트(옛 이름이 남아 있는 필터 칩 스토리, `cn()` 테스트)는 같은 명령에서 오류가 없다. 뒤의 셋은 되돌린 뒤 통과를 다시
+  확인했다.
+- **빌드된 CSS 규칙 비교**(PR 11과 같은 임시 스크립트): 앱 진입 CSS는 규칙 1,116 → 1,114개, 111,930 → 112,042바이트다.
+  - 선언이 바뀐 규칙은 둘이다. 토큰 CSS의 전역 기본 규칙(`*`)이 테두리색과 외곽선색을 읽는 변수가 옛 별칭(`--border`, `--ring`)에서
+    그 별칭이 가리키던 의미 색 변수로 바뀐 것과, 같은 규칙의 외곽선 50% 짝이다. 별칭이 같은 변수를 가리켜 값은 같다(위 "나머지
+    스토리"에서 계산값으로 확인).
+  - 빠진 15개 가운데 9개는 이 묶음만 쓰던 옛 이름 규칙이다: 빼기 버튼의 딤 테두리색 1과 호버 딤 70% 2, 끌어 놓기 덮개의 브랜드
+    채움 10% 1, 카드의 글자색 1, 본문 링크(MarkdownContent)의 안내 글자색 1과 호버 80% 2, 맨 위로 버튼의 호버 브랜드 채움 90% 1.
+    나머지 6개는 선택자 묶음이 다시 짜인 것이라 같은 선언으로 더해진 쪽에 다시 나온다.
+  - 더해진 13개는 그 6개와 새 이름 규칙 7개다: 링크 썸네일 아이콘의 정사각 크기 7단계 1, 끌어 놓기 덮개의 브랜드 선 1과 브랜드
+    채움 10% 1, 안내 토스트의 본문 글자 1, 빼기 버튼의 호버 딤 70% 2, 본문 링크의 호버 안내 글자 80% 1. 맨 위로 버튼의 호버 바탕
+    (새 브랜드 채움 90%)처럼 다른 새 이름 규칙은 기준 빌드에 이미 있었다. 문서나 토큰 설명의 글자가 만든 규칙은 없다.
+  - 이 묶음에서 지운 옛 이름 클래스는 23가지인데(부품 파일, 토큰 CSS, 안내 토스트에서 지운 줄을 세어 이 빌드의 CSS에서 찾음)
+    규칙이 빠진 것은 위 일곱 가지(규칙 9개)다. 나머지 열여섯 가지(옛 본문·보조 글자색, 옅은 바탕, 브랜드 색, 딤 등)의 규칙은 CSS에
+    남는다. 린트 밖에 둔 스토리·테스트나 고치지 않는 기록, 안내 글에 그 글자가 적혀 있어서다(§5 "Tailwind는 문서·주석·테스트까지
+    훑어", §11. 화면과는 무관하다).
+  - 예제 앱 진입 CSS는 325 → 338개, 42,658 → 44,258바이트다(복사본을 다시 만든 뒤). 빠진 5개는 링크 썸네일이 쓰던 셋(높이·너비
+    7단계, 옛 옅은 바탕)과 다시 짜인 묶음 2다. 더해진 18개는 그 묶음 2와 새 레시피의 규칙 16이고, 링크 썸네일의 것(정사각 크기
+    7단계) 말고는 예제 앱에 그 부품이 아직 없어 쓰이지 않는다(§11). 바뀐 3개는 위 전역 기본 규칙 둘과, 테마 변수에 글자 두께 둘이
+    더해진 것이다.
+- **검사 묶음**(`caffeinate -dims`로 묶음, 전원 연결): 위 측정을 마친 뒤 다른 변경(#712, 댓글 링크 카드)이 `main`에 병합돼, 그
+  위(`373ba3c8`)로 옮긴 커밋에서 돌렸다(충돌 없음). #712는 공용 UI 부품·스토리·토큰 파일을 고치지 않았고 이 묶음 부품에 넘기는
+  클래스도 바꾸지 않아(diff로 확인) 위 전후 측정은 다시 재지 않았다. 생성물 최신성(`pnpm tokens`를 한 번 더 돌려도 변경 없음),
+  `pnpm check`, `pnpm check:docs`, `pnpm test`(파일 232개, 테스트 3,547개), `pnpm build`, `pnpm build-storybook`,
+  `pnpm test:storybook`(파일 60개, 테스트 222개), 예제 앱 빌드(복사본을 다시 만든 뒤), `pnpm test:e2e`(chromium·mobile-chrome 397개,
+  재시도 없음)가 첫 실행에서 모두 통과했다. 이 빌드의 앱·예제 앱 CSS는 규칙 비교에 쓴 빌드와 해시가 같다(그 뒤에 고친 토큰
+  설명·주석·문서의 글자와 #712가 새 규칙을 만들지 않음).
+  - 테스트 기대값을 바꾼 곳은 1곳이다. 안내 토스트 테스트(`NoticeToast.test.tsx`)가 설명 글자색 클래스를 글자 그대로 단언해, 부품의
+    클래스를 새 이름으로 바꾸면서 기대값도 새 이름으로 바꿨다(가리키는 값은 같다). 계획의 "클래스 문자열 단언 7곳" 목록에 빠져
+    있던 곳이다. 그 밖의 테스트 기대값은 바꾸지 않았다.
+  - 이 묶음은 전환 클래스와 JS를 바꾸지 않아 계획의 임시 브라우저 스펙(PR 12·13 몫)은 만들지 않았다. 전환 속성의 계산값은 위
+    77개 속성에 들어 있고 차이가 없다. 스토리를 바꾸지 않아 검사 묶음의 Storybook 빌드로 다시 재지도 않았다.
+  - 계획 대조에서 짚인 문구(부품 파일 주석 셋, 토큰 설명 둘과 그 생성물, 문서)를 고친 뒤에는 `pnpm tokens`·`pnpm check`·
+    `pnpm check:docs`·`pnpm test`·`pnpm build`만 다시 돌렸다(Storybook 테스트·예제 앱·e2e는 다시 돌리지 않았다). 다시 빌드한 앱
+    CSS는 검사 묶음 때와 해시가 같다.
+
 ## 10. 시행착오
 
 **Tailwind 스캐너가 CSS/JS 주석·마크다운 문서도 전부 텍스트로 훑는다.** `globals.css`에
@@ -1930,19 +2090,19 @@ https://claude.ai/artifact/HFhnbYBfxXTYL2HmbQQY12). 나머지 15곳(브랜드
   `text-6xl font-bold`의 기존 계산값 그대로 신설했다 — group-label과 같은
   "이름만 붙이는 순수 정리"라 별도 Artifact 승인 없이 반영했다.
 
-### 부품 토큰 Phase 5b에서 남은 것 (2026-11-30, PR 13 뒤)
+### 부품 토큰 Phase 5b에서 남은 것 (2026-11-30, PR 14 뒤)
 
-[Phase 5b 계획](./plans/2026-11-28-design-tokens-phase5b.md)의 묶음 PR 가운데 PR 9(기반)·PR 10(입력 부품)·PR 11(폼 조립)·
-PR 12(대화창·메뉴·툴팁)·PR 13(알림·상태)이 끝났다. 남은 묶음은 PR 14(칩·표면·틀과 공용 UI 옛 이름 린트)이고 그 뒤가 3단계
-(패키지화)다.
+[Phase 5b 계획](./plans/2026-11-28-design-tokens-phase5b.md)의 묶음 PR 여섯(PR 9 기반, PR 10 입력 부품, PR 11 폼 조립, PR 12
+대화창·메뉴·툴팁, PR 13 알림·상태, PR 14 칩·표면·틀과 공용 UI 옛 이름 린트)이 모두 끝났다. 게이트 5 답도 모두 반영됐다(§5 "부품
+토큰"의 "화면이 바뀌는 이름 정리" 끝 "반영" 줄). 다음은 3단계(패키지화)이고 별도 계획으로 한다. 아래는 옮기면서 보았지만 이
+계획의 범위 밖이라 그대로 둔 것이다.
 
-- **게이트 5 답 가운데 아직 반영하지 않은 것**: §5 "부품 토큰"의 "화면이 바뀌는 이름 정리" 끝 "반영" 줄에 PR별로 적었다.
 - **입력칸 테두리 대비**: 라이트 1.26, 다크 1.25로 두 모드 모두 3:1에 못 미친다. 게이트 5 ②는 이 한계를 고치지 않았다
   ([`DECISIONS.md`](./DECISIONS.md) 2026-11-28 "공용 UI 옛 색 이름"의 "대가"). 보완할지는 따로 정한다.
 - **값이 다른 옛 이름 별칭 셋**(`accent-foreground`, `secondary-foreground`, `input`): 별칭 값은 그대로라, 공용 UI가 다 옮겨 간
   뒤에는 부품과 값이 다른 별칭으로 남는다. 지울지는 3단계에서 정한다.
-- **예제 앱 CSS의 쓰지 않는 규칙**: 패키지 CSS가 레시피 폴더를 훑어 예제 앱에 입력 부품·폼 조립·대화창·메뉴·단축키 칸·알림과 상태
-  부품 레시피 규칙이 6.4KB쯤 든다(36,259 → 42,658바이트). 부품이 패키지로 옮겨 가는 3단계에서 쓰인다.
+- **예제 앱 CSS의 쓰지 않는 규칙**: 패키지 CSS가 레시피 폴더를 훑어 예제 앱에 입력 부품·폼 조립·대화창·메뉴·단축키 칸·알림과
+  상태·칩과 표면 부품 레시피 규칙이 8.0KB쯤 든다(36,259 → 44,258바이트). 부품이 패키지로 옮겨 가는 3단계에서 쓰인다.
 - **SearchInput의 덧칠이 일부만 적용된다**(PR 11 측정에서 봄, 그 전부터 같음): 검색칸은 반투명 배경, 초점 때 바닥 배경, 초점 때
   1px 브랜드 링을 Input에 덧칠하는데 실제로 보이는 것은 라이트 배경(보통·초점)뿐이다. 다크에서는 Input의 다크 배경 클래스가
   이기고, 초점 링은 두 모드 모두 Input의 3px 초점 링이 이긴다(Tab으로 초점을 줘서 잰 값이고 마우스 클릭은 재지 않았다). 맞추면
@@ -1975,8 +2135,23 @@ PR 12(대화창·메뉴·툴팁)·PR 13(알림·상태)이 끝났다. 남은 묶
   살릴지는 따로 정한다(살리면 화면이 바뀐다).
 - **닫기 X의 호버 색**(PR 13에서 봄): 호버 때의 바탕·테두리는 sonner의 고정 회색(라이트)과 sonner의 다크 호버 변수(우리가 덮지 않는
   변수)에서 온다(설치본 `sonner` 2.0.8 `dist/styles.css:252-255`·`:531-534`). 우리 의미 색으로 옮길지는 따로 정한다.
-- **주석에 남은 옛 이름 둘**: FormAlert의 설명 주석이 FormField의 옛 글자색 클래스 이름을, EmptyState의 예시 주석이 옛 바탕 클래스
-  이름을 적는다(PR 13 전부터 같다). 고칠지는 공용 UI에 옛 이름 린트를 거는 PR 14에서 정한다.
+- **스토리와 테스트에 남은 옛 이름**(PR 14에서 셈, 옛 이름 린트와 같은 정규식, 주석 줄은 뺌): 공용 UI의 부품 파일에는 주석까지
+  0곳이지만(PR 13이 넘긴 주석 둘과 `cn()` 주석 하나도 PR 14에서 고쳤다), 린트 밖인 스토리 18개 파일에 56곳, 테스트 1개 파일에
+  4곳이 남아 있다. 토큰 카탈로그 스토리의 20곳은 옛 이름 별칭을 보여 주는 것이 목적이고, `cn()` 테스트의 4곳은 병합 시험의
+  입력값이다. 나머지 스토리 17개 파일의 36곳은 견본을 감싼 칸이나 쓰는 쪽 예시에 적은 클래스다(필터 칩 스토리 12곳이 가장
+  많다). Phase 5b 계획은 "마지막 PR 뒤 별칭 규칙은 카탈로그 스토리만 쓴다"고 적었는데 실제와 다르다. 별칭이 계속 동작해 화면은
+  같고, 새 이름으로 옮길지는 따로 정한다(옮기면 옛 이름 린트를 카탈로그와 `cn()` 테스트만 빼고 스토리까지 넓힐 수 있다).
+- **안내 글에 남은 옛 이름 둘**(PR 14에서 봄, 그 전부터 같음. 린트가 보지 않는 곳이다): ① 소제목 역할 글자의 토큰 설명
+  (`packages/ui/tokens/text.tokens.json`)이 옛 보조 글자색 클래스와 함께 쓰라고 안내한다. 이 설명은 토큰 표와 생성 목록에 그대로
+  실린다. ② 새 기능을 만드는 명령 문서(`.claude/commands/new-feature.md`)의 예시 코드가 옛 이름 클래스 둘을 쓴다. 앱 층은 옛 이름
+  린트가 막으므로 예시를 그대로 따라 쓰면 커밋 때 걸린다. 새 이름으로 고칠지는 따로 정한다.
+- **Button의 결정을 덧칠로 덮는 조립 부품**(Phase 5b 계획 "남은 것"에서 넘어옴): BackToTopButton은 버튼의 둥근 모양·크기·그림자·
+  바탕을, EditButton은 크기와 글자색을, ImageAttachmentButton은 높이·간격·여백·글자를 `className`으로 덮는다. Button의 종류나
+  크기로 올릴지는 따로 정한다(공개 속성이 늘어난다).
+- **필터 칩의 켜짐·꺼짐 높이 차이**(PR 14 측정에서 봄, 그 전부터 같음): 꺼진 칩에만 1px 투명 테두리가 있어 꺼진 칩은 30px, 켜진
+  칩은 28px다(Storybook 계산값). 맞추면 화면이 바뀌므로 따로 정한다.
+- **`cn()`에 겹침 순서 토큰이 등록돼 있지 않다**([2단계 계획](./plans/2026-11-24-design-tokens-stage2.md) "남은 것"에서 넘어옴):
+  겹침 순서 클래스 둘을 함께 넘기면 둘 다 남는다. 그렇게 겹쳐 쓰는 곳이 있는지는 확인하지 않았다.
 
 ## 12. 용어 사전
 

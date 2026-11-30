@@ -14,7 +14,7 @@ export interface EmptyStateProps {
  *
  * @example
  * ```tsx
- * <EmptyState className="border rounded-lg bg-muted/10">{TEXTS.messages.info.noPosts}</EmptyState>
+ * <EmptyState className="border rounded-lg bg-bg-neutral-muted/10">{TEXTS.messages.info.noPosts}</EmptyState>
  * ```
  */
 export function EmptyState({ children, className }: EmptyStateProps) {

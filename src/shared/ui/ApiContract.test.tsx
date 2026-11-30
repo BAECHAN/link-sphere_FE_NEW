@@ -477,35 +477,30 @@ describe('elements·layouts의 API 계약', () => {
 
 // ───────────────────────────── 부품 토큰 ─────────────────────────────
 
-const PENDING_PHASE_5B = 'Phase 5b에서 옮긴다(docs/plans/2026-11-28-design-tokens-phase5b.md)';
-
 /**
  * 자기 레시피(packages/ui/src/recipes/<파일 이름>.recipe.gen.ts)를 읽지 않는 부품 파일과 그 이유. 키는 확장자를 뺀
  * 파일 이름이다. 다른 공용 부품을 감싸 덧칠만 하거나 배치만 하는 부품은 토큰 파일 없이 여기에 이유를 적는다
  * (docs/DESIGN-SYSTEM.md §5 "부품 토큰"). 레시피를 읽게 되면 줄을 지운다 - 남겨 두면 실패한다.
  */
 const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
-  // atoms
-  avatar: PENDING_PHASE_5B,
-  card: PENDING_PHASE_5B,
-  divider: PENDING_PHASE_5B,
-  'labeled-divider': PENDING_PHASE_5B,
-  'link-thumbnail': PENDING_PHASE_5B,
-  // elements·layouts
-  ActionButton: PENDING_PHASE_5B,
-  ActionChip: PENDING_PHASE_5B,
-  AppErrorFallback: PENDING_PHASE_5B,
-  AsyncBoundary: PENDING_PHASE_5B,
-  AuthLayout: PENDING_PHASE_5B,
-  BackToTopButton: PENDING_PHASE_5B,
+  ActionButton:
+    'Button을 감싼다. 색은 없고 아이콘과 글의 가로 배치·간격, 높이와 여백 없앰, 색 전환, 아이콘 크기만 직접 적는다',
+  AppErrorFallback:
+    'ErrorLayout, Button, CenteredSpinner를 조립하기만 한다(앱 전용). 클래스가 없다',
+  AsyncBoundary:
+    'Suspense와 에러 경계에 CenteredSpinner와 ErrorLayout을 이어 주기만 한다(앱 전용). 클래스가 없다',
+  AuthLayout:
+    '로그인·가입 화면의 페이지 틀이다. 화면 높이를 채워 내용을 가운데 두고 둘레 여백과 내용 폭 상한을 정하며, 바탕만 판 바탕색(의미 색 클래스)으로 칠한다',
+  BackToTopButton:
+    'Button을 감싼다. 칸의 고정 자리, 겹침 순서, 나타나고 사라지는 움직임과 시간을 정하고, 버튼의 둥근 모양·크기·그림자·바탕과 호버 바탕(의미 색 클래스, 호버는 투명도)·전환·누를 때 줄어듦과 아이콘 크기를 덧칠한다',
   CenteredSpinner:
     'Spinner를 감싸 부모 가운데에 둔다. 색은 없고 칸의 크기(부모를 채움)·배치·여백·나타나는 움직임과 스피너의 크기·회전(Spinner의 것을 다시 적음)만 직접 적는다',
   DelayedFallback:
     '자식을 지연 뒤에 나타나게 감싸기만 한다. 색은 없고 나타나는 움직임만 직접 적는다',
-  DropTargetOverlay: PENDING_PHASE_5B,
-  EditButton: PENDING_PHASE_5B,
-  ErrorLayout: PENDING_PHASE_5B,
-  FilterChip: PENDING_PHASE_5B,
+  EditButton:
+    'Button을 감싼다. 버튼의 크기, 줄어듦 막기, 글자색(의미 색 클래스)과 아이콘 크기를 덧칠한다',
+  ErrorLayout:
+    '오류 화면의 페이지 틀이다. 화면 높이를 채워 내용을 가운데 두고 둘레 여백, 내용 폭 상한, 가운데 정렬을 정하며, 바탕(판 바탕색)과 제목·설명의 글자 크기, 글자색(의미 색 클래스), 아래 여백을 직접 적는다',
   FormCheckbox:
     'Checkbox와 Label을 감싸 배치한다. 안내 글과 오류 글의 글자 크기와 의미 색 클래스는 직접 적는다',
   FormCheckboxGroup:
@@ -517,23 +512,26 @@ const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
     'AlertDialog와 Button을 조립한다. 창의 폭, 머리말과 버튼 줄의 정렬·간격, 버튼 폭을 배치하고, 설명 글을 본문 글자색(의미 색 클래스)·가운데 정렬·두께로 덧칠한다. 설명 글의 줄바꿈을 살리고 제목이 없으면 위 여백을 준다',
   GlobalImageViewer:
     'ImageViewer에 스토어와 뒤로가기 규약을 이어 주기만 한다(앱 전용). 클래스가 없다',
-  ImageAttachmentButton: PENDING_PHASE_5B,
-  ImageAttachmentPreviews: PENDING_PHASE_5B,
+  ImageAttachmentButton:
+    'Button을 감싼다. 버튼의 높이·간격·좌우 여백·글자 크기와 글자색·호버 글자색(의미 색 클래스), 아이콘 크기를 덧칠하고, 화면 폭에 따라 글을 바꿔 보이며 파일 입력칸을 숨긴다',
   ImageViewer:
     'Dialog를 감싸 창을 화면 크기에 맞추고 바탕·테두리·그림자·여백·모서리 둥글기를 지워 이미지를 가운데 둔다. 이미지의 크기 상한과 모서리 둥글기, 이전·다음·닫기 버튼과 장수 표시의 자리, 둥근 모양, 여백, 글자 크기, 딤 색과 호버 때의 진한 딤(의미 색 클래스에 투명도), 딤 위 글자색(의미 색 클래스), 꺼진 버튼 숨김을 직접 적는다',
   KebabMenu:
     'Button과 DropdownMenu를 감싼다. 색은 없고, 숨겼다가 호버·열림·초점 때(터치 기기에서는 늘) 보이는 투명도와 아이콘 크기만 직접 적는다',
   LoadMoreError:
     'Button을 감싼다. 칸의 세로 쌓기·가운데 정렬·간격·여백과 안내 글의 글자 크기·글자색(의미 색 클래스)을 직접 적는다',
-  MarkdownContent: PENDING_PHASE_5B,
+  MarkdownContent:
+    '본문 글을 링크, 이미지, 코드 칸, 제목으로 바꿔 그린다(앱 전용). 본문의 줄 높이와 줄바꿈, 링크의 글자색·호버 색(의미 색 클래스, 호버는 투명도)·호버 밑줄·전환, 이미지 버튼과 줄 칸의 블록 배치, 이미지 자리의 크기·바탕(의미 색 클래스)·모서리·여백·맞춤·넘침 자르기, 이미지의 크기 상한·모서리·여백·맞춤, 코드 칸의 바탕(의미 색 클래스)·모서리·여백·글자 크기·글꼴·넘침·줄바꿈 유지, 제목의 글자 크기·두께·여백을 직접 적는다',
   PasswordInput: 'Input과 ToggleButton을 감싼다. 보기 버튼의 자리, 둥근 모양, 글자색을 덧칠한다',
-  RelativeTime: PENDING_PHASE_5B,
+  RelativeTime:
+    '시각을 글자로 바꿔 그리기만 한다. 자기 클래스가 없고 쓰는 쪽이 넘긴 클래스만 붙인다',
   RouteAlertDialogs: 'GlobalAlertDialogs에 라우터 위치를 이어 주기만 한다(앱 전용). 클래스가 없다',
   SearchInput:
     'Input과 Kbd를 감싼다. 검색칸의 배경, 테두리 없앰, 초점 색, 아이콘 자리와 단축키 표시의 자리와 모양을 덧칠한다',
   SheetDialogContent:
     'Dialog의 덮개와 창 본체를 조립한다. 모바일에서 덮개를 옅게(의미 색 클래스에 투명도) 칠하고, 창의 자리·폭·높이 상한·세로 쌓기·넘침 숨김·위 모서리 둥글기·여백과 아래 테두리 없앰·밀기 움직임과 시간을 덧칠한다. 데스크톱에서는 폭과 높이 상한, 여백 없앰만 덧칠한다',
-  ToggleButton: PENDING_PHASE_5B,
+  ToggleButton:
+    'Button에 연달아 누르기 가드를 더하기만 한다. 클래스가 없고 모양은 Button의 것 그대로다',
   TooltipWrapper: 'Tooltip을 감싼다. 색은 없고 트리거를 감싼 칸의 배치와 꺼짐 커서만 직접 적는다',
 };
 

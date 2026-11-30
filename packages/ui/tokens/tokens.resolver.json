@@ -39,7 +39,16 @@
         { "$ref": "components/spinner.tokens.json" },
         { "$ref": "components/empty-state.tokens.json" },
         { "$ref": "components/error-state.tokens.json" },
-        { "$ref": "components/sonner.tokens.json" }
+        { "$ref": "components/sonner.tokens.json" },
+        { "$ref": "components/card.tokens.json" },
+        { "$ref": "components/avatar.tokens.json" },
+        { "$ref": "components/divider.tokens.json" },
+        { "$ref": "components/labeled-divider.tokens.json" },
+        { "$ref": "components/link-thumbnail.tokens.json" },
+        { "$ref": "components/action-chip.tokens.json" },
+        { "$ref": "components/filter-chip.tokens.json" },
+        { "$ref": "components/drop-target-overlay.tokens.json" },
+        { "$ref": "components/image-attachment-previews.tokens.json" }
       ]
     }
   },

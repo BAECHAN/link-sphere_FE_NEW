@@ -1,0 +1,18 @@
+{
+  "divider": {
+    "$description": "Divider(src/shared/ui/atoms/divider.tsx)의 부품 토큰. 내용 사이를 가르는 가로 선이고 부위는 하나다. 당근 SEED의 divider 명세는 두께 1px만 적고 색 속성은 두지 않는다(2026-11-30 dev 브랜치). 토스 TDS의 Border 문서는 종류(full, padding24, height16)와 높이를 속성으로 받고 색 변수를 열지 않는다. 우리는 두께 1px에 선 색 stroke.neutral-weak다. 전에는 높이 1px 칸에 배경을 칠해 그렸는데 배경 자리에 선 이름을 쓸 수 없어 1px 위 테두리로 바꿨다(화면 그대로, 2026-11-28 게이트 5 ③마). 높이 1px 자리, 가로 폭, 줄어듦 막기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "base": {
+      "border-color": {
+        "$type": "color",
+        "$value": "{color.stroke.neutral-weak}"
+      },
+      "border-top-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        }
+      }
+    }
+  }
+}

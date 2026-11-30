@@ -8,7 +8,7 @@ import { STACKED_ACTION_CLASS_NAMES } from '@baechan/ui/lib/toast/toast-layout';
 const CLASS_NAMES = {
   ...STACKED_ACTION_CLASS_NAMES,
   title: '!text-subsection-title',
-  description: '!text-foreground',
+  description: '!text-fg-neutral',
 };
 
 type NoticeVariant = 'error' | 'warning' | 'success' | 'info';

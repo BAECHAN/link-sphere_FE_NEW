@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { FILTER_CHIP_RECIPE } from '@baechan/ui/recipes/FilterChip.recipe.gen';
 import { ToggleButton } from '@/shared/ui/elements/ToggleButton';
 
 // type·children과 isActive에서 만드는 aria-pressed는 이 부품이 정한다 - 타입에서 빼고, 아래에서 나머지 속성을 먼저
@@ -32,13 +33,16 @@ export const FilterChip = forwardRef<HTMLButtonElement, FilterChipProps>(
       // https://www.w3.org/WAI/ARIA/apg/patterns/button/
       aria-pressed={isActive}
       className={cn(
+        // 여백·글자, 켜졌을 때의 그림자, 꺼졌을 때의 색과 테두리 두께는 부품 토큰(filter-chip.tokens.json)의
+        // FILTER_CHIP_RECIPE가 갖는다. 여기에는 알약 모양, 높이를 내용에 맞추는 덧칠, 전환, 누를 때 줄어드는 움직임,
+        // 꺼졌을 때의 투명 테두리 색만 둔다(docs/DESIGN-SYSTEM.md §5 "부품 토큰").
         // 2026-09-06, 사용자 확인 후 44px(모바일 터치 타깃) → 28px(데스크톱과 동일)로
         // 되돌림 — 시각적 일관성 우선 결정, docs/DECISIONS.md 참고
-        // eslint-disable-next-line custom-tailwind/no-raw-title -- 칩 라벨, 제목 아님
-        'rounded-full px-3 py-1.5 h-auto text-xs font-bold transition-all transform active:scale-95',
+        'rounded-full h-auto transition-all transform active:scale-95',
+        FILTER_CHIP_RECIPE.base,
         isActive
-          ? cn(activeClassName, 'shadow-s2')
-          : 'bg-muted text-muted-foreground border border-transparent',
+          ? cn(activeClassName, FILTER_CHIP_RECIPE.variant.active)
+          : cn(FILTER_CHIP_RECIPE.variant.inactive, 'border-transparent'),
         className
       )}
     >

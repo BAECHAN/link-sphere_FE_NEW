@@ -18,7 +18,8 @@ interface MarkdownContentProps {
 }
 
 const URL_PATTERN = /(blob:https?:\/\/[^\s]+|https?:\/\/[^\s]+)/g;
-const TEXT_LINK_CLASS = 'text-info hover:text-info/80 hover:underline transition-colors';
+const TEXT_LINK_CLASS =
+  'text-fg-informative hover:text-fg-informative/80 hover:underline transition-colors';
 // 업로드 허용 확장자(config/image-format.ts)를 모두 포함해야 한다 - 빠지면 올린 이미지가 링크로 보인다
 const IMAGE_EXT_PATTERN = /\.(jpeg|jpg|gif|png|webp|avif|heic|heif|svg)(\?.*)?$/i;
 
@@ -168,7 +169,7 @@ function renderInlineLinks(
             aria-label={TEXTS.ariaLabels.imageZoomAt(imageIndexOf(part) + 1)}
           >
             {hasReservedSquare ? (
-              <span className="my-2 flex aspect-square w-60 max-w-full items-center justify-center overflow-hidden rounded-md bg-muted">
+              <span className="my-2 flex aspect-square w-60 max-w-full items-center justify-center overflow-hidden rounded-md bg-bg-neutral-muted">
                 <AttachmentImage url={part} className="max-h-full max-w-full object-contain" />
               </span>
             ) : (
@@ -229,7 +230,7 @@ function parseMarkdown(
       elements.push(
         <pre
           key={`seg-${segIndex}`}
-          className="bg-muted rounded-md p-3 my-2 text-xs overflow-x-auto font-mono whitespace-pre"
+          className="bg-bg-neutral-muted rounded-md p-3 my-2 text-xs overflow-x-auto font-mono whitespace-pre"
         >
           <code>{code}</code>
         </pre>

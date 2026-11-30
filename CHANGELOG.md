@@ -94,6 +94,14 @@
 
 ### Changed
 
+- `shared` 댓글 첨부 이미지 빼기 버튼의 호버 고리를 없애고 공용 UI 색 이름 정리를 마침
+  <details><summary>배경·구현</summary>
+
+  디자인 토큰 2단계 Phase 5b의 마지막 PR 14(칩·표면·틀)다. 누르는 칩·필터 칩·끌어 놓기 덮개·카드·아바타·구분선·글이 든 구분선·링크 썸네일·첨부 이미지 미리보기가 부품 토큰(`packages/ui/tokens/components/`)에서 만든 레시피(`packages/ui/src/recipes/`)를 읽는다. 화면이 바뀌는 것은 하나다. 댓글 입력·수정 칸의 첨부 이미지 미리보기에서 빼기(X) 버튼의 1px 테두리를 지워, 마우스를 올렸을 때 옅어진 바탕 둘레에 보이던 고리가 사라진다(게이트 5에서 2026-11-28에 정함. 딤 색에는 선으로 쓰는 이름이 없다). 구분선과 글이 든 구분선은 높이 1px 칸의 배경 칠에서 1px 위 테두리로 바꿨고 보이는 모양은 그대로다. 버튼 조립 부품과 페이지 틀(EditButton, BackToTopButton, ImageAttachmentButton, AuthLayout, ErrorLayout), 앱 전용 MarkdownContent, 안내 토스트의 설명 글자색, 패키지 토큰 CSS의 기본 테두리·외곽선색은 색 이름만 새 이름으로 바꿨다(값은 같다). 이것으로 공용 UI 부품 59개가 모두 레시피를 읽거나(32개) 토큰 파일 없이 이유를 적었고(27개), 옛 shadcn 색 이름을 막는 린트(`custom-tailwind/no-legacy-color`)를 공용 UI(`src/shared`, `packages/ui/src`. 스토리·테스트 제외)까지 넓혔다. 생성기에는 속성 하나(최대 높이)를 더했다. 근거와 실측은 `docs/DESIGN-SYSTEM.md` §5·§9, 옮기며 보고 그대로 둔 것은 §11.
+  (`packages/ui/tokens/components/{action-chip,filter-chip,drop-target-overlay,card,avatar,divider,labeled-divider,link-thumbnail,image-attachment-previews}.tokens.json`(신규), `packages/ui/scripts/build-tokens.js`, `packages/ui/src/recipes/*.recipe.gen.ts`, `packages/ui/src/atoms/link-thumbnail.tsx`, `packages/ui/src/styles/tokens.css`, `src/shared/ui/atoms/{card,avatar,divider,labeled-divider}.tsx`, `src/shared/ui/elements/{ActionChip,FilterChip,DropTargetOverlay,ImageAttachmentPreviews,EditButton,BackToTopButton,ImageAttachmentButton,MarkdownContent}.tsx`, `src/shared/ui/layouts/{AuthLayout,ErrorLayout}.tsx`, `src/shared/lib/toast/NoticeToast.tsx`·`NoticeToast.test.tsx`(클래스 이름을 단언하는 기대값 1곳), `src/shared/ui/elements/{FormAlert,EmptyState}.tsx`·`packages/ui/src/lib/tailwind/utils.ts`(주석의 옛 이름), `src/shared/ui/ApiContract.test.tsx`, `eslint.config.js`, `scripts/lib/no-legacy-color-rule.js`, `docs/DESIGN-SYSTEM.md`, `docs/DESIGN-SYSTEM-ROADMAP.md`, [PR #714](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/714))
+
+  </details>
+
 - `shared` 다크 토스트 바탕을 밝게, 기본 토스트를 우리 색으로, 태그 배지 글자를 진하게
   <details><summary>배경·구현</summary>
 

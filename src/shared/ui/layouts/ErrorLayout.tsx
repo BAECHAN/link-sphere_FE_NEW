@@ -21,11 +21,11 @@ export function ErrorLayout({ title, description, children, homeAction }: ErrorL
   return (
     <div
       aria-label={uiTexts.errorLayout.root}
-      className="min-h-screen flex items-center justify-center bg-background p-4"
+      className="min-h-screen flex items-center justify-center bg-bg-layer-basement p-4"
     >
       <div aria-label={uiTexts.errorLayout.content} className="w-full max-w-480 text-center">
-        <h1 className="text-display-title text-foreground mb-4">{title}</h1>
-        {description && <p className="text-xl text-muted-foreground mb-8">{description}</p>}
+        <h1 className="text-display-title text-fg-neutral mb-4">{title}</h1>
+        {description && <p className="text-xl text-fg-neutral-muted mb-8">{description}</p>}
         {children && <div aria-label={uiTexts.errorLayout.detail}>{children}</div>}
         {homeAction}
       </div>

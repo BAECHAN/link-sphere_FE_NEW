@@ -27,7 +27,7 @@ export function ImageAttachmentButton({ count, maxCount, onAttach }: ImageAttach
         onClick={() => fileInputRef.current?.click()}
         disabled={isFull}
         title={uiTexts.imageAttachmentField.attach}
-        className="h-11 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+        className="h-11 gap-1 px-2 text-xs text-fg-neutral-muted hover:text-fg-neutral"
       >
         <ImagePlus className="h-4 w-4" />
         <span className="sm:hidden">

@@ -28,7 +28,7 @@ export const EditButton = forwardRef<HTMLButtonElement, EditButtonProps>(
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={cn('h-8 w-8 shrink-0 text-muted-foreground', className)}
+      className={cn('h-8 w-8 shrink-0 text-fg-neutral-muted', className)}
     >
       <Pencil className="h-4 w-4" />
     </Button>

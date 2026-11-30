@@ -2,7 +2,7 @@
 
 > `pnpm tokens`가 [`packages/ui/tokens/`](../packages/ui/tokens/)의 원본에서 만든 파일이다. 직접 고치지 않는다.
 
-공용 UI 패키지(`@baechan/ui`)의 토큰 456개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
+공용 UI 패키지(`@baechan/ui`)의 토큰 526개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
 앱 전용 토큰(카테고리·차트·사이드바 등)은 [`src/app/globals.css`](../src/app/globals.css)에 있고 이 표에 없다.
 원본과 생성물이 어떻게 이어지는지, 값을 고치는 순서는
 [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) §5 "토큰 원본과 생성물"에 있다.
@@ -742,3 +742,154 @@ Toaster(packages/ui/src/atoms/sonner.tsx)의 부품 토큰. 토스트는 sonner 
 | `vars.info-bg`        | `color-mix(in oklab, var(--bui-color-bg-informative-solid) 8%, var(--bui-color-bg-layer-floating))`  | `color-mix(in oklab, var(--bui-color-bg-informative-solid) 8%, var(--bui-color-bg-layer-floating))`  |                                                                                                                      |
 | `vars.info-border`    | `color-mix(in oklab, var(--bui-color-bg-informative-solid) 30%, var(--bui-color-bg-layer-floating))` | `color-mix(in oklab, var(--bui-color-bg-informative-solid) 30%, var(--bui-color-bg-layer-floating))` |                                                                                                                      |
 | `vars.info-text`      | `color-mix(in oklab, var(--bui-color-fg-informative) 60%, var(--bui-color-fg-neutral))`              | `color-mix(in oklab, var(--bui-color-fg-informative) 60%, var(--bui-color-fg-neutral))`              |                                                                                                                      |
+
+## 부품 토큰: card
+
+Card(src/shared/ui/atoms/card.tsx)의 부품 토큰. 내용을 한 덩어리로 묶는 표면이고 부위는 뿌리(root), 머리(header), 제목(title), 설명(description), 본문(content), 바닥(footer)이다. 당근 SEED의 부품 명세 목록(2026-11-30 dev 브랜치)에는 card가 없고, 토스 TDS 문서에서도 이 부품에 해당하는 것을 찾지 못했다. 그래서 견줄 명세 없이 지금 화면의 값을 옮겼다. 바탕은 판 위 표면 bg.layer-default, 글자는 본문 글자 fg.neutral, 설명은 fg.neutral-muted다. 테두리 색은 따로 정하지 않아 전역 기본 테두리 색을 쓴다. 세로 배치, 머리의 격자, 머리·바닥에 구분선 클래스가 붙었을 때의 여백, 동작 칸(CardAction)의 자리는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/card.tokens.json`](../packages/ui/tokens/components/card.tokens.json)
+
+| 토큰                           | 라이트                                                                                    | 다크                                                | 설명                                                                                                                        |
+| ------------------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `root.base.background`         | `--bui-color-bg-layer-default` → `oklch(1 0 0)`                                           | `--bui-color-bg-layer-default` → `oklch(0.205 0 0)` |                                                                                                                             |
+| `root.base.foreground`         | `--bui-color-fg-neutral` → `oklch(0.145 0 0)`                                             | `--bui-color-fg-neutral` → `oklch(0.985 0 0)`       |                                                                                                                             |
+| `root.base.gap`                | `0.5rem`                                                                                  | 라이트와 같음                                       | 머리, 본문, 바닥 사이.                                                                                                      |
+| `root.base.radius`             | `--radius-xl` → `0.875rem`                                                                | 라이트와 같음                                       |                                                                                                                             |
+| `root.base.border-width`       | `1px`                                                                                     | 라이트와 같음                                       |                                                                                                                             |
+| `root.base.padding-y`          | `1.5rem`                                                                                  | 라이트와 같음                                       | 위아래 안쪽 여백. 좌우 여백은 머리, 본문, 바닥이 저마다 갖는다.                                                             |
+| `root.base.shadow`             | `--shadow-s2` → `0px 1px 3px 0px oklch(0 0 0 / 10%), 0px 1px 2px -1px oklch(0 0 0 / 10%)` | 라이트와 같음                                       |                                                                                                                             |
+| `header.base.gap`              | `0.5rem`                                                                                  | 라이트와 같음                                       | 제목과 설명 사이.                                                                                                           |
+| `header.base.padding-x`        | `1.5rem`                                                                                  | 라이트와 같음                                       |                                                                                                                             |
+| `title.base.line-height`       | `1`                                                                                       | 라이트와 같음                                       | 글자 크기의 배수. 글자 크기는 정하지 않아 둘러싼 글자 크기를 따르고, 쓰는 쪽이 글자 크기를 주면 그 크기의 줄 높이로 바뀐다. |
+| `title.base.font-weight`       | `600`                                                                                     | 라이트와 같음                                       |                                                                                                                             |
+| `description.base.foreground`  | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)`                                       | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)` |                                                                                                                             |
+| `description.base.font-size`   | `0.875rem`                                                                                | 라이트와 같음                                       |                                                                                                                             |
+| `description.base.line-height` | `1.25rem`                                                                                 | 라이트와 같음                                       |                                                                                                                             |
+| `content.base.padding-x`       | `1.5rem`                                                                                  | 라이트와 같음                                       |                                                                                                                             |
+| `footer.base.padding-x`        | `1.5rem`                                                                                  | 라이트와 같음                                       |                                                                                                                             |
+
+## 부품 토큰: avatar
+
+Avatar(src/shared/ui/atoms/avatar.tsx)의 부품 토큰. 사람을 나타내는 둥근 그림 칸이고 부위는 뿌리(root)와 그림이 없을 때의 대체 칸(fallback)이다. 당근 SEED의 avatar 명세는 크기 정의가 열 가지(20~108px. 고르는 값 목록에는 80·96을 뺀 여덟 가지)이고 모서리는 full, 둘레에 1px 선(stroke.neutral-subtle)을 두른다. 우리는 기본 크기가 하나(2rem)이고 쓰는 쪽이 크기를 덧씌우며 둘레 선은 없다. 대체 칸의 바탕은 옅은 영역 bg.neutral-muted다(당근 명세에는 대체 칸 부위가 없다). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 둥근 끝, 넘치는 그림 자르기, 그림 비율, 대체 칸의 가운데 맞춤은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/avatar.tokens.json`](../packages/ui/tokens/components/avatar.tokens.json)
+
+| 토큰                       | 라이트                                             | 다크                                                | 설명                                                        |
+| -------------------------- | -------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------- |
+| `root.base.square`         | `2rem`                                             | 라이트와 같음                                       | 가로·세로가 같은 기본 크기. 쓰는 쪽이 다른 크기를 덧씌운다. |
+| `fallback.base.background` | `--bui-color-bg-neutral-muted` → `oklch(0.97 0 0)` | `--bui-color-bg-neutral-muted` → `oklch(0.269 0 0)` |                                                             |
+
+## 부품 토큰: divider
+
+Divider(src/shared/ui/atoms/divider.tsx)의 부품 토큰. 내용 사이를 가르는 가로 선이고 부위는 하나다. 당근 SEED의 divider 명세는 두께 1px만 적고 색 속성은 두지 않는다(2026-11-30 dev 브랜치). 토스 TDS의 Border 문서는 종류(full, padding24, height16)와 높이를 속성으로 받고 색 변수를 열지 않는다. 우리는 두께 1px에 선 색 stroke.neutral-weak다. 전에는 높이 1px 칸에 배경을 칠해 그렸는데 배경 자리에 선 이름을 쓸 수 없어 1px 위 테두리로 바꿨다(화면 그대로, 2026-11-28 게이트 5 ③마). 높이 1px 자리, 가로 폭, 줄어듦 막기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/divider.tokens.json`](../packages/ui/tokens/components/divider.tokens.json)
+
+| 토큰                    | 라이트                                                 | 다크                                                     | 설명 |
+| ----------------------- | ------------------------------------------------------ | -------------------------------------------------------- | ---- |
+| `base.border-color`     | `--bui-color-stroke-neutral-weak` → `oklch(0.922 0 0)` | `--bui-color-stroke-neutral-weak` → `oklch(1 0 0 / 10%)` |      |
+| `base.border-top-width` | `1px`                                                  | 라이트와 같음                                            |      |
+
+## 부품 토큰: labeled-divider
+
+LabeledDivider(src/shared/ui/atoms/labeled-divider.tsx)의 부품 토큰. 가운데 글을 좌우 선으로 감싸는 구분선이고 부위는 뿌리(root)와 양쪽 선(line)이다. 당근 SEED의 부품 명세 목록(2026-11-30 dev 브랜치)에는 글이 든 구분선이 없고, 토스 TDS 문서에서도 이 부품에 해당하는 것을 찾지 못했다. 그래서 견줄 명세 없이 지금 화면의 값을 옮겼다. 글은 fg.neutral-muted, 선은 Divider와 같은 두께 1px에 stroke.neutral-weak다. 선은 Divider처럼 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로, 2026-11-28 게이트 5 ③마). 가로 배치와 세로 가운데 맞춤, 선의 높이 1px 자리와 남는 폭 채우기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/labeled-divider.tokens.json`](../packages/ui/tokens/components/labeled-divider.tokens.json)
+
+| 토큰                         | 라이트                                                 | 다크                                                     | 설명          |
+| ---------------------------- | ------------------------------------------------------ | -------------------------------------------------------- | ------------- |
+| `root.base.gap`              | `0.5rem`                                               | 라이트와 같음                                            | 선과 글 사이. |
+| `root.base.font-size`        | `0.75rem`                                              | 라이트와 같음                                            |               |
+| `root.base.line-height`      | `1rem`                                                 | 라이트와 같음                                            |               |
+| `root.base.foreground`       | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)`    | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)`      |               |
+| `line.base.border-color`     | `--bui-color-stroke-neutral-weak` → `oklch(0.922 0 0)` | `--bui-color-stroke-neutral-weak` → `oklch(1 0 0 / 10%)` |               |
+| `line.base.border-top-width` | `1px`                                                  | 라이트와 같음                                            |               |
+
+## 부품 토큰: link-thumbnail
+
+LinkThumbnail(packages/ui/src/atoms/link-thumbnail.tsx)의 부품 토큰. 바깥 링크의 대표 그림을 16:9 자리에 그리고, 그림을 받지 못하면 자리는 그대로 두고 안내 아이콘을 보인다. 부위는 자리(root)와 안내 아이콘(icon)이다. 당근 SEED에서 가까운 것은 content-placeholder 명세이고 자리를 팔레트 gray-200, 안의 그림을 팔레트 gray-400으로 둔다. image-frame 명세는 테두리(stroke.neutral-subtle 1px)를 고르게 한다. 우리는 자리 바탕이 옅은 영역 bg.neutral-muted, 안내 아이콘이 fg.neutral-muted이고 테두리는 없다. 토스 TDS의 Asset 프레임 문서는 바탕색을 속성으로 받고 색 변수를 열지 않는다. 16:9 비율, 가로 폭, 넘치는 그림 자르기, 그림 채우기, 아이콘 가운데 맞춤은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/link-thumbnail.tokens.json`](../packages/ui/tokens/components/link-thumbnail.tokens.json)
+
+| 토큰                   | 라이트                                              | 다크                                                | 설명                                            |
+| ---------------------- | --------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------- |
+| `root.base.background` | `--bui-color-bg-neutral-muted` → `oklch(0.97 0 0)`  | `--bui-color-bg-neutral-muted` → `oklch(0.269 0 0)` | 그림을 받기 전과 받지 못했을 때 보이는 자리 색. |
+| `icon.base.square`     | `1.75rem`                                           | 라이트와 같음                                       |                                                 |
+| `icon.base.foreground` | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)` | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)` |                                                 |
+
+## 부품 토큰: action-chip
+
+ActionChip(src/shared/ui/elements/ActionChip.tsx)의 부품 토큰. 누르면 동작을 실행하는 칩이고, 토큰은 눈에 보이는 칩(버튼 안쪽 칸) 하나의 것이다. 바깥 버튼은 누르는 영역만 넓히고 부품 파일에 남는다. 당근 SEED의 action-chip 명세는 폐기 예정으로 표시돼 있고(Chip.Button의 solid 종류를 쓰라고 적혀 있다) 바탕 bg.neutral-weak, 글자 fg.neutral, 글자 두께 medium, 모서리 full이다. 대신 쓰라는 chip 명세의 solid 종류는 바탕 bg.neutral-weak-alpha, 글자 fg.neutral이다. 우리는 브랜드 채움(바탕 bg.brand-solid, 글자 fg.on-brand-solid)이 기본이고 쓰는 쪽이 칩 색을 덧씌운다(게시글 카드의 카테고리 색). 크기와 글자는 Badge와 같은 값이다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 배치, 폭을 내용에 맞춤, 줄어듦 막기, 알약 모양, 투명 테두리 색, 넘침 자르기, 줄바꿈·글자 선택 막기, 호버 때 밑줄, 전환은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/action-chip.tokens.json`](../packages/ui/tokens/components/action-chip.tokens.json)
+
+| 토큰                | 라이트                                               | 다크                                                 | 설명                                                        |
+| ------------------- | ---------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------- |
+| `base.gap`          | `0.25rem`                                            | 라이트와 같음                                        |                                                             |
+| `base.border-width` | `1px`                                                | 라이트와 같음                                        | 테두리 색이 투명이라 보이지 않는다. 칩 높이에 2px을 보탠다. |
+| `base.background`   | `--bui-color-bg-brand-solid` → `oklch(0.205 0 0)`    | `--bui-color-bg-brand-solid` → `oklch(0.922 0 0)`    |                                                             |
+| `base.padding-x`    | `0.5rem`                                             | 라이트와 같음                                        |                                                             |
+| `base.padding-y`    | `0.125rem`                                           | 라이트와 같음                                        |                                                             |
+| `base.font-size`    | `0.75rem`                                            | 라이트와 같음                                        |                                                             |
+| `base.line-height`  | `1rem`                                               | 라이트와 같음                                        |                                                             |
+| `base.font-weight`  | `500`                                                | 라이트와 같음                                        |                                                             |
+| `base.foreground`   | `--bui-color-fg-on-brand-solid` → `oklch(0.985 0 0)` | `--bui-color-fg-on-brand-solid` → `oklch(0.205 0 0)` |                                                             |
+
+## 부품 토큰: filter-chip
+
+FilterChip(src/shared/ui/elements/FilterChip.tsx)의 부품 토큰. 켜고 끄는 칩이고 부위는 하나다. 켜짐·꺼짐은 속성(isActive)으로 고르므로 종류 칸에 켜짐(active)과 꺼짐(inactive)으로 둔다. 당근 SEED의 chip 명세는 선택 상태를 키(selected)로 나누고, solid 종류는 꺼졌을 때 바탕 bg.neutral-weak-alpha에 글자 fg.neutral, 켜졌을 때 바탕 bg.neutral-solid에 글자 fg.on-neutral-solid이며 글자 두께는 medium, 모서리는 full이다. 우리는 꺼졌을 때 바탕 bg.neutral-muted에 글자 fg.neutral-muted이고, 켜졌을 때의 색은 쓰는 쪽이 넘기며(필터마다 색이 다르다) 부품은 그림자만 더한다. 글자 두께는 bold다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 알약 모양, 높이를 내용에 맞추는 덧칠, 꺼졌을 때의 투명 테두리 색, 누를 때 줄어드는 움직임과 전환은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/filter-chip.tokens.json`](../packages/ui/tokens/components/filter-chip.tokens.json)
+
+| 토큰                            | 라이트                                                                                    | 다크                                                | 설명                                                  |
+| ------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------- |
+| `base.padding-x`                | `0.75rem`                                                                                 | 라이트와 같음                                       |                                                       |
+| `base.padding-y`                | `0.375rem`                                                                                | 라이트와 같음                                       |                                                       |
+| `base.font-size`                | `0.75rem`                                                                                 | 라이트와 같음                                       |                                                       |
+| `base.line-height`              | `1rem`                                                                                    | 라이트와 같음                                       |                                                       |
+| `base.font-weight`              | `700`                                                                                     | 라이트와 같음                                       |                                                       |
+| `variant.active.shadow`         | `--shadow-s2` → `0px 1px 3px 0px oklch(0 0 0 / 10%), 0px 1px 2px -1px oklch(0 0 0 / 10%)` | 라이트와 같음                                       | 켜졌을 때의 바탕과 글자색은 쓰는 쪽이 넘긴다.         |
+| `variant.inactive.background`   | `--bui-color-bg-neutral-muted` → `oklch(0.97 0 0)`                                        | `--bui-color-bg-neutral-muted` → `oklch(0.269 0 0)` |                                                       |
+| `variant.inactive.foreground`   | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)`                                       | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)` |                                                       |
+| `variant.inactive.border-width` | `1px`                                                                                     | 라이트와 같음                                       | 테두리 색이 투명이라 보이지 않는다. 꺼졌을 때만 둔다. |
+
+## 부품 토큰: drop-target-overlay
+
+DropTargetOverlay(src/shared/ui/elements/DropTargetOverlay.tsx)의 부품 토큰. 그림을 끌어 입력칸 위에 올린 동안에만 그리는 안내 덮개이고 부위는 덮개(root), 아이콘(icon), 안내 글(label)이다. 놓는 판정 영역을 넓히는 보이지 않는 칸은 배치뿐이라 부품 파일에 남는다. 당근 SEED에서 가까운 것은 attachment-input-dropzone 명세다. 평소 상태(enabled)에는 1px 선(팔레트 gray-500. 점선 모양은 주석에 나중에 넣을 수 있다고만 적혀 있다)이고 끌어 올린 동안(draggingOver) 선 색이 stroke.neutral-solid로 바뀌며 글은 fg.neutral-subtle, 두께 medium이다. 우리는 끌어 올린 동안에만 그리고, 2px 점선(stroke.brand-solid)에 브랜드 채움을 옅게(10%) 깔고 아이콘과 글을 브랜드 글자색 fg.brand로 칠한다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 자리 잡기, 겹침 순서, 포인터 통과, 가운데 맞춤, 점선 모양은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/drop-target-overlay.tokens.json`](../packages/ui/tokens/components/drop-target-overlay.tokens.json)
+
+| 토큰                     | 라이트                                                                  | 다크                                                                    | 설명                   |
+| ------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------- |
+| `root.base.gap`          | `0.25rem`                                                               | 라이트와 같음                                                           | 아이콘과 안내 글 사이. |
+| `root.base.radius`       | `--radius-md` → `0.5rem`                                                | 라이트와 같음                                                           |                        |
+| `root.base.border-width` | `2px`                                                                   | 라이트와 같음                                                           |                        |
+| `root.base.border-color` | `--bui-color-stroke-brand-solid` → `oklch(0.205 0 0)`                   | `--bui-color-stroke-brand-solid` → `oklch(0.922 0 0)`                   |                        |
+| `root.base.background`   | `color-mix(in oklab, var(--bui-color-bg-brand-solid) 10%, transparent)` | `color-mix(in oklab, var(--bui-color-bg-brand-solid) 10%, transparent)` |                        |
+| `icon.base.square`       | `1.5rem`                                                                | 라이트와 같음                                                           |                        |
+| `icon.base.foreground`   | `--bui-color-fg-brand` → `oklch(0.205 0 0)`                             | `--bui-color-fg-brand` → `oklch(0.922 0 0)`                             |                        |
+| `label.base.font-size`   | `0.875rem`                                                              | 라이트와 같음                                                           |                        |
+| `label.base.line-height` | `1.25rem`                                                               | 라이트와 같음                                                           |                        |
+| `label.base.font-weight` | `500`                                                                   | 라이트와 같음                                                           |                        |
+| `label.base.foreground`  | `--bui-color-fg-brand` → `oklch(0.205 0 0)`                             | `--bui-color-fg-brand` → `oklch(0.922 0 0)`                             |                        |
+
+## 부품 토큰: image-attachment-previews
+
+ImageAttachmentPreviews(src/shared/ui/elements/ImageAttachmentPreviews.tsx)의 부품 토큰. 첨부한 그림의 작은 미리보기 목록과 하나씩 빼는 버튼이다. 부위는 목록(root), 미리보기 틀(item), 그림(image), 빼기 버튼(remove), 빼기 아이콘(remove-icon)이다. 당근 SEED의 attachment-input-item 명세는 그림 항목을 80px 정사각형에 1px 테두리(stroke.neutral-subtle)로 두고, attachment-input-item-remove-button 명세는 빼기 버튼을 20px 원에 바탕 bg.layer-default, 1px 테두리 stroke.neutral-weak, 아이콘 10px fg.neutral로 둔다. 우리는 그림을 정사각형으로 자르지 않고 높이만 묶으며(최대 8rem) 틀 테두리는 stroke.neutral-weak다. 빼기 버튼은 크기가 당근과 같은 20px이고 색은 어두운 덮개 색(바탕 bg.overlay, 아이콘 fg.on-overlay)이며 아이콘은 12px, 테두리는 없다. 전에는 버튼에 덮개 색 테두리 1px이 있어 호버 때 옅어진 바탕 둘레에 고리로 보였는데, 덮개 색에는 선 이름이 없어 테두리를 지웠다(호버 때의 고리가 사라진다, 2026-11-28 게이트 5 ③라). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 줄바꿈 배치, 버튼 자리와 둥근 끝, 호버 때 커지는 움직임과 전환, 그림 맞춤은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/image-attachment-previews.tokens.json`](../packages/ui/tokens/components/image-attachment-previews.tokens.json)
+
+| 토큰                           | 라이트                                                                                    | 다크                                                     | 설명           |
+| ------------------------------ | ----------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------- |
+| `root.base.gap`                | `0.5rem`                                                                                  | 라이트와 같음                                            | 미리보기 사이. |
+| `item.base.border-width`       | `1px`                                                                                     | 라이트와 같음                                            |                |
+| `item.base.border-color`       | `--bui-color-stroke-neutral-weak` → `oklch(0.922 0 0)`                                    | `--bui-color-stroke-neutral-weak` → `oklch(1 0 0 / 10%)` |                |
+| `item.base.radius`             | `--radius-md` → `0.5rem`                                                                  | 라이트와 같음                                            |                |
+| `image.base.max-height`        | `8rem`                                                                                    | 라이트와 같음                                            |                |
+| `image.base.radius`            | `--radius-md` → `0.5rem`                                                                  | 라이트와 같음                                            |                |
+| `remove.base.square`           | `1.25rem`                                                                                 | 라이트와 같음                                            |                |
+| `remove.base.background`       | `--bui-color-bg-overlay` → `oklch(0 0 0)`                                                 | 라이트와 같음                                            |                |
+| `remove.base.shadow`           | `--shadow-s2` → `0px 1px 3px 0px oklch(0 0 0 / 10%), 0px 1px 2px -1px oklch(0 0 0 / 10%)` | 라이트와 같음                                            |                |
+| `remove.base.foreground`       | `--bui-color-fg-on-overlay` → `oklch(1 0 0)`                                              | 라이트와 같음                                            |                |
+| `remove.base.background-hover` | `color-mix(in oklab, var(--bui-color-bg-overlay) 70%, transparent)`                       | 라이트와 같음                                            |                |
+| `remove-icon.base.square`      | `0.75rem`                                                                                 | 라이트와 같음                                            |                |

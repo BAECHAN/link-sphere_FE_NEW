@@ -2006,11 +2006,12 @@ export default [
       'custom-tailwind/no-classname-template-literal': 'error',
     },
   },
-  // 옛 shadcn 색 이름은 새 이름으로 옮긴 앱 층에서만 막는다(2026-11-27 PR 7). 공용 UI 부품(src/shared, packages/ui)은
-  // 토큰 2단계 계획의 Phase 5에서 부품 토큰을 넣으며 옮긴 뒤 이 블록에서 빼는 목록을 지운다(docs/DESIGN-SYSTEM.md §5 "색 이름")
+  // 옛 shadcn 색 이름은 새 이름으로 옮긴 층에서 막는다. 앱 층은 2026-11-27 PR 7, 공용 UI 부품(src/shared, packages/ui)은
+  // 2026-11-30 Phase 5b PR 14에서 옮겼다. 스토리·테스트는 뺀다 - 토큰 카탈로그 스토리는 옛 이름(별칭)을 보여 주는 것이
+  // 목적이다(docs/DESIGN-SYSTEM.md §5 "색 이름")
   {
-    files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/shared/**', '**/*.stories.tsx', '**/*.test.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'packages/ui/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.stories.tsx', '**/*.test.{ts,tsx}'],
     plugins: { 'custom-tailwind': customTailwindRulesPlugin },
     rules: {
       'custom-tailwind/no-legacy-color': 'error',

@@ -1,0 +1,71 @@
+{
+  "filter-chip": {
+    "$description": "FilterChip(src/shared/ui/elements/FilterChip.tsx)의 부품 토큰. 켜고 끄는 칩이고 부위는 하나다. 켜짐·꺼짐은 속성(isActive)으로 고르므로 종류 칸에 켜짐(active)과 꺼짐(inactive)으로 둔다. 당근 SEED의 chip 명세는 선택 상태를 키(selected)로 나누고, solid 종류는 꺼졌을 때 바탕 bg.neutral-weak-alpha에 글자 fg.neutral, 켜졌을 때 바탕 bg.neutral-solid에 글자 fg.on-neutral-solid이며 글자 두께는 medium, 모서리는 full이다. 우리는 꺼졌을 때 바탕 bg.neutral-muted에 글자 fg.neutral-muted이고, 켜졌을 때의 색은 쓰는 쪽이 넘기며(필터마다 색이 다르다) 부품은 그림자만 더한다. 글자 두께는 bold다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 알약 모양, 높이를 내용에 맞추는 덧칠, 꺼졌을 때의 투명 테두리 색, 누를 때 줄어드는 움직임과 전환은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$extensions": {
+      "baechan.ui": {
+        "file": "FilterChip"
+      }
+    },
+    "base": {
+      "padding-x": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        }
+      },
+      "padding-y": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.375,
+          "unit": "rem"
+        }
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 700
+      }
+    },
+    "variant": {
+      "active": {
+        "shadow": {
+          "$type": "shadow",
+          "$value": "{shadow.s2}",
+          "$description": "켜졌을 때의 바탕과 글자색은 쓰는 쪽이 넘긴다."
+        }
+      },
+      "inactive": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.neutral-muted}"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.neutral-muted}"
+        },
+        "border-width": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "px"
+          },
+          "$description": "테두리 색이 투명이라 보이지 않는다. 꺼졌을 때만 둔다."
+        }
+      }
+    }
+  }
+}

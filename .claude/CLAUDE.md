@@ -119,8 +119,9 @@
   테스트가 못 보는 것은 같은 문서 §1.4
 - **Never** 하드코딩 색상 (`text-red-500`, `bg-green-500` 등) → 항상 토큰 CSS(`packages/ui/src/styles/tokens.css`)·`globals.css` 디자인 토큰 기반 Tailwind 클래스 사용
   (`text-fg-critical`, `bg-bg-positive-solid`, `text-fg-warning` 등). ESLint `custom-tailwind/no-raw-color`가 black/white/gray/zinc 등 명명 팔레트
-  리터럴 클래스를 pre-commit과 `pnpm check`에서 막는다(도입 경위: `docs/DESIGN-SYSTEM.md`). 앱 층(`src/shared` 밖)에서는 옛 shadcn
-  색 이름도 `custom-tailwind/no-legacy-color`가 막는다(2026-11-27, `design-tokens` skill)
+  리터럴 클래스를 pre-commit과 `pnpm check`에서 막는다(도입 경위: `docs/DESIGN-SYSTEM.md`). 옛 shadcn 색 이름(`primary`,
+  `muted-foreground` 등 27개)의 클래스도 앱 층과 공용 UI(`src/shared`, `packages/ui/src`) 모두에서
+  `custom-tailwind/no-legacy-color`가 막는다(스토리·테스트 제외. 앱 층 2026-11-27, 공용 UI 2026-11-30, `design-tokens` skill)
 - **Never** 문자열을 이어 붙인 API 경로·손으로 적은 응답 타입(``apiClient.get<Post>(`${API_ENDPOINTS.post.base}/${id}`)``)
   → `*.api.ts`는 항상 `specClient`에 스펙 경로 템플릿을 쓴다(`specClient.get('/post/{id}', { path: { id } })`).
   없는 경로·메서드, 빠뜨린 경로 변수, 스펙과 다른 본문·응답 타입을 생성 스펙(`openapi.gen.ts`)이 컴파일 단계에서 막아

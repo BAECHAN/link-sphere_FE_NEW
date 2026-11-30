@@ -1,0 +1,67 @@
+{
+  "action-chip": {
+    "$description": "ActionChip(src/shared/ui/elements/ActionChip.tsx)의 부품 토큰. 누르면 동작을 실행하는 칩이고, 토큰은 눈에 보이는 칩(버튼 안쪽 칸) 하나의 것이다. 바깥 버튼은 누르는 영역만 넓히고 부품 파일에 남는다. 당근 SEED의 action-chip 명세는 폐기 예정으로 표시돼 있고(Chip.Button의 solid 종류를 쓰라고 적혀 있다) 바탕 bg.neutral-weak, 글자 fg.neutral, 글자 두께 medium, 모서리 full이다. 대신 쓰라는 chip 명세의 solid 종류는 바탕 bg.neutral-weak-alpha, 글자 fg.neutral이다. 우리는 브랜드 채움(바탕 bg.brand-solid, 글자 fg.on-brand-solid)이 기본이고 쓰는 쪽이 칩 색을 덧씌운다(게시글 카드의 카테고리 색). 크기와 글자는 Badge와 같은 값이다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 배치, 폭을 내용에 맞춤, 줄어듦 막기, 알약 모양, 투명 테두리 색, 넘침 자르기, 줄바꿈·글자 선택 막기, 호버 때 밑줄, 전환은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$extensions": {
+      "baechan.ui": {
+        "file": "ActionChip"
+      }
+    },
+    "base": {
+      "gap": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.25,
+          "unit": "rem"
+        }
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$description": "테두리 색이 투명이라 보이지 않는다. 칩 높이에 2px을 보탠다."
+      },
+      "background": {
+        "$type": "color",
+        "$value": "{color.bg.brand-solid}"
+      },
+      "padding-x": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.5,
+          "unit": "rem"
+        }
+      },
+      "padding-y": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.125,
+          "unit": "rem"
+        }
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.fg.on-brand-solid}"
+      }
+    }
+  }
+}

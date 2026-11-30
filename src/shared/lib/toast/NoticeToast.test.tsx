@@ -108,7 +108,7 @@ describe('showNoticeToast', () => {
     expect(lastOptions('success').classNames).toEqual({
       ...STACKED_ACTION_CLASS_NAMES,
       title: '!text-subsection-title',
-      description: '!text-foreground',
+      description: '!text-fg-neutral',
     });
   });
 });

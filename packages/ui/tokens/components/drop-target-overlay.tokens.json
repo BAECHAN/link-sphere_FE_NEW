@@ -1,0 +1,87 @@
+{
+  "drop-target-overlay": {
+    "$description": "DropTargetOverlay(src/shared/ui/elements/DropTargetOverlay.tsx)의 부품 토큰. 그림을 끌어 입력칸 위에 올린 동안에만 그리는 안내 덮개이고 부위는 덮개(root), 아이콘(icon), 안내 글(label)이다. 놓는 판정 영역을 넓히는 보이지 않는 칸은 배치뿐이라 부품 파일에 남는다. 당근 SEED에서 가까운 것은 attachment-input-dropzone 명세다. 평소 상태(enabled)에는 1px 선(팔레트 gray-500. 점선 모양은 주석에 나중에 넣을 수 있다고만 적혀 있다)이고 끌어 올린 동안(draggingOver) 선 색이 stroke.neutral-solid로 바뀌며 글은 fg.neutral-subtle, 두께 medium이다. 우리는 끌어 올린 동안에만 그리고, 2px 점선(stroke.brand-solid)에 브랜드 채움을 옅게(10%) 깔고 아이콘과 글을 브랜드 글자색 fg.brand로 칠한다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 자리 잡기, 겹침 순서, 포인터 통과, 가운데 맞춤, 점선 모양은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$extensions": {
+      "baechan.ui": {
+        "file": "DropTargetOverlay"
+      }
+    },
+    "root": {
+      "base": {
+        "gap": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.25,
+            "unit": "rem"
+          },
+          "$description": "아이콘과 안내 글 사이."
+        },
+        "radius": {
+          "$type": "dimension",
+          "$value": "{radius.md}"
+        },
+        "border-width": {
+          "$type": "dimension",
+          "$value": {
+            "value": 2,
+            "unit": "px"
+          }
+        },
+        "border-color": {
+          "$type": "color",
+          "$value": "{color.stroke.brand-solid}"
+        },
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.brand-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.1
+            }
+          }
+        }
+      }
+    },
+    "icon": {
+      "base": {
+        "square": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.5,
+            "unit": "rem"
+          }
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.brand}"
+        }
+      }
+    },
+    "label": {
+      "base": {
+        "font-size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.875,
+            "unit": "rem"
+          }
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.25,
+            "unit": "rem"
+          }
+        },
+        "font-weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.brand}"
+        }
+      }
+    }
+  }
+}

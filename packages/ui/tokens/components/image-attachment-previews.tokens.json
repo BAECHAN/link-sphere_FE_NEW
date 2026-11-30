@@ -1,0 +1,99 @@
+{
+  "image-attachment-previews": {
+    "$description": "ImageAttachmentPreviews(src/shared/ui/elements/ImageAttachmentPreviews.tsx)의 부품 토큰. 첨부한 그림의 작은 미리보기 목록과 하나씩 빼는 버튼이다. 부위는 목록(root), 미리보기 틀(item), 그림(image), 빼기 버튼(remove), 빼기 아이콘(remove-icon)이다. 당근 SEED의 attachment-input-item 명세는 그림 항목을 80px 정사각형에 1px 테두리(stroke.neutral-subtle)로 두고, attachment-input-item-remove-button 명세는 빼기 버튼을 20px 원에 바탕 bg.layer-default, 1px 테두리 stroke.neutral-weak, 아이콘 10px fg.neutral로 둔다. 우리는 그림을 정사각형으로 자르지 않고 높이만 묶으며(최대 8rem) 틀 테두리는 stroke.neutral-weak다. 빼기 버튼은 크기가 당근과 같은 20px이고 색은 어두운 덮개 색(바탕 bg.overlay, 아이콘 fg.on-overlay)이며 아이콘은 12px, 테두리는 없다. 전에는 버튼에 덮개 색 테두리 1px이 있어 호버 때 옅어진 바탕 둘레에 고리로 보였는데, 덮개 색에는 선 이름이 없어 테두리를 지웠다(호버 때의 고리가 사라진다, 2026-11-28 게이트 5 ③라). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 줄바꿈 배치, 버튼 자리와 둥근 끝, 호버 때 커지는 움직임과 전환, 그림 맞춤은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$extensions": {
+      "baechan.ui": {
+        "file": "ImageAttachmentPreviews"
+      }
+    },
+    "root": {
+      "base": {
+        "gap": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.5,
+            "unit": "rem"
+          },
+          "$description": "미리보기 사이."
+        }
+      }
+    },
+    "item": {
+      "base": {
+        "border-width": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "px"
+          }
+        },
+        "border-color": {
+          "$type": "color",
+          "$value": "{color.stroke.neutral-weak}"
+        },
+        "radius": {
+          "$type": "dimension",
+          "$value": "{radius.md}"
+        }
+      }
+    },
+    "image": {
+      "base": {
+        "max-height": {
+          "$type": "dimension",
+          "$value": {
+            "value": 8,
+            "unit": "rem"
+          }
+        },
+        "radius": {
+          "$type": "dimension",
+          "$value": "{radius.md}"
+        }
+      }
+    },
+    "remove": {
+      "base": {
+        "square": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.25,
+            "unit": "rem"
+          }
+        },
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.overlay}"
+        },
+        "shadow": {
+          "$type": "shadow",
+          "$value": "{shadow.s2}"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.on-overlay}"
+        },
+        "background-hover": {
+          "$type": "color",
+          "$value": "{color.bg.overlay}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.7
+            }
+          }
+        }
+      }
+    },
+    "remove-icon": {
+      "base": {
+        "square": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.75,
+            "unit": "rem"
+          }
+        }
+      }
+    }
+  }
+}
