@@ -3,6 +3,7 @@ import {
   ESTIMATED_IMAGE_URL_BYTES,
   HANGUL_UTF8_BYTES,
 } from '@/entities/comment/config/comment.const';
+import type { Comment } from '@/entities/comment/model/comment.schema';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { TEXTS } from '@/shared/config/texts';
 import {
@@ -28,6 +29,26 @@ export class CommentUtil {
   /** 같은 내용을 방금 등록했다는 거절(409) - 다른 탭·기기에서 쓴 댓글이면 목록에 아직 없어 다시 불러온다 */
   static isDuplicate(error: unknown): boolean {
     return error instanceof ApiError && error.code === SERVER_ERROR_CODE.DUPLICATE_COMMENT;
+  }
+
+  /**
+   * 목록(답글 포함)에 크롤링이 아직 안 끝난 링크 카드가 있는가. 표시가 true일 때만 센다 - BE가 표시를 싣기 전에 받아 둔
+   * 캐시에는 필드가 없다.
+   */
+  static hasPendingLinkPreview(comments: Comment[]): boolean {
+    return comments.some(
+      (comment) =>
+        comment.linkMetadata?.isPending === true ||
+        CommentUtil.hasPendingLinkPreview(comment.replies)
+    );
+  }
+
+  /** 목록(답글 포함)에 서버 응답을 기다리는 임시 댓글(comment.queries.ts의 buildOptimisticComment)이 있는가 */
+  static hasOptimisticComment(comments: Comment[]): boolean {
+    return comments.some(
+      (comment) =>
+        comment.id.startsWith('temp-') || CommentUtil.hasOptimisticComment(comment.replies)
+    );
   }
 
   /**

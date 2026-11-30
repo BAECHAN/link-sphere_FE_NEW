@@ -12,7 +12,7 @@ function countComments(comments: PostComment[]): number {
  * useSuspenseComments를 호출하므로 사용하는 컴포넌트가 Suspense에 의해 정지될 수 있다.
  */
 export const useCommentList = (postId: string, commentCount: number) => {
-  const { data: comments, dataUpdatedAt, isFetching } = useSuspenseComments(postId);
+  const { data: comments, dataUpdatedAt, isFetching, isError } = useSuspenseComments(postId);
   const sorted = [...comments].sort(
     (a, b) => dayjs(b.createdAt).valueOf() - dayjs(a.createdAt).valueOf()
   );
@@ -26,5 +26,14 @@ export const useCommentList = (postId: string, commentCount: number) => {
   // totalCount와 합치지 않는다 — 해시 스크롤이 totalCount 변화로 도착을 알아 같은 숫자면 놓친다
   const headingCount = isAwaitingComments ? commentCount : totalCount;
 
-  return { comments: sorted, isEmpty, totalCount, headingCount, isSeeded, isAwaitingComments };
+  return {
+    comments: sorted,
+    isEmpty,
+    totalCount,
+    headingCount,
+    isSeeded,
+    isAwaitingComments,
+    // 받아 둔 목록은 그대로 보여 주지만 마지막 조회는 실패했다 - 크롤링 중인 링크 카드의 다시 받기가 여기서 멈춘다
+    isLastFetchFailed: isError,
+  };
 };

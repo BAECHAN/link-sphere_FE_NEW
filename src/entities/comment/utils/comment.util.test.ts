@@ -13,9 +13,21 @@ import {
   MAX_COMMENT_CONTENT_BYTES,
   MAX_COMMENT_CONTENT_HANGUL_CHARS,
 } from '@/entities/comment/config/comment.const';
+import type { Comment } from '@/entities/comment/model/comment.schema';
+import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 
 const MESSAGES = TEXTS.messages.error.commentSubmit;
 const UPLOAD = TEXTS.messages.error.uploadSubmit;
+const LINK_URL = 'https://example.com/article';
+
+function linkComment(id: string, isPending: boolean, replies: Comment[] = []): Comment {
+  return {
+    ...mockComment,
+    id,
+    replies,
+    linkMetadata: { url: LINK_URL, title: LINK_URL, description: null, ogImage: null, isPending },
+  };
+}
 
 function apiError(overrides: Partial<ApiErrorResponse>): ApiError {
   return new ApiError({
@@ -166,6 +178,59 @@ describe('CommentUtil.isOutcomeUnknown', () => {
     expect(CommentUtil.isOutcomeUnknown(apiError({ status: 504 }))).toBe(true);
     expect(CommentUtil.isOutcomeUnknown(apiError({ status: 500 }))).toBe(false);
     expect(CommentUtil.isOutcomeUnknown(new ImageUploadError('network'))).toBe(false);
+  });
+});
+
+describe('CommentUtil.hasPendingLinkPreview', () => {
+  it('크롤링 중인 링크 카드가 있으면 true다', () => {
+    expect(CommentUtil.hasPendingLinkPreview([mockComment, linkComment('c-1', true)])).toBe(true);
+  });
+
+  it('답글의 링크 카드가 크롤링 중이어도 true다', () => {
+    const parent: Comment = { ...mockComment, replies: [linkComment('reply-1', true)] };
+
+    expect(CommentUtil.hasPendingLinkPreview([parent])).toBe(true);
+  });
+
+  it('크롤링이 끝난 카드와 링크 없는 댓글뿐이면 false다', () => {
+    const comments = [
+      mockComment,
+      linkComment('c-1', false, [linkComment('reply-1', false)]),
+      { ...mockComment, id: 'c-2', linkMetadata: null },
+    ];
+
+    expect(CommentUtil.hasPendingLinkPreview(comments)).toBe(false);
+    expect(CommentUtil.hasPendingLinkPreview([])).toBe(false);
+  });
+
+  // 표시는 BE가 배포된 뒤의 응답에만 있다 - 그 전에 받아 둔 캐시에는 필드가 없다
+  it('표시가 없는 옛 응답의 카드는 크롤링 중으로 보지 않는다', () => {
+    const legacy = {
+      ...mockComment,
+      linkMetadata: { url: LINK_URL, title: LINK_URL, description: null, ogImage: null },
+    } as unknown as Comment;
+
+    expect(CommentUtil.hasPendingLinkPreview([legacy])).toBe(false);
+  });
+});
+
+describe('CommentUtil.hasOptimisticComment', () => {
+  const temp: Comment = { ...mockComment, id: 'temp-1f0c' };
+
+  it('임시 댓글이 있으면 true다', () => {
+    expect(CommentUtil.hasOptimisticComment([temp, mockComment])).toBe(true);
+  });
+
+  // 답글 등록의 임시 댓글은 부모의 replies에 들어간다
+  it('임시 댓글이 답글 안에 있어도 true다', () => {
+    expect(CommentUtil.hasOptimisticComment([{ ...mockComment, replies: [temp] }])).toBe(true);
+  });
+
+  it('서버가 돌려준 댓글뿐이면 false다', () => {
+    const comments = [{ ...mockComment, replies: [{ ...mockComment, id: 'reply-1' }] }];
+
+    expect(CommentUtil.hasOptimisticComment(comments)).toBe(false);
+    expect(CommentUtil.hasOptimisticComment([])).toBe(false);
   });
 });
 

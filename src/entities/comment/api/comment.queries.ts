@@ -1,10 +1,12 @@
 import {
+  useIsMutating,
   useMutation,
   usePrefetchQuery,
   useSuspenseQuery,
   useSuspenseInfiniteQuery,
   useQueryClient,
   type QueryClient,
+  type QueryState,
 } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { commentApi } from '@/entities/comment/api/comment.api';
@@ -17,7 +19,10 @@ import {
   handleCommentUpdateSuccess,
 } from '@/entities/comment/api/comment.keys';
 import { Comment } from '@/entities/comment/model/comment.schema';
-import { COMMENT_PAGE_SIZE } from '@/entities/comment/config/comment.const';
+import {
+  COMMENT_LINK_PREVIEW_REFETCH_INTERVAL_MS,
+  COMMENT_PAGE_SIZE,
+} from '@/entities/comment/config/comment.const';
 import { CommentUtil } from '@/entities/comment/utils/comment.util';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { assertMutationAuthEpochUnchanged } from '@/shared/lib/react-query/config/mutation-auth-epoch';
@@ -122,10 +127,46 @@ function isFirstOccurrence(id: string, seen: Set<string>): boolean {
   return seen.has(id) ? false : seen.add(id) && true;
 }
 
+// 크롤링 중인 링크 카드가 있는 동안만 댓글 목록을 다시 받는 간격을 정한다(docs/COMMENT.md §5 "링크 카드"). 간격은 쿼리
+// 상태가 바뀔 때마다 다시 계산되고 타이머도 그때 다시 걸린다(query-core 5.107.1 queryObserver.js:286-300, :457-460) -
+// 그래서 마지막 응답이나 캐시 변경부터 센다. 창이 보일 때만 실제로 요청한다(같은 파일 :294).
+function resolveLinkPreviewRefetchInterval(
+  { status, data }: Pick<QueryState<Comment[]>, 'status' | 'data'>,
+  isWriting: boolean
+): number | false {
+  // 다시 받기가 실패하면 멈춘다 - 서버에 닿지 않으면 캐시의 표시가 풀리지 않아 끝없이 묻게 된다. 다음 조회가 성공하면 이어 간다
+  if (status === 'error' || !data) {
+    return false;
+  }
+
+  // 쓰기 요청 도중 받은 목록은 그 쓰기가 먼저 그려 둔 값을 옛값으로 덮는다. 임시 댓글은 따로 본다 - 캐시에 들어가는 순간
+  // 멈춰야 하는데 isWriting은 다음 렌더에야 바뀐다
+  if (isWriting || CommentUtil.hasOptimisticComment(data)) {
+    return false;
+  }
+
+  return CommentUtil.hasPendingLinkPreview(data) ? COMMENT_LINK_PREVIEW_REFETCH_INTERVAL_MS : false;
+}
+
+// 크롤링 중인 링크 카드를 채우려고 화면이 스스로 다시 받다 실패한 것은 알리지 않는다 - 누른 동작이 아니라 글을 보고만 있던
+// 사람에게도 뜬다(사용자 결정 2026-11-30, docs/COMMENT.md §5 "링크 카드"). 회색 자리만 접히고 다음에 목록을 받을 때 채워진다
+const SILENT_WHILE_FILLING_LINK_PREVIEW = { manualErrorHandling: true } as const;
+
 export const useSuspenseComments = (postId: string) => {
+  const queryClient = useQueryClient();
+  // 댓글 쓰기만 고르지 않고 앱의 모든 쓰기를 센다 - 댓글 좋아요(interaction)는 성공해도 서버 값으로 화면을 맞추지 않는다
+  const isWriting = useIsMutating() > 0;
+  // 실패를 알릴지는 실패한 순간 쿼리에 걸려 있는 meta로 정해지고, 그 meta는 마지막으로 그린 옵션을 따른다(query-core 5.107.1
+  // queryObserver.js:114-120). 목록이 바뀌면 이 훅이 다시 그려져 맞춰진다
+  const isFillingLinkPreview = CommentUtil.hasPendingLinkPreview(
+    queryClient.getQueryData<Comment[]>(commentKeys.list(postId)) ?? []
+  );
+
   return useSuspenseQuery({
     queryKey: commentKeys.list(postId),
     queryFn: () => commentApi.getComments(postId),
+    refetchInterval: ({ state }) => resolveLinkPreviewRefetchInterval(state, isWriting),
+    meta: isFillingLinkPreview ? SILENT_WHILE_FILLING_LINK_PREVIEW : undefined,
   });
 };
 

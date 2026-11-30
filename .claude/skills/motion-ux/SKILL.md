@@ -114,7 +114,7 @@ CSS만으로 exit(사라짐) 애니메이션을 만들 때 "화면에서 사라�
 | `TRANSITION_MS = DURATION_MS.d4`         | `src/shared/ui/elements/BackToTopButton.tsx:14`                                                                                              | 같은 파일의 `duration-d4`                            |
 | `setTimeout(..., DURATION_MS.d6)`        | `src/shared/ui/elements/dialog/alert-dialog/alertDialog.store.ts:71`, `src/shared/ui/elements/dialog/alert-dialog/GlobalAlertDialogs.tsx:60` | `alert-dialog.tsx`의 `duration-d4`보다 길게 기다린다 |
 | `window.setTimeout(..., DURATION_MS.d6)` | `src/shared/ui/elements/dialog/image-viewer/ImageViewer.tsx:107`                                                                             | `dialog.tsx`의 `duration-d4`보다 길게 기다린다       |
-| `setTimeout(..., DURATION_MS.d12)`       | `src/widgets/comment/comment-list/ui/CommentList.tsx:106`                                                                                    | 같은 effect의 `duration-d12`                         |
+| `setTimeout(..., DURATION_MS.d12)`       | `src/widgets/comment/comment-list/ui/CommentList.tsx:114`                                                                                    | 같은 effect의 `duration-d12`                         |
 
 d6으로 기다리는 세 곳이 왜 닫힘 시간(d4)보다 100ms 더 기다리는지는 기록에 없다. 클래스와 같은 토큰을 읽는 곳은
 값이 같아야 하고, 더 길게 기다리는 곳은 클래스 토큰보다 큰 토큰이어야 한다.

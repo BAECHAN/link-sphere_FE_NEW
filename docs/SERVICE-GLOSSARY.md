@@ -305,16 +305,16 @@ flowchart TD
 
 **HTTP 요청이 아닌 내부 작업 한 건이다.** 이벤트의 `linksphereJob` 필드로 일반 요청과 구분한다.
 
-| 잡                      | 누가 시작하나                         | 하는 일                                                  |
-| ----------------------- | ------------------------------------- | -------------------------------------------------------- |
-| `ai-analysis`           | 글 등록·수정 뒤 self-invoke           | Gemini 요약·태그·임베딩                                  |
-| `comment-postprocess`   | 댓글 등록·수정 뒤 self-invoke         | FCM 알림, 링크 미리보기                                  |
-| `feed-item`             | `feed-crawl`이 self-invoke            | 피드 항목을 글로 등록                                    |
-| `feed-crawl`            | EventBridge                           | RSS 피드를 읽어 `feed-item`으로 나눈다                   |
-| `account-purge`         | EventBridge                           | 탈퇴 유예가 끝난 계정 정리                               |
-| `orphan-image-gc`       | EventBridge                           | 어디에도 쓰이지 않는 업로드 이미지 정리                  |
-| `og-thumbnail`          | 글 등록·og 이미지 변경 뒤 self-invoke | og 이미지를 가로 960px로 줄여 S3 `og-thumbnails/`에 저장 |
-| `og-thumbnail-backfill` | 사람이 CloudShell에서 직접 호출       | 사본이 없는 기존 글을 차례로 처리                        |
+| 잡                      | 누가 시작하나                                                        | 하는 일                                                  |
+| ----------------------- | -------------------------------------------------------------------- | -------------------------------------------------------- |
+| `ai-analysis`           | 글 등록·수정 뒤 self-invoke                                          | Gemini 요약·태그·임베딩                                  |
+| `comment-postprocess`   | 댓글 등록 뒤, 수정은 다시 크롤링할 외부 링크가 있을 때만 self-invoke | FCM 알림, 링크 미리보기                                  |
+| `feed-item`             | `feed-crawl`이 self-invoke                                           | 피드 항목을 글로 등록                                    |
+| `feed-crawl`            | EventBridge                                                          | RSS 피드를 읽어 `feed-item`으로 나눈다                   |
+| `account-purge`         | EventBridge                                                          | 탈퇴 유예가 끝난 계정 정리                               |
+| `orphan-image-gc`       | EventBridge                                                          | 어디에도 쓰이지 않는 업로드 이미지 정리                  |
+| `og-thumbnail`          | 글 등록·og 이미지 변경 뒤 self-invoke                                | og 이미지를 가로 960px로 줄여 S3 `og-thumbnails/`에 저장 |
+| `og-thumbnail-backfill` | 사람이 CloudShell에서 직접 호출                                      | 사본이 없는 기존 글을 차례로 처리                        |
 
 정본은 [BE-ARCHITECTURE](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/BE-ARCHITECTURE.md)의 잡 표다.
 
