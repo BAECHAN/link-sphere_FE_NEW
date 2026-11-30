@@ -1,3 +1,6 @@
+### 2026-11-30 (BE)
+- 댓글 내 링크 카드 기능 고도화: 크롤링 중 상태 표시 및 기존 링크 유지 시 카드 데이터 보존 로직 구현 ([#234](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/234))
+
 ### 2026-11-29 (BE)
 - 댓글 수정 및 삭제 시 링크 카드 데이터가 덮어씌워지는 동시성 및 데이터 정합성 이슈 해결 ([#233](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/233))
 
