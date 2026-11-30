@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { EMPTY_STATE_RECIPE } from '@baechan/ui/recipes/EmptyState.recipe.gen';
 
 export interface EmptyStateProps {
   children: ReactNode;
@@ -17,5 +18,6 @@ export interface EmptyStateProps {
  * ```
  */
 export function EmptyState({ children, className }: EmptyStateProps) {
-  return <div className={cn('text-center py-8 text-muted-foreground', className)}>{children}</div>;
+  // 글자색과 위아래 여백은 부품 토큰(empty-state.tokens.json)의 EMPTY_STATE_RECIPE, 여기에는 가운데 정렬만 둔다
+  return <div className={cn('text-center', EMPTY_STATE_RECIPE.base, className)}>{children}</div>;
 }

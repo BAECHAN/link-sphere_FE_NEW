@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { ERROR_STATE_RECIPE } from '@baechan/ui/recipes/ErrorState.recipe.gen';
 
 export interface ErrorStateProps {
   children: ReactNode;
@@ -17,5 +18,6 @@ export interface ErrorStateProps {
  * ```
  */
 export function ErrorState({ children, className }: ErrorStateProps) {
-  return <div className={cn('text-center py-12 text-destructive', className)}>{children}</div>;
+  // 글자색과 위아래 여백은 부품 토큰(error-state.tokens.json)의 ERROR_STATE_RECIPE, 여기에는 가운데 정렬만 둔다
+  return <div className={cn('text-center', ERROR_STATE_RECIPE.base, className)}>{children}</div>;
 }

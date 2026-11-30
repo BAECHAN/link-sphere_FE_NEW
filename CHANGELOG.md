@@ -94,6 +94,14 @@
 
 ### Changed
 
+- `shared` 다크 토스트 바탕을 밝게, 기본 토스트를 우리 색으로, 태그 배지 글자를 진하게
+  <details><summary>배경·구현</summary>
+
+  디자인 토큰 2단계 Phase 5b의 PR 13(알림·상태)이다. 토스트·배지·아이콘 원·폼 알림·스켈레톤·스피너·빈 화면·오류 화면이 부품 토큰(`packages/ui/tokens/components/`)에서 만든 레시피(`packages/ui/src/recipes/`)를 읽는다. 화면이 바뀌는 것은 셋이다. ① 라이트에서 보조 배지(게시글 카드의 태그)의 글자가 gray.900 → gray.950(본문 글자 `fg.neutral`, 게이트 5에서 2026-11-28에 정함). ② 다크에서 종류 토스트(성공·오류·경고·안내)의 바탕과 테두리가 밝아진다. 종류 색을 섞는 바탕을 바닥(gray.950)에서 떠 있는 층(`bg.layer-floating`, gray.900)으로 바꿔 대화창·메뉴와 같은 층에 맞췄다(2026-11-30 사용자 결정). 다크 제목 대비는 8.64~10.29:1이고 라이트는 그대로다. ③ 기본·로딩 토스트(푸시 알림, 계정 수정 중)와 토스트 안 버튼이 sonner의 고정 색 대신 우리 의미 색을 쓴다(같은 날 결정). 다크는 바탕이 순검정 → gray.900, 테두리가 흰색 10%가 되고, 라이트는 테두리(`#ededed` → gray.200)와 글자·버튼 바탕(`#171717` → gray.950)이 조금 진해진다. 토스트의 색은 클래스가 아니라 sonner가 읽는 CSS 변수 15개로 정하고, 그 값을 부품 토큰에서 만든다. sonner의 CSS가 층 밖에 있어 걸린 적이 없던 토스트 색 클래스 10개와, 배지가 늘 `div`라 맞을 일이 없던 링크 호버 클래스 5개를 지웠다. 생성기에 라이브러리 변수 칸(`vars`)과 색을 섞는 확장(`mix`)을 더했다. 근거와 실측은 `docs/DECISIONS.md` 2026-11-30 "토스트 바탕", `docs/DESIGN-SYSTEM.md` §5·§9.
+  (`packages/ui/tokens/components/{sonner,badge,featured-icon,form-alert,skeleton,spinner,empty-state,error-state}.tokens.json`(신규)·`badge.dark.tokens.json`(신규), `packages/ui/scripts/build-tokens.js`, `packages/ui/src/recipes/*.recipe.gen.ts`, `packages/ui/src/atoms/{sonner,spinner}.tsx`, `src/shared/ui/atoms/{badge,featured-icon,skeleton}.tsx`, `src/shared/ui/elements/{FormAlert,EmptyState,ErrorState,LoadMoreError}.tsx`, `src/shared/ui/atoms/sonner.stories.tsx`, `src/shared/ui/elements/dialog/alert-dialog/GlobalAlertDialogs.stories.tsx`, `src/shared/ui/ApiContract.test.tsx`, `docs/DESIGN-SYSTEM.md`, `docs/DECISIONS.md`, [PR #711](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/711))
+
+  </details>
+
 - `shared` 다크 대화창 바탕을 밝게, 메뉴에서 고른 항목 글자를 진하게, 툴팁이 트리거 쪽에서 커지게
   <details><summary>배경·구현</summary>
 

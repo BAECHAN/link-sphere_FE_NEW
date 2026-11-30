@@ -22,7 +22,7 @@ export function LoadMoreError({ onRetry, className }: LoadMoreErrorProps) {
 
   return (
     <div className={cn('flex flex-col items-center gap-2 p-4', className)}>
-      <p className="text-sm text-muted-foreground">{uiTexts.loadMoreError.failed}</p>
+      <p className="text-sm text-fg-neutral-muted">{uiTexts.loadMoreError.failed}</p>
       <Button type="button" variant="outline" size="sm" onClick={onRetry}>
         <RotateCw aria-hidden="true" />
         {uiTexts.loadMoreError.retry}

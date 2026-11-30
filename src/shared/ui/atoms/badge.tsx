@@ -2,18 +2,20 @@ import { forwardRef } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { BADGE_RECIPE } from '@baechan/ui/recipes/badge.recipe.gen';
 
+// 종류별 색, 여백, 글자는 부품 토큰(packages/ui/tokens/components/badge.tokens.json)에서 만든 BADGE_RECIPE가 갖는다.
+// 여기에는 배치(내용 폭, 줄바꿈·줄어듦 막기), 알약 모양, 넘침 숨김, 글자 선택 막기, 전환, 채운 종류의 투명 테두리,
+// 아이콘의 크기·포인터 막기와 다른 부품과 함께 쓰는 키보드 초점·오류 링만 둔다(docs/DESIGN-SYSTEM.md §5 "부품 토큰").
 const badgeVariants = cva(
-  'inline-flex items-center justify-center rounded-full border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 select-none [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden',
+  `inline-flex items-center justify-center rounded-full w-fit whitespace-nowrap shrink-0 select-none [&>svg]:size-3 [&>svg]:pointer-events-none focus-visible:border-stroke-focus-ring focus-visible:ring-stroke-focus-ring/50 focus-visible:ring-[3px] aria-invalid:ring-stroke-critical-solid/20 dark:aria-invalid:ring-stroke-critical-solid/40 aria-invalid:border-stroke-critical-solid transition-[color,box-shadow] overflow-hidden ${BADGE_RECIPE.base}`,
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90',
-        secondary:
-          'border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90',
-        destructive:
-          'border-transparent bg-destructive text-destructive-foreground [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60',
-        outline: 'text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
+        default: `border-transparent ${BADGE_RECIPE.variant.default}`,
+        secondary: `border-transparent ${BADGE_RECIPE.variant.secondary}`,
+        destructive: `border-transparent ${BADGE_RECIPE.variant.destructive}`,
+        outline: BADGE_RECIPE.variant.outline,
       },
     },
     defaultVariants: {

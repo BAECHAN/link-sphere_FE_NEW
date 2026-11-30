@@ -2,7 +2,7 @@
 
 > `pnpm tokens`가 [`packages/ui/tokens/`](../packages/ui/tokens/)의 원본에서 만든 파일이다. 직접 고치지 않는다.
 
-공용 UI 패키지(`@baechan/ui`)의 토큰 396개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
+공용 UI 패키지(`@baechan/ui`)의 토큰 456개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
 앱 전용 토큰(카테고리·차트·사이드바 등)은 [`src/app/globals.css`](../src/app/globals.css)에 있고 이 표에 없다.
 원본과 생성물이 어떻게 이어지는지, 값을 고치는 순서는
 [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) §5 "토큰 원본과 생성물"에 있다.
@@ -610,3 +610,135 @@ Kbd(src/shared/ui/atoms/kbd.tsx)의 부품 토큰. 단축키를 보여 주는 �
 | `base.font-size`   | `0.75rem`                                           | 라이트와 같음                                       |      |
 | `base.line-height` | `1rem`                                              | 라이트와 같음                                       |      |
 | `base.font-weight` | `500`                                               | 라이트와 같음                                       |      |
+
+## 부품 토큰: badge
+
+Badge(src/shared/ui/atoms/badge.tsx)의 부품 토큰. 누를 수 없는 작은 라벨이고 부위는 하나다. 당근 SEED의 badge 명세는 모양(weak, solid, outline)과 뜻(neutral, brand, informative, positive, warning, critical)을 따로 고르고, 브랜드 채움은 bg.brand-solid 위 fg.on-brand-solid, 위험 채움은 bg.critical-solid 위 fg.on-critical-solid, 중립 옅은 채움은 bg.neutral-weak 위 fg.neutral-muted다. 우리는 종류 축 하나(default, secondary, destructive, outline)에 지금 화면의 색을 옮겼다. default와 destructive는 당근의 브랜드·위험 채움과 같은 이름이다. secondary는 바탕이 당근의 중립 옅은 채움과 같고 글자는 본문 글자 fg.neutral이다(2026-11-28 게이트 5 ①에서 보조 글자 이름을 본문 글자로 합쳤다). 토스 TDS의 Badge 문서는 속성만 적고 색 변수를 열지 않는다. 알약 모양, 투명 테두리, 아이콘 크기, 키보드 초점·오류 링은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/badge.tokens.json`](../packages/ui/tokens/components/badge.tokens.json), [`components/badge.dark.tokens.json`](../packages/ui/tokens/components/badge.dark.tokens.json)
+
+| 토큰                             | 라이트                                                                         | 다크                                                                           | 설명                                                                                        |
+| -------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `base.border-width`              | `1px`                                                                          | 라이트와 같음                                                                  | 채운 종류는 테두리 색이 투명이라 보이지 않는다. outline과 높이를 맞추려고 모든 종류에 둔다. |
+| `base.padding-x`                 | `0.5rem`                                                                       | 라이트와 같음                                                                  |                                                                                             |
+| `base.padding-y`                 | `0.125rem`                                                                     | 라이트와 같음                                                                  |                                                                                             |
+| `base.gap`                       | `0.25rem`                                                                      | 라이트와 같음                                                                  | 아이콘과 글자 사이.                                                                         |
+| `base.font-size`                 | `0.75rem`                                                                      | 라이트와 같음                                                                  |                                                                                             |
+| `base.line-height`               | `1rem`                                                                         | 라이트와 같음                                                                  |                                                                                             |
+| `base.font-weight`               | `500`                                                                          | 라이트와 같음                                                                  |                                                                                             |
+| `variant.default.background`     | `--bui-color-bg-brand-solid` → `oklch(0.205 0 0)`                              | `--bui-color-bg-brand-solid` → `oklch(0.922 0 0)`                              |                                                                                             |
+| `variant.default.foreground`     | `--bui-color-fg-on-brand-solid` → `oklch(0.985 0 0)`                           | `--bui-color-fg-on-brand-solid` → `oklch(0.205 0 0)`                           |                                                                                             |
+| `variant.secondary.background`   | `--bui-color-bg-neutral-weak` → `oklch(0.97 0 0)`                              | `--bui-color-bg-neutral-weak` → `oklch(0.269 0 0)`                             |                                                                                             |
+| `variant.secondary.foreground`   | `--bui-color-fg-neutral` → `oklch(0.145 0 0)`                                  | `--bui-color-fg-neutral` → `oklch(0.985 0 0)`                                  | 게이트 5 ① 전에는 보조 글자 이름이었다. 라이트에서 gray.900이 gray.950이 된다.              |
+| `variant.destructive.background` | `--bui-color-bg-critical-solid` → `oklch(0.577 0.245 27.325)`                  | `color-mix(in oklab, var(--bui-color-bg-critical-solid) 60%, transparent)`     |                                                                                             |
+| `variant.destructive.foreground` | `--bui-color-fg-on-critical-solid` → `oklch(1 0 0)`                            | 라이트와 같음                                                                  |                                                                                             |
+| `variant.destructive.focus-ring` | `color-mix(in oklab, var(--bui-color-stroke-critical-solid) 20%, transparent)` | `color-mix(in oklab, var(--bui-color-stroke-critical-solid) 40%, transparent)` |                                                                                             |
+| `variant.outline.foreground`     | `--bui-color-fg-neutral` → `oklch(0.145 0 0)`                                  | `--bui-color-fg-neutral` → `oklch(0.985 0 0)`                                  | 테두리 색은 따로 정하지 않아 전역 기본 테두리 색을 쓴다.                                    |
+
+## 부품 토큰: featured-icon
+
+FeaturedIcon(src/shared/ui/atoms/featured-icon.tsx)의 부품 토큰. 안내 화면 맨 위에 두는 옅은 원 안의 아이콘이고 부위는 하나다. 종류(info, success, warning, destructive)마다 바탕은 그 뜻의 채움 색을 옅게(10%, 경고만 15%) 깔고 아이콘은 그 뜻의 글자색으로 칠한다. 경고만 15%인 이유는 기록에 없어 옮기기 전 값을 그대로 둔다. 당근 SEED의 부품 명세 목록과 토스 TDS 문서에는 이 부품에 해당하는 것이 없다. 우리 의미 색에는 당근의 옅은 상태 바탕(critical-weak 같은 이름)이 없어 채움 색에 투명도를 붙였다. 원 모양, 가운데 정렬, 아이콘 크기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/featured-icon.tokens.json`](../packages/ui/tokens/components/featured-icon.tokens.json)
+
+| 토큰                             | 라이트                                                                        | 다크                                                                          | 설명 |
+| -------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---- |
+| `base.height`                    | `2.75rem`                                                                     | 라이트와 같음                                                                 |      |
+| `base.width`                     | `2.75rem`                                                                     | 라이트와 같음                                                                 |      |
+| `variant.info.background`        | `color-mix(in oklab, var(--bui-color-bg-informative-solid) 10%, transparent)` | `color-mix(in oklab, var(--bui-color-bg-informative-solid) 10%, transparent)` |      |
+| `variant.info.foreground`        | `--bui-color-fg-informative` → `oklch(0.575 0.233 262)`                       | `--bui-color-fg-informative` → `oklch(0.707 0.165 254)`                       |      |
+| `variant.success.background`     | `color-mix(in oklab, var(--bui-color-bg-positive-solid) 10%, transparent)`    | `color-mix(in oklab, var(--bui-color-bg-positive-solid) 10%, transparent)`    |      |
+| `variant.success.foreground`     | `--bui-color-fg-positive` → `oklch(0.543 0.194 142)`                          | `--bui-color-fg-positive` → `oklch(0.749 0.155 152)`                          |      |
+| `variant.warning.background`     | `color-mix(in oklab, var(--bui-color-bg-warning-solid) 15%, transparent)`     | 라이트와 같음                                                                 |      |
+| `variant.warning.foreground`     | `--bui-color-fg-warning` → `oklch(0.769 0.188 85)`                            | 라이트와 같음                                                                 |      |
+| `variant.destructive.background` | `color-mix(in oklab, var(--bui-color-bg-critical-solid) 10%, transparent)`    | `color-mix(in oklab, var(--bui-color-bg-critical-solid) 10%, transparent)`    |      |
+| `variant.destructive.foreground` | `--bui-color-fg-critical` → `oklch(0.577 0.245 27.325)`                       | `--bui-color-fg-critical` → `oklch(0.704 0.191 22.216)`                       |      |
+
+## 부품 토큰: form-alert
+
+FormAlert(src/shared/ui/elements/FormAlert.tsx)의 부품 토큰. 폼 제출이 특정 입력칸과 무관하게 실패했을 때 제출 버튼 위에 남기는 안내 상자다. 부위는 상자(root)와 앞 아이콘(icon)이다. 당근 SEED에서 가까운 것은 callout 명세이고, 위험 톤은 바탕 bg.critical-weak에 글자·아이콘을 fg.critical-contrast로 둔다. 우리 의미 색에는 그 두 이름이 없어, 바탕은 위험 채움 색을 옅게(8%) 깔고 테두리는 위험 선을 옅게(35%) 두르고 아이콘만 위험 글자색으로 칠한다. 글자는 본문 글자다. 옅은 빨간 바탕 위 빨간 글자는 대비가 4.5:1에 못 미쳤다(docs/DECISIONS.md 2026-10-03). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 가로 배치, 아이콘 위 여백은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/form-alert.tokens.json`](../packages/ui/tokens/components/form-alert.tokens.json)
+
+| 토큰                     | 라이트                                                                         | 다크                                                                           | 설명              |
+| ------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ----------------- |
+| `root.base.gap`          | `0.625rem`                                                                     | 라이트와 같음                                                                  | 아이콘과 글 사이. |
+| `root.base.radius`       | `--radius-md` → `0.5rem`                                                       | 라이트와 같음                                                                  |                   |
+| `root.base.border-width` | `1px`                                                                          | 라이트와 같음                                                                  |                   |
+| `root.base.border-color` | `color-mix(in oklab, var(--bui-color-stroke-critical-solid) 35%, transparent)` | `color-mix(in oklab, var(--bui-color-stroke-critical-solid) 35%, transparent)` |                   |
+| `root.base.background`   | `color-mix(in oklab, var(--bui-color-bg-critical-solid) 8%, transparent)`      | `color-mix(in oklab, var(--bui-color-bg-critical-solid) 8%, transparent)`      |                   |
+| `root.base.padding-x`    | `0.75rem`                                                                      | 라이트와 같음                                                                  |                   |
+| `root.base.padding-y`    | `0.625rem`                                                                     | 라이트와 같음                                                                  |                   |
+| `root.base.font-size`    | `0.875rem`                                                                     | 라이트와 같음                                                                  |                   |
+| `root.base.line-height`  | `1.25rem`                                                                      | 라이트와 같음                                                                  |                   |
+| `root.base.font-weight`  | `500`                                                                          | 라이트와 같음                                                                  |                   |
+| `root.base.foreground`   | `--bui-color-fg-neutral` → `oklch(0.145 0 0)`                                  | `--bui-color-fg-neutral` → `oklch(0.985 0 0)`                                  |                   |
+| `icon.base.foreground`   | `--bui-color-fg-critical` → `oklch(0.577 0.245 27.325)`                        | `--bui-color-fg-critical` → `oklch(0.704 0.191 22.216)`                        |                   |
+| `icon.base.square`       | `1rem`                                                                         | 라이트와 같음                                                                  |                   |
+
+## 부품 토큰: skeleton
+
+Skeleton(src/shared/ui/atoms/skeleton.tsx)의 부품 토큰. 내용을 불러오는 동안 자리를 잡아 두는 회색 칸이고 부위는 하나다. 당근 SEED의 skeleton 명세는 칸 색을 팔레트 gray-200으로, 모서리를 종류(0, 8, 16, full)로 고르게 하고 빛이 지나가는 움직임(shimmer)을 따로 둔다. 우리는 칸 색이 옅은 영역 bg.neutral-muted이고 모서리는 하나(radius.md)이며, 쓰는 쪽이 원형 같은 다른 모서리를 덧씌운다. 움직임은 빛이 지나가는 대신 깜빡임이고 부품 파일에 남긴다. 토스 TDS의 Skeleton 문서는 속성만 적고 색 변수를 열지 않는다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/skeleton.tokens.json`](../packages/ui/tokens/components/skeleton.tokens.json)
+
+| 토큰              | 라이트                                             | 다크                                                | 설명 |
+| ----------------- | -------------------------------------------------- | --------------------------------------------------- | ---- |
+| `base.background` | `--bui-color-bg-neutral-muted` → `oklch(0.97 0 0)` | `--bui-color-bg-neutral-muted` → `oklch(0.269 0 0)` |      |
+| `base.radius`     | `--radius-md` → `0.5rem`                           | 라이트와 같음                                       |      |
+
+## 부품 토큰: spinner
+
+Spinner(packages/ui/src/atoms/spinner.tsx)의 부품 토큰. 돌아가는 로딩 아이콘이고 부위는 하나다. 당근 SEED의 progress-circle 명세는 크기 둘(24, 40)과 색 톤(neutral, brand, staticWhite)을 두고 바탕 원과 도는 호의 색을 따로 정한다. 토스 TDS의 Loader 문서는 속성(size, type)만 적는다. 우리는 아이콘 하나를 돌리고 색을 정하지 않아 놓인 자리의 글자색을 따른다. 그래서 토큰은 기본 크기 하나다. 다른 크기와 색은 쓰는 쪽이 덧씌운다. 도는 움직임은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/spinner.tokens.json`](../packages/ui/tokens/components/spinner.tokens.json)
+
+| 토큰          | 라이트 | 다크          | 설명 |
+| ------------- | ------ | ------------- | ---- |
+| `base.square` | `1rem` | 라이트와 같음 |      |
+
+## 부품 토큰: empty-state
+
+EmptyState(src/shared/ui/elements/EmptyState.tsx)의 부품 토큰. 목록이나 검색 결과가 비었을 때 보이는 가운데 정렬 안내 글이고 부위는 하나다. 글자는 보조 글자 fg.neutral-muted다. 당근 SEED의 부품 명세 목록에는 빈 화면 안내에 해당하는 것이 없다. 토스 TDS의 Result 문서는 그림·제목·설명·버튼을 받는 속성만 적는다. 가운데 정렬은 부품 파일에 남기고, 바탕·테두리는 쓰는 쪽이 덧씌운다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/empty-state.tokens.json`](../packages/ui/tokens/components/empty-state.tokens.json)
+
+| 토큰              | 라이트                                              | 다크                                                | 설명 |
+| ----------------- | --------------------------------------------------- | --------------------------------------------------- | ---- |
+| `base.foreground` | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)` | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)` |      |
+| `base.padding-y`  | `2rem`                                              | 라이트와 같음                                       |      |
+
+## 부품 토큰: error-state
+
+ErrorState(src/shared/ui/elements/ErrorState.tsx)의 부품 토큰. 목록이나 상세를 불러오지 못했을 때 보이는 가운데 정렬 안내 글이고 부위는 하나다. 글자는 위험 글자 fg.critical이다. 위아래 여백이 EmptyState보다 넓은 것은 지금 화면 그대로다. 당근 SEED의 부품 명세 목록에는 오류 화면 안내에 해당하는 것이 없다. 토스 TDS의 Result 문서는 그림·제목·설명·버튼을 받는 속성만 적고 종류를 고르는 속성이 없다. 가운데 정렬은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/error-state.tokens.json`](../packages/ui/tokens/components/error-state.tokens.json)
+
+| 토큰              | 라이트                                                  | 다크                                                    | 설명 |
+| ----------------- | ------------------------------------------------------- | ------------------------------------------------------- | ---- |
+| `base.foreground` | `--bui-color-fg-critical` → `oklch(0.577 0.245 27.325)` | `--bui-color-fg-critical` → `oklch(0.704 0.191 22.216)` |      |
+| `base.padding-y`  | `3rem`                                                  | 라이트와 같음                                           |      |
+
+## 부품 토큰: sonner
+
+Toaster(packages/ui/src/atoms/sonner.tsx)의 부품 토큰. 토스트는 sonner 라이브러리가 그리고, 색은 sonner가 자기 CSS에서 읽는 변수로 정한다. sonner의 CSS는 층 밖에 있어 Tailwind 클래스로는 같은 속성을 이기지 못한다. 그래서 다른 부품처럼 클래스로 굳히지 않고 변수 이름과 값의 목록(vars)으로 내고, 부품이 Toaster 요소의 인라인 style로 넘긴다. normal로 시작하는 셋은 기본·로딩 토스트와 토스트 안 버튼이, error·success·warning·info로 시작하는 것은 종류 토스트가 읽는다. 바탕은 떠 있는 층 bg.layer-floating이다(2026-11-30 사용자 결정. 그 전에 기본 토스트는 sonner 기본값, 종류 토스트는 바닥 배경에 섞은 색이었다). 종류 토스트의 바탕과 테두리는 그 뜻의 채움 색을 떠 있는 층에 옅게 섞고, 글자는 그 뜻의 글자색을 본문 글자에 섞어 옅은 바탕 위에서 대비 4.5:1을 넘긴다(docs/DECISIONS.md 2026-11-18 "토스트 색"). 선 이름이 없는 뜻(positive)이 있어 테두리도 네 종류 모두 채움 색을 재료로 쓴다. 당근 SEED의 snackbar 명세는 종류와 상관없이 반전 바탕 bg.neutral-solid 하나를 쓰고 종류는 앞 아이콘 색으로만 나눈다. 토스 TDS의 Toast 문서는 속성만 적고 색 변수를 열지 않는다. 종류별로 바탕을 물들이는 것은 sonner의 richColors를 쓰는 우리 방식이다. sonner가 문서화하지 않은 변수 이름이라 sonner를 올리면 색을 다시 확인한다. 배치, 글꼴, 닫기 버튼 자리는 부품 파일에 남긴다.
+
+원본: [`components/sonner.tokens.json`](../packages/ui/tokens/components/sonner.tokens.json)
+
+| 토큰                  | 라이트                                                                                               | 다크                                                                                                 | 설명                                                                                                                 |
+| --------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `vars.normal-bg`      | `--bui-color-bg-layer-floating` → `oklch(1 0 0)`                                                     | `--bui-color-bg-layer-floating` → `oklch(0.205 0 0)`                                                 | 기본·로딩 토스트의 바탕. 토스트 안 버튼의 글자색도 이 변수를 읽는다. sonner 기본값은 라이트 흰색, 다크 순검정이었다. |
+| `vars.normal-border`  | `--bui-color-stroke-neutral-weak` → `oklch(0.922 0 0)`                                               | `--bui-color-stroke-neutral-weak` → `oklch(1 0 0 / 10%)`                                             | 기본·로딩 토스트와 그 닫기 버튼의 테두리.                                                                            |
+| `vars.normal-text`    | `--bui-color-fg-neutral` → `oklch(0.145 0 0)`                                                        | `--bui-color-fg-neutral` → `oklch(0.985 0 0)`                                                        | 기본·로딩 토스트의 글자. 토스트 안 버튼의 바탕도 이 변수를 읽는다.                                                   |
+| `vars.error-bg`       | `color-mix(in oklab, var(--bui-color-bg-critical-solid) 8%, var(--bui-color-bg-layer-floating))`     | `color-mix(in oklab, var(--bui-color-bg-critical-solid) 8%, var(--bui-color-bg-layer-floating))`     | 종류 토스트의 바탕. 그 뜻의 채움 색을 떠 있는 층에 8% 섞는다.                                                        |
+| `vars.error-border`   | `color-mix(in oklab, var(--bui-color-bg-critical-solid) 30%, var(--bui-color-bg-layer-floating))`    | `color-mix(in oklab, var(--bui-color-bg-critical-solid) 30%, var(--bui-color-bg-layer-floating))`    | 종류 토스트의 테두리. 그 뜻의 채움 색을 떠 있는 층에 30% 섞는다.                                                     |
+| `vars.error-text`     | `color-mix(in oklab, var(--bui-color-fg-critical) 60%, var(--bui-color-fg-neutral))`                 | `color-mix(in oklab, var(--bui-color-fg-critical) 60%, var(--bui-color-fg-neutral))`                 | 종류 토스트의 글자(제목·아이콘·닫기 버튼). 그 뜻의 글자색을 본문 글자에 60% 섞는다.                                  |
+| `vars.success-bg`     | `color-mix(in oklab, var(--bui-color-bg-positive-solid) 8%, var(--bui-color-bg-layer-floating))`     | `color-mix(in oklab, var(--bui-color-bg-positive-solid) 8%, var(--bui-color-bg-layer-floating))`     |                                                                                                                      |
+| `vars.success-border` | `color-mix(in oklab, var(--bui-color-bg-positive-solid) 30%, var(--bui-color-bg-layer-floating))`    | `color-mix(in oklab, var(--bui-color-bg-positive-solid) 30%, var(--bui-color-bg-layer-floating))`    |                                                                                                                      |
+| `vars.success-text`   | `color-mix(in oklab, var(--bui-color-fg-positive) 60%, var(--bui-color-fg-neutral))`                 | `color-mix(in oklab, var(--bui-color-fg-positive) 60%, var(--bui-color-fg-neutral))`                 |                                                                                                                      |
+| `vars.warning-bg`     | `color-mix(in oklab, var(--bui-color-bg-warning-solid) 8%, var(--bui-color-bg-layer-floating))`      | `color-mix(in oklab, var(--bui-color-bg-warning-solid) 8%, var(--bui-color-bg-layer-floating))`      |                                                                                                                      |
+| `vars.warning-border` | `color-mix(in oklab, var(--bui-color-bg-warning-solid) 30%, var(--bui-color-bg-layer-floating))`     | `color-mix(in oklab, var(--bui-color-bg-warning-solid) 30%, var(--bui-color-bg-layer-floating))`     |                                                                                                                      |
+| `vars.warning-text`   | `color-mix(in oklab, var(--bui-color-fg-warning) 60%, var(--bui-color-fg-neutral))`                  | `color-mix(in oklab, var(--bui-color-fg-warning) 60%, var(--bui-color-fg-neutral))`                  |                                                                                                                      |
+| `vars.info-bg`        | `color-mix(in oklab, var(--bui-color-bg-informative-solid) 8%, var(--bui-color-bg-layer-floating))`  | `color-mix(in oklab, var(--bui-color-bg-informative-solid) 8%, var(--bui-color-bg-layer-floating))`  |                                                                                                                      |
+| `vars.info-border`    | `color-mix(in oklab, var(--bui-color-bg-informative-solid) 30%, var(--bui-color-bg-layer-floating))` | `color-mix(in oklab, var(--bui-color-bg-informative-solid) 30%, var(--bui-color-bg-layer-floating))` |                                                                                                                      |
+| `vars.info-text`      | `color-mix(in oklab, var(--bui-color-fg-informative) 60%, var(--bui-color-fg-neutral))`              | `color-mix(in oklab, var(--bui-color-fg-informative) 60%, var(--bui-color-fg-neutral))`              |                                                                                                                      |

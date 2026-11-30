@@ -1,0 +1,23 @@
+{
+  "error-state": {
+    "$description": "ErrorState(src/shared/ui/elements/ErrorState.tsx)의 부품 토큰. 목록이나 상세를 불러오지 못했을 때 보이는 가운데 정렬 안내 글이고 부위는 하나다. 글자는 위험 글자 fg.critical이다. 위아래 여백이 EmptyState보다 넓은 것은 지금 화면 그대로다. 당근 SEED의 부품 명세 목록에는 오류 화면 안내에 해당하는 것이 없다. 토스 TDS의 Result 문서는 그림·제목·설명·버튼을 받는 속성만 적고 종류를 고르는 속성이 없다. 가운데 정렬은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$extensions": {
+      "baechan.ui": {
+        "file": "ErrorState"
+      }
+    },
+    "base": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.fg.critical}"
+      },
+      "padding-y": {
+        "$type": "dimension",
+        "$value": {
+          "value": 3,
+          "unit": "rem"
+        }
+      }
+    }
+  }
+}

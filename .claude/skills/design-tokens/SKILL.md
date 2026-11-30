@@ -62,9 +62,9 @@ UI 패키지의 토큰 CSS(`packages/ui/src/styles/tokens.css`)에 있고, 카�
 | 입력                     | 테두리 `border-stroke-neutral-weak`, 배경으로 쓰던 곳은 같은 값의 `bg-bg-neutral-weak-alpha`                            | `input`                                               | 입력 필드 테두리와 바탕. 2026-11-28 게이트 5에서 옛 `input`을 테두리 이름에 합쳤고(다크 테두리 흰색 15% → 10%) 입력 부품은 #708에서 옮겼다. 입력 부품은 부품 토큰이 정하므로 앱 코드가 직접 쓸 일은 드물다                |
 | 링                       | `ring-stroke-focus-ring`                                                                                                | `ring`                                                | 포커스 링                                                                                                                                                                                                                 |
 
-종류별 토스트(오류·경고·성공·안내)의 배경·테두리·글자색도 위 `--destructive`·`--warning`·`--success`·`--info`에서
-만들어진다(`packages/ui/src/atoms/sonner.tsx`의 `KIND_COLOR_VARS`). 이 토큰 값을 바꾸면 토스트 색과 글자 대비가 함께
-바뀌므로 `docs/DESIGN-SYSTEM.md` §8 "토스트 종류별 색 바꾸기"대로 다시 잰다.
+종류별 토스트(오류·경고·성공·안내)의 배경·테두리·글자색도 위 위험·경고·성공·정보 의미 색에서 만들어진다(부품 토큰
+`packages/ui/tokens/components/sonner.tokens.json`. 채움 색을 떠 있는 층에, 글자색을 본문 글자에 섞는다). 이 의미 색 값을 바꾸면
+토스트 색과 글자 대비가 함께 바뀌므로 `docs/DESIGN-SYSTEM.md` §8 "토스트 색 바꾸기"대로 다시 잰다.
 
 ### 반경 토큰
 

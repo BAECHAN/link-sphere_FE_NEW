@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { FORM_ALERT_RECIPE } from '@baechan/ui/recipes/FormAlert.recipe.gen';
 
 export interface FormAlertProps {
   children: ReactNode;
@@ -23,15 +24,15 @@ export interface FormAlertProps {
  * ```
  */
 export function FormAlert({ children, className }: FormAlertProps) {
+  // 상자의 색·테두리·여백·글자와 아이콘의 색·크기는 부품 토큰(form-alert.tokens.json)의 FORM_ALERT_RECIPE,
+  // 여기에는 가로 배치, 아이콘을 첫 줄에 맞추는 여백과 줄어듦 막기, 긴 글이 상자를 넘지 않게 하는 본문 최소 너비만 둔다
+  // (docs/DESIGN-SYSTEM.md §5 "부품 토큰")
   return (
-    <div
-      role="alert"
-      className={cn(
-        'flex items-start gap-2.5 rounded-md border border-destructive/35 bg-destructive/8 px-3 py-2.5 text-sm font-medium text-foreground',
-        className
-      )}
-    >
-      <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+    <div role="alert" className={cn('flex items-start', FORM_ALERT_RECIPE.root.base, className)}>
+      <CircleAlert
+        className={cn('mt-0.5 shrink-0', FORM_ALERT_RECIPE.icon.base)}
+        aria-hidden="true"
+      />
       <div className="min-w-0">{children}</div>
     </div>
   );

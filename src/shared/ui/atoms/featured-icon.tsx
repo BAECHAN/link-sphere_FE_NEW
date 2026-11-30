@@ -3,17 +3,15 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { type LucideIcon } from 'lucide-react';
 
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { FEATURED_ICON_RECIPE } from '@baechan/ui/recipes/featured-icon.recipe.gen';
 
+// 원의 크기와 종류별 바탕·아이콘 색은 부품 토큰(packages/ui/tokens/components/featured-icon.tokens.json)에서 만든
+// FEATURED_ICON_RECIPE가 갖는다. 여기에는 원 모양, 가운데 정렬, 줄어듦 막기, 아이콘 크기만 둔다(docs/DESIGN-SYSTEM.md §5 "부품 토큰").
 const featuredIconVariants = cva(
-  'h-11 w-11 rounded-full flex items-center justify-center shrink-0 [&>svg]:size-5',
+  `${FEATURED_ICON_RECIPE.base} rounded-full flex items-center justify-center shrink-0 [&>svg]:size-5`,
   {
     variants: {
-      variant: {
-        info: 'bg-info/10 text-info',
-        success: 'bg-success/10 text-success',
-        warning: 'bg-warning/15 text-warning',
-        destructive: 'bg-destructive/10 text-destructive',
-      },
+      variant: FEATURED_ICON_RECIPE.variant,
     },
     defaultVariants: {
       variant: 'info',

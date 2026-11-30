@@ -487,15 +487,10 @@ const PENDING_PHASE_5B = 'Phase 5b에서 옮긴다(docs/plans/2026-11-28-design-
 const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
   // atoms
   avatar: PENDING_PHASE_5B,
-  badge: PENDING_PHASE_5B,
   card: PENDING_PHASE_5B,
   divider: PENDING_PHASE_5B,
-  'featured-icon': PENDING_PHASE_5B,
   'labeled-divider': PENDING_PHASE_5B,
   'link-thumbnail': PENDING_PHASE_5B,
-  skeleton: PENDING_PHASE_5B,
-  sonner: PENDING_PHASE_5B,
-  spinner: PENDING_PHASE_5B,
   // elements·layouts
   ActionButton: PENDING_PHASE_5B,
   ActionChip: PENDING_PHASE_5B,
@@ -503,15 +498,14 @@ const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
   AsyncBoundary: PENDING_PHASE_5B,
   AuthLayout: PENDING_PHASE_5B,
   BackToTopButton: PENDING_PHASE_5B,
-  CenteredSpinner: PENDING_PHASE_5B,
-  DelayedFallback: PENDING_PHASE_5B,
+  CenteredSpinner:
+    'Spinner를 감싸 부모 가운데에 둔다. 색은 없고 칸의 크기(부모를 채움)·배치·여백·나타나는 움직임과 스피너의 크기·회전(Spinner의 것을 다시 적음)만 직접 적는다',
+  DelayedFallback:
+    '자식을 지연 뒤에 나타나게 감싸기만 한다. 색은 없고 나타나는 움직임만 직접 적는다',
   DropTargetOverlay: PENDING_PHASE_5B,
   EditButton: PENDING_PHASE_5B,
-  EmptyState: PENDING_PHASE_5B,
   ErrorLayout: PENDING_PHASE_5B,
-  ErrorState: PENDING_PHASE_5B,
   FilterChip: PENDING_PHASE_5B,
-  FormAlert: PENDING_PHASE_5B,
   FormCheckbox:
     'Checkbox와 Label을 감싸 배치한다. 안내 글과 오류 글의 글자 크기와 의미 색 클래스는 직접 적는다',
   FormCheckboxGroup:
@@ -529,7 +523,8 @@ const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
     'Dialog를 감싸 창을 화면 크기에 맞추고 바탕·테두리·그림자·여백·모서리 둥글기를 지워 이미지를 가운데 둔다. 이미지의 크기 상한과 모서리 둥글기, 이전·다음·닫기 버튼과 장수 표시의 자리, 둥근 모양, 여백, 글자 크기, 딤 색과 호버 때의 진한 딤(의미 색 클래스에 투명도), 딤 위 글자색(의미 색 클래스), 꺼진 버튼 숨김을 직접 적는다',
   KebabMenu:
     'Button과 DropdownMenu를 감싼다. 색은 없고, 숨겼다가 호버·열림·초점 때(터치 기기에서는 늘) 보이는 투명도와 아이콘 크기만 직접 적는다',
-  LoadMoreError: PENDING_PHASE_5B,
+  LoadMoreError:
+    'Button을 감싼다. 칸의 세로 쌓기·가운데 정렬·간격·여백과 안내 글의 글자 크기·글자색(의미 색 클래스)을 직접 적는다',
   MarkdownContent: PENDING_PHASE_5B,
   PasswordInput: 'Input과 ToggleButton을 감싼다. 보기 버튼의 자리, 둥근 모양, 글자색을 덧칠한다',
   RelativeTime: PENDING_PHASE_5B,

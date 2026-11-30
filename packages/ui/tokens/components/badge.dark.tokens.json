@@ -1,0 +1,26 @@
+{
+  "badge": {
+    "variant": {
+      "destructive": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.critical-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.6
+            }
+          }
+        },
+        "focus-ring": {
+          "$type": "color",
+          "$value": "{color.stroke.critical-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.4
+            }
+          }
+        }
+      }
+    }
+  }
+}
