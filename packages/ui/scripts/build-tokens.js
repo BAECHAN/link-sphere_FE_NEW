@@ -57,7 +57,11 @@ const COMPONENTS = readFileLists()
 const RECIPE_DIR = join(PACKAGE_ROOT, 'src/recipes');
 // 부품 토큰의 한 부위 아래 칸. 부위가 여럿인 부품은 <부품>.<부위>.<칸>, 하나뿐인 부품은 <부품>.<칸>이다(2026-11-28 Phase 5b)
 const RECIPE_SECTIONS = ['base', 'variant', 'size'];
-// 이 패키지의 확장. 별칭에 붙이는 투명도(DTCG 2025.10에는 "별칭 + 투명도" 꼴이 없다)와 부품 그룹의 레시피 파일 이름을 적는다
+// 부품이 감싼 라이브러리가 자기 CSS에서 읽는 변수를 적는 칸(2026-11-30 Phase 5b PR 13, sonner). <부품>.vars.<변수 이름>이고
+// 레시피에는 클래스가 아니라 { '--<변수 이름>': 값 } 객체로 나간다. 부품이 그 객체를 라이브러리 요소의 인라인 style로 넘긴다
+const RECIPE_VARS = 'vars';
+// 이 패키지의 확장. 별칭에 붙이는 투명도(DTCG 2025.10에는 "별칭 + 투명도" 꼴이 없다), 다른 색에 섞는 비율(mix), 부품 그룹의
+// 레시피 파일 이름을 적는다
 const ALPHA_EXTENSION = 'baechan.ui';
 // 토큰 모델에서 부품 레시피만 읽고 TS 생성물에는 싣지 않는 칸
 const RECIPE_ONLY_FIELDS = ['raw', 'reference', 'alpha', 'dark', 'type'];
@@ -343,6 +347,12 @@ function assertReferencesExist(tree) {
     if (reference && !tokensById.has(reference[1])) {
       fail(id, `가리키는 토큰이 없다: ${token.$value}`);
     }
+
+    const into = token.$extensions?.[ALPHA_EXTENSION]?.mix?.into;
+
+    if (into !== undefined && !tokensById.has(String(into).match(REFERENCE)?.[1])) {
+      fail(id, `섞을 색(mix.into)이 가리키는 토큰이 없다: ${JSON.stringify(into)}`);
+    }
   }
 }
 
@@ -409,6 +419,12 @@ function assertComponentsUseSemantic(tree) {
     if (isComponent && token.$type === 'color' && !/^(color|shadcn)\./.test(reference?.[1] ?? '')) {
       fail(id, `부품 토큰의 색은 의미 색을 가리킨다(받은 값: ${JSON.stringify(token.$value)})`);
     }
+
+    const into = token.$extensions?.[ALPHA_EXTENSION]?.mix?.into;
+
+    if (isComponent && into !== undefined && !/^\{color\./.test(into)) {
+      fail(id, `섞을 색(mix.into)은 의미 색을 가리킨다(받은 값: ${JSON.stringify(into)})`);
+    }
   }
 }
 
@@ -457,14 +473,47 @@ async function resolveTree(tree) {
     throw error;
   }
 
+  const resolvedById = new Map(allTokens.map((token) => [token.path.join('.'), token.$value]));
+
   return allTokens.map((token) => {
     const original = token.original.$value;
     const reference = typeof original === 'string' ? original.match(REFERENCE) : null;
     const alpha = token.original.$extensions?.[ALPHA_EXTENSION]?.alpha ?? null;
+    const mix = token.original.$extensions?.[ALPHA_EXTENSION]?.mix ?? null;
     const referenceVar = reference ? `var(${cssVarName(reference[1].split('.'))})` : null;
 
     if (alpha !== null && !reference) {
       fail(token.path.join('.'), '투명도 확장은 별칭에만 붙인다');
+    }
+
+    if (mix !== null) {
+      // 섞기: 이 색을 ratio만큼, 나머지를 into 색으로 채운 불투명한 색이다(투명도와 달리 뒤가 비치지 않는다)
+      const into = String(mix.into).match(REFERENCE)?.[1];
+
+      if (!reference || alpha !== null || !into) {
+        fail(token.path.join('.'), '섞기 확장은 투명도가 없는 별칭에 붙이고 into는 별칭이다');
+      }
+
+      if (!isNumber(mix.ratio) || mix.ratio <= 0 || mix.ratio >= 1) {
+        fail(
+          token.path.join('.'),
+          `섞는 비율(mix.ratio)은 0과 1 사이 숫자다(받은 값: ${JSON.stringify(mix.ratio)})`
+        );
+      }
+
+      const percent = toPercent(mix.ratio);
+
+      return {
+        id: token.path.join('.'),
+        path: token.path,
+        value: `color-mix(in oklab, ${referenceVar} ${percent}%, var(${cssVarName(into.split('.'))}))`,
+        resolved: `${token.$value} ${percent}% + ${resolvedById.get(into)}`,
+        raw: null,
+        reference: reference[1],
+        alpha,
+        type: token.$type,
+        description: token.$description ?? null,
+      };
     }
 
     return {
@@ -669,7 +718,7 @@ export interface DesignToken {
   name: string;
   /** 글자 역할(text)에서만 값이 있다. 한 역할이 글자 크기, 줄 높이, 두께로 나뉜다 */
   part: 'font-size' | 'line-height' | 'font-weight' | null;
-  /** 부품 토큰(${COMPONENTS.join(', ')})은 CSS로 내보내지 않아 이 변수가 없다. 레시피(src/recipes)의 클래스로만 쓴다 */
+  /** 부품 토큰(${COMPONENTS.join(', ')})은 CSS로 내보내지 않아 이 변수가 없다. 레시피(src/recipes)의 클래스나 변수 목록으로만 쓴다 */
   cssVar: string;
   /** CSS에 적힌 값(부품 토큰은 CSS에 적히지 않고 같은 꼴로만 적는다). 다른 토큰을 가리키면 var(--...)다 */
   value: string;
@@ -810,12 +859,30 @@ function toStaticClass(token, { dark }) {
   return `${prefixes}${rule.utility}${suffix === null ? '' : `-${suffix}`}`;
 }
 
-/** 부위 하나의 칸(base, variant, size)에 토큰 하나의 클래스를 더한다. base는 목록, variant·size는 이름별 목록이다. */
+/**
+ * 부위 하나의 칸(base, variant, size)에 토큰 하나의 클래스를 더한다. base는 목록, variant·size는 이름별 목록이다.
+ * vars 칸은 클래스가 아니라 라이브러리 변수 이름과 값의 짝이다.
+ */
 function addToSection(slot, token, [section, ...rest]) {
+  if (section === RECIPE_VARS) {
+    if (rest.length !== 1 || token.type !== 'color') {
+      fail(token.id, `${RECIPE_VARS} 칸은 <변수 이름> 하나 아래에 색 토큰을 둔다`);
+    }
+
+    // 인라인 변수에는 다크 변형을 붙일 수 없다. 가리키는 의미 색이 다크에서 바뀌므로 값은 따로 적지 않아도 따라간다
+    if (token.dark !== null) {
+      fail(token.id, `${RECIPE_VARS} 칸의 토큰은 다크 파일에서 다시 정하지 않는다`);
+    }
+
+    slot[section] = { ...(slot[section] ?? {}), [`--${rest[0]}`]: token.value };
+
+    return;
+  }
+
   if (!RECIPE_SECTIONS.includes(section)) {
     fail(
       token.id,
-      `부위 아래 칸은 ${RECIPE_SECTIONS.join(', ')} 가운데 하나다(받은 칸: ${section})`
+      `부위 아래 칸은 ${[...RECIPE_SECTIONS, RECIPE_VARS].join(', ')} 가운데 하나다(받은 칸: ${section})`
     );
   }
 
@@ -838,16 +905,18 @@ function addToSection(slot, token, [section, ...rest]) {
 /**
  * 부품 레시피 파일. 부위가 하나뿐인 부품은 { base, variant, size }, 부위가 여럿인 부품은 부위마다 그 묶음이다
  * (당근 부품 명세의 slots와 같은 단위, 2026-11-28 Phase 5b). base는 문자열, variant·size는 이름별 문자열이다.
+ * vars는 라이브러리 변수 이름별 CSS 값이다(2026-11-30 PR 13).
  */
 function renderRecipe(component, tokens) {
   const own = tokens.filter((candidate) => candidate.group === component);
-  const isSlotted = !RECIPE_SECTIONS.includes(own[0].id.split('.')[1]);
+  const sections = [...RECIPE_SECTIONS, RECIPE_VARS];
+  const isSlotted = !sections.includes(own[0].id.split('.')[1]);
   const recipe = {};
 
   for (const token of own) {
     const [, first, ...rest] = token.id.split('.');
 
-    if (RECIPE_SECTIONS.includes(first) === isSlotted) {
+    if (sections.includes(first) === isSlotted) {
       fail(token.id, '한 부품의 토큰은 모두 부위 아래에 있거나 모두 부위 없이 있다');
     }
 
@@ -864,15 +933,21 @@ function renderRecipe(component, tokens) {
       ? value.join(' ')
       : Object.fromEntries(Object.entries(value).map(([key, list]) => [key, list.join(' ')]));
   const joinSlot = (slot) =>
-    Object.fromEntries(Object.entries(slot).map(([key, value]) => [key, join(value)]));
+    Object.fromEntries(
+      Object.entries(slot).map(([key, value]) => [key, key === RECIPE_VARS ? value : join(value)])
+    );
   const body = isSlotted
     ? Object.fromEntries(Object.entries(recipe).map(([name, slot]) => [name, joinSlot(slot)]))
     : joinSlot(recipe);
   const constName = `${component.toUpperCase().replaceAll('-', '_')}_RECIPE`;
+  const isVarsOnly = !isSlotted && Object.keys(recipe).every((key) => key === RECIPE_VARS);
+  const summary = isVarsOnly
+    ? '라이브러리가 읽는 CSS 변수의 값으로 굳힌 것. 부품이 인라인 style로 넘긴다'
+    : 'Tailwind 클래스로 굳힌 것. 부품의 cva가 읽는다';
 
   return `${GENERATED_NOTICE.map((text) => `// ${text}`).join('\n')}
 
-/** ${component} 부품 토큰을 Tailwind 클래스로 굳힌 것. 부품의 cva가 읽는다 */
+/** ${component} 부품 토큰을 ${summary} */
 export const ${constName} = ${JSON.stringify(body, null, 2)} as const;
 `;
 }

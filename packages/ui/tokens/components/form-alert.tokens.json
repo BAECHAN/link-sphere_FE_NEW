@@ -1,0 +1,102 @@
+{
+  "form-alert": {
+    "$description": "FormAlert(src/shared/ui/elements/FormAlert.tsx)의 부품 토큰. 폼 제출이 특정 입력칸과 무관하게 실패했을 때 제출 버튼 위에 남기는 안내 상자다. 부위는 상자(root)와 앞 아이콘(icon)이다. 당근 SEED에서 가까운 것은 callout 명세이고, 위험 톤은 바탕 bg.critical-weak에 글자·아이콘을 fg.critical-contrast로 둔다. 우리 의미 색에는 그 두 이름이 없어, 바탕은 위험 채움 색을 옅게(8%) 깔고 테두리는 위험 선을 옅게(35%) 두르고 아이콘만 위험 글자색으로 칠한다. 글자는 본문 글자다. 옅은 빨간 바탕 위 빨간 글자는 대비가 4.5:1에 못 미쳤다(docs/DECISIONS.md 2026-10-03). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 가로 배치, 아이콘 위 여백은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$extensions": {
+      "baechan.ui": {
+        "file": "FormAlert"
+      }
+    },
+    "root": {
+      "base": {
+        "gap": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.625,
+            "unit": "rem"
+          },
+          "$description": "아이콘과 글 사이."
+        },
+        "radius": {
+          "$type": "dimension",
+          "$value": "{radius.md}"
+        },
+        "border-width": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "px"
+          }
+        },
+        "border-color": {
+          "$type": "color",
+          "$value": "{color.stroke.critical-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.35
+            }
+          }
+        },
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.critical-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.08
+            }
+          }
+        },
+        "padding-x": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.75,
+            "unit": "rem"
+          }
+        },
+        "padding-y": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.625,
+            "unit": "rem"
+          }
+        },
+        "font-size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.875,
+            "unit": "rem"
+          }
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.25,
+            "unit": "rem"
+          }
+        },
+        "font-weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.neutral}"
+        }
+      }
+    },
+    "icon": {
+      "base": {
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.critical}"
+        },
+        "square": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "rem"
+          }
+        }
+      }
+    }
+  }
+}

@@ -52,12 +52,14 @@ function ToastSamples({ samples }: { samples: ToastSample[] }) {
   );
 }
 
-// 버튼 없는 토스트 - 종류마다 색·아이콘이 다르고 닫기 X가 줄 끝에 있다
+// 버튼 없는 토스트 - 종류마다 색·아이콘이 다르고 닫기 X가 줄 끝에 있다. 진행 중(loading)은 종류 색이 없어 기본 토스트 색이고
+// 스스로 닫히지 않는다(앱에서는 계정 수정이 끝나면 호출부가 닫는다)
 const KINDS: ToastSample[] = [
   { label: '성공', show: () => toast.success(TEXTS.messages.success.bookmarkRemoved) },
   { label: '안내', show: () => toast.info(TEXTS.messages.info.switchedToOtherAccount) },
   { label: '오류', show: () => toast.error(TEXTS.messages.error.bookmarkRestoreFailed) },
   { label: '경고', show: () => toast.warning(TEXTS.messages.error.edgeBlocked) },
+  { label: '진행 중', show: () => toast.loading(TEXTS.common.updating) },
 ];
 
 export const Kinds: Story = {

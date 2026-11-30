@@ -4,26 +4,16 @@ import { Branch as DismissableLayerBranch } from '@radix-ui/react-dismissable-la
 import { useTheme } from 'next-themes';
 import { Toaster as Sonner } from 'sonner';
 
+import { SONNER_RECIPE } from '@baechan/ui/recipes/sonner.recipe.gen';
+
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
-// 종류별 토스트 색(richColors)을 sonner 고정 색 대신 토큰 CSS(styles/tokens.css)의 토큰에서 만든다 - 토큰을 바꾸면 토스트도 따라 바뀐다.
-// 배경·테두리는 토큰을 바탕색에 옅게 섞고, 글자(제목·아이콘·닫기 X)는 토큰에 본문색을 섞어 옅은 배경 위에서도
-// 대비 4.5:1을 넘긴다. sonner가 문서화하지 않은 변수 이름이라 sonner를 올리면 색을 다시 확인한다
-// (docs/DESIGN-SYSTEM.md §8, docs/DECISIONS.md 2026-11-18 "토스트 색")
-const KIND_TOKENS = {
-  error: 'destructive',
-  success: 'success',
-  warning: 'warning',
-  info: 'info',
-} as const;
-
-const KIND_COLOR_VARS = Object.fromEntries(
-  Object.entries(KIND_TOKENS).flatMap(([kind, token]) => [
-    [`--${kind}-bg`, `color-mix(in oklab, var(--${token}) 8%, var(--background))`],
-    [`--${kind}-border`, `color-mix(in oklab, var(--${token}) 30%, var(--background))`],
-    [`--${kind}-text`, `color-mix(in oklab, var(--${token}) 60%, var(--foreground))`],
-  ])
-) as React.CSSProperties;
+// 토스트의 색은 sonner가 자기 CSS에서 읽는 변수로 정한다. 그 변수의 값은 부품 토큰
+// (packages/ui/tokens/components/sonner.tokens.json)에서 만든 SONNER_RECIPE.vars가 갖는다 - 의미 색을 바꾸면 토스트도 따라 바뀐다.
+// 기본·로딩 토스트와 토스트 안 버튼은 normal 변수 셋을, 종류 토스트(richColors)는 종류별 변수를 읽는다.
+// sonner가 문서화하지 않은 변수 이름이라 sonner를 올리면 색을 다시 확인한다
+// (docs/DESIGN-SYSTEM.md §5 "부품 토큰", docs/DECISIONS.md 2026-11-30 "토스트 바탕")
+const COLOR_VARS = SONNER_RECIPE.vars as React.CSSProperties;
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = 'system' } = useTheme();
@@ -43,19 +33,17 @@ const Toaster = ({ ...props }: ToasterProps) => {
         mobileOffset={{ bottom: 'var(--toast-offset-bottom)' }}
         // sonner CSS가 layer 밖에서 [data-sonner-toaster]에 시스템 글꼴을 직접 지정해 body의 Pretendard 상속을
         // 끊는다 — @layer utilities 안인 `font-sans` 클래스로는 못 이겨 인라인 스타일로 상속을 되살린다.
-        // 종류별 색 변수도 같은 이유로 여기서 덮는다
-        style={{ fontFamily: 'inherit', ...KIND_COLOR_VARS }}
+        // 색도 같은 이유로 클래스가 아니라 sonner가 읽는 변수를 여기서 덮는다(색 클래스는 걸리지 않아 두지 않는다).
+        // 아래 클래스 가운데 그림자, 간격, 닫기 버튼의 테두리 없앰·투명 바탕도 같은 이유로 걸리지 않는데, 지울지는 따로 정한다
+        // (docs/DESIGN-SYSTEM.md §11)
+        style={{ fontFamily: 'inherit', ...COLOR_VARS }}
         toastOptions={{
           classNames: {
-            toast:
-              'group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-s4 flex items-center gap-2',
+            toast: 'group toast group-[.toaster]:shadow-s4 flex items-center gap-2',
             // 래퍼(lib/toast/toast.ts)가 문장 끝에 넣은 줄바꿈을 그대로 보여준다
             title: 'whitespace-pre-line',
-            description: 'group-[.toast]:text-muted-foreground',
-            actionButton: 'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground',
-            cancelButton: 'group-[.toast]:bg-muted group-[.toast]:text-muted-foreground',
             closeButton:
-              'group-[.toast]:!relative group-[.toast]:!left-auto group-[.toast]:!top-auto group-[.toast]:!transform-none group-[.toast]:ml-auto group-[.toast]:order-last group-[.toast]:static group-[.toast]:border-none group-[.toast]:bg-transparent group-[.toast]:text-muted-foreground hover:group-[.toast]:text-foreground',
+              'group-[.toast]:!relative group-[.toast]:!left-auto group-[.toast]:!top-auto group-[.toast]:!transform-none group-[.toast]:ml-auto group-[.toast]:order-last group-[.toast]:static group-[.toast]:border-none group-[.toast]:bg-transparent',
           },
         }}
         {...props}

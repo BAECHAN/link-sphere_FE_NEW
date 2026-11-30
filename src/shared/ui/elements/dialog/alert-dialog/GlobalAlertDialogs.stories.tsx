@@ -88,9 +88,9 @@ export const Confirm: Story = {
       confirmButton.getBoundingClientRect().left
     );
 
-    // 채움 색은 값을 적지 않고 토큰(--primary)에서 읽는다 - 테마가 바뀌어도 "어느 쪽이 채움인가"만 본다
+    // 채움 색은 값을 적지 않고 의미 색 변수(bg.brand-solid)에서 읽는다 - 테마가 바뀌어도 "어느 쪽이 채움인가"만 본다
     const probe = document.createElement('div');
-    probe.style.backgroundColor = 'var(--primary)';
+    probe.style.backgroundColor = 'var(--bui-color-bg-brand-solid)';
     document.body.append(probe);
     const filledColor = getComputedStyle(probe).backgroundColor;
     probe.remove();

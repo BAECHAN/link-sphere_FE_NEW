@@ -1,0 +1,83 @@
+{
+  "featured-icon": {
+    "$description": "FeaturedIcon(src/shared/ui/atoms/featured-icon.tsx)의 부품 토큰. 안내 화면 맨 위에 두는 옅은 원 안의 아이콘이고 부위는 하나다. 종류(info, success, warning, destructive)마다 바탕은 그 뜻의 채움 색을 옅게(10%, 경고만 15%) 깔고 아이콘은 그 뜻의 글자색으로 칠한다. 경고만 15%인 이유는 기록에 없어 옮기기 전 값을 그대로 둔다. 당근 SEED의 부품 명세 목록과 토스 TDS 문서에는 이 부품에 해당하는 것이 없다. 우리 의미 색에는 당근의 옅은 상태 바탕(critical-weak 같은 이름)이 없어 채움 색에 투명도를 붙였다. 원 모양, 가운데 정렬, 아이콘 크기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "base": {
+      "height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.75,
+          "unit": "rem"
+        }
+      },
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.75,
+          "unit": "rem"
+        }
+      }
+    },
+    "variant": {
+      "info": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.informative-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.1
+            }
+          }
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.informative}"
+        }
+      },
+      "success": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.positive-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.1
+            }
+          }
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.positive}"
+        }
+      },
+      "warning": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.warning-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.15
+            }
+          }
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.warning}"
+        }
+      },
+      "destructive": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.critical-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.1
+            }
+          }
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.critical}"
+        }
+      }
+    }
+  }
+}

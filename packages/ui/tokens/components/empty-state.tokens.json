@@ -1,0 +1,23 @@
+{
+  "empty-state": {
+    "$description": "EmptyState(src/shared/ui/elements/EmptyState.tsx)의 부품 토큰. 목록이나 검색 결과가 비었을 때 보이는 가운데 정렬 안내 글이고 부위는 하나다. 글자는 보조 글자 fg.neutral-muted다. 당근 SEED의 부품 명세 목록에는 빈 화면 안내에 해당하는 것이 없다. 토스 TDS의 Result 문서는 그림·제목·설명·버튼을 받는 속성만 적는다. 가운데 정렬은 부품 파일에 남기고, 바탕·테두리는 쓰는 쪽이 덧씌운다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$extensions": {
+      "baechan.ui": {
+        "file": "EmptyState"
+      }
+    },
+    "base": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.fg.neutral-muted}"
+      },
+      "padding-y": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "rem"
+        }
+      }
+    }
+  }
+}

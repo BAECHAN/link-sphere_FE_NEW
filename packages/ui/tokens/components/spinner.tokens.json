@@ -1,0 +1,14 @@
+{
+  "spinner": {
+    "$description": "Spinner(packages/ui/src/atoms/spinner.tsx)의 부품 토큰. 돌아가는 로딩 아이콘이고 부위는 하나다. 당근 SEED의 progress-circle 명세는 크기 둘(24, 40)과 색 톤(neutral, brand, staticWhite)을 두고 바탕 원과 도는 호의 색을 따로 정한다. 토스 TDS의 Loader 문서는 속성(size, type)만 적는다. 우리는 아이콘 하나를 돌리고 색을 정하지 않아 놓인 자리의 글자색을 따른다. 그래서 토큰은 기본 크기 하나다. 다른 크기와 색은 쓰는 쪽이 덧씌운다. 도는 움직임은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "base": {
+      "square": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        }
+      }
+    }
+  }
+}

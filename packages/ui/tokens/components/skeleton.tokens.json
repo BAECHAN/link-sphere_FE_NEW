@@ -1,0 +1,15 @@
+{
+  "skeleton": {
+    "$description": "Skeleton(src/shared/ui/atoms/skeleton.tsx)의 부품 토큰. 내용을 불러오는 동안 자리를 잡아 두는 회색 칸이고 부위는 하나다. 당근 SEED의 skeleton 명세는 칸 색을 팔레트 gray-200으로, 모서리를 종류(0, 8, 16, full)로 고르게 하고 빛이 지나가는 움직임(shimmer)을 따로 둔다. 우리는 칸 색이 옅은 영역 bg.neutral-muted이고 모서리는 하나(radius.md)이며, 쓰는 쪽이 원형 같은 다른 모서리를 덧씌운다. 움직임은 빛이 지나가는 대신 깜빡임이고 부품 파일에 남긴다. 토스 TDS의 Skeleton 문서는 속성만 적고 색 변수를 열지 않는다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "base": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.bg.neutral-muted}"
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{radius.md}"
+      }
+    }
+  }
+}
