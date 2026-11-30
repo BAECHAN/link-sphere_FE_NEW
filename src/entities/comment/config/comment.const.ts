@@ -42,6 +42,12 @@ export const MAX_COMMENT_PAYLOAD_BYTES = 7_500;
 export const ESTIMATED_IMAGE_URL_BYTES = 200;
 
 /**
+ * 크롤링 중인 링크 카드가 있는 동안 댓글 목록을 다시 받는 간격(2026-11-29 사용자 결정). 마지막 응답이나 캐시 변경부터 센다.
+ * 언제까지 받을지는 여기서 정하지 않는다 - BE가 등록·수정 뒤 1분이 지나면 표시(`isPending`)를 내린다(docs/COMMENT.md §7).
+ */
+export const COMMENT_LINK_PREVIEW_REFETCH_INTERVAL_MS = 2_000;
+
+/**
  * 게시글 카드의 댓글 아이콘이 붙이는 해시. CommentList가 이 값을 보고 댓글 영역(제목 +
  * 데스크톱 작성 폼)으로 스크롤한다. DOM id로 두지 않는다 - 같은 id의 요소가 있으면
  * react-router ScrollRestoration이 먼저 즉시 점프해(캐시 재방문·상세 안 클릭) 부드러운

@@ -29,6 +29,7 @@ function CommentListContent({ postId, postAuthorId, commentCount }: CommentListP
     headingCount,
     isSeeded,
     isAwaitingComments,
+    isLastFetchFailed,
   } = useCommentList(postId, commentCount);
   const isMobile = useIsMobile();
   const location = useLocation();
@@ -166,6 +167,7 @@ function CommentListContent({ postId, postAuthorId, commentCount }: CommentListP
                 comment={comment}
                 postId={postId}
                 postAuthorId={postAuthorId}
+                isListFetchFailed={isLastFetchFailed}
               />
             ))
           ) : isAwaitingComments ? (

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { http, HttpResponse, delay } from 'msw';
 import { createElement, Suspense, type ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useMutation } from '@tanstack/react-query';
 import { ErrorBoundary } from 'react-error-boundary';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS, IDEMPOTENCY_KEY_HEADER } from '@/shared/config/api';
@@ -970,5 +970,304 @@ describe('seedEmptyComments', () => {
 
     await waitFor(() => expect(errorToasts).toHaveLength(1));
     expect(result.current.data).toEqual([]);
+  });
+});
+
+// 외부 링크의 크롤링은 등록·수정 응답이 나간 뒤에 끝난다 - 서버가 "크롤링 중"이라고 표시한 카드가 있는 동안만 2초 간격으로
+// 목록을 다시 받는다(docs/COMMENT.md §5 "링크 카드")
+describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
+  // 사용자 결정(2026-11-29): 2초 간격
+  const POLL_INTERVAL_MS = 2_000;
+  const LONG_ENOUGH_MS = 60_000;
+  const LINK_URL = 'https://example.com/article';
+  const pendingLink: Comment = {
+    ...mockComment,
+    id: 'comment-link',
+    content: `참고 ${LINK_URL}`,
+    linkMetadata: {
+      url: LINK_URL,
+      title: LINK_URL,
+      description: null,
+      ogImage: null,
+      isPending: true,
+    },
+  };
+  const crawledLink: Comment = {
+    ...pendingLink,
+    linkMetadata: {
+      url: LINK_URL,
+      title: '크롤링한 제목',
+      description: '크롤링한 설명',
+      ogImage: 'https://example.com/og.png',
+      isPending: false,
+    },
+  };
+  let listRequests: number;
+  let serverComments: Comment[];
+  let isListFailing: boolean;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    listRequests = 0;
+    serverComments = [pendingLink];
+    isListFailing = false;
+    // 심어 둔 목록을 마운트 때 다시 받지 않아야 주기로 나간 요청만 센다
+    queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
+    server.use(
+      http.get(url(API_ENDPOINTS.post.postComment(POST_ID)), () => {
+        listRequests += 1;
+
+        if (isListFailing) {
+          return HttpResponse.json(
+            { status: 500, message: 'fail', timestamp: '' },
+            { status: 500 }
+          );
+        }
+
+        return HttpResponse.json({
+          status: 200,
+          message: 'ok',
+          data: serverComments,
+          timestamp: '',
+        });
+      })
+    );
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const listState = () => queryClient.getQueryState<Comment[]>(commentKeys.list(POST_ID));
+
+  const advance = (ms: number) => {
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  };
+
+  // setInterval을 가짜로 바꾸면 waitFor도 다시 확인하지 못한다(@testing-library/dom 10.4.2 wait-for.js:91이 setInterval을
+  // 쓴다) - 진짜 setTimeout으로 한 박자씩 넘기며 본다. act 안에서 넘겨야 쓰기 요청 수의 리렌더가 반영된다
+  const waitUntil = async (check: () => boolean) => {
+    for (let attempt = 0; attempt < 200 && !check(); attempt += 1) {
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      });
+    }
+
+    expect(check()).toBe(true);
+  };
+
+  const expectNoRefetchFor = (ms: number) => {
+    const requestsBefore = listRequests;
+
+    advance(ms);
+
+    expect(listState()?.fetchStatus).toBe('idle');
+    expect(listRequests).toBe(requestsBefore);
+  };
+
+  it('크롤링 중인 카드가 있으면 2초 뒤 다시 받고, 채워진 응답이 오면 멈춘다', async () => {
+    queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
+    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+
+    advance(POLL_INTERVAL_MS - 1);
+    expect(listState()?.fetchStatus).toBe('idle');
+
+    advance(1);
+    expect(listState()?.fetchStatus).toBe('fetching');
+    await waitUntil(() => listState()?.fetchStatus === 'idle');
+    expect(listRequests).toBe(1);
+
+    // 첫 응답은 아직 크롤링 중이었다 - 다음 주기에 채워진 값을 받는다
+    serverComments = [crawledLink];
+    advance(POLL_INTERVAL_MS);
+    await waitUntil(() => listRequests === 2 && listState()?.fetchStatus === 'idle');
+    expect(listState()?.data).toEqual([crawledLink]);
+
+    expectNoRefetchFor(LONG_ENOUGH_MS);
+  });
+
+  it('답글의 카드가 크롤링 중이어도 다시 받는다', () => {
+    queryClient.setQueryData(commentKeys.list(POST_ID), [
+      { ...mockComment, replies: [pendingLink] },
+    ]);
+    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+
+    advance(POLL_INTERVAL_MS);
+
+    expect(listState()?.fetchStatus).toBe('fetching');
+  });
+
+  it.each([
+    ['링크 카드가 없으면', [mockComment]],
+    ['크롤링이 끝난 카드뿐이면', [crawledLink]],
+  ])('%s 다시 받지 않는다', (_label, comments) => {
+    queryClient.setQueryData(commentKeys.list(POST_ID), comments);
+    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+
+    expectNoRefetchFor(LONG_ENOUGH_MS);
+  });
+
+  // 다시 받은 목록에는 아직 응답이 안 온 임시 댓글이 없다 - 그 목록으로 바꾸면 임시 댓글이 사라지고 응답이 와도 넣을 자리가 없다
+  it('목록에 임시 댓글이 있는 동안에는 다시 받지 않고, 실제 댓글로 바뀌면 이어 간다', () => {
+    const tempComment: Comment = { ...mockComment, id: 'temp-1f0c' };
+    queryClient.setQueryData(commentKeys.list(POST_ID), [tempComment, pendingLink]);
+    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+
+    expectNoRefetchFor(LONG_ENOUGH_MS);
+
+    act(() => {
+      queryClient.setQueryData(commentKeys.list(POST_ID), [mockComment, pendingLink]);
+    });
+    advance(POLL_INTERVAL_MS - 1);
+    expect(listState()?.fetchStatus).toBe('idle');
+
+    advance(1);
+    expect(listState()?.fetchStatus).toBe('fetching');
+  });
+
+  it('등록 요청이 도는 동안에는 다시 받지 않고, 응답이 오면 이어 간다', async () => {
+    let respond = () => {};
+    const responded = new Promise<void>((resolve) => {
+      respond = resolve;
+    });
+    server.use(
+      http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), async () => {
+        await responded;
+
+        return HttpResponse.json(
+          { status: 201, message: 'ok', data: mockComment, timestamp: '' },
+          { status: 201 }
+        );
+      })
+    );
+    queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
+    const { result } = renderHook(
+      () => ({ list: useSuspenseComments(POST_ID), create: useCreateCommentMutation(POST_ID) }),
+      { wrapper: Wrapper }
+    );
+
+    act(() => {
+      result.current.create.mutate({ content: '새 댓글', author: AUTHOR });
+    });
+    await waitUntil(() => listState()?.data?.[0]?.id.startsWith('temp-') === true);
+
+    expectNoRefetchFor(LONG_ENOUGH_MS);
+
+    respond();
+    await waitUntil(() => result.current.create.isSuccess);
+    expect(listState()?.data).toEqual([mockComment, pendingLink]);
+    expect(listRequests).toBe(0);
+
+    advance(POLL_INTERVAL_MS);
+    expect(listState()?.fetchStatus).toBe('fetching');
+  });
+
+  // 댓글 좋아요는 성공해도 서버 값으로 맞추지 않는다 - 요청 도중 받은 옛 목록이 좋아요를 되돌리면 그대로 남는다
+  it('다른 쓰기 요청이 도는 동안에도 쉬고, 끝나면 이어 간다', async () => {
+    let finishWrite = () => {};
+    const writing = new Promise<void>((resolve) => {
+      finishWrite = resolve;
+    });
+    queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
+    const { result } = renderHook(
+      () => ({
+        list: useSuspenseComments(POST_ID),
+        write: useMutation({ retry: false, mutationFn: () => writing }),
+      }),
+      { wrapper: Wrapper }
+    );
+
+    act(() => {
+      result.current.write.mutate();
+    });
+    await waitUntil(() => result.current.write.isPending);
+
+    expectNoRefetchFor(LONG_ENOUGH_MS);
+
+    finishWrite();
+    await waitUntil(() => result.current.write.isSuccess);
+
+    advance(POLL_INTERVAL_MS);
+    expect(listState()?.fetchStatus).toBe('fetching');
+  });
+
+  it('다시 받기가 실패하면 멈추고, 받아 둔 목록은 그대로 둔다', async () => {
+    isListFailing = true;
+    queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
+    const { result } = renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+
+    advance(POLL_INTERVAL_MS);
+    await waitUntil(() => listState()?.status === 'error');
+    expect(listRequests).toBe(1);
+    expect(result.current.data).toEqual([pendingLink]);
+
+    expectNoRefetchFor(LONG_ENOUGH_MS);
+  });
+
+  // 운영과 같은 조회 실패 토스트 판정을 쓰는 클라이언트로 바꾼다. 심어 둔 목록을 마운트 때 다시 받지 않게 한다
+  const switchToErrorToastClient = () => {
+    const { queryClient: toastQueryClient, errorToasts } = createQueryClientWithErrorToasts();
+
+    toastQueryClient.setDefaultOptions({
+      queries: { ...toastQueryClient.getDefaultOptions().queries, staleTime: Infinity },
+    });
+    queryClient = toastQueryClient;
+
+    return errorToasts;
+  };
+
+  // 누른 동작이 아니라 화면이 스스로 한 요청이다 - 글을 보고만 있던 사람에게도 뜨므로 알리지 않는다(사용자 결정 2026-11-30)
+  it('크롤링 중인 카드를 채우려던 다시 받기가 실패해도 오류 토스트를 띄우지 않는다', async () => {
+    const errorToasts = switchToErrorToastClient();
+    isListFailing = true;
+    queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
+    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+
+    advance(POLL_INTERVAL_MS);
+    await waitUntil(() => listState()?.status === 'error');
+
+    // 한 번 더 보낸 뒤 실패로 끝났다(shouldRetryQuery)
+    expect(listRequests).toBe(2);
+    expect(errorToasts).toEqual([]);
+  });
+
+  it('카드가 채워진 뒤의 조회 실패는 지금처럼 알린다', async () => {
+    const errorToasts = switchToErrorToastClient();
+    serverComments = [crawledLink];
+    queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
+    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    advance(POLL_INTERVAL_MS);
+    await waitUntil(() => listRequests === 1 && listState()?.fetchStatus === 'idle');
+    expect(listState()?.data).toEqual([crawledLink]);
+
+    isListFailing = true;
+    await act(async () => {
+      await queryClient.refetchQueries({ queryKey: commentKeys.list(POST_ID) });
+    });
+
+    expect(errorToasts).toEqual([TEXTS.messages.error.serverError]);
+  });
+
+  // 실패한 쿼리는 창에 돌아오거나 화면에 다시 들어오면 다시 받는다 - 여기서는 그 조회를 직접 일으킨다
+  it('실패한 뒤 다음 조회가 성공하면 다시 이어 간다', async () => {
+    isListFailing = true;
+    queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
+    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    advance(POLL_INTERVAL_MS);
+    await waitUntil(() => listState()?.status === 'error');
+
+    isListFailing = false;
+    await act(async () => {
+      await queryClient.refetchQueries({ queryKey: commentKeys.list(POST_ID) });
+    });
+    expect(listState()?.status).toBe('success');
+
+    advance(POLL_INTERVAL_MS - 1);
+    expect(listState()?.fetchStatus).toBe('idle');
+
+    advance(1);
+    expect(listState()?.fetchStatus).toBe('fetching');
   });
 });

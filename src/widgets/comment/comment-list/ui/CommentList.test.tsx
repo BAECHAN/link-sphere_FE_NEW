@@ -269,7 +269,7 @@ describe('CommentList 우리 글 링크', () => {
       ...mockComment,
       id,
       content: `참고 ${url}`,
-      linkMetadata: { url, title, description: null, ogImage: null },
+      linkMetadata: { url, title, description: null, ogImage: null, isPending: false },
     };
   }
 
@@ -334,5 +334,101 @@ describe('CommentList 우리 글 링크', () => {
       document.getElementById(`comment-${mockComment.id}`)
     );
     expect(router.state.location.pathname).toBe(`/post/${LINKED_POST_ID}`);
+  });
+});
+
+describe('CommentList 크롤링 중인 링크 카드', () => {
+  const EXTERNAL_URL = 'https://example.com/article';
+  const OG_IMAGE = 'https://example.com/og.png';
+  // 본문에 주소를 넣지 않는다 - 본문의 링크와 카드가 같은 이름으로 잡힌다
+  const pendingLink: Comment = {
+    ...mockComment,
+    content: '링크를 붙인 댓글',
+    linkMetadata: {
+      url: EXTERNAL_URL,
+      title: EXTERNAL_URL,
+      description: null,
+      ogImage: null,
+      isPending: true,
+    },
+  };
+  const crawledLink: Comment = {
+    ...pendingLink,
+    linkMetadata: {
+      url: EXTERNAL_URL,
+      title: '크롤링한 제목',
+      description: null,
+      ogImage: OG_IMAGE,
+      isPending: false,
+    },
+  };
+
+  const findCard = () => screen.findByRole('link', { name: /example\.com\/article|크롤링한 제목/ });
+  /** 썸네일이 올 16:9 자리(Skeleton) */
+  const findPlaceholder = (card: HTMLElement) => card.querySelector('div[aria-hidden="true"]');
+
+  function mockCommentList(resolve: () => Comment[] | 'fail') {
+    server.use(
+      http.get(`${API_BASE_URL}${API_ENDPOINTS.post.postComment(POST_ID)}`, () => {
+        const comments = resolve();
+
+        if (comments === 'fail') {
+          return HttpResponse.json(
+            { status: 500, message: 'fail', timestamp: '' },
+            { status: 500 }
+          );
+        }
+
+        return HttpResponse.json({ status: 200, message: 'ok', data: comments, timestamp: '' });
+      })
+    );
+  }
+
+  it('크롤링 중이면 썸네일 자리를 미리 잡고, 채워진 값이 오면 그 자리에 썸네일을 그린다', async () => {
+    const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
+    mockCommentList(() => [pendingLink]);
+
+    renderCommentList(queryClient, `/post/${POST_ID}`);
+
+    expect(findPlaceholder(await findCard())).toBeInTheDocument();
+
+    act(() => {
+      queryClient.setQueryData(commentKeys.list(POST_ID), [crawledLink]);
+    });
+
+    const card = await screen.findByRole('link', { name: /크롤링한 제목/ });
+    expect(findPlaceholder(card)).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '크롤링한 제목' })).toHaveAttribute('src', OG_IMAGE);
+  });
+
+  it('크롤링이 끝났는데 썸네일이 없으면 자리를 잡지 않는다', async () => {
+    const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
+    mockCommentList(() => [
+      { ...crawledLink, linkMetadata: { ...crawledLink.linkMetadata!, ogImage: null } },
+    ]);
+
+    renderCommentList(queryClient, `/post/${POST_ID}`);
+
+    expect(findPlaceholder(await findCard())).not.toBeInTheDocument();
+  });
+
+  // 서버에 닿지 않으면 표시가 풀리지 않는다 - 다시 받기가 멈춘 뒤에도 자리를 잡아 두면 오지 않을 썸네일을 계속 기다리게 한다
+  it('다시 받기가 실패한 뒤에는 자리를 잡지 않는다', async () => {
+    const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
+    let isFailing = false;
+    mockCommentList(() => (isFailing ? 'fail' : [pendingLink]));
+
+    renderCommentList(queryClient, `/post/${POST_ID}`);
+
+    const card = await findCard();
+    expect(findPlaceholder(card)).toBeInTheDocument();
+
+    isFailing = true;
+    await act(async () => {
+      await queryClient.refetchQueries({ queryKey: commentKeys.list(POST_ID) });
+    });
+
+    await waitFor(() => expect(findPlaceholder(card)).not.toBeInTheDocument());
+    expect(card).toHaveTextContent(EXTERNAL_URL);
   });
 });

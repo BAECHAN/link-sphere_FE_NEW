@@ -1132,6 +1132,7 @@ export interface components {
     };
     LinkMetadata: {
       description?: string | null;
+      isPending: boolean;
       ogImage?: string | null;
       title: string;
       url: string;

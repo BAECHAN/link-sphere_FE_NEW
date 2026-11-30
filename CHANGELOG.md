@@ -385,6 +385,14 @@
 
 ### Fixed
 
+- `comment` 링크를 넣은 댓글을 등록하면 썸네일이 새로고침해야 보이던 문제
+  <details><summary>배경·구현</summary>
+
+  외부 링크의 제목·설명·썸네일은 등록 응답이 나간 뒤 서버가 크롤링해 저장하는데, 화면은 등록 응답을 캐시에 넣고 댓글 목록을 다시 받지 않아 새로고침 전까지 주소만 있는 카드가 보였다. 이제 서버가 카드에 "크롤링 중" 표시(`linkMetadata.isPending`)를 싣고, 화면은 그 표시가 있는 댓글이 목록에 있는 동안만 2초 간격으로 댓글 목록을 다시 받아 카드가 스스로 채워진다. 표시는 서버가 등록·수정 뒤 최대 1분만 올려 두므로 그 뒤에는 멈춘다. 등록 도중(임시 댓글이 있는 동안)과 다른 쓰기 요청이 진행 중인 동안에는 쉬고, 다시 받기가 실패하면 토스트 없이 멈추고 다음에 목록을 받을 때 이어 간다 — 누른 동작이 아니라 화면이 스스로 한 요청이라, 글을 보고만 있던 사람에게도 오류가 뜨지 않게 했다(사용자 선택). 크롤링 중에는 썸네일이 올 16:9 자리를 회색으로 잡아 두어 썸네일이 떠도 그 높이만큼 아래 댓글이 밀리지 않는다(설명이 있는 링크는 설명 줄만큼 내려가고, 썸네일이 없는 링크면 자리가 접힌다, 사용자 선택). 다시 받을 때마다 댓글 목록 전체가 두 번 다시 그려지는 비용은 `CommentItem`을 `memo`로 감싸 줄였다(댓글 45개·CPU 4배 감속에서 커밋 한 번 74.5ms → 14.7ms, 측정 방법은 `docs/COMMENT.md` §9). 함께, 링크가 그대로인 댓글 수정에서 있던 썸네일이 사라지던 문제는 BE가 저장값을 지우지 않게 고쳐 해결됐다.
+  (`comment.queries.ts`·`.test.ts`, `comment.util.ts`·`.test.ts`, `comment.const.ts`, `useCommentList.ts`, `CommentList.tsx`·`.test.tsx`, `CommentItem.tsx`, `openapi.json`·`openapi.gen.ts`, `e2e/comment-link-preview-pending.spec.ts`(신규), `docs/COMMENT.md`, `docs/SERVICE-GLOSSARY.md`, `docs/plans/2026-11-29-comment-link-preview-pending.md`, [PR #712](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/712))
+
+  </details>
+
 - `shared` 대화상자·확인 창을 닫을 때 뒤의 딤이 창보다 먼저 사라지던 문제
   <details><summary>배경·구현</summary>
 
@@ -793,6 +801,7 @@
 
 ### Notes
 
+- BE API 의존: `link-sphere_BE_NEW` [PR #234](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/234) 필요(댓글 응답의 링크 카드에 `isPending`, 링크가 그대로인 수정은 카드 유지). **배포 순서: BE 먼저 → FE**(BE는 2026-11-30 반영). 필드가 없는 응답이면 FE는 목록을 다시 받지 않아 예전과 같게 동작하므로, 순서가 엇갈려도 화면은 깨지지 않는다.
 - BE API 의존: `link-sphere_BE_NEW` [PR #230](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/230) 필요(게시글 응답에 `ogImageThumbnail`, null 허용). **배포 순서: FE 배포 제외 줄(#689) → 컬럼 SQL → BE → FE**(2026-11-25 모두 BE까지 반영). 필드가 없거나 null이면 FE가 원본을 그려, 어느 순서로 엇갈려도 화면은 깨지지 않는다. 제외 줄 없이 FE를 배포하면 사본이 지워진다.
 - 배포 순서: **FE(범위 칩 로그인 유도) 먼저 → BE**. `link-sphere_BE_NEW` [PR #227](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/227)이 토큰 없는 범위 필터 요청(`GET /post?filter=isMyPosts` 등)을 401 `NOT_LOGGED_IN`으로 거절한다(FE는 2026-11-23, BE는 2026-11-24에 배포). FE는 그 요청을 보내지 않아 BE 응답과 무관하게 동작한다. BE를 먼저 올리면 옛 화면에서 로그아웃 상태로 칩을 누를 때 로그인 페이지로 이동한다.
 - BE API 의존: `link-sphere_BE_NEW` [PR #194](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/194) 필요(`POST /post/{id}/view` 응답 `data`가 빈 객체에서 `{ viewCount }`로 바뀌고, 같은 회원·IP는 UTC 하루에 한 번만 센다). **배포 순서: BE 먼저 → FE** — FE를 먼저 올리면 상세 조회수가 0으로 보인다. 그 사이에는 다시 본 글만 화면에 1 많게 보이고 DB는 맞다. 되돌릴 때는 FE 먼저.

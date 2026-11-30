@@ -751,6 +751,9 @@
           "description": {
             "type": ["string", "null"]
           },
+          "isPending": {
+            "type": "boolean"
+          },
           "ogImage": {
             "type": ["string", "null"]
           },
@@ -761,7 +764,7 @@
             "type": "string"
           }
         },
-        "required": ["title", "url"],
+        "required": ["isPending", "title", "url"],
         "type": "object"
       },
       "LinkPreviewResponse": {
