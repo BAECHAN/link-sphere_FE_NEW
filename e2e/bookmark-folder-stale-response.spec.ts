@@ -17,7 +17,7 @@ import { wrapResponse } from './mocks/wrap-response';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 // 폴더 행을 누르고 응답을 기다리는 동안 뒤로가기로 창을 닫은 경우(#513). 응답 뒤 핸들러가 창을 닫으려 해도
 // ① 이미 닫힌 창이면 뒤로가기를 한 번 더 보내 페이지를 떠나지 않고(useBackClosableOverlay.ts의 close 가드)

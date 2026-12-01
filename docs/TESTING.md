@@ -818,7 +818,7 @@ pnpm --dir ~/project/loop-lab/fe install --frozen-lockfile
 ```bash
 git -C ~/project/loop-lab/fe fetch origin
 git -C ~/project/loop-lab/fe switch --detach origin/main
-node ~/project/loop-lab/fe/.claude/scripts/mutation-loop.mjs src/shared/hooks/useKeydown.ts
+node ~/project/loop-lab/fe/.claude/scripts/mutation-loop.mjs src/shared/hooks/useMinimumLoading.ts
 # 옵션: --model sonnet(기본) --budget 3(기본, 이 실행의 상한) --no-push(커밋까지만 하고 공개하지 않는다)
 ```
 

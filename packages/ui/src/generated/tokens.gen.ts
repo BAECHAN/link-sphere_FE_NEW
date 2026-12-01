@@ -135,32 +135,32 @@ export const TOKEN_GROUPS = [
   {
     id: 'input',
     description:
-      'Input(src/shared/ui/atoms/input.tsx)의 부품 토큰(라이트). 부위는 입력칸(root)과 지우기 버튼(clear-button)이다. 당근 SEED의 텍스트 입력 명세처럼 테두리는 stroke.neutral-weak, 안내 글자는 fg.placeholder를 가리킨다. 옛 shadcn 이름 input을 테두리로 쓰던 자리는 stroke.neutral-weak로 합쳤다(다크 흰색 15%에서 10%, 2026-11-28 게이트 5 ②). 배치, 글자 크기(모바일에서 16px로 두어 iOS가 화면을 키우지 않게 하는 입력칸 공통 규칙), 다른 부품과 함께 쓰는 키보드 초점·오류 표시는 부품 파일에 남긴다(Button과 같다, 2026-11-28 게이트 4). 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
+      'Input(packages/ui/src/atoms/input.tsx)의 부품 토큰(라이트). 부위는 입력칸(root)과 지우기 버튼(clear-button)이다. 당근 SEED의 텍스트 입력 명세처럼 테두리는 stroke.neutral-weak, 안내 글자는 fg.placeholder를 가리킨다. 옛 shadcn 이름 input을 테두리로 쓰던 자리는 stroke.neutral-weak로 합쳤다(다크 흰색 15%에서 10%, 2026-11-28 게이트 5 ②). 배치, 글자 크기(모바일에서 16px로 두어 iOS가 화면을 키우지 않게 하는 입력칸 공통 규칙), 다른 부품과 함께 쓰는 키보드 초점·오류 표시는 부품 파일에 남긴다(Button과 같다, 2026-11-28 게이트 4). 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
   },
   {
     id: 'textarea',
     description:
-      'Textarea(src/shared/ui/atoms/textarea.tsx)의 부품 토큰(라이트). 입력칸(input)과 같은 테두리·바탕·안내 글자를 쓰고, 높이 대신 최소 높이를 둔다. 배치, 글자 크기(모바일에서 16px로 두어 iOS가 화면을 키우지 않게 하는 입력칸 공통 규칙), 다른 부품과 함께 쓰는 키보드 초점·오류 표시는 부품 파일에 남긴다(Button과 같다, 2026-11-28 게이트 4). 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
+      'Textarea(packages/ui/src/atoms/textarea.tsx)의 부품 토큰(라이트). 입력칸(input)과 같은 테두리·바탕·안내 글자를 쓰고, 높이 대신 최소 높이를 둔다. 배치, 글자 크기(모바일에서 16px로 두어 iOS가 화면을 키우지 않게 하는 입력칸 공통 규칙), 다른 부품과 함께 쓰는 키보드 초점·오류 표시는 부품 파일에 남긴다(Button과 같다, 2026-11-28 게이트 4). 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
   },
   {
     id: 'select',
     description:
-      'Select(src/shared/ui/atoms/select.tsx)의 부품 토큰(라이트). 부위는 트리거(trigger), 목록(content), 묶음 이름(label), 항목(item), 구분선(separator)이다. 트리거는 입력칸과 같은 테두리·바탕을 쓴다. 키보드로 고른 항목의 글자는 옛 shadcn 이름 accent-foreground에서 fg.neutral로 합쳤다(라이트 gray.900에서 gray.950, 2026-11-28 게이트 5 ①). 구분선은 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로, 게이트 5 ③마). 당근 SEED select-box.yaml도 테두리를 stroke.neutral-weak로 둔다. 배치와 키보드 초점·오류 표시, Radix 속성으로 거는 흐림은 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
+      'Select(packages/ui/src/atoms/select.tsx)의 부품 토큰(라이트). 부위는 트리거(trigger), 목록(content), 묶음 이름(label), 항목(item), 구분선(separator)이다. 트리거는 입력칸과 같은 테두리·바탕을 쓴다. 키보드로 고른 항목의 글자는 옛 shadcn 이름 accent-foreground에서 fg.neutral로 합쳤다(라이트 gray.900에서 gray.950, 2026-11-28 게이트 5 ①). 구분선은 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로, 게이트 5 ③마). 당근 SEED select-box.yaml도 테두리를 stroke.neutral-weak로 둔다. 배치와 키보드 초점·오류 표시, Radix 속성으로 거는 흐림은 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
   },
   {
     id: 'checkbox',
     description:
-      'Checkbox(src/shared/ui/atoms/checkbox.tsx)의 부품 토큰(라이트). 꺼졌을 때는 입력칸과 같은 테두리·바탕, 켜졌을 때는 브랜드 채움이다. 당근 SEED checkbox.yaml에는 상자 색이 없어 Button의 기본 변형과 같은 짝(bg.brand-solid, fg.on-brand-solid)을 썼다. 키보드 초점·오류 표시는 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
+      'Checkbox(packages/ui/src/atoms/checkbox.tsx)의 부품 토큰(라이트). 꺼졌을 때는 입력칸과 같은 테두리·바탕, 켜졌을 때는 브랜드 채움이다. 당근 SEED checkbox.yaml에는 상자 색이 없어 Button의 기본 변형과 같은 짝(bg.brand-solid, fg.on-brand-solid)을 썼다. 키보드 초점·오류 표시는 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
   },
   {
     id: 'switch',
     description:
-      'Switch(src/shared/ui/atoms/switch.tsx)의 부품 토큰(라이트). 부위는 트랙(root)과 손잡이(thumb)다. 꺼진 트랙은 옛 shadcn 이름 input을 같은 값의 bg.neutral-weak-alpha로 옮겼다(2026-11-28 게이트 5 ③가). 당근 SEED switch.yaml에는 트랙·손잡이 색이 없다. 둥근 모양, 손잡이의 움직임, 키보드 초점 표시는 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
+      'Switch(packages/ui/src/atoms/switch.tsx)의 부품 토큰(라이트). 부위는 트랙(root)과 손잡이(thumb)다. 꺼진 트랙은 옛 shadcn 이름 input을 같은 값의 bg.neutral-weak-alpha로 옮겼다(2026-11-28 게이트 5 ③가). 당근 SEED switch.yaml에는 트랙·손잡이 색이 없다. 둥근 모양, 손잡이의 움직임, 키보드 초점 표시는 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
   },
   {
     id: 'label',
     description:
-      'Label(src/shared/ui/atoms/label.tsx)의 부품 토큰. 글자 크기·줄 높이·두께와 아이콘과의 간격을 둔다. 색은 쓰는 곳의 글자색을 따른다. 짝 입력칸(peer)·묶음(group)이 꺼졌을 때의 흐림은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'Label(packages/ui/src/atoms/label.tsx)의 부품 토큰. 글자 크기·줄 높이·두께와 아이콘과의 간격을 둔다. 색은 쓰는 곳의 글자색을 따른다. 짝 입력칸(peer)·묶음(group)이 꺼졌을 때의 흐림은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'form-field',
@@ -175,22 +175,22 @@ export const TOKEN_GROUPS = [
   {
     id: 'required-mark',
     description:
-      'RequiredMark(src/shared/ui/atoms/required-mark.tsx)의 부품 토큰. 라벨 옆 필수 표시(별표)의 글자색과 라벨 글자와의 간격을 둔다. 당근 SEED는 필수 표시를 field 명세의 부위로 두고 fg.critical로 칠한다. 우리도 같은 색을 가리키되 부품 파일이 따로 있어 묶음을 나눴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'RequiredMark(packages/ui/src/atoms/required-mark.tsx)의 부품 토큰. 라벨 옆 필수 표시(별표)의 글자색과 라벨 글자와의 간격을 둔다. 당근 SEED는 필수 표시를 field 명세의 부위로 두고 fg.critical로 칠한다. 우리도 같은 색을 가리키되 부품 파일이 따로 있어 묶음을 나눴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'dialog',
     description:
-      'Dialog(src/shared/ui/atoms/dialog.tsx)의 부품 토큰. 부위는 뒤 덮개(overlay), 창 본체(content), 닫기 버튼(close), 제목(title), 설명(description)이다. 창 바탕은 옛 페이지 바닥 이름에서 떠 있는 층 bg.layer-floating으로 옮겼다(다크만 gray.950에서 gray.900, 2026-11-28 게이트 5 ④). 당근 SEED의 dialog 명세도 덮개를 bg.overlay, 본체를 bg.layer-floating, 제목을 fg.neutral, 설명을 fg.neutral-muted로 둔다. 당근과 다른 점: 당근은 테두리 없이 모서리 반경만 두고, 우리는 1px 테두리가 있다. 테두리 색은 따로 적지 않아 토큰 CSS의 기본 테두리색(stroke.neutral-weak)이 된다. 제목 색도 적지 않아 본문 글자색을 물려받는다. 화면 폭으로 갈리는 모서리 반경, 자리와 폭, 겹침 순서, 나타나고 사라지는 움직임과 시간, 닫기 버튼의 키보드 초점 링은 부품 파일에 남긴다. 덮개의 투명도는 쓰는 쪽이 덮어쓴다(모바일 시트는 32%). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'Dialog(packages/ui/src/atoms/dialog.tsx)의 부품 토큰. 부위는 뒤 덮개(overlay), 창 본체(content), 닫기 버튼(close), 제목(title), 설명(description)이다. 창 바탕은 옛 페이지 바닥 이름에서 떠 있는 층 bg.layer-floating으로 옮겼다(다크만 gray.950에서 gray.900, 2026-11-28 게이트 5 ④). 당근 SEED의 dialog 명세도 덮개를 bg.overlay, 본체를 bg.layer-floating, 제목을 fg.neutral, 설명을 fg.neutral-muted로 둔다. 당근과 다른 점: 당근은 테두리 없이 모서리 반경만 두고, 우리는 1px 테두리가 있다. 테두리 색은 따로 적지 않아 토큰 CSS의 기본 테두리색(stroke.neutral-weak)이 된다. 제목 색도 적지 않아 본문 글자색을 물려받는다. 화면 폭으로 갈리는 모서리 반경, 자리와 폭, 겹침 순서, 나타나고 사라지는 움직임과 시간, 닫기 버튼의 키보드 초점 링은 부품 파일에 남긴다. 덮개의 투명도는 쓰는 쪽이 덮어쓴다(모바일 시트는 32%). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'alert-dialog',
     description:
-      'AlertDialog(src/shared/ui/atoms/alert-dialog.tsx)의 부품 토큰. 응답을 받아야 하는 확인 창이다. 부위와 값은 Dialog와 같다: 뒤 덮개(overlay), 창 본체(content), 닫기 버튼(close), 제목(title), 설명(description). 레시피는 같은 이름의 부품 파일만 읽게 되어 있어 파일을 따로 둔다. 당근 SEED도 dialog와 alert-dialog 명세가 따로다. 창 바탕은 떠 있는 층 bg.layer-floating이다(다크만 gray.950에서 gray.900, 2026-11-28 게이트 5 ④). 당근의 확인 창 명세는 설명 글자를 본문 글자 fg.neutral로 둔다. 우리는 부품 기본값이 fg.neutral-muted이고, 앱의 확인 창(GlobalAlertDialogs)이 쓰는 쪽에서 본문 글자로 덮어쓴다. 테두리 색은 따로 적지 않아 토큰 CSS의 기본 테두리색(stroke.neutral-weak)이 된다. 화면 폭으로 갈리는 모서리 반경, 자리와 폭, 겹침 순서, 움직임과 시간, 닫기 버튼의 키보드 초점 링은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'AlertDialog(packages/ui/src/atoms/alert-dialog.tsx)의 부품 토큰. 응답을 받아야 하는 확인 창이다. 부위와 값은 Dialog와 같다: 뒤 덮개(overlay), 창 본체(content), 닫기 버튼(close), 제목(title), 설명(description). 레시피는 같은 이름의 부품 파일만 읽게 되어 있어 파일을 따로 둔다. 당근 SEED도 dialog와 alert-dialog 명세가 따로다. 창 바탕은 떠 있는 층 bg.layer-floating이다(다크만 gray.950에서 gray.900, 2026-11-28 게이트 5 ④). 당근의 확인 창 명세는 설명 글자를 본문 글자 fg.neutral로 둔다. 우리는 부품 기본값이 fg.neutral-muted이고, 앱의 확인 창(GlobalAlertDialogs)이 쓰는 쪽에서 본문 글자로 덮어쓴다. 테두리 색은 따로 적지 않아 토큰 CSS의 기본 테두리색(stroke.neutral-weak)이 된다. 화면 폭으로 갈리는 모서리 반경, 자리와 폭, 겹침 순서, 움직임과 시간, 닫기 버튼의 키보드 초점 링은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'dropdown-menu',
     description:
-      'DropdownMenu(src/shared/ui/atoms/dropdown-menu.tsx)의 부품 토큰(라이트). 부위는 목록(content), 항목(item), 체크·라디오 항목(indicator-item), 하위 메뉴를 여는 항목(sub-trigger), 묶음 이름(label), 구분선(separator), 단축키 글자(shortcut)다. 목록의 종류는 뿌리 목록(root)과 하위 목록(sub)이고 그림자만 다르다. 항목의 종류는 보통(default)과 위험(destructive)이다. 키보드나 포인터로 고른 항목의 글자는 옛 보조 글자 이름에서 fg.neutral로 합쳤다(라이트 gray.900에서 gray.950, 2026-11-28 게이트 5 ①). 구분선은 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로, 게이트 5 ③마). 당근 SEED의 menu 명세도 목록을 bg.layer-floating과 그림자 s3으로 두고, menu-item 명세는 눌린 항목 바탕을 bg.transparent-pressed, 글자를 fg.neutral(위험 항목은 fg.critical)로 둔다. 당근과 다른 점: 당근은 묶음 이름을 fg.neutral-subtle, 구분선을 stroke.neutral-muted로 두는데 우리 의미 색에는 둘이 없어 묶음 이름은 색을 적지 않고(본문 글자) 구분선은 stroke.neutral-weak다. 위험 항목의 고른 바탕(위험 채움의 10%, 다크 20%)은 당근 명세에 없는 우리 값이다. 배치, 아이콘 크기 고정, 최소 폭, 겹침 순서, 움직임, Radix 속성으로 거는 꺼짐 흐림은 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
+      'DropdownMenu(packages/ui/src/atoms/dropdown-menu.tsx)의 부품 토큰(라이트). 부위는 목록(content), 항목(item), 체크·라디오 항목(indicator-item), 하위 메뉴를 여는 항목(sub-trigger), 묶음 이름(label), 구분선(separator), 단축키 글자(shortcut)다. 목록의 종류는 뿌리 목록(root)과 하위 목록(sub)이고 그림자만 다르다. 항목의 종류는 보통(default)과 위험(destructive)이다. 키보드나 포인터로 고른 항목의 글자는 옛 보조 글자 이름에서 fg.neutral로 합쳤다(라이트 gray.900에서 gray.950, 2026-11-28 게이트 5 ①). 구분선은 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로, 게이트 5 ③마). 당근 SEED의 menu 명세도 목록을 bg.layer-floating과 그림자 s3으로 두고, menu-item 명세는 눌린 항목 바탕을 bg.transparent-pressed, 글자를 fg.neutral(위험 항목은 fg.critical)로 둔다. 당근과 다른 점: 당근은 묶음 이름을 fg.neutral-subtle, 구분선을 stroke.neutral-muted로 두는데 우리 의미 색에는 둘이 없어 묶음 이름은 색을 적지 않고(본문 글자) 구분선은 stroke.neutral-weak다. 위험 항목의 고른 바탕(위험 채움의 10%, 다크 20%)은 당근 명세에 없는 우리 값이다. 배치, 아이콘 크기 고정, 최소 폭, 겹침 순서, 움직임, Radix 속성으로 거는 꺼짐 흐림은 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
   },
   {
     id: 'tooltip',
@@ -200,17 +200,17 @@ export const TOKEN_GROUPS = [
   {
     id: 'kbd',
     description:
-      'Kbd(src/shared/ui/atoms/kbd.tsx)의 부품 토큰. 단축키를 보여 주는 작은 칸이고 부위는 하나다. 바탕은 옅은 영역 bg.neutral-muted, 글자는 보조 글자 fg.neutral-muted다. 당근 SEED와 토스 TDS에는 이 부품의 명세가 없다. 배치, 아이콘 크기 고정, 글꼴, 툴팁 안에 놓였을 때의 덧칠(조상 선택자로 건다)은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'Kbd(packages/ui/src/atoms/kbd.tsx)의 부품 토큰. 단축키를 보여 주는 작은 칸이고 부위는 하나다. 바탕은 옅은 영역 bg.neutral-muted, 글자는 보조 글자 fg.neutral-muted다. 당근 SEED와 토스 TDS에는 이 부품의 명세가 없다. 배치, 아이콘 크기 고정, 글꼴, 툴팁 안에 놓였을 때의 덧칠(조상 선택자로 건다)은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'badge',
     description:
-      'Badge(src/shared/ui/atoms/badge.tsx)의 부품 토큰. 누를 수 없는 작은 라벨이고 부위는 하나다. 당근 SEED의 badge 명세는 모양(weak, solid, outline)과 뜻(neutral, brand, informative, positive, warning, critical)을 따로 고르고, 브랜드 채움은 bg.brand-solid 위 fg.on-brand-solid, 위험 채움은 bg.critical-solid 위 fg.on-critical-solid, 중립 옅은 채움은 bg.neutral-weak 위 fg.neutral-muted다. 우리는 종류 축 하나(default, secondary, destructive, outline)에 지금 화면의 색을 옮겼다. default와 destructive는 당근의 브랜드·위험 채움과 같은 이름이다. secondary는 바탕이 당근의 중립 옅은 채움과 같고 글자는 본문 글자 fg.neutral이다(2026-11-28 게이트 5 ①에서 보조 글자 이름을 본문 글자로 합쳤다). 토스 TDS의 Badge 문서는 속성만 적고 색 변수를 열지 않는다. 알약 모양, 투명 테두리, 아이콘 크기, 키보드 초점·오류 링은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'Badge(packages/ui/src/atoms/badge.tsx)의 부품 토큰. 누를 수 없는 작은 라벨이고 부위는 하나다. 당근 SEED의 badge 명세는 모양(weak, solid, outline)과 뜻(neutral, brand, informative, positive, warning, critical)을 따로 고르고, 브랜드 채움은 bg.brand-solid 위 fg.on-brand-solid, 위험 채움은 bg.critical-solid 위 fg.on-critical-solid, 중립 옅은 채움은 bg.neutral-weak 위 fg.neutral-muted다. 우리는 종류 축 하나(default, secondary, destructive, outline)에 지금 화면의 색을 옮겼다. default와 destructive는 당근의 브랜드·위험 채움과 같은 이름이다. secondary는 바탕이 당근의 중립 옅은 채움과 같고 글자는 본문 글자 fg.neutral이다(2026-11-28 게이트 5 ①에서 보조 글자 이름을 본문 글자로 합쳤다). 토스 TDS의 Badge 문서는 속성만 적고 색 변수를 열지 않는다. 알약 모양, 투명 테두리, 아이콘 크기, 키보드 초점·오류 링은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'featured-icon',
     description:
-      'FeaturedIcon(src/shared/ui/atoms/featured-icon.tsx)의 부품 토큰. 안내 화면 맨 위에 두는 옅은 원 안의 아이콘이고 부위는 하나다. 종류(info, success, warning, destructive)마다 바탕은 그 뜻의 채움 색을 옅게(10%, 경고만 15%) 깔고 아이콘은 그 뜻의 글자색으로 칠한다. 경고만 15%인 이유는 기록에 없어 옮기기 전 값을 그대로 둔다. 당근 SEED의 부품 명세 목록과 토스 TDS 문서에는 이 부품에 해당하는 것이 없다. 우리 의미 색에는 당근의 옅은 상태 바탕(critical-weak 같은 이름)이 없어 채움 색에 투명도를 붙였다. 원 모양, 가운데 정렬, 아이콘 크기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'FeaturedIcon(packages/ui/src/atoms/featured-icon.tsx)의 부품 토큰. 안내 화면 맨 위에 두는 옅은 원 안의 아이콘이고 부위는 하나다. 종류(info, success, warning, destructive)마다 바탕은 그 뜻의 채움 색을 옅게(10%, 경고만 15%) 깔고 아이콘은 그 뜻의 글자색으로 칠한다. 경고만 15%인 이유는 기록에 없어 옮기기 전 값을 그대로 둔다. 당근 SEED의 부품 명세 목록과 토스 TDS 문서에는 이 부품에 해당하는 것이 없다. 우리 의미 색에는 당근의 옅은 상태 바탕(critical-weak 같은 이름)이 없어 채움 색에 투명도를 붙였다. 원 모양, 가운데 정렬, 아이콘 크기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'form-alert',
@@ -220,7 +220,7 @@ export const TOKEN_GROUPS = [
   {
     id: 'skeleton',
     description:
-      'Skeleton(src/shared/ui/atoms/skeleton.tsx)의 부품 토큰. 내용을 불러오는 동안 자리를 잡아 두는 회색 칸이고 부위는 하나다. 당근 SEED의 skeleton 명세는 칸 색을 팔레트 gray-200으로, 모서리를 종류(0, 8, 16, full)로 고르게 하고 빛이 지나가는 움직임(shimmer)을 따로 둔다. 우리는 칸 색이 옅은 영역 bg.neutral-muted이고 모서리는 하나(radius.md)이며, 쓰는 쪽이 원형 같은 다른 모서리를 덧씌운다. 움직임은 빛이 지나가는 대신 깜빡임이고 부품 파일에 남긴다. 토스 TDS의 Skeleton 문서는 속성만 적고 색 변수를 열지 않는다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'Skeleton(packages/ui/src/atoms/skeleton.tsx)의 부품 토큰. 내용을 불러오는 동안 자리를 잡아 두는 회색 칸이고 부위는 하나다. 당근 SEED의 skeleton 명세는 칸 색을 팔레트 gray-200으로, 모서리를 종류(0, 8, 16, full)로 고르게 하고 빛이 지나가는 움직임(shimmer)을 따로 둔다. 우리는 칸 색이 옅은 영역 bg.neutral-muted이고 모서리는 하나(radius.md)이며, 쓰는 쪽이 원형 같은 다른 모서리를 덧씌운다. 움직임은 빛이 지나가는 대신 깜빡임이고 부품 파일에 남긴다. 토스 TDS의 Skeleton 문서는 속성만 적고 색 변수를 열지 않는다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'spinner',
@@ -245,22 +245,22 @@ export const TOKEN_GROUPS = [
   {
     id: 'card',
     description:
-      'Card(src/shared/ui/atoms/card.tsx)의 부품 토큰. 내용을 한 덩어리로 묶는 표면이고 부위는 뿌리(root), 머리(header), 제목(title), 설명(description), 본문(content), 바닥(footer)이다. 당근 SEED의 부품 명세 목록(2026-11-30 dev 브랜치)에는 card가 없고, 토스 TDS 문서에서도 이 부품에 해당하는 것을 찾지 못했다. 그래서 견줄 명세 없이 지금 화면의 값을 옮겼다. 바탕은 판 위 표면 bg.layer-default, 글자는 본문 글자 fg.neutral, 설명은 fg.neutral-muted다. 테두리 색은 따로 정하지 않아 전역 기본 테두리 색을 쓴다. 세로 배치, 머리의 격자, 머리·바닥에 구분선 클래스가 붙었을 때의 여백, 동작 칸(CardAction)의 자리는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'Card(packages/ui/src/atoms/card.tsx)의 부품 토큰. 내용을 한 덩어리로 묶는 표면이고 부위는 뿌리(root), 머리(header), 제목(title), 설명(description), 본문(content), 바닥(footer)이다. 당근 SEED의 부품 명세 목록(2026-11-30 dev 브랜치)에는 card가 없고, 토스 TDS 문서에서도 이 부품에 해당하는 것을 찾지 못했다. 그래서 견줄 명세 없이 지금 화면의 값을 옮겼다. 바탕은 판 위 표면 bg.layer-default, 글자는 본문 글자 fg.neutral, 설명은 fg.neutral-muted다. 테두리 색은 따로 정하지 않아 전역 기본 테두리 색을 쓴다. 세로 배치, 머리의 격자, 머리·바닥에 구분선 클래스가 붙었을 때의 여백, 동작 칸(CardAction)의 자리는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'avatar',
     description:
-      'Avatar(src/shared/ui/atoms/avatar.tsx)의 부품 토큰. 사람을 나타내는 둥근 그림 칸이고 부위는 뿌리(root)와 그림이 없을 때의 대체 칸(fallback)이다. 당근 SEED의 avatar 명세는 크기 정의가 열 가지(20~108px. 고르는 값 목록에는 80·96을 뺀 여덟 가지)이고 모서리는 full, 둘레에 1px 선(stroke.neutral-subtle)을 두른다. 우리는 기본 크기가 하나(2rem)이고 쓰는 쪽이 크기를 덧씌우며 둘레 선은 없다. 대체 칸의 바탕은 옅은 영역 bg.neutral-muted다(당근 명세에는 대체 칸 부위가 없다). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 둥근 끝, 넘치는 그림 자르기, 그림 비율, 대체 칸의 가운데 맞춤은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'Avatar(packages/ui/src/atoms/avatar.tsx)의 부품 토큰. 사람을 나타내는 둥근 그림 칸이고 부위는 뿌리(root)와 그림이 없을 때의 대체 칸(fallback)이다. 당근 SEED의 avatar 명세는 크기 정의가 열 가지(20~108px. 고르는 값 목록에는 80·96을 뺀 여덟 가지)이고 모서리는 full, 둘레에 1px 선(stroke.neutral-subtle)을 두른다. 우리는 기본 크기가 하나(2rem)이고 쓰는 쪽이 크기를 덧씌우며 둘레 선은 없다. 대체 칸의 바탕은 옅은 영역 bg.neutral-muted다(당근 명세에는 대체 칸 부위가 없다). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 둥근 끝, 넘치는 그림 자르기, 그림 비율, 대체 칸의 가운데 맞춤은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'divider',
     description:
-      'Divider(src/shared/ui/atoms/divider.tsx)의 부품 토큰. 내용 사이를 가르는 가로 선이고 부위는 하나다. 당근 SEED의 divider 명세는 두께 1px만 적고 색 속성은 두지 않는다(2026-11-30 dev 브랜치). 토스 TDS의 Border 문서는 종류(full, padding24, height16)와 높이를 속성으로 받고 색 변수를 열지 않는다. 우리는 두께 1px에 선 색 stroke.neutral-weak다. 전에는 높이 1px 칸에 배경을 칠해 그렸는데 배경 자리에 선 이름을 쓸 수 없어 1px 위 테두리로 바꿨다(화면 그대로, 2026-11-28 게이트 5 ③마). 높이 1px 자리, 가로 폭, 줄어듦 막기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'Divider(packages/ui/src/atoms/divider.tsx)의 부품 토큰. 내용 사이를 가르는 가로 선이고 부위는 하나다. 당근 SEED의 divider 명세는 두께 1px만 적고 색 속성은 두지 않는다(2026-11-30 dev 브랜치). 토스 TDS의 Border 문서는 종류(full, padding24, height16)와 높이를 속성으로 받고 색 변수를 열지 않는다. 우리는 두께 1px에 선 색 stroke.neutral-weak다. 전에는 높이 1px 칸에 배경을 칠해 그렸는데 배경 자리에 선 이름을 쓸 수 없어 1px 위 테두리로 바꿨다(화면 그대로, 2026-11-28 게이트 5 ③마). 높이 1px 자리, 가로 폭, 줄어듦 막기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'labeled-divider',
     description:
-      'LabeledDivider(src/shared/ui/atoms/labeled-divider.tsx)의 부품 토큰. 가운데 글을 좌우 선으로 감싸는 구분선이고 부위는 뿌리(root)와 양쪽 선(line)이다. 당근 SEED의 부품 명세 목록(2026-11-30 dev 브랜치)에는 글이 든 구분선이 없고, 토스 TDS 문서에서도 이 부품에 해당하는 것을 찾지 못했다. 그래서 견줄 명세 없이 지금 화면의 값을 옮겼다. 글은 fg.neutral-muted, 선은 Divider와 같은 두께 1px에 stroke.neutral-weak다. 선은 Divider처럼 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로, 2026-11-28 게이트 5 ③마). 가로 배치와 세로 가운데 맞춤, 선의 높이 1px 자리와 남는 폭 채우기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'LabeledDivider(packages/ui/src/atoms/labeled-divider.tsx)의 부품 토큰. 가운데 글을 좌우 선으로 감싸는 구분선이고 부위는 뿌리(root)와 양쪽 선(line)이다. 당근 SEED의 부품 명세 목록(2026-11-30 dev 브랜치)에는 글이 든 구분선이 없고, 토스 TDS 문서에서도 이 부품에 해당하는 것을 찾지 못했다. 그래서 견줄 명세 없이 지금 화면의 값을 옮겼다. 글은 fg.neutral-muted, 선은 Divider와 같은 두께 1px에 stroke.neutral-weak다. 선은 Divider처럼 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로, 2026-11-28 게이트 5 ③마). 가로 배치와 세로 가운데 맞춤, 선의 높이 1px 자리와 남는 폭 채우기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'link-thumbnail',

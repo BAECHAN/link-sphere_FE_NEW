@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Pencil, Trash } from 'lucide-react';
 import { KebabMenu } from '@/shared/ui/elements/KebabMenu';
-import { DropdownMenuItem } from '@/shared/ui/atoms/dropdown-menu';
+import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
 
 const meta = {
   title: 'Shared/UI/Elements/KebabMenu',

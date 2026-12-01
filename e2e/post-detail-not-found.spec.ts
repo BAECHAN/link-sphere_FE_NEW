@@ -8,7 +8,7 @@ import { mockPostList, mockRecordPostView } from './mocks/post.mock';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockLoginResponse } from '@/mocks/fixtures/auth.fixtures';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import { TEXTS } from '@/shared/config/texts';
 
 const VALID_PASSWORD = 'TestPass1!';

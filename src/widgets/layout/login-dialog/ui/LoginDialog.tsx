@@ -4,7 +4,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/shared/ui/atoms/dialog';
+} from '@baechan/ui/atoms/dialog';
 import { LoginForm } from '@/features/auth/login/ui/LoginForm';
 import { useLoginDialog } from '@/widgets/layout/login-dialog/hooks/useLoginDialog';
 import { TEXTS } from '@/shared/config/texts';

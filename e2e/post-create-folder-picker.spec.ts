@@ -7,7 +7,7 @@ import { mockPostList } from './mocks/post.mock';
 import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 const TYPED_URL = 'https://example.com/typed';
 const FOLDERS_PATH = '/api/bookmark/folders';

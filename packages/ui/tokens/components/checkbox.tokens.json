@@ -1,6 +1,6 @@
 {
   "checkbox": {
-    "$description": "Checkbox(src/shared/ui/atoms/checkbox.tsx)의 부품 토큰(라이트). 꺼졌을 때는 입력칸과 같은 테두리·바탕, 켜졌을 때는 브랜드 채움이다. 당근 SEED checkbox.yaml에는 상자 색이 없어 Button의 기본 변형과 같은 짝(bg.brand-solid, fg.on-brand-solid)을 썼다. 키보드 초점·오류 표시는 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.",
+    "$description": "Checkbox(packages/ui/src/atoms/checkbox.tsx)의 부품 토큰(라이트). 꺼졌을 때는 입력칸과 같은 테두리·바탕, 켜졌을 때는 브랜드 채움이다. 당근 SEED checkbox.yaml에는 상자 색이 없어 Button의 기본 변형과 같은 짝(bg.brand-solid, fg.on-brand-solid)을 썼다. 키보드 초점·오류 표시는 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.",
     "base": {
       "background": {
         "$type": "color",

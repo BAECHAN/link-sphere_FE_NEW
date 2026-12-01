@@ -1,6 +1,6 @@
 {
   "dialog": {
-    "$description": "Dialog(src/shared/ui/atoms/dialog.tsx)의 부품 토큰. 부위는 뒤 덮개(overlay), 창 본체(content), 닫기 버튼(close), 제목(title), 설명(description)이다. 창 바탕은 옛 페이지 바닥 이름에서 떠 있는 층 bg.layer-floating으로 옮겼다(다크만 gray.950에서 gray.900, 2026-11-28 게이트 5 ④). 당근 SEED의 dialog 명세도 덮개를 bg.overlay, 본체를 bg.layer-floating, 제목을 fg.neutral, 설명을 fg.neutral-muted로 둔다. 당근과 다른 점: 당근은 테두리 없이 모서리 반경만 두고, 우리는 1px 테두리가 있다. 테두리 색은 따로 적지 않아 토큰 CSS의 기본 테두리색(stroke.neutral-weak)이 된다. 제목 색도 적지 않아 본문 글자색을 물려받는다. 화면 폭으로 갈리는 모서리 반경, 자리와 폭, 겹침 순서, 나타나고 사라지는 움직임과 시간, 닫기 버튼의 키보드 초점 링은 부품 파일에 남긴다. 덮개의 투명도는 쓰는 쪽이 덮어쓴다(모바일 시트는 32%). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$description": "Dialog(packages/ui/src/atoms/dialog.tsx)의 부품 토큰. 부위는 뒤 덮개(overlay), 창 본체(content), 닫기 버튼(close), 제목(title), 설명(description)이다. 창 바탕은 옛 페이지 바닥 이름에서 떠 있는 층 bg.layer-floating으로 옮겼다(다크만 gray.950에서 gray.900, 2026-11-28 게이트 5 ④). 당근 SEED의 dialog 명세도 덮개를 bg.overlay, 본체를 bg.layer-floating, 제목을 fg.neutral, 설명을 fg.neutral-muted로 둔다. 당근과 다른 점: 당근은 테두리 없이 모서리 반경만 두고, 우리는 1px 테두리가 있다. 테두리 색은 따로 적지 않아 토큰 CSS의 기본 테두리색(stroke.neutral-weak)이 된다. 제목 색도 적지 않아 본문 글자색을 물려받는다. 화면 폭으로 갈리는 모서리 반경, 자리와 폭, 겹침 순서, 나타나고 사라지는 움직임과 시간, 닫기 버튼의 키보드 초점 링은 부품 파일에 남긴다. 덮개의 투명도는 쓰는 쪽이 덮어쓴다(모바일 시트는 32%). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
     "overlay": {
       "base": {
         "background": {

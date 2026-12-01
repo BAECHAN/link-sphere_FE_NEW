@@ -1,4 +1,4 @@
-import { Divider } from '@/shared/ui/atoms/divider';
+import { Divider } from '@baechan/ui/atoms/divider';
 import { ChangePasswordForm } from '@/features/auth/password-change/ui/ChangePasswordForm';
 import { DeleteAccountSection } from '@/features/account/delete/ui/DeleteAccountSection';
 import { EmailVerificationBanner } from '@/features/auth/email-verification/ui/EmailVerificationBanner';

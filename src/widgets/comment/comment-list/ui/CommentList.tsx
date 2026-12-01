@@ -8,10 +8,10 @@ import { Comment as PostComment } from '@/entities/comment/model/comment.schema'
 import { COMMENT_SECTION_HASH } from '@/entities/comment/config/comment.const';
 import { useCommentList } from '@/widgets/comment/comment-list/hooks/useCommentList';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
-import { Divider } from '@/shared/ui/atoms/divider';
+import { Divider } from '@baechan/ui/atoms/divider';
 import { EmptyState } from '@/shared/ui/elements/EmptyState';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
-import { ScrollUtil } from '@/shared/utils/scroll.util';
+import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
 import { TEXTS } from '@/shared/config/texts';
 import { DURATION_MS } from '@baechan/ui/tokens';
 

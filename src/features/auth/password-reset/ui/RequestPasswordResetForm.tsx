@@ -5,10 +5,10 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/shared/ui/atoms/card';
+} from '@baechan/ui/atoms/card';
 import { Button } from '@baechan/ui/atoms/button';
-import { FeaturedIcon } from '@/shared/ui/atoms/featured-icon';
-import { LabeledDivider } from '@/shared/ui/atoms/labeled-divider';
+import { FeaturedIcon } from '@baechan/ui/atoms/featured-icon';
+import { LabeledDivider } from '@baechan/ui/atoms/labeled-divider';
 import { Link } from 'react-router-dom';
 import { Mail, CheckCircle2 } from 'lucide-react';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';

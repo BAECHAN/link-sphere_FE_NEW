@@ -1,6 +1,6 @@
 import { Comment } from '@/entities/comment/model/comment.schema';
 import { UserAvatar } from '@/entities/user/ui/UserAvatar';
-import { Badge } from '@/shared/ui/atoms/badge';
+import { Badge } from '@baechan/ui/atoms/badge';
 import { DateUtil } from '@/shared/utils/date.util';
 import { memo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -15,11 +15,11 @@ import { TEXTS } from '@/shared/config/texts';
 import { ActionButton } from '@/shared/ui/elements/ActionButton';
 import { KebabMenu } from '@/shared/ui/elements/KebabMenu';
 import { RelativeTime } from '@/shared/ui/elements/RelativeTime';
-import { DropdownMenuItem } from '@/shared/ui/atoms/dropdown-menu';
+import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { MarkdownContent } from '@/shared/ui/elements/MarkdownContent';
 import { LinkThumbnail } from '@baechan/ui/atoms/link-thumbnail';
-import { Skeleton } from '@/shared/ui/atoms/skeleton';
+import { Skeleton } from '@baechan/ui/atoms/skeleton';
 import { useDeleteComment } from '@/features/comment/delete/hooks/useDeleteComment';
 
 const LINK_CARD_CLASS =

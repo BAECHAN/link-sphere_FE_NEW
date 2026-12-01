@@ -126,8 +126,3 @@ export class ImageUploadError extends Error {
     this.retryAfterSeconds = retryAfterSeconds;
   }
 }
-
-export type SelectOptionType<T = unknown> = {
-  label: string;
-  value: string;
-} & T;

@@ -1,5 +1,5 @@
 import { LinkThumbnail } from '@baechan/ui/atoms/link-thumbnail';
-import { Skeleton } from '@/shared/ui/atoms/skeleton';
+import { Skeleton } from '@baechan/ui/atoms/skeleton';
 import { TEXTS } from '@/shared/config/texts';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import type { LinkPreviewState } from '@/entities/post/hooks/useLinkPreview';

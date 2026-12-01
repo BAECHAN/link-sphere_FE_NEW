@@ -5,7 +5,7 @@ import {
   DialogTrigger,
   DialogHeader,
   DialogTitle,
-} from '@/shared/ui/atoms/dialog';
+} from '@baechan/ui/atoms/dialog';
 import { SheetDialogContent } from '@/shared/ui/elements/dialog/SheetDialogContent';
 import { Button } from '@baechan/ui/atoms/button';
 

@@ -2945,7 +2945,7 @@ Playwright로 최근검색 기록·포커스 시 노출·ESC 2단계·헤더 고
 의식적 재클릭을 시간으로 구분)과 근거(Windows 더블클릭 기본값, 인간 반응시간)는
 그대로 유지한 채, 사용자가 응답성을 조금 더 살리고 싶다고 요청해 임계값만
 400ms로 낮췄다. 새로 비교한 대안은 없다 — 같은 판단 기준 안에서 숫자만 조정한
-것이라 아래 항목의 연장이다. `src/shared/hooks/useClickGuard.ts` 기본값 변경.
+것이라 아래 항목의 연장이다. `packages/ui/src/lib/hooks/useClickGuard.ts`(2026-12-01 공용 UI 패키지로 옮김) 기본값 변경.
 
 ---
 
@@ -2993,7 +2993,7 @@ Playwright로 최근검색 기록·포커스 시 노출·ESC 2단계·헤더 고
 동반 테스트를 추가해, 지연 후 재클릭 경로가 여전히 살아있음을 확인했다. 실제 브라우저로
 200ms 재클릭(무시됨)·550ms 뒤 재클릭(정상 취소)을 실측 확인했다.
 
-**상태**: 적용 완료. `src/shared/hooks/useClickGuard.ts`.
+**상태**: 적용 완료. `packages/ui/src/lib/hooks/useClickGuard.ts`(2026-12-01 공용 UI 패키지로 옮김).
 
 ---
 
@@ -3034,7 +3034,7 @@ _"Bumping it to 8 ms hides most low-grade chatter"_
 동기적으로 연속 `click()`을 두 번 호출하면 한 번만 반영되고, 100ms 간격 재클릭은
 매번 정상 토글됨을 Playwright로 실측 확인했다.
 
-**상태**: 적용 완료. `src/shared/hooks/useClickGuard.ts`.
+**상태**: 적용 완료. `packages/ui/src/lib/hooks/useClickGuard.ts`(2026-12-01 공용 UI 패키지로 옮김).
 
 ---
 

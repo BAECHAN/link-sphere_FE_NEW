@@ -1,4 +1,4 @@
-import { Input, InputProps } from '@/shared/ui/atoms/input';
+import { Input, InputProps } from '@baechan/ui/atoms/input';
 import { ToggleButton } from '@/shared/ui/elements/ToggleButton';
 import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 import { forwardRef, useState } from 'react';

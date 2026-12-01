@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/shared/ui/atoms/dropdown-menu';
+} from '@baechan/ui/atoms/dropdown-menu';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { useLayoutEffect, useRef } from 'react';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';

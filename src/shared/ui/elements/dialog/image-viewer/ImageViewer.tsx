@@ -6,7 +6,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
-} from '@/shared/ui/atoms/dialog';
+} from '@baechan/ui/atoms/dialog';
 import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 import { DURATION_MS } from '@baechan/ui/tokens';
 

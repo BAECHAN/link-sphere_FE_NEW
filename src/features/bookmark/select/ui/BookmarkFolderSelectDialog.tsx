@@ -9,12 +9,12 @@ import {
   RotateCw,
   X,
 } from 'lucide-react';
-import { Dialog, DialogTitle, DialogDescription } from '@/shared/ui/atoms/dialog';
+import { Dialog, DialogTitle, DialogDescription } from '@baechan/ui/atoms/dialog';
 import { SheetDialogContent } from '@/shared/ui/elements/dialog/SheetDialogContent';
 import { Button } from '@baechan/ui/atoms/button';
-import { Input } from '@/shared/ui/atoms/input';
+import { Input } from '@baechan/ui/atoms/input';
 import { Spinner } from '@baechan/ui/atoms/spinner';
-import { Skeleton } from '@/shared/ui/atoms/skeleton';
+import { Skeleton } from '@baechan/ui/atoms/skeleton';
 import { CharacterCount } from '@/shared/ui/elements/CharacterCount';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { cn } from '@baechan/ui/lib/tailwind/utils';

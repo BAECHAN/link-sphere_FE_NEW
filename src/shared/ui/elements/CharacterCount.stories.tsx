@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CharacterCount } from '@/shared/ui/elements/CharacterCount';
-import { Textarea } from '@/shared/ui/atoms/textarea';
+import { Textarea } from '@baechan/ui/atoms/textarea';
 import { TEXTS } from '@/shared/config/texts';
 
 const meta = {

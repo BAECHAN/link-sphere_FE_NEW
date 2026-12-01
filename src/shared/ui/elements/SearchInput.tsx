@@ -1,9 +1,9 @@
-import { Input, InputProps } from '@/shared/ui/atoms/input';
-import { Kbd } from '@/shared/ui/atoms/kbd';
+import { Input, InputProps } from '@baechan/ui/atoms/input';
+import { Kbd } from '@baechan/ui/atoms/kbd';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
-import { useKeydown } from '@/shared/hooks/useKeydown';
+import { useKeydown } from '@baechan/ui/lib/hooks/useKeydown';
 import { forwardRef, useRef } from 'react';
-import { useMergedRef } from '@/shared/hooks/useMergedRef';
+import { useMergedRef } from '@baechan/ui/lib/hooks/useMergedRef';
 import { SearchIcon } from 'lucide-react';
 
 export interface SearchInputProps extends InputProps {
