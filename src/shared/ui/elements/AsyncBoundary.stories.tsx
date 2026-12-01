@@ -28,7 +28,7 @@ const meta = {
   tags: ['autodocs'],
   decorators: [
     (Story) => (
-      <div className="min-h-[200px] w-full border border-dashed border-muted-foreground rounded-lg p-4">
+      <div className="min-h-[200px] w-full border border-dashed border-fg-neutral-muted rounded-lg p-4">
         <Story />
       </div>
     ),
@@ -52,7 +52,7 @@ export const Default: Story = {
 
 export const Loading: Story = {
   render: () => (
-    <AsyncBoundary loadingFallback={<p className="text-muted-foreground">Loading...</p>}>
+    <AsyncBoundary loadingFallback={<p className="text-fg-neutral-muted">Loading...</p>}>
       <AlwaysLoading />
     </AsyncBoundary>
   ),
@@ -78,14 +78,14 @@ export const CustomErrorFallback: Story = {
   render: () => (
     <AsyncBoundary
       errorFallback={({ error, resetErrorBoundary }) => (
-        // destructive/10 틴트 배경 위에서는 text-destructive가 4:1로 WCAG AA
+        // destructive/10 틴트 배경 위에서는 text-fg-critical가 4:1로 WCAG AA
         // (4.5:1) 미달이었다(2026-09-16 a11y 게이트 실측) - 틴트를 걷어내고
         // 일반 배경 위 테두리로 바꾸니 4.76:1로 통과한다(직접 계산 확인).
         <div className="p-4 rounded-lg border">
-          <p className="text-destructive font-medium">
+          <p className="text-fg-critical font-medium">
             Custom error: {error instanceof Error ? error.message : String(error)}
           </p>
-          <button onClick={resetErrorBoundary} className="mt-2 text-sm text-destructive underline">
+          <button onClick={resetErrorBoundary} className="mt-2 text-sm text-fg-critical underline">
             Try again
           </button>
         </div>

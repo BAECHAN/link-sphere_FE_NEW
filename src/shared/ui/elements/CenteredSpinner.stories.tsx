@@ -23,7 +23,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="relative h-48 w-full border border-dashed border-muted-foreground rounded-lg">
+      <div className="relative h-48 w-full border border-dashed border-fg-neutral-muted rounded-lg">
         <Story />
       </div>
     ),

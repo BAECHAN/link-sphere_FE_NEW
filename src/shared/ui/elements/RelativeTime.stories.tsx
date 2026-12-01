@@ -17,7 +17,7 @@ const meta = {
   args: {
     date: OPENED_AT.toISOString(),
     format: formatRelativeShort,
-    className: 'text-xs text-muted-foreground',
+    className: 'text-xs text-fg-neutral-muted',
   },
 } satisfies Meta<typeof RelativeTime<string>>;
 

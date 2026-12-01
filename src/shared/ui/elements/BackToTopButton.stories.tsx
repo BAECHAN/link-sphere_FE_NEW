@@ -8,8 +8,8 @@ const meta: Meta<typeof BackToTopButton> = {
   decorators: [
     (Story) => (
       <div className="min-h-[200vh] w-full p-4">
-        <div className="bg-muted p-4 rounded-lg">
-          <p className="text-sm text-muted-foreground">
+        <div className="bg-bg-neutral-muted p-4 rounded-lg">
+          <p className="text-sm text-fg-neutral-muted">
             아래로 스크롤하여 BackToTopButton 버튼을 확인하세요. (300px 이상 스크롤 시 노출)
           </p>
         </div>

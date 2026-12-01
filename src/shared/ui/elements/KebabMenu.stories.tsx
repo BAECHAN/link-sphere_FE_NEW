@@ -20,7 +20,7 @@ const meta = {
           <Pencil className="mr-2 h-4 w-4" />
           수정
         </DropdownMenuItem>
-        <DropdownMenuItem className="text-destructive focus:text-destructive">
+        <DropdownMenuItem className="text-fg-critical focus:text-fg-critical">
           <Trash className="mr-2 h-4 w-4" />
           삭제
         </DropdownMenuItem>
@@ -46,7 +46,7 @@ export const AlwaysVisible: Story = {
 export const HoverReveal: Story = {
   decorators: [
     (Story) => (
-      <div className="group flex h-10 w-48 items-center justify-end rounded-md border px-2 hover:bg-accent">
+      <div className="group flex h-10 w-48 items-center justify-end rounded-md border px-2 hover:bg-bg-transparent-pressed">
         <Story />
       </div>
     ),
