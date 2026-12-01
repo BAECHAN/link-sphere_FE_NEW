@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { LoginForm } from '@/features/auth/login/ui/LoginForm';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/atoms/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@baechan/ui/atoms/card';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 

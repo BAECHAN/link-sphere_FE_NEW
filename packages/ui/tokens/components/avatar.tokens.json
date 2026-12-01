@@ -1,6 +1,6 @@
 {
   "avatar": {
-    "$description": "Avatar(src/shared/ui/atoms/avatar.tsx)의 부품 토큰. 사람을 나타내는 둥근 그림 칸이고 부위는 뿌리(root)와 그림이 없을 때의 대체 칸(fallback)이다. 당근 SEED의 avatar 명세는 크기 정의가 열 가지(20~108px. 고르는 값 목록에는 80·96을 뺀 여덟 가지)이고 모서리는 full, 둘레에 1px 선(stroke.neutral-subtle)을 두른다. 우리는 기본 크기가 하나(2rem)이고 쓰는 쪽이 크기를 덧씌우며 둘레 선은 없다. 대체 칸의 바탕은 옅은 영역 bg.neutral-muted다(당근 명세에는 대체 칸 부위가 없다). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 둥근 끝, 넘치는 그림 자르기, 그림 비율, 대체 칸의 가운데 맞춤은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$description": "Avatar(packages/ui/src/atoms/avatar.tsx)의 부품 토큰. 사람을 나타내는 둥근 그림 칸이고 부위는 뿌리(root)와 그림이 없을 때의 대체 칸(fallback)이다. 당근 SEED의 avatar 명세는 크기 정의가 열 가지(20~108px. 고르는 값 목록에는 80·96을 뺀 여덟 가지)이고 모서리는 full, 둘레에 1px 선(stroke.neutral-subtle)을 두른다. 우리는 기본 크기가 하나(2rem)이고 쓰는 쪽이 크기를 덧씌우며 둘레 선은 없다. 대체 칸의 바탕은 옅은 영역 bg.neutral-muted다(당근 명세에는 대체 칸 부위가 없다). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 둥근 끝, 넘치는 그림 자르기, 그림 비율, 대체 칸의 가운데 맞춤은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
     "root": {
       "base": {
         "square": {

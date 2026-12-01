@@ -12,7 +12,7 @@ import { wrapResponse } from './mocks/wrap-response';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import type { BookmarkFolderListResponse } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 // 폴더가 많을 때 북마크 폴더 창이 화면을 넘던 문제(2026-11-03, docs/BOOKMARK.md §5 "창 높이")의 회귀 검사.
 // 목록에만 높이 상한이 있어 글 등록 폼(제목 설명·"북마크 안 함"·확인이 더 붙음)은 세로에서 위가 잘렸고, 가로로 돌린

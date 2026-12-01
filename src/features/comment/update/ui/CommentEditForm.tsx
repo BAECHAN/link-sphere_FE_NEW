@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { Button } from '@baechan/ui/atoms/button';
-import { Textarea } from '@/shared/ui/atoms/textarea';
+import { Textarea } from '@baechan/ui/atoms/textarea';
 import { X, Check } from 'lucide-react';
-import { Kbd } from '@/shared/ui/atoms/kbd';
+import { Kbd } from '@baechan/ui/atoms/kbd';
 import { MarkdownContent } from '@/shared/ui/elements/MarkdownContent';
 import { ImageAttachmentButton } from '@/shared/ui/elements/ImageAttachmentButton';
 import { ImageAttachmentPreviews } from '@/shared/ui/elements/ImageAttachmentPreviews';
@@ -18,7 +18,7 @@ import { MAX_COMMENT_CONTENT_HANGUL_CHARS } from '@/entities/comment/config/comm
 import { Comment } from '@/entities/comment/model/comment.schema';
 import { useUpdateComment } from '@/features/comment/update/hooks/useUpdateComment';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
-import { ScrollUtil } from '@/shared/utils/scroll.util';
+import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
 import { PlatformUtil } from '@/shared/utils/platform.util';
 
 interface CommentEditFormProps {

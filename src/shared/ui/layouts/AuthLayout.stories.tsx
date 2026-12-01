@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AuthLayout } from '@/shared/ui/layouts/AuthLayout';
 import { Button } from '@baechan/ui/atoms/button';
-import { Input } from '@/shared/ui/atoms/input';
-import { Label } from '@/shared/ui/atoms/label';
+import { Input } from '@baechan/ui/atoms/input';
+import { Label } from '@baechan/ui/atoms/label';
 
 const meta = {
   title: 'Shared/UI/Layouts/AuthLayout',

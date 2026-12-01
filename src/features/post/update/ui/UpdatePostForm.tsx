@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/atoms/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@baechan/ui/atoms/card';
 import { Button } from '@baechan/ui/atoms/button';
 import { FormProvider } from 'react-hook-form';
 import { FormInput } from '@/shared/ui/elements/form/FormInput';

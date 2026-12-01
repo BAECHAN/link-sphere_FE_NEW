@@ -10,7 +10,7 @@ import { wrapResponse } from './mocks/wrap-response';
 import { ENDPOINTS } from './mocks/endpoints';
 import { mockPost, mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 // useUpdatePostVisibilityMutation(post.queries.ts)은 direct patch 없이 invalidate만 한다
 // (mutationKey도 update와 달라 '수정 중...' 오버레이/토스트에 안 걸림 — post-update.spec.ts와

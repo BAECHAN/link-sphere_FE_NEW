@@ -11,7 +11,7 @@ import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import type { BackClosableOverlayKey } from '@/shared/config/back-closable-overlay';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 interface BackClosableOverlayCase {
   /** 테스트 이름에 쓰는 오버레이 이름 */

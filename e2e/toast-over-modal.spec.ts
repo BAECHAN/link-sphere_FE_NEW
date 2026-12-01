@@ -10,7 +10,7 @@ import { isApiPath } from './mocks/route-match';
 import { ENDPOINTS } from './mocks/endpoints';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 // Radix 모달·확인창·메뉴는 열려 있는 동안 body에 pointer-events: none을 건다. sonner 토스트는 Radix 밖이라 그대로
 // 물려받아, 모달 위에 보이면서도 버튼·X가 눌리지 않았다(클릭이 뒤의 딤에 떨어졌다). 토스터를 Radix Branch로 등록해

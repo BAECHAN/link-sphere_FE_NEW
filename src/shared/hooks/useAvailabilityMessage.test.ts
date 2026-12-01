@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useAvailabilityMessage } from '@/shared/hooks/useAvailabilityMessage';
-import { LOADING_INDICATOR_DELAY_MS } from '@/shared/config/const';
+import { LOADING_INDICATOR_DELAY_MS } from '@baechan/ui/lib/config/timing';
 
 const AVAILABLE = '사용 가능';
 const HINT = '안내';

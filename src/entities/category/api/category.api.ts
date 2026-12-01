@@ -1,5 +1,5 @@
 import { specClient } from '@/shared/api/spec-client';
-import { SelectOptionType } from '@/shared/types/common.type';
+import { SelectOptionType } from '@baechan/ui/lib/types/select-option';
 import { CategoryOption } from '@/entities/category/model/category.schema';
 
 const fetchCategoryOption = async (): Promise<SelectOptionType[]> => {

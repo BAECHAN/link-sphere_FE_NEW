@@ -135,7 +135,7 @@ export function use<FeatureName>(<entity>Id: string) {
 import { FormProvider } from 'react-hook-form';
 import { use<FeatureName> } from '@/features/<domain>/<slice>/hooks/use<FeatureName>';
 import { Button } from '@baechan/ui/atoms/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/atoms/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@baechan/ui/atoms/card';
 import { TEXTS } from '@/shared/config/texts';
 
 // 한글 UI 문자열 하드코딩 금지(custom-i18n/no-hardcoded-hangul) — TEXTS.<domain>.form.<slice>.*에

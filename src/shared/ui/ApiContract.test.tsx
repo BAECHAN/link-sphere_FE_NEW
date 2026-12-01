@@ -8,9 +8,9 @@ import {
   AlertDialog,
   AlertDialogDescription,
   AlertDialogTitle,
-} from '@/shared/ui/atoms/alert-dialog';
-import { Avatar } from '@/shared/ui/atoms/avatar';
-import { Dialog, DialogDescription, DialogTitle } from '@/shared/ui/atoms/dialog';
+} from '@baechan/ui/atoms/alert-dialog';
+import { Avatar } from '@baechan/ui/atoms/avatar';
+import { Dialog, DialogDescription, DialogTitle } from '@baechan/ui/atoms/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,14 +18,14 @@ import {
   DropdownMenuSub,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@/shared/ui/atoms/dropdown-menu';
+} from '@baechan/ui/atoms/dropdown-menu';
 import {
   Select,
   SelectContent,
   SelectGroup,
   SelectTrigger,
   SelectValue,
-} from '@/shared/ui/atoms/select';
+} from '@baechan/ui/atoms/select';
 import { Tooltip, TooltipProvider, TooltipTrigger } from '@baechan/ui/atoms/tooltip';
 
 // 공용 UI 부품이 ref·className·나머지 속성을 어디로 넘기는지 고정한다(docs/DESIGN-SYSTEM-PRINCIPLES.md §1.4).

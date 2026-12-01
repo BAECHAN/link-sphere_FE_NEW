@@ -1,6 +1,6 @@
 {
   "badge": {
-    "$description": "Badge(src/shared/ui/atoms/badge.tsx)의 부품 토큰. 누를 수 없는 작은 라벨이고 부위는 하나다. 당근 SEED의 badge 명세는 모양(weak, solid, outline)과 뜻(neutral, brand, informative, positive, warning, critical)을 따로 고르고, 브랜드 채움은 bg.brand-solid 위 fg.on-brand-solid, 위험 채움은 bg.critical-solid 위 fg.on-critical-solid, 중립 옅은 채움은 bg.neutral-weak 위 fg.neutral-muted다. 우리는 종류 축 하나(default, secondary, destructive, outline)에 지금 화면의 색을 옮겼다. default와 destructive는 당근의 브랜드·위험 채움과 같은 이름이다. secondary는 바탕이 당근의 중립 옅은 채움과 같고 글자는 본문 글자 fg.neutral이다(2026-11-28 게이트 5 ①에서 보조 글자 이름을 본문 글자로 합쳤다). 토스 TDS의 Badge 문서는 속성만 적고 색 변수를 열지 않는다. 알약 모양, 투명 테두리, 아이콘 크기, 키보드 초점·오류 링은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$description": "Badge(packages/ui/src/atoms/badge.tsx)의 부품 토큰. 누를 수 없는 작은 라벨이고 부위는 하나다. 당근 SEED의 badge 명세는 모양(weak, solid, outline)과 뜻(neutral, brand, informative, positive, warning, critical)을 따로 고르고, 브랜드 채움은 bg.brand-solid 위 fg.on-brand-solid, 위험 채움은 bg.critical-solid 위 fg.on-critical-solid, 중립 옅은 채움은 bg.neutral-weak 위 fg.neutral-muted다. 우리는 종류 축 하나(default, secondary, destructive, outline)에 지금 화면의 색을 옮겼다. default와 destructive는 당근의 브랜드·위험 채움과 같은 이름이다. secondary는 바탕이 당근의 중립 옅은 채움과 같고 글자는 본문 글자 fg.neutral이다(2026-11-28 게이트 5 ①에서 보조 글자 이름을 본문 글자로 합쳤다). 토스 TDS의 Badge 문서는 속성만 적고 색 변수를 열지 않는다. 알약 모양, 투명 테두리, 아이콘 크기, 키보드 초점·오류 링은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
     "base": {
       "border-width": {
         "$type": "dimension",

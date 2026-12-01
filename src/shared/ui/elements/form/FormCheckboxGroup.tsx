@@ -1,6 +1,6 @@
-import { Checkbox } from '@/shared/ui/atoms/checkbox';
+import { Checkbox } from '@baechan/ui/atoms/checkbox';
 import { useController, useFormContext, type FieldValues } from 'react-hook-form';
-import type { SelectOptionType } from '@/shared/types/common.type';
+import type { SelectOptionType } from '@baechan/ui/lib/types/select-option';
 import { FormField } from '@/shared/ui/elements/form/_base/FormField';
 
 export interface FormCheckboxGroupProps {

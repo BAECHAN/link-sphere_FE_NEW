@@ -14,7 +14,7 @@ import { mockAccount } from '@/mocks/fixtures/account.fixtures';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import { STORAGE_KEYS } from '@/shared/config/storage-keys';
 import { TEXTS } from '@/shared/config/texts';
 

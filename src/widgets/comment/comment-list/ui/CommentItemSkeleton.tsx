@@ -1,7 +1,7 @@
-import { LOADING_INDICATOR_DELAY_MS } from '@/shared/config/const';
-import { useDelayedLoading } from '@/shared/hooks/useDelayedLoading';
+import { LOADING_INDICATOR_DELAY_MS } from '@baechan/ui/lib/config/timing';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
-import { Skeleton } from '@/shared/ui/atoms/skeleton';
+import { Skeleton } from '@baechan/ui/atoms/skeleton';
 
 // 스크롤할 자리를 잡는 용도라 화면을 넘길 만큼이면 된다 - 댓글이 수백 개여도 그만큼 그리지 않는다
 const MAX_SKELETON_COUNT = 10;

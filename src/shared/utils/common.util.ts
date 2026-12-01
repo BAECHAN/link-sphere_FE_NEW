@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { commaizeNumber } from '@baechan/ui/lib/format/number';
 
 export class CommonUtil {
   // ==================== 검증 함수들 ====================
@@ -314,19 +315,8 @@ export class CommonUtil {
   }
 
   // ==================== 숫자/전화번호 포맷팅 함수들 ====================
-
-  /**
-   * 주어진 숫자를 콤마로 구분
-   * @example
-   * commaizeNumber(13209802) -> '13,209,802'
-   * commaizeNumber('13209802') -> '13,209,802'
-   *
-   * @param value 숫자 또는 숫자 문자열
-   * @returns 콤마로 구분된 문자열
-   */
-  static commaizeNumber(value: number | string): string {
-    return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  }
+  // 숫자에 콤마를 넣는 commaizeNumber는 공용 UI 부품(CharacterCount)이 써서 공용 UI 패키지
+  // (@baechan/ui/lib/format/number)로 옮겼다(3a단계 PR 2). 아래 한글 단위 변환도 그 함수를 쓴다.
 
   /**
    * 주어진 unit 단위로 value를 내림
@@ -424,7 +414,7 @@ export class CommonUtil {
         remaining = remaining % unit.value;
 
         if (count > 0) {
-          result += this.commaizeNumber(count) + unit.label;
+          result += commaizeNumber(count) + unit.label;
           if (remaining > 0) {
             result += ' ';
           }
@@ -434,7 +424,7 @@ export class CommonUtil {
 
     // 만 단위 미만의 숫자 처리
     if (remaining > 0) {
-      result += this.commaizeNumber(remaining);
+      result += commaizeNumber(remaining);
     }
 
     return result.trim();

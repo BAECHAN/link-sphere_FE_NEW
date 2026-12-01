@@ -8,7 +8,7 @@ import { mockComments } from './mocks/comment.mock';
 import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 // Pixel 5 에뮬레이션에서 북마크 폴더 창과 뒤로가기. 창은 모든 기기에서 같은 주소의 히스토리 칸으로 열린다
 // (useBackClosableOverlay) - 열기·뒤로가기·화면에서 닫기의 공통 검사는 back-closable-overlay.mobile.spec.ts가

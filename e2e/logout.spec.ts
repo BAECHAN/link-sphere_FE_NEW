@@ -7,7 +7,7 @@ import { mockPostDetail, mockPostList } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import { TEXTS } from '@/shared/config/texts';
 import type { Page } from '@playwright/test';
 

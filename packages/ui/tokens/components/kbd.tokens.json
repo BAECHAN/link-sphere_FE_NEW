@@ -1,6 +1,6 @@
 {
   "kbd": {
-    "$description": "Kbd(src/shared/ui/atoms/kbd.tsx)의 부품 토큰. 단축키를 보여 주는 작은 칸이고 부위는 하나다. 바탕은 옅은 영역 bg.neutral-muted, 글자는 보조 글자 fg.neutral-muted다. 당근 SEED와 토스 TDS에는 이 부품의 명세가 없다. 배치, 아이콘 크기 고정, 글꼴, 툴팁 안에 놓였을 때의 덧칠(조상 선택자로 건다)은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$description": "Kbd(packages/ui/src/atoms/kbd.tsx)의 부품 토큰. 단축키를 보여 주는 작은 칸이고 부위는 하나다. 바탕은 옅은 영역 bg.neutral-muted, 글자는 보조 글자 fg.neutral-muted다. 당근 SEED와 토스 TDS에는 이 부품의 명세가 없다. 배치, 아이콘 크기 고정, 글꼴, 툴팁 안에 놓였을 때의 덧칠(조상 선택자로 건다)은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
     "base": {
       "background": {
         "$type": "color",

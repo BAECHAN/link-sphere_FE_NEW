@@ -1005,7 +1005,7 @@ PR #108·#110·#111 머지 후 신선한 `main` 기준):
 `worktree-select-a11y-fix`, PR #108·#110·#111·#112·#113 머지 후 신선한 `main`
 기준):
 
-- `pnpm exec vitest run --project=storybook src/shared/ui/atoms/select.stories.tsx`
+- `pnpm exec vitest run --project=storybook packages/ui/src/atoms/select.stories.tsx`
   단독 실행으로 `aria-label` 추가 직후 3/3 통과 확인
 - `pnpm test:storybook` 전체 재실행 — 151개 전부 통과
 - `rg "a11y.*test.*todo" src/shared/ui/` — 0건, `parameters.a11y.test: 'todo'`가

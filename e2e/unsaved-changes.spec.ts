@@ -8,7 +8,7 @@ import { mockPostList, mockPostDetail } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 // useUnsavedChangesGuard(shared/hooks/useUnsavedChangesGuard.ts) — React Router blocker
 // 기반이라 실제 라우터 없이는 재현 불가능한 영역. 유닛 테스트는 createMemoryRouter로 메모리

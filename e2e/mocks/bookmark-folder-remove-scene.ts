@@ -7,7 +7,7 @@ import type {
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import type { Post } from '@/entities/post/model/post.schema';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import { ENDPOINTS } from './endpoints';
 import { isApiPath } from './route-match';
 import { wrapResponse } from './wrap-response';

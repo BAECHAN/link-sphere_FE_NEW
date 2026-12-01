@@ -7,7 +7,7 @@ import { mockCategoryOptions } from './mocks/common.mock';
 import { mockPostList } from './mocks/post.mock';
 import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 // 모바일 북마크 폴더 시트가 닫힐 때 딤만 먼저 밝아지던 문제(2026-11-03, docs/DECISIONS.md)의 회귀 검사.
 // Radix는 딤과 시트를 따로 언마운트하므로 둘의 애니메이션 끝 시각이 같아야 함께 사라진다. 닫힘 애니메이션을

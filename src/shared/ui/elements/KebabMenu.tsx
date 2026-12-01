@@ -5,7 +5,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from '@/shared/ui/atoms/dropdown-menu';
+} from '@baechan/ui/atoms/dropdown-menu';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 
 export interface KebabMenuProps {
