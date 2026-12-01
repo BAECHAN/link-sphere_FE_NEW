@@ -1,10 +1,10 @@
-import { Input } from '@/shared/ui/atoms/input';
+import { Input } from '@baechan/ui/atoms/input';
 import { Button } from '@baechan/ui/atoms/button';
 import { SearchIcon } from 'lucide-react';
-import { Kbd } from '@/shared/ui/atoms/kbd';
+import { Kbd } from '@baechan/ui/atoms/kbd';
 import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useKeydown } from '@/shared/hooks/useKeydown';
+import { useKeydown } from '@baechan/ui/lib/hooks/useKeydown';
 import { useSearchParamsDraft } from '@/shared/hooks/useSearchParamsDraft';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';

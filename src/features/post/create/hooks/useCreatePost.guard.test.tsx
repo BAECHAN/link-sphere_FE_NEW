@@ -17,7 +17,7 @@ import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { API_BASE_URL, API_ENDPOINTS, IDEMPOTENCY_KEY_HEADER } from '@/shared/config/api';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 import { NavigationService } from '@/shared/lib/router/navigation';

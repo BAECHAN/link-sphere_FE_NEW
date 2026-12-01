@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useDelayedLoading } from '@/shared/hooks/useDelayedLoading';
-import { LOADING_INDICATOR_DELAY_MS } from '@/shared/config/const';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { LOADING_INDICATOR_DELAY_MS } from '@baechan/ui/lib/config/timing';
 
 interface UseAvailabilityMessageOptions {
   isChecking: boolean;

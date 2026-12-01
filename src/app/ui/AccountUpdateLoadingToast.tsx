@@ -3,7 +3,7 @@ import {
   MUTATION_PROGRESS_DELAY_MS,
   LOADING_INDICATOR_MIN_DURATION_MS,
 } from '@/shared/config/const';
-import { useDelayedLoading } from '@/shared/hooks/useDelayedLoading';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
 import { useMinimumLoading } from '@/shared/hooks/useMinimumLoading';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { accountMutationKeys } from '@/entities/account/api/account.keys';

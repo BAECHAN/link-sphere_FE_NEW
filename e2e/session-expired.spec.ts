@@ -13,7 +13,7 @@ import { mockPost, mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import type { Locator, Page, Route } from '@playwright/test';
 
 // 로그인 만료 = 액세스 토큰이 만료돼(TOKEN_EXPIRED) refresh를 시도했는데 refresh 쿠키까지 만료돼 BE가 401로 거절한 경우다

@@ -306,12 +306,12 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 
 ## 7. 운영 파라미터
 
-| 값                                         | 위치                                                                                                                    |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| 최근 검색어 최대 개수(10)                  | [`useRecentSearches.ts:5`](../src/widgets/layout/navbar/hooks/useRecentSearches.ts#L5)                                  |
-| `/` 검색 단축키                            | [`NavbarSearch.tsx:48-51`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L48-L51)                                    |
-| 데스크톱 드롭다운 행 목록 최대 높이(190px) | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `max-h-[190px]`                |
-| 정지 구간 "불러오는 중" 표시 지연(500ms)   | [`const.ts:11`](../src/shared/config/const.ts#L11) `LOADING_INDICATOR_DELAY_MS` — 스켈레톤(`DelayedFallback`)과 같은 값 |
+| 값                                         | 위치                                                                                                                             |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| 최근 검색어 최대 개수(10)                  | [`useRecentSearches.ts:5`](../src/widgets/layout/navbar/hooks/useRecentSearches.ts#L5)                                           |
+| `/` 검색 단축키                            | [`NavbarSearch.tsx:48-51`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L48-L51)                                             |
+| 데스크톱 드롭다운 행 목록 최대 높이(190px) | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `max-h-[190px]`                         |
+| 정지 구간 "불러오는 중" 표시 지연(500ms)   | [`timing.ts:9`](../packages/ui/src/lib/config/timing.ts#L9) `LOADING_INDICATOR_DELAY_MS` — 스켈레톤(`DelayedFallback`)과 같은 값 |
 
 ## 8. 코드 지도와 자주 하는 수정
 

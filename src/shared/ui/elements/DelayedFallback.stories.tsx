@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DelayedFallback } from '@/shared/ui/elements/DelayedFallback';
-import { Skeleton } from '@/shared/ui/atoms/skeleton';
+import { Skeleton } from '@baechan/ui/atoms/skeleton';
 
 const meta = {
   title: 'Shared/UI/Elements/DelayedFallback',

@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/shared/ui/atoms/dialog';
+} from '@baechan/ui/atoms/dialog';
 import { TEXTS } from '@/shared/config/texts';
 
 const meta = {

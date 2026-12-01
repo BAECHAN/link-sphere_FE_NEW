@@ -12,7 +12,7 @@ import { ENDPOINTS } from './mocks/endpoints';
 import { mockPost, mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 /**
  * useAddBookmarkFolderMutation은 onMutate에서 낙관적 패치를 하지만, 성공 후

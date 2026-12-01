@@ -7,7 +7,7 @@ import { mockPostList } from './mocks/post.mock';
 import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 // useProtectedNavigate(entities/auth/hooks/useProtectedNavigate.ts:20-38) — 좋아요·북마크·
 // 댓글을 막는 useAuthGuard(guest-guard.spec.ts)와는 다른 메커니즘이다. 저건 "액션 자체를

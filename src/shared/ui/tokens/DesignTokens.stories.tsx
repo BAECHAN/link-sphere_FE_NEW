@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Badge } from '@/shared/ui/atoms/badge';
+import { Badge } from '@baechan/ui/atoms/badge';
 import { Button } from '@baechan/ui/atoms/button';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { COMPONENT_TOKEN_GROUPS, TOKEN_GROUPS, TOKENS } from '@baechan/ui/tokens';

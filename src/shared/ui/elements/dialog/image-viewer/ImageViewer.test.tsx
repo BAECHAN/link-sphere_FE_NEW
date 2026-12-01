@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@/test/utils';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import { ImageViewer } from '@/shared/ui/elements/dialog/image-viewer/ImageViewer';
 import { KO_UI_TEXTS } from '@baechan/ui/texts/ko-ui-texts';
 import { UiTextsProvider } from '@baechan/ui/texts/UiTextsProvider';

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Input } from '@/shared/ui/atoms/input';
+import { Input } from '@baechan/ui/atoms/input';
 import {
   get,
   useFormContext,

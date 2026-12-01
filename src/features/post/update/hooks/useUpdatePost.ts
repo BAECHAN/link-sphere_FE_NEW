@@ -10,7 +10,7 @@ import { showNoticeToast } from '@/shared/lib/toast/NoticeToast';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { TEXTS } from '@/shared/config/texts';
 import { UrlUtil } from '@/shared/utils/url.util';
-import { ScrollUtil } from '@/shared/utils/scroll.util';
+import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PostUtil, PostSubmitErrorResolution } from '@/entities/post/utils/post.util';

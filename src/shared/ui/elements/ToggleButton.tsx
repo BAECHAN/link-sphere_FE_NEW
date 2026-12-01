@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { Button, type ButtonProps } from '@baechan/ui/atoms/button';
-import { useClickGuard } from '@/shared/hooks/useClickGuard';
+import { useClickGuard } from '@baechan/ui/lib/hooks/useClickGuard';
 
 /**
  * 누를 때마다 상태를 뒤집는 버튼(펼침/접힘, 표시/숨김, 테마 전환 등)용 `Button`.

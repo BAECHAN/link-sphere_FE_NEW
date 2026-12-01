@@ -1,6 +1,6 @@
 {
   "labeled-divider": {
-    "$description": "LabeledDivider(src/shared/ui/atoms/labeled-divider.tsx)의 부품 토큰. 가운데 글을 좌우 선으로 감싸는 구분선이고 부위는 뿌리(root)와 양쪽 선(line)이다. 당근 SEED의 부품 명세 목록(2026-11-30 dev 브랜치)에는 글이 든 구분선이 없고, 토스 TDS 문서에서도 이 부품에 해당하는 것을 찾지 못했다. 그래서 견줄 명세 없이 지금 화면의 값을 옮겼다. 글은 fg.neutral-muted, 선은 Divider와 같은 두께 1px에 stroke.neutral-weak다. 선은 Divider처럼 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로, 2026-11-28 게이트 5 ③마). 가로 배치와 세로 가운데 맞춤, 선의 높이 1px 자리와 남는 폭 채우기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$description": "LabeledDivider(packages/ui/src/atoms/labeled-divider.tsx)의 부품 토큰. 가운데 글을 좌우 선으로 감싸는 구분선이고 부위는 뿌리(root)와 양쪽 선(line)이다. 당근 SEED의 부품 명세 목록(2026-11-30 dev 브랜치)에는 글이 든 구분선이 없고, 토스 TDS 문서에서도 이 부품에 해당하는 것을 찾지 못했다. 그래서 견줄 명세 없이 지금 화면의 값을 옮겼다. 글은 fg.neutral-muted, 선은 Divider와 같은 두께 1px에 stroke.neutral-weak다. 선은 Divider처럼 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로, 2026-11-28 게이트 5 ③마). 가로 배치와 세로 가운데 맞춤, 선의 높이 1px 자리와 남는 폭 채우기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
     "root": {
       "base": {
         "gap": {

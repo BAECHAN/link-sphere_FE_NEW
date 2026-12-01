@@ -1,9 +1,9 @@
 import { Bookmark, Folder as FolderIcon, Inbox, Loader2, Pin, Plus, RotateCw } from 'lucide-react';
 import { Button } from '@baechan/ui/atoms/button';
-import { Divider } from '@/shared/ui/atoms/divider';
-import { Input } from '@/shared/ui/atoms/input';
+import { Divider } from '@baechan/ui/atoms/divider';
+import { Input } from '@baechan/ui/atoms/input';
 import { Spinner } from '@baechan/ui/atoms/spinner';
-import { DropdownMenuItem } from '@/shared/ui/atoms/dropdown-menu';
+import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
 import { KebabMenu } from '@/shared/ui/elements/KebabMenu';
 import { CharacterCount } from '@/shared/ui/elements/CharacterCount';
 import { cn } from '@baechan/ui/lib/tailwind/utils';

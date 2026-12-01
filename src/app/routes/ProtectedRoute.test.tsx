@@ -28,7 +28,7 @@ import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
-import { DOUBLE_CLICK_GUARD_MS, LOADING_INDICATOR_DELAY_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS, LOADING_INDICATOR_DELAY_MS } from '@baechan/ui/lib/config/timing';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 import { AuthUtil } from '@/shared/utils/auth.util';
 

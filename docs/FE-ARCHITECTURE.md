@@ -1489,7 +1489,7 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
 ### 필수/선택 표시 규칙
 
 - **필수**: `FormInput`/`FormInputPassword`에 `required`를 넘기면 `FormField`가 라벨 옆에
-  `RequiredMark`(`src/shared/ui/atoms/required-mark.tsx`)를 그린다. `required`는 동시에
+  `RequiredMark`(`packages/ui/src/atoms/required-mark.tsx`)를 그린다. `required`는 동시에
   input의 native `required` 속성으로도 그대로 전달된다 — 실제 "필수" 안내(스크린리더
   announcement)는 이 속성이 담당하고, `RequiredMark`는 `aria-hidden="true"`라 "별표"로
   읽히지 않는다([W3C WAI](https://www.w3.org/WAI/tutorials/forms/validation/): `required`
@@ -1502,7 +1502,7 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
   둘 다 명시적으로 표시해야 한다"_, 번역) — 채택하지 않은 대안(별표 없이 선택만 표시)은
   [GOV.UK](https://design-system.service.gov.uk/patterns/question-pages/) 참고.
 - **마커 간격(4px)**: `RequiredMark`는 `ml-1`(Tailwind spacing 토큰 1 = 4px)을 직접 준다 —
-  `Label`(`shared/ui/atoms/label.tsx`)의 기본 `gap-2`(8px)에는 기대지 않는다. 이 `gap-2`는
+  `Label`(`packages/ui/src/atoms/label.tsx`)의 기본 `gap-2`(8px)에는 기대지 않는다. 이 `gap-2`는
   이 프로젝트가 의도적으로 정한 값이 아니라 shadcn/ui 공식 `label.tsx` 템플릿을 그대로
   가져온 것이다(2026-01-18 `7ce4c30` 커밋에서 구버전 템플릿을 현재 shadcn 레지스트리
   문자열로 통째 교체 — 대조 결과 한 글자까지 동일함을 확인). `Label`이 실제로 자식 2개
@@ -1582,7 +1582,7 @@ Radix `Dialog` 기반 창을 코드에서 `*Modal`·`*Dialog`로 섞어 부르�
 - **AlertDialog = 특수한 다이얼로그** — [W3C APG Alert Dialog 패턴](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/)은
   _"중요한 메시지를 알리고 응답을 받기 위해 사용자의 작업 흐름을 끊는 모달 다이얼로그"_ (번역)로
   정의한다. 이 레포의 `GlobalAlertDialogs`·`useAlertDialog`·`openConfirm`이 이 자리다 — `GlobalAlertDialogs.tsx`는
-  2026-09-30부터 `shared/ui/atoms/alert-dialog.tsx`(Radix `AlertDialog`)를 써서 `role="alertdialog"`로
+  2026-09-30부터 `packages/ui/src/atoms/alert-dialog.tsx`(Radix `AlertDialog`)를 써서 `role="alertdialog"`로
   렌더된다(`docs/DECISIONS.md` 2026-09-30 "확인창을 Radix AlertDialog로 교체").
 - **Alert = 끊지 않는 안내** — [W3C APG Alert 패턴](https://www.w3.org/WAI/ARIA/apg/patterns/alert/)은
   _"작업을 끊지 않고 주의를 끄는"_ (번역) 별도 패턴이고, [MUI Alert 문서](https://mui.com/material-ui/react-alert/)도
@@ -1974,7 +1974,7 @@ flowchart TD
 
 **코드로 스크롤할 때는 `behavior: ScrollUtil.getBehavior()`(2026-10-14).** `scrollIntoView`·`scrollTo`에
 `behavior: 'smooth'`를 직접 쓰면 기기에서 "동작 줄이기"를 켠 사용자에게도 화면이 미끄러진다(WCAG 2.3.3).
-[`scroll.util.ts`](../src/shared/utils/scroll.util.ts)가 `prefers-reduced-motion: reduce`면 `'auto'`(즉시)를,
+[`scroll.util.ts`](../packages/ui/src/lib/scroll/scroll.util.ts)가 `prefers-reduced-motion: reduce`면 `'auto'`(즉시)를,
 아니면 `'smooth'`를 준다. ESLint `no-restricted-syntax`가 `behavior: 'smooth'` 리터럴을 막는다(`eslint.config.js`
 `RESTRICTED_SYNTAX_COMMON`). CSS 애니메이션·트랜지션은 [토큰 CSS](../packages/ui/src/styles/tokens.css) 끝의 동작 줄이기
 블록이 전역으로 처리한다(2026-10-15, 규칙은 `motion-ux` skill).

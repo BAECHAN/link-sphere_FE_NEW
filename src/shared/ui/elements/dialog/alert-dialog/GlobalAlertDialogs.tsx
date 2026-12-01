@@ -11,7 +11,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/shared/ui/atoms/alert-dialog';
+} from '@baechan/ui/atoms/alert-dialog';
 import { Button } from '@baechan/ui/atoms/button';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';

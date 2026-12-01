@@ -130,7 +130,7 @@ flex h-16
   `pointer-coarse:opacity-100`을 함께 단다.** 터치 기기에는 hover가 없어 영영 안 보이고, 키보드로 포커스해도
   투명한 채라 포커스 테두리까지 안 보였다(2026-10-28, 북마크 폴더 ⋮ — 선례 `KebabMenu.tsx`의 `hoverReveal`).
 - **hover 스타일이 있는 컨테이너 안에 드롭다운·셀렉트·팝오버 트리거를 두면 `hover:` 대신
-  `hover-or-open:`(`globals.css`)을 쓴다.** `DropdownMenuContent`(`shared/ui/atoms/dropdown-menu.tsx`)
+  `hover-or-open:`(`globals.css`)을 쓴다.** `DropdownMenuContent`(`packages/ui/src/atoms/dropdown-menu.tsx`)
   등 팝업 콘텐츠는 Portal로 `<body>`에 렌더돼 커서가 메뉴로 들어가는 순간 컨테이너는 더 이상
   `:hover` 상태가 아니게 된다 — 메뉴를 열고 항목 위로 커서를 옮기면 카드가 원래대로 풀리는
   버그가 이 때문에 생긴다(2026-09-24, `PostCard.tsx`·`FolderSidebar.tsx`에서 실제로 발견). `hover-or-open`은
@@ -172,16 +172,16 @@ framer-motion 아님, `package.json`에 없음)를 페이지별로 상호 배타
 ESLint 룰이 `z-50` 같은 raw 숫자 클래스를 pre-commit에서 차단한다 — 아래 값은 참고용,
 실제로는 토큰을 쓴다.
 
-| 토큰        | 값  | 사용처                                                                                                                                                  |
-| ----------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `z-raised`  | 10  | 카드 내부 오버레이 (`DropTargetOverlay.tsx`, `PostCard.tsx`), 필터 응답 대기 중 목록 위 오버레이(`PostList.tsx`)                                        |
-| `z-hitbox`  | 20  | 드롭 히트박스 (`DropTargetOverlay.tsx`)                                                                                                                 |
-| `z-panel`   | 40  | `RecentSearchPanel`, `CommentComposer` 접힌 바, `CreatePostForm` 모바일 제출 바                                                                         |
-| `z-nav`     | 50  | `Navbar`(sticky top), `BottomTabBar`, 플로팅 버튼(`BackToTopButton`)                                                                                    |
-| `z-scrim`   | 55  | `Sidebar` 모바일 오버레이, `CommentComposer` 펼친 시트                                                                                                  |
-| `z-drawer`  | 60  | `Sidebar` 모바일 드로어                                                                                                                                 |
-| `z-modal`   | 70  | `Dialog` 오버레이·콘텐츠(`shared/ui/atoms/dialog.tsx`) — 로그인 모달, 이미지 뷰어 등, `AlertDialog`(`shared/ui/atoms/alert-dialog.tsx`) — Alert/Confirm |
-| `z-popover` | 80  | 팝오버 — `tooltip`/`dropdown-menu`/`select`(`shared/ui/atoms/`), `RecentSearchDropdown.tsx`(widgets, 포털 아님)                                         |
+| 토큰        | 값  | 사용처                                                                                                                                                              |
+| ----------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `z-raised`  | 10  | 카드 내부 오버레이 (`DropTargetOverlay.tsx`, `PostCard.tsx`), 필터 응답 대기 중 목록 위 오버레이(`PostList.tsx`)                                                    |
+| `z-hitbox`  | 20  | 드롭 히트박스 (`DropTargetOverlay.tsx`)                                                                                                                             |
+| `z-panel`   | 40  | `RecentSearchPanel`, `CommentComposer` 접힌 바, `CreatePostForm` 모바일 제출 바                                                                                     |
+| `z-nav`     | 50  | `Navbar`(sticky top), `BottomTabBar`, 플로팅 버튼(`BackToTopButton`)                                                                                                |
+| `z-scrim`   | 55  | `Sidebar` 모바일 오버레이, `CommentComposer` 펼친 시트                                                                                                              |
+| `z-drawer`  | 60  | `Sidebar` 모바일 드로어                                                                                                                                             |
+| `z-modal`   | 70  | `Dialog` 오버레이·콘텐츠(`packages/ui/src/atoms/dialog.tsx`) — 로그인 모달, 이미지 뷰어 등, `AlertDialog`(`packages/ui/src/atoms/alert-dialog.tsx`) — Alert/Confirm |
+| `z-popover` | 80  | 팝오버 — `tooltip`/`dropdown-menu`/`select`(`packages/ui/src/atoms/`), `RecentSearchDropdown.tsx`(widgets, 포털 아님)                                               |
 
 `z-raised`/`z-hitbox`(10~20)는 카드 내부 지역 스택용이라 화면 고정 UI 사다리
 (`z-panel`~`z-drawer`, 40~60)와 층이 다르다. 모달(`z-modal`)·팝오버(`z-popover`) 층은
@@ -196,7 +196,7 @@ ESLint 룰이 `z-50` 같은 raw 숫자 클래스를 pre-commit에서 차단한�
 않으면 오버레이 자신의 스크롤 영역을 끝까지 스크롤한 뒤 계속 스와이프할 때 배경으로
 스크롤이 체이닝되고, 오버레이를 닫으면 배경이 조용히 다른 위치로 튀어 있는 버그가 난다.
 
-- **`shared/ui/atoms/dialog.tsx`(Radix `Dialog`) 기반이면 아무것도 안 해도 된다** —
+- **`packages/ui/src/atoms/dialog.tsx`(Radix `Dialog`) 기반이면 아무것도 안 해도 된다** —
   `modal`(기본 `true`)일 때 내부적으로 `react-remove-scroll`을 걸어 자동으로 잠긴다.
 - **순수 `<div>`로 직접 짠다면 `RemoveScroll`(`react-remove-scroll`)로 직접 감싼다** —
   `Dialog`가 내부에서 쓰는 것과 같은 라이브러리를 그대로 재사용한다(#125에서

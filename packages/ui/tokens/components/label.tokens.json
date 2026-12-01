@@ -1,6 +1,6 @@
 {
   "label": {
-    "$description": "Label(src/shared/ui/atoms/label.tsx)의 부품 토큰. 글자 크기·줄 높이·두께와 아이콘과의 간격을 둔다. 색은 쓰는 곳의 글자색을 따른다. 짝 입력칸(peer)·묶음(group)이 꺼졌을 때의 흐림은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$description": "Label(packages/ui/src/atoms/label.tsx)의 부품 토큰. 글자 크기·줄 높이·두께와 아이콘과의 간격을 둔다. 색은 쓰는 곳의 글자색을 따른다. 짝 입력칸(peer)·묶음(group)이 꺼졌을 때의 흐림은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
     "base": {
       "font-size": {
         "$type": "dimension",

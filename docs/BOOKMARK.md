@@ -322,17 +322,17 @@ JSX만, 호스트는 아래 "시트는 카드 밖 호스트가 그린다(2026-11
 트리거와 겹친다. 같은 원리로 두 번째 클릭이 모달 바깥(오버레이)에 떨어지면 열리자마자
 닫히는 변형 증상도 있었다. 같은 증상이 확인창(⋮ 메뉴 → "삭제")에서도 제보돼
 (무의식적인 두 번째 탭이 확인창의 취소/삭제 버튼이나 오버레이에 떨어짐), 2026-09-29부터
-`useOpenClickGuard(open)`(`shared/hooks/useOpenClickGuard.ts`)를 이 모달 한 곳이 아니라
-공용 `shared/ui/atoms/dialog.tsx`의 `DialogContent`로 올렸다 — 모든 Dialog 기반
+`useOpenClickGuard(open)`(`packages/ui/src/lib/hooks/useOpenClickGuard.ts`)를 이 모달 한 곳이 아니라
+공용 `packages/ui/src/atoms/dialog.tsx`의 `DialogContent`로 올렸다 — 모든 Dialog 기반
 모달(이미지 뷰어, 로그인 모달 등)에 공통 적용된다. 확인창(Alert/Confirm)은 2026-09-30부터
-`shared/ui/atoms/alert-dialog.tsx`(Radix AlertDialog)를 쓰며, 같은 가드를 그 안에 따로 갖는다.
+`packages/ui/src/atoms/alert-dialog.tsx`(Radix AlertDialog)를 쓰며, 같은 가드를 그 안에 따로 갖는다.
 
 `useOpenClickGuard`는 `open`이 `true`가 된 시점을 기준으로 가드 여부를 반환한다.
 `dialog.tsx`는 이 훅을 `DialogPortal` **안쪽**의 `DialogContentPanel`에서 `useOpenClickGuard(true)`로
 부른다 — Radix `DialogPortal`은 자식을 열릴 때만 마운트하므로 "마운트 시점 = 열린 시점"이
 성립한다. `DialogContent` 함수 본문에서 부르면 닫혀 있어도 실행되기 때문에 시계가 페이지
 첫 렌더 시점에 찍혀 가드가 꺼진다(2026-09-29 공용화 때 실제로 이렇게 들어가 하루 동안
-꺼져 있었다 — §10 "공용화한 열림 가드가 미리 렌더된 모달에서 꺼져 있던 문제"). `useClickGuard`(연타 방지, `shared/hooks/useClickGuard.ts`)와
+꺼져 있었다 — §10 "공용화한 열림 가드가 미리 렌더된 모달에서 꺼져 있던 문제"). `useClickGuard`(연타 방지, `packages/ui/src/lib/hooks/useClickGuard.ts`)와
 시계 기준이 다르다: `useClickGuard`는 가드 함수 자신의 마지막 통과 시점을,
 `useOpenClickGuard`는 열린 시점을 기준으로 삼는다 — 모달 안의 행·버튼처럼 서로 다른
 여러 요소가 위험군이라 "같은 핸들러의 재호출"이 아니라 "열린 직후"를 가드해야 하기
@@ -1259,7 +1259,7 @@ RootLayout 호스트가 어느 글의 창을 그릴지 담는 Zustand 스토어�
 | 상단 구획 노출 최소 "저장 이력 있는" 폴더 수 | 3     | `entities/bookmark/folder/utils/bookmark-folder.util.ts:17`의 `wouldDuplicateMyFoldersSection`(`pickRecentFolders`가 호출) — 별도 상수 없이 `RECENT_BOOKMARK_FOLDER_COUNT`를 그대로 쓴다 |
 | 상단 구획 노출 제외 조건(완전 일치)          | —     | 전체 폴더 수가 `RECENT_BOOKMARK_FOLDER_COUNT`(3)와 같을 때만 예외로 숨김(아래 설명)                                                                                                      |
 | 상단 구획 고정 노출 개수                     | 3     | `entities/bookmark/folder/config/bookmark-folder.const.ts`의 `RECENT_BOOKMARK_FOLDER_COUNT`                                                                                              |
-| 열린 직후 클릭 무시 시간                     | 400ms | `shared/config/const.ts`의 `DOUBLE_CLICK_GUARD_MS`(위 "열린 직후 클릭 무시" 소절)                                                                                                        |
+| 열린 직후 클릭 무시 시간                     | 400ms | `packages/ui/src/lib/config/timing.ts`의 `DOUBLE_CLICK_GUARD_MS`(위 "열린 직후 클릭 무시" 소절)                                                                                          |
 | 폴더 이름 최대 길이(코드포인트)              | 15    | `entities/bookmark/folder/config/bookmark-folder.contract.ts:9`의 `BOOKMARK_FOLDER_NAME_MAX_LENGTH`(BE `BookmarkFolderLimits.MAX_NAME_LENGTH`와 같은 값, 계약 테스트가 대조)             |
 
 둘 다 만족해야 상단 구획이 뜬다(0개 아니면 3개, 1~2개인 중간 상태는 없음) — 개수가
@@ -2103,7 +2103,7 @@ Radix `DropdownMenu` 2.1.16 소스를 직접 읽어 원인을 추적했다:
 등)이 open 상태로 쌓여 있다. 대안 비교와 반대 근거(Radix·MUI가 pointerdown을 쓰는
 이유)는 `docs/DECISIONS.md` 2026-09-21 "⋮ 메뉴 트리거" 항목에 남겼다.
 
-수정: `shared/ui/atoms/dropdown-menu.tsx`의 `DropdownMenu`/`DropdownMenuTrigger`를
+수정: `packages/ui/src/atoms/dropdown-menu.tsx`의 `DropdownMenu`/`DropdownMenuTrigger`를
 감싸 open 상태를 직접 들고 Radix Root에 controlled로 넘겼다. 트리거는 `onPointerDown`
 에서 항상 `preventDefault()`로 Radix의 내부 열기 핸들러를 막고, `onClick`(=pointerup
 후)에서만 연다. 컴포넌트 하나를 고쳐 이걸 쓰는 4곳(폴더 메뉴 데스크톱·모바일, 게시글
@@ -2117,7 +2117,7 @@ Radix `DropdownMenu` 2.1.16 소스를 직접 읽어 원인을 추적했다:
 verification` skill)은 수행하지 못했다 — 대신 mock 네트워크 기반 e2e로 데스크톱·
 모바일 50개 스펙 전체가 무회귀로 통과함을 확인했다.
 
-영향 파일: `shared/ui/atoms/dropdown-menu.tsx`, `shared/ui/atoms/dropdown-menu.stories.tsx`,
+영향 파일: `packages/ui/src/atoms/dropdown-menu.tsx`, `packages/ui/src/atoms/dropdown-menu.stories.tsx`,
 `e2e/bookmark-folder-menu-press-drag.spec.ts`(신규).
 
 ### 스크롤바가 먹은 폭 때문에 "내 폴더" 숫자가 한쪽만 밀리던 문제
@@ -2162,9 +2162,9 @@ verification` skill)은 수행하지 못했다 — 대신 mock 네트워크 기�
 추가했다 — 원래도 `aside` 자체가 `overflow-hidden`이고 상단 블록은 좌우 패딩 없이
 그 안쪽을 그대로 채우므로(`px-3`는 행 안쪽에만 있음) 새 경계가 기존 aside 경계보다
 타이트해지지 않는다. ⋮ 드롭다운(`DropdownMenuContent`)은
-`shared/ui/atoms/dropdown-menu.tsx`에서 `DropdownMenuPrimitive.Portal`로 감싸져
+`packages/ui/src/atoms/dropdown-menu.tsx`에서 `DropdownMenuPrimitive.Portal`로 감싸져
 body에 렌더되므로 이 overflow에 영향받지 않는다(코드 확인, 소스:
-`shared/ui/atoms/dropdown-menu.tsx`). 이름 변경 `Input`의 focus ring이 실제로
+`packages/ui/src/atoms/dropdown-menu.tsx`). 이름 변경 `Input`의 focus ring이 실제로
 잘리지 않는지는 위 코드 근거로 판단했을 뿐, 이 세션 환경에는 BE가 없어(포트 8080
 미가용, 위 "⋮ 메뉴를 누른 채…" 항목과 같은 제약) `browser-verification` skill의
 로그인 기반 실측 녹화는 하지 못했다 — 다음에 이 화면을 만질 때 실제로 열어 확인할
@@ -2216,7 +2216,7 @@ CSS 정렬 버그 하나에 들이기엔 과한 인프라라고 판단했다.
 로그인 모달이 뜬 뒤 400ms 안에 "로그인"을 누르던 e2e(`guest-guard.spec.ts`) 1건이
 깨져 다른 스펙과 같은 `waitForTimeout(DOUBLE_CLICK_GUARD_MS)` 대기를 넣었다.
 
-영향 파일: `shared/ui/atoms/dialog.tsx`, `shared/ui/atoms/dialog.test.tsx`,
+영향 파일: `packages/ui/src/atoms/dialog.tsx`, `packages/ui/src/atoms/dialog.test.tsx`,
 `e2e/guest-guard.spec.ts`, `e2e/bookmark-folder-dialog.spec.ts`(신규).
 
 ### 낡은 화면에서 "제거"를 누르면 북마크가 되살아나던 문제
@@ -2472,7 +2472,7 @@ transition이라(`RouterProvider.tsx`의 `v7_startTransition`, react-router 6.30
 - **`TEXTS`** — `src/shared/config/texts.ts`의 문구 상수 객체
 - **`BookmarkFolderSelectDialog`** — `features/bookmark/select/` 소유의 공용 폴더 선택 프레젠테이션(§8 코드 지도).
   2026-09-08 이전 이름은 `FolderPickerModal`("Picker") — Radix 드롭다운 원자
-  (`shared/ui/atoms/select.tsx`)와 무관하게, 내부 props(`onSelectFolder` 등)가 이미
+  (`packages/ui/src/atoms/select.tsx`)와 무관하게, 내부 props(`onSelectFolder` 등)가 이미
   "select" 어휘를 쓰고 있어 접미사를 "Select"로 통일해 `FolderSelectModal`이 됐다.
   2026-09-09에 entities/bookmark/folder/ 전체 export를 `BookmarkFolder` 접두사로
   통일하면서 다시 `BookmarkFolderSelectModal`로 개명했다(features 레이어가 이미

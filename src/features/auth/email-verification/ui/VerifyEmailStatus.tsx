@@ -1,6 +1,6 @@
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/shared/ui/atoms/card';
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@baechan/ui/atoms/card';
 import { Button } from '@baechan/ui/atoms/button';
-import { FeaturedIcon } from '@/shared/ui/atoms/featured-icon';
+import { FeaturedIcon } from '@baechan/ui/atoms/featured-icon';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, XCircle } from 'lucide-react';

@@ -576,7 +576,7 @@ sequenceDiagram
 - **스크롤 방식은 브라우저 기본 `smooth`(2026-10-14)** — 세 안을 같은 화면으로 녹화해 나란히
   비교했다(애니메이션 시간은 직접 측정, dev 서버·Playwright chromium). 기기에서 "동작 줄이기"를
   켠 사용자에게는 미끄러지지 않고 바로 이동한다(`ScrollUtil.getBehavior()`,
-  `src/shared/utils/scroll.util.ts` — 댓글 화면의 스크롤 4곳 모두 같다).
+  `packages/ui/src/lib/scroll/scroll.util.ts` — 댓글 화면의 스크롤 4곳 모두 같다).
 
   | 안                           | 애니메이션                  | 결과                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
   | ---------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1057,11 +1057,11 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 내 댓글 선반입 거리             | 아래 1200px          | `src/widgets/comment/my-comment-list/hooks/useMyCommentList.ts:24`                                                                           |
 | 해시 도착 여백                  | navbar + 24px        | `src/widgets/comment/comment-list/ui/CommentItem.tsx:136`                                                                                    |
 | 댓글 뼈대 최대 개수             | 10                   | `src/widgets/comment/comment-list/ui/CommentItemSkeleton.tsx:7`                                                                              |
-| 댓글 뼈대 표시 지연             | 500ms                | `LOADING_INDICATOR_DELAY_MS`(`src/shared/config/const.ts:11`)                                                                                |
+| 댓글 뼈대 표시 지연             | 500ms                | `LOADING_INDICATOR_DELAY_MS`(`packages/ui/src/lib/config/timing.ts:9`)                                                                       |
 | 모바일 바 ↔ 토스트 간격         | 8px                  | `src/features/comment/create/hooks/useCommentComposer.ts:8`                                                                                  |
 | 모바일 시트 높이 상한           | 화면의 70%(`70dvh`)  | `src/features/comment/create/ui/CommentComposer.tsx:22`                                                                                      |
 | 모바일 시트 입력칸 높이 상한    | 화면의 40%(`40dvh`)  | `src/features/comment/create/ui/CommentComposer.tsx:23`                                                                                      |
-| 작성 칸 배치가 바뀌는 폭        | 768px 미만이면 좁음  | `MOBILE_MEDIA_QUERY`(`src/shared/config/const.ts:44`) — 앱 전체가 같이 쓰는 값이다                                                           |
+| 작성 칸 배치가 바뀌는 폭        | 768px 미만이면 좁음  | `MOBILE_MEDIA_QUERY`(`src/shared/config/const.ts:33`) — 앱 전체가 같이 쓰는 값이다                                                           |
 | 링크 카드 다시 받는 간격        | 2,000ms              | `src/entities/comment/config/comment.const.ts:48` — 마지막 응답이나 캐시 변경부터 센다(§5 "링크 카드 채우기")                                |
 | 크롤링 중 표시를 올려 두는 시간 | 등록·수정 뒤 1분     | BE `CommentService.kt`의 `LINK_PREVIEW_PENDING_WINDOW` — FE에는 값이 없다. 이 시간이 지나면 다시 받기도 멈춘다                               |
 

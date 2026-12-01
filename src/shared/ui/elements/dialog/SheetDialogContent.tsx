@@ -5,7 +5,7 @@ import {
   DialogContentPanel,
   DialogOverlay,
   DialogPortal,
-} from '@/shared/ui/atoms/dialog';
+} from '@baechan/ui/atoms/dialog';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 
 /**

@@ -10,7 +10,7 @@ import { useHasLeftPage } from '@/shared/hooks/useHasLeftPage';
 import { showNoticeToast } from '@/shared/lib/toast/NoticeToast';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { UrlUtil } from '@/shared/utils/url.util';
-import { ScrollUtil } from '@/shared/utils/scroll.util';
+import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
 import { useAccount } from '@/entities/account/hooks/useAccount';
 import { useAuthGuard } from '@/entities/auth/hooks/useAuthGuard';
 import { useSignedOutNotice } from '@/entities/auth/hooks/useSignedOutNotice';

@@ -12,7 +12,7 @@ import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { mockOtherAccount } from '@/mocks/fixtures/account.fixtures';
 import type { Comment } from '@/entities/comment/model/comment.schema';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 // handleCommentDeleteSuccess(comment.keys.ts)는 댓글목록·게시글상세·게시글목록 3개
 // 캐시를 invalidate한다. 낙관적 레이어가 없어(comment.queries.ts) 화면 반영은 전부

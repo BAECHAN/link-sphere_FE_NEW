@@ -38,7 +38,7 @@
 ## 테스트 환경
 
 - Vitest + jsdom. 전역 셋업은 `src/test/setup.ts`(MSW, jsdom 스텁, 토스트 목)이고 자동으로 적용된다.
-- 훅은 `@testing-library/react`의 `renderHook`으로 돌린다. 예: `src/shared/hooks/useClickGuard.test.ts`.
+- 훅은 `@testing-library/react`의 `renderHook`으로 돌린다. 예: `src/shared/hooks/useMinimumLoading.test.ts`.
 - 프로바이더가 필요하면 `src/test/utils.tsx`의 `renderWithProviders`·`createTestQueryClient`를 쓴다.
 - API는 목으로 대체하지 않고 MSW로 응답을 준다. `src/mocks/server.ts`, `src/mocks/http.ts`, `src/mocks/fixtures/`를 쓴다.
 - import는 `@/` 별칭을 쓴다. 테스트 제목은 지키려는 동작을 한국어 문장으로 쓴다.

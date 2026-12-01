@@ -1,5 +1,5 @@
 import { RefObject, useEffect, useRef } from 'react';
-import { ScrollUtil } from '@/shared/utils/scroll.util';
+import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
 
 /**
  * 폴더 순서가 바뀌었을 때(고정·해제) 포커스가 든 항목이 옮겨 갔으면 화면이 그 항목으로 부드럽게 따라간다

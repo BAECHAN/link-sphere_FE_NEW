@@ -70,7 +70,7 @@ const RESTRICTED_SYNTAX_COMMON = [
   {
     selector: 'Property[key.name="behavior"][value.value="smooth"]',
     message:
-      "behavior: 'smooth' 대신 behavior: ScrollUtil.getBehavior()를 쓰세요(@/shared/utils/scroll.util) — 동작 줄이기 설정을 존중합니다.",
+      "behavior: 'smooth' 대신 behavior: ScrollUtil.getBehavior()를 쓰세요(@baechan/ui/lib/scroll/scroll.util) — 동작 줄이기 설정을 존중합니다.",
   },
   // [금지] matchMedia에 px 경계 쓰기 — Tailwind 브레이크포인트는 rem이고, 미디어 쿼리의 rem은
   // 브라우저 기본 글꼴 크기를 따라서 그 설정을 바꾼 사용자에게서 CSS 배치와 JS 판정이 갈린다
@@ -1216,6 +1216,7 @@ export default [
       'src/main.tsx',
       'src/app/App.tsx',
       'src/test/**/*.{ts,tsx}',
+      'packages/ui/src/test/**/*.{ts,tsx}',
       'src/shared/ui/atoms/**/*.tsx', // atoms 폴더는 위 규칙에서 처리
       'packages/ui/src/atoms/**/*.tsx',
       // 약어로 시작하는 파일명 허용 (UI, URL 등)

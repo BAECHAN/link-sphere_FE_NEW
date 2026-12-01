@@ -1,5 +1,5 @@
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/atoms/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@baechan/ui/atoms/card';
 import { Button } from '@baechan/ui/atoms/button';
 import { useCreatePost } from '@/features/post/create/hooks/useCreatePost';
 import { FormProvider } from 'react-hook-form';
