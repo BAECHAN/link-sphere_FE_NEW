@@ -47,7 +47,7 @@ export const Image: Story = {
 };
 
 /**
- * Supabase storage 공개 URL 형태의 첨부 이미지 - 로드 전에도 정사각 자리(bg-muted)가
+ * Supabase storage 공개 URL 형태의 첨부 이미지 - 로드 전에도 정사각 자리(bg-bg-neutral-muted)가
  * 미리 예약되는지 보여준다. Storybook은 이 호스트에 닿지 않으므로 화면에 보이는 게
  * 곧 "로드 전/실패 상태" = 이번에 예약해두는 자리 그 자체다.
  */

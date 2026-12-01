@@ -20,9 +20,8 @@
 //     댄다(assertReferencesExist, resolveTree의 valueErrors).
 //   - 블록 배치: Tailwind 4의 @theme 블록과 하위 키(--text-<이름>--line-height)는 내장 출력에 없다. Tailwind 기본 시간·곡선이
 //     토큰을 가리키게 하는 줄(TAILWIND_DEFAULTS)도 여기서 더한다.
-//   - 층 규칙: 의미 색은 값을 숫자로 적지 않고 팔레트를 가리킨다(2026-11-26 게이트 2, assertColorsUsePalette). 옛 shadcn
-//     이름은 의미 색이나 팔레트를 가리킨다(2026-11-27 게이트 3, assertShadcnUsesColor). 부품 토큰의 색은 의미 색(아직
-//     값이 다른 옛 이름 포함)을 가리킨다(2026-11-28 게이트 4, assertComponentsUseSemantic).
+//   - 층 규칙: 의미 색은 값을 숫자로 적지 않고 팔레트를 가리킨다(2026-11-26 게이트 2, assertColorsUsePalette). 부품 토큰의
+//     색은 의미 색을 가리킨다(2026-11-28 게이트 4, assertComponentsUseSemantic). 옛 shadcn 이름(별칭)은 2026-12-01에 지웠다.
 //   - 다크의 별칭: 다크 파일에 없는 별칭도 가리키는 토큰이 다크에서 바뀌면 .dark에 같은 값을 한 번 더 적는다. CSS 변수 안의
 //     var()는 그 변수를 적은 요소에서 풀려, :root에만 적으면 안쪽 요소에 붙은 .dark를 따르지 못한다.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -200,7 +199,6 @@ function describePath(path) {
   switch (group) {
     case 'palette':
     case 'color':
-    case 'shadcn':
       return { group, name: rest.join('-'), part: null };
     case 'radius':
     case 'z-index':
@@ -224,7 +222,7 @@ function describePath(path) {
 
 /**
  * 토큰 경로를 CSS 변수 이름으로 바꾼다. 팔레트와 의미 색은 --bui-color-를 붙인다. 이 패키지를 쓰는 앱의 다른 전역 변수와
- * 겹치지 않게 하려는 것이다(2026-11-27 게이트 3). 옛 shadcn 이름은 쓰는 곳이 그대로 동작하게 예전처럼 접두사가 없다(--primary).
+ * 겹치지 않게 하려는 것이다(2026-11-27 게이트 3).
  */
 function cssVarName(path) {
   const { group, name, part } = describePath(path);
@@ -234,8 +232,6 @@ function cssVarName(path) {
       return `--bui-color-palette-${name}`;
     case 'color':
       return `--bui-color-${name}`;
-    case 'shadcn':
-      return `--${name}`;
     case 'radius':
       return `--radius-${name}`;
     case 'z-index':
@@ -370,21 +366,6 @@ function assertColorsUsePalette(tree) {
   }
 }
 
-/** 옛 shadcn 이름(shadcn)이 모두 의미 색이나 팔레트를 가리키는지 본다. 값을 직접 적으면 멈춘다. */
-function assertShadcnUsesColor(tree) {
-  for (const [id, token] of listTokens(tree)) {
-    const reference = typeof token.$value === 'string' ? token.$value.match(REFERENCE) : null;
-    const target = reference?.[1] ?? '';
-
-    if (id.startsWith('shadcn.') && !/^(color|palette)\./.test(target)) {
-      fail(
-        id,
-        `옛 shadcn 이름은 값을 직접 적지 않고 의미 색을 가리킨다(예: {color.bg.layer-basement}, 받은 값: ${JSON.stringify(token.$value)})`
-      );
-    }
-  }
-}
-
 /**
  * 부품 토큰 파일이 모드 파일에 모두 등록됐는지, 파일마다 맨 위 그룹이 파일 이름 하나뿐인지 본다. 등록을 빠뜨린 파일은
  * 레시피가 만들어지지 않고, 다크 파일만 빠뜨리면 다크 값이 조용히 라이트 값이 된다.
@@ -410,13 +391,13 @@ function assertComponentFiles(files) {
   }
 }
 
-/** 부품 토큰의 색이 의미 색이나 옛 shadcn 이름을 가리키는지 본다. 팔레트를 바로 가리키거나 값을 직접 적으면 멈춘다. */
+/** 부품 토큰의 색이 의미 색을 가리키는지 본다. 팔레트를 바로 가리키거나 값을 직접 적으면 멈춘다. */
 function assertComponentsUseSemantic(tree) {
   for (const [id, token] of listTokens(tree)) {
     const reference = typeof token.$value === 'string' ? token.$value.match(REFERENCE) : null;
     const isComponent = COMPONENTS.some((name) => id.startsWith(`${name}.`));
 
-    if (isComponent && token.$type === 'color' && !/^(color|shadcn)\./.test(reference?.[1] ?? '')) {
+    if (isComponent && token.$type === 'color' && !/^color\./.test(reference?.[1] ?? '')) {
       fail(id, `부품 토큰의 색은 의미 색을 가리킨다(받은 값: ${JSON.stringify(token.$value)})`);
     }
 
@@ -558,7 +539,6 @@ async function buildModel() {
 
   for (const tree of [lightTree, darkTree]) {
     assertColorsUsePalette(tree);
-    assertShadcnUsesColor(tree);
     assertComponentsUseSemantic(tree);
   }
 
@@ -608,7 +588,7 @@ async function buildModel() {
 function renderCss({ tokens }) {
   const inGroup = (group) => tokens.filter((token) => token.group === group);
   const line = (token) => `  ${token.cssVar}: ${token.value};`;
-  const colors = [...inGroup('color'), ...inGroup('shadcn')];
+  const colors = inGroup('color');
   // 부품 토큰은 CSS 변수로 내보내지 않는다(레시피로 굳힌다)
   const cssTokens = tokens.filter((token) => !COMPONENTS.includes(token.group));
   const lineHeights = new Map(inGroup('line-height').map((token) => [token.name, token]));
@@ -629,7 +609,7 @@ function renderCss({ tokens }) {
   ];
 
   // 블록마다 Tailwind 테마 옵션이 다르다.
-  //   inline: 유틸리티가 --color-<이름>을 거치지 않고 토큰 변수(var(--bui-color-fg-neutral), var(--primary))를 바로 쓴다
+  //   inline: 유틸리티가 --color-<이름>을 거치지 않고 토큰 변수(var(--bui-color-fg-neutral))를 바로 쓴다
   //   (:root, .dark의 값이 모드마다 바뀐다).
   //   static: 쓰는 곳이 없어도 변수를 출력한다. Storybook 토큰 카탈로그가 변수 값을 읽어 그린다.
   //   (옵션 없음): 클래스로 쓰일 때만 변수와 유틸리티가 나온다. 글자 역할은 모두 클래스로 쓴다.
@@ -714,7 +694,7 @@ export interface DesignToken {
   /** 원본에서의 경로(점으로 이음) */
   id: string;
   group: TokenGroup;
-  /** 축 안에서의 이름. Tailwind 클래스의 뒷부분이 된다(의미 색 fg-neutral, 옛 이름 primary, z-nav의 nav) */
+  /** 축 안에서의 이름. Tailwind 클래스의 뒷부분이 된다(의미 색 fg-neutral, z-nav의 nav) */
   name: string;
   /** 글자 역할(text)에서만 값이 있다. 한 역할이 글자 크기, 줄 높이, 두께로 나뉜다 */
   part: 'font-size' | 'line-height' | 'font-weight' | null;

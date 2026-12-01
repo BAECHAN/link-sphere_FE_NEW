@@ -39,33 +39,6 @@
   --color-stroke-informative-solid: var(--bui-color-stroke-informative-solid);
   --color-stroke-warning-solid: var(--bui-color-stroke-warning-solid);
   --color-stroke-focus-ring: var(--bui-color-stroke-focus-ring);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-scrim: var(--scrim);
-  --color-scrim-foreground: var(--scrim-foreground);
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
 }
 
 @theme static {
@@ -226,33 +199,6 @@
   --bui-color-stroke-informative-solid: var(--bui-color-palette-blue-600);
   --bui-color-stroke-warning-solid: var(--bui-color-palette-yellow-500);
   --bui-color-stroke-focus-ring: var(--bui-color-palette-gray-400);
-  --background: var(--bui-color-bg-layer-basement);
-  --foreground: var(--bui-color-fg-neutral);
-  --card: var(--bui-color-bg-layer-default);
-  --card-foreground: var(--bui-color-fg-neutral);
-  --popover: var(--bui-color-bg-layer-floating);
-  --popover-foreground: var(--bui-color-fg-neutral);
-  --primary: var(--bui-color-bg-brand-solid);
-  --primary-foreground: var(--bui-color-fg-on-brand-solid);
-  --secondary: var(--bui-color-bg-neutral-weak);
-  --secondary-foreground: var(--bui-color-palette-gray-900);
-  --muted: var(--bui-color-bg-neutral-muted);
-  --muted-foreground: var(--bui-color-fg-neutral-muted);
-  --accent: var(--bui-color-bg-transparent-pressed);
-  --accent-foreground: var(--bui-color-palette-gray-900);
-  --destructive: var(--bui-color-bg-critical-solid);
-  --destructive-foreground: var(--bui-color-fg-on-critical-solid);
-  --scrim: var(--bui-color-bg-overlay);
-  --scrim-foreground: var(--bui-color-fg-on-overlay);
-  --info: var(--bui-color-bg-informative-solid);
-  --info-foreground: var(--bui-color-fg-on-informative-solid);
-  --warning: var(--bui-color-bg-warning-solid);
-  --warning-foreground: var(--bui-color-fg-on-warning-solid);
-  --success: var(--bui-color-bg-positive-solid);
-  --success-foreground: var(--bui-color-fg-on-positive-solid);
-  --border: var(--bui-color-stroke-neutral-weak);
-  --input: var(--bui-color-palette-gray-200);
-  --ring: var(--bui-color-stroke-focus-ring);
 }
 
 .dark {
@@ -280,24 +226,4 @@
   --bui-color-stroke-critical-solid: var(--bui-color-palette-red-400);
   --bui-color-stroke-informative-solid: var(--bui-color-palette-blue-400);
   --bui-color-stroke-focus-ring: var(--bui-color-palette-gray-500);
-  --background: var(--bui-color-bg-layer-basement);
-  --foreground: var(--bui-color-fg-neutral);
-  --card: var(--bui-color-bg-layer-default);
-  --card-foreground: var(--bui-color-fg-neutral);
-  --popover: var(--bui-color-bg-layer-floating);
-  --popover-foreground: var(--bui-color-fg-neutral);
-  --primary: var(--bui-color-bg-brand-solid);
-  --primary-foreground: var(--bui-color-fg-on-brand-solid);
-  --secondary: var(--bui-color-bg-neutral-weak);
-  --secondary-foreground: var(--bui-color-palette-gray-50);
-  --muted: var(--bui-color-bg-neutral-muted);
-  --muted-foreground: var(--bui-color-fg-neutral-muted);
-  --accent: var(--bui-color-bg-transparent-pressed);
-  --accent-foreground: var(--bui-color-palette-gray-50);
-  --destructive: var(--bui-color-bg-critical-solid);
-  --info: var(--bui-color-bg-informative-solid);
-  --success: var(--bui-color-bg-positive-solid);
-  --border: var(--bui-color-stroke-neutral-weak);
-  --input: var(--bui-color-palette-white-alpha-15);
-  --ring: var(--bui-color-stroke-focus-ring);
 }

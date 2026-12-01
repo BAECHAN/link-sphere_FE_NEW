@@ -101,10 +101,10 @@ export const IconOnly: Story = {
         className="relative size-8 justify-center border-transparent bg-transparent px-0 shadow-none dark:bg-transparent"
         aria-label="정렬 기준 선택, 지금 제목순"
       >
-        <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+        <ArrowUpDown className="h-4 w-4 text-fg-neutral-muted" />
         <span
           aria-hidden="true"
-          className="absolute top-[5px] right-[5px] size-[7px] rounded-full bg-primary"
+          className="absolute top-[5px] right-[5px] size-[7px] rounded-full bg-bg-brand-solid"
         />
       </SelectTrigger>
       <SelectContent align="end">

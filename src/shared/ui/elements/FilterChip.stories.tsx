@@ -14,7 +14,7 @@ const meta = {
   args: {
     label: '북마크한',
     isActive: false,
-    activeClassName: 'bg-primary text-primary-foreground',
+    activeClassName: 'bg-bg-brand-solid text-fg-on-brand-solid',
     onClick: () => {},
   },
 } satisfies Meta<typeof FilterChip>;
@@ -44,25 +44,25 @@ export const ActiveVariants: Story = {
       <FilterChip
         label="카테고리"
         isActive
-        activeClassName="bg-primary text-primary-foreground"
+        activeClassName="bg-bg-brand-solid text-fg-on-brand-solid"
         onClick={() => {}}
       />
       <FilterChip
         label="북마크한"
         isActive
-        activeClassName="bg-warning text-warning-foreground"
+        activeClassName="bg-bg-warning-solid text-fg-on-warning-solid"
         onClick={() => {}}
       />
       <FilterChip
         label="좋아요한"
         isActive
-        activeClassName="bg-destructive text-destructive-foreground"
+        activeClassName="bg-bg-critical-solid text-fg-on-critical-solid"
         onClick={() => {}}
       />
       <FilterChip
         label="내가 작성한"
         isActive
-        activeClassName="bg-info text-info-foreground"
+        activeClassName="bg-bg-informative-solid text-fg-on-informative-solid"
         onClick={() => {}}
       />
       <FilterChip
@@ -81,7 +81,7 @@ function ToggleableChip() {
     <FilterChip
       label="북마크한"
       isActive={isActive}
-      activeClassName="bg-primary text-primary-foreground"
+      activeClassName="bg-bg-brand-solid text-fg-on-brand-solid"
       onClick={() => setIsActive((prev) => !prev)}
     />
   );

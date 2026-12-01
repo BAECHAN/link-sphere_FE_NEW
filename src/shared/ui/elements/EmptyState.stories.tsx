@@ -23,6 +23,6 @@ export const Default: Story = {
 export const WithBorder: Story = {
   args: {
     children: '등록된 링크가 없거나 검색 결과가 없어요.',
-    className: 'border rounded-lg bg-muted/10',
+    className: 'border rounded-lg bg-bg-neutral-muted/10',
   },
 };

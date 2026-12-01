@@ -91,7 +91,7 @@ function WithHiddenErrorMessageStory() {
       <form className="w-80">
         <FormField name="username" label="사용자 이름" hideErrorMessage>
           <Input name="username" placeholder="Enter value..." />
-          <p className="text-sm text-destructive pl-0.5">호출자가 직접 그리는 안내</p>
+          <p className="text-sm text-fg-critical pl-0.5">호출자가 직접 그리는 안내</p>
         </FormField>
       </form>
     </FormProvider>

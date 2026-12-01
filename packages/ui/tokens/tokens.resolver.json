@@ -7,7 +7,6 @@
       "sources": [
         { "$ref": "palette.tokens.json" },
         { "$ref": "color.tokens.json" },
-        { "$ref": "shadcn.tokens.json" },
         { "$ref": "radius.tokens.json" },
         { "$ref": "z-index.tokens.json" },
         { "$ref": "font-size.tokens.json" },
@@ -58,7 +57,6 @@
         "light": [],
         "dark": [
           { "$ref": "color.dark.tokens.json" },
-          { "$ref": "shadcn.dark.tokens.json" },
           { "$ref": "components/button.dark.tokens.json" },
           { "$ref": "components/input.dark.tokens.json" },
           { "$ref": "components/textarea.dark.tokens.json" },
