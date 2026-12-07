@@ -23,10 +23,13 @@ import { useSharedTextUrlSplit } from '@/entities/post/hooks/useSharedTextUrlSpl
 
 type PostSubmitFormError = Extract<PostSubmitErrorResolution, { kind: 'form' }>;
 
-// 떠난 뒤 등록이 실패해 토스트의 [다시 등록하기]로 돌아올 때 실리는 입력과 실패 판정 - 돌아오면 머물렀을 때와
-// 같은 안내를 다시 띄운다(버튼을 누르면 토스트가 닫혀 이유가 함께 사라진다, docs/UNSAVED-CHANGES-GUARD.md §5)
-interface PostCreateLocationState {
+export interface PostCreateLocationState {
+  // 떠난 뒤 등록이 실패해 토스트의 [다시 등록하기]로 돌아올 때 실리는 입력과 실패 판정 - 돌아오면 머물렀을 때와
+  // 같은 안내를 다시 띄운다(버튼을 누르면 토스트가 닫혀 이유가 함께 사라진다, docs/UNSAVED-CHANGES-GUARD.md §5)
   restoredSubmission?: { values: CreatePost; resolution: PostSubmitErrorResolution };
+  // 북마크 화면의 [링크 공유]로 올 때 실리는 폴더 - 북마크 칸을 그 폴더로(빈 목록이면 미분류로) 골라 둔 채 시작한다
+  // (docs/BOOKMARK.md §5 "북마크 화면에서 링크 공유")
+  bookmarkPreset?: { folderIds: string[] };
 }
 
 /** 실패를 고칠 수 있는 입력칸 아래 또는 버튼 위 안내(FormAlert)에 남긴다 */
@@ -61,9 +64,16 @@ export function useCreatePost() {
 
   const { mutateAsync: createPost, isPending: isCreating } = useCreatePostMutation();
 
+  const location = useLocation();
+  const locationState = location.state as PostCreateLocationState | null;
+  const bookmarkPreset = locationState?.bookmarkPreset;
+
+  // 골라 둔 폴더는 기본값에 넣는다 - 입력으로 치지 않아 아무것도 쓰지 않고 나가도 이탈 확인이 뜨지 않는다
   const form = useForm<CreatePost>({
     resolver: zodResolver(createPostSchema),
-    defaultValues: DEFAULT_VALUES,
+    defaultValues: bookmarkPreset
+      ? { ...DEFAULT_VALUES, bookmark: true, folderIds: bookmarkPreset.folderIds }
+      : DEFAULT_VALUES,
     mode: 'onChange',
   });
 
@@ -114,8 +124,7 @@ export function useCreatePost() {
     [form]
   );
 
-  const location = useLocation();
-  const restoredSubmission = (location.state as PostCreateLocationState | null)?.restoredSubmission;
+  const restoredSubmission = locationState?.restoredSubmission;
 
   useEffect(
     function restoreSubmissionAfterLeftPageFailure() {

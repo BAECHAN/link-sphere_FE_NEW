@@ -11,6 +11,14 @@
 
 ### Added
 
+- `bookmark` 폴더 화면 머리의 [링크 공유]로 그 폴더를 골라 둔 채 등록 화면 열기
+  <details><summary>배경·구현</summary>
+
+  폴더에 링크를 넣으려면 하단 탭이나 메뉴로 등록 화면에 가서 북마크 칸을 열고 폴더를 다시 골라야 했다. 이제 북마크 화면 머리(넓은 화면은 정렬 왼쪽의 테두리 버튼, 좁은 화면은 연필과 ↕ 사이의 44px ＋ 아이콘)를 누르면 등록 화면의 북마크 칸에 그 폴더가, "전체"·"미분류"에서는 "미분류"가 골라져 있다. 폴더는 이동 상태(`location.state`의 `bookmarkPreset`)로 넘기고 폼 기본값에 넣어, 아무것도 쓰지 않고 나가도 이탈 확인이 뜨지 않는다. 등록 화면에서 새로고침해 폴더 목록 캐시가 비어도 이름이 "미분류"로 잘못 보이지 않게, 폴더를 골라 둔 채 들어오면 칸을 열기 전에도 목록을 받는다. 공개 여부 기본값과 등록 뒤 피드 이동은 그대로다. 버튼 자리·문구·"전체"에서 고를 값은 사용자가 미리보기를 보고 정했다. 계획은 [`docs/plans/2026-12-07-bookmark-page-submit-link.md`](docs/plans/2026-12-07-bookmark-page-submit-link.md).
+  (`pages/bookmark/BookmarkPage.tsx`, `pages/bookmark/hooks/useBookmarkPage.ts`, `features/post/create/hooks/useCreatePost.ts`, `features/post/create/hooks/usePostCreateBookmarkFolderField.ts`, `shared/config/texts.ts`, `docs/BOOKMARK.md`, [PR #719](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/719))
+
+  </details>
+
 - `post` URL 앞에 장소명 등이 붙은 공유 문구를 넣으면 URL과 제목으로 나누기
   <details><summary>배경·구현</summary>
 

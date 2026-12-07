@@ -418,6 +418,9 @@ export const TEXTS = {
       // 이름 글자 수(0 / 15) 뒤에 붙는다 - 앞뒤 공백을 뺀 코드포인트로 센다(BookmarkFolderUtil.nameLength)
       nameCountSuffix: '자',
       sortPlaceholder: '정렬',
+      // 폴더 화면 머리의 등록 화면 입구 - 메뉴·피드의 같은 화면 입구(nav.submit, post.list.submit)와 같은 이름. 폰에서는 ＋
+      // 아이콘만 보여 이 글자가 버튼 이름(aria-label)이 된다
+      submitLink: '링크 공유',
       selectorTitle: '북마크에 저장',
       selectorDescription: '폴더를 탭하면 바로 저장돼요.',
       recentSection: '최근 저장한 폴더',

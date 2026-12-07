@@ -9,7 +9,10 @@ import { createTestQueryClient } from '@/test/utils';
 import { API_BASE_URL, API_ENDPOINTS, IDEMPOTENCY_KEY_HEADER } from '@/shared/config/api';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
-import { useCreatePost } from '@/features/post/create/hooks/useCreatePost';
+import {
+  useCreatePost,
+  type PostCreateLocationState,
+} from '@/features/post/create/hooks/useCreatePost';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { NavigationService } from '@/shared/lib/router/navigation';
@@ -25,11 +28,15 @@ vi.mock('react-router-dom', async (importOriginal) => {
 const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
 const SUBMITTED_URL = 'https://example.com/article';
 
-function createWrapper(queryClient: QueryClient) {
+function createWrapper(queryClient: QueryClient, locationState?: PostCreateLocationState) {
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter>{children}</MemoryRouter>
+        <MemoryRouter
+          initialEntries={[{ pathname: ROUTES_PATHS.POST.SUBMIT, state: locationState ?? null }]}
+        >
+          {children}
+        </MemoryRouter>
       </QueryClientProvider>
     );
   };
@@ -246,5 +253,58 @@ describe('useCreatePost', () => {
     expect(result.current.form.getValues('url')).toBe(SUBMITTED_URL);
 
     dialogSpy.mockRestore();
+  });
+
+  describe('북마크 화면에서 넘겨 온 폴더(bookmarkPreset)', () => {
+    it('넘겨 온 값이 없으면 지금처럼 북마크 안 함으로 시작한다', () => {
+      const { result } = renderHook(() => useCreatePost(), {
+        wrapper: createWrapper(createTestQueryClient()),
+      });
+
+      expect(result.current.form.getValues('bookmark')).toBe(false);
+      expect(result.current.form.getValues('folderIds')).toEqual([]);
+    });
+
+    it('폴더를 넘겨 오면 그 폴더에 북마크하는 값으로 시작하고, 작성 중으로 치지 않는다', () => {
+      const { result } = renderHook(() => useCreatePost(), {
+        wrapper: createWrapper(createTestQueryClient(), {
+          bookmarkPreset: { folderIds: ['folder-a'] },
+        }),
+      });
+
+      expect(result.current.form.getValues('bookmark')).toBe(true);
+      expect(result.current.form.getValues('folderIds')).toEqual(['folder-a']);
+      // 기본값이라 아무것도 입력하지 않고 나가면 이탈 확인이 뜨지 않는다
+      expect(result.current.form.formState.isDirty).toBe(false);
+    });
+
+    it('빈 폴더 목록을 넘겨 오면(전체·미분류) 미분류로 북마크하는 값으로 시작한다', () => {
+      const { result } = renderHook(() => useCreatePost(), {
+        wrapper: createWrapper(createTestQueryClient(), { bookmarkPreset: { folderIds: [] } }),
+      });
+
+      expect(result.current.form.getValues('bookmark')).toBe(true);
+      expect(result.current.form.getValues('folderIds')).toEqual([]);
+    });
+
+    it('그대로 등록하면 넘겨 온 폴더로 북마크하는 요청을 보낸다', async () => {
+      let body: unknown;
+      server.use(
+        http.post(url(API_ENDPOINTS.post.base), async ({ request }) => {
+          body = await request.json();
+
+          return HttpResponse.json({ status: 500, code: 'INTERNAL_SERVER_ERROR' }, { status: 500 });
+        })
+      );
+      const { result } = renderHook(() => useCreatePost(), {
+        wrapper: createWrapper(createTestQueryClient(), {
+          bookmarkPreset: { folderIds: ['folder-a'] },
+        }),
+      });
+
+      await fillAndSubmit(result);
+
+      expect(body).toMatchObject({ bookmark: true, folderIds: ['folder-a'] });
+    });
   });
 });
