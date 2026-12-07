@@ -927,3 +927,194 @@ describe('PostCardBookmarkFolderDialog', () => {
     });
   });
 });
+
+describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', () => {
+  const NEW_FOLDER_ID = 'folder-uuid-new';
+  // 검색칸 기준(9개) 이상 + 최근 구획이 뜨도록 lastUsedAt 3개
+  const searchFoldersResponse: BookmarkFolderListResponse = {
+    folders: [
+      { id: FOLDER_A, name: '개발', sortOrder: 0, bookmarkCount: 2, lastUsedAt: '2025-01-05' },
+      { id: FOLDER_B, name: '여행 계획', sortOrder: 1, bookmarkCount: 4, lastUsedAt: '2025-01-04' },
+      { id: 'f-c', name: '해외여행', sortOrder: 2, bookmarkCount: 1, lastUsedAt: '2025-01-03' },
+      { id: 'f-d', name: '디자인', sortOrder: 3, bookmarkCount: 0 },
+      { id: 'f-e', name: '읽을거리', sortOrder: 4, bookmarkCount: 0 },
+      { id: 'f-f', name: '요리', sortOrder: 5, bookmarkCount: 0 },
+      { id: 'f-g', name: '음악', sortOrder: 6, bookmarkCount: 0 },
+      { id: 'f-h', name: '운동', sortOrder: 7, bookmarkCount: 0 },
+      { id: 'f-i', name: '기타', sortOrder: 8, bookmarkCount: 0 },
+    ],
+    uncategorizedCount: 1,
+  };
+
+  const searchBox = () => screen.getByRole('textbox', { name: TEXTS.ariaLabels.folderNameSearch });
+
+  function useFolderList(response: BookmarkFolderListResponse) {
+    server.use(
+      http.get(url(API_ENDPOINTS.bookmark.folders), () =>
+        HttpResponse.json(
+          { status: 200, message: 'ok', data: response, timestamp: '' },
+          { status: 200 }
+        )
+      )
+    );
+  }
+
+  beforeEach(() => {
+    useFolderList(searchFoldersResponse);
+  });
+
+  it('폴더가 8개면 검색칸이 없다', async () => {
+    useFolderList({ ...searchFoldersResponse, folders: searchFoldersResponse.folders.slice(0, 8) });
+    renderDialog();
+
+    await waitFor(() => expect(screen.getByText('운동')).toBeInTheDocument());
+    expect(
+      screen.queryByRole('textbox', { name: TEXTS.ariaLabels.folderNameSearch })
+    ).not.toBeInTheDocument();
+  });
+
+  it('검색하면 최근 구획·내 폴더 제목·미분류 없이 맞는 폴더만 한 번씩 보인다', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    await waitFor(() =>
+      expect(screen.getByText(TEXTS.bookmark.folder.recentSection)).toBeInTheDocument()
+    );
+    expect(screen.getAllByText('여행 계획')).toHaveLength(2);
+
+    await user.type(searchBox(), '여행');
+
+    expect(screen.getAllByText('여행 계획')).toHaveLength(1);
+    expect(screen.getByText('해외여행')).toBeInTheDocument();
+    expect(screen.queryByText('개발')).not.toBeInTheDocument();
+    expect(screen.queryByText(TEXTS.bookmark.folder.recentSection)).not.toBeInTheDocument();
+    expect(screen.queryByText(TEXTS.bookmark.folder.myFolders)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^미분류/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      TEXTS.ariaLabels.folderSearchResultCount(2)
+    );
+  });
+
+  it('미분류도 이름이 맞으면 보인다', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    await waitFor(() => expect(searchBox()).toBeInTheDocument());
+    await user.type(searchBox(), '미분');
+
+    expect(screen.getByRole('button', { name: /^미분류/ })).toBeInTheDocument();
+    expect(screen.queryByText(TEXTS.bookmark.folder.searchNoMatch('미분'))).not.toBeInTheDocument();
+  });
+
+  it('ESC는 검색어를 먼저 지우고, 비어 있을 때 한 번 더 누르면 닫는다', async () => {
+    const user = userEvent.setup();
+    const { onOpenChange } = renderDialog();
+
+    await waitFor(() => expect(searchBox()).toBeInTheDocument());
+    await user.type(searchBox(), '여행');
+    await user.keyboard('{Escape}');
+
+    expect(searchBox()).toHaveValue('');
+    // 검색이 풀려 최근 구획과 본 목록에 다시 두 번 보인다
+    expect(screen.getAllByText('개발')).toHaveLength(2);
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+
+    await user.keyboard('{Escape}');
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('Enter는 검색칸에서 커서만 빼고(화면 키보드 내림) 걸러진 목록은 그대로, 저장하지 않는다', async () => {
+    const user = userEvent.setup();
+    const { onOpenChange } = renderDialog();
+
+    await waitFor(() => expect(searchBox()).toBeInTheDocument());
+    await user.type(searchBox(), '여행');
+    await user.keyboard('{Enter}');
+
+    expect(searchBox()).not.toHaveFocus();
+    expect(searchBox()).toHaveValue('여행');
+    expect(screen.getAllByText('여행 계획')).toHaveLength(1);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('맞는 폴더가 없으면 그 이름으로 만들고 바로 그 폴더에 저장한다', async () => {
+    const user = userEvent.setup();
+    let createdName: string | undefined;
+    let savedToNewFolder = false;
+    server.use(
+      http.post(url(API_ENDPOINTS.bookmark.folders), async ({ request }) => {
+        createdName = ((await request.json()) as { name: string }).name;
+        return HttpResponse.json(
+          {
+            status: 201,
+            message: 'ok',
+            data: { id: NEW_FOLDER_ID, name: createdName, sortOrder: 9, bookmarkCount: 0 },
+            timestamp: '',
+          },
+          { status: 201 }
+        );
+      }),
+      http.post(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, NEW_FOLDER_ID)), () => {
+        savedToNewFolder = true;
+        return HttpResponse.json(
+          {
+            status: 200,
+            message: 'ok',
+            data: bookmarkFoldersResponse([FOLDER_A, NEW_FOLDER_ID]),
+            timestamp: '',
+          },
+          { status: 200 }
+        );
+      })
+    );
+    const { onOpenChange } = renderDialog();
+
+    await waitFor(() => expect(searchBox()).toBeInTheDocument());
+    await user.type(searchBox(), ' 제주도 ');
+
+    expect(screen.getByText(TEXTS.bookmark.folder.searchNoMatch('제주도'))).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: TEXTS.bookmark.folder.createFromQuery('제주도') })
+    );
+
+    await waitFor(() => expect(savedToNewFolder).toBe(true));
+    expect(createdName).toBe('제주도');
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  });
+
+  it('검색어가 폴더 이름 상한을 넘으면 만들기 대신 이유를 보인다', async () => {
+    const user = userEvent.setup();
+    const longQuery = '가'.repeat(16);
+    renderDialog();
+
+    await waitFor(() => expect(searchBox()).toBeInTheDocument());
+    await user.type(searchBox(), longQuery);
+
+    expect(screen.getByText(TEXTS.validation.folderNameTooLong(15, 16))).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: TEXTS.bookmark.folder.createFromQuery(longQuery) })
+    ).not.toBeInTheDocument();
+  });
+
+  it('닫았다 다시 열면 검색어가 비어 있다', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderDialog();
+
+    await waitFor(() => expect(searchBox()).toBeInTheDocument());
+    await user.type(searchBox(), '여행');
+
+    const props = {
+      postId: POST_ID,
+      isBookmarked: true,
+      bookmarkFolderIds: [FOLDER_A],
+      onOpenChange: vi.fn(),
+      renderFolderSelect,
+    };
+    rerender(<PostCardBookmarkFolderDialog {...props} open={false} />);
+    rerender(<PostCardBookmarkFolderDialog {...props} open />);
+
+    await waitFor(() => expect(searchBox()).toHaveValue(''));
+    expect(screen.getAllByText('개발')).toHaveLength(2);
+  });
+});

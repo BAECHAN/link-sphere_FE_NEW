@@ -49,6 +49,7 @@ export const TEXTS = {
     message: '메시지를 입력하세요.',
     postSearch: '키워드나 @카테고리, #닉네임으로 검색',
     bookmarkSearch: '북마크 내 검색',
+    folderNameSearch: '폴더 이름 검색',
   },
   buttons: {
     retry: '다시 시도',
@@ -424,6 +425,9 @@ export const TEXTS = {
       selectorTitle: '북마크에 저장',
       selectorDescription: '폴더를 탭하면 바로 저장돼요.',
       recentSection: '최근 저장한 폴더',
+      // 폴더 이름 검색 결과가 없을 때 - 받침에 따라 바뀌는 조사(와/과)를 피해 "에"를 쓴다
+      searchNoMatch: (query: string) => `"${query}"에 맞는 폴더가 없어요.`,
+      createFromQuery: (name: string) => `"${name}" 폴더 만들기`,
       listLoadFailed: '폴더 목록을 불러오지 못했어요.',
       pin: '고정',
       unpin: '고정 해제',
@@ -837,6 +841,9 @@ export const TEXTS = {
     folderMenu: '폴더 메뉴',
     // 본 목록 행의 고정 아이콘 — 아이콘만으로는 스크린리더가 고정 여부를 알 수 없다
     folderPinned: '고정됨',
+    folderNameSearch: '폴더 이름 검색',
+    // 폴더 이름 검색 결과 수 — 걸러질 때마다 화면 읽기 프로그램이 읽는다(role="status")
+    folderSearchResultCount: (count: number) => `맞는 폴더 ${count}개`,
     close: '닫기',
     backToFolderList: '폴더 목록으로',
     bookmarkChange: '북마크 폴더 변경',

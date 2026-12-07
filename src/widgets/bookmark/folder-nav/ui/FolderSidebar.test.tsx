@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, screen, waitFor } from '@testing-library/react';
 import { onlineManager } from '@tanstack/react-query';
 import { http, HttpResponse } from 'msw';
@@ -7,6 +7,8 @@ import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { mockBookmarkFolderListResponse } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
+import { bookmarkFolderKeys } from '@/entities/bookmark/folder/api/bookmark-folder.keys';
+import type { BookmarkFolderListResponse } from '@/entities/bookmark/folder/model/bookmark-folder.dto';
 import { FolderSidebar } from '@/widgets/bookmark/folder-nav/ui/FolderSidebar';
 
 const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
@@ -81,5 +83,142 @@ describe('FolderSidebar — 폴더 목록을 받지 못했을 때', () => {
 
     await waitFor(() => expect(screen.getByText('개발')).toBeInTheDocument());
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+});
+
+describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', () => {
+  const names = [
+    '개발',
+    '여행 계획',
+    '해외여행',
+    '디자인',
+    '읽을거리',
+    '요리',
+    '음악',
+    '운동',
+    '기타',
+  ];
+  const folderList = {
+    folders: names.map((name, index) => ({
+      id: `f-${index}`,
+      name,
+      sortOrder: index,
+      bookmarkCount: 0,
+    })),
+    uncategorizedCount: 1,
+  };
+
+  const searchBox = () => screen.getByRole('textbox', { name: TEXTS.ariaLabels.folderNameSearch });
+
+  beforeEach(() => {
+    server.use(
+      http.get(url(API_ENDPOINTS.bookmark.folders), () =>
+        HttpResponse.json(
+          { status: 200, message: 'ok', data: folderList, timestamp: '' },
+          { status: 200 }
+        )
+      )
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('"내 폴더" 목록만 거르고 전체·미분류·새 폴더 만들기는 그대로 둔다', async () => {
+    const user = userEvent.setup();
+    renderFolderSidebar();
+
+    await waitFor(() => expect(searchBox()).toBeInTheDocument());
+    await user.type(searchBox(), '여행');
+
+    expect(screen.getByText('여행 계획')).toBeInTheDocument();
+    expect(screen.getByText('해외여행')).toBeInTheDocument();
+    expect(screen.queryByText('개발')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: TEXTS.bookmark.folder.all })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^미분류/ })).toBeInTheDocument();
+    expect(screen.getByText(TEXTS.bookmark.folder.myFolders)).toBeInTheDocument();
+  });
+
+  it('ESC를 누르면 검색어를 지우고 목록을 다시 다 보인다', async () => {
+    const user = userEvent.setup();
+    renderFolderSidebar();
+
+    await waitFor(() => expect(searchBox()).toBeInTheDocument());
+    await user.type(searchBox(), '여행');
+    await user.keyboard('{Escape}');
+
+    expect(searchBox()).toHaveValue('');
+    expect(screen.getByText('개발')).toBeInTheDocument();
+  });
+
+  // 걸러진 목록에서도 고정·해제로 순서가 바뀌면 포커스가 든 행으로 따라간다(useFollowFocusOnReorder)
+  it('검색 중 고정으로 순서가 바뀌면 포커스가 든 행으로 스크롤한다', async () => {
+    const user = userEvent.setup();
+    const scrolled: Element[] = [];
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+      scrolled.push(this);
+    });
+    const { queryClient } = renderFolderSidebar();
+
+    await waitFor(() => expect(searchBox()).toBeInTheDocument());
+    await user.type(searchBox(), '여행');
+    const overseasRow = screen.getByRole('button', { name: /^해외여행/ });
+    overseasRow.focus();
+    scrolled.length = 0;
+
+    // 고정 요청이 성공했을 때 캐시가 바뀌는 모습(patchFolderPinnedAt)과 같게 pinnedAt만 채운다
+    act(() => {
+      queryClient.setQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list, (oldData) =>
+        oldData
+          ? {
+              ...oldData,
+              folders: oldData.folders.map((folder) =>
+                folder.name === '해외여행'
+                  ? { ...folder, pinnedAt: '2026-12-07T00:00:00Z' }
+                  : folder
+              ),
+            }
+          : oldData
+      );
+    });
+
+    await waitFor(() => expect(scrolled).toHaveLength(1));
+    expect(scrolled[0]?.contains(document.activeElement)).toBe(true);
+    expect(scrolled[0]).toHaveTextContent('해외여행');
+  });
+
+  it('맞는 폴더가 없으면 그 이름으로 만들고 검색을 푼다', async () => {
+    const user = userEvent.setup();
+    let createdName: string | undefined;
+    server.use(
+      http.post(url(API_ENDPOINTS.bookmark.folders), async ({ request }) => {
+        createdName = ((await request.json()) as { name: string }).name;
+        return HttpResponse.json(
+          {
+            status: 201,
+            message: 'ok',
+            data: { id: 'f-new', name: createdName, sortOrder: 9, bookmarkCount: 0 },
+            timestamp: '',
+          },
+          { status: 201 }
+        );
+      })
+    );
+    renderFolderSidebar();
+
+    await waitFor(() => expect(searchBox()).toBeInTheDocument());
+    await user.type(searchBox(), '제주도');
+
+    expect(screen.getByText(TEXTS.bookmark.folder.searchNoMatch('제주도'))).toBeInTheDocument();
+    // "내 폴더" 라벨은 결과가 없어도 남는다 - 검색칸이 그 아래에 있다
+    expect(screen.getByText(TEXTS.bookmark.folder.myFolders)).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: TEXTS.bookmark.folder.createFromQuery('제주도') })
+    );
+
+    await waitFor(() => expect(searchBox()).toHaveValue(''));
+    expect(createdName).toBe('제주도');
+    expect(screen.getByText('개발')).toBeInTheDocument();
   });
 });

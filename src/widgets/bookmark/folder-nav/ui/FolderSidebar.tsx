@@ -1,7 +1,17 @@
-import { Bookmark, Folder as FolderIcon, Inbox, Loader2, Pin, Plus, RotateCw } from 'lucide-react';
+import {
+  Bookmark,
+  Folder as FolderIcon,
+  FolderPlus,
+  Inbox,
+  Loader2,
+  Pin,
+  Plus,
+  RotateCw,
+} from 'lucide-react';
 import { Button } from '@baechan/ui/atoms/button';
 import { Divider } from '@/shared/ui/atoms/divider';
 import { Input } from '@/shared/ui/atoms/input';
+import { SearchInput } from '@/shared/ui/elements/SearchInput';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { DropdownMenuItem } from '@/shared/ui/atoms/dropdown-menu';
 import { KebabMenu } from '@/shared/ui/elements/KebabMenu';
@@ -15,6 +25,7 @@ import {
   BookmarkFolderSort,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { BOOKMARK_FOLDER_NAME_MAX_LENGTH } from '@/entities/bookmark/folder/config/bookmark-folder.contract';
+import { BookmarkFolderUtil } from '@/entities/bookmark/folder/utils/bookmark-folder.util';
 import {
   useCreateFolderInput,
   useFolderItem,
@@ -41,6 +52,7 @@ export function FolderSidebar({
 }: FolderSidebarProps) {
   const {
     folderList,
+    hasFolders,
     folderListRef,
     uncategorizedCount,
     recentFolderList,
@@ -48,6 +60,13 @@ export function FolderSidebar({
     isFolderListFailed,
     retryFolderList,
     prefetchFolder,
+    searchQuery,
+    setSearchQuery,
+    clearSearch,
+    showSearch,
+    hasNoSearchResult,
+    isCreatingFromQuery,
+    createFromQuery,
   } = useFolderSidebar(sort, search);
 
   return (
@@ -110,9 +129,34 @@ export function FolderSidebar({
         {/* "내 폴더" 라벨 — 섹션 헤더처럼 상단에 고정한다. 스크롤 영역엔 폴더 행만 남긴다
             (2026-09-22) — 전에는 라벨이 스크롤 영역 안에 있어 스크롤하면 라벨도 같이
             밀려 올라갔다. */}
-        {(folderList?.length ?? 0) > 0 && (
+        {hasFolders && (
           <div className="px-3 pt-1 pb-1 text-group-label text-fg-neutral-muted select-none">
             {TEXTS.bookmark.folder.myFolders}
+          </div>
+        )}
+
+        {/* 폴더 이름 검색 — 폴더가 많을 때만, 걸러지는 "내 폴더" 목록 바로 위(2026-12-07 사용자 선택,
+            docs/BOOKMARK.md §5 "폴더 이름 검색"). 북마크 페이지의 글 검색(?q=)과 따로 화면 안에서만 든다 */}
+        {showSearch && (
+          <div className="px-2 pb-1">
+            <SearchInput
+              aria-label={TEXTS.ariaLabels.folderNameSearch}
+              placeholder={TEXTS.placeholders.folderNameSearch}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onClear={clearSearch}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  clearSearch();
+                }
+              }}
+            />
+            {/* 걸러질 때마다 결과 수를 읽어 준다 */}
+            <p role="status" className="sr-only">
+              {searchQuery.trim()
+                ? TEXTS.ariaLabels.folderSearchResultCount(folderList?.length ?? 0)
+                : ''}
+            </p>
           </div>
         )}
       </div>
@@ -142,6 +186,14 @@ export function FolderSidebar({
             ))
           )}
         </div>
+
+        {hasNoSearchResult && (
+          <NoMatchItem
+            query={searchQuery}
+            isCreating={isCreatingFromQuery}
+            onCreate={createFromQuery}
+          />
+        )}
 
         {/* 폴더 목록을 받지 못했을 때 — 폴더 자리에만 안내와 다시 시도를 둔다. 폴더 선택 창과 같은 모양이고,
             "내 폴더" 라벨은 위 조건 그대로 감춘다(2026-11-03 사용자 선택, docs/BOOKMARK.md "사이드바·모바일 폴더
@@ -348,6 +400,49 @@ function FolderItem({ folder, selected, onClick, onDeleted, onPrefetch }: Folder
           {TEXTS.buttons.delete}
         </DropdownMenuItem>
       </KebabMenu>
+    </div>
+  );
+}
+
+interface NoMatchItemProps {
+  query: string;
+  isCreating: boolean;
+  onCreate: () => void;
+}
+
+// 폴더 이름 검색 결과가 없을 때 — 그 이름으로 만드는 버튼을 둔다. 폴더 이름 상한을 넘는 검색어는 만들 수 없어 버튼
+// 대신 이유를 보인다(저장 모달의 NoMatchRow와 같음, docs/BOOKMARK.md §5 "폴더 이름 검색")
+function NoMatchItem({ query, isCreating, onCreate }: NoMatchItemProps) {
+  const name = query.trim();
+  const nameError = BookmarkFolderUtil.nameLengthError(name);
+
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="px-3 pt-2 text-sm text-fg-neutral-muted">
+        {TEXTS.bookmark.folder.searchNoMatch(name)}
+      </p>
+      {nameError ? (
+        <p className="px-3 text-xs text-fg-critical">{nameError}</p>
+      ) : (
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={onCreate}
+          disabled={isCreating}
+          className="h-auto min-h-11 justify-start gap-3 px-3 py-2 text-sm md:pointer-fine:min-h-0"
+        >
+          <span className="text-fg-neutral-muted">
+            {isCreating ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <FolderPlus className="h-4 w-4" />
+            )}
+          </span>
+          <span className="min-w-0 flex-1 text-left whitespace-normal">
+            {TEXTS.bookmark.folder.createFromQuery(name)}
+          </span>
+        </Button>
+      )}
     </div>
   );
 }

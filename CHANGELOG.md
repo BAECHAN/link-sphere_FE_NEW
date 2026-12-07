@@ -11,6 +11,14 @@
 
 ### Added
 
+- `bookmark` 폴더가 9개 이상이면 저장 창·사이드바에서 폴더 이름으로 검색
+  <details><summary>배경·구현</summary>
+
+  폴더가 많아지면 원하는 폴더가 한눈에 안 들어온다는 요청이었다(운영 기준 최대 26개). 폴더가 9개 이상이면 북마크 저장 창의 제목 아래와 데스크톱 북마크 페이지 사이드바의 "내 폴더" 아래에 폴더 이름 검색칸이 생긴다. 9는 데스크톱 저장 창 목록에 한 번에 보이는 줄 수다. 폴더 목록은 이미 전부 받아 두므로 화면에서 대소문자·공백을 무시하고 부분 일치로 거르고, 서버 요청은 늘지 않는다. 저장 창은 검색 중 최근 구획·"내 폴더" 제목을 없애고 맞는 폴더만 한 번씩 보이며, 미분류도 이름이 맞을 때만 보인다. 맞는 폴더가 없으면 `"검색어" 폴더 만들기`로 만들고 바로 그 폴더에 저장한다(사이드바는 만들고 검색을 푼다). 저장 창의 ESC는 검색어를 먼저 지우고, 창을 닫으면 검색어가 지워진다. 저장 창 검색칸의 Enter는 첫 결과에 저장하지 않고 커서만 빼 화면 키보드를 내린다. 사이드바 검색칸의 ESC도 검색어를 지운다. 검색칸이 있으면 데스크톱 저장 창 목록을 384px로 고정해 걸러져도 창이 움직이지 않는다. 모바일 폴더 카드 목록에는 두지 않았다. 계획은 [`docs/plans/2026-12-07-bookmark-folder-name-search.md`](docs/plans/2026-12-07-bookmark-folder-name-search.md), 동작은 `docs/BOOKMARK.md` §5 "폴더 이름 검색".
+  (`entities/bookmark/folder/hooks/useFolderNameSearch.ts`(신규), `entities/bookmark/folder/hooks/useCreateFolderFromQuery.ts`(신규), `entities/bookmark/folder/utils/bookmark-folder.util.ts`, `entities/bookmark/folder/config/bookmark-folder.const.ts`, `features/bookmark/select/hooks/useBookmarkFolderSelect.ts`, `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `widgets/bookmark/folder-nav/hooks/useFolderSidebar.ts`, `widgets/bookmark/folder-nav/ui/FolderSidebar.tsx`, `shared/config/texts.ts`, `e2e/bookmark-folder-dialog.spec.ts`, `docs/BOOKMARK.md`, [PR #720](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/720))
+
+  </details>
+
 - `bookmark` 폴더 화면 머리의 [링크 공유]로 그 폴더를 골라 둔 채 등록 화면 열기
   <details><summary>배경·구현</summary>
 
