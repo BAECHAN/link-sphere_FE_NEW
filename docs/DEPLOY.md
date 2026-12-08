@@ -248,6 +248,12 @@ PR 하나(`npm` 그룹)로 묶어 올린다(2026-11-12 도입). 위 절처럼 �
   (`package.json`은 안 바뀐다). 부모가 범위를 막아 안 풀리는 것은 `pnpm-workspace.yaml`의 `overrides`에 이유와
   지울 조건을 적어 올린다 — 2026-11-16에 minimatch 10.x(typescript-estree·glob 13·stryker가 10 계열에 묶음)와
   qs(typed-rest-client 2.3.1이 6.15.1로 고정)가 그랬다.
+  - 작업 공간이 된 뒤(2026-11-20)에는 이 명령이 그대로 통하지 않는다. 2026-12-07 pnpm 10.20.0에서 websocket-driver
+    0.7.5 → 0.8.3(부모 faye-websocket 0.11.4가 `>=0.5.1`이라 범위는 열려 있음)으로 시험했다. `-r` 없이, 또는
+    `--filter link-sphere-fe`로 돌리면 대상은 그대로이고 상관없는 storybook·ws 사본만 락에 더해진다. `-r`을 붙이면
+    대상은 오르지만 `packages/ui`의 `react: '>=18'`까지 19.3.1로 다시 풀린다. 그래서 그날은 `-r`로 만든 락에서
+    대상 패키지의 줄(버전·무결성 해시·엔진·의존성)만 원래 락에 옮겼다. 해시가 `npm view <패키지>@<버전> dist.integrity`와
+    같은지, `pnpm install --frozen-lockfile`이 통과하고 `pnpm install`이 락을 다시 쓰지 않는지 확인한다.
 - **열어 둔 알림: basic-ftp 5.3.1.** 고친 버전이 6.x인데 get-uri 최신 8.0.1도 `basic-ftp ^5.3.1`이고
   @lhci/cli 최신 0.16.1도 `proxy-agent ^6.5.0`이라 부모를 올려도 풀리지 않는다(2026-11-16 `npm view`). Lighthouse CI의
   프록시 에이전트가 FTP를 쓰는 경로는 이 레포에서 쓰지 않아, get-uri가 5.x용인 채 6.x를 강제하지 않고 열어 둔다.

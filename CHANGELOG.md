@@ -793,6 +793,13 @@
 
 ### Security
 
+- `shared` websocket-driver를 0.8.3으로 올리고 React Router ReDoS 권고는 예외로 둠
+  <details><summary>배경·구현</summary>
+
+  2026-12-01에 공개된 high 권고 2건으로 PR CI의 운영 의존성 감사(`pnpm audit --prod --audit-level=high`)가 모든 PR에서 실패했다. 하나는 Firebase(`@firebase/database` › `faye-websocket` 0.11.4)를 따라 설치되는 websocket-driver 0.7.5다. 부모 범위가 `>=0.5.1`이라 락만 0.8.3으로 올렸다(그 의존성 websocket-extensions도 0.1.4 → 0.3.0). `package.json`은 바뀌지 않는다. 다른 하나는 React Router 경로 매칭의 뒤 슬래시 처리 ReDoS([GHSA-x8j4-g9rr-8j87](https://github.com/advisories/GHSA-x8j4-g9rr-8j87))다. 고친 버전이 7.18.3·8.3.1뿐이고 6.x 패치가 없다. 이 앱은 경로 매칭이 브라우저에서만 돌아 영향이 그 주소를 연 사람의 탭 하나에 그친다. 그래서 무시 목록 기준에 "영향이 그 탭에 그치고 고친 버전이 올리지 않기로 한 메이저에만 있음"을 더하고(사용자 결정) 이 권고를 넣었다. 6.x 패치가 나오거나 v7로 옮기면 지운다. 작업 공간이 된 뒤로 `pnpm update --depth Infinity <패키지>`가 간접 의존성을 올리지 못하는 것도 이때 확인해 절차 문서에 적었다. (`pnpm-lock.yaml`, `pnpm-workspace.yaml`, `docs/CI-CHECK-GATE.md`, `docs/DEPLOY.md`, [PR #721](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/721))
+
+  </details>
+
 - `shared` React Router를 6.30.6으로 올려 열린 리다이렉트 권고 2건을 막음
   <details><summary>배경·구현</summary>
 
