@@ -2,6 +2,7 @@ import { test, expect } from './fixtures/auth.fixture';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
+import { mockCategoryOptions } from './mocks/common.mock';
 import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
@@ -57,6 +58,33 @@ test.describe('모바일 — 북마크 폴더 drill-down', () => {
     await expect(page).toHaveURL(/\/bookmark$/);
     await expect(
       page.getByRole('heading', { level: 1, name: TEXTS.bookmark.folder.pageTitle })
+    ).toBeVisible();
+  });
+});
+
+test.describe('모바일 — 북마크 화면에서 링크 공유', () => {
+  test.beforeEach(async ({ page }) => {
+    await installCatchAll(page);
+    await mockAuthRefresh(page);
+    await mockAccountQuery(page);
+    await mockCategoryOptions(page);
+    await mockBookmarkFolderList(page);
+    await mockBookmarkFolderPosts(page);
+  });
+
+  test('폴더 화면 머리의 ＋ 아이콘을 누르면 그 폴더가 북마크 칸에 골라진 등록 화면이 열린다', async ({
+    page,
+  }) => {
+    await page.goto(`/bookmark?folder=${mockBookmarkFolder.id}`);
+    await expect(
+      page.getByRole('heading', { level: 1, name: mockBookmarkFolder.name })
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: TEXTS.bookmark.folder.submitLink }).click();
+
+    await expect(page).toHaveURL(/\/post\/submit$/);
+    await expect(
+      page.locator('form').getByRole('button', { name: mockBookmarkFolder.name })
     ).toBeVisible();
   });
 });

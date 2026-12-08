@@ -64,8 +64,8 @@ const DEFAULT_VALUES: CreatePost = {
 
 // PostCreateBookmarkFolderField 는 자체 useForm 없이 useFormContext 로만 동작하므로,
 // 등록 폼(useCreatePost)을 흉내 낸 최소 harness로 감싸고 현재 폼 값을 화면에 노출해 검증한다.
-function Harness() {
-  const form = useForm<CreatePost>({ defaultValues: DEFAULT_VALUES });
+function Harness({ defaultValues = DEFAULT_VALUES }: { defaultValues?: CreatePost }) {
+  const form = useForm<CreatePost>({ defaultValues });
   const bookmark = useWatch({ control: form.control, name: 'bookmark' });
   const folderIds = useWatch({ control: form.control, name: 'folderIds' });
 
@@ -78,8 +78,8 @@ function Harness() {
   );
 }
 
-function renderField() {
-  return renderWithDataRouter(<Harness />);
+function renderField(defaultValues?: CreatePost) {
+  return renderWithDataRouter(<Harness defaultValues={defaultValues} />);
 }
 
 // 트리거 버튼도 선택된 폴더/미분류와 같은 텍스트를 표시하므로, 다이얼로그 안의 행만 좁혀서 조회한다.
@@ -101,6 +101,31 @@ beforeEach(() => {
 });
 
 describe('PostCreateBookmarkFolderField', () => {
+  it('폴더를 미리 고르지 않았으면 창을 열기 전에는 폴더 목록을 요청하지 않는다', async () => {
+    let requestCount = 0;
+    server.use(
+      http.get(url(API_ENDPOINTS.bookmark.folders), () => {
+        requestCount += 1;
+        return HttpResponse.json(
+          { status: 200, message: 'ok', data: folderListResponse, timestamp: '' },
+          { status: 200 }
+        );
+      })
+    );
+    renderField();
+
+    // 요청이 나갈 틈을 준 뒤에도 0이어야 한다
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(requestCount).toBe(0);
+  });
+
+  it('폴더를 미리 골라 두면(북마크 화면에서 진입) 창을 열지 않아도 트리거에 그 폴더 이름이 보인다', async () => {
+    renderField({ ...DEFAULT_VALUES, bookmark: true, folderIds: [FOLDER_A] });
+
+    expect(await screen.findByRole('button', { name: '개발' })).toBeInTheDocument();
+  });
+
   it('아무것도 선택하지 않으면 트리거에 "북마크 안 함"이 보인다', () => {
     renderField();
 

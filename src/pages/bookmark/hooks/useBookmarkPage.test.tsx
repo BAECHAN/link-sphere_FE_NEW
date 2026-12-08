@@ -9,6 +9,7 @@ import { bookmarkFolderKeys } from '@/entities/bookmark/folder/api/bookmark-fold
 import { MemoryRouter, useLocation, useNavigationType } from 'react-router-dom';
 import { createTestQueryClient } from '@/test/utils';
 import { TEXTS } from '@/shared/config/texts';
+import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { useBookmarkPage } from '@/pages/bookmark/hooks/useBookmarkPage';
 
@@ -33,7 +34,13 @@ function renderPage(initialUrl: string) {
       const location = useLocation();
       const navigationType = useNavigationType();
 
-      return { page, search: location.search, navigationType };
+      return {
+        page,
+        pathname: location.pathname,
+        search: location.search,
+        state: location.state as unknown,
+        navigationType,
+      };
     },
     { wrapper: Wrapper }
   );
@@ -91,6 +98,31 @@ describe('useBookmarkPage', () => {
       );
       expect(uncategorized.result.current.page.currentFolder).toBeUndefined();
     });
+  });
+
+  describe('링크 공유로 이동(goToSubmit)', () => {
+    it('폴더 화면에서 누르면 그 폴더를 넘기며 등록 화면으로 간다', () => {
+      const { result } = renderPage('/bookmark?folder=folder-x');
+
+      act(() => result.current.page.goToSubmit());
+
+      expect(result.current.pathname).toBe(ROUTES_PATHS.POST.SUBMIT);
+      expect(result.current.state).toEqual({ bookmarkPreset: { folderIds: ['folder-x'] } });
+      // 뒤로가기로 북마크 화면에 돌아올 수 있게 새 기록으로 쌓는다
+      expect(result.current.navigationType).toBe('PUSH');
+    });
+
+    it.each(['/bookmark', '/bookmark?folder=all', '/bookmark?folder=uncategorized'])(
+      '%s에서 누르면 폴더 없이(미분류로) 북마크하도록 넘긴다',
+      (initialUrl) => {
+        const { result } = renderPage(initialUrl);
+
+        act(() => result.current.page.goToSubmit());
+
+        expect(result.current.pathname).toBe(ROUTES_PATHS.POST.SUBMIT);
+        expect(result.current.state).toEqual({ bookmarkPreset: { folderIds: [] } });
+      }
+    );
   });
 
   describe('빈 folder 쿼리', () => {

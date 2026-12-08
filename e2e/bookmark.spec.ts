@@ -5,7 +5,11 @@ import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockPostList } from './mocks/post.mock';
-import { mockBookmarkFolderList, mockAddBookmarkFolder } from './mocks/bookmark-folder.mock';
+import {
+  mockBookmarkFolderList,
+  mockAddBookmarkFolder,
+  mockBookmarkFolderPosts,
+} from './mocks/bookmark-folder.mock';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
 import { ENDPOINTS } from './mocks/endpoints';
@@ -120,5 +124,38 @@ test.describe('로그인 상태 — 게시글을 북마크 폴더에 저장', ()
 
     await listRefetch;
     await expect(page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkChange })).toBeVisible();
+  });
+});
+
+test.describe('북마크 화면에서 링크 공유', () => {
+  test.beforeEach(async ({ page }) => {
+    await installCatchAll(page);
+    await mockAuthRefresh(page);
+    await mockAccountQuery(page);
+    await mockCategoryOptions(page);
+    await mockBookmarkFolderList(page);
+    await mockBookmarkFolderPosts(page);
+  });
+
+  test('폴더 화면 머리의 [링크 공유]를 누르면 그 폴더가 북마크 칸에 골라진 등록 화면이 열리고, 새로고침해도 남는다', async ({
+    page,
+  }) => {
+    await page.goto(`/bookmark?folder=${mockBookmarkFolder.id}`);
+    // 폴더 화면 머리(h1이 있는 header) 안의 버튼 - 왼쪽 메뉴의 같은 이름 항목과 구분한다
+    const folderHeader = page
+      .locator('header')
+      .filter({ has: page.getByRole('heading', { level: 1, name: mockBookmarkFolder.name }) });
+
+    await folderHeader.getByRole('button', { name: TEXTS.bookmark.folder.submitLink }).click();
+
+    await expect(page).toHaveURL(/\/post\/submit$/);
+    // 북마크 칸 트리거가 폴더 이름을 보여 준다(usePostCreateBookmarkFolderField의 triggerText). 폼 안에서 찾는다 - 주소가
+    // 바뀐 직후엔 북마크 화면 사이드바의 같은 이름 폴더 버튼이 아직 남아 있어 그쪽이 잡힌다
+    const submitForm = page.locator('form');
+    await expect(submitForm.getByRole('button', { name: mockBookmarkFolder.name })).toBeVisible();
+
+    // 새로고침하면 폴더 목록 캐시가 비지만, 골라 둔 폴더가 있으면 목록을 받아 이름을 다시 찾는다
+    await page.reload();
+    await expect(submitForm.getByRole('button', { name: mockBookmarkFolder.name })).toBeVisible();
   });
 });
