@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useBookmarkFolderListQuery } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import { useRecentBookmarkFolders } from '@/entities/bookmark/folder/hooks/useRecentBookmarkFolders';
+import { useFolderNameSearch } from '@/entities/bookmark/folder/hooks/useFolderNameSearch';
+import { useCreateFolderFromQuery } from '@/entities/bookmark/folder/hooks/useCreateFolderFromQuery';
+import { TEXTS } from '@/shared/config/texts';
 import type { BookmarkFolder } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { BookmarkFolderUtil } from '@/entities/bookmark/folder/utils/bookmark-folder.util';
 
@@ -44,6 +47,15 @@ export function useBookmarkFolderSelect({
   const orderedFolderList = BookmarkFolderUtil.orderPinnedFirst(folderList);
   // 상단 "최근 저장한 폴더" 구획 — 열 때마다(open) 새로 스냅샷, 열려있는 동안은 고정
   const { recentFolderList } = useRecentBookmarkFolders(folderList, isFetching, open);
+  // 폴더 이름 검색 — 검색 중에는 최근 구획과 "내 폴더" 제목을 없애고 맞는 폴더만 한 번씩 보인다. 미분류도 이름이
+  // 맞을 때만 보인다(2026-12-07 사용자 선택, docs/BOOKMARK.md §5 "폴더 이름 검색")
+  const folderSearch = useFolderNameSearch(orderedFolderList);
+  const isUncategorizedVisible =
+    !folderSearch.isSearching ||
+    BookmarkFolderUtil.matchesName(TEXTS.bookmark.folder.uncategorized, folderSearch.query);
+  const visibleFolderList = folderSearch.filteredFolderList ?? [];
+  const hasNoSearchResult =
+    folderSearch.isSearching && visibleFolderList.length === 0 && !isUncategorizedVisible;
 
   const [creatingMode, setCreatingMode] = useState(false);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
@@ -60,6 +72,8 @@ export function useBookmarkFolderSelect({
 
     if (!open) {
       setCreatingMode(false);
+      // 다시 열었을 때 걸러진 목록이 보이면 폴더가 사라진 것처럼 보인다
+      folderSearch.clear();
     }
   }
 
@@ -103,6 +117,21 @@ export function useBookmarkFolderSelect({
     await handleSelectFolder(folder);
   };
 
+  // 검색 결과가 없을 때 "'검색어' 폴더 만들기" — 새 폴더 입력처럼 만들고 그 폴더를 고른다. 검색어는 그대로 둬서
+  // 새 폴더가 걸러진 목록에 ✓로 보인다(등록 폼처럼 창이 닫히지 않는 경우)
+  const { createFromQuery, isCreating: isCreatingFromQuery } = useCreateFolderFromQuery({
+    onCreated: handleSelectFolder,
+    failedMessage: TEXTS.messages.error.folderCreateFailedFull,
+  });
+
+  const handleCreateFromQuery = () => {
+    if (isAnyPending) {
+      return;
+    }
+
+    createFromQuery(folderSearch.query);
+  };
+
   const handleCancelCreate = () => {
     setCreatingMode(false);
   };
@@ -116,9 +145,18 @@ export function useBookmarkFolderSelect({
     isPending,
     isFolderListFailed,
     retryFolderList,
-    folderList: orderedFolderList,
+    folderList: visibleFolderList,
     uncategorizedCount,
-    recentFolderList,
+    recentFolderList: folderSearch.isSearching ? [] : recentFolderList,
+    searchQuery: folderSearch.query,
+    setSearchQuery: folderSearch.setQuery,
+    clearSearch: folderSearch.clear,
+    isSearching: folderSearch.isSearching,
+    showSearch: folderSearch.showSearch,
+    isUncategorizedVisible,
+    hasNoSearchResult,
+    isCreatingFromQuery,
+    handleCreateFromQuery,
     isUncategorizedSelected,
     pendingKey,
     isAnyPending,

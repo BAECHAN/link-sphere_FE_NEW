@@ -392,3 +392,49 @@ test.describe('로그인 상태 — 북마크 저장 한도 안내', () => {
     await page.screenshot({ path: test.info().outputPath('limit-undo-toast.png') });
   });
 });
+
+// 폴더 이름 검색(docs/BOOKMARK.md §5 "폴더 이름 검색") — 걸러져 목록이 줄어도 가운데 놓인 창의 높이·위치가 그대로다.
+// jsdom은 레이아웃을 재지 않아 단위 테스트로는 볼 수 없다
+test.describe('로그인 상태 — 폴더 이름 검색', () => {
+  test.beforeEach(async ({ page }) => {
+    await installCatchAll(page);
+    await mockAuthRefresh(page);
+    await mockAccountQuery(page);
+    await mockCategoryOptions(page);
+    await mockPostList(page);
+    // 행 글자는 이름과 개수가 이어 붙어("폴더 1" + "1") 숫자로 끝나는 이름은 서로 겹친다 - 글자만 쓴 이름을 둔다
+    const names = ['개발', '디자인', '읽을거리', '여행 계획', '요리', '음악'];
+    const folders = [...names, ...names.map((name) => `${name} 모음`)].map((name, index) => ({
+      ...mockBookmarkFolder,
+      id: `folder-search-${index}`,
+      name,
+      sortOrder: index,
+    }));
+    await page.route(
+      (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
+      (route) => route.fulfill({ json: wrapResponse({ folders, uncategorizedCount: 0 }) })
+    );
+  });
+
+  test('데스크톱에서 검색해 목록이 줄어도 창의 위치와 높이가 그대로다', async ({ page }) => {
+    await page.goto('/post');
+    await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
+    await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
+    const folderDialog = page.getByRole('dialog');
+    await expect(folderDialog.getByText('음악 모음')).toBeVisible();
+    // 열림 애니메이션 중에 재면 위치가 소수점 아래로 어긋난다 - 끝난 뒤 잰다
+    await folderDialog.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    const before = await folderDialog.boundingBox();
+
+    await folderDialog
+      .getByRole('textbox', { name: TEXTS.ariaLabels.folderNameSearch })
+      .fill('여행');
+    await expect(folderDialog.getByText('음악 모음')).toBeHidden();
+    await expect(folderDialog.getByText('여행 계획', { exact: true })).toBeVisible();
+    const after = await folderDialog.boundingBox();
+
+    // 높이를 고정하지 않으면 140px 남짓 내려간다(2026-12-07 측정) - 1px 안쪽이면 그대로 본다
+    expect(after?.y).toBeCloseTo(before?.y ?? NaN, 0);
+    expect(after?.height).toBeCloseTo(before?.height ?? NaN, 0);
+  });
+});

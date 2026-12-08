@@ -200,4 +200,38 @@ describe('BookmarkFolderUtil', () => {
       expect(BookmarkFolderUtil.resolveNameSaveErrorMessage(new Error('x'), '실패')).toBe('실패');
     });
   });
+
+  describe('filterByName (폴더 이름 검색)', () => {
+    const folderList = [
+      makeFolder({ id: 'a', name: '여행 계획' }),
+      makeFolder({ id: 'b', name: 'React 공부' }),
+      makeFolder({ id: 'c', name: '해외여행' }),
+    ];
+
+    it('부분 일치하는 폴더만 받은 순서대로 남긴다', () => {
+      expect(BookmarkFolderUtil.filterByName(folderList, '여행').map((f) => f.id)).toEqual([
+        'a',
+        'c',
+      ]);
+    });
+
+    it('대소문자와 공백을 무시한다', () => {
+      expect(BookmarkFolderUtil.filterByName(folderList, 'react').map((f) => f.id)).toEqual(['b']);
+      expect(BookmarkFolderUtil.filterByName(folderList, '여행계획').map((f) => f.id)).toEqual([
+        'a',
+      ]);
+      expect(BookmarkFolderUtil.filterByName(folderList, '해외 여행').map((f) => f.id)).toEqual([
+        'c',
+      ]);
+    });
+
+    it('빈 검색어나 공백뿐인 검색어는 거르지 않는다', () => {
+      expect(BookmarkFolderUtil.filterByName(folderList, '')).toEqual(folderList);
+      expect(BookmarkFolderUtil.filterByName(folderList, '   ')).toEqual(folderList);
+    });
+
+    it('맞는 폴더가 없으면 빈 목록이다', () => {
+      expect(BookmarkFolderUtil.filterByName(folderList, '제주도')).toEqual([]);
+    });
+  });
 });
