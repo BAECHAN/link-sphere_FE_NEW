@@ -6,17 +6,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findPrBodyProblems } from './lib/pr-body.js';
+import { findPrBodyProblems, findUnplannedChangeProblems } from './lib/pr-body.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATE_PATH = path.join(ROOT, '.github/pull_request_template.md');
 
 const bodyFile = process.argv[2];
 const body = bodyFile ? fs.readFileSync(bodyFile, 'utf8') : process.env.PR_BODY;
-const problems = findPrBodyProblems(body, fs.readFileSync(TEMPLATE_PATH, 'utf8'));
+const problems = [
+  ...findPrBodyProblems(body, fs.readFileSync(TEMPLATE_PATH, 'utf8')),
+  ...findUnplannedChangeProblems(body),
+];
 
 if (problems.length === 0) {
-  console.log('PR 본문 필수 절 확인 통과');
+  console.log('PR 본문 확인 통과');
   process.exit(0);
 }
 
