@@ -1,3 +1,8 @@
+### 2026-12-15 (FE)
+- 의존성 업데이트를 통한 보안 취약점 해결 및 빌드 안정성 강화
+로그:
+- build(deps): cross-spawn·minimatch를 락에서 올려 Dependabot 알림 4건을 닫음 ([#722](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/722))
+
 ### 2026-11-30 (FE)
 - 컴포넌트 디자인 시스템 고도화 및 코드 컨벤션 강화
   - 칩, 표면, 틀 컴포넌트를 디자인 토큰 기반으로 리팩토링하여 유지보수성 향상
