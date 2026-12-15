@@ -4,7 +4,7 @@ import { Skeleton } from '@baechan/ui/atoms/skeleton';
 const meta = {
   title: 'Shared/UI/Atoms/Skeleton',
   component: Skeleton,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     className: { control: 'text' },
   },

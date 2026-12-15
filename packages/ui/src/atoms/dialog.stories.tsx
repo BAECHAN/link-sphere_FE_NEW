@@ -15,7 +15,7 @@ import { Label } from '@baechan/ui/atoms/label';
 const meta = {
   title: 'Shared/UI/Atoms/Dialog',
   component: Dialog,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
 } satisfies Meta<typeof Dialog>;
 
 /* eslint-disable import/no-default-export */

@@ -7,7 +7,7 @@ import { Label } from '@baechan/ui/atoms/label';
 const meta = {
   title: 'Shared/UI/Layouts/AuthLayout',
   component: AuthLayout,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   parameters: {
     layout: 'fullscreen',
   },

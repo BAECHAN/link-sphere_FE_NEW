@@ -5,7 +5,7 @@ import { FeaturedIcon } from '@baechan/ui/atoms/featured-icon';
 const meta = {
   title: 'Shared/UI/Atoms/FeaturedIcon',
   component: FeaturedIcon,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     variant: {
       control: 'select',

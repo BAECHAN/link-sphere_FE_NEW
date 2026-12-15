@@ -6,7 +6,7 @@ import { ImageAttachmentPreviews } from '@baechan/ui/elements/ImageAttachmentPre
 const meta = {
   title: 'Shared/UI/Elements/ImageAttachmentButton',
   component: ImageAttachmentButton,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   args: {
     count: 0,
     maxCount: 4,

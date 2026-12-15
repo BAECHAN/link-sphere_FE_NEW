@@ -4,7 +4,7 @@ import { Divider } from '@baechan/ui/atoms/divider';
 const meta = {
   title: 'Shared/UI/Atoms/Divider',
   component: Divider,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     className: { control: 'text' },
   },

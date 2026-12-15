@@ -18,7 +18,7 @@ function FormProviderDecorator(Story: React.ComponentType) {
 const meta = {
   title: 'Shared/UI/Elements/Form/FormInput',
   component: FormInput,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   decorators: [FormProviderDecorator],
   args: {
     name: 'username',

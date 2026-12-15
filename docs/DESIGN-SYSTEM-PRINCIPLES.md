@@ -10,7 +10,7 @@
 > 이유, 부품의 속성 이름과 `className`을 어떻게 맞추는지, 어느 부품이 `ref`와 나머지 속성을 받는지, 지금 부품이 어느 분류에
 > 속하는지 안다.
 >
-> **마지막 검토**: 2026-12-15 (범용 부품을 패키지로 모두 옮긴 것과 포장본에 맞춰 §1.1·§1.3·§1.4·§1.5·§2·§3·§5. 그 전 검토는 2026-11-30)
+> **마지막 검토**: 2026-12-15 (범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
 
 **읽는 법**
 
@@ -32,7 +32,7 @@
 | Tailwind를 안 쓰는 곳 | 미리 빌드한 CSS를 만들지 않는다(2026-12-01, [3a 계획](./plans/2026-12-01-design-system-packaging-3a.md)). 2026-11-18에는 3단계에서 정하기로 했었다 | —                                                                                                                                                      | 사용자 답   |
 | 경계 기준             | 앱 문구·라우터만 묶인 부품까지 범용이다. 이 서비스의 기능을 아는 부품만 앱 전용이다                                                                | 좁게(지금 그대로 쓸 수 있는 부품만 범용 — 조합 부품을 다음 프로젝트에서 다시 만든다), 넓게(55개 전부 범용 — 인증·이미지 저장소까지 주입 구조로 바꾼다) | 사용자 답   |
 | 상태 단계 이름        | `Experimental` / `Ready` / `Deprecated`                                                                                                            | 한국어 이름, 8단계(운영)로 미룸                                                                                                                        | 사용자 답   |
-| 부품별 상태           | 지금 붙이지 않는다. 패키지에 들어가는 3단계에서 붙인다                                                                                             | 지금 55개에 붙임                                                                                                                                       | 계획 승인   |
+| 부품별 상태           | 2026-11-18에는 붙이지 않고 패키지에 들어가는 3단계로 미뤘다. 2026-12-15에 패키지 부품 모두에 `Experimental`을 붙였다([§4](#4-상태-단계))           | 지금 55개에 붙임                                                                                                                                       | 계획 승인   |
 | `Ready` 조건          | [§4](#4-상태-단계)의 네 가지                                                                                                                       | —                                                                                                                                                      | 계획 승인   |
 
 재사용 방식(npm 패키지)은 [`DECISIONS.md`](./DECISIONS.md) "2026-11-18 — 공용 UI 재사용 방식: npm 패키지 (shadcn 레지스트리·혼합
@@ -514,14 +514,14 @@ SEED의 알림 상자와 다르다 — `FeaturedIcon`은 `tone`이 아니라 `va
 | 문구      | `texts/`의 `UiTexts` 타입, `UiTextsProvider`·`useUiTexts`, `KO_UI_TEXTS`                                                                         | `@baechan/ui/texts/UiTextsProvider` 꼴     |
 | 범용 토큰 | `styles/tokens.css`. 2026-11-25부터 토큰 값은 원본(`packages/ui/tokens/`)에서 만든 `styles/tokens.gen.css`에 있고 `tokens.css`가 그것을 가져온다 | CSS에서 `@import '@baechan/ui/styles.css'` |
 
-위 파일의 스토리·테스트도 함께 옮겼다. 둘은 앱에 남겼다. 옮기면 패키지 쪽 파일이 앱 코드를 import하게 되기 때문이다.
+위 파일의 스토리·테스트도 함께 옮겼다. 앱 코드를 import하던 둘은 앱에 남겼다가 3a단계에서 옮겼다.
 
-- `src/shared/lib/toast/toast.test.ts` — 토스트 래퍼를 앱 문구(`TEXTS`)의 실제 문장과 앱 테스트 setup의 sonner 목으로 검사한다.
 - `Toaster` 스토리(`sonner.stories.tsx`) — 앱 전용 토스트(`showNoticeToast` 등)와 `TEXTS`로 견본을 그렸다. 3a PR 4에서 나눴다.
   범용 견본은 `packages/ui/src/atoms/sonner.stories.tsx`로 옮겨 글자를 직접 적고, 앱 전용 안내 토스트 견본은
   `src/shared/lib/toast/NoticeToast.stories.tsx`에 남겼다.
-
-첫째(`toast.test.ts`)는 아직 앱에 있다. 패키지 방식으로 바꿔 옮길지는 3a PR 6 마무리에서 정한다.
+- 토스트 래퍼 테스트(`packages/ui/src/lib/toast/toast.test.ts`) — 앱 문구(`TEXTS`)의 실제 문장과 앱 테스트 setup의 sonner 목으로
+  검사했다. 3a PR 6에서 같은 문장을 글자 그대로 적고 목을 파일 안에 두어 옮겼다(2026-12-15 사용자 답). 앱 문구를 고쳐도 이 테스트가
+  새 문장을 따라가지는 않는다.
 
 나머지 범용 부품은 3a단계에서 옮겼다 — 보조 모듈과 atoms(2026-12-01, #718), 대화창·폼이 아닌 elements와 layouts(2026-12-15,
 #728), 대화창·폼 묶음과 확인창 스토어(2026-12-15, 3a PR 4). 이제 `src/shared/ui`에는 앱 전용 부품만 있다.
@@ -544,7 +544,9 @@ SEED의 알림 상자와 다르다 — `FeaturedIcon`은 `tone`이 아니라 `va
 
 이 패키지를 읽는 길은 둘이다(2026-12-15, 3a PR 5). 이 저장소의 앱과 도구는 원본 `packages/ui/src`를, 저장소 밖 프로젝트와 예제 앱은
 빌드한 포장본 `packages/ui/dist`를 읽는다. 앱이 원본을 읽어서 부품을 고치면 빌드 없이 바로 화면에 보이고, 앱 안에서 부품이 두 갈래로
-풀리지 않는다. 이렇게 정한 이유와 기각한 안은 [3a 계획](./plans/2026-12-01-design-system-packaging-3a.md) "판단이 필요했던 항목"에 있다.
+풀리지 않는다. 이렇게 정한 이유와 기각한 안은 [3a 계획](./plans/2026-12-01-design-system-packaging-3a.md) "판단이 필요했던 항목"에 있고, 큰 것만
+추린 기록은 [`DECISIONS.md`](./DECISIONS.md#2026-12-15--공용-ui-패키지화-이-저장소에-두고-esm-포장본을-만들되-앱은-원본을-읽는다)
+2026-12-15 항목이다.
 
 ```mermaid
 flowchart LR
@@ -599,7 +601,7 @@ pnpm build:example   # 위를 마친 뒤 예제 앱에 다시 깔고 빌드한�
 - **`'use client'`는 빌드가 붙인다.** 원본이 `.tsx`인 55개(부품 54개와 문구 Provider)의 첫 줄에만 붙는다. 보조 함수·레시피·토큰 목록·문구
   데이터(`.ts`)에 붙이면 서버 컴포넌트가 그 값을 읽지 못한다. 소스에 적으면 ESLint `custom-design-system/no-use-client`가 막는다. 대가로
   훅이 없는 `Button`도 클라이언트 부품이 된다.
-- **묶음에 드는 것**: `dist`, `src/styles`, `package.json`뿐이다(`files`). `pnpm pack`이 `exports`를 `publishConfig.exports`로 바꿔 싣는다.
+- **묶음에 드는 것**: `dist`, `src/styles`(`files`)와 `package.json`, `README.md`뿐이다. `pnpm pack`이 `exports`를 `publishConfig.exports`로 바꿔 싣는다.
   원본이 묶음에 없어 `@baechan/source`를 남기면 없는 파일을 가리키기 때문이다.
 - **검사**(`packages/ui/scripts/check-dist.js`): ① 원본마다 JS와 타입이 있고 남는 파일이 없는지 ② `'use client'`가 `.tsx`에만 있는지
   ③ 외부 import가 모두 선언됐는지 ④ `exports`가 가리키는 파일이 있는지 ⑤ `publishConfig.exports`가 `exports`에서 개발용 조건만 뺀
@@ -670,7 +672,7 @@ pnpm --filter @baechan/ui-example dev     # 개발 서버
 - **패키지를 고친 뒤에는 `pnpm build:example`을 쓴다.** 예제 앱은 설치할 때 만들어진 포장본 복사본을 본다. 이 명령이 포장본을 다시 만들고
   `pnpm install --frozen-lockfile`로 복사본을 갈아 끼운 뒤 빌드한다. `next build`만 돌리면 고치기 전 패키지를 빌드한다. 이 앱(루트)은
   링크된 원본이라 바로 반영된다.
-- **복사본에는 저장소 밖에서 설치했을 때와 같은 것만 든다**(`dist`, `src/styles`, `package.json`). pnpm 설정
+- **복사본에는 저장소 밖에서 설치했을 때와 같은 것만 든다**(`dist`, `src/styles`, `package.json`, `README.md`). pnpm 설정
   `syncInjectedDepsAfterScripts`는 빌드 뒤 복사본을 저절로 맞춰 주지만, 시험해 보니 `files`를 따르지 않고 원본까지 복사해 쓰지 않았다
   (2026-12-15, pnpm 10.20.0).
 - **CI**: `ci.yml` check 잡의 "공용 UI 포장본 검사와 예제 앱 빌드" 단계가 `pnpm build:example`을 돌린다. `packages`·`examples`·`pnpm-lock.yaml`·
@@ -865,11 +867,32 @@ flowchart TD
 
 1. 앱 코드를 import하지 않는다(보조 모듈은 패키지 안으로 옮겨진 상태).
 2. 스토리가 있다.
-3. 스토리의 접근성 검사를 통과한다(`.storybook/preview.tsx:42`의 `a11y.test: 'error'`).
+3. 스토리의 접근성 검사를 통과한다(`.storybook/preview.tsx:43`의 `a11y.test: 'error'`).
 4. 부품 문서가 있다(4단계의 산출물).
 
-**지금 59개에는 상태를 붙이지 않는다.** 지금 부품은 운영에서 쓰이고 있어 "개념 증명·작업 중"이 아니고, 넷째 조건은 4단계에야
-채울 수 있어 `Ready`도 아니다. 패키지에 들어가는 3단계에서 붙이고, 어디에 표시할지(Storybook 태그, 문서 머리)도 그때 정한다.
+**지금 패키지 부품은 모두 `Experimental`이다**(2026-12-15, 3a PR 6). 넷째 조건인 부품 문서를 4단계에서 쓰기 때문이다. 앱 전용
+부품에는 상태를 붙이지 않는다. 다른 프로젝트가 쓰지 않아 알릴 상대가 없다.
+
+**적는 자리와 보이는 자리**
+
+- **적는 자리**: 패키지 스토리 파일의 meta에 Storybook 태그로 적는다(`tags: ['autodocs', 'experimental']`). 태그는 스토리에 붙이는
+  이름표다([Storybook "Tags"](https://storybook.js.org/docs/writing-stories/tags)). 이름은 `experimental`·`ready`·`deprecated` 셋이다.
+- **보이는 자리**: 부품 문서 페이지의 제목 아래 배지와 한 줄 설명(`.storybook/StatusDocsPage.tsx`). 목록에서 상태별로 골라 보는
+  일은 Storybook 검색창 옆 거르개가 태그를 읽어 저절로 해 준다.
+- **지키는 법**: CI가 Storybook을 빌드한 뒤 `scripts/check-story-status.js`로 패키지 스토리마다 상태 태그가 정확히 하나인지 본다.
+- **상태를 올릴 때**: 부품이 `Ready` 조건을 채우면 태그를 `ready`로 바꾼다. 문서 페이지의 배지는 지금 `experimental`만 그리므로,
+  `deprecated`를 처음 쓸 때 배지를 함께 더한다.
+
+실제 Storybook으로 만든 화면 셋을 보고 정했다(2026-12-15 사용자 답).
+
+| 안                       | 결과     | 이유                                                                     |
+| ------------------------ | -------- | ------------------------------------------------------------------------ |
+| 부품 문서의 제목 아래    | **채택** | 그 부품을 쓰려는 사람이 뜻까지 함께 읽는다                               |
+| 왼쪽 목록의 부품 이름 뒤 | 기각     | 지금은 패키지 부품이 모두 같은 상태라 거의 모든 줄에 붙어 구별이 안 된다 |
+| 둘 다                    | 기각     | 위와 같다                                                                |
+
+**다시 볼 조건**: `Ready`가 늘어 상태가 섞이면 목록에도 표시할지 다시 정한다. Storybook의 `renderLabel`로 이름 뒤에 글자를 더할 수
+있는 것은 확인했다(설치본 10.6.9. 사이드바 설정 파일은 예전 JSX 방식으로 묶여 `React` import가 필요하다).
 
 ## 5. 부품 분류표
 
@@ -1110,7 +1133,8 @@ flowchart TD
 - [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) — 지금 있는 토큰·컴포넌트·린트·카탈로그·접근성 게이트
 - [`FE-ARCHITECTURE.md`](./FE-ARCHITECTURE.md) §18 — Storybook 스토리 규칙
 - [`BACK-NAVIGATION.md`](./BACK-NAVIGATION.md) — 뒤로가기로 닫히는 오버레이 규약(`GlobalImageViewer`를 앱 전용으로 둔 배경)
-- [`DECISIONS.md`](./DECISIONS.md) — "2026-11-18 — 공용 UI 재사용 방식: npm 패키지 (shadcn 레지스트리·혼합 기각)"
+- [`DECISIONS.md`](./DECISIONS.md) — "2026-11-18 — 공용 UI 재사용 방식: npm 패키지 (shadcn 레지스트리·혼합 기각)",
+  "2026-12-15 — 공용 UI 패키지화: 이 저장소에 두고, ESM 포장본을 만들되 앱은 원본을 읽는다"
 - [`TESTING.md`](./TESTING.md) "패턴 D" — 범용 부품을 그리는 테스트가 문구 Provider를 받는 방법
 - 계획: [`plans/2026-11-18-design-system-stage0-principles.md`](./plans/2026-11-18-design-system-stage0-principles.md)(0단계),
   [`plans/2026-11-18-design-system-stage1-decoupling.md`](./plans/2026-11-18-design-system-stage1-decoupling.md)(1단계 결합 분리),

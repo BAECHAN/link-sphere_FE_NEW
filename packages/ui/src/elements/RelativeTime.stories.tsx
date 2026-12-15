@@ -25,7 +25,7 @@ function formatRelativeShort(date: string, now: number) {
 const meta = {
   title: 'Shared/UI/Elements/RelativeTime',
   component: RelativeTime<string>,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   args: {
     date: OPENED_AT.toISOString(),
     format: formatRelativeShort,

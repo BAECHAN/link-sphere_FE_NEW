@@ -4,7 +4,7 @@ import { BackToTopButton } from '@baechan/ui/elements/BackToTopButton';
 const meta: Meta<typeof BackToTopButton> = {
   title: 'Shared/UI/Elements/BackToTopButton',
   component: BackToTopButton,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   decorators: [
     (Story) => (
       <div className="min-h-[200vh] w-full p-4">

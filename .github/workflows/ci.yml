@@ -225,6 +225,11 @@ jobs:
         # PR 단계에서 빌드가 되는지 확인한다.
         run: pnpm build-storybook
 
+      - name: 공용 UI 부품 상태 태그 확인
+        # 공용 UI 패키지(packages/ui)의 스토리마다 상태 태그(experimental·ready·deprecated)가 정확히 하나인지 본다.
+        # 위 단계가 만든 index.json을 읽는다. 상태의 뜻은 docs/DESIGN-SYSTEM-PRINCIPLES.md §4.
+        run: node scripts/check-story-status.js
+
       - name: 공용 UI 포장본 검사와 예제 앱 빌드 (packages/ui, examples/next)
         # 공용 UI 패키지(packages/ui)의 포장본을 만들어 검사하고, React 19 + Next.js 예제 앱이 그것을 설치해 빌드되는지 본다
         # (docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "포장본(dist)"·"예제 앱"). 순서는 포장본 빌드 → check-dist → pnpm pack →

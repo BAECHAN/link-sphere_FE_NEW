@@ -4,7 +4,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@baechan/ui/atoms/avatar';
 const meta = {
   title: 'Shared/UI/Atoms/Avatar',
   component: Avatar,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     className: { control: 'text' },
   },

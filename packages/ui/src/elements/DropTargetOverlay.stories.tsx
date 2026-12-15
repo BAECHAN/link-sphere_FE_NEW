@@ -6,7 +6,7 @@ const noop = () => {};
 const meta = {
   title: 'Shared/UI/Elements/DropTargetOverlay',
   component: DropTargetOverlay,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   args: {
     onDrop: noop,
     onDragOver: noop,

@@ -4,7 +4,7 @@ import { ImageAttachmentPreviews } from '@baechan/ui/elements/ImageAttachmentPre
 const meta = {
   title: 'Shared/UI/Elements/ImageAttachmentPreviews',
   component: ImageAttachmentPreviews,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   args: {
     previewUrls: [
       'https://picsum.photos/seed/attach-1/200/200',

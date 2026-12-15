@@ -5,7 +5,7 @@ import { Checkbox } from '@baechan/ui/atoms/checkbox';
 const meta = {
   title: 'Shared/UI/Atoms/Label',
   component: Label,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     htmlFor: { control: 'text' },
   },

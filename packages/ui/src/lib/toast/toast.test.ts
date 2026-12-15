@@ -6,16 +6,22 @@ import {
   INLINE_ACTION_CLASS_NAMES,
   STACKED_ACTION_CLASS_NAMES,
 } from '@baechan/ui/lib/toast/toast-layout';
-import { TEXTS } from '@/shared/config/texts';
 
-// sonner는 src/test/setup.ts에서 모킹돼 있어, 래퍼가 sonner에 넘긴 인자를 그대로 확인할 수 있다
+// 래퍼가 sonner에 넘긴 인자를 그대로 확인한다
+vi.mock('sonner', () => ({
+  toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn(), info: vi.fn() }),
+}));
+
+const TWO_SENTENCES = '로그인이 만료됐어요. 다시 로그인하면 이어서 이용할 수 있어요.';
+const ONE_SENTENCE = '다른 탭에서 로그인한 계정으로 바뀌었어요.';
+
 beforeEach(() => {
   vi.clearAllMocks();
 });
 
 describe('toast 문장 줄바꿈', () => {
   it('두 문장이면 문장 끝 공백을 줄바꿈으로 바꾼다', () => {
-    toast.info(TEXTS.messages.info.sessionExpired);
+    toast.info(TWO_SENTENCES);
 
     expect(sonnerToast.info).toHaveBeenCalledWith(
       '로그인이 만료됐어요.\n다시 로그인하면 이어서 이용할 수 있어요.',
@@ -33,16 +39,13 @@ describe('toast 문장 줄바꿈', () => {
   });
 
   it('한 문장이면 그대로 둔다', () => {
-    toast.info(TEXTS.messages.info.switchedToOtherAccount);
+    toast.info(ONE_SENTENCE);
 
-    expect(sonnerToast.info).toHaveBeenCalledWith(
-      TEXTS.messages.info.switchedToOtherAccount,
-      expect.anything()
-    );
+    expect(sonnerToast.info).toHaveBeenCalledWith(ONE_SENTENCE, expect.anything());
   });
 
   it.each([
-    ['한글 뒤가 아닌 마침표(닉네임 안내)', TEXTS.validation.nicknameCharset],
+    ['한글 뒤가 아닌 마침표(닉네임 안내)', '한글·영문·숫자·_ . -만 사용해주세요.'],
     ['소수점', '약 3.5분 뒤 다시 시도해주세요.'],
     ['URL 끝의 마침표', '주소는 https://linksphere.click. 이 주소로 접속해주세요.'],
     ['영어 문장', 'Request failed. Please retry.'],
@@ -53,7 +56,7 @@ describe('toast 문장 줄바꿈', () => {
   });
 
   it('URL이 든 문장도 한글 뒤 마침표에서만 바꾼다', () => {
-    toast.error(TEXTS.messages.error.postSubmit.urlInvalid);
+    toast.error('올바른 URL이 아니에요. http:// 또는 https://로 시작하는지 확인해주세요.');
 
     expect(sonnerToast.error).toHaveBeenCalledWith(
       '올바른 URL이 아니에요.\nhttp:// 또는 https://로 시작하는지 확인해주세요.',
@@ -70,7 +73,7 @@ describe('toast 문장 줄바꿈', () => {
   });
 
   it('위치 정책과 호출자 옵션 병합은 그대로다', () => {
-    toast.success(TEXTS.messages.success.signUpCompleted, { id: 'dedup' });
+    toast.success('가입을 완료했어요. 메일함에서 인증 링크를 확인해주세요.', { id: 'dedup' });
 
     expect(sonnerToast.success).toHaveBeenCalledWith(
       '가입을 완료했어요.\n메일함에서 인증 링크를 확인해주세요.',
@@ -81,10 +84,10 @@ describe('toast 문장 줄바꿈', () => {
 
 // 버튼(action)이 달린 토스트의 배치는 호출부가 아니라 래퍼가 정한다(docs/FE-ARCHITECTURE.md §14 "버튼 배치")
 describe('toast 버튼 배치', () => {
-  const action = { label: TEXTS.bookmark.folder.viewAction, onClick: () => {} };
+  const action = { label: '보기', onClick: () => {} };
 
   it('버튼이 없으면 배치 옵션을 더하지 않는다', () => {
-    toast.info(TEXTS.messages.info.sessionExpired, { id: 'no-action' });
+    toast.info(TWO_SENTENCES, { id: 'no-action' });
 
     expect(sonnerToast.info).toHaveBeenCalledWith(expect.anything(), {
       position: 'top-center',
@@ -93,7 +96,7 @@ describe('toast 버튼 배치', () => {
   });
 
   it('버튼이 있고 문구가 한 줄이면 같은 줄 배치다 - 닫기 X를 끄고, 좁아서 안 들어가면 버튼만 내려가는 클래스를 입힌다', () => {
-    toast.success(TEXTS.messages.success.bookmarkSavedTo('개발'), { action });
+    toast.success('개발에 저장했어요.', { action });
 
     expect(sonnerToast.success).toHaveBeenCalledWith(expect.anything(), {
       position: 'bottom-center',
@@ -104,7 +107,7 @@ describe('toast 버튼 배치', () => {
   });
 
   it('버튼이 있고 문구가 두 문장이면 아래 줄 배치다 - 닫기 X는 그대로 둔다', () => {
-    toast.info(TEXTS.messages.info.sessionExpired, { action });
+    toast.info(TWO_SENTENCES, { action });
 
     expect(sonnerToast.info).toHaveBeenCalledWith(expect.anything(), {
       position: 'top-center',
@@ -114,9 +117,9 @@ describe('toast 버튼 배치', () => {
   });
 
   it('버튼이 있고 설명이 있으면 문구가 한 문장이어도 아래 줄 배치다', () => {
-    const description = TEXTS.messages.success.bookmarkRemovedWithLastFolderDescription;
+    const description = '마지막 폴더라서 북마크도 함께 제거했어요.';
 
-    toast.success(TEXTS.messages.success.bookmarkRemoved, { description, action });
+    toast.success('북마크를 제거했어요.', { description, action });
 
     expect(sonnerToast.success).toHaveBeenCalledWith(expect.anything(), {
       position: 'bottom-center',
@@ -148,7 +151,7 @@ describe('toast 버튼 배치', () => {
   it('변수에 담아 넘긴 모양 옵션(타입이 못 막는다)은 버린다', () => {
     const smuggled = { action, closeButton: false, classNames: { toast: 'flex' } };
 
-    toast.info(TEXTS.messages.info.sessionExpired, smuggled);
+    toast.info(TWO_SENTENCES, smuggled);
 
     expect(sonnerToast.info).toHaveBeenCalledWith(expect.anything(), {
       position: 'top-center',

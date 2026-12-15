@@ -6,7 +6,7 @@ import { Textarea } from '@baechan/ui/atoms/textarea';
 const meta = {
   title: 'Shared/UI/Elements/CharacterCount',
   component: CharacterCount,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   args: {
     current: 0,
     max: 2000,

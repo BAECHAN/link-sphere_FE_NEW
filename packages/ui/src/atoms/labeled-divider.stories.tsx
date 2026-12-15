@@ -4,7 +4,7 @@ import { LabeledDivider } from '@baechan/ui/atoms/labeled-divider';
 const meta = {
   title: 'Shared/UI/Atoms/LabeledDivider',
   component: LabeledDivider,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   args: {
     children: '메일이 안 왔나요',
   },

@@ -6,7 +6,7 @@ import { ErrorLayout } from '@baechan/ui/layouts/ErrorLayout';
 const meta = {
   title: 'Shared/UI/Layouts/ErrorLayout',
   component: ErrorLayout,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   parameters: {
     layout: 'fullscreen',
   },

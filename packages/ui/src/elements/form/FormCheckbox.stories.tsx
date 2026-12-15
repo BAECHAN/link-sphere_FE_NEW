@@ -18,7 +18,7 @@ function FormProviderDecorator(Story: React.ComponentType) {
 const meta = {
   title: 'Shared/UI/Elements/Form/FormCheckbox',
   component: FormCheckbox,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   decorators: [FormProviderDecorator],
   argTypes: {
     disabled: { control: 'boolean' },

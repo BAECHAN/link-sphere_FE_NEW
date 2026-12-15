@@ -10,7 +10,7 @@ import { Button } from '@baechan/ui/atoms/button';
 const meta = {
   title: 'Shared/UI/Atoms/Tooltip',
   component: Tooltip,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   decorators: [
     (Story) => (
       <TooltipProvider>
