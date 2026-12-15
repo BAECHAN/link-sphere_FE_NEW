@@ -1,3 +1,6 @@
+### 2026-12-15 (FE)
+- 공용 UI 패키지 배포 파이프라인 구축 및 변경 기록(Changelog) 자동화 강제화 ([#735](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/735))
+
 ### 2026-12-15 (BE)
 - 파일 콘텐츠 검증 기반의 안전한 업로드 API 구현 ([#238](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/238))
 
