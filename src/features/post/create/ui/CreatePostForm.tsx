@@ -17,6 +17,7 @@ import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { FormAlert } from '@/shared/ui/elements/FormAlert';
 import { LinkPreviewCard } from '@/entities/post/ui/LinkPreviewCard';
+import { PostUtil } from '@/entities/post/utils/post.util';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { DESKTOP_MEDIA_QUERY } from '@/shared/config/const';
 import { Link } from 'react-router-dom';
@@ -121,6 +122,7 @@ export function CreatePostForm({ renderFolderSelect }: CreatePostFormProps) {
                 description={urlSplitNotice}
                 autoComplete="off"
                 inputMode="url"
+                onInput={PostUtil.closeKeyboardAfterLinkPaste}
                 autoFocus
                 required
               />

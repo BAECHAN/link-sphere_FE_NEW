@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
@@ -151,5 +151,106 @@ describe('UpdatePostForm 공유 문구 나누기', () => {
     expect(urlInput).toHaveValue('https://naver.me/abc');
     expect(await screen.findByText(urlOnly)).toBeInTheDocument();
     expect(titleInput).toHaveValue('내가 쓴 제목');
+  });
+});
+
+// CreatePostForm.test.tsx의 같은 이름 함수와 같은 이유
+function stubPointer(pointer: 'coarse' | 'fine') {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === `(pointer: ${pointer})`,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+}
+
+// 포커스로 보는 이유는 CreatePostForm.test.tsx의 같은 describe와 같다
+describe('UpdatePostForm 링크를 붙여 넣으면 화면 키보드 닫기', () => {
+  beforeEach(() => {
+    useAuthStore.getState().setAuth('test-access-token');
+    stubPointer('coarse');
+  });
+
+  afterEach(() => {
+    stubPointer('fine');
+  });
+
+  it('터치 기기에서 URL을 다른 링크로 바꿔 붙여 넣으면 포커스가 빠지고 URL 변경 안내가 보인다', async () => {
+    const user = userEvent.setup();
+    const { urlInput, titleInput } = await renderForm();
+
+    await user.click(urlInput);
+    (urlInput as HTMLInputElement).select();
+    await user.paste('https://example.com/another-article');
+
+    await waitFor(() => expect(urlInput).not.toHaveFocus());
+    expect(urlInput).toHaveValue('https://example.com/another-article');
+    expect(await screen.findByText(urlChangedNotice)).toBeInTheDocument();
+    expect(titleInput).toHaveValue('');
+  });
+
+  it('공유 문구로 바꿔도 앞 글자를 제목으로 옮긴 채 포커스가 빠진다', async () => {
+    const user = userEvent.setup();
+    const { urlInput, titleInput } = await renderForm();
+
+    await user.click(urlInput);
+    (urlInput as HTMLInputElement).select();
+    await user.paste('알배기 독막로3길 35 2층 https://naver.me/abc');
+
+    await waitFor(() => expect(urlInput).not.toHaveFocus());
+    expect(urlInput).toHaveValue('https://naver.me/abc');
+    await waitFor(() => expect(titleInput).toHaveValue('알배기 독막로3길 35 2층'));
+  });
+
+  it('직접 타이핑하는 동안에는 포커스가 남는다', async () => {
+    const user = userEvent.setup();
+    const { urlInput } = await renderForm();
+
+    await user.clear(urlInput);
+    await user.type(urlInput, 'https://example.com/another-article');
+
+    expect(await screen.findByText(urlChangedNotice)).toBeInTheDocument();
+    expect(urlInput).toHaveFocus();
+  });
+
+  it('붙여넣기 신호 없이 링크를 통째로 넣는 키보드 클립보드에서도 포커스가 빠진다', async () => {
+    const link = 'https://example.com/another-article';
+    const user = userEvent.setup();
+    const { urlInput } = await renderForm();
+
+    await user.click(urlInput);
+    fireEvent.input(urlInput, { target: { value: link }, inputType: 'insertText', data: link });
+
+    await waitFor(() => expect(urlInput).not.toHaveFocus());
+    expect(urlInput).toHaveValue(link);
+  });
+
+  it('등록할 수 없는 값을 붙여 넣으면 고칠 수 있게 포커스가 남는다', async () => {
+    const user = userEvent.setup();
+    const { urlInput } = await renderForm();
+
+    await user.click(urlInput);
+    (urlInput as HTMLInputElement).select();
+    await user.paste('example.com/another-article');
+
+    expect(await screen.findByText(TEXTS.validation.urlFormat)).toBeInTheDocument();
+    expect(urlInput).toHaveFocus();
+  });
+
+  it('터치가 주 입력이 아닌 기기에서는 붙여 넣어도 포커스가 남는다', async () => {
+    stubPointer('fine');
+    const user = userEvent.setup();
+    const { urlInput } = await renderForm();
+
+    await user.click(urlInput);
+    (urlInput as HTMLInputElement).select();
+    await user.paste('https://example.com/another-article');
+
+    expect(await screen.findByText(urlChangedNotice)).toBeInTheDocument();
+    expect(urlInput).toHaveFocus();
   });
 });

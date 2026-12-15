@@ -11,6 +11,7 @@ import { TooltipWrapper } from '@baechan/ui/elements/TooltipWrapper';
 import { TEXTS } from '@/shared/config/texts';
 import { FormAlert } from '@/shared/ui/elements/FormAlert';
 import { LinkPreviewCard } from '@/entities/post/ui/LinkPreviewCard';
+import { PostUtil } from '@/entities/post/utils/post.util';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { Link } from 'react-router-dom';
 
@@ -65,6 +66,7 @@ export function UpdatePostForm({ postId }: UpdatePostFormProps) {
                 }
                 autoComplete="off"
                 inputMode="url"
+                onInput={PostUtil.closeKeyboardAfterLinkPaste}
                 required
               />
               <LinkPreviewCard state={linkPreview} titleOverride={titleValue} />

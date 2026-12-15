@@ -110,6 +110,14 @@
 
 ### Changed
 
+- `post` 터치 기기에서 URL 칸에 링크를 붙여 넣으면 화면 키보드를 닫음
+  <details><summary>배경·구현</summary>
+
+  휴대폰에서 링크를 붙여 넣어도 키보드가 남아, 직접 닫아야 미리보기와 버튼으로 넘어갈 수 있었다. 이제 글 등록·수정 화면에서 등록할 수 있는 링크(앞에 글자가 붙은 공유 문구 포함)가 한 번에 들어오면 URL 칸의 포커스를 빼 키보드를 닫는다. 직접 타이핑하거나 형식이 틀린 값을 붙여 넣으면 고칠 수 있게 그대로 두고, 터치가 주 입력이 아닌 기기도 그대로다. 붙여넣기 신호 없이 글자를 통째로 넣는 키보드 클립보드도 알아본다. 붙여 넣은 주소를 고치려면 칸을 다시 눌러야 한다. 자동으로 닫는 방식과 두 화면 모두 적용은 사용자가 정했다. 계획은 [`docs/plans/2026-12-15-close-keyboard-on-link-paste.md`](docs/plans/2026-12-15-close-keyboard-on-link-paste.md).
+  (`entities/post/utils/post.util.ts`, `entities/post/model/post.schema.ts`, `features/post/create/ui/CreatePostForm.tsx`, `features/post/update/ui/UpdatePostForm.tsx`, `e2e/post-create.mobile.spec.ts`, `docs/POST.md`, [PR #724](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/724))
+
+  </details>
+
 - `shared` 댓글 첨부 이미지 빼기 버튼의 호버 고리를 없애고 공용 UI 색 이름 정리를 마침
   <details><summary>배경·구현</summary>
 
