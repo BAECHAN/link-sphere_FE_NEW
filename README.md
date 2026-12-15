@@ -116,6 +116,7 @@ pnpm storybook
 | `pnpm check:fix`            | 린트·포맷 자동 수정 후 타입 검사                                             |
 | `pnpm check:docs`           | 문서가 가리키는 파일 경로·줄 번호가 실제와 맞는지 검사                       |
 | `pnpm check:deps`           | 의존성 규칙 검사 (entities `@x` 경유, `package.json`에 없는 패키지 등)       |
+| `pnpm check:changeset`      | 공용 UI 패키지를 고쳤는데 변경 기록(changeset)이 없는지 검사                 |
 | `pnpm graph <정규식>`       | 그 모듈에 import로 닿는 모든 파일을 레이어별 색 그림(HTML)으로 열기          |
 | `pnpm graph:focus <정규식>` | 그 모듈의 바로 이웃(그 모듈을 쓰는 파일·그 모듈이 쓰는 파일)만 그림으로 열기 |
 | `pnpm graph:archi`          | 슬라이스 단위 전체 구조 그림 열기 (shared 제외)                              |

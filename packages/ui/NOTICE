@@ -1,0 +1,46 @@
+@baechan/ui
+Copyright 2026 BAECHAN
+
+이 패키지는 Apache License 2.0에 따라 배포됩니다(LICENSE 파일).
+아래 프로젝트의 코드와 값을 고쳐서 담고 있습니다.
+
+--------------------------------------------------------------------------------
+SEED Design (https://github.com/daangn/seed-design)
+글자 크기·줄 높이 값과 토큰 이름 체계를 참고하거나 옮겨 썼습니다. 이 패키지는 당근마켓이 만들거나 보증하지 않습니다.
+
+Copyright 2025 주식회사 당근마켓
+
+Apache License 2.0에 따라 배포됩니다(LICENSE 파일과 같은 내용).
+
+--------------------------------------------------------------------------------
+shadcn/ui (https://github.com/shadcn-ui/ui)
+부품 코드의 출발점으로 썼습니다.
+
+Copyright (c) 2023 shadcn
+
+Tailwind CSS (https://github.com/tailwindlabs/tailwindcss)
+색·그림자·가속 곡선 값을 옮겨 썼습니다.
+
+Copyright (c) Tailwind Labs, Inc.
+
+위 두 프로젝트는 아래 MIT License에 따라 배포됩니다.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

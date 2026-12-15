@@ -698,6 +698,11 @@ node "$FP/query.mjs" overview           # 전체 한눈에
 있다 — CHANGELOG를 쓰거나 버전을 릴리즈할 때 그 skill을 먼저 읽는다(2026-09-09, CLAUDE.md
 길이 감사 후 이 절을 분리했다).
 
+공용 UI 패키지(`packages/ui`)는 버전과 이력이 따로다(2026-12-15). 패키지를 고친 PR에는 changeset 파일(`pnpm changeset add`,
+쓰는 사람에게 닿지 않는 변경이면 `--empty`)을 함께 커밋한다. 빠지면 CI "공용 UI changeset 확인"이 실패한다. 패키지의 `version`과
+`packages/ui/CHANGELOG.md`는 손으로 고치지 않고 `pnpm changeset version`으로 올린다. 앱 화면도 바뀌면 루트 `CHANGELOG.md` 항목도
+함께 쓴다. 절차는 같은 skill의 "공용 UI 패키지 이력".
+
 ## 문서 형식
 
 문서 위치, `docs/` 안 분류, 독립 기능 문서의 내부 순서, 인용 형식 예시는
