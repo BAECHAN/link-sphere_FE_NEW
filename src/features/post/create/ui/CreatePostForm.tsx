@@ -15,7 +15,7 @@ import { TooltipWrapper } from '@baechan/ui/elements/TooltipWrapper';
 import { TEXTS } from '@/shared/config/texts';
 import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
-import { FormAlert } from '@/shared/ui/elements/FormAlert';
+import { FormAlert } from '@baechan/ui/elements/FormAlert';
 import { LinkPreviewCard } from '@/entities/post/ui/LinkPreviewCard';
 import { PostUtil } from '@/entities/post/utils/post.util';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';

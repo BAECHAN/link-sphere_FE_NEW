@@ -754,7 +754,7 @@ PatternFly도 _"내비게이션 항목에는 쓰지 않는다"_ 고 하고, 잘�
   쓸 때로 _"데이터를 자주 갱신해야 한다"_ 를 든다(번역). 폴더 이름은 자주 바꾸지 않는다.
 - 참고로 폴더 화면에서 ⋮ 메뉴를 쓰면 지금은 항목이 "이름 수정" 하나뿐이다. 상세 화면의 삭제·고정은 이번 범위 밖이다(§11).
 
-**공용 버튼.** 연필은 `shared/ui/elements/EditButton.tsx`(ghost 아이콘 버튼, lucide `Pencil`)로 만들어 다른 화면에서도
+**공용 버튼.** 연필은 `packages/ui/src/elements/EditButton.tsx`(ghost 아이콘 버튼, lucide `Pencil`)로 만들어 다른 화면에서도
 쓰게 했다(사용자 요청). 이름은 `ActionButton`·`ToggleButton`처럼 `<역할>Button`이다. 마우스를 올리면 뜨는 힌트는 `title`
 속성이다 — 이 레포에서 아이콘 버튼 힌트를 단 선례가 `PostCard.tsx`의 잠금 버튼(`title` + `aria-label`)뿐이고,
 `TooltipWrapper`는 비활성 이유를 알리는 데만 쓴다.
@@ -944,7 +944,7 @@ _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오�
 **동작.**
 
 - 여섯 곳 모두 `n / 15자`를 늘 보인다. 새 폴더는 0, 이름 바꾸기는 지금 이름 길이에서 시작한다. 컴포넌트는 댓글과 같은
-  `CharacterCount`(`shared/ui/elements/CharacterCount.tsx`), 뒤에 붙는 "자"는 `TEXTS.bookmark.folder.nameCountSuffix`다.
+  `CharacterCount`(`packages/ui/src/elements/CharacterCount.tsx`), 뒤에 붙는 "자"는 `TEXTS.bookmark.folder.nameCountSuffix`다.
 - 세는 법은 검사와 같다. `BookmarkFolderUtil.nameLength`(앞뒤 공백을 뺀 코드포인트)를 `nameLengthError`도 쓰므로, 숫자가
   16이 되는 순간 이유 문구가 뜬다. 앞뒤 공백은 세지 않는다(`" 가 "`는 1).
 - 넘으면 숫자 색만 `text-destructive`로 바뀐다. 이유 문구·`aria-invalid`·생성/저장 막기는 그대로다 — 색만으로는 정보를
@@ -1438,7 +1438,7 @@ src/
 │               ├── FolderSidebar.tsx            # 데스크탑 사이드바 (전체 행은 숫자 없음).
 │               │                             # "내 폴더" 목록만 자체 스크롤(§10). 생성 폼은
 │               │                             # 2줄 + 취소 버튼(§5, 2026-09-21). ⋮ 메뉴는 공용
-│               │                             # KebabMenu(shared/ui/elements) 사용
+│               │                             # KebabMenu(packages/ui) 사용
 │               └── MobileFolderList.tsx      # 모바일 폴더 그리드 (drill-down). 생성 카드는
 │                                              # 버튼 가로 행 + 취소(§5, 2026-09-21). ⋮ 메뉴도
 │                                              # 같은 KebabMenu 사용
@@ -1541,15 +1541,17 @@ src/
 │                                               # useFolderSections.ts가 대신 pickRecentFolders를 직접 호출
 └── shared/
     ├── api/client.ts                     # apiClient — 공통 HTTP 클라이언트
-    ├── ui/atoms/
-    │   └── select.tsx                    # SelectTrigger hideIcon — 모바일 정렬 아이콘이 ▾를 숨길 때
-    ├── ui/elements/
-    │   ├── CharacterCount.tsx            # 공용 글자 수(n / 15자) — 폴더 이름 입력 여섯 곳(§5, 댓글과 공용)
-    │   ├── EditButton.tsx                # 공용 연필 버튼(label을 aria-label·title에 함께) — 폴더 화면 제목
-    │   └── SearchInput.tsx               # 공통 검색 입력 (아이콘 + 단축키 Kbd)
     └── config/
         ├── api.ts                        # bookmark 엔드포인트
         └── texts.ts                      # TEXTS — placeholders.bookmarkSearch 등 문구 상수
+
+packages/ui/src/                          # 공용 UI 패키지(@baechan/ui)
+├── atoms/
+│   └── select.tsx                        # SelectTrigger hideIcon — 모바일 정렬 아이콘이 ▾를 숨길 때
+└── elements/
+    ├── CharacterCount.tsx                # 공용 글자 수(n / 15자) — 폴더 이름 입력 여섯 곳(§5, 댓글과 공용)
+    ├── EditButton.tsx                    # 공용 연필 버튼(label을 aria-label·title에 함께) — 폴더 화면 제목
+    └── SearchInput.tsx                   # 공통 검색 입력 (아이콘 + 단축키 Kbd)
 ```
 
 테스트: `src/mocks/fixtures/bookmark-folder.fixtures.ts`,
@@ -2611,13 +2613,13 @@ transition이라(`RouterProvider.tsx`의 `v7_startTransition`, react-router 6.30
 - **`nameLength` / `nameCountId`** — `useCreateFolderForm`·`useRenameBookmarkFolder`가 돌려주는 값(선택 창의
   `useNewFolderInput`은 `newFolderNameLength`·`newFolderNameCountId`). 지금 이름의 글자 수와, 글자 수 요소에 붙이고 입력의
   `aria-describedby`가 가리키는 id(`useId`)다
-- **`CharacterCount`** — `shared/ui/elements/CharacterCount.tsx`. `current / max` 뒤에 `suffix`를 붙여 보이고, 넘으면 색만
+- **`CharacterCount`** — `packages/ui/src/elements/CharacterCount.tsx`. `current / max` 뒤에 `suffix`를 붙여 보이고, 넘으면 색만
   `text-destructive`로 바꾸는 공용 글자 수 요소. 댓글(`docs/COMMENT.md`)과 같이 쓴다
 - **`data-renaming`** — 폴더 화면 제목이 이름 입력을 여는 동안 다는 표시. 모바일 헤더가 이것을 보고 정렬(↕)을 숨긴다(§5
   "이름 바꾸기 취소·저장 버튼")
 - **`BookmarkFolderTitle`** — `features/bookmark/rename/ui/BookmarkFolderTitle.tsx`. 폴더 화면의 `h1` 제목. 실제 폴더면 연필
   버튼을 달고, 누르면 그 자리에서 이름 입력으로 바뀐다. 전체·미분류에서는 제목만 그린다(§5)
-- **`EditButton`** — `shared/ui/elements/EditButton.tsx`. 연필 아이콘만 있는 공용 버튼. `label`을 화면 읽기 이름(`aria-label`)과
+- **`EditButton`** — `packages/ui/src/elements/EditButton.tsx`. 연필 아이콘만 있는 공용 버튼. `label`을 화면 읽기 이름(`aria-label`)과
   마우스 힌트(`title`)에 함께 쓴다(§5)
 
 ## 13. 관련 문서

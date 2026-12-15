@@ -24,7 +24,7 @@ import { useMobileSearchPanel } from '@/widgets/layout/navbar/hooks/useMobileSea
 import { TEXTS } from '@/shared/config/texts';
 import { useLoginDialogStore } from '@/shared/store/loginDialog.store';
 import { useBackClosableOverlayOpen } from '@/shared/hooks/useBackClosableOverlay';
-import { ToggleButton } from '@/shared/ui/elements/ToggleButton';
+import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 
 export function Navbar() {

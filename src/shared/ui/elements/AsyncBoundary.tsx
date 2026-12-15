@@ -2,8 +2,8 @@ import { Suspense, ReactNode, ErrorInfo } from 'react';
 import { ErrorBoundary, FallbackProps } from 'react-error-boundary';
 import { TEXTS } from '@/shared/config/texts';
 import { useAuthStore } from '@/shared/store/auth.store';
-import { CenteredSpinner } from '@/shared/ui/elements/CenteredSpinner';
-import { ErrorLayout } from '@/shared/ui/layouts/ErrorLayout';
+import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
+import { ErrorLayout } from '@baechan/ui/layouts/ErrorLayout';
 import { ErrorUtil } from '@/shared/utils/error.util';
 
 export interface AsyncBoundaryProps {

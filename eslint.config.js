@@ -155,7 +155,7 @@ const RESTRICTED_SYNTAX_NO_STALE_RELATIVE_TIME = [
     selector:
       ':matches(JSXExpressionContainer, JSXExpressionContainer > LogicalExpression, JSXExpressionContainer > ConditionalExpression, JSXExpressionContainer > TemplateLiteral) > CallExpression[callee.object.name="DateUtil"][callee.property.name=/^formatRelative/]',
     message:
-      '상대 시간을 JSX에서 바로 계산하면 탭을 열어 둔 채 시간이 지나도 글자가 바뀌지 않습니다. <RelativeTime date={…} format={(date, now) => DateUtil.formatRelativeShort(date, now)} />를 쓰세요(@/shared/ui/elements/RelativeTime).',
+      '상대 시간을 JSX에서 바로 계산하면 탭을 열어 둔 채 시간이 지나도 글자가 바뀌지 않습니다. <RelativeTime date={…} format={(date, now) => DateUtil.formatRelativeShort(date, now)} />를 쓰세요(@baechan/ui/elements/RelativeTime).',
   },
 ];
 

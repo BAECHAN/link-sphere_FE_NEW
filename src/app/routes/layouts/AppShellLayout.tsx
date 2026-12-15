@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { AppLayout } from '@/app/layouts/app-layout/AppLayout';
 import { useAuthStore, hasStoredSession } from '@/shared/store/auth.store';
-import { CenteredSpinner } from '@/shared/ui/elements/CenteredSpinner';
+import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 
 /**
  * App Shell Layout

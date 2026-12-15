@@ -1067,7 +1067,7 @@ offset이 안 바뀐 글 27.4개를 건너뛰고 cursor는 0이었다(같은 문
 **결정**
 
 - 댓글 작성·답글·수정 입력칸 아래 오른쪽에 `n / 2,000자 · 한글 기준`을 0부터 늘 보인다(모바일·데스크톱). 공용
-  `CharacterCount`(`src/shared/ui/elements/CharacterCount.tsx`)는 문구와 색만 맡고 세는 방법은 부르는 쪽이 정한다.
+  `CharacterCount`(`packages/ui/src/elements/CharacterCount.tsx`, 2026-12-15 공용 UI 패키지로 옮김)는 문구와 색만 맡고 세는 방법은 부르는 쪽이 정한다.
 - 넘으면 숫자 색만 `text-destructive`로 바뀌고 이유는 기존 문구가 말한다 — 색만으로 정보를 전하지 않는다
   ([WCAG 1.4.1 색 사용](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)). 제출 차단·`aria-invalid`·토스트는 그대로다.
 - 입력칸의 `aria-describedby`가 카운터를 가리킨다(포커스 때 읽힘). 키마다 읽는 live region은 두지 않았다 — GOV.UK처럼

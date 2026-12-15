@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Outlet } from 'react-router-dom';
-import { AuthLayout } from '@/shared/ui/layouts/AuthLayout';
+import { AuthLayout } from '@baechan/ui/layouts/AuthLayout';
 
 /**
  * Public Routes Layout

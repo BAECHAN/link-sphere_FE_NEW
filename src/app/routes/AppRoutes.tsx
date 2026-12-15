@@ -15,8 +15,8 @@ import { usePostFeedPrefetch } from '@/widgets/post/post-list/hooks/usePostFeedP
 import { usePostListLoginGate } from '@/widgets/post/post-list/hooks/usePostListLoginGate';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { ChunkReloadUtil } from '@/shared/utils/chunk-reload.util';
-import { CenteredSpinner } from '@/shared/ui/elements/CenteredSpinner';
-import { AuthLayout } from '@/shared/ui/layouts/AuthLayout';
+import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
+import { AuthLayout } from '@baechan/ui/layouts/AuthLayout';
 
 const NotFoundPage = lazy(() =>
   import('@/pages/404/NotFoundPage').then((module) => ({ default: module.NotFoundPage }))

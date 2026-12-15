@@ -6,7 +6,7 @@ import { useAppVersionCheck } from '@/shared/hooks/useAppVersionCheck';
 import { useNewVersionReload } from '@/shared/hooks/useNewVersionReload';
 import { GlobalImageViewer } from '@/shared/ui/elements/dialog/image-viewer/GlobalImageViewer';
 import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs';
-import { CenteredSpinner } from '@/shared/ui/elements/CenteredSpinner';
+import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 import { useLeaveOnMemberChange } from '@/app/hooks/useLeaveOnMemberChange';
 
 // 비로그인 방문자 대다수는 한 번도 열지 않는 모달이라 초기 번들에서 뺀다(form-vendor

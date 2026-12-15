@@ -413,7 +413,7 @@ FormField(src/shared/ui/elements/form/_base/FormField.tsx)의 부품 토큰. 부
 
 ## 부품 토큰: character-count
 
-CharacterCount(src/shared/ui/elements/CharacterCount.tsx)의 부품 토큰. 글자 크기·줄 높이와, 상한 안(default)과 상한을 넘었을 때(over)의 글자색을 둔다. 당근 SEED는 글자 수를 field 명세의 부위로 두고 넘으면 fg.critical로 바꾼다. 우리도 넘었을 때는 같은 이름을 가리키되 부품 파일이 따로 있어 묶음을 나눴다. 상한 안의 색은 당근이 지금 글자 수(fg.neutral)와 상한(fg.neutral-subtle)을 부위 둘로 나누는 것과 달리 지금 화면대로 한 색(fg.neutral-muted)이다. over는 쓰는 쪽이 고르는 값이 아니라 지금 길이가 상한을 넘으면 부품이 고른다. 숫자 폭 맞춤과 줄바꿈 막기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+CharacterCount(packages/ui/src/elements/CharacterCount.tsx)의 부품 토큰. 글자 크기·줄 높이와, 상한 안(default)과 상한을 넘었을 때(over)의 글자색을 둔다. 당근 SEED는 글자 수를 field 명세의 부위로 두고 넘으면 fg.critical로 바꾼다. 우리도 넘었을 때는 같은 이름을 가리키되 부품 파일이 따로 있어 묶음을 나눴다. 상한 안의 색은 당근이 지금 글자 수(fg.neutral)와 상한(fg.neutral-subtle)을 부위 둘로 나누는 것과 달리 지금 화면대로 한 색(fg.neutral-muted)이다. over는 쓰는 쪽이 고르는 값이 아니라 지금 길이가 상한을 넘으면 부품이 고른다. 숫자 폭 맞춤과 줄바꿈 막기는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
 
 원본: [`components/character-count.tokens.json`](../packages/ui/tokens/components/character-count.tokens.json)
 
@@ -620,7 +620,7 @@ FeaturedIcon(packages/ui/src/atoms/featured-icon.tsx)의 부품 토큰. 안내 �
 
 ## 부품 토큰: form-alert
 
-FormAlert(src/shared/ui/elements/FormAlert.tsx)의 부품 토큰. 폼 제출이 특정 입력칸과 무관하게 실패했을 때 제출 버튼 위에 남기는 안내 상자다. 부위는 상자(root)와 앞 아이콘(icon)이다. 당근 SEED에서 가까운 것은 callout 명세이고, 위험 톤은 바탕 bg.critical-weak에 글자·아이콘을 fg.critical-contrast로 둔다. 우리 의미 색에는 그 두 이름이 없어, 바탕은 위험 채움 색을 옅게(8%) 깔고 테두리는 위험 선을 옅게(35%) 두르고 아이콘만 위험 글자색으로 칠한다. 글자는 본문 글자다. 옅은 빨간 바탕 위 빨간 글자는 대비가 4.5:1에 못 미쳤다(docs/DECISIONS.md 2026-10-03). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 가로 배치, 아이콘 위 여백은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+FormAlert(packages/ui/src/elements/FormAlert.tsx)의 부품 토큰. 폼 제출이 특정 입력칸과 무관하게 실패했을 때 제출 버튼 위에 남기는 안내 상자다. 부위는 상자(root)와 앞 아이콘(icon)이다. 당근 SEED에서 가까운 것은 callout 명세이고, 위험 톤은 바탕 bg.critical-weak에 글자·아이콘을 fg.critical-contrast로 둔다. 우리 의미 색에는 그 두 이름이 없어, 바탕은 위험 채움 색을 옅게(8%) 깔고 테두리는 위험 선을 옅게(35%) 두르고 아이콘만 위험 글자색으로 칠한다. 글자는 본문 글자다. 옅은 빨간 바탕 위 빨간 글자는 대비가 4.5:1에 못 미쳤다(docs/DECISIONS.md 2026-10-03). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 가로 배치, 아이콘 위 여백은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
 
 원본: [`components/form-alert.tokens.json`](../packages/ui/tokens/components/form-alert.tokens.json)
 
@@ -663,7 +663,7 @@ Spinner(packages/ui/src/atoms/spinner.tsx)의 부품 토큰. 돌아가는 로딩
 
 ## 부품 토큰: empty-state
 
-EmptyState(src/shared/ui/elements/EmptyState.tsx)의 부품 토큰. 목록이나 검색 결과가 비었을 때 보이는 가운데 정렬 안내 글이고 부위는 하나다. 글자는 보조 글자 fg.neutral-muted다. 당근 SEED의 부품 명세 목록에는 빈 화면 안내에 해당하는 것이 없다. 토스 TDS의 Result 문서는 그림·제목·설명·버튼을 받는 속성만 적는다. 가운데 정렬은 부품 파일에 남기고, 바탕·테두리는 쓰는 쪽이 덧씌운다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+EmptyState(packages/ui/src/elements/EmptyState.tsx)의 부품 토큰. 목록이나 검색 결과가 비었을 때 보이는 가운데 정렬 안내 글이고 부위는 하나다. 글자는 보조 글자 fg.neutral-muted다. 당근 SEED의 부품 명세 목록에는 빈 화면 안내에 해당하는 것이 없다. 토스 TDS의 Result 문서는 그림·제목·설명·버튼을 받는 속성만 적는다. 가운데 정렬은 부품 파일에 남기고, 바탕·테두리는 쓰는 쪽이 덧씌운다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
 
 원본: [`components/empty-state.tokens.json`](../packages/ui/tokens/components/empty-state.tokens.json)
 
@@ -674,7 +674,7 @@ EmptyState(src/shared/ui/elements/EmptyState.tsx)의 부품 토큰. 목록이나
 
 ## 부품 토큰: error-state
 
-ErrorState(src/shared/ui/elements/ErrorState.tsx)의 부품 토큰. 목록이나 상세를 불러오지 못했을 때 보이는 가운데 정렬 안내 글이고 부위는 하나다. 글자는 위험 글자 fg.critical이다. 위아래 여백이 EmptyState보다 넓은 것은 지금 화면 그대로다. 당근 SEED의 부품 명세 목록에는 오류 화면 안내에 해당하는 것이 없다. 토스 TDS의 Result 문서는 그림·제목·설명·버튼을 받는 속성만 적고 종류를 고르는 속성이 없다. 가운데 정렬은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+ErrorState(packages/ui/src/elements/ErrorState.tsx)의 부품 토큰. 목록이나 상세를 불러오지 못했을 때 보이는 가운데 정렬 안내 글이고 부위는 하나다. 글자는 위험 글자 fg.critical이다. 위아래 여백이 EmptyState보다 넓은 것은 지금 화면 그대로다. 당근 SEED의 부품 명세 목록에는 오류 화면 안내에 해당하는 것이 없다. 토스 TDS의 Result 문서는 그림·제목·설명·버튼을 받는 속성만 적고 종류를 고르는 속성이 없다. 가운데 정렬은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
 
 원본: [`components/error-state.tokens.json`](../packages/ui/tokens/components/error-state.tokens.json)
 
@@ -783,7 +783,7 @@ LinkThumbnail(packages/ui/src/atoms/link-thumbnail.tsx)의 부품 토큰. 바깥
 
 ## 부품 토큰: action-chip
 
-ActionChip(src/shared/ui/elements/ActionChip.tsx)의 부품 토큰. 누르면 동작을 실행하는 칩이고, 토큰은 눈에 보이는 칩(버튼 안쪽 칸) 하나의 것이다. 바깥 버튼은 누르는 영역만 넓히고 부품 파일에 남는다. 당근 SEED의 action-chip 명세는 폐기 예정으로 표시돼 있고(Chip.Button의 solid 종류를 쓰라고 적혀 있다) 바탕 bg.neutral-weak, 글자 fg.neutral, 글자 두께 medium, 모서리 full이다. 대신 쓰라는 chip 명세의 solid 종류는 바탕 bg.neutral-weak-alpha, 글자 fg.neutral이다. 우리는 브랜드 채움(바탕 bg.brand-solid, 글자 fg.on-brand-solid)이 기본이고 쓰는 쪽이 칩 색을 덧씌운다(게시글 카드의 카테고리 색). 크기와 글자는 Badge와 같은 값이다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 배치, 폭을 내용에 맞춤, 줄어듦 막기, 알약 모양, 투명 테두리 색, 넘침 자르기, 줄바꿈·글자 선택 막기, 호버 때 밑줄, 전환은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+ActionChip(packages/ui/src/elements/ActionChip.tsx)의 부품 토큰. 누르면 동작을 실행하는 칩이고, 토큰은 눈에 보이는 칩(버튼 안쪽 칸) 하나의 것이다. 바깥 버튼은 누르는 영역만 넓히고 부품 파일에 남는다. 당근 SEED의 action-chip 명세는 폐기 예정으로 표시돼 있고(Chip.Button의 solid 종류를 쓰라고 적혀 있다) 바탕 bg.neutral-weak, 글자 fg.neutral, 글자 두께 medium, 모서리 full이다. 대신 쓰라는 chip 명세의 solid 종류는 바탕 bg.neutral-weak-alpha, 글자 fg.neutral이다. 우리는 브랜드 채움(바탕 bg.brand-solid, 글자 fg.on-brand-solid)이 기본이고 쓰는 쪽이 칩 색을 덧씌운다(게시글 카드의 카테고리 색). 크기와 글자는 Badge와 같은 값이다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 배치, 폭을 내용에 맞춤, 줄어듦 막기, 알약 모양, 투명 테두리 색, 넘침 자르기, 줄바꿈·글자 선택 막기, 호버 때 밑줄, 전환은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
 
 원본: [`components/action-chip.tokens.json`](../packages/ui/tokens/components/action-chip.tokens.json)
 
@@ -801,7 +801,7 @@ ActionChip(src/shared/ui/elements/ActionChip.tsx)의 부품 토큰. 누르면 �
 
 ## 부품 토큰: filter-chip
 
-FilterChip(src/shared/ui/elements/FilterChip.tsx)의 부품 토큰. 켜고 끄는 칩이고 부위는 하나다. 켜짐·꺼짐은 속성(isActive)으로 고르므로 종류 칸에 켜짐(active)과 꺼짐(inactive)으로 둔다. 당근 SEED의 chip 명세는 선택 상태를 키(selected)로 나누고, solid 종류는 꺼졌을 때 바탕 bg.neutral-weak-alpha에 글자 fg.neutral, 켜졌을 때 바탕 bg.neutral-solid에 글자 fg.on-neutral-solid이며 글자 두께는 medium, 모서리는 full이다. 우리는 꺼졌을 때 바탕 bg.neutral-muted에 글자 fg.neutral-muted이고, 켜졌을 때의 색은 쓰는 쪽이 넘기며(필터마다 색이 다르다) 부품은 그림자만 더한다. 글자 두께는 bold다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 알약 모양, 높이를 내용에 맞추는 덧칠, 꺼졌을 때의 투명 테두리 색, 누를 때 줄어드는 움직임과 전환은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+FilterChip(packages/ui/src/elements/FilterChip.tsx)의 부품 토큰. 켜고 끄는 칩이고 부위는 하나다. 켜짐·꺼짐은 속성(isActive)으로 고르므로 종류 칸에 켜짐(active)과 꺼짐(inactive)으로 둔다. 당근 SEED의 chip 명세는 선택 상태를 키(selected)로 나누고, solid 종류는 꺼졌을 때 바탕 bg.neutral-weak-alpha에 글자 fg.neutral, 켜졌을 때 바탕 bg.neutral-solid에 글자 fg.on-neutral-solid이며 글자 두께는 medium, 모서리는 full이다. 우리는 꺼졌을 때 바탕 bg.neutral-muted에 글자 fg.neutral-muted이고, 켜졌을 때의 색은 쓰는 쪽이 넘기며(필터마다 색이 다르다) 부품은 그림자만 더한다. 글자 두께는 bold다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 알약 모양, 높이를 내용에 맞추는 덧칠, 꺼졌을 때의 투명 테두리 색, 누를 때 줄어드는 움직임과 전환은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
 
 원본: [`components/filter-chip.tokens.json`](../packages/ui/tokens/components/filter-chip.tokens.json)
 
@@ -819,7 +819,7 @@ FilterChip(src/shared/ui/elements/FilterChip.tsx)의 부품 토큰. 켜고 끄�
 
 ## 부품 토큰: drop-target-overlay
 
-DropTargetOverlay(src/shared/ui/elements/DropTargetOverlay.tsx)의 부품 토큰. 그림을 끌어 입력칸 위에 올린 동안에만 그리는 안내 덮개이고 부위는 덮개(root), 아이콘(icon), 안내 글(label)이다. 놓는 판정 영역을 넓히는 보이지 않는 칸은 배치뿐이라 부품 파일에 남는다. 당근 SEED에서 가까운 것은 attachment-input-dropzone 명세다. 평소 상태(enabled)에는 1px 선(팔레트 gray-500. 점선 모양은 주석에 나중에 넣을 수 있다고만 적혀 있다)이고 끌어 올린 동안(draggingOver) 선 색이 stroke.neutral-solid로 바뀌며 글은 fg.neutral-subtle, 두께 medium이다. 우리는 끌어 올린 동안에만 그리고, 2px 점선(stroke.brand-solid)에 브랜드 채움을 옅게(10%) 깔고 아이콘과 글을 브랜드 글자색 fg.brand로 칠한다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 자리 잡기, 겹침 순서, 포인터 통과, 가운데 맞춤, 점선 모양은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+DropTargetOverlay(packages/ui/src/elements/DropTargetOverlay.tsx)의 부품 토큰. 그림을 끌어 입력칸 위에 올린 동안에만 그리는 안내 덮개이고 부위는 덮개(root), 아이콘(icon), 안내 글(label)이다. 놓는 판정 영역을 넓히는 보이지 않는 칸은 배치뿐이라 부품 파일에 남는다. 당근 SEED에서 가까운 것은 attachment-input-dropzone 명세다. 평소 상태(enabled)에는 1px 선(팔레트 gray-500. 점선 모양은 주석에 나중에 넣을 수 있다고만 적혀 있다)이고 끌어 올린 동안(draggingOver) 선 색이 stroke.neutral-solid로 바뀌며 글은 fg.neutral-subtle, 두께 medium이다. 우리는 끌어 올린 동안에만 그리고, 2px 점선(stroke.brand-solid)에 브랜드 채움을 옅게(10%) 깔고 아이콘과 글을 브랜드 글자색 fg.brand로 칠한다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 자리 잡기, 겹침 순서, 포인터 통과, 가운데 맞춤, 점선 모양은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
 
 원본: [`components/drop-target-overlay.tokens.json`](../packages/ui/tokens/components/drop-target-overlay.tokens.json)
 
@@ -839,7 +839,7 @@ DropTargetOverlay(src/shared/ui/elements/DropTargetOverlay.tsx)의 부품 토큰
 
 ## 부품 토큰: image-attachment-previews
 
-ImageAttachmentPreviews(src/shared/ui/elements/ImageAttachmentPreviews.tsx)의 부품 토큰. 첨부한 그림의 작은 미리보기 목록과 하나씩 빼는 버튼이다. 부위는 목록(root), 미리보기 틀(item), 그림(image), 빼기 버튼(remove), 빼기 아이콘(remove-icon)이다. 당근 SEED의 attachment-input-item 명세는 그림 항목을 80px 정사각형에 1px 테두리(stroke.neutral-subtle)로 두고, attachment-input-item-remove-button 명세는 빼기 버튼을 20px 원에 바탕 bg.layer-default, 1px 테두리 stroke.neutral-weak, 아이콘 10px fg.neutral로 둔다. 우리는 그림을 정사각형으로 자르지 않고 높이만 묶으며(최대 8rem) 틀 테두리는 stroke.neutral-weak다. 빼기 버튼은 크기가 당근과 같은 20px이고 색은 어두운 덮개 색(바탕 bg.overlay, 아이콘 fg.on-overlay)이며 아이콘은 12px, 테두리는 없다. 전에는 버튼에 덮개 색 테두리 1px이 있어 호버 때 옅어진 바탕 둘레에 고리로 보였는데, 덮개 색에는 선 이름이 없어 테두리를 지웠다(호버 때의 고리가 사라진다, 2026-11-28 게이트 5 ③라). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 줄바꿈 배치, 버튼 자리와 둥근 끝, 호버 때 커지는 움직임과 전환, 그림 맞춤은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+ImageAttachmentPreviews(packages/ui/src/elements/ImageAttachmentPreviews.tsx)의 부품 토큰. 첨부한 그림의 작은 미리보기 목록과 하나씩 빼는 버튼이다. 부위는 목록(root), 미리보기 틀(item), 그림(image), 빼기 버튼(remove), 빼기 아이콘(remove-icon)이다. 당근 SEED의 attachment-input-item 명세는 그림 항목을 80px 정사각형에 1px 테두리(stroke.neutral-subtle)로 두고, attachment-input-item-remove-button 명세는 빼기 버튼을 20px 원에 바탕 bg.layer-default, 1px 테두리 stroke.neutral-weak, 아이콘 10px fg.neutral로 둔다. 우리는 그림을 정사각형으로 자르지 않고 높이만 묶으며(최대 8rem) 틀 테두리는 stroke.neutral-weak다. 빼기 버튼은 크기가 당근과 같은 20px이고 색은 어두운 덮개 색(바탕 bg.overlay, 아이콘 fg.on-overlay)이며 아이콘은 12px, 테두리는 없다. 전에는 버튼에 덮개 색 테두리 1px이 있어 호버 때 옅어진 바탕 둘레에 고리로 보였는데, 덮개 색에는 선 이름이 없어 테두리를 지웠다(호버 때의 고리가 사라진다, 2026-11-28 게이트 5 ③라). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 줄바꿈 배치, 버튼 자리와 둥근 끝, 호버 때 커지는 움직임과 전환, 그림 맞춤은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
 
 원본: [`components/image-attachment-previews.tokens.json`](../packages/ui/tokens/components/image-attachment-previews.tokens.json)
 

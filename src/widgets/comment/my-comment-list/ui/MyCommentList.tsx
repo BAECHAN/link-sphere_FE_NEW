@@ -4,10 +4,10 @@ import { MyCommentCard } from '@/widgets/comment/my-comment-list/ui/MyCommentCar
 import { MyCommentListSkeleton } from '@/widgets/comment/my-comment-list/ui/MyCommentCardSkeleton';
 import { useRemoveErroredMyCommentsOnLeave } from '@/entities/comment/hooks/useRemoveErroredMyCommentsOnLeave';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
-import { DelayedFallback } from '@/shared/ui/elements/DelayedFallback';
-import { EmptyState } from '@/shared/ui/elements/EmptyState';
-import { ErrorState } from '@/shared/ui/elements/ErrorState';
-import { LoadMoreError } from '@/shared/ui/elements/LoadMoreError';
+import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
+import { EmptyState } from '@baechan/ui/elements/EmptyState';
+import { ErrorState } from '@baechan/ui/elements/ErrorState';
+import { LoadMoreError } from '@baechan/ui/elements/LoadMoreError';
 import { TEXTS } from '@/shared/config/texts';
 
 export function MyCommentList() {

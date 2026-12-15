@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ImageIcon, Link2 } from 'lucide-react';
 import { MyComment } from '@/entities/comment/model/comment.schema';
 import { Card } from '@baechan/ui/atoms/card';
-import { RelativeTime } from '@/shared/ui/elements/RelativeTime';
+import { RelativeTime } from '@baechan/ui/elements/RelativeTime';
 import { DateUtil } from '@/shared/utils/date.util';
 import { splitContentImages } from '@/shared/lib/content/imageContent';
 import { cn } from '@baechan/ui/lib/tailwind/utils';

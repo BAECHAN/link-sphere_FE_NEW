@@ -3,9 +3,9 @@ import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 import { ChunkReloadUtil } from '@/shared/utils/chunk-reload.util';
 import { ErrorUtil } from '@/shared/utils/error.util';
-import { ErrorLayout } from '@/shared/ui/layouts/ErrorLayout';
+import { ErrorLayout } from '@baechan/ui/layouts/ErrorLayout';
 import { Button } from '@baechan/ui/atoms/button';
-import { CenteredSpinner } from '@/shared/ui/elements/CenteredSpinner';
+import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 
 interface AppErrorFallbackProps {
   error: unknown;

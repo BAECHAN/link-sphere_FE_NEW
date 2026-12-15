@@ -9,7 +9,7 @@ import { COMMENT_SECTION_HASH } from '@/entities/comment/config/comment.const';
 import { useCommentList } from '@/widgets/comment/comment-list/hooks/useCommentList';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
 import { Divider } from '@baechan/ui/atoms/divider';
-import { EmptyState } from '@/shared/ui/elements/EmptyState';
+import { EmptyState } from '@baechan/ui/elements/EmptyState';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
 import { TEXTS } from '@/shared/config/texts';

@@ -25,17 +25,17 @@ features·widgets는 같은 레이어의 다른 슬라이스를 import하지 않
 
 ### 조합된 개념
 
-| 개념                                  | 출처                              | 이 레포에서 담당하는 것                                                                                                              | 대표 위치                                                                    |
-| ------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| FSD (Feature-Sliced Design)           | feature-sliced.design             | 레이어 6종(`app→pages→widgets→features→entities→shared`) + 하향 의존만 허용                                                          | `eslint.config.js`의 `no-restricted-imports` 5블록(레이어별)                 |
-| 도메인 우선 슬라이스 그룹핑           | FSD의 "slice group"을 필수 규칙화 | `features/<도메인>/<액션>/`, `widgets/<도메인>/<슬라이스>/` 처럼 한 단계 더 묶음                                                     | `features/post/create/`, `widgets/post/post-card/`                           |
-| 3-Layer API 분리                      | 이 레포 자체 규약                 | `*.api.ts`(순수 fetch) → `*.keys.ts`(쿼리 키+무효화) → `*.queries.ts`(React Query 훅) 3단 분리                                       | `entities/post/api/{post.api,post.keys,post.queries}.ts`                     |
-| Query Key Factory + 중앙 invalidation | TanStack Query 커뮤니티 패턴      | `<entity>Keys`·`<entity>InvalidateQueries`·`handle<Entity><Action>Success`로 캐시 무효화 캡슐화                                      | §5 참고                                                                      |
-| Container/Presentational (headless)   | 고전 React 패턴                   | `hooks/`에 폼·mutation·상태 전부, `ui/`는 JSX만                                                                                      | §6·§7, ESLint `custom-query-rules/no-direct-query-import`                    |
-| Schema-first (Zod as SSOT)            | schema-first 설계                 | `z.infer`로 타입을 스키마에서 파생 — 런타임 검증과 타입을 한 소스로 유지                                                             | `entities/*/model/*.schema.ts`                                               |
-| Atomic Design 변형                    | atoms/molecules 개념              | `shared/ui/atoms`(shadcn 원자) / `elements`(조합) / `layouts` 3단 분류                                                               | `src/shared/ui/{atoms,elements,layouts}`, `packages/ui/src/{atoms,elements}` |
-| 횡단 관심사 중앙화                    | React Query `meta` 옵션 활용      | 토스트·401·403 처리를 `mutationCache`/`queryCache` 한 곳에서 처리(401 리다이렉트 자체는 `client.ts`의 fetch 인터셉터 담당, §13 참고) | `src/shared/lib/react-query/config/queryClient.ts`                           |
-| 상수 단일화                           | —                                 | 문자열·엔드포인트·라우트·에러코드를 각각 하나의 상수 객체로 관리                                                                     | `TEXTS`, `API_ENDPOINTS`, `ROUTES_PATHS`, `SERVER_ERROR_CODE`                |
+| 개념                                  | 출처                              | 이 레포에서 담당하는 것                                                                                                              | 대표 위치                                                            |
+| ------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| FSD (Feature-Sliced Design)           | feature-sliced.design             | 레이어 6종(`app→pages→widgets→features→entities→shared`) + 하향 의존만 허용                                                          | `eslint.config.js`의 `no-restricted-imports` 5블록(레이어별)         |
+| 도메인 우선 슬라이스 그룹핑           | FSD의 "slice group"을 필수 규칙화 | `features/<도메인>/<액션>/`, `widgets/<도메인>/<슬라이스>/` 처럼 한 단계 더 묶음                                                     | `features/post/create/`, `widgets/post/post-card/`                   |
+| 3-Layer API 분리                      | 이 레포 자체 규약                 | `*.api.ts`(순수 fetch) → `*.keys.ts`(쿼리 키+무효화) → `*.queries.ts`(React Query 훅) 3단 분리                                       | `entities/post/api/{post.api,post.keys,post.queries}.ts`             |
+| Query Key Factory + 중앙 invalidation | TanStack Query 커뮤니티 패턴      | `<entity>Keys`·`<entity>InvalidateQueries`·`handle<Entity><Action>Success`로 캐시 무효화 캡슐화                                      | §5 참고                                                              |
+| Container/Presentational (headless)   | 고전 React 패턴                   | `hooks/`에 폼·mutation·상태 전부, `ui/`는 JSX만                                                                                      | §6·§7, ESLint `custom-query-rules/no-direct-query-import`            |
+| Schema-first (Zod as SSOT)            | schema-first 설계                 | `z.infer`로 타입을 스키마에서 파생 — 런타임 검증과 타입을 한 소스로 유지                                                             | `entities/*/model/*.schema.ts`                                       |
+| Atomic Design 변형                    | atoms/molecules 개념              | `shared/ui/atoms`(shadcn 원자) / `elements`(조합) / `layouts` 3단 분류                                                               | `packages/ui/src/{atoms,elements,layouts}`, `src/shared/ui/elements` |
+| 횡단 관심사 중앙화                    | React Query `meta` 옵션 활용      | 토스트·401·403 처리를 `mutationCache`/`queryCache` 한 곳에서 처리(401 리다이렉트 자체는 `client.ts`의 fetch 인터셉터 담당, §13 참고) | `src/shared/lib/react-query/config/queryClient.ts`                   |
+| 상수 단일화                           | —                                 | 문자열·엔드포인트·라우트·에러코드를 각각 하나의 상수 객체로 관리                                                                     | `TEXTS`, `API_ENDPOINTS`, `ROUTES_PATHS`, `SERVER_ERROR_CODE`        |
 
 ### 정식 FSD와 다른 점
 
@@ -342,14 +342,13 @@ src/
     ├── types/
     │   └── common.type.ts
     ├── ui/
-    │   ├── atoms/                 # CVA 기반 Shadcn 기본 컴포넌트
-    │   ├── elements/              # 조합 컴포넌트 (MarkdownContent 포함)
+    │   ├── atoms/                 # sonner.stories.tsx만(atoms는 모두 packages/ui로 옮겼다)
+    │   ├── elements/              # 앱 전용(AppErrorFallback, AsyncBoundary, MarkdownContent)과 아직 안 옮긴 조합 컴포넌트
     │   │   ├── form/
     │   │   ├── dialog/{alert,image-viewer}/
     │   │   └── dialog/SheetDialogContent.tsx
-    │   ├── layouts/                # AuthLayout, ErrorLayout
     │   └── tokens/                 # DesignTokens.stories.tsx(디자인 토큰 스토리만)
-    └── utils/                     # auth, auth-epoch, build-info, chunk-reload, common, date, error, form, logout-grace, scroll, storage, url, version (.util.ts)
+    └── utils/                     # auth, auth-epoch, build-info, chunk-reload, common, date, error, form, logout-grace, storage, url, version (.util.ts)
 ```
 
 공용 UI 일부는 `src` 밖의 저장소 안 패키지 `packages/ui`(`@baechan/ui`)에 있다(2026-11-20 분리 리허설). 앱은
@@ -363,9 +362,11 @@ packages/ui/
 ├── tokens/                      # 토큰 원본(DTCG 형식 JSON, 사람이 고친다). 고친 뒤 저장소 루트에서 pnpm tokens
 ├── scripts/build-tokens.js      # 원본 → styles/tokens.gen.css, generated/tokens.gen.ts (DESIGN-SYSTEM.md §5)
 └── src/
-    ├── atoms/                   # Button, Spinner, Tooltip, Toaster(sonner.tsx), LinkThumbnail
-    ├── elements/                # TooltipWrapper
-    ├── lib/                     # tailwind/utils.ts(cn), toast/(sonner 래퍼 — 직접 import 금지), image/failedImageCache.ts
+    ├── atoms/                   # CVA 기반 Shadcn 기본 컴포넌트
+    ├── elements/                # 조합 컴포넌트(대화창·폼 묶음은 아직 src/shared/ui/elements)
+    ├── layouts/                 # AuthLayout, ErrorLayout
+    ├── lib/                     # tailwind/utils.ts(cn), toast/(sonner 래퍼 — 직접 import 금지), image/failedImageCache.ts,
+    │                            # hooks/, scroll/, config/, format/, types/(부품이 쓰는 훅·상수·함수)
     ├── texts/                   # UiTexts 타입, UiTextsProvider·useUiTexts, 한국어 묶음 KO_UI_TEXTS
     │                            # (부품이 스스로 넣는 글자 — DESIGN-SYSTEM-PRINCIPLES.md §1.2)
     ├── generated/tokens.gen.ts  # 생성된 토큰 목록(직접 고치지 않는다). @baechan/ui/tokens로 import
@@ -929,7 +930,7 @@ Android([Material Design 3](https://m3.material.io/components/dialogs/guidelines
 (`docs/DECISIONS.md` 2026-10-03 항목).
 
 **토글 버튼** — 누를 때마다 상태를 뒤집는 버튼(펼침/접힘, 표시/숨김, 테마 전환, 필터 켜기/끄기)은
-`Button` 대신 `ToggleButton`(`src/shared/ui/elements/ToggleButton.tsx`)을 쓴다. 더블클릭하면
+`Button` 대신 `ToggleButton`(`packages/ui/src/elements/ToggleButton.tsx`)을 쓴다. 더블클릭하면
 원래 상태로 돌아가 "눌렀는데 반영 안 됨"처럼 보이는 문제를 막으려고 `useClickGuard`
 (`DOUBLE_CLICK_GUARD_MS`=400ms 이내 재클릭 무시)를 내장했다. props·스타일은 `Button`과 같다.
 
@@ -1284,7 +1285,7 @@ const { mutate } = useMutation({
 **실제 선례**: 게시글 등록·수정(`useCreatePostMutation`·`useUpdatePostMutation`은
 `manualErrorHandling`, 분류는 `entities/post/utils/post.util.ts`의 `PostUtil.resolveSubmitError`,
 표시는 `useCreatePost`·`useUpdatePost`). 서버 code로 고칠 수 있는 입력칸이면 `form.setError(..., { type:
-'server' })`, 아니면 제출 버튼 위 `FormAlert`(`shared/ui/elements/FormAlert.tsx`)에 남긴다
+'server' })`, 아니면 제출 버튼 위 `FormAlert`(`packages/ui/src/elements/FormAlert.tsx`)에 남긴다
 (`docs/POST.md` §5 작성 7번, 2026-10-03). 댓글 등록·답글·수정도 같은 방식이다(분류는
 `entities/comment/utils/comment.util.ts`의 `CommentUtil.resolveSubmitError`, 입력칸 에러 없이 전부
 `FormAlert`, `docs/COMMENT.md` §5 "실패 안내").
@@ -1586,7 +1587,7 @@ Radix `Dialog` 기반 창을 코드에서 `*Modal`·`*Dialog`로 섞어 부르�
   렌더된다(`docs/DECISIONS.md` 2026-09-30 "확인창을 Radix AlertDialog로 교체").
 - **Alert = 끊지 않는 안내** — [W3C APG Alert 패턴](https://www.w3.org/WAI/ARIA/apg/patterns/alert/)은
   _"작업을 끊지 않고 주의를 끄는"_ (번역) 별도 패턴이고, [MUI Alert 문서](https://mui.com/material-ui/react-alert/)도
-  둘을 혼동하지 말라고 안내한다. 이 레포에서는 `FormAlert`(`shared/ui/elements/FormAlert.tsx`, `role="alert"`)가
+  둘을 혼동하지 말라고 안내한다. 이 레포에서는 `FormAlert`(`packages/ui/src/elements/FormAlert.tsx`, `role="alert"`)가
   이 자리다. 2026-09-30에는 확인창을 `Alert`로 불렀다가 2026-11-06에 `AlertDialog`로 고쳤다
   (`docs/plans/2026-11-06-ui-term-renames.md`). `openAlert`·`openConfirm`은 창 종류(`type: 'alert' | 'confirm'`)를
   여는 동작 이름이라 그대로 둔다.
