@@ -1,16 +1,16 @@
 import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@/test/utils';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
-import { ImageViewer } from '@/shared/ui/elements/dialog/image-viewer/ImageViewer';
+import { ImageViewer } from '@baechan/ui/elements/dialog/image-viewer/ImageViewer';
 import { KO_UI_TEXTS } from '@baechan/ui/texts/ko-ui-texts';
 import { UiTextsProvider } from '@baechan/ui/texts/UiTextsProvider';
 import type { UiTexts } from '@baechan/ui/texts/ui-texts';
 
 // 이 부품은 스토어와 라우터를 모른다 - 열림과 지금 보는 이미지를 속성으로만 받는다. 스토어·뒤로가기와 이은
-// 동작은 GlobalImageViewer.test.tsx가 본다.
+// 동작은 앱의 GlobalImageViewer.test.tsx가 본다.
 
-// 라벨이 부품에 적힌 글자가 아니라 Provider가 넘긴 글자인지 보려고 앱 문구와 다른 값을 넘긴다
+// 라벨이 부품에 적힌 글자가 아니라 Provider가 넘긴 글자인지 보려고 한국어 문구 묶음과 다른 값을 넘긴다
 const VIEWER_TEXTS: UiTexts = {
   ...KO_UI_TEXTS,
   common: { close: 'close-label' },

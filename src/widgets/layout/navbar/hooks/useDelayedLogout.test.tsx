@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 import { hasUnsavedChanges, useUnsavedChangesStore } from '@/shared/store/unsavedChanges.store';
-import { useAlertDialogStore } from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+import { useAlertDialogStore } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { useDelayedLogout } from '@/widgets/layout/navbar/hooks/useDelayedLogout';
 
 const logoutSpy = vi.fn();

@@ -11,9 +11,9 @@
     "prefix": ""
   },
   "aliases": {
-    "components": "@/shared/ui/atoms",
+    "components": "@baechan/ui/atoms",
     "utils": "@baechan/ui/lib/tailwind/utils",
-    "ui": "@/shared/ui/atoms",
+    "ui": "@baechan/ui/atoms",
     "lib": "@baechan/ui/lib/tailwind/utils",
     "hooks": "@/shared/hooks"
   }

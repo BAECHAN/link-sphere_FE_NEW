@@ -3,9 +3,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@baec
 import { Button } from '@baechan/ui/atoms/button';
 import { useCreatePost } from '@/features/post/create/hooks/useCreatePost';
 import { FormProvider } from 'react-hook-form';
-import { FormInput } from '@/shared/ui/elements/form/FormInput';
-import { FormCheckboxGroup } from '@/shared/ui/elements/form/FormCheckboxGroup';
-import { FormCheckbox } from '@/shared/ui/elements/form/FormCheckbox';
+import { FormInput } from '@baechan/ui/elements/form/FormInput';
+import { FormCheckboxGroup } from '@baechan/ui/elements/form/FormCheckboxGroup';
+import { FormCheckbox } from '@baechan/ui/elements/form/FormCheckbox';
 import {
   PostCreateBookmarkFolderField,
   type PostCreateFolderSelectRenderProps,

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useForm, FormProvider } from 'react-hook-form';
-import { FormInput } from '@/shared/ui/elements/form/FormInput';
+import { FormInput } from '@baechan/ui/elements/form/FormInput';
 
 function FormProviderDecorator(Story: React.ComponentType) {
   const methods = useForm({

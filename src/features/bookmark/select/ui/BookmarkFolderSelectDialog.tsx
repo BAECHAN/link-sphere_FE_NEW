@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { Dialog, DialogTitle, DialogDescription } from '@baechan/ui/atoms/dialog';
-import { SheetDialogContent } from '@/shared/ui/elements/dialog/SheetDialogContent';
+import { SheetDialogContent } from '@baechan/ui/elements/dialog/SheetDialogContent';
 import { Button } from '@baechan/ui/atoms/button';
 import { Input } from '@baechan/ui/atoms/input';
 import { SearchInput } from '@baechan/ui/elements/SearchInput';

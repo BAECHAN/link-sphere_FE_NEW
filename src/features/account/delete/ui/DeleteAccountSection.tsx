@@ -1,6 +1,6 @@
 import { FormProvider } from 'react-hook-form';
 import { Button } from '@baechan/ui/atoms/button';
-import { FormInputPassword } from '@/shared/ui/elements/form/FormInputPassword';
+import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
 import { TEXTS } from '@/shared/config/texts';
 import { useDeleteAccount } from '@/features/account/delete/hooks/useDeleteAccount';
 

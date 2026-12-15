@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@baechan/ui/atoms/dialog';
-import { SheetDialogContent } from '@/shared/ui/elements/dialog/SheetDialogContent';
+import { SheetDialogContent } from '@baechan/ui/elements/dialog/SheetDialogContent';
 import { Button } from '@baechan/ui/atoms/button';
 
 const meta = {

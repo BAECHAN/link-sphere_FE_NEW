@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import {
   AlertDialogData,
   useAlertDialogStore,
-} from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+} from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { useShallow } from 'zustand/react/shallow';
 import {
   AlertDialog,

@@ -100,27 +100,28 @@
   영어도 직접 쓰지 않는다(`custom-i18n/no-literal-a11y-name`). JSX 요소 사이에 직접 적은 글자도 언어와 상관없이 막힌다
   (`custom-i18n/no-literal-jsx-text`). 화면 글자는 한국어로 쓰고, 예외 목록(`LinkSphere`, `URL`, 단축키 등)은 `texts-conventions` skill을 본다.
   범용 공용 UI 부품 안에서는 `TEXTS` 대신 `useUiTexts()`를 쓴다(다음 항목)
-- **Never** 범용 공용 UI 부품(`src/shared/ui`에서 앱 전용 예외 목록 밖의 파일)과 그 보조 모듈에서 앱 문구(`TEXTS`)·라우터
-  (`react-router-dom`)·앱 상태를 import → 부품이 스스로 넣는 글자는 `useUiTexts()`로 읽고(값은 `src/app/providers/UiTextsProvider.tsx`가
+- **Never** 범용 공용 UI 부품(`packages/ui`)과 그 보조 모듈에서 앱 문구(`TEXTS`)·라우터(`react-router-dom`)·앱 상태를
+  import → 부품이 스스로 넣는 글자는 `useUiTexts()`로 읽고(값은 `src/app/providers/UiTextsProvider.tsx`가
   `TEXTS`에서 뽑아 넘긴다), 링크·이동은 쓰는 쪽이 속성으로 넘긴다(`ErrorLayout`의 `homeAction`, `GlobalAlertDialogs`의
-  `dismissKey`). ESLint `custom-design-system/no-app-import-in-generic-ui`가 허용 목록 밖 import를 막는다. 이 앱에서만 쓰는
-  부품이면 `eslint.config.js`의 그 규칙 블록 예외 목록에 더하고 `docs/DESIGN-SYSTEM-PRINCIPLES.md` §5 분류표에 "앱 전용"으로
-  적는다. 글자를 더하는 순서는 `texts-conventions` skill "공용 UI 부품이 스스로 보여 주는 글자", 배경은 같은 문서 §1.1·§1.2
+  `dismissKey`). ESLint `custom-design-system/no-app-import-in-generic-ui`가 앱 모듈(`@/`)과 라우터 import를 막는다. 이 앱에서만
+  쓰는 부품이면 `src/shared/ui`에 두고 `scripts/lib/ui-boundary-rule.js`의 `APP_ONLY_UI_FILES`에 더한 뒤
+  `docs/DESIGN-SYSTEM-PRINCIPLES.md` §5 분류표에 "앱 전용"으로 적는다(목록에 없는 파일이 있으면 앱 계약 테스트가 실패한다). 글자를 더하는 순서는 `texts-conventions` skill "공용 UI 부품이 스스로 보여 주는 글자", 배경은 같은 문서 §1.1·§1.2
 - **Never** 공용 UI 패키지(`packages/ui`, `@baechan/ui`) 안에서 `@/` 경로(앱 코드)를 import하거나, 패키지 파일이 쓰는 외부
   패키지를 `packages/ui/package.json`에 선언하지 않는다 → 패키지 안 파일끼리는 패키지 이름으로 가리키고
   (`@baechan/ui/lib/tailwind/utils`), 앱도 옮긴 모듈을 같은 경로로 import한다. ESLint `no-restricted-imports`(패키지 블록)와
   `custom-design-system/no-app-import-in-generic-ui`가 앱 import를, dependency-cruiser `no-non-package-json`(`pnpm check:deps`)이
-  선언 누락을 막는다. 3단계 전까지 새 범용 부품은 `src/shared/ui`에 만든다. 경계와 옮긴 기준은
+  선언 누락을 막는다. 새 범용 부품은 이 패키지에 만든다(`src/shared/ui`에는 앱 전용 부품만 둔다). 경계와 옮긴 기준은
   `docs/DESIGN-SYSTEM-PRINCIPLES.md` §1.5
-- **Never** 공용 UI 부품(`src/shared/ui`)에서 종류를 고르는 속성에 `variant` 밖의 이름을 붙이거나, `className`을 `cn()`의 맨 뒤가
+- **Never** 공용 UI 부품(`packages/ui`·`src/shared/ui`)에서 종류를 고르는 속성에 `variant` 밖의 이름을 붙이거나, `className`을 `cn()`의 맨 뒤가
   아닌 자리에서 합친다 → 종류는 `variant`, 크기는 `size`다. 모양과 뜻을 따로 골라야 하는 부품에서만 뜻 축을 `tone`으로 더한다.
   `className`은 `cn(자기 클래스, className)`으로 합치고 cva로 만든 함수에는 넘기지 않는다. ESLint
   `custom-design-system/cva-variant-keys`·`custom-design-system/classname-last`가 막는다(cva 없이 직접 받는 속성 이름은 못 잡는다).
   정한 이유와 선례는 `docs/DESIGN-SYSTEM-PRINCIPLES.md` §1.4
-- **Never** `src/shared/ui/atoms`에 DOM 요소를 그리는 부품을 `forwardRef` 없이 더하거나, 새 elements·layouts 부품을 계약 표에
+- **Never** `packages/ui/src/atoms`에 DOM 요소를 그리는 부품을 `forwardRef` 없이 더하거나, 새 elements·layouts 부품을 계약 표에
   적지 않고 더한다 → 저수준 부품(atoms, 버튼·입력 하나를 감싼 elements)은 `forwardRef`로 `ref`·나머지 속성·`className`을 같은
-  대상 요소에 넘긴다(이 앱이 React 18인 동안). 조립 부품은 계약 테스트 `src/shared/ui/ApiContract.test.tsx`의 표에 무엇을
-  받는지 한 줄로 적고, 자기 DOM 요소가 없는 atoms는 같은 파일의 `ATOMS_OUTSIDE_CONTRACT`에 이유를 적는다. 어기면 그 테스트가
+  대상 요소에 넘긴다(이 앱이 React 18인 동안). 조립 부품은 계약 테스트 `packages/ui/src/ApiContract.test.tsx`의 표에
+  (앱 전용 부품은 `src/shared/ui/ApiContract.test.tsx`의 표에) 무엇을 받는지 한 줄로 적고, 자기 DOM 요소가 없는 atoms는 패키지 쪽 파일의
+  `ATOMS_OUTSIDE_CONTRACT`에 이유를 적는다. 어기면 그 테스트가
   실패한다(`pnpm test`). 버튼을 감싼 부품은 `{...props}`를 먼저 펼치고 스스로 정하는 속성을 그 뒤에 적는다. 정한 이유와
   테스트가 못 보는 것은 같은 문서 §1.4
 - **Never** 하드코딩 색상 (`text-red-500`, `bg-green-500` 등) → 항상 토큰 CSS(`packages/ui/src/styles/tokens.css`)·`globals.css` 디자인 토큰 기반 Tailwind 클래스 사용
@@ -150,8 +151,8 @@
   가치가 있다"_ (번역, [memo](https://react.dev/reference/react/memo))고 쓴다. 공식 hooks 규칙(`eslint-plugin-react-hooks` v7
   recommended)이 error로 켜져 있다 — 새 위반을 `eslint-suppressions.json`에 넣지 않는다(`--suppress-all`·`--suppress-rule` 금지).
   정당한 예외만 그 줄에 `eslint-disable-next-line <규칙> -- <이유>`를 단다(예: `useWindowGridVirtualizer.ts`의 인스턴스 속성 대입)
-- **Never** raw HTML 요소로 UI를 일회성 구현 → 항상 공통 컴포넌트(`shared/ui/atoms`·`elements`·`layouts`) 우선. 반복되는 UI는 공통 컴포넌트를 만들거나 기존 것을 사용해 디자인을 단일 관리한다 (예: 버튼은 raw `<button>` 대신 `Button` 컴포넌트). 신규 코드 기준
-- **Never** `shared/ui/atoms`·`elements`에 컴포넌트를 추가하거나 시각적으로 변경하고 스토리 없이 커밋 → 항상 같은 커밋에 `<Component>.stories.tsx`를 함께 만들거나 갱신한다. `.storybook/main.ts`의 글롭이 `src/**/*.stories.tsx`를 자동 인식하므로 파일만 만들면 된다 (예시: `checkbox.tsx`+`checkbox.stories.tsx`, `switch.tsx`+`switch.stories.tsx`). 스토리 `title`은 파일 경로에서 계산한 값이어야 한다(ESLint `custom-storybook/title-matches-path`가 차단). 스토리 이름은 export 이름(PascalCase)만 쓰고 `name`을 달지 않는다(`custom-storybook/no-story-name`·공식 `eslint-plugin-storybook` `flat/recommended`가 차단). 형식과 다른 레이어에 스토리를 둘 수 있는 기준은 `docs/FE-ARCHITECTURE.md` §18 "Storybook 스토리"를 먼저 읽는다
+- **Never** raw HTML 요소로 UI를 일회성 구현 → 항상 공통 컴포넌트(`packages/ui/src`의 `atoms`·`elements`·`layouts`, 앱 전용은 `src/shared/ui/elements`) 우선. 반복되는 UI는 공통 컴포넌트를 만들거나 기존 것을 사용해 디자인을 단일 관리한다 (예: 버튼은 raw `<button>` 대신 `Button` 컴포넌트). 신규 코드 기준
+- **Never** 공용 UI(`packages/ui/src`·`src/shared/ui`)에 컴포넌트를 추가하거나 시각적으로 변경하고 스토리 없이 커밋 → 항상 같은 커밋에 `<Component>.stories.tsx`를 함께 만들거나 갱신한다. `.storybook/main.ts`의 글롭이 두 자리의 `*.stories.tsx`를 자동 인식하므로 파일만 만들면 된다 (예시: `checkbox.tsx`+`checkbox.stories.tsx`, `switch.tsx`+`switch.stories.tsx`). 스토리 `title`은 파일 경로에서 계산한 값이어야 한다(ESLint `custom-storybook/title-matches-path`가 차단). 스토리 이름은 export 이름(PascalCase)만 쓰고 `name`을 달지 않는다(`custom-storybook/no-story-name`·공식 `eslint-plugin-storybook` `flat/recommended`가 차단). 형식과 다른 레이어에 스토리를 둘 수 있는 기준은 `docs/FE-ARCHITECTURE.md` §18 "Storybook 스토리"를 먼저 읽는다
 - **Never** `if`문을 인라인으로 작성 (`if (x) return;`) → 항상 중괄호 블록으로 감싼다 (`if (x) {\n  return;\n}`). 한 줄짜리 본문도 예외 없음 (ESLint `curly: ['error', 'all']` 규칙으로 강제 중)
 - **Never** 문장을 다닥다닥 붙여 논리 그룹을 뭉개지 않는다 → 가드절(`if (...) { return; }`) 뒤, 그리고 `if`/`try` 같은 제어 블록 **앞뒤**에 **빈 줄 1줄**을 넣어 논리 단위를 분리한다 (Prettier가 아닌 컨벤션 — 아래 예시 참고)
 - **Never** 클릭 가능한 요소에 `cursor-pointer`를 개별로 붙인다 → 토큰 CSS(`packages/ui/src/styles/tokens.css`)의 `@layer base` 규칙이 `button`/ARIA role 전체를 전역으로 처리한다(`design-tokens` skill의 "인터랙션 커서" 참고). `div`/`span`에 `onClick`만 다는 것도 금지 — `Button`/`<button>`을 쓰거나, 불가피하면 `role="button"`을 함께 지정한다 (ESLint `custom-a11y/clickable-needs-interactive-element`가 차단)

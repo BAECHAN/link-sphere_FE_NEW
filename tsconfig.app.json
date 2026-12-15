@@ -30,7 +30,14 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"]
+    /* storybook/internal/csf: composite의 선언 검사가 스토리 meta의 추론 타입을 이 이름으로 적는다. 앱 스토리 가운데 storybook을
+       직접 import하는 파일이 하나도 없으면 이름을 찾지 못해 TS2742가 난다(그 스토리가 공용 UI 패키지로 옮겨 간 2026-12-15 재현) */
+    "types": [
+      "vite/client",
+      "vitest/globals",
+      "@testing-library/jest-dom",
+      "storybook/internal/csf"
+    ]
   },
   "include": ["src", "vite.config.ts", "dev-server.config.ts", ".storybook/**/*.{ts,tsx}"],
   "exclude": ["node_modules", "dist"]

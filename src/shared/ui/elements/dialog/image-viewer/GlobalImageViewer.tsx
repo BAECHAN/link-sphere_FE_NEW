@@ -1,4 +1,4 @@
-import { ImageViewer } from '@/shared/ui/elements/dialog/image-viewer/ImageViewer';
+import { ImageViewer } from '@baechan/ui/elements/dialog/image-viewer/ImageViewer';
 import { useImageViewerStore } from '@/shared/ui/elements/dialog/image-viewer/imageViewer.store';
 import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
 

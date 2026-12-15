@@ -7,7 +7,7 @@ import { clearUnsavedChanges, useUnsavedChangesStore } from '@/shared/store/unsa
 import {
   getOpenAlertDialogId,
   useAlertDialogStore,
-} from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+} from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { TEXTS } from '@/shared/config/texts';

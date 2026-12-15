@@ -3,7 +3,7 @@ import { renderHook, act } from '@testing-library/react';
 import {
   useAlertDialog,
   useAlertDialogStore,
-} from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+} from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 
 describe('useAlertDialog', () => {
   beforeEach(() => {

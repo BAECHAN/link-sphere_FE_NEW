@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { Camera } from 'lucide-react';
 import { Button } from '@baechan/ui/atoms/button';
-import { FormInput } from '@/shared/ui/elements/form/FormInput';
+import { FormInput } from '@baechan/ui/elements/form/FormInput';
 import { TooltipWrapper } from '@baechan/ui/elements/TooltipWrapper';
 import { TEXTS } from '@/shared/config/texts';
 import { useUpdateAccount } from '@/features/account/update/hooks/useUpdateAccount';

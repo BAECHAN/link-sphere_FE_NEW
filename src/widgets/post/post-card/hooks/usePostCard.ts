@@ -11,7 +11,7 @@ import {
 } from '@/entities/post/api/post.queries';
 import { postMutationKeys } from '@/entities/post/api/post.keys';
 import { usePostDelete } from '@/features/post/delete/hooks/usePostDelete';
-import { useAlertDialog } from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
 import { useMinimumLoading } from '@/shared/hooks/useMinimumLoading';
 import { useSearchParamsDraft } from '@/shared/hooks/useSearchParamsDraft';

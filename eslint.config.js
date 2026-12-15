@@ -20,7 +20,7 @@ import { noStoryNameRule } from './scripts/lib/no-story-name-rule.js';
 import { scopeMutationAuthEpochRule } from './scripts/lib/scope-mutation-auth-epoch-rule.js';
 import { semanticColorKindRule } from './scripts/lib/semantic-color-kind-rule.js';
 import { classNameLastRule, cvaVariantKeysRule } from './scripts/lib/ui-api-rule.js';
-import { noAppImportInGenericUiRule } from './scripts/lib/ui-boundary-rule.js';
+import { APP_ONLY_UI_FILES, noAppImportInGenericUiRule } from './scripts/lib/ui-boundary-rule.js';
 
 // 파일명 약어 허용 목록
 // PascalCase 규칙에서 예외로 처리할 약어들
@@ -850,7 +850,7 @@ export default [
               },
               messages: {
                 unsafeClassNames:
-                  'UNSAFE_classNames는 토스트 폴더(packages/ui/src/lib/toast/, src/shared/lib/toast/) 안에서만 쓸 수 있습니다. 토스트의 버튼 자리·닫기 X는 래퍼가 정합니다. 새 모양이 필요하면 그 폴더에 토스트 함수를 만들고 스토리(sonner.stories.tsx)에 견본을 더해주세요.',
+                  'UNSAFE_classNames는 토스트 폴더(packages/ui/src/lib/toast/, src/shared/lib/toast/) 안에서만 쓸 수 있습니다. 토스트의 버튼 자리·닫기 X는 래퍼가 정합니다. 새 모양이 필요하면 그 폴더에 토스트 함수를 만들고 스토리(sonner.stories.tsx, 앱 전용이면 NoticeToast.stories.tsx)에 견본을 더해주세요.',
               },
             },
             create(context) {
@@ -1201,7 +1201,7 @@ export default [
   },
   // Atoms 폴더: kebab-case
   {
-    files: ['src/shared/ui/atoms/**/*.{ts,tsx}', 'packages/ui/src/atoms/**/*.{ts,tsx}'],
+    files: ['packages/ui/src/atoms/**/*.{ts,tsx}'],
     plugins: {
       unicorn: unicornPlugin,
     },
@@ -1217,8 +1217,7 @@ export default [
       'src/app/App.tsx',
       'src/test/**/*.{ts,tsx}',
       'packages/ui/src/test/**/*.{ts,tsx}',
-      'src/shared/ui/atoms/**/*.tsx', // atoms 폴더는 위 규칙에서 처리
-      'packages/ui/src/atoms/**/*.tsx',
+      'packages/ui/src/atoms/**/*.tsx', // atoms 폴더는 위 규칙에서 처리
       // 약어로 시작하는 파일명 허용 (UI, URL 등)
       ...ALLOWED_ACRONYMS.map((acronym) => `**/${acronym}*.tsx`),
     ],
@@ -1745,42 +1744,22 @@ export default [
   },
 
   // ============================================================
-  // [금지] 범용 공용 UI 부품의 앱 결합 — 허용 목록 밖 import 금지
+  // [금지] 범용 공용 UI 부품의 앱 결합 — 앱 모듈(@/)·라우터 import 금지
   // 이유: 범용 부품이 앱 문구(TEXTS)·라우터·스토어를 import하면 패키지로 내든 파일을 복사해 가든 다른
-  //       프로젝트에서 쓸 수 없다(docs/DESIGN-SYSTEM-PRINCIPLES.md §1). 허용 목록과 규칙 본체는
+  //       프로젝트에서 쓸 수 없다(docs/DESIGN-SYSTEM-PRINCIPLES.md §1). 앱 전용 목록과 규칙 본체는
   //       scripts/lib/ui-boundary-rule.js에 있다.
-  // 대상: 공용 UI 전체(공용 UI 패키지 포함)와, 부품이 함께 가져가는 보조 모듈 중 아직 앱에 있는 9개 파일(보조
-  //       모듈을 거쳐 다시 묶이는 길을 막는다). 패키지로 옮긴 보조 모듈(cn·토스트 래퍼·실패 이미지 기억)은 패키지
-  //       경로로 걸린다.
+  // 대상: 공용 UI 패키지와 src/shared/ui. src/shared/ui에는 앱 전용 부품만 남아 지금은 모두 예외지만, 범용 부품을
+  //       여기에 잘못 만들면 이 규칙과 앱 계약 테스트(src/shared/ui/ApiContract.test.tsx)가 알려 준다.
   // no-restricted-imports가 아니라 커스텀 룰인 이유는 queryClient 블록의 "주의"와 같다
   // (아래 FSD 레이어 블록과 rule key가 겹친다).
   // ============================================================
   {
-    files: [
-      'src/shared/ui/**/*.{ts,tsx}',
-      'packages/ui/src/**/*.{ts,tsx}',
-      // 보조 모듈 (docs/DESIGN-SYSTEM-PRINCIPLES.md §5.5)
-      'src/shared/hooks/useClickGuard.ts',
-      'src/shared/hooks/useOpenClickGuard.ts',
-      'src/shared/hooks/useMergedRef.ts',
-      'src/shared/hooks/useDelayedLoading.ts',
-      'src/shared/hooks/useKeydown.ts',
-      'src/shared/utils/scroll.util.ts',
-      'src/shared/config/const.ts',
-      'src/shared/types/common.type.ts',
-      'src/shared/utils/common.util.ts',
-    ],
+    files: ['src/shared/ui/**/*.{ts,tsx}', 'packages/ui/src/**/*.{ts,tsx}'],
     ignores: [
-      // 스토리·테스트의 앱 문구·라우터 사용은 분리 리허설에서 다룬다
+      // 패키지의 스토리·테스트는 아래 패키지 블록의 no-restricted-imports가 앱 경로를 막는다
       '**/*.stories.{ts,tsx}',
       '**/*.test.{ts,tsx}',
-      // 앱 전용 부품 (docs/DESIGN-SYSTEM-PRINCIPLES.md §5) - 자리는 그대로 두고 여기에 적는다
-      'src/shared/ui/elements/AppErrorFallback.tsx',
-      'src/shared/ui/elements/AsyncBoundary.tsx',
-      'src/shared/ui/elements/MarkdownContent.tsx',
-      'src/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs.tsx',
-      'src/shared/ui/elements/dialog/image-viewer/GlobalImageViewer.tsx',
-      'src/shared/ui/elements/dialog/image-viewer/imageViewer.store.ts',
+      ...APP_ONLY_UI_FILES,
     ],
     plugins: { 'custom-design-system': customDesignSystemPlugin },
     rules: {

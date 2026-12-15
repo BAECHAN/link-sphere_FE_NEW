@@ -22,7 +22,10 @@ const DEPCRUISE_BIN = path.join(ROOT, 'node_modules/dependency-cruiser/bin/depen
  */
 const MIN_CRUISED_MODULES = 300;
 
-/** 정상일 때는 2026-10-01 직접 측정한 1,451개(src 파일이 다른 src 파일을 import한 수)가 나온다 */
+/**
+ * 정상일 때는 src 파일이 다른 src 파일을 import한 수가 2026-12-15 직접 측정한 1,977개 나온다(2026-10-01에는 1,451개).
+ * 범용 UI 부품이 공용 UI 패키지로 옮겨 가 src → 패키지로 바뀐 import(350개)는 세지 않는다.
+ */
 const MIN_SRC_DEPENDENCIES = 1000;
 
 function countSrcDependencies(modules) {

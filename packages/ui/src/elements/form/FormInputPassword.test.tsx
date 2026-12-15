@@ -5,8 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod/mini';
-import { renderWithProviders } from '@/test/utils';
-import { FormInputPassword } from '@/shared/ui/elements/form/FormInputPassword';
+import { renderWithUiTexts } from '#test/render';
+import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
 
 const schema = z
   .object({ password: z.string().check(z.minLength(1, 'required')), confirm: z.string() })
@@ -66,7 +66,7 @@ describe('FormInputPassword', () => {
   it('폼이 값을 watch하지 않으면 입력해도 다시 커밋되지 않는다', async () => {
     const user = userEvent.setup();
     const onRender = vi.fn();
-    renderWithProviders(<ProfiledHarness onRender={onRender} />);
+    renderWithUiTexts(<ProfiledHarness onRender={onRender} />);
     const commitsAfterMount = onRender.mock.calls.length;
 
     await user.type(screen.getByLabelText('pw'), 'abc');
@@ -76,7 +76,7 @@ describe('FormInputPassword', () => {
 
   it('deps로 이은 필드는 제출 후 이 칸이 바뀌면 함께 다시 검증된다(확인 칸 에러가 남지 않는다)', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<Harness />);
+    renderWithUiTexts(<Harness />);
 
     await user.type(screen.getByLabelText('pw'), 'abc');
     await user.type(screen.getByLabelText('confirm'), 'abd');
@@ -92,7 +92,7 @@ describe('FormInputPassword', () => {
 
   it('deps가 없으면 위 칸을 고쳐도 확인 칸 에러가 남는다(deps가 막는 기존 동작)', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<Harness withDeps={false} />);
+    renderWithUiTexts(<Harness withDeps={false} />);
 
     await user.type(screen.getByLabelText('pw'), 'abc');
     await user.type(screen.getByLabelText('confirm'), 'abd');
@@ -105,7 +105,7 @@ describe('FormInputPassword', () => {
 
   it('hideErrorMessage면 에러 문구는 그리지 않지만 에러 테두리와 belowInput은 그대로다', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<Harness hideConfirmError />);
+    renderWithUiTexts(<Harness hideConfirmError />);
 
     await user.type(screen.getByLabelText('pw'), 'abc');
     await user.type(screen.getByLabelText('confirm'), 'abd');
@@ -119,7 +119,7 @@ describe('FormInputPassword', () => {
   it('onBlur를 넘겨도 RHF touched 처리가 유지되고 넘긴 핸들러도 불린다', async () => {
     const user = userEvent.setup();
     const onConfirmBlur = vi.fn();
-    renderWithProviders(<Harness onConfirmBlur={onConfirmBlur} />);
+    renderWithUiTexts(<Harness onConfirmBlur={onConfirmBlur} />);
 
     await user.click(screen.getByLabelText('confirm'));
     await user.tab();

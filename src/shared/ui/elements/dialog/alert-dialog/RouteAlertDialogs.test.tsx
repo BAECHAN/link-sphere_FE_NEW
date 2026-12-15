@@ -4,7 +4,7 @@ import { Outlet, RouterProvider, createMemoryRouter } from 'react-router-dom';
 import {
   getOpenAlertDialogId,
   useAlertDialogStore,
-} from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+} from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs';
 
 // 확인창은 히스토리 칸에 묶이지 않아, 열린 위치를 벗어나면(뒤로가기·링크 이동) 취소로 닫아야 한다.
