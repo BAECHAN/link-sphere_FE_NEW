@@ -1,3 +1,6 @@
+### 2026-12-15 (BE)
+- 파일 콘텐츠 검증 기반의 안전한 업로드 API 구현 ([#238](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/238))
+
 ### 2026-12-15 (FE)
 - 이미지 업로드 방식 개선을 위한 사전 작업 및 SVG 업로드 제한 처리 ([#734](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/734))
 
