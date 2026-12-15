@@ -1,4 +1,7 @@
 ### 2026-12-15 (FE)
+- 공용 UI 컴포넌트 아키텍처 개선: 범용 UI 요소 20개 및 레이아웃 2개를 별도 공용 패키지로 분리하여 코드 재사용성 및 유지보수 효율성 향상 ([#728](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/728))
+
+### 2026-12-15 (FE)
 - CI 워크플로우 개선: 이슈 확인 프로세스 최적화 및 오류 보고 상세화 ([#726](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/726))
 
 ### 2026-12-15 (FE)
