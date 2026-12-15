@@ -5,12 +5,18 @@ describe('imageFormat', () => {
   it('허용 목록의 MIME은 통과시키고 업로드 확장자를 MIME에서 정한다', () => {
     expect(isAllowedImageType('image/jpeg')).toBe(true);
     expect(getUploadExtension('image/jpeg')).toBe('jpg');
-    expect(getUploadExtension('image/svg+xml')).toBe('svg');
     expect(getUploadExtension('image/webp')).toBe('webp');
   });
 
-  it('브라우저가 이미지로 보더라도 허용 목록 밖 형식(bmp·tiff·ico·heic·heif)은 거부한다', () => {
-    ['image/bmp', 'image/tiff', 'image/x-icon', 'image/heic', 'image/heif'].forEach((type) => {
+  it('브라우저가 이미지로 보더라도 허용 목록 밖 형식(svg·bmp·tiff·ico·heic·heif)은 거부한다', () => {
+    [
+      'image/svg+xml',
+      'image/bmp',
+      'image/tiff',
+      'image/x-icon',
+      'image/heic',
+      'image/heif',
+    ].forEach((type) => {
       expect(isAllowedImageType(type)).toBe(false);
       expect(getUploadExtension(type)).toBeUndefined();
     });

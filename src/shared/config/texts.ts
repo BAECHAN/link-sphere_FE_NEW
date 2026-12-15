@@ -500,7 +500,7 @@ export const TEXTS = {
     imageTooLarge: (maxSizeMB: number) => `이미지 용량은 ${maxSizeMB}MB를 초과할 수 없어요.`,
     imageCountExceeded: (max: number) => `이미지는 최대 ${max}장까지 첨부할 수 있어요.`,
     // 나열한 형식은 config/image-format.ts의 허용 목록과 같아야 한다
-    imageFileOnly: 'JPG·PNG·GIF·WEBP·AVIF·SVG 이미지만 올릴 수 있어요.',
+    imageFileOnly: 'JPG·PNG·GIF·WEBP·AVIF 이미지만 올릴 수 있어요.',
   },
   messages: {
     info: {
@@ -663,7 +663,7 @@ export const TEXTS = {
       // 등록)·save(댓글 수정·프로필 사진)로 나눈다. 10MB는 업로드 버킷의 용량 제한이다.
       uploadSubmit: {
         imageUnsupportedType:
-          '올릴 수 없는 형식의 이미지가 있어요. JPG·PNG·GIF·WEBP·AVIF·SVG만 올릴 수 있어요.',
+          '올릴 수 없는 형식의 이미지가 있어요. JPG·PNG·GIF·WEBP·AVIF만 올릴 수 있어요.',
         register: {
           imageTooLarge:
             '10MB를 넘는 이미지가 있어 올리지 못했어요. 그 이미지를 빼고 다시 등록해주세요.',
