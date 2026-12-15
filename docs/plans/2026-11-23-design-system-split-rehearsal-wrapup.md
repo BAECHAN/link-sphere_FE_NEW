@@ -12,6 +12,7 @@
 - 대조 뒤 보완(문서): 버전 맞춤 테스트의 범위를 문서에서 "패키지 `dependencies` 가운데 루트도 선언한 것"으로 좁혀 코드와 맞췄다(패키지 `devDependencies`는 대조하지 않는다). 원칙 문서 §1.4 계약 테스트 설명에 남아 있던 "`LinkThumbnail`은 분리 리허설 계획에서 정한다"를 고쳤다
 - 문서 동기화: 원칙 문서 §1.4 "다시 볼 조건"의 `LinkThumbnail` 줄과 토큰 기준 문단, 앱 CSS·예제 앱 CSS의 주석, `.gitignore`의 `*.tsbuildinfo` 주석, `FE-ARCHITECTURE.md` §19의 `pnpm build`·`pnpm type-check` 설명(#665에서 패키지 타입 검사를 더하고 고치지 않은 것)
 - 이름 변경: 패키지 이름이 `@link-sphere/ui`에서 `@baechan/ui`로 바뀌었다(#676, [계획](./2026-11-23-design-system-package-rename.md)). 아래 원문의 옛 이름은 당시 기록이라 그대로 둔다
+- 병합 뒤 확인(#674, 2026-12-15): 앱만 바뀐 PR 넷(#680·#712·#719·#720)의 check 잡에서 예제 앱 단계가 "바뀌지 않아 건너뛴다"를 찍고 끝났다. 12월 Dependabot PR(#717)은 루트와 함께 `packages/ui`·`examples/next`의 `package.json`도 고쳤고, 함께 선언한 9개의 버전이 모두 같다(두 파일을 테스트와 같은 방식으로 직접 대조). #717은 앞 단계인 타입 검사에서 실패해 CI의 `pnpm test`는 돌지 않았다
 
 <!-- plan-result:end -->
 
