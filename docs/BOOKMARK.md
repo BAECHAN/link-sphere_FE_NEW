@@ -1369,7 +1369,7 @@ _"사용자는 두 항목이 중복이라는 걸 모르기 때문에 결국 둘 
 
 | 파라미터                            | 값                                                 | 실제 위치                                                                                    |
 | ----------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 세로 모바일 시트 창 전체 상한       | 보이는 화면 높이의 70%(`70dvh`)                    | `shared/ui/elements/dialog/SheetDialogContent.tsx:24`의 `SHEET_MAX_HEIGHT`                   |
+| 세로 모바일 시트 창 전체 상한       | 보이는 화면 높이의 70%(`70dvh`)                    | `packages/ui/src/elements/dialog/SheetDialogContent.tsx:24`의 `SHEET_MAX_HEIGHT`             |
 | 세로 모바일 시트 창 높이            | 위 상한과 같다(`h-dvh`로 다 달라고 해 상한이 자름) | `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx:52`의 `MOBILE_SHEET_FILL_HEIGHT` |
 | 중앙 모달(가로 폰·데스크톱) 창 상한 | 화면 높이 − 2rem(위아래 16px 여백)                 | `SheetDialogContent.tsx:25`의 `MODAL_MAX_HEIGHT`                                             |
 | 데스크톱 폴더 목록 상한             | 384px(`max-h-96`)                                  | `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx:163`·`:300`(로딩)                |

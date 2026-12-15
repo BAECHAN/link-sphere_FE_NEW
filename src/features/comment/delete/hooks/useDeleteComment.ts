@@ -1,5 +1,5 @@
 import { useDeleteCommentMutation } from '@/entities/comment/api/comment.queries';
-import { useAlertDialog } from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { TEXTS } from '@/shared/config/texts';
 
 interface UseDeleteCommentOptions {

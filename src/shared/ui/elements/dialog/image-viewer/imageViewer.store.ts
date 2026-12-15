@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { useBackClosableOverlayOpen } from '@/shared/hooks/useBackClosableOverlay';
-import type { ImageViewerImage } from '@/shared/ui/elements/dialog/image-viewer/ImageViewer';
+import type { ImageViewerImage } from '@baechan/ui/elements/dialog/image-viewer/ImageViewer';
 
 interface ImageViewerStore {
   images: ImageViewerImage[];

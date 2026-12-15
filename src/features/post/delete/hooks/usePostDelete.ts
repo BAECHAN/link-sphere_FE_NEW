@@ -1,7 +1,7 @@
 import { useDeletePostMutation } from '@/entities/post/api/post.queries';
 
 import { TEXTS } from '@/shared/config/texts';
-import { useAlertDialog } from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 
 export function usePostDelete() {
   const { mutateAsync: deletePost, isPending: isDeleting } = useDeletePostMutation();

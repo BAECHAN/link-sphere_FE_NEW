@@ -7,7 +7,7 @@ import {
   type FieldError,
   type FieldValues,
 } from 'react-hook-form';
-import { FormField } from '@/shared/ui/elements/form/_base/FormField';
+import { FormField } from '@baechan/ui/elements/form/_base/FormField';
 
 export interface FormInputPasswordProps extends React.ComponentProps<'input'> {
   name: string;

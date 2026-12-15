@@ -16,7 +16,7 @@ import { postKeys } from '@/entities/post/api/post.keys';
 import { useUpdatePostMutation } from '@/entities/post/api/post.queries';
 import type { Account } from '@/entities/account/model/account.schema';
 import type { Post } from '@/entities/post/model/post.schema';
-import { useAlertDialogStore } from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+import { useAlertDialogStore } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { useCopiedPostLinkStore } from '@/shared/store/copiedPostLink.store';
 import { TEXTS } from '@/shared/config/texts';
 import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';

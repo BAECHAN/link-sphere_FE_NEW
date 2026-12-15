@@ -77,7 +77,7 @@ pre-commit(lint-staged)과 CI·배포의 `pnpm check`에서 차단한다(`pnpm b
 
 ### 공용 UI 부품이 스스로 보여 주는 글자
 
-범용 공용 UI 부품(`src/shared/ui`에서 앱 전용 예외 목록 밖의 부품)은 `TEXTS`를 import하지 않는다 — ESLint
+범용 공용 UI 부품(`packages/ui`)은 `TEXTS`를 import하지 않는다 — ESLint
 `custom-design-system/no-app-import-in-generic-ui`가 막는다. 닫기 버튼 라벨처럼 부품이 스스로 넣는 글자는
 `useUiTexts()`로 읽고, 값은 앱이 문구 Provider로 넘긴다. 배경과 선례는 `docs/DESIGN-SYSTEM-PRINCIPLES.md` §1.1·§1.2.
 

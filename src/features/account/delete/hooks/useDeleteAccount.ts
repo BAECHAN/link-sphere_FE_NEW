@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { deleteAccountSchema, DeleteAccount } from '@/entities/account/model/account.schema';
 import { useDeleteAccountMutation } from '@/entities/account/api/account.queries';
-import { useAlertDialog } from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { TEXTS } from '@/shared/config/texts';
 
 const DEFAULT_VALUES: DeleteAccount = { password: '' };

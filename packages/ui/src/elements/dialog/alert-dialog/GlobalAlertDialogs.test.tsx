@@ -1,15 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, userEvent, waitFor, within } from '@/test/utils';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderWithUiTexts } from '#test/render';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
-import { TEXTS } from '@/shared/config/texts';
+import { KO_UI_TEXTS } from '@baechan/ui/texts/ko-ui-texts';
 import {
   getOpenAlertDialogId,
   useAlertDialogStore,
-} from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
-import { GlobalAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/GlobalAlertDialogs';
+} from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
+import { GlobalAlertDialogs } from '@baechan/ui/elements/dialog/alert-dialog/GlobalAlertDialogs';
 
 // 이 부품은 라우터를 모른다 - 모두 라우터 없이 그린다. 라우터 위치와 이은 동작은
-// RouteAlertDialogs.test.tsx가 본다.
+// 앱의 RouteAlertDialogs.test.tsx가 본다.
 
 const CONFIRM_MESSAGE = 'confirm-message';
 
@@ -26,7 +28,7 @@ describe('GlobalAlertDialogs dismissKey', () => {
 
   it('확인창이 열린 뒤 dismissKey가 바뀌면 취소로 닫힌다', async () => {
     const onCancel = vi.fn();
-    const { rerender } = render(<GlobalAlertDialogs dismissKey="a" />);
+    const { rerender } = renderWithUiTexts(<GlobalAlertDialogs dismissKey="a" />);
 
     openConfirm(onCancel);
     await screen.findByText(CONFIRM_MESSAGE);
@@ -39,7 +41,7 @@ describe('GlobalAlertDialogs dismissKey', () => {
 
   it('dismissKey가 그대로면 다시 그려도 열려 있다', async () => {
     const onCancel = vi.fn();
-    const { rerender } = render(<GlobalAlertDialogs dismissKey="a" />);
+    const { rerender } = renderWithUiTexts(<GlobalAlertDialogs dismissKey="a" />);
 
     openConfirm(onCancel);
     await screen.findByText(CONFIRM_MESSAGE);
@@ -52,7 +54,7 @@ describe('GlobalAlertDialogs dismissKey', () => {
 
   it('dismissKey를 넘기지 않으면 라우터 없이도 그려지고 다시 그려도 열려 있다', async () => {
     const onCancel = vi.fn();
-    const { rerender } = render(<GlobalAlertDialogs />);
+    const { rerender } = renderWithUiTexts(<GlobalAlertDialogs />);
 
     openConfirm(onCancel);
     await screen.findByText(CONFIRM_MESSAGE);
@@ -70,6 +72,7 @@ describe('GlobalAlertDialogs dismissKey', () => {
 // jsdom이 계산하지 못해 GlobalAlertDialogs.stories.tsx의 Confirm 스토리 play가 본다.
 describe('GlobalAlertDialogs 기본 규칙', () => {
   const CONFIRM_TEXT = 'confirm-action';
+  const CUSTOM_CANCEL_TEXT = 'custom-cancel';
 
   beforeEach(() => {
     useAlertDialogStore.setState({ dialogs: [] });
@@ -84,7 +87,7 @@ describe('GlobalAlertDialogs 기본 규칙', () => {
   async function renderOpenConfirm(cancelText?: string) {
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
-    render(<GlobalAlertDialogs />);
+    renderWithUiTexts(<GlobalAlertDialogs />);
 
     act(() => {
       useAlertDialogStore.getState().openConfirm({
@@ -104,7 +107,9 @@ describe('GlobalAlertDialogs 기본 규칙', () => {
   it('취소 버튼이 확인 버튼보다 앞(왼쪽)에 있다', async () => {
     const { dialog } = await renderOpenConfirm();
 
-    const cancelButton = within(dialog).getByRole('button', { name: TEXTS.buttons.cancel });
+    const cancelButton = within(dialog).getByRole('button', {
+      name: KO_UI_TEXTS.alertDialog.cancel,
+    });
     const confirmButton = within(dialog).getByRole('button', { name: CONFIRM_TEXT });
 
     expect(
@@ -116,7 +121,9 @@ describe('GlobalAlertDialogs 기본 규칙', () => {
     const { dialog } = await renderOpenConfirm();
 
     await waitFor(() =>
-      expect(within(dialog).getByRole('button', { name: TEXTS.buttons.cancel })).toHaveFocus()
+      expect(
+        within(dialog).getByRole('button', { name: KO_UI_TEXTS.alertDialog.cancel })
+      ).toHaveFocus()
     );
   });
 
@@ -125,7 +132,9 @@ describe('GlobalAlertDialogs 기본 규칙', () => {
     const { dialog, onConfirm, onCancel } = await renderOpenConfirm();
 
     await waitFor(() =>
-      expect(within(dialog).getByRole('button', { name: TEXTS.buttons.cancel })).toHaveFocus()
+      expect(
+        within(dialog).getByRole('button', { name: KO_UI_TEXTS.alertDialog.cancel })
+      ).toHaveFocus()
     );
 
     vi.advanceTimersByTime(DOUBLE_CLICK_GUARD_MS);
@@ -148,25 +157,23 @@ describe('GlobalAlertDialogs 기본 규칙', () => {
     const { dialog, onConfirm, onCancel } = await renderOpenConfirm();
 
     vi.advanceTimersByTime(DOUBLE_CLICK_GUARD_MS);
-    fireEvent.click(within(dialog).getByRole('button', { name: TEXTS.ariaLabels.close }));
+    fireEvent.click(within(dialog).getByRole('button', { name: KO_UI_TEXTS.common.close }));
 
     expect(onCancel).toHaveBeenCalledOnce();
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
   it('취소 버튼 이름은 넘기지 않으면 "취소"이고, 넘기면 그 문구다', async () => {
-    const { dialog } = await renderOpenConfirm(TEXTS.unsavedChanges.signup.cancel);
+    const { dialog } = await renderOpenConfirm(CUSTOM_CANCEL_TEXT);
 
+    expect(within(dialog).getByRole('button', { name: CUSTOM_CANCEL_TEXT })).toBeInTheDocument();
     expect(
-      within(dialog).getByRole('button', { name: TEXTS.unsavedChanges.signup.cancel })
-    ).toBeInTheDocument();
-    expect(
-      within(dialog).queryByRole('button', { name: TEXTS.buttons.cancel })
+      within(dialog).queryByRole('button', { name: KO_UI_TEXTS.alertDialog.cancel })
     ).not.toBeInTheDocument();
   });
 
   it('버튼이 하나인 알림은 확인 버튼에 포커스가 있다', async () => {
-    render(<GlobalAlertDialogs />);
+    renderWithUiTexts(<GlobalAlertDialogs />);
 
     act(() => {
       useAlertDialogStore.getState().openAlert({ message: CONFIRM_MESSAGE });
@@ -175,7 +182,9 @@ describe('GlobalAlertDialogs 기본 규칙', () => {
     const dialog = await screen.findByRole('alertdialog');
 
     await waitFor(() =>
-      expect(within(dialog).getByRole('button', { name: TEXTS.buttons.confirm })).toHaveFocus()
+      expect(
+        within(dialog).getByRole('button', { name: KO_UI_TEXTS.alertDialog.confirm })
+      ).toHaveFocus()
     );
   });
 });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/entities/auth/hooks/useAuth';
-import { useAlertDialog } from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { clearAllUnsavedChanges, hasUnsavedChanges } from '@/shared/store/unsavedChanges.store';
 import { ROUTES_PATHS, isProtectedPath } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';

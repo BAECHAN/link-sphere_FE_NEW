@@ -68,7 +68,7 @@ Zustand 기본 개념은 안다고 가정한다.
 - **Zustand** — dirty 키를 전역으로 들고 있는 스토어(§6)
 - **React Router `useBlocker`** — 앱 내 네비게이션을 가로채는 유일한 지점
 - **`beforeunload` 이벤트** — 새로고침·탭 닫기용 브라우저 기본 경고
-- **`shared/ui/elements/dialog/alert-dialog`** — 확인 모달(Alert/Confirm) 공용 컴포넌트
+- **`packages/ui/src/elements/dialog/alert-dialog`** — 확인 모달(Alert/Confirm) 공용 컴포넌트
 - **`RouterEvents`**(`shared/lib/router/router-events.ts`) — 저장 중 떠났는지 판정(`useHasLeftPage`,
   §5 "저장 요청 중 이탈")이 React가 커밋하기 전의 라우터 위치를 읽는 곳
 
@@ -234,7 +234,7 @@ _"페이지의 버튼·링크로 데이터가 사라지는 동작을 하려 할 
 **버튼 모양**: 다른 확인창과 같다. 머무는 쪽 버튼("취소", 회원가입은 "계속 가입하기", 요청 중은 "결과 기다리기")이
 흰색(outline)·왼쪽이고 연 순간 포커스도 거기 간다. "나가기"가 검은색(채움)·오른쪽이다. 그래서 열린 직후 Enter와 Esc·닫기
 X·뒤로가기는 모두 머무르기다. 색·자리·포커스는
-[GlobalAlertDialogs.tsx](../src/shared/ui/elements/dialog/alert-dialog/GlobalAlertDialogs.tsx)가 고정하고, 이 가드는 문구만
+[GlobalAlertDialogs.tsx](../packages/ui/src/elements/dialog/alert-dialog/GlobalAlertDialogs.tsx)가 고정하고, 이 가드는 문구만
 넘긴다. 규칙 표와 머무는 쪽 이름을 고르는 기준은 [FE-ARCHITECTURE.md](./FE-ARCHITECTURE.md) §10, 근거와 기각한 대안은
 [DECISIONS.md](./DECISIONS.md) 2026-11-19 항목에 있다. 2026-11-19 전에는 머무는 쪽이 검은색·오른쪽이었고 작성 중 이탈·작성
 중 로그아웃의 그 버튼 이름이 "계속 작성"이었다(경위는 §10 2026-11-19).
@@ -320,7 +320,7 @@ X·뒤로가기는 모두 머무르기다. 색·자리·포커스는
 (2026-11-02). 버튼·X·아이콘 자리는 `toast-layout.ts:17-23`의 `STACKED_ACTION_CLASS_NAMES`(2026-11-18부터 버튼 달린 여러 줄
 토스트 모두가 쓴다 — [`FE-ARCHITECTURE.md`](FE-ARCHITECTURE.md) §14 "버튼 배치"), 제목·설명 글자 모양은
 `NoticeToast.tsx:8-12`의 `CLASS_NAMES`에 있고, 참고본은 스토리
-`sonner.stories.tsx`의 `NoticeLeftPageFailure`(경우 7개)다.
+`NoticeToast.stories.tsx`의 `NoticeLeftPageFailure`(경우 7개)다.
 
 | 항목           | 고른 것                                                                           | 버린 것                                                                                                                      |
 | -------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -494,8 +494,6 @@ src/
 ├── app/hooks/useLeaveOnMemberChange.ts   # 다른 회원으로 바뀌면 쓰는 중이거나 보호 화면일 때 clearAllUnsavedChanges → /post
 ├── widgets/layout/navbar/hooks/useDelayedLogout.ts # 쓰는 중 직접 로그아웃이면 먼저 확인(TEXTS.unsavedChanges.logout)
 ├── shared/store/auth.store.ts            # signedOutInPlace — §5의 1번 예외(로그인이 풀린 채 그 화면에 둠)
-├── shared/ui/elements/dialog/alert-dialog/alertDialog.store.ts # §5의 Alert/Confirm 우선 차단 분기가
-│                                                    # 참조하는 getOpenAlertDialogId 출처
 ├── shared/config/texts.ts                # TEXTS.unsavedChanges.* — 확인 모달 문구(.signup은 회원가입 전용, .pending.*은 요청 중, .logout은 직접 로그아웃 확인)
 ├── shared/config/route-paths.ts          # PUBLIC_PATHS — §5의 "게스트 전용 페이지" 판정 출처
 ├── features/post/create/hooks/useCreatePost.ts
@@ -503,6 +501,9 @@ src/
 ├── features/comment/create/hooks/useCreateComment.ts
 ├── features/comment/update/hooks/useUpdateComment.ts
 └── features/auth/signup/hooks/useSignUp.ts
+
+packages/ui/src/elements/dialog/alert-dialog/
+└── alertDialog.store.ts                  # §5의 Alert/Confirm 우선 차단 분기가 참조하는 getOpenAlertDialogId 출처
 ```
 
 ### 자주 하는 수정
@@ -515,7 +516,7 @@ src/
 | 저장 뒤 이동하는 새 폼             | 응답을 기다린 뒤 `useHasLeftPage()`의 반환 함수로 떠났는지 먼저 본다 — 떠났으면 이동하지 않고, 실패는 토스트로(§5 "저장 요청 중 이탈", `useCreatePost.ts` 참고). 요청 중 모달 문구는 `usePendingSubmit`에 `TEXTS.unsavedChanges.pending`의 새 키를 넘긴다(§6)                                                                                                  |
 | 쓰던 글을 버리고 옮기는 새 경로    | 이동 전에 `clearAllUnsavedChanges()`를 부른다(§6, 선례 `useLeaveOnMemberChange.ts`·`useDelayedLogout.ts`·`AuthUtil.signOutForOtherAccount`) — 안 부르면 이 가드가 그 이동을 막는다                                                                                                                                                                             |
 | 떠난 뒤 실패 토스트 문구 변경      | 제목·가입 설명은 `TEXTS.messages.error.leftPageFailure`(`texts.ts:627`), 버튼은 `TEXTS.buttons`의 `signUpAgain`·`createPostAgain`·`updatePostAgain`(`texts.ts:73-76`). 게시글 설명은 `TEXTS.messages.error.postSubmit.*` 그대로다                                                                                                                              |
-| 떠난 뒤 실패 토스트 모양 변경      | 글자 모양은 `NoticeToast.tsx:8-12`의 `CLASS_NAMES`, 버튼·X 자리는 `toast-layout.ts:17-23`(버튼 달린 여러 줄 토스트 모두가 함께 바뀐다). sonner 자체 CSS를 덮으려면 `!`가 필요하다. 스토리 `sonner.stories.tsx`의 `NoticeLeftPageFailure`로 경우 7개를 함께 본다                                                                                                |
+| 떠난 뒤 실패 토스트 모양 변경      | 글자 모양은 `NoticeToast.tsx:8-12`의 `CLASS_NAMES`, 버튼·X 자리는 `toast-layout.ts:17-23`(버튼 달린 여러 줄 토스트 모두가 함께 바뀐다). sonner 자체 CSS를 덮으려면 `!`가 필요하다. 스토리 `NoticeToast.stories.tsx`의 `NoticeLeftPageFailure`로 경우 7개를 함께 본다                                                                                           |
 | 새 폼에 떠난 뒤 실패 토스트 붙이기 | 제출 전 `form.getValues()`를 받아 두고, `hasLeftPage()`면 `showNoticeToast`에 `variant: 'error'`, id `left-page-failure:<그 폼의 이탈 가드 키>`와 `NavigationService.navigate(폼 경로, { state })` 버튼을 넘긴다. 되살리기는 `useCreatePost.ts:118`의 `restoreSubmissionAfterLeftPageFailure`, 안내까지 내리기는 `:135`의 `revealRestoredSubmitError`를 본뜬다 |
 
 ## 9. 검증 결과

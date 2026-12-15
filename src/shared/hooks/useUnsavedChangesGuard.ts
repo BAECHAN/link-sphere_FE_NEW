@@ -9,7 +9,7 @@ import { useAuthStore } from '@/shared/store/auth.store';
 import {
   getOpenAlertDialogId,
   useAlertDialogStore,
-} from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+} from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { PUBLIC_PATHS, ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 

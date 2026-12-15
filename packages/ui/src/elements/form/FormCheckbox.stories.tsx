@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useForm, FormProvider } from 'react-hook-form';
-import { FormCheckbox } from '@/shared/ui/elements/form/FormCheckbox';
+import { FormCheckbox } from '@baechan/ui/elements/form/FormCheckbox';
 
 function FormProviderDecorator(Story: React.ComponentType) {
   const methods = useForm({

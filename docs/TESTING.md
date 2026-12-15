@@ -37,10 +37,11 @@
 | DOM 매처      | [@testing-library/jest-dom](https://github.com/testing-library/jest-dom)                |
 | 커버리지      | @vitest/coverage-v8                                                                     |
 
-`vitest.config.ts`는 프로젝트를 2개로 나눈다 — `pnpm test`가 도는 `unit`(jsdom, 이
-문서가 다루는 대상)과, Storybook 스토리를 실제 컴포넌트 테스트로 실행해 a11y 검사를
-도는 `storybook`(브라우저 provider, `pnpm test:storybook`으로만 명시 실행). 두 프로젝트는
-`extends: true`로 공통 설정을 공유하되 `environment`·`setupFiles`가 서로 다르다.
+`vitest.config.ts`는 프로젝트를 3개로 나눈다 — `pnpm test`가 함께 도는 `unit`(앱, jsdom, 이
+문서가 다루는 대상)과 `ui`(공용 UI 패키지 `packages/ui`, jsdom, 아래 "패턴 D"의 패키지 항목), 그리고
+Storybook 스토리를 실제 컴포넌트 테스트로 실행해 a11y 검사를 도는 `storybook`(브라우저 provider,
+`pnpm test:storybook`으로만 명시 실행). `unit`과 `storybook`은 `extends: true`로 공통 설정을 공유하되
+`environment`·`setupFiles`가 서로 다르다. `ui`는 앱 설정을 물려받지 않고 `packages/ui/vitest.config.ts`를 그대로 쓴다.
 
 ```
 테스트 요청
@@ -457,6 +458,11 @@ describe('PostCard', () => {
 > 불러오는 테스트는 Provider도 같은 자리에서 동적 import해 감싼다 — 먼저 불러 둔 Provider와 새로 불린 부품은 서로 다른
 > 컨텍스트 객체를 보기 때문이다([`AppErrorFallback.test.tsx`](../src/shared/ui/elements/AppErrorFallback.test.tsx)의
 > `loadAppErrorFallback`). 배경은 [DESIGN-SYSTEM-PRINCIPLES.md](./DESIGN-SYSTEM-PRINCIPLES.md) §1.2.
+
+> **범용 공용 UI 부품 자신의 테스트는 부품 옆(`packages/ui/src`)에 두고 `#test/render`의 `renderWithUiTexts`로 그린다** —
+> 패키지 테스트는 앱 코드(`@/`)를 가져다 쓸 수 없어 `@/test/utils`와 `TEXTS`를 못 쓴다. 기대하는 글자는 패키지의 한국어
+> 문구 `KO_UI_TEXTS`에서 읽는다. 예시:
+> [`GlobalAlertDialogs.test.tsx`](../packages/ui/src/elements/dialog/alert-dialog/GlobalAlertDialogs.test.tsx).
 
 > **뒤로가기로 닫히는 오버레이(`useBackClosableOverlay`)를 여닫는 컴포넌트는 `renderWithDataRouter`로 렌더한다** —
 > 열림을 라우터 구독(`RouterEvents`)에서 읽기 때문에, `renderWithProviders`의 `MemoryRouter`에서는 늘 닫힘으로 읽힌다.

@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom';
 import { Button } from '@baechan/ui/atoms/button';
 import { FormProvider } from 'react-hook-form';
 import { useLogin } from '@/features/auth/login/hooks/useLogin';
-import { FormInput } from '@/shared/ui/elements/form/FormInput';
-import { FormInputPassword } from '@/shared/ui/elements/form/FormInputPassword';
-import { FormCheckbox } from '@/shared/ui/elements/form/FormCheckbox';
+import { FormInput } from '@baechan/ui/elements/form/FormInput';
+import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
+import { FormCheckbox } from '@baechan/ui/elements/form/FormCheckbox';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 

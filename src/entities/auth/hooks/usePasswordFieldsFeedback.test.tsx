@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { renderWithProviders } from '@/test/utils';
-import { FormInputPassword } from '@/shared/ui/elements/form/FormInputPassword';
+import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
 import { TEXTS } from '@/shared/config/texts';
 import {
   passwordResetConfirmSchema,

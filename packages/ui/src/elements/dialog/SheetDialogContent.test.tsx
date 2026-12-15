@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { screen } from '@testing-library/react';
-import { renderWithProviders } from '@/test/utils';
+import { renderWithUiTexts } from '#test/render';
 import { Dialog, DialogTitle } from '@baechan/ui/atoms/dialog';
-import { SheetDialogContent } from '@/shared/ui/elements/dialog/SheetDialogContent';
+import { SheetDialogContent } from '@baechan/ui/elements/dialog/SheetDialogContent';
 
 // 2026-11-03 모바일 시트 닫힘 깜빡임 수정(docs/DECISIONS.md) — 시트는 DialogContent 대신 Portal·Overlay·Panel을
 // 직접 조립한다. 데스크톱 분기는 고치기 전과 같은 클래스 집합이어야 하고, 모바일 분기는 딤과 시트가 같은 시간·
 // 곡선을 쓰고 시트는 밀기만 해야 한다. 실제 계산된 애니메이션 값은 e2e(bookmark-sheet-motion.mobile.spec.ts)가 본다.
 function renderSheet(isMobile: boolean) {
-  renderWithProviders(
+  renderWithUiTexts(
     <Dialog open>
       <SheetDialogContent isMobile={isMobile}>
         <DialogTitle>폴더 선택</DialogTitle>

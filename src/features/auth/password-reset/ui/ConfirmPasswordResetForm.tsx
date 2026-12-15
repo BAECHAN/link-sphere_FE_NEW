@@ -13,7 +13,7 @@ import { Lock, Clock } from 'lucide-react';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { FormProvider } from 'react-hook-form';
 import { useConfirmPasswordReset } from '@/features/auth/password-reset/hooks/useConfirmPasswordReset';
-import { FormInputPassword } from '@/shared/ui/elements/form/FormInputPassword';
+import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
 import { PasswordRequirementList } from '@/entities/auth/ui/PasswordRequirementList';
 import { PasswordConfirmMessage } from '@/entities/auth/ui/PasswordConfirmMessage';
 import { TEXTS } from '@/shared/config/texts';

@@ -93,7 +93,7 @@ export function use<FeatureName>() {
 
 ```typescript
 import { useDelete<Entity>Mutation } from '@/entities/<entity>/api/<entity>.queries';
-import { useAlertDialog } from '@/shared/ui/elements/dialog/alert-dialog/alertDialog.store';
+import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { TEXTS } from '@/shared/config/texts';
 
 export function use<FeatureName>() {
@@ -154,7 +154,7 @@ export function <FeatureName>Form() {
       <CardContent>
         <FormProvider {...form}>
           <form onSubmit={onSubmit} className="space-y-4" noValidate>
-            {/* TODO: add FormInput, FormCheckbox, FormCheckboxGroup fields (@/shared/ui/elements/form/) */}
+            {/* TODO: add FormInput, FormCheckbox, FormCheckboxGroup fields (@baechan/ui/elements/form/) */}
             <Button type="submit" className="w-full h-11" disabled={!canSubmit}>
               {is<Action>ing ? TEXTS.common.submitting : TEXTS.<domain>.form.<slice>.submit}
             </Button>

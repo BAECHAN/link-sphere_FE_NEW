@@ -14,7 +14,7 @@ import { Mail, CheckCircle2 } from 'lucide-react';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { FormProvider } from 'react-hook-form';
 import { useRequestPasswordReset } from '@/features/auth/password-reset/hooks/useRequestPasswordReset';
-import { FormInput } from '@/shared/ui/elements/form/FormInput';
+import { FormInput } from '@baechan/ui/elements/form/FormInput';
 import { TEXTS } from '@/shared/config/texts';
 
 export const RequestPasswordResetForm = () => {

@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom';
-import { GlobalAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/GlobalAlertDialogs';
+import { GlobalAlertDialogs } from '@baechan/ui/elements/dialog/alert-dialog/GlobalAlertDialogs';
 
 /**
  * 이 앱의 확인창 장착부 - 범용 `GlobalAlertDialogs`에 라우터 위치를 이어 준다(앱 전용).
