@@ -1,3 +1,6 @@
+### 2026-12-15 (BE)
+- Gradle 의존성 버전 업데이트 및 빌드 환경 최적화 ([#236](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/236))
+
 ### 2026-12-15 (FE)
 - 의존성 그룹(npm)의 22개 패키지 버전 업데이트 및 보안 패치 적용 ([#717](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/717))
 
