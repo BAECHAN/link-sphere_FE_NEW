@@ -10,7 +10,7 @@
 > **읽고 나면**: 디자인 시스템을 이루는 11개 영역을 설명할 수 있고, 이 프로젝트가 각 영역에서 어디까지 와 있는지와 다음에
 > 어느 단계를 계획하면 되는지 안다.
 >
-> **마지막 검토**: 2026-12-15 (§5의 3a 상태, §4의 거버넌스·앱과 분리·카탈로그·배포 줄, "지금" 그림의 부품 수만. 그 전 검토는 2026-12-01)
+> **마지막 검토**: 2026-12-15 (§5의 3a 상태, §4의 거버넌스·앱과 분리·카탈로그·배포 줄과 측정 ①, "지금" 그림의 부품 수만. 그 전 검토는 2026-12-01)
 
 **읽는 법**
 
@@ -198,16 +198,16 @@ flowchart TB
 | 부품 문서   | 쓰는 법·가이드라인·접근성 한 장   | 자동 생성 속성 표만 있다. 사용 가이드(mdx) 0개                                                                                                                                                                                                             | 측정 ⑥                                                                                                                                 | 2026-11-18 |
 | 상호작용    | 클릭·키보드 동작 테스트           | 스토리 안 상호작용 테스트는 파일 1개뿐                                                                                                                                                                                                                     | 측정 ⑦                                                                                                                                 | 2026-11-18 |
 | 접근성 검사 | 부품과 페이지 모두                | 부품은 **갖춤**(스토리마다 axe 검사, 위반이면 CI 실패). 페이지 단위 검사와 `eslint-plugin-jsx-a11y`는 없음                                                                                                                                                 | `.storybook/preview.tsx:43`, 측정 ⑧                                                                                                    | 2026-11-18 |
-| 시각 회귀   | 화면 사진 비교                    | 없음. 애드온만 설치돼 있고 쓰지 않는다. 기각했고 이번에도 배제했다([§5](#5-단계))                                                                                                                                                                          | `package.json:85`, [`DECISIONS.md`](./DECISIONS.md) "2026-09-20 — Storybook 공개 호스팅"                                               | 2026-11-18 |
-| 배포·버전   | 패키지, SemVer, 변경 이력         | 설치할 수 있는 묶음을 만든다(`pnpm pack:ui`). 게시·버전·변경 이력은 없음(`private`, 버전 0.0.0)                                                                                                                                                            | `packages/ui/package.json:3`                                                                                                           | 2026-12-15 |
+| 시각 회귀   | 화면 사진 비교                    | 없음. 애드온만 설치돼 있고 쓰지 않는다. 기각했고 이번에도 배제했다([§5](#5-단계))                                                                                                                                                                          | `package.json:92`, [`DECISIONS.md`](./DECISIONS.md) "2026-09-20 — Storybook 공개 호스팅"                                               | 2026-11-18 |
+| 배포·버전   | 패키지, SemVer, 변경 이력         | 설치할 수 있는 묶음을 만든다(`pnpm pack:ui`). 버전·변경 이력은 changesets로 관리한다(`0.1.0`부터). 게시는 3b에서 한다                                                                                                                                      | `.changeset/config.json`                                                                                                               | 2026-12-15 |
 | 디자인 연동 | Figma 변수·부품 대응              | 없음. 하지 않기로 했다([§5](#5-단계))                                                                                                                                                                                                                      | [`DECISIONS.md`](./DECISIONS.md) "2026-09-20 — Storybook 공개 호스팅" 배경                                                             | 2026-11-18 |
 | AI 연동     | `llms.txt`, 문서 MCP              | 없음. 이 레포 안에서는 skill 세 개(`design-tokens`, `motion-ux`, `responsive-ux`)가 규칙을 알려 주지만 다른 프로젝트로는 가지 않는다                                                                                                                       | `.claude/skills/`                                                                                                                      | 2026-11-18 |
 | 도입·측정   | 사용량 측정, 지원 창구            | 없음. 쓰는 곳이 이 앱 하나다                                                                                                                                                                                                                               | —                                                                                                                                      | 2026-11-18 |
 
 **측정 명령** (저장소 루트에서)
 
-1. `grep -nE "style-dictionary|changeset" package.json packages/ui/package.json` → `packages/ui/package.json:53`의 `style-dictionary` 한 줄
-   (2026-11-25. 그 전에는 결과 없음. 변경 이력 도구는 여전히 없다)
+1. `grep -nE "style-dictionary|changeset" package.json packages/ui/package.json` → `packages/ui/package.json`의 `style-dictionary` 한 줄(2026-11-25 도입), 루트
+   `package.json`의 `@changesets/cli`와 `check:changeset` 스크립트(2026-12-15 도입)
 2. `grep -nE "^\s*--(spacing|shadow|transition-duration|ease)" packages/ui/src/styles/tokens.css packages/ui/src/styles/tokens.gen.css src/app/globals.css`
    → `tokens.gen.css`의 시간 5줄·곡선 3줄·그림자 4줄·역할 간격 1줄(2026-11-27. 같은 날 그림자까지였다가 역할 간격을 더했다.
    2026-11-26에는 시간·곡선만. 시간 토큰은 Tailwind 테마 키 이름이라

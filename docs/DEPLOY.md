@@ -270,7 +270,10 @@ PR 하나(`npm` 그룹)로 묶어 올린다(2026-11-12 도입). 위 절처럼 �
    `prettier --write`로 맞춰 커밋한다 — main에 따로 넣으면 옛 Prettier 쪽이 실패한다. 커밋된 계획(`docs/plans/`)은
    고칠 수 없어 Prettier 대상에서 뺐다(`.prettierignore`, 같은 PR #618에서 계획 3개가 걸려 더함).
 2. 0.x 패키지는 minor에도 깨지는 변경이 있을 수 있어 그 릴리스 노트만 훑는다.
-3. squash 병합하면 `pnpm-lock.yaml`이 바뀌어 배포가 돈다. 그 run이 성공했는지 본다(위 "Trigger").
+3. `packages/ui/package.json`의 `dependencies`가 올라갔으면 그 PR 브랜치에 changeset(`patch`)을 하나 더한다. Dependabot은
+   changeset을 쓰지 못해 CI "공용 UI changeset 확인"에서 빼 뒀다. 잊어도 병합은 되지만 패키지 이력에서 빠진다(쓰는 법은
+   `.claude/skills/changelog-release/SKILL.md` "공용 UI 패키지 이력").
+4. squash 병합하면 `pnpm-lock.yaml`이 바뀌어 배포가 돈다. 그 run이 성공했는지 본다(위 "Trigger").
 
 ## Storybook 공개 배포
 

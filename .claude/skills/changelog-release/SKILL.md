@@ -1,8 +1,8 @@
 ---
 name: changelog-release
-description: Link-Sphere FE `CHANGELOG.md` 작성 포맷(Keep a Changelog 기반)과 릴리즈 절차. feat/fix/perf 커밋 시 Unreleased 항목을 추가하거나 버전을 확정할 때 사용.
-when_to_use: feat/fix/perf/동작이 바뀌는 refactor 커밋을 만들 때, CHANGELOG.md의 Unreleased 섹션에 항목을 추가할 때, 버전을 릴리즈할 때.
-paths: CHANGELOG.md
+description: Link-Sphere FE `CHANGELOG.md` 작성 포맷(Keep a Changelog 기반)과 릴리즈 절차, 공용 UI 패키지(packages/ui)의 changeset 쓰는 법. feat/fix/perf 커밋 시 Unreleased 항목을 추가하거나 버전을 확정할 때, 공용 UI 패키지를 고칠 때 사용.
+when_to_use: feat/fix/perf/동작이 바뀌는 refactor 커밋을 만들 때, CHANGELOG.md의 Unreleased 섹션에 항목을 추가할 때, 버전을 릴리즈할 때, packages/ui를 고쳐 changeset을 쓰거나 패키지 버전을 올릴 때.
+paths: CHANGELOG.md, .changeset/**
 ---
 
 2026-09-09, `.claude/CLAUDE.md`가 984줄로 길어져 [공식 권장 목표치(~200줄)](https://code.claude.com/docs/en/memory)를
@@ -76,3 +76,36 @@ paths: CHANGELOG.md
   `CHANGELOG.md` 최상단(가장 최근 `## [X.Y.Z]` 섹션 또는 하단 compare 링크)에서 확인한다 —
   이 값은 릴리즈마다 바뀌므로 여기 고정된 숫자로 적지 않는다. `package.json`의 `version`은
   `0.0.0`으로 고정돼 있고 쓰지 않는다(`release.yml`도 이 필드를 참조하지 않는다)
+
+## 공용 UI 패키지 이력 (changeset)
+
+공용 UI 패키지 `@baechan/ui`(`packages/ui`)의 버전과 이력은 앱과 따로 [changesets](https://github.com/changesets/changesets)로
+관리한다(2026-12-15, `docs/plans/2026-12-15-design-system-publish-3b.md`). 앱 이력은 루트 `CHANGELOG.md`, 패키지 이력은
+`packages/ui/CHANGELOG.md`다. 부품을 고쳐 앱 화면도 바뀌면 둘 다 쓴다 — 독자가 다르다(앱 사용자와 패키지를 설치해 쓰는 개발자).
+
+**패키지를 고친 PR마다** `.changeset/<영어-단어-몇-개>.md`를 하나 커밋한다. `pnpm changeset add`가 물어보며 만들고, 손으로 써도
+된다.
+
+```markdown
+---
+'@baechan/ui': patch
+---
+
+`Button`의 `size="sm"`에서 아이콘과 글자 사이가 좁던 것을 고쳤습니다.
+```
+
+- 본문은 패키지를 설치해 쓰는 사람이 읽는다. 무엇이 달라지고 무엇을 고쳐야 하는지를 해요체가 아닌 `packages/ui/README.md`와 같은
+  말투(`~습니다`)로 쓰고, 저장소 안 사정(PR 순서, 내부 파일 이름)은 적지 않는다.
+- 올리는 정도는 아래 표로 정한다.
+
+| 종류    | 0.x 동안                                                                   |
+| ------- | -------------------------------------------------------------------------- |
+| `minor` | 쓰는 쪽 코드를 깨는 변경(속성·import 경로·기본 모양), 새 부품·새 속성      |
+| `patch` | 버그 수정, 의존성 올림, 그 밖에 쓰는 쪽이 고칠 것이 없는 변경              |
+| `major` | 쓰지 않는다(CI가 막는다). `1.0.0`은 로드맵 4단계가 끝날 때 올린다          |
+| 빈 파일 | 설치해 쓰는 사람에게 닿지 않는 변경. `pnpm changeset add --empty`로 만든다 |
+
+- 스토리·테스트만 고친 PR에는 필요 없다(`.changeset/config.json`의 `changedFilePatterns`).
+- 확인은 커밋한 뒤 `pnpm check:changeset`. CI "공용 UI changeset 확인"이 같은 명령을 돌린다.
+- 버전을 올릴 때는 워크트리에서 `pnpm changeset version`을 돌린다. 쌓인 파일이 `packages/ui/CHANGELOG.md`로 합쳐지며 지워지고
+  `packages/ui/package.json`의 `version`이 오른다. 둘 다 손으로 고치지 않는다.
