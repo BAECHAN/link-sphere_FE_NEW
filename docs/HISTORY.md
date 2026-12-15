@@ -1,4 +1,7 @@
 ### 2026-12-15 (FE)
+- CI 워크플로우 개선: 이슈 확인 프로세스 최적화 및 오류 보고 상세화 ([#726](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/726))
+
+### 2026-12-15 (FE)
 - 공용 UI 컴포넌트 아키텍처 개선
   - 범용 atoms 18개 및 보조 모듈을 독립적인 공용 UI 패키지로 분리하여 코드 재사용성 및 유지보수성 향상 ([#718](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/718))
 
