@@ -1,4 +1,7 @@
 ### 2026-12-15 (FE)
+- 공용 UI 패키지 빌드 시스템 구축 및 예제 앱 연동 지원 ([#732](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/732))
+
+### 2026-12-15 (FE)
 - 공용 UI 컴포넌트 아키텍처 개선 및 의존성 분리
 로그:
 - refactor(ui): 대화창·폼 묶음을 공용 UI 패키지로 옮기고 경계를 정리함 ([#730](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/730))
