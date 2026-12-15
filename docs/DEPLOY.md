@@ -255,11 +255,10 @@ PR 하나(`npm` 그룹)로 묶어 올린다(2026-11-12 도입). 위 절처럼 �
     대상은 오르지만 `packages/ui`의 `react: '>=18'`까지 19.3.1로 다시 풀린다. 그래서 그날은 `-r`로 만든 락에서
     대상 패키지의 줄(버전·무결성 해시·엔진·의존성)만 원래 락에 옮겼다. 해시가 `npm view <패키지>@<버전> dist.integrity`와
     같은지, `pnpm install --frozen-lockfile`이 통과하고 `pnpm install`이 락을 다시 쓰지 않는지 확인한다.
-- **열어 둔 알림: basic-ftp 5.3.1.** 고친 버전이 6.x인데 get-uri 최신 8.0.1도 `basic-ftp ^5.3.1`이고
-  @lhci/cli 최신 0.16.1도 `proxy-agent ^6.5.0`이라 부모를 올려도 풀리지 않는다(2026-11-16 `npm view`). Lighthouse CI의
-  프록시 에이전트가 FTP를 쓰는 경로는 이 레포에서 쓰지 않아, get-uri가 5.x용인 채 6.x를 강제하지 않고 열어 둔다.
-  @lhci/cli나 get-uri가 `basic-ftp` 6을 받으면 락을 갱신한다. 같은 이유로 `pnpm audit`(개발 포함)에는
-  basic-ftp 권고가 더 보인다.
+- **열어 둔 개발 의존성 알림: glob(#136·#146).** 고친 버전이 14.0.6부터인데 13.x 최신 13.0.7까지 모두 해당하고,
+  Storybook 10의 `@joshwooding/vite-plugin-react-docgen-typescript` 0.7.0(`^13.0.1`)과 style-dictionary 5.8.0의
+  `@bundled-es-modules/glob` 13.0.6(`^13.0.6`)이 13 계열에 묶여 있다(2026-12-15 `npm view`). #146은 Lighthouse CI를 따라
+  오는 7.2.3도 가리킨다. 모두 개발 도구라 열어 둔다. 부모가 14.0.6 이상을 받으면 락을 갱신한다.
 
 **Dependabot PR이 오면**:
 
