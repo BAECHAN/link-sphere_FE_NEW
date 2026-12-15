@@ -13,14 +13,14 @@ import { Dialog, DialogTitle, DialogDescription } from '@baechan/ui/atoms/dialog
 import { SheetDialogContent } from '@/shared/ui/elements/dialog/SheetDialogContent';
 import { Button } from '@baechan/ui/atoms/button';
 import { Input } from '@baechan/ui/atoms/input';
-import { SearchInput } from '@/shared/ui/elements/SearchInput';
+import { SearchInput } from '@baechan/ui/elements/SearchInput';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { Skeleton } from '@baechan/ui/atoms/skeleton';
-import { CharacterCount } from '@/shared/ui/elements/CharacterCount';
+import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { TEXTS } from '@/shared/config/texts';
-import { DelayedFallback } from '@/shared/ui/elements/DelayedFallback';
+import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
 import {
   useBookmarkFolderSelect,
   UNCATEGORIZED_PENDING_KEY,

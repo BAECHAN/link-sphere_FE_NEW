@@ -11,14 +11,14 @@ import {
 import { Button } from '@baechan/ui/atoms/button';
 import { Divider } from '@baechan/ui/atoms/divider';
 import { Input } from '@baechan/ui/atoms/input';
-import { SearchInput } from '@/shared/ui/elements/SearchInput';
+import { SearchInput } from '@baechan/ui/elements/SearchInput';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
-import { KebabMenu } from '@/shared/ui/elements/KebabMenu';
-import { CharacterCount } from '@/shared/ui/elements/CharacterCount';
+import { KebabMenu } from '@baechan/ui/elements/KebabMenu';
+import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { TEXTS } from '@/shared/config/texts';
-import { DelayedFallback } from '@/shared/ui/elements/DelayedFallback';
+import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
 import {
   BookmarkFolder,
   BookmarkFolderKey,

@@ -5,7 +5,7 @@ import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { TEXTS } from '@/shared/config/texts';
 import { useLikeComment } from '@/features/comment/like/hooks/useLikeComment';
 import { useAuthGuard } from '@/entities/auth/hooks/useAuthGuard';
-import { ToggleButton } from '@/shared/ui/elements/ToggleButton';
+import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
 
 interface LikeCommentButtonProps {
   commentId: Comment['id'];

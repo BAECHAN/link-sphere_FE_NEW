@@ -1,7 +1,7 @@
 import { Button } from '@baechan/ui/atoms/button';
 import { Card } from '@baechan/ui/atoms/card';
 import { Switch } from '@baechan/ui/atoms/switch';
-import { FilterChip } from '@/shared/ui/elements/FilterChip';
+import { FilterChip } from '@baechan/ui/elements/FilterChip';
 import { RotateCcw } from 'lucide-react';
 import { usePostListFilter } from '@/widgets/post/post-list/hooks/usePostListFilter';
 import { TEXTS } from '@/shared/config/texts';

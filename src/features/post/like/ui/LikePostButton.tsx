@@ -1,5 +1,5 @@
 import { Post } from '@/entities/post/model/post.schema';
-import { ToggleButton } from '@/shared/ui/elements/ToggleButton';
+import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
 import { ThumbsUp } from 'lucide-react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { useLikePost } from '@/features/post/like/hooks/useLikePost';

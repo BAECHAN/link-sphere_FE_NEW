@@ -170,7 +170,7 @@ export function <FeatureName>Form() {
 
 ```typescript
 import { cn } from '@baechan/ui/lib/tailwind/utils';
-import { ToggleButton } from '@/shared/ui/elements/ToggleButton';
+import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
 import { use<FeatureName> } from '@/features/<domain>/<slice>/hooks/use<FeatureName>';
 import { useAuthGuard } from '@/entities/auth/hooks/useAuthGuard';
 import { TEXTS } from '@/shared/config/texts';

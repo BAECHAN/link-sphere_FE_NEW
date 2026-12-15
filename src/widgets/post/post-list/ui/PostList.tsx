@@ -12,10 +12,10 @@ import { useRemoveErroredPostListsOnLeave } from '@/entities/post/hooks/useRemov
 
 import type { CardGridSpec } from '@/shared/hooks/useWindowGridVirtualizer';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
-import { DelayedFallback } from '@/shared/ui/elements/DelayedFallback';
-import { EmptyState } from '@/shared/ui/elements/EmptyState';
-import { ErrorState } from '@/shared/ui/elements/ErrorState';
-import { LoadMoreError } from '@/shared/ui/elements/LoadMoreError';
+import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
+import { EmptyState } from '@baechan/ui/elements/EmptyState';
+import { ErrorState } from '@baechan/ui/elements/ErrorState';
+import { LoadMoreError } from '@baechan/ui/elements/LoadMoreError';
 import { Button } from '@baechan/ui/atoms/button';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';

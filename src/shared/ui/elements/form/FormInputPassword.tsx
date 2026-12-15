@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { PasswordInput } from '@/shared/ui/elements/PasswordInput';
+import { PasswordInput } from '@baechan/ui/elements/PasswordInput';
 import {
   get,
   useFormContext,

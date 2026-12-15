@@ -214,7 +214,7 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
 - **전송 상한은 반영하지 않는다** — 줄바꿈·이미지까지 더한 7,500B는 제출 때만 잰다. 그래서 카운터는 상한 안인데
   제출이 `commentPayloadTooLarge`로 막히는 경우가 있다(§11).
 
-컴포넌트는 `src/shared/ui/elements/CharacterCount.tsx`(문구·색만 담당, 세는 방법은 부르는 쪽이 정한다)다.
+컴포넌트는 `packages/ui/src/elements/CharacterCount.tsx`(문구·색만 담당, 세는 방법은 부르는 쪽이 정한다)다.
 
 **왜 6,000B인가** — 이미지 URL 5개(약 650B)와 JSON 봉투를 더해도 8,192B 벽 안에 여유 있게 들어가도록
 잡은 값이다(`src/entities/comment/config/comment.const.ts:4-14` 주석). 7,500B는 그 벽 대비 약 700B 여유를 둔
@@ -1094,7 +1094,7 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 댓글이 오는 중인 자리(뼈대)     | `src/widgets/comment/comment-list/ui/CommentItemSkeleton.tsx`                                                                                                                                                |
 | 작성 검증·제출·복원             | `src/features/comment/create/hooks/useCreateComment.ts`의 `getCommentSubmitError`·`useCreateComment`                                                                                                         |
 | 작성 폼 UI                      | `src/features/comment/create/ui/CommentForm.tsx`의 `CommentFormView`(화면)·`CommentForm`(답글용, 상태를 직접 가짐)                                                                                           |
-| 첨부 버튼·썸네일·도구 줄        | `src/shared/ui/elements/ImageAttachmentButton.tsx`, `ImageAttachmentPreviews.tsx`, 두 폼의 `flex items-center justify-between` 줄                                                                            |
+| 첨부 버튼·썸네일·도구 줄        | `packages/ui/src/elements/ImageAttachmentButton.tsx`, `ImageAttachmentPreviews.tsx`, 두 폼의 `flex items-center justify-between` 줄                                                                          |
 | 등록 단축키·조합 중 예약        | `src/features/comment/create/ui/CommentForm.tsx`의 `submitByShortcut`·`<Textarea>`의 `onKeyDown`·`onCompositionEnd`                                                                                          |
 | 최상위 작성 칸(인라인·바·시트)  | `src/features/comment/create/ui/CommentComposer.tsx`의 `CommentComposerSession`·`CommentComposer`, 상태는 `hooks/useCommentComposer.ts`                                                                      |
 | 복사한 글 링크 기억             | `src/widgets/post/post-card/hooks/usePostCard.ts`의 `rememberCopiedLink`, `src/shared/store/copiedPostLink.store.ts`                                                                                         |
@@ -1109,7 +1109,7 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 키·무효화 핸들러                | `src/entities/comment/api/comment.keys.ts:4-54`                                                                                                                                                              |
 | 바이트 스키마·전송량 추정       | `src/entities/comment/model/comment.schema.ts:8-15`, `comment.util.ts`의 `estimateCommentPayloadBytes`                                                                                                       |
 | 실패 원인 판정                  | `comment.util.ts`의 `isOutcomeUnknown`·`resolveSubmitError`, `src/shared/utils/error.util.ts:71-105`                                                                                                         |
-| 한글 기준 글자 수·카운터        | `comment.util.ts`의 `countHangulEquivalentChars`, `src/shared/ui/elements/CharacterCount.tsx`의 `CharacterCount`                                                                                             |
+| 한글 기준 글자 수·카운터        | `comment.util.ts`의 `countHangulEquivalentChars`, `packages/ui/src/elements/CharacterCount.tsx`의 `CharacterCount`                                                                                           |
 | 업로드 단계 실패 분류           | `src/shared/lib/upload/uploadImageAndGetUrl.ts:13-39`, `src/shared/api/upload.api.ts:15-37`                                                                                                                  |
 | WAF 403 분류·문구               | `src/shared/api/client.ts:96-105`, `src/shared/lib/react-query/config/error-toast.ts`의 `resolveErrorToast`(`EDGE_BLOCKED` 분기)                                                                             |
 | 내 댓글 목록·카드               | `src/widgets/comment/my-comment-list/ui/MyCommentList.tsx:12-59`, `src/widgets/comment/my-comment-list/ui/MyCommentCard.tsx`의 `MyCommentCard`                                                               |
@@ -1782,7 +1782,7 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
   그 UTF-8 바이트를 재는 `CommentUtil`의 정적 메서드.
 - **한글 기준 글자 수** — 본문 UTF-8 바이트를 3으로 나눠 올린 값(`CommentUtil.countHangulEquivalentChars`). 한글만 쓰면
   실제 글자 수와 같고, 상한(2,000자, `MAX_COMMENT_CONTENT_HANGUL_CHARS`)을 넘는 순간이 바이트 상한을 넘는 순간과 같다.
-- **`CharacterCount`** — `n / 상한` 문구와 넘었을 때의 색만 맡는 공용 카운터(`src/shared/ui/elements/CharacterCount.tsx`).
+- **`CharacterCount`** — `n / 상한` 문구와 넘었을 때의 색만 맡는 공용 카운터(`packages/ui/src/elements/CharacterCount.tsx`).
   무엇을 세는지는 부르는 쪽이 정한다.
 - **`EDGE_BLOCKED`** — 앱이 아니라 CloudFront/WAF가 막은 403을 FE가 구분하려고 만든 에러
   코드. JSON이 아닌 403 응답이 그 신호다.
@@ -1799,7 +1799,7 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
   강조하는 동작(`scrollToHashedComment`). `#comments`(카드 💬, `COMMENT_SECTION_HASH`)면 작성
   폼 컨테이너를 ref로 찾아 스크롤하고 포커스한다 — DOM id가 아니라 이 effect가 해석하는 신호다.
 - **맨 위로 버튼(`BackToTopButton`)** — 300px 넘게 내리면 우하단에 뜨는 전역 플로팅 버튼
-  (`src/shared/ui/elements/BackToTopButton.tsx`). 어느 화면에 그릴지는 `AppLayout.tsx`가 정한다.
+  (`packages/ui/src/elements/BackToTopButton.tsx`). 어느 화면에 그릴지는 `AppLayout.tsx`가 정한다.
 - **`z-panel` / `z-scrim`** — z-index 토큰 `panel`·`scrim`(40 / 55). 값은 [토큰 표](./DESIGN-TOKENS.md#겹침-순서)가 정본이다.
 - **`ImageUploadError`** — 이미지 업로드 단계(서명 URL 발급·스토리지 PUT)의 실패. `reason`
   (형식·용량·한도·저장소·네트워크·원인 불명)과 한도일 때 `retryAfterSeconds`를 담는다
@@ -1808,7 +1808,7 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
 - **결과 모름(outcome unknown)** — 본 요청을 보냈지만 응답을 못 받은 실패(504·연결 끊김).
   서버에는 저장됐을 수 있다(`CommentUtil.isOutcomeUnknown`).
 - **`FormAlert`** — 특정 입력칸과 무관한 제출 실패를 버튼 위에 남기는 안내 상자
-  (`src/shared/ui/elements/FormAlert.tsx`). 토스트와 달리 다음 제출이나 입력 수정까지 남는다.
+  (`packages/ui/src/elements/FormAlert.tsx`). 토스트와 달리 다음 제출이나 입력 수정까지 남는다.
 - **작성 칸(`CommentComposer`)** — 글 상세의 최상위 댓글 작성 칸. 넓은 화면의 인라인 폼, 좁은 화면의 접힌 바와 하단 시트를
   한 부품이 그리고 상태는 `useCommentComposer`가 갖는다(§5 "작성 칸 하나, 배치 둘").
 - **`CommentFormView` / `CommentForm`** — 앞의 것은 상태 없이 받은 것만 그리는 작성 폼 화면이고, 뒤의 것은 그 화면에

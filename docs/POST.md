@@ -184,7 +184,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   요청이 없고(`!isFetching`), 직전 요청이 실패하지 않았으면(`!failureReason`) `fetchNextPage()`
   (`usePostList.ts:228-241`). IntersectionObserver 센티넬은 가상화 도입 때 이 방식으로 바뀌었다.
 - **다음 페이지 실패**: 자동으로 다시 받지 않고, 스피너 자리에 "더 불러오지 못했어요. [다시 시도]" 행
-  (`src/shared/ui/elements/LoadMoreError.tsx`)을 둔다. 버튼을 누르거나 재조회(창 포커스·당겨서 새로고침)가
+  (`packages/ui/src/elements/LoadMoreError.tsx`)을 둔다. 버튼을 누르거나 재조회(창 포커스·당겨서 새로고침)가
   성공하면 다시 자동으로 받는다. 요청이 도는 동안은 행 대신 스피너다. 북마크·내 댓글 목록도 같은 규칙이다
   ([`BOOKMARK.md`](./BOOKMARK.md), [`COMMENT.md`](./COMMENT.md)). 판정과 근거는 아래 "다음 페이지 실패 처리".
 - **로딩·빈 상태**: `PostList.tsx`의 `PostList`가 감싼 `AsyncBoundary`가 Suspense 동안
@@ -436,7 +436,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
      도메인 없음(`URL_UNRESOLVABLE`), 내부망(`URL_NOT_ALLOWED`), 형식(`INVALID_URL`·`INVALID_INPUT`), 키가 다른데 1시간 안에
      같은 URL을 또 등록(`DUPLICATE_POST`, 409 — BE 필수화 뒤 발생), 폴더 사라짐
      (`FOLDER_NOT_FOUND`, 폴더를 고른 등록의 `FORBIDDEN`).
-   - 그 외 → 버튼 바로 위 `FormAlert`(`shared/ui/elements/FormAlert.tsx`, `role="alert"`): 요청 한도
+   - 그 외 → 버튼 바로 위 `FormAlert`(`packages/ui/src/elements/FormAlert.tsx`, `role="alert"`): 요청 한도
      (429, `Retry-After`를 분으로 올림), 네트워크, 응답 지연(504 — 이미 저장됐을 수 있어 "홈에서
      확인하기" 링크), 이메일 미인증, WAF 차단, 로그인 필요(`NOT_LOGGED_IN`·`INVALID_TOKEN`), 수정할 때만 글이
      삭제됨(`POST_NOT_FOUND`)·남의 글(`FORBIDDEN`), 그 외. 모바일에선 하단 고정 바 안 버튼 위에 붙는다.
@@ -1068,10 +1068,10 @@ stretched link로 풀었다(근거·대안 비교는 `docs/DECISIONS.md` 2026-09
 - **`postsRoot`** — 북마크 폴더별 게시글 목록 캐시의 접두사 키(`bookmarkFolderKeys.postsRoot`,
   `src/entities/bookmark/folder/api/bookmark-folder.keys.ts:43`). 피드 목록(`listRoot`)과 별개
   캐시라 post 수정·삭제 때 따로 무효화한다.
-- **`KebabMenu`** — `src/shared/ui/elements/KebabMenu.tsx`. 카드의 ⋮ 드롭다운 공통
+- **`KebabMenu`** — `packages/ui/src/elements/KebabMenu.tsx`. 카드의 ⋮ 드롭다운 공통
   컴포넌트(소유자 메뉴).
-- **`AsyncBoundary` / `DelayedFallback`** — `src/shared/ui/elements/`. `AsyncBoundary`는
-  Suspense + 에러 경계를 묶은 래퍼, `DelayedFallback`은 로딩 표시를 500ms 뒤에만 보여주는 래퍼.
+- **`AsyncBoundary` / `DelayedFallback`** — `AsyncBoundary`(`src/shared/ui/elements/`)는
+  Suspense + 에러 경계를 묶은 래퍼, `DelayedFallback`(`packages/ui/src/elements/`)은 로딩 표시를 500ms 뒤에만 보여주는 래퍼.
 - **`isUnusedFailedQuery`** — `src/shared/lib/react-query/unused-failed-query.ts`. 실패했고 데이터가 없고 보고 있는
   화면(관찰자)이 없는 쿼리인지 판정한다. 떠날 때 실패 정리와 `erroredLists`가 쓴다(§5 "조회에 실패한 화면에 다시
   들어오기").

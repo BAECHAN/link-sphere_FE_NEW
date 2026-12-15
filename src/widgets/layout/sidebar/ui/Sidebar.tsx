@@ -3,7 +3,7 @@ import { Menu, X } from 'lucide-react';
 import { RemoveScroll } from 'react-remove-scroll';
 import { Slot } from '@radix-ui/react-slot';
 import { Button } from '@baechan/ui/atoms/button';
-import { ToggleButton } from '@/shared/ui/elements/ToggleButton';
+import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';

@@ -1,4 +1,4 @@
-import { SearchInput } from '@/shared/ui/elements/SearchInput';
+import { SearchInput } from '@baechan/ui/elements/SearchInput';
 import { Button } from '@baechan/ui/atoms/button';
 import { TEXTS } from '@/shared/config/texts';
 import { cn } from '@baechan/ui/lib/tailwind/utils';

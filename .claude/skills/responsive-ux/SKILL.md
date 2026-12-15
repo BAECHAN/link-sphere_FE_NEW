@@ -138,7 +138,7 @@ flex h-16
   트리거가 열려 있는 동안에도 스타일이 유지된다. `hover:`처럼 `@media (hover: hover)` 안에서만
   적용되므로 모바일 동작은 바뀌지 않는다. 선례: `src/widgets/post/post-card/ui/PostCard.tsx`,
   `src/widgets/bookmark/folder-nav/ui/FolderSidebar.tsx` — 둘 다 ⋮ 트리거 + `DropdownMenu` 셸을
-  `src/shared/ui/elements/KebabMenu.tsx`(compound 컴포넌트, `hoverReveal` prop으로 부모
+  `packages/ui/src/elements/KebabMenu.tsx`(compound 컴포넌트, `hoverReveal` prop으로 부모
   `group` hover/열림 시에만 노출)로 통합해 쓴다.
 
 ### sticky vs fixed
@@ -155,9 +155,9 @@ shadow-s4`, CSS transition + `setTimeout`으로 exit 애니메이션 동안 마�
 framer-motion 아님, `package.json`에 없음)를 페이지별로 상호 배타적으로 나눠 쓴다.
 세로 위치와 노출 조건은 컴포넌트별로 다르다:
 
-| 컴포넌트                                     | 세로 위치                                   | 노출/게이트                                                                                                                       | 적용 페이지                                                                                              |
-| -------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `src/shared/ui/elements/BackToTopButton.tsx` | `bottom-20 md:bottom-6`(모바일은 탭바 회피) | `window.scrollY > 300`. 상세에서는 `max-md:hidden` 감쌈으로 데스크톱만(모바일은 하단 댓글 바가 있고 버튼이 댓글 수정·삭제를 가림) | 글 등록·수정 제외 전역(`AppLayout.tsx`의 `showBackToTopButton`), 근거는 `docs/COMMENT.md` "맨 위로 버튼" |
+| 컴포넌트                                       | 세로 위치                                   | 노출/게이트                                                                                                                       | 적용 페이지                                                                                              |
+| ---------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `packages/ui/src/elements/BackToTopButton.tsx` | `bottom-20 md:bottom-6`(모바일은 탭바 회피) | `window.scrollY > 300`. 상세에서는 `max-md:hidden` 감쌈으로 데스크톱만(모바일은 하단 댓글 바가 있고 버튼이 댓글 수정·삭제를 가림) | 글 등록·수정 제외 전역(`AppLayout.tsx`의 `showBackToTopButton`), 근거는 `docs/COMMENT.md` "맨 위로 버튼" |
 
 상세의 "댓글 쓰기로 이동" 플로팅 버튼(`ScrollToCommentFormButton`)은 2026-10-27 맨 위로 버튼으로 바꾸며
 지웠다 — 한 화면에 플로팅 버튼을 둘 쌓지 않는다(Material Design 3 FAB 가이드, 위 문서 참고).

@@ -8,7 +8,7 @@ import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { Navbar } from '@/widgets/layout/navbar/ui/Navbar';
 import { Sidebar } from '@/widgets/layout/sidebar/ui/Sidebar';
 import { BottomTabBar } from '@/widgets/layout/bottom-tab-bar/ui/BottomTabBar';
-import { BackToTopButton } from '@/shared/ui/elements/BackToTopButton';
+import { BackToTopButton } from '@baechan/ui/elements/BackToTopButton';
 import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
 
 interface AppLayoutProps {

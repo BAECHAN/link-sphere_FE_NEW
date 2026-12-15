@@ -8,10 +8,10 @@ import { Post } from '@/entities/post/model/post.schema';
 import { TEXTS } from '@/shared/config/texts';
 import type { CardGridSpec } from '@/shared/hooks/useWindowGridVirtualizer';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
-import { DelayedFallback } from '@/shared/ui/elements/DelayedFallback';
-import { EmptyState } from '@/shared/ui/elements/EmptyState';
-import { ErrorState } from '@/shared/ui/elements/ErrorState';
-import { LoadMoreError } from '@/shared/ui/elements/LoadMoreError';
+import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
+import { EmptyState } from '@baechan/ui/elements/EmptyState';
+import { ErrorState } from '@baechan/ui/elements/ErrorState';
+import { LoadMoreError } from '@baechan/ui/elements/LoadMoreError';
 import { useBookmarkPostList } from '@/widgets/bookmark/bookmark-post-list/hooks/useBookmarkPostList';
 
 interface BookmarkPostListProps {

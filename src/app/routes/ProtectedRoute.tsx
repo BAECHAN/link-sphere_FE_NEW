@@ -5,7 +5,7 @@ import { useAuthStore } from '@/shared/store/auth.store';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { createBackClosableOverlayState } from '@/shared/config/back-closable-overlay';
 import { RouterEvents } from '@/shared/lib/router/router-events';
-import { CenteredSpinner } from '@/shared/ui/elements/CenteredSpinner';
+import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 import {
   useLoginDialogStore,
   type LoginDialogLocationState,
