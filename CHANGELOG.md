@@ -11,6 +11,22 @@
 
 ### Added
 
+- `bookmark` 폴더가 9개 이상이면 저장 창·사이드바에서 폴더 이름으로 검색
+  <details><summary>배경·구현</summary>
+
+  폴더가 많아지면 원하는 폴더가 한눈에 안 들어온다는 요청이었다(운영 기준 최대 26개). 폴더가 9개 이상이면 북마크 저장 창의 제목 아래와 데스크톱 북마크 페이지 사이드바의 "내 폴더" 아래에 폴더 이름 검색칸이 생긴다. 9는 데스크톱 저장 창 목록에 한 번에 보이는 줄 수다. 폴더 목록은 이미 전부 받아 두므로 화면에서 대소문자·공백을 무시하고 부분 일치로 거르고, 서버 요청은 늘지 않는다. 저장 창은 검색 중 최근 구획·"내 폴더" 제목을 없애고 맞는 폴더만 한 번씩 보이며, 미분류도 이름이 맞을 때만 보인다. 맞는 폴더가 없으면 `"검색어" 폴더 만들기`로 만들고 바로 그 폴더에 저장한다(사이드바는 만들고 검색을 푼다). 저장 창의 ESC는 검색어를 먼저 지우고, 창을 닫으면 검색어가 지워진다. 저장 창 검색칸의 Enter는 첫 결과에 저장하지 않고 커서만 빼 화면 키보드를 내린다. 사이드바 검색칸의 ESC도 검색어를 지운다. 검색칸이 있으면 데스크톱 저장 창 목록을 384px로 고정해 걸러져도 창이 움직이지 않는다. 모바일 폴더 카드 목록에는 두지 않았다. 계획은 [`docs/plans/2026-12-07-bookmark-folder-name-search.md`](docs/plans/2026-12-07-bookmark-folder-name-search.md), 동작은 `docs/BOOKMARK.md` §5 "폴더 이름 검색".
+  (`entities/bookmark/folder/hooks/useFolderNameSearch.ts`(신규), `entities/bookmark/folder/hooks/useCreateFolderFromQuery.ts`(신규), `entities/bookmark/folder/utils/bookmark-folder.util.ts`, `entities/bookmark/folder/config/bookmark-folder.const.ts`, `features/bookmark/select/hooks/useBookmarkFolderSelect.ts`, `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `widgets/bookmark/folder-nav/hooks/useFolderSidebar.ts`, `widgets/bookmark/folder-nav/ui/FolderSidebar.tsx`, `shared/config/texts.ts`, `e2e/bookmark-folder-dialog.spec.ts`, `docs/BOOKMARK.md`, [PR #720](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/720))
+
+  </details>
+
+- `bookmark` 폴더 화면 머리의 [링크 공유]로 그 폴더를 골라 둔 채 등록 화면 열기
+  <details><summary>배경·구현</summary>
+
+  폴더에 링크를 넣으려면 하단 탭이나 메뉴로 등록 화면에 가서 북마크 칸을 열고 폴더를 다시 골라야 했다. 이제 북마크 화면 머리(넓은 화면은 정렬 왼쪽의 테두리 버튼, 좁은 화면은 연필과 ↕ 사이의 44px ＋ 아이콘)를 누르면 등록 화면의 북마크 칸에 그 폴더가, "전체"·"미분류"에서는 "미분류"가 골라져 있다. 폴더는 이동 상태(`location.state`의 `bookmarkPreset`)로 넘기고 폼 기본값에 넣어, 아무것도 쓰지 않고 나가도 이탈 확인이 뜨지 않는다. 등록 화면에서 새로고침해 폴더 목록 캐시가 비어도 이름이 "미분류"로 잘못 보이지 않게, 폴더를 골라 둔 채 들어오면 칸을 열기 전에도 목록을 받는다. 공개 여부 기본값과 등록 뒤 피드 이동은 그대로다. 버튼 자리·문구·"전체"에서 고를 값은 사용자가 미리보기를 보고 정했다. 계획은 [`docs/plans/2026-12-07-bookmark-page-submit-link.md`](docs/plans/2026-12-07-bookmark-page-submit-link.md).
+  (`pages/bookmark/BookmarkPage.tsx`, `pages/bookmark/hooks/useBookmarkPage.ts`, `features/post/create/hooks/useCreatePost.ts`, `features/post/create/hooks/usePostCreateBookmarkFolderField.ts`, `shared/config/texts.ts`, `docs/BOOKMARK.md`, [PR #719](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/719))
+
+  </details>
+
 - `post` URL 앞에 장소명 등이 붙은 공유 문구를 넣으면 URL과 제목으로 나누기
   <details><summary>배경·구현</summary>
 
@@ -792,6 +808,13 @@
   </details>
 
 ### Security
+
+- `shared` websocket-driver를 0.8.3으로 올리고 React Router ReDoS 권고는 예외로 둠
+  <details><summary>배경·구현</summary>
+
+  2026-12-01에 공개된 high 권고 2건으로 PR CI의 운영 의존성 감사(`pnpm audit --prod --audit-level=high`)가 모든 PR에서 실패했다. 하나는 Firebase(`@firebase/database` › `faye-websocket` 0.11.4)를 따라 설치되는 websocket-driver 0.7.5다. 부모 범위가 `>=0.5.1`이라 락만 0.8.3으로 올렸다(그 의존성 websocket-extensions도 0.1.4 → 0.3.0). `package.json`은 바뀌지 않는다. 다른 하나는 React Router 경로 매칭의 뒤 슬래시 처리 ReDoS([GHSA-x8j4-g9rr-8j87](https://github.com/advisories/GHSA-x8j4-g9rr-8j87))다. 고친 버전이 7.18.3·8.3.1뿐이고 6.x 패치가 없다. 이 앱은 경로 매칭이 브라우저에서만 돌아 영향이 그 주소를 연 사람의 탭 하나에 그친다. 그래서 무시 목록 기준에 "영향이 그 탭에 그치고 고친 버전이 올리지 않기로 한 메이저에만 있음"을 더하고(사용자 결정) 이 권고를 넣었다. 6.x 패치가 나오거나 v7로 옮기면 지운다. 작업 공간이 된 뒤로 `pnpm update --depth Infinity <패키지>`가 간접 의존성을 올리지 못하는 것도 이때 확인해 절차 문서에 적었다. (`pnpm-lock.yaml`, `pnpm-workspace.yaml`, `docs/CI-CHECK-GATE.md`, `docs/DEPLOY.md`, [PR #721](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/721))
+
+  </details>
 
 - `shared` React Router를 6.30.6으로 올려 열린 리다이렉트 권고 2건을 막음
   <details><summary>배경·구현</summary>

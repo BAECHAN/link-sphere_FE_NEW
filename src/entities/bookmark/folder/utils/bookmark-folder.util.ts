@@ -68,6 +68,25 @@ export class BookmarkFolderUtil {
     return ErrorUtil.resolveFailureMessage(error, failedMessage);
   }
 
+  // 폴더 이름 검색 — 대소문자와 공백을 무시하고 부분 일치로 거른다. 검색어도 같은 정규화를 거친다. 공백을 지워 맞추는
+  // 것은 BE 글 검색과 같다(BE PostSearchQuery.kt, docs/BOOKMARK.md §5 "폴더 이름 검색").
+  static normalizeName(name: string): string {
+    return name.toLowerCase().replace(/\s+/g, '');
+  }
+
+  static matchesName(name: string, query: string): boolean {
+    return BookmarkFolderUtil.normalizeName(name).includes(BookmarkFolderUtil.normalizeName(query));
+  }
+
+  // 받은 순서를 그대로 두고 맞는 폴더만 남긴다. 공백뿐인 검색어는 거르지 않는다.
+  static filterByName(folderList: BookmarkFolder[], query: string): BookmarkFolder[] {
+    if (!BookmarkFolderUtil.normalizeName(query)) {
+      return folderList;
+    }
+
+    return folderList.filter((folder) => BookmarkFolderUtil.matchesName(folder.name, query));
+  }
+
   // pinnedAt은 lastUsedAt처럼 BE가 null로 보낸다(JsonInclude.ALWAYS). 옛 캐시·픽스처엔 키가 없을 수 있어
   // undefined도 고정 안 함으로 본다.
   static isPinned(folder: BookmarkFolder): boolean {

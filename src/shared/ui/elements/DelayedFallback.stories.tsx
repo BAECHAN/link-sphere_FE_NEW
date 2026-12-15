@@ -21,14 +21,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    children: <div className="p-4 text-sm text-muted-foreground">즉시 표시됨 (delay=0)</div>,
+    children: <div className="p-4 text-sm text-fg-neutral-muted">즉시 표시됨 (delay=0)</div>,
   },
 };
 
 export const WithDelay: Story = {
   args: {
     delay: 500,
-    children: <div className="p-4 text-sm text-muted-foreground">500ms 뒤에 표시됨</div>,
+    children: <div className="p-4 text-sm text-fg-neutral-muted">500ms 뒤에 표시됨</div>,
   },
 };
 

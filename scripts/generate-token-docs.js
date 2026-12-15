@@ -34,7 +34,6 @@ const CLASS_PREFIX_BY_KIND = { fg: 'text-', bg: 'bg-', stroke: 'border-' };
 const SECTIONS = [
   { title: '팔레트', groups: ['palette'], render: renderPaletteTable },
   { title: '의미 색', groups: ['color'], render: renderSemanticColorTable },
-  { title: '옛 shadcn 이름(별칭)', groups: ['shadcn'], render: renderColorTable },
   {
     title: '반경',
     groups: ['radius'],
@@ -145,19 +144,6 @@ function darkCell(token) {
     : withResolved(token.value, token.darkResolved);
 }
 
-function renderColorTable(tokens) {
-  return table(
-    ['이름', 'CSS 변수', '라이트', '다크', '설명'],
-    tokens.map((token) => [
-      code(token.name),
-      code(token.cssVar),
-      withResolved(token.value, token.resolved),
-      darkCell(token),
-      cell(describe(token)),
-    ])
-  );
-}
-
 /**
  * 부품 토큰 표. 부품 토큰은 CSS 변수로 나가지 않고 레시피(packages/ui/src/recipes/<부품>.recipe.gen.ts)의 클래스로 굳으므로
  * CSS 변수 칸을 두지 않는다. 값 칸은 그 클래스가 쓰는 값이다(2026-11-28 게이트 4).
@@ -174,16 +160,10 @@ function renderComponentTable(tokens) {
   );
 }
 
-/** 의미 색 표. 대표 클래스와, 이 색을 가리키는 옛 shadcn 이름을 함께 보인다. */
+/** 의미 색 표. 대표 클래스를 함께 보인다. */
 function renderSemanticColorTable(tokens) {
-  const aliasesByVar = new Map();
-
-  for (const alias of TOKENS.filter((token) => token.group === 'shadcn')) {
-    aliasesByVar.set(alias.value, [...(aliasesByVar.get(alias.value) ?? []), alias.name]);
-  }
-
   return table(
-    ['클래스(예)', 'CSS 변수', '라이트', '다크', '옛 이름', '설명'],
+    ['클래스(예)', 'CSS 변수', '라이트', '다크', '설명'],
     tokens.map((token) => {
       const kind = token.name.split('-')[0];
 
@@ -198,7 +178,6 @@ function renderSemanticColorTable(tokens) {
         code(token.cssVar),
         withResolved(token.value, token.resolved),
         darkCell(token),
-        (aliasesByVar.get(`var(${token.cssVar})`) ?? []).map(code).join(', '),
         cell(describe(token)),
       ];
     })

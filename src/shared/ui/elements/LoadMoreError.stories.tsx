@@ -24,7 +24,7 @@ export const Default: Story = {};
 export const BelowList: Story = {
   render: (args) => (
     <div className="max-w-sm">
-      <div className="rounded-xl border bg-card p-4 text-sm">마지막으로 받은 카드</div>
+      <div className="rounded-xl border bg-bg-layer-default p-4 text-sm">마지막으로 받은 카드</div>
       <LoadMoreError {...args} className="mt-6" />
     </div>
   ),

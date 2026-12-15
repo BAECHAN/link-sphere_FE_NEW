@@ -42,7 +42,7 @@ function CountingToggleButton() {
         {isOn ? <EyeOff /> : <Eye />}
         <span className="sr-only">표시 전환</span>
       </ToggleButton>
-      <span className="text-sm text-muted-foreground">
+      <span className="text-sm text-fg-neutral-muted">
         더블클릭해도 한 번만 바뀐다 — 전환 횟수: {count}
       </span>
     </div>

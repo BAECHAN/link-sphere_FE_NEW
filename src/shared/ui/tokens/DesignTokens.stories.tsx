@@ -6,7 +6,7 @@ import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { COMPONENT_TOKEN_GROUPS, TOKEN_GROUPS, TOKENS } from '@baechan/ui/tokens';
 
 // 이 파일은 단일 컴포넌트가 아니라 디자인 토큰(범용 토큰은 공용 UI 패키지의 packages/ui/tokens/ 원본,
-// 앱 전용 토큰은 src/app/globals.css)을 한눈에 보여주는 카탈로그다. 값을 복제하지 않고 CSS 커스텀 프로퍼티 원본 이름(var(--primary) 등, `var(--${token})`)을
+// 앱 전용 토큰은 src/app/globals.css)을 한눈에 보여주는 카탈로그다. 값을 복제하지 않고 CSS 커스텀 프로퍼티 원본 이름(var(--category) 등, `var(--${token})`)을
 // 인라인 style로 직접 읽어 렌더링한다 - 토큰이 바뀌면 이 스토리도 자동으로 따라간다.
 // (Tailwind의 `bg-${token}`처럼 클래스명을 동적으로 조합하면 JIT 스캐너가 정적 문자열만
 // 인식하기 때문에 생성되지 않는다 - 그래서 여기서는 클래스가 아니라 CSS 변수를 직접 쓴다.)
@@ -15,13 +15,12 @@ import { COMPONENT_TOKEN_GROUPS, TOKEN_GROUPS, TOKENS } from '@baechan/ui/tokens
 // 다크모드는 툴바의 테마 토글(.storybook/preview.tsx)로 확인한다.
 
 type DesignToken = (typeof TOKENS)[number];
-type ShadcnColorName = Extract<DesignToken, { group: 'shadcn' }>['name'];
 
-interface ColorToken<Name extends string = string> {
+interface ColorToken {
   /** Tailwind 색상 유틸리티 접미사 (bg-{token}) */
-  token: Name;
+  token: string;
   /** 짝을 이루는 foreground 토큰이 있으면 그 위에 샘플 텍스트를 얹는다 */
-  foreground?: Name;
+  foreground?: string;
 }
 
 interface ColorGroup {
@@ -29,33 +28,8 @@ interface ColorGroup {
   tokens: ColorToken[];
 }
 
-/** 옛 shadcn 이름 묶음. 묶음 제목은 원본에 없어 여기서 정하고, 색 이름이 원본에 없으면 타입 오류가 난다. */
-function shadcnColors(title: string, tokens: ColorToken<ShadcnColorName>[]): ColorGroup {
-  return { title: `${title} (옛 shadcn 이름)`, tokens };
-}
-
-// 옛 이름은 shadcnColors로, 앱 전용 색(src/app/globals.css의 @theme inline 블록)은 그대로 적는다.
+// 앱 전용 색(src/app/globals.css의 @theme inline 블록). 범용 색은 위의 의미 색 묶음이 원본 목록에서 그린다.
 const COLOR_GROUPS: ColorGroup[] = [
-  shadcnColors('기본', [{ token: 'background', foreground: 'foreground' }]),
-  shadcnColors('딤(Scrim) — 이미지 뷰어·모달 오버레이 전용, 테마 무관', [
-    { token: 'scrim', foreground: 'scrim-foreground' },
-  ]),
-  shadcnColors('표면', [
-    { token: 'card', foreground: 'card-foreground' },
-    { token: 'popover', foreground: 'popover-foreground' },
-  ]),
-  shadcnColors('액션', [
-    { token: 'primary', foreground: 'primary-foreground' },
-    { token: 'secondary', foreground: 'secondary-foreground' },
-    { token: 'muted', foreground: 'muted-foreground' },
-    { token: 'accent', foreground: 'accent-foreground' },
-  ]),
-  shadcnColors('상태', [
-    { token: 'destructive', foreground: 'destructive-foreground' },
-    { token: 'info', foreground: 'info-foreground' },
-    { token: 'warning', foreground: 'warning-foreground' },
-    { token: 'success', foreground: 'success-foreground' },
-  ]),
   {
     title: '도메인 (link-sphere 고유 — 다른 프로젝트로 이식 시 재검토 대상)',
     tokens: [
@@ -70,7 +44,6 @@ const COLOR_GROUPS: ColorGroup[] = [
       { token: 'category-8', foreground: 'category-8-foreground' },
     ],
   },
-  shadcnColors('폼 / 포커스', [{ token: 'border' }, { token: 'input' }, { token: 'ring' }]),
   {
     title: '차트',
     tokens: [
@@ -103,7 +76,7 @@ function ColorSwatch({ token, foreground }: ColorToken) {
         // 리터럴로 더 쓰이는 극소수(destructive-foreground/scrim/scrim-foreground
         // 등, 2026-09-13 당시 신규 추가분)만 실제로 :root에 남긴다 - primary-
         // foreground 등 나머지 대부분은 :root에 존재하지 않아 var()가 무효가
-        // 되고, color(상속 속성)라 body의 text-foreground로 조용히 폴백됐다
+        // 되고, color(상속 속성)라 body의 text-fg-neutral로 조용히 폴백됐다
         // (2026-09-16 a11y 게이트가 잘못된 대비로 처음 발견 - 실측: getComputedStyle
         // 로 --color-primary-foreground는 빈 문자열, --primary-foreground는
         // 정상값). :root/.dark에 항상 존재하는 원본 이름(--<name>)을 직접 읽는다.
@@ -115,24 +88,10 @@ function ColorSwatch({ token, foreground }: ColorToken) {
           </span>
         )}
       </div>
-      <code className="text-xs text-muted-foreground">--{token}</code>
+      <code className="text-xs text-fg-neutral-muted">--{token}</code>
     </div>
   );
 }
-
-// 원본에 색을 더하고 위 묶음에 넣지 않아도 카탈로그에서 빠지지 않게, 묶이지 않은 옛 이름을 따로 모은다(지금은 없다).
-const GROUPED_COLOR_NAMES = new Set(
-  COLOR_GROUPS.flatMap(({ tokens }) =>
-    tokens.flatMap(({ token, foreground }) => [token, foreground])
-  )
-);
-const UNGROUPED_PACKAGE_COLORS: ColorToken[] = TOKENS.filter(
-  (token) => token.group === 'shadcn' && !GROUPED_COLOR_NAMES.has(token.name)
-).map((token) => ({ token: token.name }));
-const ALL_COLOR_GROUPS: ColorGroup[] =
-  UNGROUPED_PACKAGE_COLORS.length > 0
-    ? [...COLOR_GROUPS, { title: '묶음에 넣지 않은 범용 색', tokens: UNGROUPED_PACKAGE_COLORS }]
-    : COLOR_GROUPS;
 
 // 의미 색은 종류(이름의 첫 마디)마다 한 묶음이고 원본 순서대로 보인다. 글자 색은 칠한 상자로 보인다. 글자로 읽히는 모습은
 // 배경 묶음의 Aa(그 배경에 얹는 글자 색)로 본다 - 노란 글자 색을 흰 바탕에 글자로 그리면 a11y 검사(대비)에 걸린다.
@@ -142,7 +101,6 @@ const SEMANTIC_KINDS = [
   { kind: 'stroke', title: '선(stroke)', classPrefix: 'border-' },
 ] as const;
 const SEMANTIC_COLORS = TOKENS.filter((token) => token.group === 'color');
-const SHADCN_COLORS = TOKENS.filter((token) => token.group === 'shadcn');
 
 /** 배경에 얹는 글자 색. 채움(solid)과 딤 배경은 짝(fg-on-…)이 있고, 나머지 표면은 기본 글자색이다 */
 function textColorOn(background: DesignToken) {
@@ -158,9 +116,6 @@ function SemanticColorSwatch({
   kind,
   classPrefix,
 }: { token: DesignToken } & (typeof SEMANTIC_KINDS)[number]) {
-  const aliases = SHADCN_COLORS.filter((alias) => alias.value === `var(${token.cssVar})`).map(
-    (alias) => alias.name
-  );
   const textColor = kind === 'bg' ? textColorOn(token) : undefined;
 
   return (
@@ -182,13 +137,10 @@ function SemanticColorSwatch({
           </span>
         )}
       </div>
-      <code className="text-xs text-muted-foreground">
+      <code className="text-xs text-fg-neutral-muted">
         {classPrefix}
         {token.name}
       </code>
-      {aliases.length > 0 && (
-        <span className="text-xs text-muted-foreground">옛 이름: {aliases.join(', ')}</span>
-      )}
     </div>
   );
 }
@@ -208,7 +160,7 @@ function ColorsCatalog() {
           </div>
         </div>
       ))}
-      {ALL_COLOR_GROUPS.map((group) => (
+      {COLOR_GROUPS.map((group) => (
         <div key={group.title} className="flex flex-col gap-3">
           <h3 className="text-sm font-semibold">{group.title}</h3>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-6">
@@ -230,10 +182,10 @@ function RadiusCatalog() {
       {RADIUS_TOKENS.map(({ name, cssVar }) => (
         <div key={name} className="flex flex-col items-center gap-2">
           <div
-            className="h-16 w-16 border-2 border-primary bg-muted"
+            className="h-16 w-16 border-2 border-stroke-brand-solid bg-bg-neutral-muted"
             style={{ borderRadius: `var(${cssVar})` }}
           />
-          <code className="text-xs text-muted-foreground">rounded-{name}</code>
+          <code className="text-xs text-fg-neutral-muted">rounded-{name}</code>
         </div>
       ))}
     </div>
@@ -249,10 +201,10 @@ function ZIndexCatalog() {
       {Z_INDEX_LAYERS.map(({ name, cssVar, description }) => (
         <div
           key={name}
-          className="flex items-center gap-4 rounded-md border bg-card px-4 py-2"
+          className="flex items-center gap-4 rounded-md border bg-bg-layer-default px-4 py-2"
           style={{ zIndex: `var(${cssVar})` }}
         >
-          <code className="w-40 shrink-0 text-xs text-muted-foreground">z-{name}</code>
+          <code className="w-40 shrink-0 text-xs text-fg-neutral-muted">z-{name}</code>
           <span className="text-sm">{description}</span>
         </div>
       ))}
@@ -270,7 +222,7 @@ function TypographyCatalog() {
     <div className="flex flex-col gap-3 p-4">
       {TYPOGRAPHY_SCALE.map(({ name, cssVar }) => (
         <div key={name} className="flex items-baseline gap-4 border-b pb-3">
-          <code className="w-28 shrink-0 text-xs text-muted-foreground">
+          <code className="w-28 shrink-0 text-xs text-fg-neutral-muted">
             {cssVar}
             {LARGE_TITLE_SCALE.has(name) && ' (sm~)'}
           </code>
@@ -292,7 +244,7 @@ function RoleTokensCatalog() {
     <div className="flex flex-col gap-4 p-4">
       {ROLE_TOKENS.map(({ name, cssVar, description }) => (
         <div key={name} className="flex items-baseline gap-4 border-b pb-4">
-          <code className="w-44 shrink-0 text-xs text-muted-foreground">{cssVar}</code>
+          <code className="w-44 shrink-0 text-xs text-fg-neutral-muted">{cssVar}</code>
           <span
             style={{
               fontSize: `var(${cssVar})`,
@@ -342,10 +294,10 @@ function motionValue({ value, resolved }: DesignToken) {
 // 동작 줄이기에서는 점이 움직이지 않고 흐려지기만 한다(토큰 CSS의 동작 줄이기 규칙과 같은 원칙)
 function MotionTrack({ played, timing }: { played: boolean; timing: CSSProperties }) {
   return (
-    <div className="relative h-4 w-48 shrink-0 rounded-full bg-muted">
+    <div className="relative h-4 w-48 shrink-0 rounded-full bg-bg-neutral-muted">
       <div
         className={cn(
-          'absolute left-0 top-0 size-4 rounded-full bg-primary transition-[translate,opacity]',
+          'absolute left-0 top-0 size-4 rounded-full bg-bg-brand-solid transition-[translate,opacity]',
           played && 'motion-safe:translate-x-44 motion-reduce:opacity-30'
         )}
         style={timing}
@@ -373,9 +325,9 @@ function MotionCatalog() {
           {tokens.map((token) => (
             <div
               key={token.name}
-              className="flex items-center gap-4 rounded-md border bg-card px-4 py-2"
+              className="flex items-center gap-4 rounded-md border bg-bg-layer-default px-4 py-2"
             >
-              <code className="w-44 shrink-0 text-xs text-muted-foreground">
+              <code className="w-44 shrink-0 text-xs text-fg-neutral-muted">
                 {prefix}-{token.name}
               </code>
               <MotionTrack played={played} timing={timing(token.cssVar)} />
@@ -394,15 +346,15 @@ const SHADOW_TOKENS = TOKENS.filter((token) => token.group === 'shadow');
 
 function ShadowCatalog() {
   return (
-    <div className="flex flex-col gap-6 bg-background p-6">
+    <div className="flex flex-col gap-6 bg-bg-layer-basement p-6">
       {SHADOW_TOKENS.map(({ name, cssVar, value, description }) => (
         <div key={name} className="flex items-center gap-6">
           <div
-            className="h-16 w-24 shrink-0 rounded-lg bg-card"
+            className="h-16 w-24 shrink-0 rounded-lg bg-bg-layer-default"
             style={{ boxShadow: `var(${cssVar})` }}
           />
           <div className="flex flex-col gap-1">
-            <code className="text-xs text-muted-foreground">shadow-{name}</code>
+            <code className="text-xs text-fg-neutral-muted">shadow-{name}</code>
             <code className="text-xs">{value}</code>
             <span className="text-sm">{description}</span>
           </div>
@@ -418,7 +370,7 @@ const SAMPLE_CHIP_LABELS = ['리액트', '타입스크립트', '디자인 시스
 
 function SpacingCatalog() {
   return (
-    <div className="flex flex-col gap-6 bg-background p-6">
+    <div className="flex flex-col gap-6 bg-bg-layer-basement p-6">
       {SPACING_TOKENS.map(({ name, cssVar, value, description }) => (
         <div key={name} className="flex flex-col gap-2">
           <div className="flex w-56 flex-wrap" style={{ gap: `var(${cssVar})` }}>
@@ -428,7 +380,7 @@ function SpacingCatalog() {
               </Badge>
             ))}
           </div>
-          <code className="text-xs text-muted-foreground">gap-{name}</code>
+          <code className="text-xs text-fg-neutral-muted">gap-{name}</code>
           <code className="text-xs">{value}</code>
           <span className="text-sm">{description}</span>
         </div>

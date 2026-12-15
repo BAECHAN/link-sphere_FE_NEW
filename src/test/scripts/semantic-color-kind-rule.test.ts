@@ -46,8 +46,8 @@ ruleTester.run('semantic-color-kind', semanticColorKindRule, {
     `const d = '${raw('inset', 'ring', 'stroke', 'brand', 'solid')} ${raw('outline', 'stroke', 'focus', 'ring')} ${raw('divide', 'stroke', 'neutral', 'weak')}';`,
     // 변형과 투명도
     `const e = '${withVariant('hover', raw('bg', 'bg', 'transparent', 'pressed'))}/50';`,
-    // 옛 shadcn 이름은 종류가 이름에 없어 보지 않는다
-    "const f = 'bg-background text-foreground border-border bg-border';",
+    // 앱 전용 색 이름은 종류가 이름에 없어 보지 않는다
+    `const f = '${raw('bg', 'sidebar')} ${raw('text', 'sidebar', 'foreground')} ${raw('border', 'sidebar', 'border')} ${raw('bg', 'sidebar', 'border')}';`,
     // 보지 않는 유틸리티: SVG의 fill·stroke, 그림자·accent 색
     `const g = '${raw('fill', 'bg', 'brand', 'solid')} ${raw('stroke', 'fg', 'neutral')} ${raw('shadow', 'fg', 'neutral')} ${raw('accent', 'bg', 'brand', 'solid')}';`,
     // 변수 이름

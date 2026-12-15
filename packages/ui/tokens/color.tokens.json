@@ -1,6 +1,6 @@
 {
   "color": {
-    "$description": "의미 색(라이트). 당근(SEED)의 이름 짓기를 따른다: 종류(fg 글자, bg 배경, stroke 선) 뒤에 역할(neutral, brand, critical, informative, positive, warning)과 변형(muted, weak, solid)을 붙인다. Tailwind 색 이름 fg-…, bg-…, stroke-…로 내보내 text-fg-neutral-muted, bg-bg-layer-default, border-stroke-neutral-weak 같은 클래스가 된다(2026-11-27 게이트 3). 값은 모두 팔레트(palette)를 가리키는 별칭이다. 다크에서 달라지는 값은 color.dark.tokens.json에 있다. 옛 shadcn/ui 이름은 shadcn.tokens.json의 별칭이다.",
+    "$description": "의미 색(라이트). 당근(SEED)의 이름 짓기를 따른다: 종류(fg 글자, bg 배경, stroke 선) 뒤에 역할(neutral, brand, critical, informative, positive, warning)과 변형(muted, weak, solid)을 붙인다. Tailwind 색 이름 fg-…, bg-…, stroke-…로 내보내 text-fg-neutral-muted, bg-bg-layer-default, border-stroke-neutral-weak 같은 클래스가 된다(2026-11-27 게이트 3). 값은 모두 팔레트(palette)를 가리키는 별칭이다. 다크에서 달라지는 값은 color.dark.tokens.json에 있다. 옛 shadcn/ui 이름(별칭)은 패키지를 처음 게시하기 전에 지웠다(2026-12-01). 옛 이름과 같은 값의 새 이름은 docs/DESIGN-SYSTEM.md §5 \"색 이름\"에 있다.",
     "fg": {
       "neutral": {
         "$type": "color",

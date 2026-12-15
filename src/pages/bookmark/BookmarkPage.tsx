@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpDown } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, Plus } from 'lucide-react';
 import { Button } from '@baechan/ui/atoms/button';
 import {
   Select,
@@ -45,6 +45,7 @@ export function BookmarkPage() {
     setFolderKey,
     setSort,
     goToFolderList,
+    goToSubmit,
   } = useBookmarkPage();
   const regions = useHeldBookmarkRegions({ isMobile, isMobileListMode });
 
@@ -111,6 +112,29 @@ export function BookmarkPage() {
               className="flex-1"
               titleClassName={isMobile ? 'flex-1' : undefined}
             />
+            {/* 지금 폴더를 북마크 칸에 골라 둔 채 등록 화면을 연다(docs/BOOKMARK.md §5 "북마크 화면에서 링크 공유").
+                좁은 화면은 ←·↕와 같은 44px 아이콘 버튼이고 이름을 바꾸는 동안 함께 숨긴다 */}
+            {isMobile ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-11 shrink-0 -mr-1.5 group-has-[[data-renaming]]/header:hidden"
+                onClick={goToSubmit}
+                aria-label={TEXTS.bookmark.folder.submitLink}
+              >
+                <Plus className="h-5 w-5" />
+              </Button>
+            ) : (
+              // 터치 태블릿은 44px, 마우스는 원래 높이(옆 정렬 칸과 같음, responsive-ux skill "터치 타깃")
+              <Button
+                variant="outline"
+                className="min-h-11 md:pointer-fine:min-h-0"
+                onClick={goToSubmit}
+              >
+                <Plus className="h-4 w-4" />
+                {TEXTS.bookmark.folder.submitLink}
+              </Button>
+            )}
             <Select value={sort} onValueChange={(v) => setSort(v as BookmarkFolderSort)}>
               {isMobile ? (
                 // 제목과 같은 줄에 두려고 글자 대신 ↕ 아이콘만 둔다. 기본(최신 북마크순)이 아니면 점을 찍고,

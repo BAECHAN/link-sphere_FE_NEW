@@ -44,7 +44,7 @@ export const WithCard: Story = {
     <AuthLayout>
       <div className="bg-white rounded-lg shadow-s2 p-8 text-center space-y-4">
         <h2 className="text-2xl font-bold">회원가입</h2>
-        <p className="text-muted-foreground">계정을 만들어 Link Sphere를 시작하세요.</p>
+        <p className="text-fg-neutral-muted">계정을 만들어 Link Sphere를 시작하세요.</p>
         <Button className="w-full">Google로 시작하기</Button>
         <Button variant="outline" className="w-full">
           이메일로 시작하기

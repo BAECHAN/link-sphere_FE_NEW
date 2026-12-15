@@ -35,7 +35,7 @@ export const WithLabel: Story = {
     <div className="grid w-full gap-1.5">
       <Label htmlFor="message">Your message</Label>
       <Textarea placeholder="Type your message here." id="message" {...args} />
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-fg-neutral-muted">
         Your message will be copied to the support team.
       </p>
     </div>

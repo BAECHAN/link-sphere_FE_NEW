@@ -10,6 +10,9 @@ import { useFolderSections } from '@/widgets/bookmark/folder-nav/hooks/useFolder
 import { useFolderActions } from '@/widgets/bookmark/folder-nav/hooks/useFolderActions';
 import { useCreateFolderForm } from '@/widgets/bookmark/folder-nav/hooks/useCreateFolderForm';
 import { useFollowFocusOnReorder } from '@/widgets/bookmark/folder-nav/hooks/useFollowFocusOnReorder';
+import { useFolderNameSearch } from '@/entities/bookmark/folder/hooks/useFolderNameSearch';
+import { useCreateFolderFromQuery } from '@/entities/bookmark/folder/hooks/useCreateFolderFromQuery';
+import { TEXTS } from '@/shared/config/texts';
 
 /** FolderSidebar(데스크탑 사이드바) 루트 */
 export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => {
@@ -23,15 +26,36 @@ export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => 
   } = useFolderSections();
   const queryClient = useQueryClient();
   const folderListRef = useRef<HTMLDivElement>(null);
-  useFollowFocusOnReorder(folderListRef, folderList?.map((folder) => folder.id) ?? []);
+  // 폴더 이름 검색 — "내 폴더" 목록만 거른다. 전체·미분류·최근 구획은 그대로다(2026-12-07 사용자 선택,
+  // docs/BOOKMARK.md §5 "폴더 이름 검색")
+  const folderSearch = useFolderNameSearch(folderList);
+  const visibleFolderList = folderSearch.filteredFolderList;
+  // 그려진 행(걸러진 목록)의 순서를 넘긴다 — 컨테이너의 직계 자식이 곧 이 행들이다
+  useFollowFocusOnReorder(folderListRef, visibleFolderList?.map((folder) => folder.id) ?? []);
+  const hasNoSearchResult = folderSearch.isSearching && visibleFolderList?.length === 0;
+  // 결과가 없을 때 "'검색어' 폴더 만들기" — 만들고 검색을 풀어 새 폴더가 목록에 보이게 한다. 그 폴더로 옮겨 가지는
+  // 않는다(2026-12-07 사용자 선택)
+  const { createFromQuery, isCreating: isCreatingFromQuery } = useCreateFolderFromQuery({
+    onCreated: folderSearch.clear,
+    failedMessage: TEXTS.messages.error.folderCreateFailed,
+  });
 
   const prefetchFolder = (folderKey: BookmarkFolderKey) => {
     prefetchBookmarkFolderPosts(queryClient, folderKey, sort, search);
   };
 
   return {
-    folderList,
+    folderList: visibleFolderList,
+    // "내 폴더" 라벨은 걸러진 결과가 없어도 남는다 — 검색칸이 그 아래에 있다
+    hasFolders: (folderList?.length ?? 0) > 0,
     folderListRef,
+    searchQuery: folderSearch.query,
+    setSearchQuery: folderSearch.setQuery,
+    clearSearch: folderSearch.clear,
+    showSearch: folderSearch.showSearch,
+    hasNoSearchResult,
+    isCreatingFromQuery,
+    createFromQuery: () => createFromQuery(folderSearch.query),
     uncategorizedCount,
     recentFolderList,
     isPending,

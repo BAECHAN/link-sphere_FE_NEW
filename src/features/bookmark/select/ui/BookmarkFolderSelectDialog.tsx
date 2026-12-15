@@ -13,6 +13,7 @@ import { Dialog, DialogTitle, DialogDescription } from '@/shared/ui/atoms/dialog
 import { SheetDialogContent } from '@/shared/ui/elements/dialog/SheetDialogContent';
 import { Button } from '@baechan/ui/atoms/button';
 import { Input } from '@/shared/ui/atoms/input';
+import { SearchInput } from '@/shared/ui/elements/SearchInput';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { Skeleton } from '@/shared/ui/atoms/skeleton';
 import { CharacterCount } from '@/shared/ui/elements/CharacterCount';
@@ -87,6 +88,15 @@ export function BookmarkFolderSelectDialog({
     handleSelectFolder,
     handleFolderCreated,
     handleCancelCreate,
+    searchQuery,
+    setSearchQuery,
+    clearSearch,
+    isSearching,
+    showSearch,
+    isUncategorizedVisible,
+    hasNoSearchResult,
+    isCreatingFromQuery,
+    handleCreateFromQuery,
   } = useBookmarkFolderSelect({
     open,
     isBookmarked,
@@ -105,12 +115,19 @@ export function BookmarkFolderSelectDialog({
           // 아래 Input의 onKeyDown에서 stopPropagation 해도 모달이 먼저 닫힌다. 생성 폼이
           // 열려 있을 때는 여기서 dismiss를 막고 폼만 접는다. dialog.tsx가 IME 조합 중
           // ESC는 이 콜백 자체를 호출하지 않으므로 조합 방어와 충돌하지 않는다.
-          if (!creatingMode) {
+          // 새 폴더 입력 접기 → 폴더 이름 검색어 지우기 → 닫기 순서다. 검색어가 있으면 한 번 더 눌러야 닫힌다
+          // (2026-12-07 사용자 선택, docs/BOOKMARK.md §5 "폴더 이름 검색")
+          if (creatingMode) {
+            e.preventDefault();
+            handleCancelCreate();
+
             return;
           }
 
-          e.preventDefault();
-          handleCancelCreate();
+          if (searchQuery) {
+            e.preventDefault();
+            clearSearch();
+          }
         }}
       >
         {/* 헤더 */}
@@ -137,6 +154,40 @@ export function BookmarkFolderSelectDialog({
           <FolderListLoading isMobile={isMobile} dangerActionLabel={dangerAction?.label} />
         ) : (
           <>
+            {/* 폴더 이름 검색 — 폴더가 많을 때만 헤더 바로 아래 고정. 열 때 자동으로 커서를 두지 않는다 — 모바일은
+                화면 키보드가 목록을 가린다(docs/BOOKMARK.md §5 "폴더 이름 검색") */}
+            {showSearch && (
+              <div className="border-b px-4 py-2">
+                <SearchInput
+                  aria-label={TEXTS.ariaLabels.folderNameSearch}
+                  placeholder={TEXTS.placeholders.folderNameSearch}
+                  enterKeyHint="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    // 칠 때마다 이미 걸러지므로 Enter("검색" 키)는 커서를 빼 화면 키보드만 내린다. 첫 결과에
+                    // 저장하지 않는다 — 행을 누르는 순간 저장되는 창이라 실수 저장이 된다(2026-12-07 사용자 선택)
+                    if (e.nativeEvent.isComposing) {
+                      return;
+                    }
+
+                    if (e.key === 'Enter') {
+                      e.currentTarget.blur();
+                    }
+                  }}
+                  onClear={clearSearch}
+                />
+                {/* 걸러질 때마다 결과 수를 읽어 준다. 검색칸과 함께 늘 두어야 바뀐 글자를 알린다 */}
+                <p role="status" className="sr-only">
+                  {isSearching
+                    ? TEXTS.ariaLabels.folderSearchResultCount(
+                        folderList.length + (isUncategorizedVisible ? 1 : 0)
+                      )
+                    : ''}
+                </p>
+              </div>
+            )}
+
             {/* 새 폴더 만들기 — 헤더 바로 아래 고정, 스크롤 밖(2026-09-11). 헤더의 border-b가
                 위쪽 경계를 이미 그리므로 이 블록은 아래쪽에만 border-b를 둔다 */}
             <ul className="py-1 border-b">
@@ -159,18 +210,36 @@ export function BookmarkFolderSelectDialog({
 
             {/* 본문 — 폴더 목록만 스크롤. 창 전체 높이 상한(SheetDialogContent) 안에서 위아래 고정 행을 뺀
                 만큼만 차지한다. 모바일 시트는 창 높이가 정해져 있어 남는 높이를 다 채운다 — 폴더가 적어도
-                아래 고정 행이 시트 바닥에 붙는다. 데스크톱은 넓은 화면에서도 384px를 넘지 않게 지금 높이를 둔다 */}
-            <div className={cn('min-h-0 overflow-y-auto', isMobile ? 'flex-1' : 'max-h-96')}>
+                아래 고정 행이 시트 바닥에 붙는다. 데스크톱은 넓은 화면에서도 384px를 넘지 않게 지금 높이를 둔다.
+                폴더 이름 검색칸이 있으면 데스크톱도 384px로 고정한다 — 걸러져 목록이 줄면 가운데 놓인 창이 줄며
+                검색칸이 치는 동안 아래로 움직였다(2026-12-07 사용자 선택). 검색칸은 폴더 9개 이상일 때만 보여
+                검색 전에는 원래도 384px를 채운다 */}
+            <div
+              className={cn(
+                'min-h-0 overflow-y-auto',
+                isMobile ? 'flex-1' : showSearch ? 'h-96' : 'max-h-96'
+              )}
+            >
               <ul className="py-1">
                 {/* 미분류 — 목록 없이도 저장할 수 있다. 목록을 받지 못했으면 개수를 모르니 0으로 보이지 않게 감춘다 */}
-                <FolderRow
-                  icon={<Bookmark className="h-4 w-4" />}
-                  name={TEXTS.bookmark.folder.uncategorized}
-                  count={isFolderListFailed ? undefined : uncategorizedCount}
-                  isSelected={isUncategorizedSelected}
-                  isPending={pendingKey === UNCATEGORIZED_PENDING_KEY}
-                  onClick={handleSelectUncategorized}
-                />
+                {isUncategorizedVisible && (
+                  <FolderRow
+                    icon={<Bookmark className="h-4 w-4" />}
+                    name={TEXTS.bookmark.folder.uncategorized}
+                    count={isFolderListFailed ? undefined : uncategorizedCount}
+                    isSelected={isUncategorizedSelected}
+                    isPending={pendingKey === UNCATEGORIZED_PENDING_KEY}
+                    onClick={handleSelectUncategorized}
+                  />
+                )}
+
+                {hasNoSearchResult && (
+                  <NoMatchRow
+                    query={searchQuery}
+                    isCreating={isCreatingFromQuery}
+                    onCreate={handleCreateFromQuery}
+                  />
+                )}
 
                 {/* 폴더 목록을 받지 못했을 때 — 폴더 자리에만 안내와 다시 시도를 둔다(2026-11-03 사용자 선택,
                     docs/BOOKMARK.md "목록을 받지 못하면"). 모양은 LoadMoreError와 같다 */}
@@ -208,7 +277,7 @@ export function BookmarkFolderSelectDialog({
 
                 {/* 내 폴더 — 위 "최근 저장한 폴더"와 겹치더라도 그대로 중복 표시한다.
                     헤더가 최근 구획과의 경계선 역할도 겸한다 */}
-                {folderList.length > 0 && (
+                {folderList.length > 0 && !isSearching && (
                   <li className="px-4 pt-3 pb-1 text-group-label text-fg-neutral-muted border-t">
                     {TEXTS.bookmark.folder.myFolders}
                   </li>
@@ -411,6 +480,49 @@ function FolderRow({ icon, name, count, isSelected, isPending, onClick }: Folder
           ) : null}
         </span>
       </Button>
+    </li>
+  );
+}
+
+interface NoMatchRowProps {
+  query: string;
+  isCreating: boolean;
+  onCreate: () => void;
+}
+
+// 폴더 이름 검색 결과가 없을 때 — 그 이름으로 만들고 바로 고르는 줄을 둔다. 폴더 이름 상한을 넘는 검색어는 만들 수
+// 없어 줄 대신 이유를 보인다(docs/BOOKMARK.md §5 "폴더 이름 검색")
+function NoMatchRow({ query, isCreating, onCreate }: NoMatchRowProps) {
+  const name = query.trim();
+  const nameError = BookmarkFolderUtil.nameLengthError(name);
+
+  return (
+    <li className="flex flex-col">
+      <p className="px-4 pt-3 pb-1 text-sm text-fg-neutral-muted">
+        {TEXTS.bookmark.folder.searchNoMatch(name)}
+      </p>
+      {nameError ? (
+        <p className="px-4 pb-2.5 text-xs text-fg-critical">{nameError}</p>
+      ) : (
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={onCreate}
+          disabled={isCreating}
+          className="h-auto min-h-11 w-full justify-start gap-3 rounded-none px-4 py-2.5 text-sm md:pointer-fine:min-h-0"
+        >
+          <span className="text-fg-neutral-muted">
+            {isCreating ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <FolderPlus className="h-4 w-4" />
+            )}
+          </span>
+          <span className="min-w-0 flex-1 text-left whitespace-normal">
+            {TEXTS.bookmark.folder.createFromQuery(name)}
+          </span>
+        </Button>
+      )}
     </li>
   );
 }

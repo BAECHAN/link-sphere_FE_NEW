@@ -26,13 +26,15 @@ function legacy(value: string) {
 }
 
 describe('LEGACY_COLOR_NAMES', () => {
-  // 요구: 규칙이 막는 이름은 토큰 원본의 옛 shadcn 이름 전부다(2026-11-27 게이트 3 ④)
-  it('토큰 원본의 옛 shadcn 이름과 같다', () => {
-    const fromSource = TOKENS.filter((token) => token.group === 'shadcn').map((token) =>
-      token.id.replace(/^shadcn\./, '')
+  // 요구: 규칙이 막는 이름은 지운 옛 shadcn 별칭 27개다. 원본(shadcn.tokens.json)을 2026-12-01 3a단계 PR 1에서 지워
+  // 목록을 고정했다
+  it('지운 별칭 27개이고 토큰 목록에는 없다', () => {
+    const stillInTokens = TOKENS.filter((token) =>
+      LEGACY_COLOR_NAMES.includes(token.cssVar.replace(/^--/, ''))
     );
 
-    expect([...LEGACY_COLOR_NAMES].sort()).toEqual([...fromSource].sort());
+    expect(new Set(LEGACY_COLOR_NAMES).size).toBe(27);
+    expect(stillInTokens).toEqual([]);
   });
 });
 

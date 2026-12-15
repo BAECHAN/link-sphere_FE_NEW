@@ -22,7 +22,7 @@ const error = (value: string) => [{ messageId: 'rawColor', data: { value } }];
 ruleTester.run('no-raw-color', noRawColorRule, {
   valid: [
     // 토큰 클래스
-    "const a = 'bg-scrim text-destructive border-border';",
+    `const a = '${raw('bg', 'bg', 'overlay')} ${raw('text', 'fg', 'critical')} ${raw('border', 'stroke', 'neutral', 'weak')}';`,
     // 의미 색 이름의 가운데 마디가 팔레트 이름과 같아도(neutral) 팔레트 클래스가 아니다
     `const b = '${raw('bg', 'bg', 'neutral', 'muted')} ${raw('bg', 'bg', 'neutral', 'weak')}';`,
     `const c = '${raw('border', 'stroke', 'neutral', 'weak')} ${raw('ring', 'stroke', 'neutral', 'weak')}';`,

@@ -49,7 +49,9 @@ export function usePostCreateBookmarkFolderField() {
 
   // 모달이 닫혀 있을 때도 트리거에 폴더명을 보여줘야 해 여기서도 목록을 읽는다.
   // BookmarkFolderSelectDialog 내부 호출과 같은 쿼리 키라 요청·캐시가 공유된다.
-  const { data } = useBookmarkFolderListQuery({ enabled: open });
+  // 폴더를 골라 둔 채 들어왔으면(북마크 화면의 [링크 공유]) 열기 전에도 받는다 - 등록 화면에서 새로고침해 캐시가
+  // 없으면 이름을 못 찾아 "미분류"로 보인다
+  const { data } = useBookmarkFolderListQuery({ enabled: open || folderIds.length > 0 });
   const folderList = Array.isArray(data?.folders) ? data.folders : [];
 
   // 트리거 hover/focus 때 목록을 미리 받아, 열 때 로딩 골격 없이 바로 보이게 한다(카드

@@ -22,14 +22,14 @@ describe('cn()의 글자 크기 토큰 병합', () => {
   });
 
   it('토큰 뒤에 오는 색 클래스가 토큰을 지우지 않는다', () => {
-    expect(cn('text-micro md:text-sm', 'text-destructive')).toBe(
-      'text-micro md:text-sm text-destructive'
+    expect(cn('text-micro md:text-sm', 'text-fg-critical')).toBe(
+      'text-micro md:text-sm text-fg-critical'
     );
   });
 
   it('토큰이 앞의 색 클래스를 지우지 않는다', () => {
-    expect(cn('text-muted-foreground', 'text-screen-title')).toBe(
-      'text-muted-foreground text-screen-title'
+    expect(cn('text-fg-neutral-muted', 'text-screen-title')).toBe(
+      'text-fg-neutral-muted text-screen-title'
     );
   });
 

@@ -38,7 +38,7 @@ export const BesideReason: Story = {
   args: { current: 2016 },
   render: (args) => (
     <div className="flex items-start gap-2">
-      <p className="min-w-0 flex-1 text-xs text-destructive">
+      <p className="min-w-0 flex-1 text-xs text-fg-critical">
         {TEXTS.validation.commentContentTooLong}
       </p>
       <CharacterCount {...args} className="ml-auto shrink-0" />
