@@ -1,7 +1,10 @@
+import type { FormEvent } from 'react';
+import { postUrlSchema } from '@/entities/post/model/post.schema';
 import { ApiError } from '@/shared/types/common.type';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { TEXTS } from '@/shared/config/texts';
 import { ErrorUtil } from '@/shared/utils/error.util';
+import { UrlUtil } from '@/shared/utils/url.util';
 
 /** 등록·수정 중 어느 쪽에서 난 실패인지 - 같은 코드라도 뜻이 달라지는 경우가 있다(FORBIDDEN 등). */
 export interface PostSubmitErrorContext {
@@ -39,6 +42,9 @@ const URL_FIELD_MESSAGES: Partial<Record<string, string>> = {
 };
 
 const SECONDS_PER_MINUTE = 60;
+
+// 화면 폭이 아니라 주 입력 장치로 정한다 - usePullToRefresh.ts와 같은 이유
+const TOUCH_POINTER_QUERY = '(pointer: coarse)';
 
 export class PostUtil {
   /**
@@ -134,5 +140,32 @@ export class PostUtil {
     }
 
     return { kind: 'form', message: fallback, unclassified: true };
+  }
+
+  /**
+   * 터치 기기에서 등록할 수 있는 링크가 URL 칸에 한 번에 들어오면 포커스를 빼 화면 키보드를 닫는다 - 키보드에 가려진
+   * 미리보기와 등록 버튼이 바로 보이게 한다. 타이핑 중이거나 고쳐야 하는 값이면 그대로 둔다(docs/POST.md "작성" 10번).
+   */
+  static closeKeyboardAfterLinkPaste(event: FormEvent<HTMLInputElement>): void {
+    const input = event.currentTarget;
+    const { inputType, data } = event.nativeEvent as InputEvent;
+    // 키보드의 클립보드 추천은 붙여넣기 신호 없이 글자를 통째로 넣기도 한다 - 타이핑은 한 번에 '://'를 넣지 못한다
+    const isInsertedAtOnce =
+      inputType === 'insertFromPaste' ||
+      (inputType === 'insertText' && Boolean(data?.includes('://')));
+
+    if (!isInsertedAtOnce || !window.matchMedia(TOUCH_POINTER_QUERY).matches) {
+      return;
+    }
+
+    // 공유 문구는 이 이벤트 뒤에 URL만 남는다(useSharedTextUrlSplit) - 남을 URL로 판정한다
+    const url = UrlUtil.splitSharedText(input.value)?.url ?? input.value;
+
+    if (!postUrlSchema.safeParse(url).success) {
+      return;
+    }
+
+    // 폼이 이 입력을 다 처리한 뒤에 뺀다 - 바로 빼면 react-hook-form의 blur 처리가 change 처리보다 먼저 돈다
+    queueMicrotask(() => input.blur());
   }
 }

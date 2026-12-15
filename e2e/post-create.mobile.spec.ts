@@ -41,6 +41,45 @@ test.describe('게시글 등록 — 모바일 등록 바', () => {
     await expect(submitButton).toBeInViewport();
   });
 
+  test('링크를 붙여 넣으면 URL 칸에서 포커스가 빠지고 등록 버튼을 바로 누를 수 있다', async ({
+    page,
+    context,
+  }) => {
+    // 에뮬레이션은 가상 키보드를 띄우지 않아, 키보드를 닫는 조건인 포커스만 확인한다(docs/POST.md "작성" 10번).
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/post/submit');
+    // URL 필드는 필수 표시(*)가 붙어 접근 가능한 이름이 "URL*"가 된다 - 앞부분만 고정해서 매칭한다.
+    const urlInput = page.getByLabel(/^URL/);
+    await expect(urlInput).toBeFocused();
+
+    await page.evaluate((text) => navigator.clipboard.writeText(text), NEW_URL);
+    await urlInput.press('ControlOrMeta+V');
+
+    await expect(urlInput).toHaveValue(NEW_URL);
+    await expect(urlInput).not.toBeFocused();
+
+    const submitButton = page.getByRole('button', { name: TEXTS.post.form.create.submit });
+
+    await expect(submitButton).toBeEnabled();
+    await expect(submitButton).toBeInViewport();
+    // trial: 다른 요소에 가리지 않고 눌리는 상태인지만 보고 제출하지는 않는다
+    await submitButton.click({ trial: true });
+  });
+
+  test('키보드 클립보드처럼 붙여넣기 신호 없이 링크가 통째로 들어와도 포커스가 빠진다', async ({
+    page,
+  }) => {
+    await page.goto('/post/submit');
+    const urlInput = page.getByLabel(/^URL/);
+    await expect(urlInput).toBeFocused();
+
+    // 화면 키보드(IME)가 글자를 확정해 넣는 경로를 흉내 낸다 - input 이벤트가 insertFromPaste가 아니라 insertText로 온다
+    await page.keyboard.insertText(NEW_URL);
+
+    await expect(urlInput).toHaveValue(NEW_URL);
+    await expect(urlInput).not.toBeFocused();
+  });
+
   test('URL 입력창에서 Enter를 누르면 제출된다', async ({ page }) => {
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.post.base),

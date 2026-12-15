@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
@@ -176,5 +176,107 @@ describe('CreatePostForm 공유 문구 나누기', () => {
     expect(await screen.findByText(TEXTS.validation.urlFormat)).toBeInTheDocument();
     expect(urlInput).toHaveValue('알배기 독막로3길 35 2층');
     expect(titleInput).toHaveValue('');
+  });
+});
+
+// setup.ts의 matchMedia 스텁은 matches:false 고정이다. 터치 기기(pointer: coarse)로 보이게 다시 씌우고, afterEach에서
+// 되돌린다(usePullToRefresh.test.ts와 같은 방식)
+function stubPointer(pointer: 'coarse' | 'fine') {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === `(pointer: ${pointer})`,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+}
+
+// jsdom에는 화면 키보드가 없어, 키보드를 닫는 조건인 포커스가 빠졌는지로 본다
+describe('CreatePostForm 링크를 붙여 넣으면 화면 키보드 닫기', () => {
+  const LINK = 'https://example.com/article';
+
+  beforeEach(() => {
+    useAuthStore.getState().setAuth('test-access-token');
+    stubPointer('coarse');
+  });
+
+  afterEach(() => {
+    observer?.disconnect();
+    stubPointer('fine');
+  });
+
+  it('터치 기기에서 링크를 붙여 넣으면 URL 칸에서 포커스가 빠지고 바로 등록할 수 있다', async () => {
+    const user = userEvent.setup();
+    const { urlInput, submitButton } = renderForm();
+
+    await user.click(urlInput);
+    await user.paste(LINK);
+
+    await waitFor(() => expect(urlInput).not.toHaveFocus());
+    expect(urlInput).toHaveValue(LINK);
+    await waitFor(() => expect(submitButton).toBeEnabled());
+  });
+
+  it('공유 문구를 붙여 넣어도 URL과 제목으로 나눈 채 포커스가 빠지고, 형식 오류 문구는 뜨지 않는다', async () => {
+    const user = userEvent.setup();
+    const { urlInput, titleInput, submitButton } = renderForm();
+    watchUrlFormatError();
+
+    await user.click(urlInput);
+    await user.paste(SHARED_TEXT);
+
+    await waitFor(() => expect(urlInput).not.toHaveFocus());
+    expect(urlInput).toHaveValue('https://naver.me/abc');
+    await waitFor(() => expect(titleInput).toHaveValue('알배기 독막로3길 35 2층'));
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    expect(urlFormatShown).toBe(false);
+  });
+
+  it('붙여넣기 신호 없이 링크를 통째로 넣는 키보드 클립보드에서도 포커스가 빠진다', async () => {
+    const user = userEvent.setup();
+    const { urlInput } = renderForm();
+
+    await user.click(urlInput);
+    fireEvent.input(urlInput, { target: { value: LINK }, inputType: 'insertText', data: LINK });
+
+    await waitFor(() => expect(urlInput).not.toHaveFocus());
+    expect(urlInput).toHaveValue(LINK);
+  });
+
+  it('직접 타이핑하는 동안에는 포커스가 남는다', async () => {
+    const user = userEvent.setup();
+    const { urlInput, submitButton } = renderForm();
+
+    await user.type(urlInput, LINK);
+
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    expect(urlInput).toHaveValue(LINK);
+    expect(urlInput).toHaveFocus();
+  });
+
+  it('등록할 수 없는 값을 붙여 넣으면 고칠 수 있게 포커스가 남는다', async () => {
+    const user = userEvent.setup();
+    const { urlInput } = renderForm();
+
+    await user.click(urlInput);
+    await user.paste('example.com/article');
+
+    expect(await screen.findByText(TEXTS.validation.urlFormat)).toBeInTheDocument();
+    expect(urlInput).toHaveFocus();
+  });
+
+  it('터치가 주 입력이 아닌 기기에서는 붙여 넣어도 포커스가 남는다', async () => {
+    stubPointer('fine');
+    const user = userEvent.setup();
+    const { urlInput, submitButton } = renderForm();
+
+    await user.click(urlInput);
+    await user.paste(LINK);
+
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    expect(urlInput).toHaveFocus();
   });
 });

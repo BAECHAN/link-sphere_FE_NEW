@@ -6,7 +6,7 @@ import { UrlUtil } from '@/shared/utils/url.util';
 // 생성) 다.
 // BE SafeUrlValidator가 http/https 스킴만 크롤링 대상으로 허용해, file:// 등은 형식은
 // 유효해도 등록은 항상 실패한다 — 요청을 보내기 전에 클라이언트에서 먼저 걸러낸다.
-const postUrlSchema = z
+export const postUrlSchema = z
   .url(TEXTS.validation.urlFormat)
   .check(
     z.refine(
