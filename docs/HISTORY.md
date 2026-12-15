@@ -1,4 +1,7 @@
 ### 2026-12-15 (FE)
+- 공용 UI 컴포넌트 상태 관리 로직 구현 및 패키지 문서화 완료 ([#733](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/733))
+
+### 2026-12-15 (FE)
 - 공용 UI 패키지 빌드 시스템 구축 및 예제 앱 연동 지원 ([#732](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/732))
 
 ### 2026-12-15 (FE)
