@@ -1,4 +1,9 @@
 ### 2026-12-15 (FE)
+- 공용 UI 컴포넌트 아키텍처 개선 및 의존성 분리
+로그:
+- refactor(ui): 대화창·폼 묶음을 공용 UI 패키지로 옮기고 경계를 정리함 ([#730](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/730))
+
+### 2026-12-15 (FE)
 - PR 본문 내 계획 외 변경 판정 로직 및 승인 시각 검사 기능 구현 ([#729](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/729))
 
 ### 2026-12-15 (FE)
