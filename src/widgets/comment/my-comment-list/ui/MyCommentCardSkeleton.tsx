@@ -1,5 +1,5 @@
-import { Card } from '@/shared/ui/atoms/card';
-import { Skeleton } from '@/shared/ui/atoms/skeleton';
+import { Card } from '@baechan/ui/atoms/card';
+import { Skeleton } from '@baechan/ui/atoms/skeleton';
 
 /**
  * MyCommentCard의 실제 레이아웃(댓글 내용 → 원글 배지 + 작성일)에 맞춘 골격.

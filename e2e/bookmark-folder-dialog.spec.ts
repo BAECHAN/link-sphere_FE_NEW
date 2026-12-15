@@ -13,7 +13,7 @@ import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmar
 import { mockPost, mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import { POST_BOOKMARK_FOLDER_DIALOG_KEY } from '@/features/bookmark/toggle/hooks/postBookmarkFolderDialog.store';
 
 const FOLDERS_PATH = '/api/bookmark/folders';

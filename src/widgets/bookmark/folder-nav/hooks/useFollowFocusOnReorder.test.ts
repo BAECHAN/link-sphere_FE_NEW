@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { ScrollUtil } from '@/shared/utils/scroll.util';
+import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
 import { useFollowFocusOnReorder } from '@/widgets/bookmark/folder-nav/hooks/useFollowFocusOnReorder';
 
 let container: HTMLDivElement;

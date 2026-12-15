@@ -18,7 +18,7 @@ import { PostList } from '@/widgets/post/post-list/ui/PostList';
 import { PostListFilter } from '@/widgets/post/post-list/ui/PostListFilter';
 import type { CardGridSpec } from '@/shared/hooks/useWindowGridVirtualizer';
 import { RouterEvents } from '@/shared/lib/router/router-events';
-import { LOADING_INDICATOR_DELAY_MS } from '@/shared/config/const';
+import { LOADING_INDICATOR_DELAY_MS } from '@baechan/ui/lib/config/timing';
 import { useHideBotsStore } from '@/shared/store/hideBots.store';
 
 // 목록 조회가 한 번 실패하면 PostList의 에러 경계가 에러 문구를 띄운다. 예전에는 경계에

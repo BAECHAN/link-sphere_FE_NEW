@@ -11,7 +11,7 @@ import {
   mockBookmarkFolderListResponse,
 } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 test.describe('북마크 폴더 삭제', () => {
   test.beforeEach(async ({ page }) => {

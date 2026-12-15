@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Post } from '@/entities/post/model/post.schema';
-import { Card, CardContent, CardFooter, CardHeader } from '@/shared/ui/atoms/card';
-import { Badge } from '@/shared/ui/atoms/badge';
+import { Card, CardContent, CardFooter, CardHeader } from '@baechan/ui/atoms/card';
+import { Badge } from '@baechan/ui/atoms/badge';
 import { Button } from '@baechan/ui/atoms/button';
 import { LinkThumbnail } from '@baechan/ui/atoms/link-thumbnail';
 import {
@@ -19,7 +19,7 @@ import {
 import { UserAvatar } from '@/entities/user/ui/UserAvatar';
 import { DateUtil } from '@/shared/utils/date.util';
 import { NumberUtil } from '@/shared/utils/number.util';
-import { DropdownMenuItem } from '@/shared/ui/atoms/dropdown-menu';
+import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
 import { ActionChip } from '@/shared/ui/elements/ActionChip';
 import { KebabMenu } from '@/shared/ui/elements/KebabMenu';
 import { RelativeTime } from '@/shared/ui/elements/RelativeTime';
@@ -105,7 +105,7 @@ export const PostCard = memo(function PostCard({
       <CardHeader
         className={cn(
           // 제목이 카드 가로폭을 온전히 쓰도록 2열 그리드로 둔다. 소유자 액션(자물쇠·⋮)은
-          // 1행 우측 셀에만 들어간다 - CardAction 슬롯(shared/ui/atoms/card.tsx)은
+          // 1행 우측 셀에만 들어간다 - CardAction 슬롯(packages/ui/src/atoms/card.tsx)은
           // row-span-2라 두 행 모두에 우측 거터를 예약해버려 이 목적엔 쓸 수 없다.
           'p-3 pb-1 grid grid-cols-[1fr_auto] items-start space-y-0',
           dimmedClassName

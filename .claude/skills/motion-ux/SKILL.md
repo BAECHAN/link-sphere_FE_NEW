@@ -79,7 +79,7 @@ CLAUDE.md 본문에서 옮겨온 게 아니라 이번에 처음 만든 문서다
 [Smashing Magazine 글](https://www.smashingmagazine.com/2020/09/design-reduced-motion-sensitivities/),
 스피너를 끄지 않고 느리게 하는 선례는 [Bootstrap 접근성 문서](https://getbootstrap.com/docs/5.3/getting-started/accessibility/)다.
 
-- **스크롤**(2026-10-14) — `behavior: ScrollUtil.getBehavior()`(`src/shared/utils/scroll.util.ts`)가
+- **스크롤**(2026-10-14) — `behavior: ScrollUtil.getBehavior()`(`packages/ui/src/lib/scroll/scroll.util.ts`)가
   "동작 줄이기"면 즉시 이동을 준다. `behavior: 'smooth'` 리터럴은 ESLint가 막는다(`docs/FE-ARCHITECTURE.md` §25).
 - **CSS 애니메이션·트랜지션**(2026-10-15) — 토큰 CSS(`packages/ui/src/styles/tokens.css`) 끝의 `@media (prefers-reduced-motion: reduce)`
   블록 하나가 전역으로 처리한다. 컴포넌트마다 `motion-reduce:`를 붙이지 않는다 — 특히

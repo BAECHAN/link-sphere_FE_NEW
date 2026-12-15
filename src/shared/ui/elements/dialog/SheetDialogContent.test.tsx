@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderWithProviders } from '@/test/utils';
-import { Dialog, DialogTitle } from '@/shared/ui/atoms/dialog';
+import { Dialog, DialogTitle } from '@baechan/ui/atoms/dialog';
 import { SheetDialogContent } from '@/shared/ui/elements/dialog/SheetDialogContent';
 
 // 2026-11-03 모바일 시트 닫힘 깜빡임 수정(docs/DECISIONS.md) — 시트는 DialogContent 대신 Portal·Overlay·Panel을

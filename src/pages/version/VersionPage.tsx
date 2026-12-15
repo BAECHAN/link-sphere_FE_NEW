@@ -1,5 +1,5 @@
 import { Button } from '@baechan/ui/atoms/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/atoms/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@baechan/ui/atoms/card';
 import { BUILD_INFO } from '@/shared/config/build-info';
 import { TEXTS } from '@/shared/config/texts';
 import { useDeployedBuildInfo } from '@/shared/hooks/useDeployedBuildInfo';

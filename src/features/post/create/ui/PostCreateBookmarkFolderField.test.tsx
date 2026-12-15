@@ -31,7 +31,7 @@ vi.mock('@/shared/hooks/useIsMobile', () => ({ useIsMobile: () => false }));
 const { mockIsOpenClickGuarded } = vi.hoisted(() => ({
   mockIsOpenClickGuarded: vi.fn(() => false),
 }));
-vi.mock('@/shared/hooks/useOpenClickGuard', () => ({
+vi.mock('@baechan/ui/lib/hooks/useOpenClickGuard', () => ({
   useOpenClickGuard: () => mockIsOpenClickGuarded,
 }));
 

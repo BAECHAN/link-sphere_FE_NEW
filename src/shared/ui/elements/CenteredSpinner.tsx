@@ -1,7 +1,7 @@
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
-import { useDelayedLoading } from '@/shared/hooks/useDelayedLoading';
-import { LOADING_INDICATOR_DELAY_MS } from '@/shared/config/const';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { LOADING_INDICATOR_DELAY_MS } from '@baechan/ui/lib/config/timing';
 
 export interface CenteredSpinnerProps {
   className?: string;

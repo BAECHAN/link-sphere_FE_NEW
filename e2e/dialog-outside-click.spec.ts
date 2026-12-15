@@ -8,7 +8,7 @@ import { mockPostList, mockPostDetail, mockDeletePost } from './mocks/post.mock'
 import { mockComments } from './mocks/comment.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
-import { DOUBLE_CLICK_GUARD_MS } from '@/shared/config/const';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 // 바깥 클릭 닫기 정책(docs/DECISIONS.md 2026-09-30) — 확인창은 바깥 클릭으로 닫히지 않고,
 // 로그인 모달은 이메일·비밀번호를 입력했을 때만 바깥 클릭으로 닫히지 않는다. 둘 다 ESC로는

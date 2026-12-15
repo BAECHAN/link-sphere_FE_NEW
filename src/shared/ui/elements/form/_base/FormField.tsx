@@ -1,6 +1,6 @@
 import { get, useFormState, type FieldError } from 'react-hook-form';
-import { Label } from '@/shared/ui/atoms/label';
-import { RequiredMark } from '@/shared/ui/atoms/required-mark';
+import { Label } from '@baechan/ui/atoms/label';
+import { RequiredMark } from '@baechan/ui/atoms/required-mark';
 import { PropsWithChildren } from 'react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { FORM_FIELD_RECIPE } from '@baechan/ui/recipes/FormField.recipe.gen';

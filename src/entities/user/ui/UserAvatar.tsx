@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/atoms/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@baechan/ui/atoms/avatar';
 import { Button } from '@baechan/ui/atoms/button';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { getTransformedImageUrl } from '@/shared/lib/image/supabaseImage';

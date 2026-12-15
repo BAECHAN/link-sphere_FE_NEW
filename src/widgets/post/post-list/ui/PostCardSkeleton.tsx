@@ -1,5 +1,5 @@
-import { Card, CardContent, CardFooter, CardHeader } from '@/shared/ui/atoms/card';
-import { Skeleton } from '@/shared/ui/atoms/skeleton';
+import { Card, CardContent, CardFooter, CardHeader } from '@baechan/ui/atoms/card';
+import { Skeleton } from '@baechan/ui/atoms/skeleton';
 import type { CardGridSpec } from '@/shared/hooks/useWindowGridVirtualizer';
 
 /**

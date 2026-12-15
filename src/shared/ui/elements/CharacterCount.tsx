@@ -1,6 +1,6 @@
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { CHARACTER_COUNT_RECIPE } from '@baechan/ui/recipes/CharacterCount.recipe.gen';
-import { CommonUtil } from '@/shared/utils/common.util';
+import { commaizeNumber } from '@baechan/ui/lib/format/number';
 
 export interface CharacterCountProps {
   /** 지금 길이 - 무엇으로 셀지는 호출부(도메인 util)가 정한다 */
@@ -43,7 +43,7 @@ export function CharacterCount({ current, max, suffix, id, className }: Characte
         className
       )}
     >
-      {CommonUtil.commaizeNumber(current)} / {CommonUtil.commaizeNumber(max)}
+      {commaizeNumber(current)} / {commaizeNumber(max)}
       {suffix}
     </p>
   );
