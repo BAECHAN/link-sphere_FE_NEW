@@ -1,4 +1,7 @@
 ### 2026-12-15 (FE)
+- PR 본문 내 계획 외 변경 판정 로직 및 승인 시각 검사 기능 구현 ([#729](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/729))
+
+### 2026-12-15 (FE)
 - 공용 UI 컴포넌트 아키텍처 개선: 범용 UI 요소 20개 및 레이아웃 2개를 별도 공용 패키지로 분리하여 코드 재사용성 및 유지보수 효율성 향상 ([#728](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/728))
 
 ### 2026-12-15 (FE)
