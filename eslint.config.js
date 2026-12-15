@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import { defaultConditionNames } from 'eslint-import-resolver-typescript';
 import tseslint from 'typescript-eslint';
 import importPlugin from 'eslint-plugin-import';
 import unicornPlugin from 'eslint-plugin-unicorn';
@@ -17,6 +18,7 @@ import { noRawColorRule } from './scripts/lib/no-raw-color-rule.js';
 import { noRawMotionRule } from './scripts/lib/no-raw-motion-rule.js';
 import { noRawShadowRule } from './scripts/lib/no-raw-shadow-rule.js';
 import { noStoryNameRule } from './scripts/lib/no-story-name-rule.js';
+import { noUseClientRule } from './scripts/lib/no-use-client-rule.js';
 import { scopeMutationAuthEpochRule } from './scripts/lib/scope-mutation-auth-epoch-rule.js';
 import { semanticColorKindRule } from './scripts/lib/semantic-color-kind-rule.js';
 import { classNameLastRule, cvaVariantKeysRule } from './scripts/lib/ui-api-rule.js';
@@ -215,6 +217,11 @@ const QUERY_CLIENT_SINGLETON_PATH = '@/shared/lib/react-query/config/queryClient
 // (2026-11-20 분리 리허설), 앱 문구를 쓰는 토스트 함수(NoticeToast)와 그 테스트는 앱에 남았다
 const TOAST_MODULE_DIRS = ['/packages/ui/src/lib/toast/', '/src/shared/lib/toast/'];
 
+// import 해석기가 exports에서 고를 조건. 공용 UI 패키지(@baechan/ui)를 포장본이 아니라 원본으로 푼다
+// (docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "원본과 포장본"). 빠지면 포장본이 없을 때 해석에 실패하는데, import/no-cycle은
+// 풀지 못한 import를 조용히 건너뛰어 패키지 안의 순환을 놓친다
+const IMPORT_CONDITION_NAMES = ['@baechan/source', ...defaultConditionNames];
+
 /** import 선언 전체가 타입 전용인지 (`import type {...}` / `import { type X }`) */
 function isTypeOnlyImport(node) {
   if (node.importKind === 'type') {
@@ -231,6 +238,7 @@ function isTypeOnlyImport(node) {
 // 하나로 둔다 - flat config는 같은 이름의 플러그인을 서로 다른 객체로 두 번 정의하면 오류를 낸다.
 const customDesignSystemPlugin = {
   rules: {
+    'no-use-client': noUseClientRule,
     'no-app-import-in-generic-ui': noAppImportInGenericUiRule,
     'cva-variant-keys': cvaVariantKeysRule,
     'classname-last': classNameLastRule,
@@ -683,7 +691,7 @@ export default [
     // 파일(예: 서로 import하는 파일 2개)로 실제로 잡히는지 재확인한다.
     settings: {
       'import/resolver': {
-        typescript: { project: './tsconfig.app.json' },
+        typescript: { project: './tsconfig.app.json', conditionNames: IMPORT_CONDITION_NAMES },
       },
       'import/extensions': ['.js', '.jsx', '.ts', '.tsx'],
       'import/parsers': {
@@ -766,7 +774,10 @@ export default [
     },
     settings: {
       'import/resolver': {
-        typescript: { project: './packages/ui/tsconfig.json' },
+        typescript: {
+          project: './packages/ui/tsconfig.json',
+          conditionNames: IMPORT_CONDITION_NAMES,
+        },
       },
     },
   },
@@ -1840,6 +1851,15 @@ export default [
           ],
         },
       ],
+    },
+  },
+
+  // 공용 UI 패키지 소스의 'use client' 금지 — 포장본을 만들 때 붙인다(규칙 본체: scripts/lib/no-use-client-rule.js)
+  {
+    files: ['packages/ui/src/**/*.{ts,tsx}'],
+    plugins: { 'custom-design-system': customDesignSystemPlugin },
+    rules: {
+      'custom-design-system/no-use-client': 'error',
     },
   },
 

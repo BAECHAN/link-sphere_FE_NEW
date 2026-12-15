@@ -132,7 +132,7 @@ e2e(`e2e/`)의 모킹 도구(`installCatchAll`·`mockAuthRefresh`·`mockAccountQ
    - 모킹이 요청 값과 상관없이 같은 응답을 돌려주면 "엉뚱한 값으로 요청했다" 같은 버그가 영상에
      안 드러난다. 요청 URL·횟수가 중요하면 `page.on('request')`로 모아 단정한다(2026-10-03, 수정
      폼이 원래 URL로 미리보기를 한 번 더 요청하던 버그를 녹화가 못 잡고 단위 테스트가 잡았다).
-3. 실행: `E2E_SERVER_PORT=$(node scripts/pick-e2e-port.js) npx playwright test -c .claude/browser-artifacts/verify.playwright.config.ts --project chromium`
+3. 실행: `E2E_SERVER_PORT=$(node scripts/pick-e2e-port.js) NODE_OPTIONS=--conditions=@baechan/source npx playwright test -c .claude/browser-artifacts/verify.playwright.config.ts --project chromium`
 
 ## 마지막 화면 붙잡기
 

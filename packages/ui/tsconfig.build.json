@@ -1,0 +1,14 @@
+// 포장본(dist)의 타입 선언(.d.ts)만 만든다. JS는 vite.config.ts가 만든다(`pnpm --filter @baechan/ui build`)
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "types": []
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.stories.tsx", "src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]
+}

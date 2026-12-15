@@ -117,7 +117,9 @@ module.exports = {
     // 조용히 건너뛴다(2026-10-01 프로브로 확인). 값은 dependency-cruiser `--init` 템플릿 그대로다.
     enhancedResolveOptions: {
       exportsFields: ['exports'],
-      conditionNames: ['import', 'require', 'node', 'default', 'types'],
+      // 맨 앞의 조건은 공용 UI 패키지를 포장본(dist)이 아니라 원본으로 풀기 위한 것이다. 빠지면 앱 → 패키지 연결이
+      // 끊기거나 포장본으로 간다(docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "원본과 포장본")
+      conditionNames: ['@baechan/source', 'import', 'require', 'node', 'default', 'types'],
       mainFields: ['module', 'main', 'types', 'typings'],
     },
   },

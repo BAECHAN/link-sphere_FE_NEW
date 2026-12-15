@@ -20,8 +20,16 @@
    자동 탐지는 node_modules 아래를 읽지 않는다(https://tailwindcss.com/docs/detecting-classes-in-source-files) */
 @source '..';
 
+/* 패키지를 설치해 쓰는 앱에는 원본(src)이 없고 포장본(dist)만 있다. 이 저장소에서 dist를 만들어 두면 둘 다 훑지만
+   dist의 클래스는 원본에도 있어 결과가 같다(2026-12-15 앱 CSS 비교) */
+@source '../../dist';
+
 /* 생성된 토큰 목록(src/generated)은 훑지 않는다 - 설명 글에 든 클래스 이름이 쓰지 않는 유틸리티로 만들어진다 */
 @source not '../generated';
+@source not '../../dist/generated';
+
+/* 타입 선언은 부품의 속성 설명 주석까지 담고 있어 쓰지 않는 유틸리티가 만들어진다 */
+@source not '../../dist/**/*.d.ts';
 
 @custom-variant dark (&:is(.dark *));
 

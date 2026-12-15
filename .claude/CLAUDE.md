@@ -110,7 +110,8 @@
   패키지를 `packages/ui/package.json`에 선언하지 않는다 → 패키지 안 파일끼리는 패키지 이름으로 가리키고
   (`@baechan/ui/lib/tailwind/utils`), 앱도 옮긴 모듈을 같은 경로로 import한다. ESLint `no-restricted-imports`(패키지 블록)와
   `custom-design-system/no-app-import-in-generic-ui`가 앱 import를, dependency-cruiser `no-non-package-json`(`pnpm check:deps`)이
-  선언 누락을 막는다. 새 범용 부품은 이 패키지에 만든다(`src/shared/ui`에는 앱 전용 부품만 둔다). 경계와 옮긴 기준은
+  선언 누락을 막는다. 소스에 `'use client'`도 적지 않는다(포장본을 만들 때 붙는다, `custom-design-system/no-use-client`). 공개 경로를
+  더하거나 패키지를 빌드하는 쪽을 고쳤으면 `pnpm build:example`로 포장본과 예제 앱을 확인한다. 새 범용 부품은 이 패키지에 만든다(`src/shared/ui`에는 앱 전용 부품만 둔다). 경계와 옮긴 기준은
   `docs/DESIGN-SYSTEM-PRINCIPLES.md` §1.5
 - **Never** 공용 UI 부품(`packages/ui`·`src/shared/ui`)에서 종류를 고르는 속성에 `variant` 밖의 이름을 붙이거나, `className`을 `cn()`의 맨 뒤가
   아닌 자리에서 합친다 → 종류는 `variant`, 크기는 `size`다. 모양과 뜻을 따로 골라야 하는 부품에서만 뜻 축을 `tone`으로 더한다.

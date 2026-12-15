@@ -12,6 +12,8 @@
 
     /* Bundler mode - 앱(tsconfig.app.json)과 같게 둔다. `@/` 같은 경로 별칭은 두지 않는다(패키지는 앱 밖에서도 돈다) */
     "moduleResolution": "bundler",
+    /* 패키지 이름으로 가리키는 import(@baechan/ui/...)를 포장본이 아니라 원본(src)으로 푼다 */
+    "customConditions": ["@baechan/source"],
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "moduleDetection": "force",

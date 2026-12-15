@@ -4,11 +4,18 @@
 import path from 'path';
 
 import react from '@vitejs/plugin-react';
+import { defaultClientConditions, defaultServerConditions } from 'vite';
 
 export const sharedViteConfig = {
   plugins: [react()],
   resolve: {
     alias: { '@': path.resolve(__dirname, './src') },
+    // 공용 UI 패키지를 포장본이 아니라 원본으로 읽는다(vite.config.ts와 같은 이유). jsdom 테스트는 아래 ssr 쪽을,
+    // 브라우저 테스트(storybook 프로젝트)는 이쪽을 읽는다
+    conditions: ['@baechan/source', ...defaultClientConditions],
+  },
+  ssr: {
+    resolve: { conditions: ['@baechan/source', ...defaultServerConditions] },
   },
 };
 
