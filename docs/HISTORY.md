@@ -1,4 +1,7 @@
 ### 2026-12-15 (FE)
+- 의존성 그룹(npm)의 22개 패키지 버전 업데이트 및 보안 패치 적용 ([#717](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/717))
+
+### 2026-12-15 (FE)
 - 모바일 환경에서의 사용자 경험 향상을 위한 입력 필드 제어 로직 개선
 로그:
 - feat(post): 터치 기기에서 링크를 붙여 넣으면 화면 키보드 닫기 ([#724](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/724))
