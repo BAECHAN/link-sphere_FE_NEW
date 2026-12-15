@@ -1,3 +1,7 @@
+### 2026-12-15 (FE)
+- 공용 UI 컴포넌트 아키텍처 개선
+  - 범용 atoms 18개 및 보조 모듈을 독립적인 공용 UI 패키지로 분리하여 코드 재사용성 및 유지보수성 향상 ([#718](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/718))
+
 ### 2026-12-15 (BE)
 - Gradle 의존성 버전 업데이트 및 빌드 환경 최적화 ([#236](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/236))
 
