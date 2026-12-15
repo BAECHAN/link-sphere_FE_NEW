@@ -8,7 +8,6 @@ export interface ManualCheckStep {
   number: number;
   action: string;
   expectation: string;
-  toRecord: string;
 }
 
 export interface ManualCheckComment {

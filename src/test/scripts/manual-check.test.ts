@@ -58,13 +58,11 @@ describe('parseIssueBody', () => {
         number: 1,
         action: '피드에서 북마크 버튼을 눌러 시트를 띄우고 하단 뒤로 버튼을 누른다',
         expectation: '시트만 닫히고 피드는 그대로다',
-        toRecord: '뒤로 버튼을 누른 뒤 보이는 화면',
       },
       {
         number: 2,
         action: '시트에서 "새 폴더 만들기"를 눌러 이름을 쓴다',
         expectation: '키보드가 올라와도 입력 줄이 보인다',
-        toRecord: '키보드가 뜬 뒤 입력 줄과 버튼이 보이는지',
       },
     ]);
   });
@@ -117,16 +115,20 @@ describe('parseIssueBody', () => {
     ]);
   });
 
-  it('단계에 기대나 적을 것이 빠지면 형식 오류다', () => {
-    const body = BODY.replace('   - 적을 것: 뒤로 버튼을 누른 뒤 보이는 화면\n', '').replace(
-      '   - 기대: 키보드가 올라와도 입력 줄이 보인다\n',
-      ''
-    );
+  it('단계에 기대가 빠지면 형식 오류다', () => {
+    const body = BODY.replace('   - 기대: 키보드가 올라와도 입력 줄이 보인다\n', '');
 
     expect(parseIssueBody(body).problems).toEqual([
-      expect.stringContaining('1번 단계에 "적을 것:"이 없습니다'),
       expect.stringContaining('2번 단계에 "기대:"가 없습니다'),
     ]);
+  });
+
+  it('"적을 것:" 줄은 없어도 된다(예전 본문처럼 있어도 형식 오류가 아니다)', () => {
+    const withoutToRecord = BODY.replace(/ {3}- 적을 것: .*\n/g, '');
+
+    expect(withoutToRecord).not.toContain('적을 것');
+    expect(parseIssueBody(withoutToRecord).problems).toEqual([]);
+    expect(parseIssueBody(BODY).problems).toEqual([]);
   });
 });
 
@@ -306,18 +308,166 @@ describe('evaluateIssue', () => {
     expect(result.answers[0]).toMatchObject({ build: null });
   });
 
-  it('판정이 통과·실패가 아니거나 본 것이 5자 미만이면 그 답을 세지 않는다', () => {
+  it('판정이 통과·실패가 아니거나 실패 이유가 5자 미만이면 그 답을 세지 않는다', () => {
     const result = evaluateIssue({
       body: BODY,
-      comments: [comment('빌드: cbc937c\n1. 확인함 — 시트만 닫히고 피드 그대로\n2. 통과 — 잘 됨')],
+      comments: [comment('빌드: cbc937c\n1. 확인함 — 시트만 닫히고 피드 그대로\n2. 실패 — 안 됨')],
       checkBuild: acceptAnyBuild,
     });
 
     expect(result.missing).toEqual([1, 2]);
     expect(result.rejected.map(({ reason }) => reason)).toEqual([
       expect.stringContaining('1번: 판정은 "통과"나 "실패"'),
-      expect.stringContaining('2번: 본 것을 5자 이상'),
+      expect.stringContaining('2번: 무엇이 달랐는지 5자 이상'),
     ]);
+  });
+
+  describe('번호 없는 판정 줄', () => {
+    const evaluate = (...texts: string[]) =>
+      evaluateIssue({
+        body: BODY,
+        comments: texts.map((text) => comment(text)),
+        checkBuild: acceptAnyBuild,
+      });
+    const verdicts = (result: ReturnType<typeof evaluate>) =>
+      result.answers.map((answer) => answer?.verdict ?? null);
+
+    it('빌드 줄과 "통과" 한마디면 모든 단계가 통과다', () => {
+      const result = evaluate('빌드: cbc937c\n통과');
+
+      expect(result.status).toBe('passed');
+      expect(verdicts(result)).toEqual(['통과', '통과']);
+      expect(result.answers[0]).toMatchObject({ observation: '', build: 'cbc937c' });
+      expect(result.rejected).toEqual([]);
+    });
+
+    it('번호로 적은 단계는 그 줄의 판정을 따르고 나머지만 "통과"로 채운다', () => {
+      // 빈 줄로 나누면 "통과"가 아래에 있어도 같다
+      for (const text of [
+        '빌드: cbc937c\n통과\n2. 실패 — 키보드가 안 닫힘',
+        '빌드: cbc937c\n2. 실패 — 키보드가 안 닫힘\n\n통과',
+      ]) {
+        const result = evaluate(text);
+
+        expect(result.status, text).toBe('failed');
+        expect(verdicts(result), text).toEqual(['통과', '실패']);
+        expect(result.answers[1], text).toMatchObject({ observation: '키보드가 안 닫힘' });
+      }
+    });
+
+    it('번호로 적었지만 세지 않은 단계는 "통과"로 채우지 않고 남겨 둔다', () => {
+      const result = evaluate('빌드: cbc937c\n통과\n2. 실패');
+
+      expect(result.status).toBe('incomplete');
+      expect(result.missing).toEqual([2]);
+      expect(result.rejected.map(({ reason }) => reason)).toEqual([
+        expect.stringContaining('2번: 무엇이 달랐는지'),
+      ]);
+    });
+
+    it('본문에 없는 번호로 실패를 적으면 나머지도 "통과"로 채우지 않는다', () => {
+      // 번호를 잘못 적은 실패가 버려진 채 이슈가 닫히면 안 된다
+      const result = evaluate('빌드: cbc937c\n통과\n5. 실패 — 키보드가 안 닫힘');
+
+      expect(result.missing).toEqual([1, 2]);
+      expect(result.rejected.map(({ reason }) => reason)).toEqual([
+        expect.stringContaining('5번: 본문에 없는 단계'),
+      ]);
+    });
+
+    it('번호 줄 바로 다음의 "통과"는 그 단계의 설명으로 이어져 실패를 덮지 않는다', () => {
+      const result = evaluate('빌드: cbc937c\n2. 실패 — 키보드가 안 닫힘\n통과');
+
+      expect(result.missing).toEqual([1]);
+      expect(verdicts(result)).toEqual([null, '실패']);
+    });
+
+    it('번호 없는 "실패"는 나머지 단계를 모두 실패로 세고, 이유가 짧으면 한 번만 알린다', () => {
+      const failed = evaluate('빌드: cbc937c\n실패 — 키보드가 그대로\n남아 있음');
+
+      expect(failed.status).toBe('failed');
+      expect(failed.failed).toEqual([1, 2]);
+      expect(failed.answers[0]).toMatchObject({ observation: '키보드가 그대로 남아 있음' });
+
+      const withoutReason = evaluate('빌드: cbc937c\n실패');
+
+      expect(withoutReason.missing).toEqual([1, 2]);
+      expect(withoutReason.rejected.map(({ reason }) => reason)).toEqual([
+        expect.stringContaining('무엇이 달랐는지 5자 이상'),
+      ]);
+    });
+
+    it('"통과"와 "실패"가 함께 있으면 순서와 상관없이 실패로 센다', () => {
+      for (const text of [
+        '빌드: cbc937c\n통과\n실패 — 2번 키보드가 안 닫힘',
+        '빌드: cbc937c\n실패 — 2번 키보드가 안 닫힘\n통과',
+      ]) {
+        expect(evaluate(text).failed, text).toEqual([1, 2]);
+      }
+    });
+
+    it('고친 뒤 새 댓글의 "통과"는 앞선 실패를 덮는다', () => {
+      const result = evaluate(
+        '빌드: cbc937c\n통과\n2. 실패 — 키보드가 안 닫힘',
+        '빌드: dddd444\n통과'
+      );
+
+      expect(result.status).toBe('passed');
+      expect(result.answers[1]).toMatchObject({ verdict: '통과', build: 'dddd444' });
+    });
+
+    it('빌드 줄이 없으면 "통과"도 세지 않고 이유를 남긴다', () => {
+      const result = evaluate('통과');
+
+      expect(result.missing).toEqual([1, 2]);
+      expect(result.rejected.map(({ reason }) => reason)).toEqual([
+        expect.stringContaining('"빌드:" 줄이 없습니다'),
+      ]);
+    });
+
+    it('"빌드:" 없이 값만 적은 줄도 빌드로 읽는다', () => {
+      // #725에 실제로 달린 답. 빌드로 읽은 뒤의 값 모양 줄은 본 것으로 남긴다
+      const result = evaluate('c4c900c\n1. 통과\n2. 실패 — 엉뚱한 번호가 들어감\n1234567');
+
+      expect(result.rejected).toEqual([]);
+      expect(result.answers).toMatchObject([
+        { verdict: '통과', build: 'c4c900c' },
+        { verdict: '실패', build: 'c4c900c', observation: '엉뚱한 번호가 들어감 1234567' },
+      ]);
+      expect(evaluate('c4c900c\n통과').status).toBe('passed');
+    });
+
+    it('"통과했어요"처럼 이어진 말이나 문장은 판정으로 읽지 않고, 빌드 줄이 있으면 이유를 남긴다', () => {
+      for (const text of ['통과했어요', '통과 기준이 뭐지?', '잘되네']) {
+        // 빌드 줄이 없으면 답이 아니라 메모다
+        expect(evaluate(text).rejected, text).toEqual([]);
+
+        const result = evaluate(`빌드: cbc937c\n${text}`);
+
+        expect(result.missing, text).toEqual([1, 2]);
+        expect(
+          result.rejected.map(({ reason }) => reason),
+          text
+        ).toEqual([expect.stringContaining('판정을 읽지 못했습니다')]);
+      }
+    });
+
+    it('"통과"와 함께 번호로 읽히지 않는 실패가 있으면 통과로 세지 않고 적는 법을 알린다', () => {
+      // 실패를 적은 댓글이 이슈를 닫으면 안 된다
+      for (const text of [
+        '통과\n2번 실패 — 키보드가 안 닫힘',
+        '통과\n\n2번은 실패했어요',
+        '통과 — 2번만 실패',
+      ]) {
+        const result = evaluate(`빌드: cbc937c\n${text}`);
+
+        expect(result.missing, text).toEqual([1, 2]);
+        expect(
+          result.rejected.map(({ reason }) => reason),
+          text
+        ).toEqual([expect.stringContaining('2. 실패 — ')]);
+      }
+    });
   });
 
   it('틀의 자리표시(꺾쇠 안 한글, 띄어 쓴 말줄임표, 콜론 뒤 말줄임표)가 남은 답은 세지 않는다', () => {
@@ -632,6 +782,23 @@ describe('renderStatusComment', () => {
 
     expect(text).toContain('답 2/2 · 통과 1 · 실패 1');
     expect(text).toContain('실패한 단계가 있어 열어 둡니다');
+  });
+
+  it('꼬리말의 답하는 법은 "통과" 한마디를 보여 주고 본 것을 요구하지 않는다', () => {
+    const evaluation = evaluateIssue({ body: BODY, comments: [], checkBuild: acceptAnyBuild });
+    const text = renderStatusComment(
+      evaluation,
+      decideActions(evaluation, {
+        name: 'issues',
+        action: 'opened',
+        state: 'open',
+        labelRemoved: false,
+      })
+    );
+
+    expect(text).toMatch(/```\n빌드: .*\n통과\n```/);
+    expect(text).toContain('2. 실패 — ');
+    expect(text).not.toContain('<본 것>');
   });
 
   it('문서 주소를 받으면 꼬리말의 문서 이름을 그 주소로 건다(폰 앱·메일에서도 열리게)', () => {

@@ -6,7 +6,7 @@
 export const LABEL = 'manual-check';
 /** 검사가 갱신하는 상태 댓글을 찾는 표식. 이 표식이 든 댓글은 답으로 세지 않는다. */
 export const STATUS_MARKER = '<!-- manual-check-status -->';
-/** 본 것의 최소 글자 수(공백 제외). 얕은 검사다 - 내용이 맞는지는 보지 않는다(docs/MANUAL-CHECK.md §5.4·§7). */
+/** 실패 이유의 최소 글자 수(공백 제외). 통과에는 요구하지 않는다(docs/MANUAL-CHECK.md §5.4·§7). */
 export const MIN_OBSERVATION_LENGTH = 5;
 
 export const REQUIRED_SECTIONS = [
@@ -26,11 +26,14 @@ const SYMBOLS_ONLY = /^[\s|:\-[\]]*$/;
 const REQUIRED_BUILD = /^확인할 빌드\s*:\s*(?:(없음)|`?([0-9a-fA-F]{7,40})`?(?:\s*이후)?)\s*$/;
 const STEP = /^(\d+)\.\s+(.+)$/;
 const EXPECTATION = /^\s+[-*]\s*기대\s*:\s*(.*)$/;
-const TO_RECORD = /^\s+[-*]\s*적을 것\s*:\s*(.*)$/;
 const BUILD_LINE = /^\s*빌드\s*:\s*`?([0-9a-fA-F]{7,40})`?\s*$/;
+// "빌드:" 없이 값만 적은 줄(#725에 실제로 달린 답)
+const BARE_BUILD_LINE = /^\s*`?([0-9a-fA-F]{7,40})`?\s*$/;
 const NUMBERED_LINE = /^\s*(\d+)\s*[.)]\s*(.*)$/;
 // 폰 자판에서는 긴 줄표를 치기 어려워 하이픈·콜론도 받고, 구분 기호가 없어도 받는다
 const VERDICT_AND_OBSERVATION = new RegExp(`^(${VERDICTS.join('|')})\\s*[—–\\-:]*\\s*(.*)$`);
+// 번호 없이 적은 판정. 문장("통과했어요", "통과 기준이 뭐지?")과 섞이지 않게 판정 뒤가 줄 끝이거나 구분 기호일 때만 읽는다
+const UNNUMBERED_VERDICT = new RegExp(`^(${VERDICTS.join('|')})(?:\\s*[—–\\-:]+\\s*(.*))?$`);
 // 안내 틀을 값 없이 붙인 답(#698): 꺾쇠 안 한글(`<본 것>`), 앞뒤가 띄어진 말줄임표(`지도 … 화면`), 콜론 바로 뒤
 // 말줄임표(`제목 칸: …`). 글자에 붙은 말줄임표(`중…`, `naver.me/…`)·영문 꺾쇠(`<title>`)·괄호는 실제 관찰일 수 있어 통과한다
 const PLACEHOLDER = /<[^>]*[가-힣][^>]*>|(?:^|\s)(?:…|\.{3})(?=\s|$)|:\s*(?:…|\.{3})(?=[\s/,|]|$)/;
@@ -113,7 +116,6 @@ function parseStepsSection(lines) {
         number: Number(step[1]),
         action: step[2].trim(),
         expectation: '',
-        toRecord: '',
       });
       continue;
     }
@@ -128,13 +130,6 @@ function parseStepsSection(lines) {
 
     if (expectation) {
       last.expectation = expectation[1].trim();
-      continue;
-    }
-
-    const toRecord = TO_RECORD.exec(line);
-
-    if (toRecord) {
-      last.toRecord = toRecord[1].trim();
     }
   }
 
@@ -166,12 +161,6 @@ function findStepProblems({ steps, hasBuildLine }) {
     if (!step.expectation) {
       problems.push(
         `${step.number}번 단계에 "기대:"가 없습니다 — 단계 아래에 "   - 기대: <기대하는 모습>"`
-      );
-    }
-
-    if (!step.toRecord) {
-      problems.push(
-        `${step.number}번 단계에 "적을 것:"이 없습니다 — 단계 아래에 "   - 적을 것: <해 봐야 알 수 있는 것>"`
       );
     }
   }
@@ -225,15 +214,22 @@ function isAnswerCandidate(comment) {
 
 /**
  * 댓글 하나에서 빌드 줄과 번호 붙은 줄을 뽑는다. 번호 줄 다음 줄은 빈 줄·번호 줄·빌드 줄이 나올 때까지 그 단계의 본 것에
- * 공백 한 칸으로 이어 붙인다 - 폰에서 여러 줄 값을 붙여 넣으면 본 것이 첫 줄에서 끊겼다(#698). 판정은 번호 줄에서만 읽는다.
+ * 공백 한 칸으로 이어 붙인다 - 폰에서 여러 줄 값을 붙여 넣으면 본 것이 첫 줄에서 끊겼다(#698).
+ *
+ * unnumbered는 번호 없이 적은 판정이다("통과" 한마디). 번호 줄에 이어지는 줄에서는 읽지 않는다 - 그 단계의 설명일 수 있다.
+ * 둘 이상이면 실패가 통과를 덮는다 - 실패를 적은 댓글이 이슈를 닫지 않게 한다. 같은 이유로 번호 줄이 아닌 줄에 "실패"라는
+ * 낱말이 있는지도 알려 준다("2번 실패"처럼 번호로 읽히지 않는 실패).
  */
 function readAnswerComment(text) {
   let build = null;
   const lines = [];
+  let unnumbered = null;
+  let mentionsFailure = false;
   let continued = null;
 
   for (const line of text.split(/\r?\n/)) {
-    const buildLine = BUILD_LINE.exec(line);
+    // 빌드를 이미 읽었으면 값 모양 줄은 본 것에 붙여 넣은 글자로 본다
+    const buildLine = BUILD_LINE.exec(line) ?? (build ? null : BARE_BUILD_LINE.exec(line));
 
     if (buildLine) {
       build = build ?? buildLine[1].toLowerCase();
@@ -261,18 +257,49 @@ function readAnswerComment(text) {
       continue;
     }
 
+    mentionsFailure ||= line.includes('실패');
+
+    const verdict =
+      !continued || continued === unnumbered ? UNNUMBERED_VERDICT.exec(line.trim()) : null;
+
+    if (verdict) {
+      if (unnumbered?.verdict !== '실패') {
+        unnumbered = { verdict: verdict[1], observation: (verdict[2] ?? '').trim() };
+      }
+
+      continued = unnumbered;
+      continue;
+    }
+
     if (continued) {
       continued.observation = [continued.observation, line.trim()].filter(Boolean).join(' ');
     }
   }
 
-  return { build, lines };
+  return { build, lines, unnumbered, mentionsFailure };
+}
+
+/** 판정 옆에 적은 글의 문제. 없으면 null - 통과는 아무것도 적지 않아도 된다 */
+function findObservationProblem({ verdict, observation }) {
+  // 자리표시는 짧은 경우가 많아(`<본 것>`) 길이보다 먼저 본다 - 이유가 더 정확하다
+  const placeholder = PLACEHOLDER.exec(observation);
+
+  if (placeholder) {
+    return `자리표시(\`${placeholder[0].trim()}\`)가 남아 있습니다. 실제로 본 값으로 바꿔 주세요`;
+  }
+
+  if (verdict === '실패' && observation.replace(/\s/g, '').length < MIN_OBSERVATION_LENGTH) {
+    return `무엇이 달랐는지 ${MIN_OBSERVATION_LENGTH}자 이상 적어 주세요`;
+  }
+
+  return null;
 }
 
 /**
  * 이슈 본문과 댓글로 지금 상태를 판정한다.
  *
  * - 답으로 세는 것은 저장소 주인(OWNER)이 쓴 댓글뿐이다(공개 저장소라 누구나 댓글을 달 수 있다).
+ * - 번호 없는 판정은 그 댓글에서 번호로 적지 않은 단계 모두의 답이다.
  * - 같은 단계에 답이 여럿이면 가장 늦은 답을 센다. 세지 않는 답은 앞선 답을 덮지 않는다.
  * - checkBuild(적은 빌드, 확인할 빌드)는 문제가 없으면 null, 있으면 이유 문장을 돌려준다.
  * - checkRequiredBuild(확인할 빌드)도 같다. 확인할 빌드가 틀리면 어떤 답도 셀 수 없으므로, 답이 오기를 기다리지 않고
@@ -307,14 +334,18 @@ export function evaluateIssue({ body, comments, checkBuild, checkRequiredBuild }
   const rejected = [];
 
   for (const comment of comments.filter(isAnswerCandidate)) {
-    const { build, lines } = readAnswerComment(comment.body);
+    const { build, lines, unnumbered, mentionsFailure } = readAnswerComment(comment.body);
 
     // 빌드 줄도 판정 줄도 없는 댓글은 답하려던 것이 아니다(메모·질문)
-    if (!build && !lines.some((line) => line.verdict)) {
+    if (!build && !unnumbered && !lines.some((line) => line.verdict)) {
       continue;
     }
 
-    if (lines.length === 0) {
+    if (lines.length === 0 && !unnumbered) {
+      rejected.push({
+        url: comment.url,
+        reason: '판정을 읽지 못했습니다 — 모두 기대대로면 "통과"만 한 줄로 적어 주세요',
+      });
       continue;
     }
 
@@ -334,6 +365,35 @@ export function evaluateIssue({ body, comments, checkBuild, checkRequiredBuild }
       continue;
     }
 
+    const count = (number, { verdict, observation }) => {
+      counted.set(number, {
+        number,
+        verdict,
+        observation,
+        build: requiredBuild ? build : null,
+        url: comment.url,
+      });
+    };
+
+    if (unnumbered) {
+      const problem = findObservationProblem(unnumbered);
+
+      if (problem) {
+        rejected.push({ url: comment.url, reason: `번호 없는 ${unnumbered.verdict}: ${problem}` });
+      } else if (unnumbered.verdict === '통과' && mentionsFailure) {
+        rejected.push({
+          url: comment.url,
+          reason:
+            '"통과"와 함께 실패가 적혀 있어 통과로 세지 않았습니다 — 실패한 단계는 "2. 실패 — 무엇이 달랐는지"처럼 번호와 점으로 시작해 주세요',
+        });
+      } else if (lines.every((line) => stepNumbers.includes(line.number))) {
+        // 번호를 잘못 적은 줄이 있으면 채우지 않는다 - 버려진 실패를 빼고 모두 통과로 닫히지 않게 한다
+        stepNumbers
+          .filter((number) => !lines.some((line) => line.number === number))
+          .forEach((number) => count(number, unnumbered));
+      }
+    }
+
     for (const line of lines) {
       if (!stepNumbers.includes(line.number)) {
         rejected.push({
@@ -351,32 +411,14 @@ export function evaluateIssue({ body, comments, checkBuild, checkRequiredBuild }
         continue;
       }
 
-      // 자리표시는 짧은 경우가 많아(`<본 것>`) 길이보다 먼저 본다 - 이유가 더 정확하다
-      const placeholder = PLACEHOLDER.exec(line.observation);
+      const problem = findObservationProblem(line);
 
-      if (placeholder) {
-        rejected.push({
-          url: comment.url,
-          reason: `${line.number}번: 자리표시(\`${placeholder[0].trim()}\`)가 남아 있습니다. 실제로 본 값으로 바꿔 주세요`,
-        });
+      if (problem) {
+        rejected.push({ url: comment.url, reason: `${line.number}번: ${problem}` });
         continue;
       }
 
-      if (line.observation.replace(/\s/g, '').length < MIN_OBSERVATION_LENGTH) {
-        rejected.push({
-          url: comment.url,
-          reason: `${line.number}번: 본 것을 ${MIN_OBSERVATION_LENGTH}자 이상 적어 주세요`,
-        });
-        continue;
-      }
-
-      counted.set(line.number, {
-        number: line.number,
-        verdict: line.verdict,
-        observation: line.observation,
-        build: requiredBuild ? build : null,
-        url: comment.url,
-      });
+      count(line.number, line);
     }
   }
 
@@ -473,11 +515,10 @@ function howToAnswer(docsUrl) {
     '',
     '```',
     '빌드: <버전 화면(/version)의 "이 탭이 실행 중인 빌드" 7자리>',
-    '1. 통과 — <본 것>',
-    '2. 실패 — <본 것>',
+    '통과',
     '```',
     '',
-    `판정은 \`통과\`나 \`실패\`, 본 것은 ${MIN_OBSERVATION_LENGTH}자 이상입니다. 본문에 "확인할 빌드: 없음"이면 빌드 줄은 없어도 됩니다. 이 댓글은 검사가 갱신합니다(${docs}).`,
+    `모두 기대대로면 \`통과\` 한마디면 됩니다. 다른 단계가 있으면 그 아래에 \`2. 실패 — 무엇이 달랐는지\`처럼 번호와 함께 ${MIN_OBSERVATION_LENGTH}자 이상 적습니다. 본문에 "확인할 빌드: 없음"이면 빌드 줄은 없어도 됩니다. 이 댓글은 검사가 갱신합니다(${docs}).`,
   ];
 }
 
