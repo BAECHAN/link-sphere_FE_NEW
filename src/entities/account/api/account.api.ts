@@ -14,7 +14,7 @@ export const accountApi = {
   // (comment.api.ts의 createComment/updateComment와 동일한 "이미지 선업로드 후 본 요청" 형태)
   updateAccount: async (payload: UpdateAccount & { file?: File }): Promise<Account> => {
     // 아바타는 항상 48~160px 고정 크기로만 표시되므로 GIF도 정지 이미지로 통일한다 - 애니메이션을
-    // 지켜도 표시 단계에서 체감할 실익이 없다(resizeImage.ts 참고). SVG는 옵션과 무관하게 원본 유지.
+    // 지켜도 표시 단계에서 체감할 실익이 없다(resizeImage.ts 참고).
     const image = payload.file
       ? await uploadImageAndGetUrl(payload.file, 512, { skipGifResize: false })
       : payload.image;

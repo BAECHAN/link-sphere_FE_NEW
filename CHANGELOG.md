@@ -817,6 +817,14 @@
 
 ### Security
 
+- `shared` 댓글·프로필 사진에 SVG를 새로 올릴 수 없게 함
+  <details><summary>배경·구현</summary>
+
+  SVG는 파일 안에 스크립트를 담을 수 있는 형식이라, 이미지 업로드 검사를 강화하면서 받지 않기로 했다(사용자 결정 2026-12-15). 고르면 올릴 수 있는 형식을 안내한다. 전에 올린 SVG와 본문에 링크로 넣은 SVG는 계속 보인다. 올리기 전에 SVG 크기를 채워 넣던 코드는 쓰이지 않게 돼 지웠다. 업로드를 격리 저장소에서 검사하는 방식으로 바꾸는 첫 단계라, 새 이미지 주소(`/uploads/`)를 크기별 사본으로 그리는 코드와 배포가 그 폴더를 지우지 않게 하는 제외를 함께 넣었다.
+  (`shared/config/image-format.ts`, `shared/config/texts.ts`, `shared/hooks/useImageAttachments.ts`, `shared/lib/image/resizeImage.ts`, `shared/lib/image/supabaseImage.ts`, `.github/workflows/deploy.yml`, `docs/COMMENT.md`, [PR #734](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/734))
+
+  </details>
+
 - `shared` websocket-driver를 0.8.3으로 올리고 React Router ReDoS 권고는 예외로 둠
   <details><summary>배경·구현</summary>
 

@@ -230,18 +230,18 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
 
 ### 이미지 — 본문 끝에 URL을 붙이는 저장 방식
 
-- 첨부는 `useImageAttachments({ maxCount: 5 })`가 받는다. 허용 형식(JPG·PNG·GIF·WEBP·AVIF·SVG,
-  `src/shared/config/image-format.ts`) 밖의 파일, 30MB 초과(리사이즈하지 않는 SVG·GIF는 10MB 초과),
-  5장 초과는 토스트로 거른다. 허용 형식과 SVG·GIF 상한은 업로드 버킷 설정(`allowed_mime_types`,
+- 첨부는 `useImageAttachments({ maxCount: 5 })`가 받는다. 허용 형식(JPG·PNG·GIF·WEBP·AVIF,
+  `src/shared/config/image-format.ts`) 밖의 파일, 30MB 초과(리사이즈하지 않는 GIF는 10MB 초과),
+  5장 초과는 토스트로 거른다. SVG는 파일 안에 스크립트를 담을 수 있어 2026-12-15부터 새로 올릴 수 없다. 전에 올린
+  SVG와 링크로 넣은 SVG는 계속 보인다. 허용 형식과 GIF 상한은 업로드 버킷 설정(`allowed_mime_types`,
   `file_size_limit` 10MB)과 맞춘 값이다 — 버킷보다 넓으면 고를 때는 통과해도 업로드에서 거부된다.
 - 업로드는 요청 직전 `uploadCommentImages`(`src/entities/comment/api/comment.api.ts:10-22`)가
   **2장씩** 처리한다. `createImageBitmap`이 디코드된 픽셀 수만큼 메모리를 쓰기 때문에
   동시 디코드를 줄이려는 것이고, 결과 배열은 입력 순서를 유지한다.
 - 장마다 `uploadImageAndGetUrl`(`src/shared/lib/upload/uploadImageAndGetUrl.ts:48-68`)이
   1600px WebP로 리사이즈 → `POST /upload/signed-url` → 스토리지 `PUT` → `publicUrl`을
-  돌려준다. 원본은 저장하지 않는다. 예외로 SVG는 항상, GIF는 댓글 업로드 기본값
-  (`skipGifResize = true`)에서 리사이즈 없이 원본을 올린다
-  (`src/shared/lib/image/resizeImage.ts:16-21`, 47-48줄) — 그래서 상한이 10MB로 따로 있다.
+  돌려준다. 원본은 저장하지 않는다. 예외로 GIF는 댓글 업로드 기본값(`skipGifResize = true`)에서
+  리사이즈 없이 원본을 올린다(`src/shared/lib/image/resizeImage.ts:14-20`, 39-41줄) — 그래서 상한이 10MB로 따로 있다.
 - BE가 `content` 끝에 URL을 이어붙여 저장한다 — 본문이 있으면 빈 줄 하나 뒤에, 이미지
   URL은 한 줄에 하나씩(BE [`CommentService.kt`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/src/main/kotlin/com/example/linksphere/domain/comment/CommentService.kt)
   `buildFinalContent`). FE는 낙관적 항목을 같은 규칙으로
@@ -257,6 +257,9 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
   [Image Transformations](https://supabase.com/docs/guides/storage/serving/image-transformations)),
   지금은 동작해도(2026-10-28 직접 확인) 언제 막힐지 모른다. 아바타(`UserAvatar`)도 같은 순서로
   받고, 원본까지 실패하면 닉네임 첫 글자를 보여 준다.
+- `/uploads/<id>.webp` 주소도 이미지로 그릴 준비가 돼 있다(2026-12-15). 댓글은 `_800`, 아바타는 `_160` 사본을 받고
+  실패하면 원본을 받는다(`src/shared/lib/image/supabaseImage.ts`). 아직 이 주소를 만드는 곳은 없다 — 업로드 방식을 바꾸는
+  [계획](./plans/2026-12-15-image-upload-main.md)의 첫 단계다.
 
 ### 링크 카드 — 외부 링크는 크롤링값, 우리 글 링크는 그 글의 값(2026-11-19)
 
@@ -1049,8 +1052,8 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 업로드 전 이미지 URL 추정치     | 200B                 | `src/entities/comment/config/comment.const.ts:42`                                                                                            |
 | 이미지 동시 업로드 수           | 2                    | `src/entities/comment/api/comment.api.ts:14`                                                                                                 |
 | 리사이즈 최대 변 길이           | 1600px               | `src/shared/lib/upload/uploadImageAndGetUrl.ts:50`                                                                                           |
-| 원본 파일 상한                  | 30MB                 | `src/shared/lib/image/resizeImage.ts:13`                                                                                                     |
-| SVG·GIF(리사이즈 안 함) 상한    | 10MB(버킷과 같게)    | `src/shared/lib/image/resizeImage.ts:21`                                                                                                     |
+| 원본 파일 상한                  | 30MB                 | `src/shared/lib/image/resizeImage.ts:11`                                                                                                     |
+| GIF(리사이즈 안 함) 상한        | 10MB(버킷과 같게)    | `src/shared/lib/image/resizeImage.ts:19`                                                                                                     |
 | 해시 이동 강조 시간             | 1600ms               | `src/widgets/comment/comment-list/ui/CommentList.tsx`의 `scrollToHashedComment` 안 `setTimeout`                                              |
 | 해시 이동 강조 페이드           | 200ms / 600ms        | 나타남·사라짐. 같은 effect의 `duration-d4`·`duration-d12` 클래스. 안쪽 정리 타이머도 `DURATION_MS.d12`를 읽는다                              |
 | 빈 제출 강조 시간               | 1300ms               | `src/features/comment/create/ui/CommentForm.tsx`·`src/features/comment/update/ui/CommentEditForm.tsx`의 `highlightEmptyForm` 안 `setTimeout` |

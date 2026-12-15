@@ -34,8 +34,6 @@ describe('useImageAttachments', () => {
       ]);
     });
 
-    // addFiles는 SVG 치수 정규화를 위해 파일마다 await를 거치는 비동기 함수라, 상태 반영은
-    // 다음 마이크로태스크 이후에야 일어난다.
     await waitFor(() => expect(result.current.images).toHaveLength(5));
     expect(errorSpy).toHaveBeenCalledWith(TEXTS.validation.imageCountExceeded(5));
   });
@@ -188,21 +186,17 @@ describe('useImageAttachments', () => {
     expect(onFilesAdded).toHaveBeenCalledTimes(1);
   });
 
-  it('SVG는 허용 목록에 있어 첨부된다', async () => {
+  it('SVG는 첨부되지 않고 올릴 수 있는 형식을 안내한다', async () => {
+    const errorSpy = vi.spyOn(toast, 'error');
     const { result } = renderHook(() => useImageAttachments({ maxCount: 5 }));
-    const svgFile = new File(
-      ['<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'],
-      'diagram.svg',
-      {
-        type: 'image/svg+xml',
-      }
-    );
 
-    act(() => {
-      result.current.addFiles([svgFile]);
+    await act(async () => {
+      result.current.addFiles([new File(['<svg/>'], 'diagram.svg', { type: 'image/svg+xml' })]);
     });
 
-    await waitFor(() => expect(result.current.images).toHaveLength(1));
+    expect(result.current.images).toHaveLength(0);
+    expect(errorSpy).toHaveBeenCalledWith(TEXTS.validation.imageFileOnly);
+    expect(TEXTS.validation.imageFileOnly).not.toContain('SVG');
   });
 
   it('StrictMode에서도 크기 초과 에러 토스트가 정확히 한 번만 뜬다 (setState updater 부수효과 회귀 방지)', () => {

@@ -95,6 +95,9 @@
       [`plans/2026-11-25-og-thumbnail.md`](./plans/2026-11-25-og-thumbnail.md)). 제외 줄이 빠지면 배포할 때마다 사본이 전부
       지워집니다. 그래서 `src/test/scripts/deploy-workflow.test.ts`가 `--delete`가 붙은 모든 동기화에 이 제외가 있는지
       확인합니다.
+    - `uploads/`도 같은 이유로 제외합니다(2026-12-15). 회원이 올린 이미지를 BE가 여기에 두게 되며, 사본이 아니라 원본이라
+      지워지면 배포로 되살릴 수 없습니다. 제외만 먼저 넣었고, 아직 쓰는 곳은 없습니다
+      ([계획](./plans/2026-12-15-image-upload-main.md)).
 7.  **CloudFront Invalidation**:
     - 배포 후 즉시 변경 사항이 반영되도록 CloudFront 캐시를 무효화합니다.
     - 대상 경로: `/*`

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
-import { getImageFileSizeError, normalizeSvgDimensions } from '@/shared/lib/image/resizeImage';
+import { getImageFileSizeError } from '@/shared/lib/image/resizeImage';
 import { isAllowedImageType } from '@/shared/lib/image/imageFormat';
 
 interface UseImageAttachmentsOptions {
@@ -110,7 +110,7 @@ export function useImageAttachments({
   );
 
   const acceptValidFiles = useCallback(
-    async (fileArray: File[], remainingSlots: number): Promise<void> => {
+    (fileArray: File[], remainingSlots: number): void => {
       const accepted: File[] = [];
       const errors = new Set<string>();
       for (const file of fileArray) {
@@ -125,7 +125,7 @@ export function useImageAttachments({
           errors.add(sizeError);
           continue;
         }
-        accepted.push(await normalizeSvgDimensions(file));
+        accepted.push(file);
       }
       errors.forEach((message) => toast.error(message));
 
@@ -159,7 +159,7 @@ export function useImageAttachments({
         return;
       }
 
-      void acceptValidFiles(fileArray, remainingSlots);
+      acceptValidFiles(fileArray, remainingSlots);
     },
     [maxCount, reservedCount, images.length, acceptValidFiles]
   );
