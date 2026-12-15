@@ -18,7 +18,7 @@ const CheckboxWithState = (args: any) => {
 const meta = {
   title: 'Shared/UI/Atoms/Checkbox',
   component: Checkbox,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     checked: {
       control: 'boolean',

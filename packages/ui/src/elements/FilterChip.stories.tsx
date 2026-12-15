@@ -6,7 +6,7 @@ import { FilterChip } from '@baechan/ui/elements/FilterChip';
 const meta = {
   title: 'Shared/UI/Elements/FilterChip',
   component: FilterChip,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     label: { control: 'text' },
     isActive: { control: 'boolean' },

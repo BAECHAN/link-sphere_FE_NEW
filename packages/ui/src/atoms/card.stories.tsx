@@ -15,7 +15,7 @@ import { Label } from '@baechan/ui/atoms/label';
 const meta = {
   title: 'Shared/UI/Atoms/Card',
   component: Card,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
 } satisfies Meta<typeof Card>;
 
 /* eslint-disable import/no-default-export */

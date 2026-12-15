@@ -4,7 +4,7 @@ import { LinkThumbnail } from '@baechan/ui/atoms/link-thumbnail';
 const meta = {
   title: 'Shared/UI/Atoms/LinkThumbnail',
   component: LinkThumbnail,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     src: { control: 'text' },
     alt: { control: 'text' },

@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-11-19
+> **마지막 검토**: 2026-12-15 (§18 "Storybook 스토리"의 상태 태그만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -1675,6 +1675,11 @@ features·widgets에는 지금 스토리가 없다 — 하나뿐이던 `Widgets/
   `eslint.config.js`가 그 바로 뒤에서 이 규칙을 다시 켠다.
   그래서 스토리에서 훅을 쓸 때는 `render` 화살표 함수 안이 아니라 PascalCase 컴포넌트 안에서 쓴다(예: `dropdown-menu.stories.tsx`의 `ControlledComponent`).
   계획과 업계 사례는 [`docs/plans/2026-11-18-storybook-story-name-lint.md`](plans/2026-11-18-storybook-story-name-lint.md)에 있다.
+
+**상태 태그**: 공용 UI 패키지(`packages/ui`)의 스토리는 meta의 `tags`에 상태를 하나 적는다
+(`tags: ['autodocs', 'experimental']`). CI가 Storybook을 빌드한 뒤 `scripts/check-story-status.js`로
+스토리마다 정확히 하나인지 본다. 앱 쪽 스토리에는 적지 않는다. 상태의 뜻과 보이는 자리는
+[`DESIGN-SYSTEM-PRINCIPLES.md`](./DESIGN-SYSTEM-PRINCIPLES.md#4-상태-단계) §4에 있다.
 
 **허용 범위**: 레이어가 아니라 "Provider 없이 렌더되는가"로 가른다. props만으로 그려지는
 컴포넌트(React Query·라우터·auth 컨텍스트가 필요 없는 것 — 전역 Zustand 스토어는 Provider가

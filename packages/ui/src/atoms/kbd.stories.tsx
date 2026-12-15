@@ -4,7 +4,7 @@ import { Kbd, KbdGroup } from '@baechan/ui/atoms/kbd';
 const meta = {
   title: 'Shared/UI/Atoms/Kbd',
   component: Kbd,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     className: { control: 'text' },
   },

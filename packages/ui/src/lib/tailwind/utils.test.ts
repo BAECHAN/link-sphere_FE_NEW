@@ -145,17 +145,4 @@ describe('cn()의 의미 색 병합', () => {
     expect(cn('text-screen-title', asClass(name))).toBe(`text-screen-title ${asClass(name)}`);
     expect(cn(asClass(name), 'text-micro')).toBe(`${asClass(name)} text-micro`);
   });
-
-  // 쓰는 곳을 옮기는 동안 부품의 옛 이름과 쓰는 쪽의 새 이름이 섞인다(PR 7, 5단계). 옛 이름 클래스도 조각을 이어 만든다 -
-  // 예제 앱이 쓰지 않는 옛 이름이 있다
-  it('옛 shadcn 이름과 새 이름도 같은 속성이면 뒤에 온 쪽만 남는다', () => {
-    const fg = ofKind('fg')[0] ?? '';
-    const bg = ofKind('bg')[0] ?? '';
-    const stroke = ofKind('stroke')[0] ?? '';
-    const shadcnClass = (utility: string, name: string) => [utility, name].join('-');
-
-    expect(cn(shadcnClass('text', 'muted-foreground'), asClass(fg))).toBe(asClass(fg));
-    expect(cn(asClass(bg), shadcnClass('bg', 'background'))).toBe(shadcnClass('bg', 'background'));
-    expect(cn(shadcnClass('border', 'border'), asClass(stroke))).toBe(asClass(stroke));
-  });
 });

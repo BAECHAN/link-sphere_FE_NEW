@@ -14,7 +14,7 @@ import {
 const meta = {
   title: 'Shared/UI/Atoms/Sonner',
   component: Toaster,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   parameters: {
     // 문서 페이지는 스토리를 한 화면에 함께 그리는데, sonner 토스트 저장소는 페이지에 하나라 한 스토리에서 띄운 토스트가
     // 모든 스토리의 Toaster에 떴다. 스토리마다 iframe으로 그려 저장소를 나눈다 - iframe에서는 컨트롤이 스토리를 갱신하지

@@ -9,7 +9,7 @@ import { Button } from '@baechan/ui/atoms/button';
 const meta = {
   title: 'Shared/UI/Elements/Dialog/ImageViewer',
   component: ImageViewer,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   args: {
     open: false,
     images: [],

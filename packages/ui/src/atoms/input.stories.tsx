@@ -11,7 +11,7 @@ import { Input } from '@baechan/ui/atoms/input';
 const meta = {
   title: 'Shared/UI/Atoms/Input',
   component: Input,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     type: {
       control: 'select',

@@ -6,7 +6,7 @@ import { Button } from '@baechan/ui/atoms/button';
 const meta = {
   title: 'Shared/UI/Elements/TooltipWrapper',
   component: TooltipWrapper,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   decorators: [
     (Story) => (
       <TooltipProvider>

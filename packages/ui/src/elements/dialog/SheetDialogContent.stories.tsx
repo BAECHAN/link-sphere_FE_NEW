@@ -12,7 +12,7 @@ import { Button } from '@baechan/ui/atoms/button';
 const meta = {
   title: 'Shared/UI/Elements/Dialog/SheetDialogContent',
   component: SheetDialogContent,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   args: {
     isMobile: false,
   },

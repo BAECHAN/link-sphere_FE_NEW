@@ -5,7 +5,7 @@ import { PasswordInput } from '@baechan/ui/elements/PasswordInput';
 const meta = {
   title: 'Shared/UI/Elements/PasswordInput',
   component: PasswordInput,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     placeholder: { control: 'text' },
     disabled: { control: 'boolean' },

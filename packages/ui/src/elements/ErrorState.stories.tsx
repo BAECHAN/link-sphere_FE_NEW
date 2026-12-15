@@ -4,7 +4,7 @@ import { ErrorState } from '@baechan/ui/elements/ErrorState';
 const meta = {
   title: 'Shared/UI/Elements/ErrorState',
   component: ErrorState,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     className: { control: 'text' },
   },

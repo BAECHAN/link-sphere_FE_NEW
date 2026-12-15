@@ -6,7 +6,7 @@ import { Heart, Bookmark, Share2, ThumbsUp } from 'lucide-react';
 const meta = {
   title: 'Shared/UI/Elements/ActionButton',
   component: ActionButton,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     label: { control: 'text' },
     className: { control: 'text' },

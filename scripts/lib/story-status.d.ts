@@ -1,0 +1,12 @@
+// scripts/는 tsconfig 밖 평문 JS라, src/의 테스트가 import할 때 쓰는 타입 선언(story-status.js와 함께 고친다)
+interface StoryIndexEntry {
+  importPath: string;
+  name: string;
+  tags: string[];
+}
+
+export const STATUS_TAGS: string[];
+export function checkStoryStatus(index: { entries: Record<string, StoryIndexEntry> }): {
+  checked: number;
+  problems: string[];
+};

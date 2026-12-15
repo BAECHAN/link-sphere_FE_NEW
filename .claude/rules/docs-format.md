@@ -2,12 +2,13 @@
 paths:
   - 'docs/**/*.md'
   - 'README.md'
+  - 'packages/ui/README.md'
   - 'CHANGELOG.md'
 ---
 
 # 문서 형식 규칙
 
-> 이 파일은 `docs/**/*.md`·`README.md`·`CHANGELOG.md`를 읽거나 쓸 때만 붙는다(2026-11-16, `.claude/CLAUDE.md`에서 옮김).
+> 이 파일은 `docs/**/*.md`·`README.md`·`CHANGELOG.md`·`packages/ui/README.md`를 읽거나 쓸 때만 붙는다(2026-11-16, `.claude/CLAUDE.md`에서 옮김).
 > 인용·기록의 원칙은 공통 지침 `~/project/claude-base/CLAUDE.md` "기록"이 정본이고, 여기에는 이 레포의 문서 위치·분류·
 > 내부 순서와 인용 예시만 둔다. 새 문서는 Write 뒤에야 이 규칙이 붙으므로, 만들기 전에 같은 폴더의 문서를 하나 읽는다.
 
@@ -15,7 +16,10 @@ paths:
 
 루트에는 `README.md`·`CHANGELOG.md`만 둔다 — GitHub 생태계에서 관례적으로 루트에 두는
 특수 파일(LICENSE·CONTRIBUTING과 같은 급)이고, CHANGELOG는 Keep a Changelog 스펙 자체가
-루트 배치를 표준으로 규정한다. 그 외 모든 문서(아키텍처, 배포 가이드, 테스트 가이드,
+루트 배치를 표준으로 규정한다. `packages/ui/README.md`도 예외다 — npm은 README가
+_"패키지의 루트 디렉터리에 있어야 한다"_ (번역, [npm 문서](https://docs.npmjs.com/about-package-readme-files))고 하고 패키지
+페이지에 보여 준다. 이 파일은 패키지를 설치해 쓰는 바깥 독자용이라 저장소 안 사정을 적지 않고, 링크는 전체 주소로
+적는다. 그 외 모든 문서(아키텍처, 배포 가이드, 테스트 가이드,
 버전 호환 매트릭스 등)는 전부 `docs/`에 둔다.
 
 ### docs/ 내부 분류

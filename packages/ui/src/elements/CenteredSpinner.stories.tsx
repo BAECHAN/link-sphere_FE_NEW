@@ -4,7 +4,7 @@ import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 const meta = {
   title: 'Shared/UI/Elements/CenteredSpinner',
   component: CenteredSpinner,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   parameters: {
     docs: {
       description: {

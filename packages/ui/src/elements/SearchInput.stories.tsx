@@ -5,7 +5,7 @@ import { SearchInput } from '@baechan/ui/elements/SearchInput';
 const meta = {
   title: 'Shared/UI/Elements/SearchInput',
   component: SearchInput,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'experimental'],
   argTypes: {
     placeholder: { control: 'text' },
     shortcut: { control: 'text' },
