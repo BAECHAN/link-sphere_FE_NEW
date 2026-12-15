@@ -30,9 +30,9 @@ auditConfig:
     # @grpc/grpc-js <1.13.6 — gRPC 서버가 클라이언트 인증서를 검사할 때 생기는 문제. 앱이 쓰지 않는
     # Firestore(@firebase/firestore가 ~1.9.0으로 묶음)를 따라 설치될 뿐이고, 앱은 firebase/app·
     # firebase/messaging만 import해 빌드 결과물에 grpc 코드가 없다(2026-11-12 dist 검색 0건).
-    # firebase를 올려도 풀리지 않는다 — 최신 firebase 13.3.0이 쓰는 @firebase/firestore 4.20.0도
-    # @grpc/grpc-js ~1.9.0으로 묶는다(2026-11-15 `npm view`). @firebase/firestore가 그 핀을 풀어
-    # 1.13.6 이상이 깔리면 지운다.
+    # 지금 쓰는 firebase 12.19.0에서는 락만 올려 풀 수 없고 메이저를 올려야 한다 — firebase 13.5.1이 쓰는
+    # @firebase/firestore 4.21.0부터 @grpc/grpc-js ~1.14.7로 묶는다(고친 버전 1.14.5 이상, 2026-12-15
+    # `npm view`. 13.3.0의 4.20.0은 아직 ~1.9.0이었다). firebase를 13.5.1 이상으로 올리면 지운다.
     - GHSA-m9gg-hp2v-232j
     # react-router >=6.0.0 <7.18.3 — 경로 매칭(matchPath·matchRoutes)의 뒤 슬래시 처리가 일부러 만든 경로에서
     # CPU를 오래 쓴다(ReDoS, 2026-12-01 공개). 권고는 영향이 경로 매칭이 도는 곳에서 생긴다고 쓴다. 이 앱은
