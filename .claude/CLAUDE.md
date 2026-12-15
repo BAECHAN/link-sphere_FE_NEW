@@ -82,8 +82,10 @@
 - **Never** 확인 이슈(라벨 `manual-check`가 붙은 GitHub 이슈)에 답 댓글을 쓰거나, 닫거나, 본문·라벨을 고치지 않는다 → 답은
   확인한 사람이 직접 적고, 닫는 것은 검사 워크플로(`manual-check.yml`)가 한다. 사람이 직접 해 봐야 하는 확인(실기기·화면
   키보드·체감)이 남으면 본문을 `pnpm check:manual-issue <본문 파일>`로 확인한 뒤 `gh issue create --label manual-check`로
-  확인 이슈를 연다. 대화에서 들은 "확인했어"는 증거로 치지 않고, 이슈에 단계별로 적어 달라고 안내한다. 실패한 단계의
-  분석·수정은 새 이슈·PR에서 `Refs #번호`로 건다(형식·판정 규칙: `docs/MANUAL-CHECK.md`, 2026-11-24 사용자 결정)
+  확인 이슈를 연다. 단계는 실기기로만 알 수 있는 1~2개로 줄이고 자동 테스트가 본 동작은 넣지 않는다. 대화에서 들은
+  "확인했어"는 증거로 치지 않고, 이슈에 `빌드:` 줄과 `통과` 한마디를 적어 달라고 안내한다 — 기기나 보인 모습은 묻지 않고 실패한
+  단계만 무엇이 달랐는지 받는다(2026-12-15 사용자 결정). 실패한 단계의 분석·수정은 새 이슈·PR에서 `Refs #번호`로
+  건다(형식·판정 규칙: `docs/MANUAL-CHECK.md`, 2026-11-24 사용자 결정)
 - **Never** native `confirm()` → 항상 `useAlertDialog` + `openConfirm` 사용
 - **Never** API 레이어 건너뛰기 → API 호출은 반드시 `.api.ts` 에서만. transport(`shared/api/client.ts`)를 빼면 `.api.ts` 밖의
   `fetch`는 정적 파일을 읽는 `version.util.ts`(`/index.html`)·`build-info.util.ts`(`/version.json`) 2곳뿐이다
