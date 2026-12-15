@@ -1012,6 +1012,7 @@ describe('useLikePostMutation', () => {
       queryKey: postKeys.list(),
       queryFn: () => Promise.reject(new Error('목록 조회 실패')),
       initialPageParam: 0,
+      getNextPageParam: () => undefined,
     });
     expect(queryClient.getQueryState(postKeys.list())?.status).toBe('error');
     expect(queryClient.getQueryData(postKeys.list())).toBeUndefined();
