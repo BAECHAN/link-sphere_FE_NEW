@@ -1,4 +1,9 @@
 ### 2026-12-15 (FE)
+- 모바일 환경에서의 사용자 경험 향상을 위한 입력 필드 제어 로직 개선
+로그:
+- feat(post): 터치 기기에서 링크를 붙여 넣으면 화면 키보드 닫기 ([#724](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/724))
+
+### 2026-12-15 (FE)
 - 의존성 업데이트를 통한 보안 취약점 해결 및 빌드 안정성 강화
 로그:
 - build(deps): cross-spawn·minimatch를 락에서 올려 Dependabot 알림 4건을 닫음 ([#722](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/722))
