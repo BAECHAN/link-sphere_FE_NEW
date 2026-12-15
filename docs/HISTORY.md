@@ -1,4 +1,7 @@
 ### 2026-12-15 (FE)
+- 이미지 업로드 방식 개선을 위한 사전 작업 및 SVG 업로드 제한 처리 ([#734](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/734))
+
+### 2026-12-15 (FE)
 - 공용 UI 컴포넌트 상태 관리 로직 구현 및 패키지 문서화 완료 ([#733](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/733))
 
 ### 2026-12-15 (FE)
