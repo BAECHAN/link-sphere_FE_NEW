@@ -18,7 +18,7 @@ const BUTTON_VARIANTS = [
   'link',
 ] as const;
 
-// 훅을 쓰는 부품은 모두 이 클라이언트 경계 아래에서 그린다
+// 이 앱이 훅(useTheme)을 쓰거나 이벤트 함수를 넘기는 예를 모은 클라이언트 경계다
 export function Showcase() {
   const { setTheme } = useTheme();
 

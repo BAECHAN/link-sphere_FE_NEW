@@ -1,0 +1,128 @@
+// 포장본(packages/ui/dist)이 받는 쪽에서 쓸 수 있는 모양인지 본다(`pnpm pack:ui`, CI "공용 UI 포장본 검사와 예제 앱 빌드").
+// 빌드는 성공해도 조용히 틀릴 수 있는 것만 본다. 묶음 전체의 형식은 이어서 도는 publint·attw가 본다.
+// 배경: docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "포장본(dist)"
+import { existsSync, globSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import ts from 'typescript';
+
+const PACKAGE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SRC_DIR = path.join(PACKAGE_DIR, 'src');
+const DIST_DIR = path.join(PACKAGE_DIR, 'dist');
+const SOURCE_CONDITION = '@baechan/source';
+const manifest = JSON.parse(readFileSync(path.join(PACKAGE_DIR, 'package.json'), 'utf8'));
+
+const problems = [];
+
+/** 포장본에 들어가야 하는 원본. 스토리·테스트·테스트 도구·타입 선언 파일은 뺀다(vite.config.ts의 진입점과 같다) */
+const sources = globSync('**/*.{ts,tsx}', {
+  cwd: SRC_DIR,
+  exclude: ['**/*.stories.tsx', '**/*.test.{ts,tsx}', 'test/**'],
+});
+const distFiles = new Set(globSync('**/*.{js,ts}', { cwd: DIST_DIR }));
+
+// 1. 원본마다 .js와 .d.ts가 하나씩 있고, 그 밖의 파일(스토리·테스트·묶여 들어온 외부 패키지)이 없다
+for (const source of sources) {
+  const name = source.replace(/\.tsx?$/, '');
+
+  for (const output of [`${name}.js`, `${name}.d.ts`]) {
+    if (!distFiles.delete(output)) {
+      problems.push(`dist/${output}가 없습니다(원본 src/${source}).`);
+    }
+  }
+}
+
+for (const extra of distFiles) {
+  problems.push(`dist/${extra}에 맞는 원본이 없습니다. 묶음에 들어가면 안 되는 파일입니다.`);
+}
+
+// 2. 부품·Provider(.tsx)에만 첫 줄에 'use client'가 있다
+for (const source of sources) {
+  const output = path.join(DIST_DIR, source.replace(/\.tsx?$/, '.js'));
+
+  if (!existsSync(output)) {
+    continue;
+  }
+
+  const hasDirective = /^(['"])use client\1;?\n/.test(readFileSync(output, 'utf8'));
+
+  if (hasDirective !== source.endsWith('.tsx')) {
+    problems.push(
+      hasDirective
+        ? `src/${source}의 포장본에 'use client'가 있습니다. 서버 컴포넌트가 값을 읽지 못합니다.`
+        : `src/${source}의 포장본 첫 줄에 'use client'가 없습니다.`
+    );
+  }
+}
+
+// 3. 외부 패키지 import(타입 포함)는 모두 package.json에 선언돼 있다 - 빠뜨리면 받는 쪽에서 해석되지 않는다
+const declared = new Set([
+  manifest.name,
+  ...Object.keys(manifest.dependencies),
+  ...Object.keys(manifest.peerDependencies),
+]);
+
+for (const file of globSync('**/*.{js,ts}', { cwd: DIST_DIR })) {
+  const { importedFiles } = ts.preProcessFile(readFileSync(path.join(DIST_DIR, file), 'utf8'));
+
+  for (const { fileName } of importedFiles) {
+    if (fileName.startsWith('.')) {
+      continue;
+    }
+
+    const packageName = fileName
+      .split('/')
+      .slice(0, fileName.startsWith('@') ? 2 : 1)
+      .join('/');
+
+    if (!declared.has(packageName)) {
+      problems.push(
+        `dist/${file}가 가져오는 ${packageName}이 packages/ui/package.json의 dependencies·peerDependencies에 없습니다.`
+      );
+    }
+  }
+}
+
+// 4. 공개 경로(exports)가 가리키는 파일이 있다
+for (const [subpath, target] of Object.entries(manifest.exports)) {
+  const files = typeof target === 'string' ? [target] : Object.values(target);
+
+  for (const file of files) {
+    // `*`는 하위 폴더까지 맞는다(`./elements/*` → elements/form/FormInput)
+    if (globSync(file.replace('*', '**/*'), { cwd: PACKAGE_DIR }).length === 0) {
+      problems.push(`exports의 "${subpath}"가 가리키는 ${file}이 없습니다.`);
+    }
+  }
+}
+
+// 5. 묶음에 실리는 공개 경로(publishConfig.exports, pnpm pack이 exports 자리에 넣는다)는 exports에서 개발용 조건만 뺀 것이다.
+//    원본(src)은 묶음에 없어 그 조건을 남기면 없는 파일을 가리킨다
+const publicExports = Object.fromEntries(
+  Object.entries(manifest.exports).map(([subpath, target]) => [
+    subpath,
+    typeof target === 'string'
+      ? target
+      : Object.fromEntries(
+          Object.entries(target).filter(([condition]) => condition !== SOURCE_CONDITION)
+        ),
+  ])
+);
+
+if (JSON.stringify(publicExports) !== JSON.stringify(manifest.publishConfig.exports)) {
+  problems.push(
+    `package.json의 publishConfig.exports가 exports에서 "${SOURCE_CONDITION}"만 뺀 것과 다릅니다. 두 곳을 함께 고칩니다(순서도 같게).`
+  );
+}
+
+if (sources.length === 0) {
+  problems.push('원본을 하나도 찾지 못했습니다. 검사 경로가 깨졌을 수 있습니다.');
+}
+
+if (problems.length > 0) {
+  console.error(problems.map((problem) => `- ${problem}`).join('\n'));
+  console.error(`\n포장본 검사 실패 ${problems.length}건`);
+  process.exit(1);
+}
+
+console.log(`포장본 검사 통과 (원본 ${sources.length}개)`);

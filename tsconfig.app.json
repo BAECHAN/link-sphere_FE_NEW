@@ -10,6 +10,8 @@
 
     /* Bundler mode */
     "moduleResolution": "bundler",
+    /* 공용 UI 패키지(@baechan/ui)의 타입을 포장본이 아니라 원본으로 읽는다(vite.config.ts와 같은 이유) */
+    "customConditions": ["@baechan/source"],
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "moduleDetection": "force",

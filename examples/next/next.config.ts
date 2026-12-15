@@ -1,10 +1,7 @@
 import type { NextConfig } from 'next';
 
-// @baechan/ui는 링크가 아니라 복사본(package.json의 dependenciesMeta injected)으로 node_modules 안에 깔린다. Next는
-// node_modules 안의 TS 소스를 변환하지 않아 여기 적는다
-// (https://nextjs.org/docs/app/api-reference/config/next-config-js/transpilePackages "When you need it")
-const nextConfig: NextConfig = {
-  transpilePackages: ['@baechan/ui'],
-};
+// 패키지를 변환하라는 설정(transpilePackages)을 적지 않는다 - @baechan/ui는 빌드된 포장본(dist)을 내놓는다. 이 앱이 설정
+// 없이 빌드되는지가 포장본이 쓸 만한지의 증거다(docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "예제 앱")
+const nextConfig: NextConfig = {};
 
 export default nextConfig;

@@ -964,12 +964,13 @@ Playwright는 `fullyParallel` 워커마다 config 파일을 각자 다시 평가
 31121로 건너뛰어버려, 그 워커의 테스트만 아무도 안 띄운 포트로 요청을 보내 전부
 실패한다(2026-09-24 CI 실측 — 57건 전부 `net::ERR_CONNECTION_REFUSED`). 그래서 포트
 선택은 `scripts/pick-e2e-port.js`가 playwright 프로세스 시작 **전에 딱 한 번만** 하고
-(`package.json`의 `test:e2e`: `E2E_SERVER_PORT=$(node scripts/pick-e2e-port.js) playwright test`),
+(`package.json`의 `test:e2e`: `E2E_SERVER_PORT=$(node scripts/pick-e2e-port.js) … playwright test`),
 그 값을 `E2E_SERVER_PORT` 환경변수로 넘기면 모든 워커가 OS 프로세스 상속으로 같은 값을
 받는다. `playwright.config.ts`는 이 환경변수를 읽기만 하고(`scripts/pick-e2e-port.js`를
 거치지 않고 `pnpm exec playwright test`를 직접 실행하는 경우에만 대역의 첫 포트로
 폴백), `--strictPort`로 그 사이 레이스가 나도 조용히 잘못된 서버에 붙는 대신 즉시
-실패하게 한다.
+실패하게 한다. 2026-12-15부터는 직접 실행하면 공용 UI 패키지를 원본으로 읽는 조건도 빠져
+패키지를 import하는 스펙이 실패한다. `pnpm test:e2e`를 쓴다([원칙 문서 §1.5](./DESIGN-SYSTEM-PRINCIPLES.md#원본과-포장본)).
 
 **빈 포트를 루프백 주소마다 따로 보는 이유** — 2026-11-04까지 `pick-e2e-port.js`는 호스트 없이(모든 주소에) 묶어
 보고 성공하면 "비었다"고 판정했다. 그런데 e2e vite는 host를 주지 않아 `localhost`에만 묶인다(vite 6.4.1
@@ -1243,7 +1244,7 @@ checkout은 `fetch-depth: 2`다. Playwright의 `--only-changed`는 쓰지 않는
 available"_ 라고 명시한다(우리가 정한 값이 아니라 라이브러리 기본값이라 버전이
 바뀌면 달라질 수 있다 — 실제 포트는 명령 실행 시 터미널 출력으로 확인한다).
 **재실행 후에도 서버를 새로 켤 필요는 없다** — 같은 폴더를 계속 서빙 중이므로
-`pnpm test:e2e`(또는 `pnpm exec playwright test`)를 다시 돌려 리포트 파일이 갱신되면,
+`pnpm test:e2e`를 다시 돌려 리포트 파일이 갱신되면,
 브라우저 탭에서 새로고침만 해도 최신 결과가 보인다(2026-09-10, 예전 실행 시점의
 리포트를 보고 있어 스펙이 일부만 보인다고 헷갈렸던 사례 — 서버를 새로 켜는 게 아니라
 새로고침이 빠져 있었다).
@@ -1251,8 +1252,8 @@ available"_ 라고 명시한다(우리가 정한 값이 아니라 라이브러�
 **브라우저 창으로 직접 보고 싶을 때**:
 
 ```bash
-pnpm exec playwright test --headed   # 실제 Chromium 창이 뜨고 클릭하는 걸 그대로 본다
-pnpm exec playwright test --ui       # Playwright UI 모드 — 스텝별 타임라인을 되감아가며 확인, 가장 자세히 보고 싶을 때 추천
+pnpm test:e2e --headed    # 실제 Chromium 창이 뜨고 클릭하는 걸 그대로 본다
+pnpm test:e2e --ui        # Playwright UI 모드 — 스텝별 타임라인을 되감아가며 확인, 가장 자세히 보고 싶을 때 추천
 ```
 
 **느린 속도로 녹화해서 IDE 탭에서 재생하고 싶을 때** — 기본 설정(`use.video:

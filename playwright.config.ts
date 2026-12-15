@@ -13,7 +13,8 @@ import { E2E_SERVER_PORT_RANGE_START } from './dev-server.config';
 // ERR_CONNECTION_REFUSED). 포트 선택은 scripts/pick-e2e-port.js가 playwright 프로세스
 // 시작 전에 딱 한 번만 하고(package.json의 test:e2e), 그 값을 E2E_SERVER_PORT 환경변수로
 // 넘기면 모든 워커가 OS 프로세스 상속으로 같은 값을 받는다. 그 스크립트를 거치지 않고
-// (예: `pnpm exec playwright test`) 직접 실행하는 경우에만 대역의 첫 포트로 폴백한다.
+// (예: `pnpm exec playwright test`) 직접 실행하는 경우에만 대역의 첫 포트로 폴백한다. 다만 직접 실행하면 공용 UI
+// 패키지를 원본으로 읽는 조건(test:e2e의 NODE_OPTIONS)도 없어, 패키지를 import하는 스펙은 실패한다.
 const e2eServerPort = Number(process.env.E2E_SERVER_PORT ?? E2E_SERVER_PORT_RANGE_START);
 const baseURL = `http://localhost:${e2eServerPort}`;
 

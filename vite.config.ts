@@ -2,7 +2,7 @@ import { execSync } from 'child_process';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import dayjs from 'dayjs';
-import { defineConfig, loadEnv } from 'vite';
+import { defaultClientConditions, defineConfig, loadEnv } from 'vite';
 import mkcert from 'vite-plugin-mkcert';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { DEV_SERVER_PORT } from './dev-server.config';
@@ -197,6 +197,9 @@ export default defineConfig(({ mode }) => {
       alias: {
         '@': path.resolve(__dirname, './src'),
       },
+      // 공용 UI 패키지(@baechan/ui)를 포장본(packages/ui/dist)이 아니라 원본(packages/ui/src)으로 읽는다. 이 조건을 읽는
+      // 도구의 목록은 docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "원본과 포장본". 적으면 기본값이 바뀌어 기본 조건도 함께 적는다
+      conditions: ['@baechan/source', ...defaultClientConditions],
     },
     define: {
       __BUILD_INFO__: JSON.stringify(bundledBuildInfo),

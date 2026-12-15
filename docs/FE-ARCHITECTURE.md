@@ -111,6 +111,7 @@ flowchart TD
 | `custom-design-system/no-app-import-in-generic-ui`                                                             | 범용 공용 UI 부품(공용 UI 패키지와, `src/shared/ui`에서 앱 전용 목록 밖의 파일)이 앱 모듈(`@/`)이나 라우터를 import. 앱 전용 목록은 `scripts/lib/ui-boundary-rule.js`의 `APP_ONLY_UI_FILES`, 스토리·테스트는 제외. 본체는 `scripts/lib/`(`DESIGN-SYSTEM-PRINCIPLES.md` §3)                                                                    |
 | `custom-design-system/cva-variant-keys`                                                                        | `src/shared/ui`·`packages/ui/src`(스토리·테스트 제외)의 cva `variants`에 `variant`·`size`·`tone` 밖의 축 이름, `variant` 없이 혼자 있는 `tone`. 본체는 `scripts/lib/`, cva 없이 직접 받는 속성 이름은 못 잡음(`DESIGN-SYSTEM-PRINCIPLES.md` §1.4)                                                                                             |
 | `custom-design-system/classname-last`                                                                          | `src/shared/ui`·`packages/ui/src`(스토리·테스트 제외)에서 `cn()`의 맨 뒤가 아닌 자리에 둔 `className`, 같은 파일의 cva 함수에 넘긴 `className`·`class`. 본체는 `scripts/lib/`, `className`을 다른 이름으로 넘기면 못 잡음(`DESIGN-SYSTEM-PRINCIPLES.md` §1.4)                                                                                 |
+| `custom-design-system/no-use-client`                                                                           | `packages/ui/src` 소스에 적은 `'use client'`. 포장본을 만들 때 `.tsx` 파일에 자동으로 붙는다(`DESIGN-SYSTEM-PRINCIPLES.md` §1.5 "포장본(dist)")                                                                                                                                                                                               |
 | `custom-tailwind/no-raw-color`                                                                                 | black/white/명명 팔레트(gray-500 등) 리터럴 색상 클래스 금지 — 토큰 CSS(`packages/ui/src/styles/tokens.css`)·`globals.css` 디자인 토큰 클래스만 허용. 본체는 `scripts/lib/`, 의미 색 이름 안의 마디(`neutral` 등)는 원색으로 보지 않음, 하이픈으로 이어진 유틸리티는 통째로 적음(`DESIGN-SYSTEM.md` §5 "색 이름")                             |
 | `custom-tailwind/semantic-color-kind`                                                                          | 의미 색의 종류와 유틸리티의 속성이 어긋난 짝 금지 — 글자 유틸리티에는 `fg`, 배경에는 `bg`, 테두리·링·외곽선·구분선에는 `stroke`로 시작하는 색만. 본체는 `scripts/lib/`, 옛 shadcn 이름과 SVG `fill`·`stroke`는 보지 않음(`DESIGN-SYSTEM.md` §5 "색 이름")                                                                                     |
 | `custom-tailwind/no-legacy-color`                                                                              | `src`·`packages/ui/src`·`examples/next/app`(스토리·테스트 포함)에서 지운 옛 shadcn 색 이름 클래스 금지 — 새 의미 색 이름만. 별칭을 2026-12-01에 지워 옛 이름은 CSS를 만들지 않는다. 목록(27개)은 규칙 파일에 고정했고 단위 테스트가 개수와 토큰 목록에 없음을 봄. 본체는 `scripts/lib/`(`DESIGN-SYSTEM.md` §5 "색 이름")                      |
@@ -355,10 +356,12 @@ src/
 
 ```
 packages/ui/
-├── package.json                 # @baechan/ui — 빌드 없이 TS 소스를 내보낸다(exports), private
+├── package.json                 # @baechan/ui — 이 저장소에는 TS 원본, 밖에는 포장본(dist)을 내보낸다(exports), private
+├── vite.config.ts               # 포장본(dist)의 JS 빌드. 타입 선언은 tsconfig.build.json
 ├── vitest.config.ts             # 앱 setup 없이 도는 패키지 전용 테스트 프로젝트(src/test/setup.ts)
 ├── tokens/                      # 토큰 원본(DTCG 형식 JSON, 사람이 고친다). 고친 뒤 저장소 루트에서 pnpm tokens
 ├── scripts/build-tokens.js      # 원본 → styles/tokens.gen.css, generated/tokens.gen.ts (DESIGN-SYSTEM.md §5)
+├── scripts/check-dist.js        # 포장본 검사(pnpm pack:ui)
 └── src/
     ├── atoms/                   # CVA 기반 Shadcn 기본 컴포넌트
     ├── elements/                # 조합 컴포넌트, form/(React Hook Form 입력칸), dialog/(확인창·시트·이미지 확대 창)
@@ -381,12 +384,12 @@ packages/ui/
 ```
 examples/next/                   # @baechan/ui-example — Next.js App Router + React 19
 ├── package.json                 # @baechan/ui를 복사본으로 깐다(dependenciesMeta.injected)
-├── next.config.ts               # transpilePackages에 @baechan/ui
+├── next.config.ts
 └── app/
     ├── globals.css              # tailwindcss 다음에 패키지 CSS 한 줄
-    ├── layout.tsx, page.tsx     # 서버 컴포넌트(Button만 직접 그린다)
+    ├── layout.tsx, page.tsx     # 서버 컴포넌트(부품 두 개를 직접 그린다)
     ├── providers.tsx            # 클라이언트 경계 — 테마·문구·툴팁 Provider, Toaster
-    └── showcase.tsx             # 클라이언트 경계 — 훅을 쓰는 부품
+    └── showcase.tsx             # 클라이언트 경계 — 이벤트 함수를 넘기거나 훅을 쓰는 예
 ```
 
 레이어에 속하지 않는 최상위 디렉터리도 있다 — `src/mocks/`(MSW `handlers/`·`fixtures/`),
@@ -1713,8 +1716,8 @@ pnpm test:mutation  # StrykerJS 변이 테스트 (stryker.config.json, docs/TEST
 pnpm perf:lh        # Lighthouse CI — 공개 페이지 (lighthouserc.cjs, docs/PERFORMANCE.md)
 pnpm perf:lh:auth   # Lighthouse CI — 로그인 필요 페이지 (lighthouserc.auth.cjs, LH_TEST_PASSWORD 필요)
 pnpm storybook      # Storybook (port 6006, 공개본은 https://baechan.github.io/link-sphere_FE_NEW/storybook/)
-pnpm --filter @baechan/ui-example build  # 공용 UI 패키지 예제 앱(examples/next) next build — 패키지를 고쳤으면 먼저 pnpm install
-                    # (복사본 설치라서다. docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "예제 앱")
+pnpm pack:ui        # 공용 UI 패키지 포장본(packages/ui/dist) 빌드·검사와 묶음 파일 만들기 (docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "포장본(dist)")
+pnpm build:example  # pack:ui를 마친 뒤 예제 앱(examples/next)에 다시 깔고 next build
 ```
 
 ---

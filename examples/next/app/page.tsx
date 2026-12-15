@@ -1,8 +1,10 @@
 import { Button } from '@baechan/ui/atoms/button';
+import { TooltipWrapper } from '@baechan/ui/elements/TooltipWrapper';
 
 import { Showcase } from './showcase';
 
-// 서버 컴포넌트다. 훅이 없는 부품(Button)은 여기서 바로 그리고, 나머지는 클라이언트 경계(Showcase) 아래에서 그린다
+// 서버 컴포넌트다. 패키지 부품은 포장본에 'use client'가 붙어 있어 훅을 쓰는 것(TooltipWrapper)도 여기서 바로 그린다.
+// 이벤트 함수를 넘기거나 이 앱이 훅을 쓰는 예는 클라이언트 경계(Showcase) 아래에 둔다
 export default function Page() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-8 p-8">
@@ -14,9 +16,14 @@ export default function Page() {
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-section-title">서버 컴포넌트에서 그린 Button</h2>
-        <div>
+        <h2 className="text-section-title">서버 컴포넌트에서 그린 부품</h2>
+        <div className="flex gap-2">
           <Button variant="outline">서버에서 그림</Button>
+          <TooltipWrapper content="훅을 쓰는 부품도 서버 컴포넌트에서 그린다" disabled>
+            <Button variant="outline" disabled>
+              이유가 있는 비활성 버튼
+            </Button>
+          </TooltipWrapper>
         </div>
       </section>
 
