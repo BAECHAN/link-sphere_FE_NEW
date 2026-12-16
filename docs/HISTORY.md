@@ -1,3 +1,6 @@
+### 2026-12-16 (FE)
+- 이미지 콘텐츠 검사 로직을 도입하여 부적절한 이미지 필터링 및 검수 후 공개 처리 기능 구현 ([#738](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/738))
+
 ### 2026-12-16 (BE)
 - 댓글 삭제 시 연관된 검증 완료 이미지의 정리 및 백업 프로세스 구현 ([#239](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/239))
 
