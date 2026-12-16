@@ -1,4 +1,7 @@
 ### 2026-12-16 (BE)
+- 크롤링 프로세스 중 DB 커넥션 점유 문제를 해결하여 리소스 효율성 및 안정성 개선 ([#248](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/248))
+
+### 2026-12-16 (BE)
 - AI 요약 기능 개선: 외부 텍스트 데이터와 시스템 지시문을 분리하고, 보안 및 로그 최적화를 위해 로그 출력에서 데이터 내용을 제외 ([#247](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/247))
 
 ### 2026-12-16 (FE)
