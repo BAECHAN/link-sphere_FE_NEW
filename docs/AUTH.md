@@ -529,10 +529,10 @@ sequenceDiagram
 | 팔찌와 쿠폰이 한 세트       | BE `member_sessions` 한 행에 access·refresh가 함께 | BE `TableMemberSession.kt`                                 |
 | 가족                        | 회전 계열(`family_id`, 로그인 한 번)               | BE `TableMemberSession.kt`                                 |
 | 매표소에 가기, 쿠폰 찢기    | `POST /auth/refresh`, 회전(이전 행 폐기)           | BE `MemberSessionService.rotate`                           |
-| "매표소 가는 중" 팻말       | `isRefreshing`                                     | `src/shared/api/client.ts:124`                             |
-| 줄 서서 기다리기            | `refreshSubscribers` 대기열                        | `src/shared/api/client.ts:125`                             |
-| 팔찌 사진                   | `sentToken`(그 요청이 보낸 토큰)                   | `src/shared/api/client.ts:406`(넘기는 곳)                  |
-| 사진과 손목 비교            | `currentToken !== sentToken`                       | `src/shared/api/client.ts:242`                             |
+| "매표소 가는 중" 팻말       | `isRefreshing`                                     | `src/shared/api/client.ts:126`                             |
+| 줄 서서 기다리기            | `refreshSubscribers` 대기열                        | `src/shared/api/client.ts:127`                             |
+| 팔찌 사진                   | `sentToken`(그 요청이 보낸 토큰)                   | `src/shared/api/client.ts:412`(넘기는 곳)                  |
+| 사진과 손목 비교            | `currentToken !== sentToken`                       | `src/shared/api/client.ts:248`                             |
 | 찢은 지 10초 안이면 하나 더 | 회전 유예 `REUSE_LEEWAY`                           | BE `MemberSessionService.isReuseWithinLeeway`              |
 | 퇴장 시 가족 팔찌 전부 회수 | 로그아웃 계열 폐기                                 | BE `MemberSessionService.revokeByRefreshToken`             |
 

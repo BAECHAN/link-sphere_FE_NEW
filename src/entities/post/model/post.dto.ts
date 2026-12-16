@@ -12,6 +12,9 @@ export type PostListResponse = Schemas['PostPageResponse'];
 // BE는 게시글 등록 응답으로 PostResponse를 그대로 돌려준다(PostController.kt:28).
 export type CreatePostResponse = Post;
 
+// PATCH /post/{id} 의 본문. 보낸 칸만 바뀌고, 없거나 null인 칸은 그대로 남는다.
+export type UpdatePostRequest = Schemas['PostUpdateRequest'];
+
 // 작성 중 링크 미리보기(GET /link-preview). 결과는 BE가 10분 캐시해 같은 URL로 등록할 때 재사용한다.
 export type LinkPreview = Schemas['LinkPreviewResponse'];
 

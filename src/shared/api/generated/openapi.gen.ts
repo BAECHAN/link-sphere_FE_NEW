@@ -733,7 +733,7 @@ export interface paths {
     head?: never;
     /**
      * 게시글 수정
-     * @description URL을 바꾸면 크롤링을 다시 한다(10분 안에 미리 본 URL이면 그 결과를 쓴다). 실패: 404 POST_NOT_FOUND · 403 FORBIDDEN(작성자 아님) · 400 INVALID_URL · 400 URL_UNRESOLVABLE · 400 URL_NOT_ALLOWED(URL을 바꾼 경우)
+     * @description 보낸 칸만 바꾼다. 없거나 null인 칸은 그대로 둔다. title에 빈 글자를 보내면 링크에서 제목을 다시 가져오고, categoryIds에 빈 목록을 보내면 모두 지운다. URL을 바꾸면 크롤링을 다시 하고(10분 안에 미리 본 URL이면 그 결과를 쓴다), title을 안 보냈으면 새 링크의 제목을 쓴다. 실패: 404 POST_NOT_FOUND · 403 FORBIDDEN(작성자 아님) · 400 INVALID_URL · 400 URL_UNRESOLVABLE · 400 URL_NOT_ALLOWED(URL을 바꾼 경우)
      */
     patch: operations['updatePost'];
     trace?: never;
@@ -1286,7 +1286,7 @@ export interface components {
     };
     PostUpdateRequest: {
       categoryIds?: number[] | null;
-      isPrivate: boolean;
+      isPrivate?: boolean | null;
       title?: string | null;
       url?: string | null;
     };

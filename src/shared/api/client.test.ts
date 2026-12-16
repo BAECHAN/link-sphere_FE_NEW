@@ -1294,3 +1294,27 @@ describe('ApiClient — 요청 헤더 (CloudFront OAC 대응)', () => {
     expect(capturedHeaders?.get('x-access-token')).toBe('valid-access-token');
   });
 });
+
+describe('요청 본문의 빈 문자열', () => {
+  it.each([
+    { label: '기본은 null로 바꾼다', options: undefined, expected: { title: null } },
+    {
+      label: 'keepEmptyStrings면 그대로 보낸다',
+      options: { keepEmptyStrings: true },
+      expected: { title: '' },
+    },
+  ])('$label', async ({ options, expected }) => {
+    let body: unknown;
+    server.use(
+      http.patch(mswUrl('/post/post-1'), async ({ request }) => {
+        body = await request.json();
+
+        return HttpResponse.json({ status: 200, message: 'ok', data: null, timestamp: '' });
+      })
+    );
+
+    await apiClient.patch('/post/post-1', { title: '' }, options);
+
+    expect(body).toEqual(expected);
+  });
+});

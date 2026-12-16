@@ -16,6 +16,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PostUtil, PostSubmitErrorResolution } from '@/entities/post/utils/post.util';
 import { useLinkPreview } from '@/entities/post/hooks/useLinkPreview';
 import { useSharedTextUrlSplit } from '@/entities/post/hooks/useSharedTextUrlSplit';
+import { PostUpdateUtil } from '@/features/post/update/utils/post-update.util';
 import { useAccount } from '@/entities/account/hooks/useAccount';
 import { useAuthGuard } from '@/entities/auth/hooks/useAuthGuard';
 import { useSignedOutNotice } from '@/entities/auth/hooks/useSignedOutNotice';
@@ -26,11 +27,12 @@ import { useLocation } from 'react-router-dom';
 type PostSubmitFormError = Extract<PostSubmitErrorResolution, { kind: 'form' }>;
 
 // 떠난 뒤 수정이 실패해 토스트의 [다시 수정하기]로 돌아올 때 실리는 입력과 실패 판정(useCreatePost.ts와 같은
-// 이유). 다른 글의 수정 화면에 되살리지 않게 글 id를 함께 싣는다
+// 이유). 다른 글의 수정 화면에 되살리지 않게 글 id를 함께 싣는다. 값은 바꾼 칸만 싣는다 - 안 바꾼 칸까지 되살리면
+// 돌아온 사이 다른 곳에서 바뀐 값을 다시 옛값으로 저장한다
 interface PostUpdateLocationState {
   restoredSubmission?: {
     postId: string;
-    values: UpdatePost;
+    values: Partial<UpdatePost>;
     resolution: PostSubmitErrorResolution;
   };
 }
@@ -59,6 +61,9 @@ export function useUpdatePost(postId: string) {
     defaultValues: { url: '', title: '', categoryIds: [], isPrivate: false },
     mode: 'onChange',
   });
+  // 서버 글로 폼을 처음 채운 값 - 저장할 때 바꾼 칸을 고르는 기준이다. 최신 post와 비교하면 손대지 않은 칸이 바꾼 칸으로
+  // 잡힌다. reset이 갱신하고 keepDefaultValues면 그대로 둔다(react-hook-form 7.92.0 dist/index.esm.mjs:3631 _reset)
+  const { defaultValues: initialValues = {} } = form.formState;
 
   const initializedUrlRef = useRef<string | null>(null);
   const initializedPostIdRef = useRef<string | null>(null);
@@ -83,12 +88,14 @@ export function useUpdatePost(postId: string) {
         return;
       }
 
-      form.reset({
+      const fetchedValues: UpdatePost = {
         url: post.url,
         title: post.title,
         categoryIds: (post.categories?.map((c) => String(c.id)) ?? []) as unknown as number[],
         isPrivate: post.isPrivate,
-      });
+      };
+
+      form.reset(fetchedValues);
       initializedUrlRef.current = post.url;
       initializedPostIdRef.current = post.id;
       wasUrlChangedRef.current = false;
@@ -97,8 +104,10 @@ export function useUpdatePost(postId: string) {
       // 잡고, 머물렀을 때와 같은 안내를 띄운다. URL을 바꾼 채였으면 clearDerivedFieldsOnUrlChange가 되살린 제목·
       // 관심 분야를 비우지 않게 이미 바꾼 것으로 둔다
       if (restoredSubmission?.postId === post.id) {
-        form.reset(restoredSubmission.values, { keepDefaultValues: true });
-        wasUrlChangedRef.current = restoredSubmission.values.url !== post.url;
+        const restoredValues: UpdatePost = { ...fetchedValues, ...restoredSubmission.values };
+
+        form.reset(restoredValues, { keepDefaultValues: true });
+        wasUrlChangedRef.current = restoredValues.url !== post.url;
         showSubmitError(form, setSubmitError, restoredSubmission.resolution);
       }
     },
@@ -209,10 +218,14 @@ export function useUpdatePost(postId: string) {
   async function submitPost(formData: UpdatePost) {
     setSubmitError(null);
     // useCreatePost.ts와 같은 이유 - 떠난 뒤 실패하면 되살릴 폼 값
-    const submittedValues = form.getValues();
+    const submittedValues = PostUpdateUtil.pickChangedFields(initialValues, form.getValues());
+    const { url, ...changedFields } = PostUpdateUtil.pickChangedFields(initialValues, formData);
 
     try {
-      await updatePost({ ...formData, url: UrlUtil.normalizeUrl(formData.url) });
+      await updatePost({
+        ...changedFields,
+        ...(url !== undefined && { url: UrlUtil.normalizeUrl(url) }),
+      });
     } catch (error) {
       // useCreatePost.ts와 같은 이유 - 폼 안 안내는 useSignedOutNotice가 맡는다
       if (ErrorUtil.isSessionExpired(error)) {

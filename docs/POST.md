@@ -8,7 +8,7 @@
 > 파일에서 어떤 API를 부르고 어느 캐시를 어떻게 바꾸는지 안다. "등록 직후 새 글이 안 보인다",
 > "좋아요가 목록에 반영 안 된다" 같은 증상을 받았을 때 어디부터 열어볼지 정할 수 있다.
 >
-> **마지막 검토**: 2026-12-15
+> **마지막 검토**: 2026-12-16
 
 이 앱의 중심 데이터다. 사용자가 링크(URL)를 등록하면 BE가 그 페이지를 크롤링해 제목·설명·
 썸네일을 채우고, 그 뒤 비동기로 AI 요약·태그를 붙인다. FE는 그 결과를 피드(`/post`)에 카드로
@@ -50,7 +50,7 @@ flowchart TD
   CreateOk -->|"그다음 폼에서"| CreateNav["clearNow·reset<br/>navigate /post replace<br/>(응답 전에 떠났으면 이동 안 함)"]
 
   Feed -->|"⋮ 수정"| Edit["수정 /post/edit/:id<br/>GET /post/{id}로 폼 reset"]
-  Edit -->|"제출 → 버튼 '수정 중...'(응답 대기)"| EditReq["PATCH /post/{id} (keepalive)<br/>성공 시 clearNow·goBack<br/>(응답 전에 떠났으면 안 함)<br/>실패 시 폼 유지"]
+  Edit -->|"제출 → 버튼 '수정 중...'(응답 대기)"| EditReq["PATCH /post/{id} (바꾼 칸만, keepalive)<br/>성공 시 clearNow·goBack<br/>(응답 전에 떠났으면 안 함)<br/>실패 시 폼 유지"]
   EditReq -->|"성공"| EditOk["detail setQueryData<br/>목록 setQueriesData 직접 교체<br/>+ detail·list·북마크 폴더 게시글 무효화"]
 
   Feed -->|"⋮ 삭제 → 확인창"| Del["onMutate: 목록·폴더 캐시에서<br/>즉시 제거·카운트 -1"]
@@ -135,18 +135,18 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 `src/entities/post/api/post.api.ts`와 `src/entities/interaction/api/interaction.api.ts` 기준
 (`specClient`의 스펙 경로, `docs/OPENAPI-CODEGEN.md` §5-2).
 
-| 메서드   | 경로                    | FE 함수                | 비고                                                                                   |
-| -------- | ----------------------- | ---------------------- | -------------------------------------------------------------------------------------- |
-| `GET`    | `/post`                 | `fetchPostList`        | `size` + 다음 쪽이면 `cursor` + 값이 있을 때만 `search`·`category`·`filter`·`nickname` |
-| `GET`    | `/post/{id}`            | `fetchPostDetail`      | 비공개(남의 글)·삭제 글은 404                                                          |
-| `POST`   | `/post/{id}/view`       | `recordPostView`       | 상세 화면이 뜰 때 조회 기록. 응답 `{ viewCount }`(BE가 셀지 판단한 뒤의 조회수)        |
-| `POST`   | `/post`                 | `createPost`           | `keepalive: true`, 응답은 `PostResponse` 그대로                                        |
-| `PATCH`  | `/post/{id}`            | `updatePost`           | `keepalive: true`                                                                      |
-| `GET`    | `/link-preview?url=`    | `fetchLinkPreview`     | 작성 중 미리보기. 로그인 전용이라 `/post` 밖에 있다. 회원당 시간 60회                  |
-| `PATCH`  | `/post/{id}/visibility` | `updatePostVisibility` | body `{ isPrivate }`                                                                   |
-| `DELETE` | `/post/{id}`            | `deletePost`           |                                                                                        |
-| `PUT`    | `/post/{id}/like`       | `likePost`             | 좋아요(멱등). 응답 `{ isLiked, likeCount }`                                            |
-| `DELETE` | `/post/{id}/like`       | `unlikePost`           | 좋아요 취소(멱등). 응답은 PUT과 같다. 옛 `POST` 토글은 2026-10-14 제거(BE #92)         |
+| 메서드   | 경로                    | FE 함수                | 비고                                                                                                    |
+| -------- | ----------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/post`                 | `fetchPostList`        | `size` + 다음 쪽이면 `cursor` + 값이 있을 때만 `search`·`category`·`filter`·`nickname`                  |
+| `GET`    | `/post/{id}`            | `fetchPostDetail`      | 비공개(남의 글)·삭제 글은 404                                                                           |
+| `POST`   | `/post/{id}/view`       | `recordPostView`       | 상세 화면이 뜰 때 조회 기록. 응답 `{ viewCount }`(BE가 셀지 판단한 뒤의 조회수)                         |
+| `POST`   | `/post`                 | `createPost`           | `keepalive: true`, 응답은 `PostResponse` 그대로                                                         |
+| `PATCH`  | `/post/{id}`            | `updatePost`           | 바꾼 칸만 싣는다(§5 "수정"). `keepalive: true`, 빈 제목을 `null`로 바꾸지 않는 `keepEmptyStrings: true` |
+| `GET`    | `/link-preview?url=`    | `fetchLinkPreview`     | 작성 중 미리보기. 로그인 전용이라 `/post` 밖에 있다. 회원당 시간 60회                                   |
+| `PATCH`  | `/post/{id}/visibility` | `updatePostVisibility` | body `{ isPrivate }`                                                                                    |
+| `DELETE` | `/post/{id}`            | `deletePost`           |                                                                                                         |
+| `PUT`    | `/post/{id}/like`       | `likePost`             | 좋아요(멱등). 응답 `{ isLiked, likeCount }`                                                             |
+| `DELETE` | `/post/{id}/like`       | `unlikePost`           | 좋아요 취소(멱등). 응답은 PUT과 같다. 옛 `POST` 토글은 2026-10-14 제거(BE #92)                          |
 
 응답 타입은 BE OpenAPI 스펙에서 생성된 `PostResponse`·`PostPageResponse`의 별칭이다
 (`src/entities/post/model/post.dto.ts:8-13`). 생성 파이프라인은
@@ -513,6 +513,16 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   `UpdatePostForm`이 `CenteredSpinner`를 그린다. 처음 받을 때와 아직 고치지 않았을 때(`formState.isDirty`가 false)만
   다시 맞추고, 고치던 중에 글을 다시 불러오면(로그인이 풀린 채 이 화면에 남았다가 다시 로그인한 뒤의 재조회 등)
   고친 값을 덮지 않는다(2026-10-28, [`AUTH.md`](./AUTH.md) §8-I).
+- **바꾼 칸만 보낸다**(`PostUpdateUtil.pickChangedFields`, `src/features/post/update/utils/post-update.util.ts`). 서버는
+  안 보낸 칸을 그대로 둔다(BE [#260](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/260)). 전에는 네 칸을 늘 모두 보내,
+  화면을 열어 둔 사이 다른 기기가 비공개로 바꾼 글을 제목만 고쳐도 다시 공개했다(2026-12-16).
+  - 기준은 최신 글이 아니라 **폼을 채운 값**(`formState.defaultValues`)이다. 고치던 중에는 새로 받은 글로 폼을 바꾸지 않으므로,
+    최신 글과 비교하면 손대지 않은 칸이 바꾼 칸으로 잡힌다. 관심 분야는 순서를 빼고 비교한다.
+  - URL을 바꾸면 제목·관심 분야가 처음 값과 같아도 함께 보낸다. 화면이 두 칸을 비운 뒤 새로 쓴 값이기 때문이다.
+  - 제목을 비우면 빈 글자(`""`)를 보낸다. 서버는 `""`를 "링크에서 다시 가져오기", `null`을 "그대로 두기"로 읽는다. 공용 요청
+    코드(`client.ts`)는 빈 글자를 `null`로 바꾸므로 이 요청에만 `keepEmptyStrings`를 켠다(`post.api.ts`의 `updatePost`).
+  - 손대지 않은 칸은 저장하기 전까지 옛값으로 보일 수 있다. 저장하면 최신 값이 보인다. 두 곳에서 같은 칸을 바꾸면 나중에 저장한
+    값이 남는다.
 - **URL을 바꾸면 제목·카테고리를 비운다**(`clearDerivedFieldsOnUrlChange`) — 둘 다 옛 링크 기준이기 때문이다. 초기
   `reset` 직후의 오탐을 막으려 `form.getValues('url')`을 다시 읽어 비교한다.
 - 앞에 글자가 붙은 공유 문구는 작성 9번과 같이 나눈다. URL을 처음 바꾸는 순간 위 규칙이 옛 제목을 비우므로, 그 빈
@@ -800,7 +810,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 조회 기록·조회수 반영        | `src/pages/post/hooks/usePostDetail.ts:87-96`, `src/entities/post/api/post.queries.ts:274-316`의 `applyRecordedViewCount`·`recordPostView`, `src/entities/post/api/post.api.ts:82-84`                                |
 | 떠날 때 실패 정리            | 조건 `src/shared/lib/react-query/unused-failed-query.ts`, 지우는 함수 `post.keys.ts`의 `postRemoveQueries`, 훅 `src/entities/post/hooks/useRemoveErrored*OnLeave.ts`                                                 |
 | 작성 폼 / 제출               | `src/features/post/create/ui/CreatePostForm.tsx`, `src/features/post/create/hooks/useCreatePost.ts`의 `onSubmit`                                                                                                     |
-| 수정 폼 / 제출               | `src/features/post/update/ui/UpdatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`의 `onSubmit`                                                                                                     |
+| 수정 폼 / 제출               | `src/features/post/update/ui/UpdatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`의 `onSubmit`, 보낼 칸 고르기는 `src/features/post/update/utils/post-update.util.ts`                              |
 | 삭제 확인창                  | `src/features/post/delete/hooks/usePostDelete.ts:10-19`                                                                                                                                                              |
 | 좋아요 버튼 / mutation       | `src/features/post/like/ui/LikePostButton.tsx`, `src/features/post/like/hooks/useLikePost.ts`, `src/entities/interaction/api/interaction.queries.ts`의 `useLikePostMutation`, 키·실패 무효화는 `interaction.keys.ts` |
 | 등록 성공 캐시 처리          | `src/entities/post/api/post.queries.ts`의 `useCreatePostMutation`                                                                                                                                                    |
@@ -818,7 +828,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 한 번에 가져오는 게시글 수 변경   | `post.const.ts`의 `POST_PAGE_SIZE`. 북마크 폴더 목록도 `@x/bookmark.ts`로 같은 값을 쓰므로 함께 바뀐다                                                                                                                                             |
 | 무한 스크롤을 더 일찍/늦게 시작   | `usePostList.ts:21`의 `PREFETCH_ROW_LOOKAHEAD`                                                                                                                                                                                                     |
 | 카드 최소 폭·최대 열 수 변경      | `post-card-grid.const.ts`의 `POST_CARD_GRID`(피드·북마크 목록과 스켈레톤이 페이지를 거쳐 같은 값을 받는다). 푸터 줄바꿈 회귀는 `e2e/post-card-footer-layout.spec.ts`가 잡는다                                                                      |
-| 폼 필드 추가                      | `post.schema.ts`의 `createPostSchema`/`updatePostSchema` + `useCreatePost`의 `DEFAULT_VALUES`·`useUpdatePost`의 `form.reset` + 폼 UI + BE 요청 DTO                                                                                                 |
+| 폼 필드 추가                      | `post.schema.ts`의 `createPostSchema`/`updatePostSchema` + `useCreatePost`의 `DEFAULT_VALUES`·`useUpdatePost`의 `form.reset` + 수정에서 보낼 칸을 고르는 `PostUpdateUtil.pickChangedFields` + 폼 UI + BE 요청 DTO                                  |
 | 새 mutation 뒤에 post 캐시 갱신   | 자기 엔티티 `.keys.ts`에 `handle<Event>Success`를 만들고 그 안에서 `postInvalidateQueries.*`를 `@x/<엔티티>.ts` 경유로 호출(§6 표 참고)                                                                                                            |
 | 카드에 소유자 전용 메뉴 항목 추가 | `PostCard.tsx`의 `KebabMenu` 안 + 동작은 `usePostCard.ts`                                                                                                                                                                                          |
 | 등록·수정 성공/실패 문구 변경     | `TEXTS.messages.success.postCreated`·`postUpdated`, 실패 원인별 문구는 `TEXTS.messages.error.postSubmit.*`(`src/shared/config/texts.ts`, 이메일 미인증·WAF 차단·로그인 필요는 공용 `TEXTS.messages.error.*`), 분류는 `PostUtil.resolveSubmitError` |
@@ -835,10 +845,11 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
   맨 앞 삽입·필터 목록 미변경, 삭제 시 폴더 카운트·미분류 카운트 감소·폴더 캐시 전용 글 처리·
   실패 롤백
 - `src/entities/post/model/post.schema.test.ts`(18) — 필수·선택 필드, `file://` 등 스킴 거부
-- `src/features/post/update/hooks/useUpdatePost.test.tsx`(2) — 초기 로드 시 제목·카테고리 유지,
-  URL 변경 시 비움
+- `src/features/post/update/hooks/useUpdatePost.test.tsx` — 초기 로드 시 제목·카테고리 유지,
+  URL 변경 시 비움. 바꾼 칸만 보내는 것은 2026-12-16에 더했다(같은 파일과
+  `src/features/post/update/utils/post-update.util.test.ts`)
 - `src/features/post/create/hooks/useCreatePost.guard.test.tsx`(9)·
-  `src/features/post/update/hooks/useUpdatePost.guard.test.tsx`(4) — 저장 중 이탈 확인창과 응답이 겹치는
+  `src/features/post/update/hooks/useUpdatePost.guard.test.tsx` — 저장 중 이탈 확인창과 응답이 겹치는
   경우(2026-10-21 추가, 목록은 [`UNSAVED-CHANGES-GUARD.md`](./UNSAVED-CHANGES-GUARD.md) §9가 정본)
 - `src/widgets/post/post-list/hooks/usePostList.test.tsx`(5),
   `src/widgets/post/post-list/ui/PostListFilter.test.tsx`(3),

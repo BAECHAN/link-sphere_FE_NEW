@@ -26,7 +26,7 @@ import {
   Post,
   PostListRequest,
   PostListResponse,
-  UpdatePost,
+  UpdatePostRequest,
 } from '@/entities/post/model/post.schema';
 import { TEXTS } from '@/shared/config/texts';
 import { IdempotencyKeyUtil } from '@/shared/utils/idempotency-key.util';
@@ -496,7 +496,7 @@ export const useUpdatePostMutation = (postId: string) => {
   return useMutation({
     mutationKey: postMutationKeys.update(postId),
     retry: shouldRetryIdempotentMutation,
-    mutationFn: async (payload: UpdatePost, context) => {
+    mutationFn: async (payload: UpdatePostRequest, context) => {
       assertMutationAuthEpochUnchanged(context);
 
       return await postApi.updatePost(postId, payload);

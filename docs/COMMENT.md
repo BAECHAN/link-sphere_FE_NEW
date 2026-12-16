@@ -232,7 +232,7 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
 전송 상한이다. 값이 지금으로 정해진 경위는 §10을 본다.
 
 그래도 WAF에 막히면 403이 HTML로 온다. `client.ts`는 JSON 파싱에 실패한 403을
-`EDGE_BLOCKED`로 분류하고(`src/shared/api/client.ts:96-105`), 댓글 폼은
+`EDGE_BLOCKED`로 분류하고(`src/shared/api/client.ts:98-107`), 댓글 폼은
 `CommentUtil.resolveSubmitError`가 이 코드를 "보안 정책에 막혔다"는 문구로 바꿔 버튼 위에
 남긴다(아래 "실패 안내"). 전역 토스트를 쓰는 다른 화면은 토스트 판정이 같은 문구를
 `meta.errorMessage`보다 먼저 고른다(`src/shared/lib/react-query/config/error-toast.ts`의 `resolveErrorToast` 중
@@ -1201,7 +1201,7 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 한글 기준 글자 수·카운터        | `comment.util.ts`의 `countHangulEquivalentChars`, `packages/ui/src/elements/CharacterCount.tsx`의 `CharacterCount`                                                                                           |
 | 고르는 순간 올리기·지우기       | `uploadImageAndGetUrl.ts`의 `startImageUpload`·`discardUploadedImages`, 부르는 곳은 두 폼 훅의 `onFilesAdded`와 `useImageAttachments.ts`의 `clearImage`·`discardAllImages`                                   |
 | 업로드 단계 실패 분류           | `src/shared/lib/upload/uploadImageAndGetUrl.ts`의 `toImageUploadError`, 문구는 `ErrorUtil.resolveImageUploadMessage`                                                                                         |
-| WAF 403 분류·문구               | `src/shared/api/client.ts:96-105`, `src/shared/lib/react-query/config/error-toast.ts`의 `resolveErrorToast`(`EDGE_BLOCKED` 분기)                                                                             |
+| WAF 403 분류·문구               | `src/shared/api/client.ts:98-107`, `src/shared/lib/react-query/config/error-toast.ts`의 `resolveErrorToast`(`EDGE_BLOCKED` 분기)                                                                             |
 | 내 댓글 목록·카드               | `src/widgets/comment/my-comment-list/ui/MyCommentList.tsx:12-59`, `src/widgets/comment/my-comment-list/ui/MyCommentCard.tsx`의 `MyCommentCard`                                                               |
 | 떠날 때 실패 정리               | `comment.keys.ts`의 `commentRemoveQueries`, `src/entities/comment/hooks/useRemoveErrored*OnLeave.ts`                                                                                                         |
 | UI 문구                         | `src/shared/config/texts.ts`의 `TEXTS.comment`                                                                                                                                                               |
