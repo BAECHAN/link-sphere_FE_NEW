@@ -4,7 +4,7 @@ import { EmptyState } from '@baechan/ui/elements/EmptyState';
 const meta = {
   title: 'Shared/UI/Elements/EmptyState',
   component: EmptyState,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     className: { control: 'text' },
   },

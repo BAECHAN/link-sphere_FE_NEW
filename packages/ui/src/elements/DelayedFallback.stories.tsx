@@ -5,7 +5,7 @@ import { Skeleton } from '@baechan/ui/atoms/skeleton';
 const meta = {
   title: 'Shared/UI/Elements/DelayedFallback',
   component: DelayedFallback,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     className: { control: 'text' },
     delay: { control: 'number' },

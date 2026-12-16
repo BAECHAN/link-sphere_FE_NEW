@@ -5,7 +5,7 @@ import { SearchInput } from '@baechan/ui/elements/SearchInput';
 const meta = {
   title: 'Shared/UI/Elements/SearchInput',
   component: SearchInput,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     placeholder: { control: 'text' },
     disabled: { control: 'boolean' },

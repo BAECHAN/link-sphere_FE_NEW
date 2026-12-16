@@ -1,6 +1,6 @@
 {
   "name": "@baechan/ui",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "React와 Tailwind CSS v4로 만든 공용 UI 부품과 디자인 토큰",
   "license": "Apache-2.0",
   "homepage": "https://baechan.github.io/link-sphere_FE_NEW/storybook/",
@@ -13,7 +13,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json",
-    "check-pack": "node scripts/check-dist.js && pnpm pack --out node_modules/.tmp/baechan-ui.tgz && publint run node_modules/.tmp/baechan-ui.tgz --strict && attw node_modules/.tmp/baechan-ui.tgz --profile esm-only --exclude-entrypoints styles.css --include-entrypoints atoms/button elements/form/FormInput layouts/AuthLayout lib/toast/toast recipes/button.recipe.gen",
+    "check-pack": "node scripts/check-dist.js && pnpm pack --out node_modules/.tmp/baechan-ui.tgz && publint run node_modules/.tmp/baechan-ui.tgz --strict && attw node_modules/.tmp/baechan-ui.tgz --profile esm-only --exclude-entrypoints styles.css --include-entrypoints atoms/button elements/form/FormInput layouts/AuthLayout lib/toast/toast lib/tailwind/utils lib/types/select-option",
     "type-check": "tsc --noEmit",
     "tokens:build": "node scripts/build-tokens.js"
   },
@@ -99,13 +99,17 @@
         "types": "./dist/layouts/*.d.ts",
         "default": "./dist/layouts/*.js"
       },
-      "./lib/*": {
-        "types": "./dist/lib/*.d.ts",
-        "default": "./dist/lib/*.js"
+      "./lib/toast/toast": {
+        "types": "./dist/lib/toast/toast.d.ts",
+        "default": "./dist/lib/toast/toast.js"
       },
-      "./recipes/*": {
-        "types": "./dist/recipes/*.d.ts",
-        "default": "./dist/recipes/*.js"
+      "./lib/tailwind/utils": {
+        "types": "./dist/lib/tailwind/utils.d.ts",
+        "default": "./dist/lib/tailwind/utils.js"
+      },
+      "./lib/types/select-option": {
+        "types": "./dist/lib/types/select-option.d.ts",
+        "default": "./dist/lib/types/select-option.js"
       },
       "./texts/UiTextsProvider": {
         "types": "./dist/texts/UiTextsProvider.d.ts",

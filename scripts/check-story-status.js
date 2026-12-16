@@ -21,7 +21,7 @@ if (problems.length > 0) {
     console.error(`- ${problem}`);
   }
 
-  console.error("\n스토리 파일의 meta에 tags: ['experimental']처럼 적습니다.");
+  console.error("\n스토리 파일의 meta에 tags: ['ready']처럼 적습니다.");
   process.exit(1);
 }
 

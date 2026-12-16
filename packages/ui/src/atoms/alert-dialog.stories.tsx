@@ -14,7 +14,7 @@ import { Button } from '@baechan/ui/atoms/button';
 const meta = {
   title: 'Shared/UI/Atoms/AlertDialog',
   component: AlertDialog,
-  tags: ['experimental'],
+  tags: ['ready'],
 } satisfies Meta<typeof AlertDialog>;
 
 /* eslint-disable import/no-default-export */

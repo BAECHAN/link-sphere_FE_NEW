@@ -58,7 +58,7 @@ function FormProviderDecorator(Story: React.ComponentType) {
 const meta = {
   title: 'Shared/UI/Elements/Form/FormField',
   component: FormField,
-  tags: ['experimental'],
+  tags: ['ready'],
   decorators: [FormProviderDecorator],
   args: {
     name: 'folder',

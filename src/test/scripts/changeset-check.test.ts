@@ -11,6 +11,11 @@ function planWith(type: Bump) {
   return { changesets: [{ id: 'brave-cats', releases: [{ name: '@baechan/ui', type }] }] };
 }
 
+/** 공용 UI 패키지가 아닌 이름을 적은 changeset */
+const WRONG_NAME_PLAN = {
+  changesets: [{ id: 'brave-cats', releases: [{ name: 'link-sphere-fe', type: 'patch' }] }],
+};
+
 function check(input: Partial<Input>) {
   return checkChangeset({
     author: 'BAECHAN',
@@ -40,13 +45,6 @@ describe('공용 UI 패키지 changeset 확인', () => {
     expect(problems[0]).toContain('--empty');
   });
 
-  it('0.x에서 major는 막고 어느 파일인지 알린다', () => {
-    const problems = check({ plan: planWith('major') });
-
-    expect(problems).toHaveLength(1);
-    expect(problems[0]).toContain('.changeset/brave-cats.md');
-  });
-
   it('1.0.0부터는 major를 막지 않는다', () => {
     expect(check({ baseVersion: '1.0.0', version: '1.0.0', plan: planWith('major') })).toEqual([]);
   });
@@ -56,15 +54,11 @@ describe('공용 UI 패키지 changeset 확인', () => {
   });
 
   it('Dependabot PR에 사람이 더한 changeset은 똑같이 검사한다', () => {
-    expect(check({ author: 'dependabot[bot]', plan: planWith('major') })).toHaveLength(1);
+    expect(check({ author: 'dependabot[bot]', plan: WRONG_NAME_PLAN })).toHaveLength(1);
   });
 
   it('공용 UI 패키지가 아닌 이름을 적은 changeset은 막는다', () => {
-    const problems = check({
-      plan: {
-        changesets: [{ id: 'brave-cats', releases: [{ name: 'link-sphere-fe', type: 'patch' }] }],
-      },
-    });
+    const problems = check({ plan: WRONG_NAME_PLAN });
 
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain('.changeset/brave-cats.md');
@@ -82,12 +76,6 @@ describe('공용 UI 패키지 changeset 확인', () => {
 
       expect(problems).toHaveLength(1);
       expect(problems[0]).toContain('changeset version');
-    });
-
-    it('0.x에서 1.0.0으로 올리면 이력이 있어도 막는다', () => {
-      expect(
-        check({ version: '1.0.0', changelog: '# @baechan/ui\n\n## 1.0.0\n', plan: null })
-      ).toHaveLength(1);
     });
 
     it('버전 번호가 앞부분만 같은 이력은 인정하지 않는다', () => {

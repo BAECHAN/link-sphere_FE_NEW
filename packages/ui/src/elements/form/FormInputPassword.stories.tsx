@@ -19,7 +19,7 @@ function FormProviderDecorator(Story: React.ComponentType) {
 const meta = {
   title: 'Shared/UI/Elements/Form/FormInputPassword',
   component: FormInputPassword,
-  tags: ['experimental'],
+  tags: ['ready'],
   decorators: [FormProviderDecorator],
   args: {
     name: 'password',

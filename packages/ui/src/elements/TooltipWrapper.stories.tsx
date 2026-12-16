@@ -9,7 +9,7 @@ import { Toaster } from '@baechan/ui/atoms/sonner';
 const meta = {
   title: 'Shared/UI/Elements/TooltipWrapper',
   component: TooltipWrapper,
-  tags: ['experimental'],
+  tags: ['ready'],
   decorators: [
     (Story) => (
       <TooltipProvider>

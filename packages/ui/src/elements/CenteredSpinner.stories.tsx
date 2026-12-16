@@ -4,7 +4,7 @@ import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 const meta = {
   title: 'Shared/UI/Elements/CenteredSpinner',
   component: CenteredSpinner,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     className: { control: 'text' },
     spinnerClassName: { control: 'text' },

@@ -8,7 +8,7 @@ const noop = () => {};
 const meta = {
   title: 'Shared/UI/Elements/DropTargetOverlay',
   component: DropTargetOverlay,
-  tags: ['experimental'],
+  tags: ['ready'],
   args: {
     onDrop: noop,
     onDragOver: noop,

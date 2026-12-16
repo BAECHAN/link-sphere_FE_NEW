@@ -5,7 +5,7 @@ import { LabeledDivider } from '@baechan/ui/atoms/labeled-divider';
 const meta = {
   title: 'Shared/UI/Atoms/LabeledDivider',
   component: LabeledDivider,
-  tags: ['experimental'],
+  tags: ['ready'],
   args: {
     children: '메일이 안 왔나요',
   },

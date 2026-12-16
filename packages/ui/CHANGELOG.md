@@ -1,5 +1,57 @@
 # @baechan/ui
 
+## 1.0.0
+
+### Major Changes
+
+- 첫 안정 버전입니다. 이제 쓰는 쪽에서 고칠 것이 생기는 변경(속성이나 import 경로를 없애거나 이름을 바꾸는 것 등)과 색·간격 같은 겉모습 변경은 주 버전에서만 합니다. 대비가 모자란 것처럼 잘못된 모양을 바로잡는 것은 예외입니다. 자세한 약속은 README의 "버전 약속"에 있습니다.
+
+  쓰라고 만든 경로만 남기고 닫았습니다.
+
+  - `@baechan/ui/recipes/*`는 가져올 수 없습니다. 부품이 안에서 쓰는 클래스 묶음입니다. 링크에 버튼 모양을 입히려면 `@baechan/ui/atoms/button`의 `buttonVariants`를 씁니다.
+  - `@baechan/ui/lib/*`는 `lib/toast/toast`(`toast`), `lib/tailwind/utils`(`cn`), `lib/types/select-option`(`SelectOptionType`)만 남습니다.
+
+### Minor Changes
+
+- 71b6568: `FormField`의 import 경로가 바뀌었습니다. `@baechan/ui/elements/form/_base/FormField`를 `@baechan/ui/elements/form/FormField`로 고칩니다. 속성과 동작은 그대로입니다.
+
+  elements와 layouts 부품의 속성에도 설명을 달았습니다. 편집기에서 속성 위에 마우스를 올리면 무엇을 정하는 속성인지와 기본값이 보입니다.
+
+- 35c2ad8: 키보드 초점과 화면 낭독기가 읽는 이름을 고쳤습니다.
+
+  - `Dialog`·`AlertDialog`로 만든 모든 창은 닫히면 초점이 열기 직전에 있던 곳으로 돌아갑니다. 메뉴 항목으로 열었으면 메뉴를 연 버튼으로 갑니다. `onCloseAutoFocus`에서 `preventDefault()`를 부르면 직접 정할 수 있습니다.
+  - 닫기 버튼이 없는 `AlertDialog`는 열릴 때 초점이 창 안의 첫 버튼으로 갑니다.
+  - `ImageViewer`는 첫 장이나 마지막 장에 닿아 누르던 버튼이 막히면 반대쪽 버튼으로, `BackToTopButton`은 누르면 페이지 맨 앞으로 초점을 옮깁니다.
+  - `ImageAttachmentPreviews`는 하나를 빼면 다음 빼기 버튼으로, 맨 뒤를 뺐으면 그 앞 버튼으로 초점을 옮깁니다. 마지막 하나를 빼면 부품이 사라지므로 쓰는 쪽에서 옮겨야 합니다. 이때 쓰도록 `ImageAttachmentButton`이 `ref`를 받습니다.
+  - `FormCheckbox`와 `FormCheckboxGroup`은 오류 글을 화면 낭독기가 함께 읽게 잇고, 검증에 걸리면 초점을 받습니다. `FormCheckbox`는 안내 글도 잇고, 검증에 걸리면 테두리가 빨갛게 바뀝니다. `FormCheckboxGroup`은 `label`을 묶음의 이름으로 알립니다.
+  - `LinkThumbnail`은 이미지를 받지 못해도 `alt`를 읽습니다.
+  - 메뉴 조각에 `inset={false}`를 넘기면 들여 쓰지 않습니다.
+
+- 0b41d4a: `FormInput`과 `FormInputPassword`의 안내 글과 오류 글을 화면 낭독기가 입력칸과 함께 읽습니다. 검증에 걸리면 입력칸에 `aria-invalid`가 켜집니다. 직접 넘긴 `aria-describedby`는 함께 이어지고, 직접 넘긴 `aria-invalid`는 그 값이 쓰입니다.
+
+  오류가 난 칸에 초점이 있을 때의 모양이 바뀝니다. 진한 빨강 고리 대신 `Input`과 같은 빨강 테두리와 옅은 고리가 보입니다.
+
+- 5238fa7: `ImageAttachmentPreviews`가 사진마다의 상태를 받습니다(`statuses`). `uploading`이면 사진을 어둡게 덮고 도는 표시를, `rejected`이면 빨간 테두리와 경고 아이콘을 보입니다. 넘기지 않으면 지금과 같습니다.
+
+  문구 묶음 `UiTexts`에 `imageAttachmentField.uploadingAt`과 `imageAttachmentField.rejectedAt`이 생겼습니다. 문구를 직접 만들어 넘기는 앱은 두 값을 더해야 합니다.
+
+- f92f05b: 1.0.0 전에 이름과 모양을 정리했습니다. 쓰고 있다면 아래처럼 고칩니다.
+
+  - `KebabMenu`의 `className`이 펼쳐지는 메뉴가 아니라 ⋮ 버튼에 붙습니다. 버튼에 쓰던 `triggerClassName`은 `className`으로, 메뉴에 쓰던 `className`은 `contentClassName`으로 바꿉니다.
+  - `SearchInput`의 `shortcut`과 `@baechan/ui/lib/hooks/useKeydown`을 없앴습니다. 단축키가 필요하면 쓰는 쪽에서 글쇠를 듣고 `ref`로 초점을 줍니다.
+  - 문구 묶음 `UiTexts`에서 `authLayout`과 `errorLayout`을 빼고 `toaster.region`을 더했습니다. 문구를 직접 적었다면 고치고, `KO_UI_TEXTS`를 그대로 넘겼다면 할 일이 없습니다.
+  - `Toaster`를 `UiTextsProvider` 안에 둡니다. 밖에 두면 오류가 납니다. 토스트 영역과 닫기 버튼의 이름을 영어 대신 문구 묶음의 글로 읽습니다.
+  - `Button`·`Badge`·`FeaturedIcon`의 `variant`와 `Button`의 `size`에 `null`을 넘길 수 없습니다. 넘기지 않으면 기본값이 쓰입니다.
+  - `DropdownMenuItem`의 `variant`는 `default`와 `destructive`만 받습니다. 나머지 값은 `default`와 모양이 같았습니다.
+  - `PasswordInput`은 `onClear`와 `hasValue`를 받지 않습니다. 지우기 버튼이 비밀번호를 보는 버튼과 겹쳤습니다.
+
+  `Checkbox`에 `checked="indeterminate"`를 주면 가로줄이 보입니다. 전에는 바탕 없이 체크 표시만 보였습니다.
+
+### Patch Changes
+
+- 90c5f24: 나머지 atoms 부품의 속성에도 설명을 달았습니다. `Checkbox`·`Select`·`DropdownMenu`·`Tooltip`처럼 편집기에서 속성 위에 마우스를 올리면 무엇을 정하는 속성인지와 기본값이 보입니다.
+- 8a6b3fd: `Button`·`Dialog`·`FormInput`의 속성에 설명을 달았습니다. 편집기에서 속성 위에 마우스를 올리면 무엇을 정하는 속성인지와 기본값이 보입니다.
+
 ## 0.1.1
 
 ### Patch Changes

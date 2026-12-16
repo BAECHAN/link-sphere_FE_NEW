@@ -356,7 +356,7 @@ src/
 
 ```
 packages/ui/
-├── package.json                 # @baechan/ui — 이 저장소에는 TS 원본, 밖에는 포장본(dist)을 내보낸다(exports), private
+├── package.json                 # @baechan/ui — 이 저장소에는 TS 원본, 밖에는 포장본(dist)을 내보낸다(exports)
 ├── vite.config.ts               # 포장본(dist)의 JS 빌드. 타입 선언은 tsconfig.build.json
 ├── vitest.config.ts             # 앱 setup 없이 도는 패키지 전용 테스트 프로젝트(src/test/setup.ts)
 ├── tokens/                      # 토큰 원본(DTCG 형식 JSON, 사람이 고친다). 고친 뒤 저장소 루트에서 pnpm tokens
@@ -1684,7 +1684,7 @@ features·widgets에는 지금 스토리가 없다 — 하나뿐이던 `Widgets/
   계획과 업계 사례는 [`docs/plans/2026-11-18-storybook-story-name-lint.md`](plans/2026-11-18-storybook-story-name-lint.md)에 있다.
 
 **상태 태그**: 공용 UI 패키지(`packages/ui`)의 스토리는 meta의 `tags`에 상태를 하나 적는다
-(`tags: ['experimental']`). CI가 Storybook을 빌드한 뒤 `scripts/check-story-status.js`로
+(`tags: ['ready']`). CI가 Storybook을 빌드한 뒤 `scripts/check-story-status.js`로
 스토리마다 정확히 하나인지 본다. 앱 쪽 스토리에는 적지 않는다. 상태의 뜻과 보이는 자리는
 [`DESIGN-SYSTEM-PRINCIPLES.md`](./DESIGN-SYSTEM-PRINCIPLES.md#4-상태-단계) §4에 있다.
 

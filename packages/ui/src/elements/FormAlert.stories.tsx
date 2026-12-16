@@ -6,7 +6,7 @@ import { FormAlert } from '@baechan/ui/elements/FormAlert';
 const meta = {
   title: 'Shared/UI/Elements/FormAlert',
   component: FormAlert,
-  tags: ['experimental'],
+  tags: ['ready'],
   args: {
     children: '요청이 많아 잠시 막혔어요. 약 15분 뒤 다시 시도해 주세요.',
   },

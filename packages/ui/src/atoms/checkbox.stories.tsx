@@ -18,7 +18,7 @@ const CheckboxWithState = (args: React.ComponentProps<typeof Checkbox>) => {
 const meta = {
   title: 'Shared/UI/Atoms/Checkbox',
   component: Checkbox,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     checked: {
       control: 'boolean',

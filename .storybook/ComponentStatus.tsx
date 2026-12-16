@@ -11,16 +11,16 @@ export function ComponentStatus() {
   // 문서 페이지의 바탕은 다크 토글과 상관없이 흰색이다. 우리 글자 색을 물려받으면 다크에서 흰 바탕에 흰 글자가 된다
   const { color } = useTheme();
 
-  if (!preparedMeta.tags.includes('experimental')) {
+  if (!preparedMeta.tags.includes('ready')) {
     return null;
   }
 
   return (
     <Unstyled>
       <div className="mb-4 flex items-center gap-2">
-        <Badge variant="secondary">Experimental</Badge>
+        <Badge variant="secondary">Ready</Badge>
         <span className="text-sm" style={{ color: color.defaultText }}>
-          0.x 동안에는 속성과 모양이 바뀔 수 있어요.
+          쓰던 코드가 깨지거나 모양이 달라지는 변경은 주 버전에서만 해요.
         </span>
       </div>
     </Unstyled>

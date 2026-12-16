@@ -16,7 +16,7 @@ import { X } from 'lucide-react';
 const meta = {
   title: 'Shared/UI/Atoms/Card',
   component: Card,
-  tags: ['experimental'],
+  tags: ['ready'],
 } satisfies Meta<typeof Card>;
 
 /* eslint-disable import/no-default-export */
