@@ -4,7 +4,7 @@ import { ActionChip } from '@baechan/ui/elements/ActionChip';
 const meta = {
   title: 'Shared/UI/Elements/ActionChip',
   component: ActionChip,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     label: { control: 'text' },
   },
@@ -20,22 +20,22 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const CategoryColors: Story = {
+export const Colors: Story = {
   render: () => (
     <div className="flex flex-wrap gap-between-chips">
       <ActionChip
         label="개발"
-        labelClassName="border-transparent bg-category-1 text-category-1-foreground"
+        labelClassName="bg-bg-informative-solid text-fg-on-informative-solid"
         onClick={() => {}}
       />
       <ActionChip
         label="디자인"
-        labelClassName="border-transparent bg-category-2 text-category-2-foreground"
+        labelClassName="bg-bg-positive-solid text-fg-on-positive-solid"
         onClick={() => {}}
       />
       <ActionChip
         label="AI"
-        labelClassName="border-transparent bg-category-3 text-category-3-foreground"
+        labelClassName="bg-bg-neutral-weak text-fg-neutral"
         onClick={() => {}}
       />
     </div>

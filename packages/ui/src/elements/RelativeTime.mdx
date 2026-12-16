@@ -1,0 +1,71 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { RelativeTime } from './RelativeTime';
+import * as RelativeTimeStories from './RelativeTime.stories';
+
+<Meta of={RelativeTimeStories} />
+
+# RelativeTime
+
+<ComponentStatus />
+
+"방금 전", "3분 전"처럼 시간이 지나면 스스로 바뀌는 글이에요. 페이지를 열어 둔 채로도 글이 멈추지 않아요.
+
+<Canvas of={RelativeTimeStories.Default} />
+
+## 쓰는 법
+
+시각을 글로 바꾸는 함수를 `format`으로 넘겨요. 함수는 기준 시각과 지금 시각을 받아요.
+
+```tsx
+import { RelativeTime } from '@baechan/ui/elements/RelativeTime';
+
+function formatAgo(date: Date, now: number) {
+  const minutes = Math.floor((now - date.getTime()) / 60_000);
+
+  if (minutes < 1) {
+    return '방금 전';
+  }
+
+  return minutes < 60 ? `${minutes}분 전` : date.toLocaleDateString('ko-KR');
+}
+
+<RelativeTime date={post.createdAt} format={formatAgo} />;
+```
+
+지금 시각은 꼭 `now`로 계산해요. 함수 안에서 시계를 따로 읽으면 화면과 어긋날 수 있어요.
+
+## 예제
+
+### 몇 분 전
+
+<Canvas of={RelativeTimeStories.MinutesAgo} />
+
+### 몇 시간 전
+
+<Canvas of={RelativeTimeStories.HoursAgo} />
+
+### 오래된 시각
+
+어느 시점부터 날짜로 바꿀지는 `format`이 정해요.
+
+<Canvas of={RelativeTimeStories.DaysAgo} />
+
+## 가이드라인
+
+- **초 단위로 바뀌어야 하는 글에는 쓰지 않아요.** 1분마다 다시 계산해요. 다른 탭을 보는 동안에는 멈췄다가, 돌아오면 바로 맞춰요.
+- **지난 시각과 앞으로 올 시각을 모두 쓸 수 있어요.** 어떤 말로 바꿀지는 `format`이 정해요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 화면의 글을 그대로 읽어요. 1분마다 바뀌어도 그때마다 읽지 않아요.
+
+**쓰는 쪽에서 할 것**
+
+- 정확한 시각도 알려야 하면 `<time dateTime="…">`으로 감싸요.
+
+## 속성
+
+<ArgTypes of={RelativeTime} />

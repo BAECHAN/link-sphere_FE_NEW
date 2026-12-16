@@ -7,7 +7,7 @@ import { Button } from '@baechan/ui/atoms/button';
 const meta = {
   title: 'Shared/UI/Elements/Dialog/AlertDialog/GlobalAlertDialogs',
   component: GlobalAlertDialogs,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
 } satisfies Meta<typeof GlobalAlertDialogs>;
 
 /* eslint-disable import/no-default-export */
@@ -23,22 +23,22 @@ function AlertDemo() {
         variant="outline"
         onClick={() =>
           openAlert({
-            title: '알림',
-            message: '작업이 완료되었습니다.',
+            title: '저장했어요',
+            message: '바뀐 내용은 다음에 열 때부터 보여요.',
           })
         }
       >
-        Simple Alert 열기
+        알림창 열기
       </Button>
       <Button
         variant="outline"
         onClick={() =>
           openAlert({
-            message: '제목 없이 메시지만 표시됩니다.',
+            message: '제목 없이 글만 보일 수도 있어요.',
           })
         }
       >
-        No-title Alert 열기
+        제목 없는 알림창 열기
       </Button>
     </div>
   );
@@ -59,14 +59,14 @@ function ConfirmDemo() {
         variant="outline"
         onClick={() =>
           openConfirm({
-            title: '삭제 확인',
-            message: '정말로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.',
+            title: '글을 삭제할까요?',
+            message: '삭제한 글은 되돌릴 수 없어요.',
             confirmText: '삭제',
             cancelText: '취소',
           })
         }
       >
-        Confirm 열기
+        확인창 열기
       </Button>
     </div>
   );
@@ -77,7 +77,7 @@ export const Confirm: Story = {
   // 실제 브라우저에서만 볼 수 있는 자리·색을 본다. DOM 순서·Enter·Esc·X는 단위 테스트
   // (GlobalAlertDialogs.test.tsx "기본 규칙")가 본다.
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Confirm 열기' }));
+    await userEvent.click(canvas.getByRole('button', { name: '확인창 열기' }));
 
     // 확인창은 body로 포털돼 canvas 밖에 그려진다
     const dialog = await within(document.body).findByRole('alertdialog');
@@ -107,21 +107,21 @@ function MultipleAlertDialogsDemo() {
     <div className="flex flex-wrap gap-3">
       <GlobalAlertDialogs />
       <Button variant="outline" onClick={() => openAlert({ message: '첫 번째 알림' })}>
-        Alert 1
+        알림 1
       </Button>
       <Button variant="outline" onClick={() => openAlert({ message: '두 번째 알림' })}>
-        Alert 2
+        알림 2
       </Button>
       <Button
         variant="outline"
         onClick={() =>
           openConfirm({
-            title: '확인',
-            message: '계속하시겠습니까?',
+            title: '계속할까요?',
+            message: '지금까지 적은 내용은 남아 있어요.',
           })
         }
       >
-        Confirm
+        확인
       </Button>
     </div>
   );

@@ -4,16 +4,18 @@ import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
 import { LOADING_INDICATOR_DELAY_MS } from '@baechan/ui/lib/config/timing';
 
 export interface CenteredSpinnerProps {
+  /** 감싸는 요소에 더할 클래스예요. */
   className?: string;
+  /** 도는 아이콘에 더할 클래스예요. 기본 크기는 40px이에요. */
   spinnerClassName?: string;
+  /**
+   * 나타나기 전에 기다리는 시간(밀리초)이에요. 그 전에 끝나면 아예 보이지 않아요.
+   * @default 500
+   */
   delay?: number;
 }
 
-/**
- * 부모 요소의 중앙에 스피너를 표시하는 컴포넌트(부모를 덮지 않는다)
- * useDelayedLoading을 적용하여 짧은 로딩 시 깜빡임을 방지합니다.
- * 자체적으로 지연 게이트를 갖고 있으므로 DelayedFallback으로 다시 감싸지 않는다.
- */
+/** 감싸는 요소의 가운데에 로딩 표시를 보여요. 금방 끝나면 보이지 않아 깜빡이지 않아요. */
 export function CenteredSpinner({
   className,
   spinnerClassName,

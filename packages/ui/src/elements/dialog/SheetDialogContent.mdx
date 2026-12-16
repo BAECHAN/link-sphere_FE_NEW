@@ -1,0 +1,89 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../../.storybook/ComponentStatus';
+import { SheetDialogContent } from './SheetDialogContent';
+import * as SheetDialogContentStories from './SheetDialogContent.stories';
+
+<Meta of={SheetDialogContentStories} />
+
+# SheetDialogContent
+
+<ComponentStatus />
+
+폰에서는 화면 아래에서 올라오는 시트로, 넓은 화면에서는 가운데 창으로 보이는 [Dialog](?path=/docs/shared-ui-atoms-dialog--docs)의 내용이에요. 목록에서 하나를 고르는 창에 써요.
+
+<Canvas of={SheetDialogContentStories.MobileBottomSheet} />
+
+## 쓰는 법
+
+`Dialog`의 `DialogContent` 자리에 넣어요. 나머지 조각은 `Dialog`의 것을 그대로 써요.
+
+```tsx
+import {
+  Dialog,
+  DialogClose,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@baechan/ui/atoms/dialog';
+import { Button } from '@baechan/ui/atoms/button';
+import { SheetDialogContent } from '@baechan/ui/elements/dialog/SheetDialogContent';
+
+<Dialog>
+  <DialogTrigger asChild>
+    <Button variant="outline">폴더 고르기</Button>
+  </DialogTrigger>
+  <SheetDialogContent isMobile={isMobile}>
+    <DialogHeader className="border-b p-4">
+      <DialogTitle>폴더 고르기</DialogTitle>
+      <DialogDescription>링크를 담을 폴더를 골라요.</DialogDescription>
+    </DialogHeader>
+    <ul className="min-h-0 overflow-y-auto">…</ul>
+    <div className="border-t p-3">
+      <DialogClose asChild>
+        <Button className="w-full">확인</Button>
+      </DialogClose>
+    </div>
+  </SheetDialogContent>
+</Dialog>;
+```
+
+화면 폭을 스스로 재지 않아요. 폰인지는 쓰는 쪽이 정해서 `isMobile`로 넘겨요. 안쪽 여백도 없으니 조각마다 `p-4`처럼 적어요.
+
+## 예제
+
+### 가운데 창
+
+`isMobile={false}`예요.
+
+<Canvas of={SheetDialogContentStories.Desktop} />
+
+### 긴 목록
+
+시트의 높이는 화면의 70%를 넘지 않아요. 목록에 `min-h-0 overflow-y-auto`를 주면 제목과 버튼은 그대로 있고 목록만 스크롤돼요.
+
+<Canvas of={SheetDialogContentStories.MobileBottomSheetLongContent} />
+
+## 가이드라인
+
+- **폰에서도 가운데에 뜨는 게 나은 짧은 창은 `Dialog`를, 꼭 확인받아야 하는 창은 [AlertDialog](?path=/docs/shared-ui-atoms-alertdialog--docs)를 써요.**
+- **닫는 버튼을 꼭 둬요.** 오른쪽 위의 닫기 버튼이 기본으로는 나오지 않아요. `DialogClose`를 넣거나 `showCloseButton`을 줘요.
+- **끌어내려 닫을 수는 없어요.** 시트 위에 손잡이 모양을 그려 넣지 않아요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 화면 낭독기가 대화상자로 알리고 제목과 설명을 함께 읽어요.
+- Esc 키나 바깥을 눌러 닫혀요. `DialogTrigger`로 연 창은 닫히면 초점이 그 버튼으로 돌아가요.
+- 화면을 돌려 `isMobile`이 바뀌어도 창이 닫히거나 입력한 값이 사라지지 않아요.
+
+**쓰는 쪽에서 할 것**
+
+- `DialogTitle`과 `DialogDescription`은 꼭 넣어요.
+
+## 속성
+
+아래에 없는 속성은 창 본체에 그대로 전달돼요.
+
+<ArgTypes of={SheetDialogContent} />

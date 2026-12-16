@@ -4,13 +4,13 @@ import { BackToTopButton } from '@baechan/ui/elements/BackToTopButton';
 const meta: Meta<typeof BackToTopButton> = {
   title: 'Shared/UI/Elements/BackToTopButton',
   component: BackToTopButton,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   decorators: [
     (Story) => (
       <div className="min-h-[200vh] w-full p-4">
         <div className="bg-bg-neutral-muted p-4 rounded-lg">
           <p className="text-sm text-fg-neutral-muted">
-            아래로 스크롤하여 BackToTopButton 버튼을 확인하세요. (300px 이상 스크롤 시 노출)
+            아래로 300px 넘게 내리면 오른쪽 아래에 버튼이 나타나요.
           </p>
         </div>
         <Story />

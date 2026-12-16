@@ -9,41 +9,6 @@ import { checkStoryDocs, DOCGEN_OPTIONS } from './lib/story-docs.js';
 const SOURCE = 'packages/ui/src';
 const STORY = '.stories.tsx';
 
-// 아직 문서를 쓰지 않은 부품. 문서를 쓰는 PR에서 지우고, 비면 이 목록과 notYet을 없앤다
-// (docs/plans/2026-12-16-design-system-docs-stage4.md)
-const NOT_YET = [
-  'elements/ActionButton',
-  'elements/ActionChip',
-  'elements/BackToTopButton',
-  'elements/CenteredSpinner',
-  'elements/CharacterCount',
-  'elements/DelayedFallback',
-  'elements/DropTargetOverlay',
-  'elements/EditButton',
-  'elements/EmptyState',
-  'elements/ErrorState',
-  'elements/FilterChip',
-  'elements/FormAlert',
-  'elements/ImageAttachmentButton',
-  'elements/ImageAttachmentPreviews',
-  'elements/KebabMenu',
-  'elements/LoadMoreError',
-  'elements/PasswordInput',
-  'elements/RelativeTime',
-  'elements/SearchInput',
-  'elements/ToggleButton',
-  'elements/TooltipWrapper',
-  'elements/dialog/SheetDialogContent',
-  'elements/dialog/alert-dialog/GlobalAlertDialogs',
-  'elements/dialog/image-viewer/ImageViewer',
-  'elements/form/FormCheckbox',
-  'elements/form/FormCheckboxGroup',
-  'elements/form/FormInputPassword',
-  'elements/form/_base/FormField',
-  'layouts/AuthLayout',
-  'layouts/ErrorLayout',
-];
-
 const names = fs
   .readdirSync(SOURCE, { recursive: true })
   .filter((file) => file.endsWith(STORY))
@@ -73,7 +38,6 @@ const { checked, problems } = checkStoryDocs({
         .map(({ displayName, props }) => ({ name: displayName, props: Object.values(props) })),
     };
   }),
-  notYet: NOT_YET,
 });
 
 if (problems.length > 0) {
@@ -86,4 +50,4 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log(`공용 UI 부품 문서 확인 통과(${checked}개, 아직 안 쓴 부품 ${NOT_YET.length}개)`);
+console.log(`공용 UI 부품 문서 확인 통과(${checked}개)`);

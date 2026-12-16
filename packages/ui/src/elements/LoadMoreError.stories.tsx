@@ -5,7 +5,7 @@ import { LoadMoreError } from '@baechan/ui/elements/LoadMoreError';
 const meta = {
   title: 'Shared/UI/Elements/LoadMoreError',
   component: LoadMoreError,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     className: { control: 'text' },
   },
@@ -20,7 +20,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** 받은 카드 아래, 스피너가 있던 자리 */
+// 받은 카드 아래, 스피너가 있던 자리
 export const BelowList: Story = {
   render: (args) => (
     <div className="max-w-sm">

@@ -1,0 +1,65 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { ImageAttachmentButton } from './ImageAttachmentButton';
+import * as ImageAttachmentButtonStories from './ImageAttachmentButton.stories';
+
+<Meta of={ImageAttachmentButtonStories} />
+
+# ImageAttachmentButton
+
+<ComponentStatus />
+
+이미지 파일을 고르는 버튼이에요. 지금 몇 장을 첨부했고 몇 장까지 되는지 함께 보여요. 고른 이미지는 [ImageAttachmentPreviews](?path=/docs/shared-ui-elements-imageattachmentpreviews--docs)가 그려요.
+
+<Canvas of={ImageAttachmentButtonStories.Default} />
+
+## 쓰는 법
+
+첨부한 파일은 쓰는 쪽이 가져요.
+
+```tsx
+import { ImageAttachmentButton } from '@baechan/ui/elements/ImageAttachmentButton';
+
+const MAX_IMAGES = 4;
+const [images, setImages] = useState<File[]>([]);
+
+<ImageAttachmentButton
+  count={images.length}
+  maxCount={MAX_IMAGES}
+  onAttach={(files) => {
+    const picked = Array.from(files);
+    setImages((prev) => [...prev, ...picked].slice(0, MAX_IMAGES));
+  }}
+/>;
+```
+
+`files`는 `onAttach`가 끝나면 비워져요. 위처럼 먼저 배열로 옮겨 담아요.
+
+## 예제
+
+### 다 찼을 때
+
+`count`가 `maxCount`에 닿으면 버튼이 막혀요.
+
+<Canvas of={ImageAttachmentButtonStories.Full} />
+
+## 가이드라인
+
+- **장수를 넘겨 고를 수 있어요.** 고르는 창에서는 막지 못해요. `onAttach`에서 남은 자리만큼만 받고, 나머지를 받지 않았다고 알려요.
+- **받은 파일이 이미지인지 다시 확인해요.** 고르는 창은 이미지를 먼저 보여 줄 뿐이라 다른 파일도 고를 수 있어요.
+- **버튼의 글을 실제로 되는 일과 맞춰요.** 640px부터는 "클릭·드래그·붙여넣기로 이미지 첨부"라고 보여요. 끌어 놓기와 붙여넣기는 이 부품이 해 주지 않아요. 만들지 않았다면 `UiTextsProvider`에서 글을 바꿔요. 끌어 놓을 자리는 [DropTargetOverlay](?path=/docs/shared-ui-elements-droptargetoverlay--docs)가 알려 줘요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- Tab 키로 멈추고 Enter와 Space로 파일 고르는 창이 열려요.
+- 첨부한 장수가 버튼의 이름에 들어 있어요.
+
+**쓰는 쪽에서 할 것**
+
+- 다 차서 막히면 Tab 키로도 멈추지 않아요. 몇 장까지 되는지 버튼 밖에도 적어 둬요.
+
+## 속성
+
+<ArgTypes of={ImageAttachmentButton} />

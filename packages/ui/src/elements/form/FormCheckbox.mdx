@@ -1,0 +1,82 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../../.storybook/ComponentStatus';
+import { FormCheckbox } from './FormCheckbox';
+import * as FormCheckboxStories from './FormCheckbox.stories';
+
+<Meta of={FormCheckboxStories} />
+
+# FormCheckbox
+
+<ComponentStatus />
+
+폼의 켜짐과 꺼짐 값 하나를 받는 체크박스예요. 이름표와 안내 글, 오류 글을 함께 그려요. [React Hook Form](https://react-hook-form.com)과 연결돼 있어요.
+
+<Canvas of={FormCheckboxStories.Default} />
+
+## 쓰는 법
+
+`useForm`으로 만든 폼을 `FormProvider`로 감싸고, 그 안에서 `name`으로 칸을 가리켜요. 값은 `true`나 `false`예요.
+
+```tsx
+import { FormProvider, useForm } from 'react-hook-form';
+import { Button } from '@baechan/ui/atoms/button';
+import { FormCheckbox } from '@baechan/ui/elements/form/FormCheckbox';
+
+function SignUpForm() {
+  const form = useForm({ defaultValues: { agreement: false } });
+
+  return (
+    <FormProvider {...form}>
+      <form onSubmit={form.handleSubmit(signUp)} noValidate>
+        <FormCheckbox name="agreement" label="이용약관에 동의해요" />
+        <Button type="submit">가입하기</Button>
+      </form>
+    </FormProvider>
+  );
+}
+```
+
+## 예제
+
+### 안내 글
+
+<Canvas of={FormCheckboxStories.WithDescription} />
+
+### 오류
+
+검증에 걸리면 안내 글 자리에 오류 글이 나와요.
+
+<Canvas of={FormCheckboxStories.WithError} />
+
+### 꼭 켜야 하는 칸
+
+켜지 않고 보내면 오류 글이 나오고, 켜면 바로 사라져요. 꼭 켜야 한다는 규칙은 폼의 검증 규칙에 적어요.
+
+<Canvas of={FormCheckboxStories.Submit} />
+
+### 막힌 상태
+
+<Canvas of={FormCheckboxStories.Disabled} />
+
+## 가이드라인
+
+- **여러 항목 중에서 고를 때는 [FormCheckboxGroup](?path=/docs/shared-ui-elements-form-formcheckboxgroup--docs)을 써요.** 고른 값이 배열 하나로 모여요.
+- **누르는 순간 바로 적용되는 설정에는 [Switch](?path=/docs/shared-ui-atoms-switch--docs)를 써요.** 체크박스는 저장 버튼을 눌러야 적용되는 칸이에요.
+- **폼 밖에서 혼자 쓸 체크박스는 [Checkbox](?path=/docs/shared-ui-atoms-checkbox--docs)를 써요.** 이 부품은 `FormProvider` 밖에서 오류를 내요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 이름표를 눌러도 켜지고 꺼져요. 화면 낭독기가 이름표를 체크박스의 이름으로 읽어요.
+
+**쓰는 쪽에서 할 것**
+
+- 안내 글과 오류 글은 체크박스와 이어져 있지 않아요. 화면 낭독기는 체크박스에서 그 글을 함께 읽지 않고, 검증에 걸려도 초점이 체크박스로 가지 않아요. 꼭 알아야 하는 내용은 `label`에 적고, 보내지 못한 이유는 [FormAlert](?path=/docs/shared-ui-elements-formalert--docs)로도 알려요.
+- 한 화면에 같은 `name`을 가진 칸을 둘 이상 두지 않아요. `name`을 `id`로도 써요.
+
+## 속성
+
+아래에 없는 속성은 받지 않아요. `className`은 묶음 전체에 붙어요.
+
+<ArgTypes of={FormCheckbox} />

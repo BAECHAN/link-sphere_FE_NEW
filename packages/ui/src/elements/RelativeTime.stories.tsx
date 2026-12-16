@@ -25,7 +25,7 @@ function formatRelativeShort(date: string, now: number) {
 const meta = {
   title: 'Shared/UI/Elements/RelativeTime',
   component: RelativeTime<string>,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   args: {
     date: OPENED_AT.toISOString(),
     format: formatRelativeShort,
@@ -37,7 +37,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 방금 쓴 글 - 열어 둔 채 1분이 지나면 "1분 전"으로 바뀐다 */
+// 방금 쓴 글 - 열어 둔 채 1분이 지나면 "1분 전"으로 바뀐다
 export const Default: Story = {};
 
 export const MinutesAgo: Story = {

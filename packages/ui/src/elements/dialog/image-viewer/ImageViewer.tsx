@@ -24,18 +24,23 @@ export interface ImageViewerImage {
 }
 
 interface ImageViewerProps {
+  /** 열림 상태예요. */
   open: boolean;
+  /** 닫으려 할 때 불려요. 여기서 `open`을 `false`로 바꿔요. */
   onClose: () => void;
+  /** 볼 이미지예요. 이미지마다 주소(`src`)와 설명(`alt`)을 적어요. */
   images: ImageViewerImage[];
+  /** 지금 보는 이미지가 몇 번째인지예요. 0부터 세요. */
   currentIndex: number;
+  /** 다음으로 넘길 때 불려요. 화살표 키로 부를 때는 마지막 이미지에서도 불려서, 끝을 넘지 않게 쓰는 쪽이 막아요. */
   onNext: () => void;
+  /** 이전으로 넘길 때 불려요. 화살표 키로 부를 때는 첫 이미지에서도 불려서, 0보다 작아지지 않게 쓰는 쪽이 막아요. */
   onPrev: () => void;
 }
 
-/**
- * 이미지 라이트박스(확대 뷰어). 열림과 지금 보는 이미지는 쓰는 쪽이 속성으로 넘긴다 - 스토어와 히스토리를
- * 모른다. 이 앱은 GlobalImageViewer.tsx가 스토어와 뒤로가기 오버레이 규약을 이어 준다.
- */
+// 열림과 지금 보는 이미지는 쓰는 쪽이 속성으로 넘긴다 - 스토어와 히스토리를 모른다. 이 앱은 GlobalImageViewer.tsx가
+// 스토어와 뒤로가기 오버레이 규약을 이어 준다.
+/** 이미지를 화면 가득 크게 보여 주는 창이에요. 여러 장이면 넘겨 볼 수 있어요. */
 export function ImageViewer({
   open,
   onClose,

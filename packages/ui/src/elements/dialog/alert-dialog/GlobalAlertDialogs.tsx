@@ -146,17 +146,13 @@ function AlertDialogItem({ dialog, dismissKey }: AlertDialogItemProps) {
 
 interface GlobalAlertDialogsProps {
   /**
-   * 이 값이 바뀌면 열려 있던 확인창을 취소로 닫는다. 화면이 바뀌었는데 확인창만 남는 것을 막는 용도라
-   * 라우터를 쓰는 앱은 위치마다 달라지는 값(react-router의 `location.key` 등)을 넘긴다.
-   * 넘기지 않으면 이 이유로는 닫히지 않는다.
+   * 값이 바뀌면 열려 있던 창을 취소로 닫아요. 화면이 바뀌었는데 창만 남는 일을 막아요. 라우터를 쓰면 화면마다 달라지는
+   * 값(React Router의 `location.key` 등)을 넘겨요. 넘기지 않으면 화면이 바뀌어도 닫히지 않아요.
    */
   dismissKey?: string;
 }
 
-/**
- * 전역 Alert/Confirm 모달 렌더러
- * App 최상위에 배치하여 사용합니다.
- */
+/** `useAlertDialog`로 연 알림창과 확인창이 뜨는 자리예요. 앱의 맨 바깥에 하나만 둬요. */
 export function GlobalAlertDialogs({ dismissKey }: GlobalAlertDialogsProps) {
   const dialogs = useAlertDialogStore((state) => state.dialogs);
 

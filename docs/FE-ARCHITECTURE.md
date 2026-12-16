@@ -1428,13 +1428,13 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
 
 `packages/ui/src/elements/form/`
 
-| 컴포넌트               | 용도                                                                                                                                                                                |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FormField` (`_base/`) | 레이블, 설명, 에러 메시지 관리 (모든 form 컴포넌트의 기반)                                                                                                                          |
-| `FormInput`            | 일반 텍스트 입력 필드                                                                                                                                                               |
-| `FormInputPassword`    | 비밀번호 입력 필드 (토글 표시). `deps`(함께 재검증할 필드)·`hideErrorMessage`·`belowInput`(입력칸 아래 자체 안내)으로 비밀번호 조건 체크리스트를 붙인다 — [`AUTH.md`](AUTH.md) §8-G |
-| `FormCheckbox`         | 단일 체크박스                                                                                                                                                                       |
-| `FormCheckboxGroup`    | 체크박스 그룹                                                                                                                                                                       |
+| 컴포넌트            | 용도                                                                                                                                                                                |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FormField`         | 레이블, 설명, 에러 메시지 관리 (모든 form 컴포넌트의 기반)                                                                                                                          |
+| `FormInput`         | 일반 텍스트 입력 필드                                                                                                                                                               |
+| `FormInputPassword` | 비밀번호 입력 필드 (토글 표시). `deps`(함께 재검증할 필드)·`hideErrorMessage`·`belowInput`(입력칸 아래 자체 안내)으로 비밀번호 조건 체크리스트를 붙인다 — [`AUTH.md`](AUTH.md) §8-G |
+| `FormCheckbox`      | 단일 체크박스                                                                                                                                                                       |
+| `FormCheckboxGroup` | 체크박스 그룹                                                                                                                                                                       |
 
 ### 입력칸을 폼에 연결하는 방식
 
@@ -1653,7 +1653,7 @@ features·widgets에는 지금 스토리가 없다 — 하나뿐이던 `Widgets/
 - 모든 단계는 PascalCase로 쓰고(`comment-list` → `CommentList`, `alert-dialog.stories.tsx` →
   `AlertDialog`), 슬라이스 안의 `ui` 세그먼트는 생략한다. shared만 슬라이스가 없어
   `UI/<세그먼트>`를 남긴다.
-- `_` 접두사 내부 폴더는 생략하고(`form/_base/FormField` → `Form/FormField`), 마지막 폴더명이
+- `_` 접두사 내부 폴더는 생략하고(`form/_base/Field` → `Form/Field`), 마지막 폴더명이
   컴포넌트명과 같으면 한 번만 쓴다(`dialog/image-viewer/ImageViewer` → `Dialog/ImageViewer`).
 - `Temp`·`WIP`처럼 상태를 뜻하는 임시 루트 그룹을 만들지 않는다. 공개 Storybook
   (https://baechan.github.io/link-sphere_FE_NEW/storybook/)에 그대로 배포된다(2026-09-21 검증용
@@ -1705,7 +1705,7 @@ features·widgets에는 지금 스토리가 없다 — 하나뿐이던 `Widgets/
 - 문서를 쓴 부품의 스토리에서는 `autodocs` 태그를 뺀다. 둘 다 있으면 Storybook이 색인 오류를 낸다(설치본 10.6.9). 앱 쪽 스토리는
   지금처럼 `autodocs`로 자동 문서를 만든다.
 - CI가 `scripts/check-story-docs.js`로 문서가 있는지, 절이 순서대로 있는지, 부품이 정한 속성마다 설명이 있는지 본다. 글 내용이
-  맞는지는 보지 못한다. 아직 쓰지 않은 부품은 그 파일의 `NOT_YET` 목록에 있다.
+  맞는지는 보지 못한다.
 - 시작하기 문서(`packages/ui/src/getting-started.mdx`)는 패키지 README를 읽어 보여 준다. 설치 방법은 README만 고친다.
 
 **허용 범위**: 레이어가 아니라 "Provider 없이 렌더되는가"로 가른다. props만으로 그려지는

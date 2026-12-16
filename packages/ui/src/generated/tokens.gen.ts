@@ -165,7 +165,7 @@ export const TOKEN_GROUPS = [
   {
     id: 'form-field',
     description:
-      'FormField(packages/ui/src/elements/form/_base/FormField.tsx)의 부품 토큰. 부위는 라벨·입력칸·안내 글을 세로로 쌓는 틀(root)과 입력칸 아래 안내 글(message)이다. 당근 SEED의 field 명세는 안내 글을 fg.neutral-subtle, 오류 글을 fg.critical로 둔다. 우리는 오류 글이 같은 이름이고, 안내 글은 지금 화면의 색인 fg.neutral-muted를 가리킨다(우리 의미 색에는 neutral-subtle이 없다). 당근은 안내 글과 오류 글을 부위 둘로 두지만 우리는 한 줄에 둘 중 하나만 그려서 부위 하나에 종류(default, success, error)로 나눴다. 성공 글(success)은 당근 명세에 없는 우리 종류다. error는 쓰는 쪽이 고르는 값이 아니라 검증 오류가 있을 때 부품이 고른다. 라벨은 Label, 필수 표시는 RequiredMark의 부품 토큰이 맡는다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'FormField(packages/ui/src/elements/form/FormField.tsx)의 부품 토큰. 부위는 라벨·입력칸·안내 글을 세로로 쌓는 틀(root)과 입력칸 아래 안내 글(message)이다. 당근 SEED의 field 명세는 안내 글을 fg.neutral-subtle, 오류 글을 fg.critical로 둔다. 우리는 오류 글이 같은 이름이고, 안내 글은 지금 화면의 색인 fg.neutral-muted를 가리킨다(우리 의미 색에는 neutral-subtle이 없다). 당근은 안내 글과 오류 글을 부위 둘로 두지만 우리는 한 줄에 둘 중 하나만 그려서 부위 하나에 종류(default, success, error)로 나눴다. 성공 글(success)은 당근 명세에 없는 우리 종류다. error는 쓰는 쪽이 고르는 값이 아니라 검증 오류가 있을 때 부품이 고른다. 라벨은 Label, 필수 표시는 RequiredMark의 부품 토큰이 맡는다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'character-count',

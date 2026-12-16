@@ -14,13 +14,13 @@ const CATEGORY_OPTIONS: SelectOptionType[] = [
 
 function FormProviderDecorator(Story: React.ComponentType) {
   const methods = useForm({
-    defaultValues: { categories: [] as string[], tags: [] as string[] },
+    defaultValues: { categories: [] as string[] },
   });
   return (
     <FormProvider {...methods}>
-      <form className="w-full max-w-md space-y-4">
+      <div className="w-full max-w-md space-y-4">
         <Story />
-      </form>
+      </div>
     </FormProvider>
   );
 }
@@ -28,13 +28,14 @@ function FormProviderDecorator(Story: React.ComponentType) {
 const meta = {
   title: 'Shared/UI/Elements/Form/FormCheckboxGroup',
   component: FormCheckboxGroup,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   decorators: [FormProviderDecorator],
   argTypes: {
     disabled: { control: 'boolean' },
   },
   args: {
     name: 'categories',
+    label: '관심 분야',
     options: CATEGORY_OPTIONS,
   },
 } satisfies Meta<typeof FormCheckboxGroup>;
@@ -45,27 +46,25 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const WithLabel: Story = {
-  args: {
-    label: '관심 카테고리',
-  },
-};
-
 export const Disabled: Story = {
   args: {
-    label: '비활성화된 그룹',
+    label: '지금은 바꿀 수 없어요',
     disabled: true,
   },
 };
 
-export const FewOptions: Story = {
-  args: {
-    label: '태그 선택',
-    name: 'tags',
-    options: [
-      { value: 'react', label: 'React' },
-      { value: 'typescript', label: 'TypeScript' },
-      { value: 'nodejs', label: 'Node.js' },
-    ],
-  },
+function WithErrorStory() {
+  const methods = useForm({ defaultValues: { interests: [] as string[] } });
+  methods.setError('interests', { type: 'min', message: '하나 이상 골라 주세요.' });
+  return (
+    <FormProvider {...methods}>
+      <form className="w-full max-w-md">
+        <FormCheckboxGroup name="interests" label="관심 분야" options={CATEGORY_OPTIONS} />
+      </form>
+    </FormProvider>
+  );
+}
+
+export const WithError: Story = {
+  render: () => <WithErrorStory />,
 };

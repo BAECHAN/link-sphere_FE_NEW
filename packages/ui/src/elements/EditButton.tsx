@@ -10,13 +10,16 @@ export interface EditButtonProps extends Omit<
   React.ComponentPropsWithoutRef<'button'>,
   'type' | 'children' | 'aria-label' | 'title'
 > {
-  /** 화면 읽기 프로그램 이름(aria-label)과 마우스 힌트(title)에 함께 쓴다 */
+  /** 무엇을 고치는지 적어요. 화면 낭독기가 읽는 이름과 마우스를 올렸을 때의 힌트로 함께 써요. */
   label: string;
+  /** 누르면 불려요. */
   onClick: () => void;
+  /** 버튼에 더할 클래스예요. */
   className?: string;
 }
 
-/** 연필 아이콘만 있는 수정 버튼 — hover 힌트는 PostCard 잠금 버튼처럼 브라우저 기본 title로 준다 */
+// 호버 힌트는 PostCard 잠금 버튼처럼 브라우저 기본 title로 준다
+/** 연필 아이콘만 든 수정 버튼이에요. */
 export const EditButton = forwardRef<HTMLButtonElement, EditButtonProps>(
   ({ label, onClick, className, ...props }, ref) => (
     <Button

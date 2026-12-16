@@ -1,15 +1,23 @@
 import { Checkbox } from '@baechan/ui/atoms/checkbox';
 import { useController, useFormContext, type FieldValues } from 'react-hook-form';
 import type { SelectOptionType } from '@baechan/ui/lib/types/select-option';
-import { FormField } from '@baechan/ui/elements/form/_base/FormField';
+import { FormField } from '@baechan/ui/elements/form/FormField';
 
 export interface FormCheckboxGroupProps {
+  /** 폼에서 이 묶음을 가리키는 이름이에요. 값은 고른 항목의 `value`를 모은 배열이에요. */
   name: string;
+  /** 묶음 위의 이름표예요. */
   label?: string;
+  /** 고를 항목이에요. 항목마다 보일 글(`label`)과 값(`value`)을 적어요. */
   options: SelectOptionType[];
+  /**
+   * 모든 항목을 누르지 못하게 막아요.
+   * @default false
+   */
   disabled?: boolean;
 }
 
+/** 여러 항목을 골라 배열 값 하나로 모으는 체크박스 묶음이에요. */
 export const FormCheckboxGroup = ({ name, label, options, disabled }: FormCheckboxGroupProps) => {
   const { control, getValues } = useFormContext<FieldValues>();
   const { field } = useController<FieldValues>({

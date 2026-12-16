@@ -78,22 +78,11 @@ function findDocProblems(mdx) {
   return problems;
 }
 
-/**
- * 부품마다 문서가 있고 틀을 지켰는지, 부품이 스스로 정한 속성에 설명이 있는지 본다.
- * notYet은 아직 문서를 쓰지 않은 부품의 경로다. 문서를 쓰고도 목록에 남아 있으면 알린다.
- */
-export function checkStoryDocs({ components, notYet }) {
+/** 부품마다 문서가 있고 틀을 지켰는지, 부품이 스스로 정한 속성에 설명이 있는지 본다. */
+export function checkStoryDocs({ components }) {
   const problems = [];
 
   for (const { path, mdx, exports } of components) {
-    if (notYet.includes(path)) {
-      if (mdx !== null) {
-        problems.push(`${path}: 문서를 썼으니 아직 안 쓴 부품 목록에서 지웁니다`);
-      }
-
-      continue;
-    }
-
     if (mdx === null) {
       problems.push(`${path}: 옆에 부품 문서(.mdx)가 없습니다`);
       continue;
@@ -114,13 +103,5 @@ export function checkStoryDocs({ components, notYet }) {
     }
   }
 
-  const known = new Set(components.map(({ path }) => path));
-
-  for (const path of notYet) {
-    if (!known.has(path)) {
-      problems.push(`${path}: 없는 부품이 아직 안 쓴 부품 목록에 있습니다`);
-    }
-  }
-
-  return { checked: components.length - notYet.length, problems };
+  return { checked: components.length, problems };
 }

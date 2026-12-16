@@ -1,0 +1,65 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { DelayedFallback } from './DelayedFallback';
+import * as DelayedFallbackStories from './DelayedFallback.stories';
+
+<Meta of={DelayedFallbackStories} />
+
+# DelayedFallback
+
+<ComponentStatus />
+
+로딩 표시를 조금 기다렸다 보여요. 금방 끝나는 일에서 로딩 표시가 잠깐 떴다 사라지는 깜빡임을 막아요.
+
+<Canvas of={DelayedFallbackStories.SkeletonChild} />
+
+## 쓰는 법
+
+불러오는 동안에만 그려요. 그려진 순간부터 시간을 재서, 0.5초가 지나도 남아 있으면 안에 든 것을 보여요.
+
+```tsx
+import { Skeleton } from '@baechan/ui/atoms/skeleton';
+import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
+
+<Suspense
+  fallback={
+    <DelayedFallback>
+      <Skeleton className="h-4 w-48" />
+    </DelayedFallback>
+  }
+>
+  <Profile />
+</Suspense>;
+```
+
+## 예제
+
+### 기다리지 않기
+
+`delay={0}`을 주면 바로 나타나요.
+
+<Canvas of={DelayedFallbackStories.Default} />
+
+### 기본 시간
+
+<Canvas of={DelayedFallbackStories.WithDelay} />
+
+## 가이드라인
+
+- **기다리는 시간은 한 앱에서 같게 둬요.** 화면마다 다르면 어떤 화면은 느리고 어떤 화면은 깜빡이는 것처럼 보여요.
+- **[CenteredSpinner](?path=/docs/shared-ui-elements-centeredspinner--docs)는 감싸지 않아요.** 이미 같은 시간을 기다려요. 두 번 감싸면 기다리는 시간이 더해져요.
+- **기다리는 동안에는 자리도 차지하지 않아요.** 내용이 들어오기 전에 아래 요소가 올라와 있으면 안 되는 자리라면, 감싸는 요소의 높이를 정해 둬요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 기다리는 동안에는 화면 낭독기에도 아무것도 없어요.
+
+**쓰는 쪽에서 할 것**
+
+- `Skeleton`은 읽히지 않아요. 불러오는 중이라는 것을 알려야 하면 `<Spinner className="sr-only" />`를 함께 넣어요.
+
+## 속성
+
+<ArgTypes of={DelayedFallback} />

@@ -1,0 +1,106 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../../.storybook/ComponentStatus';
+import { FormField } from './FormField';
+import * as FormFieldStories from './FormField.stories';
+
+<Meta of={FormFieldStories} />
+
+# FormField
+
+<ComponentStatus />
+
+입력 요소 하나에 이름표, 안내 글, 오류 글을 붙이는 틀이에요. [FormInput](?path=/docs/shared-ui-elements-form-forminput--docs)처럼 완성된 폼 부품이 없는 입력 요소를 폼에 넣을 때 써요. [React Hook Form](https://react-hook-form.com)과 연결돼 있어요.
+
+<Canvas of={FormFieldStories.Default} />
+
+## 쓰는 법
+
+값은 안에 넣는 요소가 폼과 주고받고, 이 부품은 이름표와 글만 그려요.
+
+```tsx
+import { useController } from 'react-hook-form';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@baechan/ui/atoms/select';
+import { FormField } from '@baechan/ui/elements/form/FormField';
+
+function FolderField() {
+  const {
+    field: { ref, value, onChange },
+    fieldState,
+  } = useController({ name: 'folder' });
+
+  return (
+    <FormField name="folder" label="폴더">
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger
+          id="folder"
+          ref={ref}
+          aria-invalid={fieldState.invalid}
+          aria-describedby={fieldState.invalid ? 'folder-message' : undefined}
+        >
+          <SelectValue placeholder="폴더를 골라 주세요" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="reading">읽을거리</SelectItem>
+        </SelectContent>
+      </Select>
+    </FormField>
+  );
+}
+```
+
+안내 글과 오류 글의 `id`는 `name` 뒤에 `-message`를 붙인 이름이에요. `FormField`는 `FormProvider` 안에 있어야 해요.
+
+## 예제
+
+### 안내 글
+
+<Canvas of={FormFieldStories.WithDescription} />
+
+### 확인이 끝난 안내
+
+<Canvas of={FormFieldStories.WithSuccessDescription} />
+
+### 필수 입력
+
+<Canvas of={FormFieldStories.Required} />
+
+### 오류
+
+검증에 걸리면 안내 글 자리에 오류 글이 나와요.
+
+<Canvas of={FormFieldStories.WithError} />
+
+### 오류 글을 직접 그리기
+
+`hideErrorMessage`를 주면 이 부품은 오류 글을 그리지 않아요. 제출은 그대로 막혀요.
+
+<Canvas of={FormFieldStories.WithHiddenErrorMessage} />
+
+## 가이드라인
+
+- **완성된 폼 부품이 있으면 그것을 써요.** [FormInput](?path=/docs/shared-ui-elements-form-forminput--docs), [FormInputPassword](?path=/docs/shared-ui-elements-form-forminputpassword--docs), [FormCheckbox](?path=/docs/shared-ui-elements-form-formcheckbox--docs), [FormCheckboxGroup](?path=/docs/shared-ui-elements-form-formcheckboxgroup--docs)이 있어요.
+- **이름표와 안내 글을 이 부품 밖에 따로 그리지 않아요.** 간격과 글자 크기가 칸마다 달라져요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 이름표를 누르면 `id`가 `name`과 같은 요소로 초점이 가요. 화면 낭독기도 그 요소의 이름으로 읽어요.
+
+**쓰는 쪽에서 할 것**
+
+- 안에 넣는 요소의 `id`를 `name`과 같게 적어요. 다르면 이름표가 아무것과도 이어지지 않아요.
+- 안에 넣는 요소에 `aria-invalid`와 `aria-describedby`를 직접 적어요. 안내 글과 오류 글을 그 요소와 함께 읽게 해 줘요.
+- `required`는 이름표에 별표만 붙여요. 화면 낭독기에 알리려면 안에 넣는 요소에도 `required`나 `aria-required`를 줘요.
+
+## 속성
+
+아래에 없는 속성은 받지 않아요.
+
+<ArgTypes of={FormField} />

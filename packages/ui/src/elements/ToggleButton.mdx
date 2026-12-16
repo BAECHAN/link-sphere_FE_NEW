@@ -1,0 +1,67 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { ToggleButton } from './ToggleButton';
+import * as ToggleButtonStories from './ToggleButton.stories';
+
+<Meta of={ToggleButtonStories} />
+
+# ToggleButton
+
+<ComponentStatus />
+
+누를 때마다 상태를 뒤집는 버튼이에요. 더블클릭해도 한 번만 바뀌어서, 켰는데 꺼져 있는 일이 없어요. 그 밖에는 [Button](?path=/docs/shared-ui-atoms-button--docs)과 같아요.
+
+<Canvas of={ToggleButtonStories.Interactive} />
+
+## 쓰는 법
+
+상태는 쓰는 쪽이 가져요.
+
+```tsx
+import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
+import { Eye, EyeOff } from 'lucide-react';
+
+const [isOn, setIsOn] = useState(false);
+
+<ToggleButton
+  variant="ghost"
+  size="icon"
+  aria-label="미리보기"
+  aria-pressed={isOn}
+  onClick={() => setIsOn((prev) => !prev)}
+>
+  {isOn ? <EyeOff /> : <Eye />}
+</ToggleButton>;
+```
+
+## 예제
+
+### 기본 모양
+
+`variant`와 `size`는 `Button`과 같아요.
+
+<Canvas of={ToggleButtonStories.Default} />
+
+## 가이드라인
+
+- **누를 때마다 반대로 바뀌는 버튼에만 써요.** 닫기나 지우기처럼 몇 번을 눌러도 결과가 같은 버튼에는 `Button`을 써요.
+- **설정을 켜고 끄는 자리에는 [Switch](?path=/docs/shared-ui-atoms-switch--docs)를, 목록을 거르는 조건에는 [FilterChip](?path=/docs/shared-ui-elements-filterchip--docs)을 써요.**
+- **빠르게 여러 번 눌러야 하는 버튼에는 쓰지 않아요.** 누른 뒤 0.4초 안의 클릭은 무시해요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- Tab 키로 멈추고 Enter와 Space로 눌려요.
+
+**쓰는 쪽에서 할 것**
+
+- 켜짐과 꺼짐을 알려요. 둘 중 하나만 골라요.
+  - 이름은 그대로 두고 `aria-pressed`로 상태를 전해요.
+  - `aria-pressed` 없이 이름을 "보기"와 "숨기기"처럼 바꿔요.
+
+## 속성
+
+아래에 없는 속성은 `<button>`에 그대로 전달돼요.
+
+<ArgTypes of={ToggleButton} />

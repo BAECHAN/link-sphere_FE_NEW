@@ -78,7 +78,7 @@ flowchart TD
   `globals.css`엔 끝내 추가되지 않았기 때문(`docs/DECISIONS.md` 2026-09-13 참고).
 - 딤(스크림) 오버레이 12곳이 검정·흰색 리터럴을 직접 썼다 — 팔레트 색(`gray-500` 등)은
   이미 프로덕션 0건이었지만, 이 두 색은 grep 규칙에 안 걸려 지나쳤다.
-- `_base/FormField.tsx`가 `cn()` 대신 템플릿 리터럴로 클래스를 조합하는 유일한
+- `_base/FormField.tsx`(2026-12-16부터 `elements/form/FormField.tsx`)가 `cn()` 대신 템플릿 리터럴로 클래스를 조합하는 유일한
   `shared/ui` 컴포넌트였고, 스토리도 유일하게 없었다. `PostCard.tsx`는 보간 없는
   템플릿 리터럴을 14곳에서 습관적으로 쓰고 있었다.
 - `SearchInput.tsx`의 `inputVariant` 상수가 `cn()`을 거치지 않아, 호출부가
@@ -1531,7 +1531,7 @@ PR #108·#110·#111·#112·#113·#114·#115·#116 머지 후 신선한 `main` �
   부품 아홉의 import 사용처(앱 파일 17개와 공용 부품 4개)다.
 - **검사가 실제로 막는지**(고쳤다가 되돌림): 생성기의 속성 표에서 왼쪽 바깥 여백을 빼면 필수 표시 토큰을 짚고 "클래스로 바꿀
   규칙이 없는 속성"으로 생성이 멈춘다. FormField가 CharacterCount 레시피를 import하면 `pnpm check:deps`가
-  `component-recipe-only-in-own-component`로 막고, 자기 레시피만 읽는 지금 상태는 통과한다(하위 폴더 `form/_base/`에 있는 부품이
+  `component-recipe-only-in-own-component`로 막고, 자기 레시피만 읽는 지금 상태는 통과한다(당시 하위 폴더 `form/_base/`에 있던 부품이
   레시피를 읽는 첫 사례다). 계약 테스트의 이유 표에서 FormInput 줄을 지우고 FormField 줄을 되살리면 검사 둘이 각각 그 이름을
   짚어 실패한다.
 - **빌드된 CSS 규칙 비교**(임시 스크립트, 감싼 at 규칙과 선택자 묶음을 키로 셈): 앱 진입 CSS는 규칙 1,155 → 1,150개, 115,355 →

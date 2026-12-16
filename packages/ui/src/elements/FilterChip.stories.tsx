@@ -6,7 +6,7 @@ import { FilterChip } from '@baechan/ui/elements/FilterChip';
 const meta = {
   title: 'Shared/UI/Elements/FilterChip',
   component: FilterChip,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     label: { control: 'text' },
     isActive: { control: 'boolean' },
@@ -68,7 +68,7 @@ export const ActiveVariants: Story = {
       <FilterChip
         label="나만 볼 수 있는"
         isActive
-        activeClassName="bg-category text-category-foreground"
+        activeClassName="bg-bg-positive-solid text-fg-on-positive-solid"
         onClick={() => {}}
       />
     </div>

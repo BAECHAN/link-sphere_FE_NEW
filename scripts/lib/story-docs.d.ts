@@ -12,7 +12,7 @@ export const DOC_SECTIONS: string[];
 export const DOCGEN_OPTIONS: ParserOptions & {
   propFilter: (prop: Pick<PropItem, 'declarations'>) => boolean;
 };
-export function checkStoryDocs(input: { components: DocumentedComponent[]; notYet: string[] }): {
+export function checkStoryDocs(input: { components: DocumentedComponent[] }): {
   checked: number;
   problems: string[];
 };

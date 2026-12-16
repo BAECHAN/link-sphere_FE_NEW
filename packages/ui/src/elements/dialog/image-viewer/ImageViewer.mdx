@@ -1,0 +1,73 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../../../.storybook/ComponentStatus';
+import { ImageViewer } from './ImageViewer';
+import * as ImageViewerStories from './ImageViewer.stories';
+
+<Meta of={ImageViewerStories} />
+
+# ImageViewer
+
+<ComponentStatus />
+
+이미지를 화면 가득 크게 보여 주는 창이에요. 여러 장이면 버튼과 화살표 키로 넘겨 볼 수 있어요.
+
+<Canvas of={ImageViewerStories.Gallery} />
+
+## 쓰는 법
+
+열림 상태와 지금 보는 이미지는 쓰는 쪽이 가져요.
+
+```tsx
+import { ImageViewer } from '@baechan/ui/elements/dialog/image-viewer/ImageViewer';
+
+const [open, setOpen] = useState(false);
+const [index, setIndex] = useState(0);
+
+<ImageViewer
+  open={open}
+  onClose={() => setOpen(false)}
+  images={images}
+  currentIndex={index}
+  onNext={() => setIndex((prev) => Math.min(prev + 1, images.length - 1))}
+  onPrev={() => setIndex((prev) => Math.max(prev - 1, 0))}
+/>;
+```
+
+화살표 키를 누르면 처음과 끝에서도 `onPrev`와 `onNext`가 불려요. 위처럼 끝을 넘지 않게 막아요.
+
+## 예제
+
+### 한 장
+
+한 장이면 넘기는 버튼과 순서가 나오지 않아요.
+
+<Canvas of={ImageViewerStories.Landscape} />
+
+### 세로로 긴 이미지
+
+잘리지 않고 화면 높이에 맞춰 줄어들어요.
+
+<Canvas of={ImageViewerStories.Portrait} />
+
+## 가이드라인
+
+- **작은 이미지를 크게 보여 줄 때만 써요.** 이미지 옆에 글이나 버튼을 함께 두려면 [Dialog](?path=/docs/shared-ui-atoms-dialog--docs)로 만들어요.
+- **바깥뿐 아니라 이미지를 눌러도 닫혀요.**
+- **손가락으로 밀어 넘기거나 벌려 키울 수는 없어요.**
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 화면 낭독기가 대화상자로 알리고 "확대된 이미지"와 닫는 방법을 읽어요. 글은 `UiTextsProvider`에서 바꿀 수 있어요.
+- 왼쪽, 오른쪽 화살표 키로 넘기고 Esc로 닫혀요.
+
+**쓰는 쪽에서 할 것**
+
+- `images`의 `alt`에 무엇이 보이는 이미지인지 적어요.
+- 여는 요소는 `<button>`으로 만들고 "사진 크게 보기"처럼 이름을 붙여요.
+- 창이 닫힌 뒤 초점이 여는 버튼으로 돌아가지 않아요. `onClose`에서 초점을 옮겨요.
+
+## 속성
+
+<ArgTypes of={ImageViewer} />

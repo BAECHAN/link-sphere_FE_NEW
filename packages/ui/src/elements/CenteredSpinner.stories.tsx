@@ -4,15 +4,7 @@ import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 const meta = {
   title: 'Shared/UI/Elements/CenteredSpinner',
   component: CenteredSpinner,
-  tags: ['autodocs', 'experimental'],
-  parameters: {
-    docs: {
-      description: {
-        component:
-          '지연 게이트가 지나면 fade-in(200ms)으로 나타난다. delay=0으로 두면 즉시 페이드인만 확인할 수 있다.',
-      },
-    },
-  },
+  tags: ['experimental'],
   argTypes: {
     className: { control: 'text' },
     spinnerClassName: { control: 'text' },
@@ -44,6 +36,6 @@ export const LargeSpinner: Story = {
 
 export const CustomBackground: Story = {
   args: {
-    className: 'bg-black/50 rounded-lg',
+    className: 'bg-bg-neutral-muted rounded-lg',
   },
 };

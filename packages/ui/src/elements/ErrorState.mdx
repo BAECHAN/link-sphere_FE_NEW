@@ -1,0 +1,66 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { ErrorState } from './ErrorState';
+import * as ErrorStateStories from './ErrorState.stories';
+
+<Meta of={ErrorStateStories} />
+
+# ErrorState
+
+<ComponentStatus />
+
+목록이나 내용을 불러오지 못했을 때, 그 자리 가운데에 안내 글을 보여요.
+
+<Canvas of={ErrorStateStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { ErrorState } from '@baechan/ui/elements/ErrorState';
+
+<section>{isError && <ErrorState>목록을 불러오지 못했어요.</ErrorState>}</section>;
+```
+
+## 예제
+
+`children`에는 글뿐 아니라 버튼도 넣을 수 있어요.
+
+```tsx
+import { Button } from '@baechan/ui/atoms/button';
+import { ErrorState } from '@baechan/ui/elements/ErrorState';
+
+<ErrorState>
+  <p>목록을 불러오지 못했어요.</p>
+  <Button variant="outline" className="mt-4" onClick={reload}>
+    다시 시도
+  </Button>
+</ErrorState>;
+```
+
+## 가이드라인
+
+- **어디에서 무엇이 실패했는지에 맞춰 골라요.**
+
+  | 무엇이 실패했나요              | 쓸 부품                                                             |
+  | ------------------------------ | ------------------------------------------------------------------- |
+  | 화면의 한 부분을 불러오지 못함 | `ErrorState`                                                        |
+  | 화면 전체를 보여 줄 수 없음    | [ErrorLayout](?path=/docs/shared-ui-layouts-errorlayout--docs)      |
+  | 목록의 다음 묶음을 받지 못함   | [LoadMoreError](?path=/docs/shared-ui-elements-loadmoreerror--docs) |
+  | 폼을 보내지 못함               | [FormAlert](?path=/docs/shared-ui-elements-formalert--docs)         |
+
+- **다시 해 볼 수 있으면 방법을 함께 적어요.**
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 안에 든 글을 그대로 읽어요.
+
+**쓰는 쪽에서 할 것**
+
+- 나타나도 화면 낭독기가 알아서 읽지 않아요. 사용자가 누른 일의 결과로 나타난다면 `<div role="alert">`로 감싸요. 감싸는 요소는 글이 나타날 때 함께 그려요.
+- 빨간색만으로 실패를 전하지 않아요. 실패했다는 것을 글로 적어요.
+
+## 속성
+
+<ArgTypes of={ErrorState} />

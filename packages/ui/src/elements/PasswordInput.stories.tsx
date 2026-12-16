@@ -5,12 +5,13 @@ import { PasswordInput } from '@baechan/ui/elements/PasswordInput';
 const meta = {
   title: 'Shared/UI/Elements/PasswordInput',
   component: PasswordInput,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     placeholder: { control: 'text' },
     disabled: { control: 'boolean' },
   },
   args: {
+    'aria-label': '비밀번호',
     placeholder: '비밀번호를 입력하세요',
   },
   decorators: [
@@ -31,7 +32,7 @@ export const Default: Story = {};
 export const Disabled: Story = {
   args: {
     disabled: true,
-    value: 'password1234',
+    defaultValue: 'password1234',
   },
 };
 
@@ -41,7 +42,8 @@ function ControlledPasswordInput() {
     <PasswordInput
       value={value}
       onChange={(e) => setValue(e.target.value)}
-      placeholder="눈 아이콘으로 표시/숨김 전환"
+      aria-label="새 비밀번호"
+      placeholder="눈 모양 버튼으로 보였다 가려요"
     />
   );
 }
