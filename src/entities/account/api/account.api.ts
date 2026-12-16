@@ -1,22 +1,29 @@
 import { specClient } from '@/shared/api/spec-client';
 import { Account, UpdateAccount, DeleteAccount } from '@/entities/account/model/account.schema';
-import { uploadImageAndGetUrl } from '@/shared/lib/upload/uploadImageAndGetUrl';
+import { startImageUpload, uploadImageAndGetUrl } from '@/shared/lib/upload/uploadImageAndGetUrl';
 
 // 계정 응답은 스펙의 AccountResponse보다 role·nickname을 좁힌 Account라 specClient의 두 번째
 // 제네릭으로 명시한다(근거: account.dto.ts 주석).
+// 아바타는 항상 48~160px 고정 크기로만 표시되므로 GIF도 정지 이미지로 통일한다 - 애니메이션을
+// 지켜도 표시 단계에서 체감할 실익이 없다(resizeImage.ts 참고).
+const AVATAR_UPLOAD_OPTIONS = [512, { skipGifResize: false }] as const;
+
 export const accountApi = {
   fetchAccount: async (): Promise<Account> => {
     const response = await specClient.get<'/auth/account', Account>('/auth/account');
     return response;
   },
 
+  /** 고른 아바타를 저장하기 전에 미리 올린다. 저장할 때 updateAccount가 같은 파일의 결과를 이어받는다 */
+  startAvatarUpload: (file: File): void => {
+    startImageUpload(file, ...AVATAR_UPLOAD_OPTIONS);
+  },
+
   // 새 아바타 파일이 있으면 먼저 스토리지에 업로드해 URL을 얻은 뒤 계정을 갱신한다
   // (comment.api.ts의 createComment/updateComment와 동일한 "이미지 선업로드 후 본 요청" 형태)
   updateAccount: async (payload: UpdateAccount & { file?: File }): Promise<Account> => {
-    // 아바타는 항상 48~160px 고정 크기로만 표시되므로 GIF도 정지 이미지로 통일한다 - 애니메이션을
-    // 지켜도 표시 단계에서 체감할 실익이 없다(resizeImage.ts 참고).
     const image = payload.file
-      ? await uploadImageAndGetUrl(payload.file, 512, { skipGifResize: false })
+      ? await uploadImageAndGetUrl(payload.file, ...AVATAR_UPLOAD_OPTIONS)
       : payload.image;
     const response = await specClient.patch<'/auth/account', Account>('/auth/account', {
       body: { nickname: payload.nickname, image },

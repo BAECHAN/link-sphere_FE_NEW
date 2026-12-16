@@ -39,4 +39,27 @@ describe('ImageAttachmentPreviews', () => {
       getByRole('button', { name: KO_UI_TEXTS.imageAttachmentField.removeAt(1) })
     ).toBeInTheDocument();
   });
+
+  it('상태를 넘긴 사진에만 올리는 중·올릴 수 없음 표시를 겹치고, 그 사진도 뺄 수 있다', () => {
+    const onRemove = vi.fn();
+    const { getByRole, getAllByRole } = renderWithUiTexts(
+      <ImageAttachmentPreviews
+        previewUrls={['blob:a', 'blob:b', 'blob:c']}
+        statuses={[undefined, 'uploading', 'rejected']}
+        onRemove={onRemove}
+      />
+    );
+
+    expect(getAllByRole('status')).toHaveLength(1);
+    expect(getByRole('status')).toHaveAccessibleName(
+      KO_UI_TEXTS.imageAttachmentField.uploadingAt(2)
+    );
+    expect(
+      getByRole('img', { name: KO_UI_TEXTS.imageAttachmentField.rejectedAt(3) })
+    ).toBeInTheDocument();
+
+    fireEvent.click(getByRole('button', { name: KO_UI_TEXTS.imageAttachmentField.removeAt(3) }));
+
+    expect(onRemove).toHaveBeenCalledWith(2);
+  });
 });

@@ -12,6 +12,7 @@ import { Account, UpdateAccount, DeleteAccount } from '@/entities/account/model/
 import { STALE_TIME_ONE_DAY } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { assertMutationAuthEpochUnchanged } from '@/shared/lib/react-query/config/mutation-auth-epoch';
+import { forgetUploadedImages } from '@/shared/lib/upload/uploadImageAndGetUrl';
 import { shouldRetryIdempotentMutation } from '@/shared/lib/react-query/config/retry-policy';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
@@ -114,7 +115,7 @@ export const useUpdateAccountMutation = () => {
         URL.revokeObjectURL(variables.previewUrl);
       }
     },
-    onError: (error, _variables, context) => {
+    onError: (error, variables, context) => {
       const isSessionExpired = ErrorUtil.isSessionExpired(error);
 
       // 로그인 만료로 끝났으면 만료 정리가 계정 캐시를 비웠을 수 있다 - 그때 이전 계정 값으로 되살리면 로그아웃 상태인데
@@ -134,6 +135,11 @@ export const useUpdateAccountMutation = () => {
 
       if (ErrorUtil.isOutcomeUnknown(error)) {
         handleAccountUpdateOutcomeUnknown(queryClient);
+
+        // 저장됐을 수 있는 사진이라, 사용자가 다른 사진으로 바꿔도 서버에서 지우지 않게 한다
+        if (variables.file) {
+          forgetUploadedImages([variables.file]);
+        }
       }
 
       const message = resolveAccountUpdateErrorMessage(error);

@@ -461,9 +461,11 @@ export const useUpdateCommentMutation = (postId: string) => {
       );
       handleCommentUpdateSuccess(queryClient, postId);
     },
-    onError: (error) => {
+    onError: (error, variables) => {
       if (ErrorUtil.isOutcomeUnknown(error)) {
         handleCommentUpdateSuccess(queryClient, postId);
+        // 저장됐을 수 있는 이미지라, 사용자가 빼거나 취소해도 서버에서 지우지 않게 한다
+        forgetUploadedImages(variables.images);
       }
     },
   });

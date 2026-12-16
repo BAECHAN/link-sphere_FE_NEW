@@ -62,6 +62,7 @@ export const CommentFormView = forwardRef(function CommentFormView(
     failureMessage,
     images,
     imagePreviewUrls,
+    imageStatuses,
     isDraggingOver,
     addFiles,
     handlePaste,
@@ -70,7 +71,7 @@ export const CommentFormView = forwardRef(function CommentFormView(
     handleDragEnter,
     handleDragLeave,
     clearImage,
-    clearAllImages,
+    discardAllImages,
   } = draft;
   const {
     suggestedLink,
@@ -126,7 +127,12 @@ export const CommentFormView = forwardRef(function CommentFormView(
   // 입력 중이던 내용을 지우는 역할을 한다.
   function handleClearDraft() {
     form.reset();
-    clearAllImages();
+    discardAllImages();
+  }
+
+  function handleCancel() {
+    discardAllImages();
+    onCancel?.();
   }
 
   // 제안 버튼을 누르면 포커스가 버튼으로 옮겨 간다 - 링크를 넣은 뒤 바로 이어 쓸 수 있게 입력칸으로 돌려준다
@@ -255,7 +261,11 @@ export const CommentFormView = forwardRef(function CommentFormView(
       )}
 
       <div className="mt-2 space-y-2">
-        <ImageAttachmentPreviews previewUrls={imagePreviewUrls} onRemove={clearImage} />
+        <ImageAttachmentPreviews
+          previewUrls={imagePreviewUrls}
+          statuses={imageStatuses}
+          onRemove={clearImage}
+        />
         {failureMessage && <FormAlert>{failureMessage}</FormAlert>}
         {/* 왼쪽은 내용을 바꾸는 도구(첨부), 오른쪽은 마무리 동작(취소·등록) - 한 줄로 둬 폼 높이를 줄인다 */}
         <div className="flex items-center justify-between gap-2">
@@ -266,7 +276,7 @@ export const CommentFormView = forwardRef(function CommentFormView(
           />
           <div className="flex gap-2">
             {onCancel ? (
-              <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+              <Button type="button" variant="ghost" size="sm" onClick={handleCancel}>
                 {TEXTS.comment.form.cancel}
               </Button>
             ) : (

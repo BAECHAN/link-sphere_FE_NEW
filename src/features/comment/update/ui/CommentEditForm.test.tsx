@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
-import { renderWithProviders, screen, userEvent, waitFor } from '@/test/utils';
+import { fireEvent, renderWithProviders, screen, userEvent, waitFor } from '@/test/utils';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
+import { mockAccount } from '@/mocks/fixtures/account.fixtures';
+import { accountKeys } from '@/entities/account/api/account.keys';
+import { imageFile, mockUploadApi, UPLOAD_SETTLE } from '@/test/image-upload';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
@@ -105,5 +108,29 @@ describe('CommentEditForm', () => {
     renderEditForm();
 
     expect(screen.getByRole('button', { name: /저장/ })).toHaveTextContent(hint);
+  });
+
+  it('취소하면 수정 폼을 닫고, 미리 올린 사진을 서버에서 지운다', async () => {
+    const { remove } = mockUploadApi();
+    const onCancel = vi.fn();
+    const { container, queryClient } = renderWithProviders(
+      <TooltipProvider>
+        <CommentEditForm
+          comment={mockComment}
+          postId={mockPost.id}
+          onCancel={onCancel}
+          onSuccess={vi.fn()}
+        />
+      </TooltipProvider>
+    );
+    await waitFor(() => expect(queryClient.getQueryData(accountKeys.root)).toEqual(mockAccount));
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [imageFile('a.png')] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: TEXTS.comment.form.cancel }));
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(remove).toHaveBeenCalledExactlyOnceWith('a.png'), UPLOAD_SETTLE);
   });
 });

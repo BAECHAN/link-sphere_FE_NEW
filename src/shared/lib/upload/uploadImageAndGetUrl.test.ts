@@ -2,7 +2,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { uploadApi } from '@/shared/api/upload.api';
 import { resizeImageFile } from '@/shared/lib/image/resizeImage';
 import {
+  discardUploadedImages,
   forgetUploadedImages,
+  getImageUploadState,
+  startImageUpload,
+  subscribeImageUploadStates,
   uploadImageAndGetUrl,
 } from '@/shared/lib/upload/uploadImageAndGetUrl';
 import { TEXTS } from '@/shared/config/texts';
@@ -11,14 +15,19 @@ import {
   ApiError,
   ImageUploadError,
   NetworkError,
+  SessionChangedError,
+  SessionExpiredError,
   type ApiErrorResponse,
 } from '@/shared/types/common.type';
+import { useAuthStore } from '@/shared/store/auth.store';
+import { AuthEpochUtil } from '@/shared/utils/auth-epoch.util';
 
 vi.mock('@/shared/api/upload.api', () => ({
   uploadApi: {
     createImageUpload: vi.fn(),
     putImage: vi.fn(),
     completeImageUpload: vi.fn(),
+    deleteImageUpload: vi.fn(),
   },
 }));
 
@@ -58,6 +67,8 @@ describe('uploadImageAndGetUrl', () => {
     vi.mocked(uploadApi.createImageUpload).mockResolvedValue(upload);
     vi.mocked(uploadApi.putImage).mockResolvedValue(undefined);
     vi.mocked(uploadApi.completeImageUpload).mockResolvedValue(ready);
+    vi.mocked(uploadApi.deleteImageUpload).mockResolvedValue(undefined);
+    useAuthStore.getState().setAuth('token');
   });
 
   afterEach(() => {
@@ -238,6 +249,199 @@ describe('uploadImageAndGetUrl', () => {
       vi.mocked(uploadApi.createImageUpload).mockRejectedValue(cause);
 
       expect(await settle(uploadImageAndGetUrl(pngFile()))).toBe(cause);
+    });
+  });
+
+  describe('미리 올리기', () => {
+    it('올리는 중에 본 요청이 와도 한 번만 올리고 같은 주소를 준다', async () => {
+      const file = pngFile();
+      startImageUpload(file);
+
+      expect(await settle(uploadImageAndGetUrl(file))).toBe(ready.publicUrl);
+      expect(uploadApi.createImageUpload).toHaveBeenCalledTimes(1);
+    });
+
+    it('잠깐의 실패였으면 본 요청이 다시 올린다', async () => {
+      const file = pngFile();
+      vi.mocked(uploadApi.createImageUpload).mockRejectedValueOnce(new NetworkError());
+      startImageUpload(file);
+      await vi.runAllTimersAsync();
+
+      expect(await settle(uploadImageAndGetUrl(file))).toBe(ready.publicUrl);
+      expect(uploadApi.createImageUpload).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('파일별 상태', () => {
+    it('올리는 동안 uploading이었다가 통과하면 idle이 되고, 바뀔 때마다 알린다', async () => {
+      const file = pngFile();
+      const seen: string[] = [];
+      const unsubscribe = subscribeImageUploadStates(() => seen.push(getImageUploadState(file)));
+
+      expect(getImageUploadState(file)).toBe('idle');
+      startImageUpload(file);
+      await vi.runAllTimersAsync();
+      unsubscribe();
+      startImageUpload(pngFile());
+      await vi.runAllTimersAsync();
+
+      expect(seen).toEqual(['uploading', 'idle']);
+    });
+
+    it.each([
+      [SERVER_ERROR_CODE.INVALID_IMAGE, 'unsupportedType'],
+      [SERVER_ERROR_CODE.IMAGE_TOO_MANY_FRAMES, 'tooManyFrames'],
+      [SERVER_ERROR_CODE.IMAGE_TOO_LARGE, 'tooLarge'],
+    ])('거절(%s)되면 이유가 상태로 남는다', async (code, state) => {
+      vi.mocked(uploadApi.completeImageUpload).mockRejectedValue(apiError({ code }));
+      const file = pngFile();
+      startImageUpload(file);
+      await vi.runAllTimersAsync();
+
+      expect(getImageUploadState(file)).toBe(state);
+    });
+
+    it.each([
+      ['한도', apiError({ status: 429, code: SERVER_ERROR_CODE.UPLOAD_LIMIT_PER_MINUTE })],
+      ['연결 끊김', new NetworkError()],
+      ['서버 오류', apiError({ status: 503 })],
+    ])('시간이 지나면 풀리는 실패(%s)는 거절로 보이지 않는다', async (_label, cause) => {
+      vi.mocked(uploadApi.createImageUpload).mockRejectedValue(cause);
+      const file = pngFile();
+      startImageUpload(file);
+      await vi.runAllTimersAsync();
+
+      expect(getImageUploadState(file)).toBe('idle');
+    });
+  });
+
+  // 로그아웃한 화면에서 토큰 없이 요청하면 401을 받아 로그인 페이지로 이동한다(client.ts)
+  describe('올리는 중에 로그인 상태가 바뀌면 더 요청하지 않는다', () => {
+    const changes = [
+      [
+        '로그아웃',
+        () => {
+          useAuthStore.getState().clearAuth();
+          AuthEpochUtil.markLogout();
+        },
+        SessionChangedError,
+      ],
+      [
+        '다른 계정으로 로그인',
+        () => {
+          useAuthStore.getState().setAuth('other-token');
+          AuthEpochUtil.markLogin();
+        },
+        SessionChangedError,
+      ],
+      ['로그인 만료', () => useAuthStore.getState().clearAuth(), SessionExpiredError],
+    ] as const;
+
+    it.each(changes)('%s: 검사를 확인하던 중', async (_label, change, expected) => {
+      vi.mocked(uploadApi.completeImageUpload).mockResolvedValue(processing);
+      const file = pngFile();
+      const result = uploadImageAndGetUrl(file).catch((e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(1_500);
+      expect(uploadApi.completeImageUpload).toHaveBeenCalledTimes(1);
+
+      change();
+      await vi.runAllTimersAsync();
+
+      expect(await result).toBeInstanceOf(expected);
+      expect(uploadApi.completeImageUpload).toHaveBeenCalledTimes(1);
+      expect(getImageUploadState(file)).toBe('idle');
+    });
+
+    it.each(changes)('%s: 이미지를 줄이던 중', async (_label, change, expected) => {
+      let finishResize: (file: File) => void = () => undefined;
+      vi.mocked(resizeImageFile).mockImplementation(
+        () => new Promise((resolve) => (finishResize = resolve))
+      );
+      const file = pngFile();
+      const result = uploadImageAndGetUrl(file).catch((e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(0);
+
+      change();
+      finishResize(file);
+      await vi.runAllTimersAsync();
+
+      expect(await result).toBeInstanceOf(expected);
+      expect(uploadApi.createImageUpload).not.toHaveBeenCalled();
+    });
+
+    it('로그아웃한 뒤에는 뺀 이미지를 지우라고 요청하지 않는다', async () => {
+      const file = pngFile();
+      await settle(uploadImageAndGetUrl(file));
+      useAuthStore.getState().clearAuth();
+
+      discardUploadedImages([file]);
+      await vi.runAllTimersAsync();
+
+      expect(uploadApi.deleteImageUpload).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('버리기', () => {
+    it('올린 이미지를 서버에서 지우고, 다시 쓰면 새로 올린다', async () => {
+      const file = pngFile();
+      await settle(uploadImageAndGetUrl(file));
+
+      discardUploadedImages([file]);
+      await vi.runAllTimersAsync();
+
+      expect(uploadApi.deleteImageUpload).toHaveBeenCalledExactlyOnceWith(upload.uploadId);
+
+      await settle(uploadImageAndGetUrl(file));
+      expect(uploadApi.createImageUpload).toHaveBeenCalledTimes(2);
+    });
+
+    // 검사 중인 이미지는 서버가 지우지 않고 성공으로 답한다
+    it('올리는 중이면 검사가 끝난 뒤에 지운다', async () => {
+      let finishCheck: (result: typeof ready) => void = () => undefined;
+      vi.mocked(uploadApi.completeImageUpload).mockImplementation(
+        () => new Promise((resolve) => (finishCheck = resolve as typeof finishCheck))
+      );
+      const file = pngFile();
+      startImageUpload(file);
+      discardUploadedImages([file]);
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      expect(uploadApi.completeImageUpload).toHaveBeenCalled();
+      expect(uploadApi.deleteImageUpload).not.toHaveBeenCalled();
+
+      finishCheck(ready);
+      await vi.runAllTimersAsync();
+
+      expect(uploadApi.deleteImageUpload).toHaveBeenCalledExactlyOnceWith(upload.uploadId);
+    });
+
+    it('올리지 않았거나, 실패했거나, 저장됐는지 몰라 잊은 파일은 지우지 않는다', async () => {
+      const untouched = pngFile();
+      const failed = pngFile();
+      const forgotten = pngFile();
+      await settle(uploadImageAndGetUrl(forgotten));
+      forgetUploadedImages([forgotten]);
+      vi.mocked(uploadApi.completeImageUpload).mockRejectedValue(
+        apiError({ code: SERVER_ERROR_CODE.INVALID_IMAGE })
+      );
+      startImageUpload(failed);
+
+      discardUploadedImages([untouched, failed, forgotten]);
+      await vi.runAllTimersAsync();
+
+      expect(uploadApi.deleteImageUpload).not.toHaveBeenCalled();
+    });
+
+    it('지우지 못해도 오류를 남기지 않는다', async () => {
+      vi.mocked(uploadApi.deleteImageUpload).mockRejectedValue(new NetworkError());
+      const file = pngFile();
+      await settle(uploadImageAndGetUrl(file));
+
+      discardUploadedImages([file]);
+      await vi.runAllTimersAsync();
+
+      // 받지 않은 거부가 있으면 Vitest가 이 파일을 실패로 만든다
+      expect(uploadApi.deleteImageUpload).toHaveBeenCalledTimes(1);
     });
   });
 });

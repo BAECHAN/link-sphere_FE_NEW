@@ -41,4 +41,9 @@ export const uploadApi = {
   completeImageUpload: async (uploadId: string): Promise<ImageUploadStatus> => {
     return await specClient.post('/upload/image/{uploadId}/complete', { path: { uploadId } });
   },
+
+  /** 올렸지만 쓰지 않기로 한 이미지를 지운다. 검사 중이거나 댓글·프로필이 쓰는 이미지는 서버가 남기고 성공으로 답한다 */
+  deleteImageUpload: async (uploadId: string): Promise<void> => {
+    await specClient.delete('/upload/image/{uploadId}', { path: { uploadId } });
+  },
 };

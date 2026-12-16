@@ -34,6 +34,8 @@ export const KO_UI_TEXTS: UiTexts = {
     hint: '클릭·드래그·붙여넣기로 이미지 첨부',
     removeAt: (order) => `이미지 ${order} 삭제`,
     imageAt: (order) => `첨부 이미지 ${order}`,
+    uploadingAt: (order) => `이미지 ${order} 올리는 중`,
+    rejectedAt: (order) => `이미지 ${order} 올릴 수 없음`,
   },
   dropTargetOverlay: {
     message: '이미지를 여기에 놓으세요',

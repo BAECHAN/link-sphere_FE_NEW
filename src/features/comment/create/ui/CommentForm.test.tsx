@@ -17,6 +17,7 @@ import { accountKeys } from '@/entities/account/api/account.keys';
 import { CommentForm } from '@/features/comment/create/ui/CommentForm';
 import { mockAccount } from '@/mocks/fixtures/account.fixtures';
 import { server } from '@/mocks/server';
+import { imageFile, mockUploadApi, UPLOAD_SETTLE } from '@/test/image-upload';
 
 const MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)';
 const WINDOWS_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
@@ -435,5 +436,45 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
     expect(textarea).toHaveValue('');
     expect(textarea).toHaveFocus();
     expect(querySuggestion()).not.toBeInTheDocument();
+  });
+});
+
+describe('CommentForm - 취소하면 미리 올린 사진을 서버에서 지운다', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const attach = (container: HTMLElement) =>
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [imageFile('a.png')] },
+    });
+
+  it('닫히지 않는 최상위 폼', async () => {
+    const { remove } = mockUploadApi();
+    const { container } = await renderLoggedInCommentForm();
+
+    attach(container);
+    fireEvent.click(await screen.findByRole('button', { name: TEXTS.comment.form.cancel }));
+
+    await waitFor(() => expect(remove).toHaveBeenCalledExactlyOnceWith('a.png'), UPLOAD_SETTLE);
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('닫히는 답글 폼', async () => {
+    const { remove } = mockUploadApi();
+    const onCancel = vi.fn();
+    useAuthStore.getState().setAuth('test-access-token');
+    const { container, queryClient } = renderWithProviders(
+      <TooltipProvider>
+        <CommentForm postId={POST_ID} parentId="comment-1" onCancel={onCancel} />
+      </TooltipProvider>
+    );
+    await waitFor(() => expect(queryClient.getQueryData(accountKeys.root)).toEqual(mockAccount));
+
+    attach(container);
+    fireEvent.click(screen.getByRole('button', { name: TEXTS.comment.form.cancel }));
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(remove).toHaveBeenCalledExactlyOnceWith('a.png'), UPLOAD_SETTLE);
   });
 });

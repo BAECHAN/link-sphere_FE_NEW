@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, renderHook, waitFor, act } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { toast } from '@baechan/ui/lib/toast/toast';
@@ -8,6 +8,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { type ReactNode } from 'react';
 import { useUpdateComment } from '@/features/comment/update/hooks/useUpdateComment';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
+import { mockAccount } from '@/mocks/fixtures/account.fixtures';
+import { accountKeys } from '@/entities/account/api/account.keys';
+import { imageFile, mockUploadApi, UPLOAD_SETTLE } from '@/test/image-upload';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
@@ -60,6 +63,10 @@ describe('useUpdateComment', () => {
     queryClient = createTestQueryClient();
     // 저장은 로그인 상태에서만 보낸다(useAuthGuard) - 셋업이 테스트마다 로그인 상태를 지운다
     useAuthStore.getState().setAuth('test-access-token');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('편집을 시작하면 원본 댓글 내용으로 초기화된다', () => {
@@ -506,5 +513,105 @@ describe('useUpdateComment', () => {
 
     errorSpy.mockRestore();
     dialogSpy.mockRestore();
+  });
+
+  describe('사진을 고르는 순간 올리기', () => {
+    const attachedUrl = 'https://site/uploads/already.webp';
+
+    async function renderWithAttached() {
+      const comment = { ...mockComment, content: `본문\n\n${attachedUrl}` };
+      const { result } = renderHook(() => useUpdateComment({ comment, postId: mockPost.id }), {
+        wrapper: createWrapper(queryClient),
+      });
+      await waitFor(() => expect(queryClient.getQueryData(accountKeys.root)).toEqual(mockAccount));
+      expect(result.current.imagePreviewUrls).toEqual([attachedUrl]);
+      return result;
+    }
+
+    it('거절된 사진의 순번을 원래 있던 사진 뒤로 세고, 저장을 눌러도 다시 올리거나 보내지 않는다', async () => {
+      const { create } = mockUploadApi({
+        rejected: { 'new.png': SERVER_ERROR_CODE.IMAGE_TOO_LARGE },
+      });
+      const patched = vi.fn();
+      server.use(
+        http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), () => {
+          patched();
+          return HttpResponse.json({}, { status: 500 });
+        })
+      );
+      const result = await renderWithAttached();
+      const texts = TEXTS.messages.error.uploadSubmit;
+
+      act(() => result.current.addFiles([imageFile('new.png')]));
+      expect(result.current.imageStatuses).toEqual([undefined, 'uploading']);
+      await waitFor(
+        () => expect(result.current.imageStatuses).toEqual([undefined, 'rejected']),
+        UPLOAD_SETTLE
+      );
+
+      await act(async () => {
+        await result.current.onSubmit();
+      });
+
+      expect(result.current.failureMessage).toBe(texts.save.imageTooLarge(texts.imageAt(2)));
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(patched).not.toHaveBeenCalled();
+    });
+
+    it('원래 있던 사진을 빼거나 수정을 취소해도 새로 고른 사진만 서버에서 지운다', async () => {
+      const { remove } = mockUploadApi();
+      const result = await renderWithAttached();
+
+      act(() => result.current.addFiles([imageFile('new.png')]));
+      act(() => result.current.clearImage(0));
+      act(() => result.current.discardAllImages());
+
+      await waitFor(() => expect(remove).toHaveBeenCalledExactlyOnceWith('new.png'), UPLOAD_SETTLE);
+    });
+
+    it('저장하는 중에 취소하면 저장될 사진이라 지우지 않는다', async () => {
+      const { remove } = mockUploadApi();
+      const patched = vi.fn();
+      server.use(
+        http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), async () => {
+          patched();
+          await new Promise(() => {});
+        })
+      );
+      const result = await renderWithAttached();
+
+      act(() => result.current.addFiles([imageFile('new.png')]));
+      act(() => {
+        void result.current.onSubmit();
+      });
+      await waitFor(() => expect(result.current.isUpdating).toBe(true));
+      act(() => result.current.discardAllImages());
+
+      await waitFor(() => expect(patched).toHaveBeenCalled(), UPLOAD_SETTLE);
+      expect(remove).not.toHaveBeenCalled();
+    });
+
+    it('저장됐는지 모르는 사진은 취소해도 지우지 않는다', async () => {
+      const { remove } = mockUploadApi();
+      server.use(
+        http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), () =>
+          HttpResponse.json({}, { status: 504 })
+        )
+      );
+      const result = await renderWithAttached();
+
+      act(() => result.current.addFiles([imageFile('new.png')]));
+      await act(async () => {
+        await result.current.onSubmit();
+      });
+      expect(result.current.failureMessage).not.toBeNull();
+      act(() => result.current.discardAllImages());
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+
+      expect(result.current.imagePreviewUrls).toHaveLength(1);
+      expect(remove).not.toHaveBeenCalled();
+    }, 15_000);
   });
 });

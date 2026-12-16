@@ -3,6 +3,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuthGuard } from '@/entities/auth/hooks/useAuthGuard';
 import { useSignedOutNotice } from '@/entities/auth/hooks/useSignedOutNotice';
+import { useAccount } from '@/entities/account/hooks/useAccount';
 import { useUpdateCommentMutation } from '@/entities/comment/api/comment.queries';
 import { Comment, commentContentFormSchema } from '@/entities/comment/model/comment.schema';
 import { CommentUtil } from '@/entities/comment/utils/comment.util';
@@ -14,8 +15,10 @@ import { MAX_COMMENT_IMAGES } from '@/entities/comment/config/comment.contract';
 import { useImageAttachments } from '@/shared/hooks/useImageAttachments';
 import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { useHasLeftPage } from '@/shared/hooks/useHasLeftPage';
+import { startImageUpload } from '@/shared/lib/upload/uploadImageAndGetUrl';
 import { splitContentImages } from '@/shared/lib/content/imageContent';
 import { getUtf8ByteLength } from '@/shared/lib/content/textBytes';
+import { useAuthStore } from '@/shared/store/auth.store';
 import { TEXTS } from '@/shared/config/texts';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { showNoticeToast } from '@/shared/lib/toast/NoticeToast';
@@ -54,6 +57,8 @@ function getCommentUpdateSubmitError(
 export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommentOptions) {
   const { mutateAsync: updateComment, isPending: isUpdating } = useUpdateCommentMutation(postId);
   const guard = useAuthGuard();
+  const { account } = useAccount();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   // 편집 세션은 컴포넌트 마운트~언마운트 동안만 유지되므로, 시작 시점 스냅샷은 한 번만 계산한다.
   const [initialSnapshot] = useState(() => splitContentImages(comment.content));
@@ -93,12 +98,29 @@ export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommen
     handleDragEnter,
     handleDragLeave,
     clearImage: clearPastedImage,
+    discardAllImages,
+    imageStatuses: pastedImageStatuses,
+    rejectedImage,
   } = useImageAttachments({
     maxCount: MAX_COMMENT_IMAGES,
     reservedCount: existingImageUrls.length,
-    // 첨부를 바꾸면 이전 실패 안내를 지운다 - 파일이 검증에 걸려 들어가지 않았으면 고친 게 없으니 남긴다
-    onFilesAdded: () => setFailureMessage(null),
+    isSaving: isUpdating,
+    onFilesAdded: (files) => {
+      // 첨부를 바꾸면 이전 실패 안내를 지운다 - 파일이 검증에 걸려 들어가지 않았으면 고친 게 없으니 남긴다
+      setFailureMessage(null);
+
+      // 글을 고치는 동안 올리기와 검사를 끝내 둔다(useCreateComment.ts와 같은 조건)
+      if (isAuthenticated && account && account.emailVerified !== false) {
+        files.forEach((file) => startImageUpload(file));
+      }
+    },
   });
+
+  const rejectedImageMessage = CommentUtil.resolveRejectedImageMessage(
+    rejectedImage,
+    { count: editImages.length, existingCount: existingImageUrls.length },
+    'update'
+  );
 
   // 이미지를 빼도 이전 실패 안내를 지운다(넣는 쪽은 위 onFilesAdded)
   function clearingFailure<Args extends unknown[], Result>(handler: (...args: Args) => Result) {
@@ -109,6 +131,7 @@ export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommen
   }
 
   const imagePreviewUrls = [...existingImageUrls, ...pastedPreviewUrls];
+  const imageStatuses = [...existingImageUrls.map(() => undefined), ...pastedImageStatuses];
 
   const clearImage = clearingFailure((index: number) => {
     if (index < existingImageUrls.length) {
@@ -139,6 +162,11 @@ export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommen
     }
 
     setFailureMessage(null);
+
+    // 거절된 이미지는 다시 올려도 거절된다 - 이유는 이미 버튼 위에 있다(아래 failureMessage)
+    if (rejectedImageMessage) {
+      return;
+    }
 
     // mutate 콜백 대신 mutateAsync를 기다린다 - mutate 콜백은 요청 도중 폼이 언마운트되면 호출되지
     // 않는데, 전역 토스트를 꺼둔(manualErrorHandling) 지금은 그러면 실패가 조용히 묻힌다.
@@ -217,8 +245,9 @@ export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommen
     contentLength,
     contentCountId,
     // 로그인이 풀린 채 남아 있으면 그 안내가 먼저다(useCreatePost.ts와 같은 이유)
-    failureMessage: signedOutNotice ?? failureMessage,
+    failureMessage: signedOutNotice ?? failureMessage ?? rejectedImageMessage,
     imagePreviewUrls,
+    imageStatuses,
     isDraggingOver,
     addFiles,
     handlePaste,
@@ -227,5 +256,6 @@ export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommen
     handleDragEnter,
     handleDragLeave,
     clearImage,
+    discardAllImages,
   };
 }

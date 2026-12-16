@@ -12,6 +12,11 @@ import { useAccount } from '@/entities/account/hooks/useAccount';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { getImageFileSizeError } from '@/shared/lib/image/resizeImage';
 import { isAllowedImageType } from '@/shared/lib/image/imageFormat';
+import { discardUploadedImages } from '@/shared/lib/upload/uploadImageAndGetUrl';
+import { useImageUploadStates } from '@/shared/lib/upload/useImageUploadStates';
+import { useAuthStore } from '@/shared/store/auth.store';
+import { ImageUploadError } from '@/shared/types/common.type';
+import { ErrorUtil } from '@/shared/utils/error.util';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
 
@@ -25,6 +30,7 @@ interface PendingAvatar {
 
 export function useUpdateAccount() {
   const { account } = useAccount();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { mutate: updateAccount, isPending } = useUpdateAccountMutation();
 
   const form = useForm<UpdateAccount>({
@@ -51,24 +57,44 @@ export function useUpdateAccount() {
     [account, reset]
   );
 
-  const [pendingAvatar, setPendingAvatar] = useState<PendingAvatar | null>(null);
+  const [selectedAvatar, setSelectedAvatar] = useState<PendingAvatar | null>(null);
+  const [uploadState = 'idle'] = useImageUploadStates(selectedAvatar ? [selectedAvatar.file] : []);
+  const isUploadingAvatar = uploadState === 'uploading';
+  const avatarRejection = uploadState === 'idle' || isUploadingAvatar ? null : uploadState;
+  // 서버가 거절한 사진은 고르지 않은 것으로 친다 - 원래 사진으로 돌아간다
+  const pendingAvatar = avatarRejection ? null : selectedAvatar;
   // 서버 이미지를 state에 복사해 두지 않고 렌더 중에 고른다 - 고른 파일이 있으면 그 미리보기, 없으면
   // 계정 이미지. 복사본을 effect로 따라가게 하면 계정이 늦게 올 때 낡은 값으로 한 번 더 그린다
   // (https://react.dev/learn/choosing-the-state-structure#avoid-redundant-state)
   const avatarPreview = pendingAvatar?.previewUrl ?? account?.image ?? null;
 
   useEffect(
+    function notifyRejectedAvatar() {
+      if (!avatarRejection) {
+        return;
+      }
+
+      // 저장하던 중에 거절되면 저장 실패 안내(account.queries.ts)도 뜬다 - 같은 id라 하나로 겹친다
+      toast.error(
+        ErrorUtil.resolveImageUploadMessage(new ImageUploadError(avatarRejection), 'save'),
+        { id: 'profile-update-error' }
+      );
+    },
+    [avatarRejection]
+  );
+
+  useEffect(
     function revokeReplacedAvatarPreview() {
-      if (!pendingAvatar) {
+      if (!selectedAvatar) {
         return;
       }
 
       // 다른 파일로 바꾸거나 화면을 떠나면 해제한다. 저장에 성공하면 mutation의 onSuccess가 먼저
       // 해제하고, 이미 해제된 URL을 다시 해제하면 조용히 아무 일도 하지 않는다
       // (W3C File API revokeObjectURL 4단계, https://w3c.github.io/FileAPI/#dfn-revokeObjectURL)
-      return () => URL.revokeObjectURL(pendingAvatar.previewUrl);
+      return () => URL.revokeObjectURL(selectedAvatar.previewUrl);
     },
-    [pendingAvatar]
+    [selectedAvatar]
   );
 
   const handleAvatarChange = (file: File) => {
@@ -89,7 +115,16 @@ export function useUpdateAccount() {
     }
 
     // 앞서 고른 파일의 미리보기는 revokeReplacedAvatarPreview가 해제한다
-    setPendingAvatar({ file, previewUrl: URL.createObjectURL(file) });
+    setSelectedAvatar({ file, previewUrl: URL.createObjectURL(file) });
+
+    if (selectedAvatar) {
+      discardUploadedImages([selectedAvatar.file]);
+    }
+
+    // 저장을 누르기 전에 올리기와 검사를 끝내 둔다(댓글 첨부 useCreateComment.ts와 같은 조건)
+    if (isAuthenticated && account && account.emailVerified !== false) {
+      accountApi.startAvatarUpload(file);
+    }
   };
 
   // 닉네임 중복은 제출 후 409로 복구하기보다 타이핑을 멈춘 뒤(디바운스) 미리 막는다 - GitHub·X·
@@ -192,7 +227,7 @@ export function useUpdateAccount() {
       },
       {
         onSuccess: (data) => {
-          setPendingAvatar(null);
+          setSelectedAvatar(null);
           reset({ nickname: data.nickname ?? '', image: data.image });
         },
         onError: () => {
@@ -205,6 +240,7 @@ export function useUpdateAccount() {
   return {
     form,
     avatarPreview,
+    isUploadingAvatar,
     handleAvatarChange,
     onSubmit,
     isPending,

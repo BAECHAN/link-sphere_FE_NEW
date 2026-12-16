@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { server } from '@/mocks/server';
 import { http, HttpResponse, delay } from 'msw';
@@ -8,6 +8,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { type ReactNode } from 'react';
 import { useUpdateAccount } from '@/features/account/update/hooks/useUpdateAccount';
+import { useAuthStore } from '@/shared/store/auth.store';
+import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
+import { TEXTS } from '@/shared/config/texts';
+import { toast } from '@baechan/ui/lib/toast/toast';
+import { imageFile, mockUploadApi, publicUrlOf, UPLOAD_SETTLE } from '@/test/image-upload';
 import { mockAccount } from '@/mocks/fixtures/account.fixtures';
 
 vi.mock('@/shared/lib/firebase/fcm', () => ({
@@ -306,7 +311,10 @@ describe('useUpdateAccount', () => {
       await result.current.onSubmit({ preventDefault: vi.fn() } as never);
     });
 
-    await waitFor(() => expect(result.current.isPending).toBe(false));
+    // 시작을 먼저 본다 - 바로 false를 기다리면 저장이 화면에 반영되기 전이라 409가 오기도 전에 통과한다. 이미지 검사를
+    // 확인하는 데만 1초가 걸린다
+    await waitFor(() => expect(result.current.isPending).toBe(true));
+    await waitFor(() => expect(result.current.isPending).toBe(false), UPLOAD_SETTLE);
 
     // 캐시는 롤백됐지만(전역 account.nickname은 다시 testuser), 폼에 입력했던 값과
     // 골랐던 이미지 미리보기는 사라지지 않는다 — 재시도하려고 처음부터 다시 입력할 필요가 없다.
@@ -585,5 +593,121 @@ describe('useUpdateAccount', () => {
     unmount();
 
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:second');
+  });
+
+  describe('사진을 고르는 순간 올리기', () => {
+    beforeEach(() => {
+      useAuthStore.getState().setAuth('test-access-token');
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      URL.createObjectURL = vi.fn(() => 'blob:mock-url');
+      URL.revokeObjectURL = vi.fn();
+    });
+
+    const renderAccount = () =>
+      renderHook(() => useUpdateAccount(), { wrapper: createWrapper(queryClient) }).result;
+
+    it('저장하기 전에 올리고, 저장할 때 같은 주소를 쓴다', async () => {
+      const { create, remove } = mockUploadApi();
+      const patched: unknown[] = [];
+      server.use(
+        http.patch(url(API_ENDPOINTS.auth.updateAccount), async ({ request }) => {
+          patched.push(await request.json());
+          return HttpResponse.json({
+            status: 200,
+            message: 'ok',
+            data: mockAccount,
+            timestamp: '',
+          });
+        })
+      );
+      const result = renderAccount();
+
+      act(() => result.current.handleAvatarChange(imageFile('a.png')));
+      expect(result.current.isUploadingAvatar).toBe(true);
+      await waitFor(() => expect(result.current.isUploadingAvatar).toBe(false), UPLOAD_SETTLE);
+      expect(result.current.isDirty).toBe(true);
+
+      await act(async () => {
+        await result.current.onSubmit();
+      });
+
+      await waitFor(() =>
+        expect(patched).toEqual([expect.objectContaining({ image: publicUrlOf('a.png') })])
+      );
+      await waitFor(() => expect(result.current.isDirty).toBe(false));
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(remove).not.toHaveBeenCalled();
+    });
+
+    it('거절되면 원래 사진으로 돌아가고 이유를 한 번 알린다', async () => {
+      mockUploadApi({ rejected: { 'a.png': SERVER_ERROR_CODE.INVALID_IMAGE } });
+      const errorSpy = vi.spyOn(toast, 'error');
+      const result = renderAccount();
+      const originalPreview = result.current.avatarPreview;
+      const texts = TEXTS.messages.error.uploadSubmit;
+
+      act(() => result.current.handleAvatarChange(imageFile('a.png')));
+      expect(result.current.avatarPreview).toBe('blob:mock-url');
+      await waitFor(
+        () => expect(result.current.avatarPreview).toBe(originalPreview),
+        UPLOAD_SETTLE
+      );
+
+      expect(result.current.isDirty).toBe(false);
+      expect(errorSpy).toHaveBeenCalledExactlyOnceWith(texts.imageUnsupportedType(texts.image), {
+        id: 'profile-update-error',
+      });
+    });
+
+    it('저장하는 중에 거절되면 같은 자리의 알림 하나로 겹친다', async () => {
+      mockUploadApi({ rejected: { 'a.png': SERVER_ERROR_CODE.INVALID_IMAGE } });
+      const errorSpy = vi.spyOn(toast, 'error');
+      const result = renderAccount();
+
+      act(() => result.current.handleAvatarChange(imageFile('a.png')));
+      act(() => {
+        void result.current.onSubmit();
+      });
+      await waitFor(() => expect(result.current.isPending).toBe(true));
+      await waitFor(() => expect(result.current.isPending).toBe(false), UPLOAD_SETTLE);
+
+      const shown = new Set(errorSpy.mock.calls.map((call) => JSON.stringify(call)));
+      expect(errorSpy).toHaveBeenCalled();
+      expect(shown.size).toBe(1);
+    });
+
+    it('다른 사진을 다시 고르면 앞 사진만 서버에서 지운다', async () => {
+      const { remove } = mockUploadApi();
+      const result = renderAccount();
+
+      act(() => result.current.handleAvatarChange(imageFile('a.png')));
+      act(() => result.current.handleAvatarChange(imageFile('b.png')));
+
+      await waitFor(() => expect(remove).toHaveBeenCalledExactlyOnceWith('a.png'), UPLOAD_SETTLE);
+    });
+
+    it('저장됐는지 모르는 사진은 다른 사진을 골라도 지우지 않는다', async () => {
+      const { remove, complete } = mockUploadApi();
+      server.use(
+        http.patch(url(API_ENDPOINTS.auth.updateAccount), () =>
+          HttpResponse.json({}, { status: 504 })
+        )
+      );
+      const result = renderAccount();
+
+      act(() => result.current.handleAvatarChange(imageFile('a.png')));
+      act(() => {
+        void result.current.onSubmit();
+      });
+      await waitFor(() => expect(result.current.isPending).toBe(true));
+      await waitFor(() => expect(result.current.isPending).toBe(false), { timeout: 8_000 });
+      act(() => result.current.handleAvatarChange(imageFile('b.png')));
+      await waitFor(() => expect(complete).toHaveBeenCalledWith('b.png'), UPLOAD_SETTLE);
+
+      expect(remove).not.toHaveBeenCalled();
+    }, 15_000);
   });
 });

@@ -3107,6 +3107,37 @@
         "tags": ["업로드"]
       }
     },
+    "/upload/image/{uploadId}": {
+      "delete": {
+        "description": "올린 뒤 댓글·프로필에 쓰지 않기로 한 이미지를 지운다. 검사 중이거나 거절됐거나 쓰이고 있으면 지우지 않고 200으로 답한다. 실패: 404 UPLOADED_IMAGE_NOT_FOUND",
+        "operationId": "delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uploadId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "등록하지 않은 이미지 삭제",
+        "tags": ["업로드"]
+      }
+    },
     "/upload/image/{uploadId}/complete": {
       "post": {
         "description": "READY가 될 때까지 반복해서 부른다. 실패: 400 INVALID_IMAGE · 400 IMAGE_TOO_LARGE · 400 IMAGE_TOO_COMPLEX · 400 IMAGE_TOO_MANY_FRAMES · 404 UPLOADED_IMAGE_NOT_FOUND",
@@ -3146,10 +3177,6 @@
   ],
   "tags": [
     {
-      "description": "이미지 업로드 시작과 검사 결과 확인",
-      "name": "업로드"
-    },
-    {
       "description": "게시글·댓글 좋아요, 게시글 북마크, 북마크-폴더 소속 관리",
       "name": "좋아요·북마크"
     },
@@ -3168,6 +3195,10 @@
     {
       "description": "회원가입·로그인·토큰 갱신·계정 조회",
       "name": "인증"
+    },
+    {
+      "description": "이미지 업로드 시작, 검사 결과 확인, 등록하지 않은 이미지 삭제",
+      "name": "업로드"
     },
     {
       "description": "게시글 카테고리 옵션 조회",
