@@ -1,4 +1,7 @@
 ### 2026-12-16 (BE)
+- 미사용 업로드 이미지 정리를 위한 API 구현 ([#244](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/244))
+
+### 2026-12-16 (BE)
 - 로그인 응답 속도 최적화 및 보안 강화 (타이밍 공격 방지)
 로그:
 - fix(auth): 없는 이메일의 로그인도 비밀번호를 대조해 응답 시간을 맞춤 ([#245](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/245))
