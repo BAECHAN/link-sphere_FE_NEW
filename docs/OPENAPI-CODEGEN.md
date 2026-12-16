@@ -684,10 +684,9 @@ import·재수출·`export *`·동적 import·타입 전용 재수출·타입 �
   `oneOf: [{"$ref": "..."}, {"type": "null"}]`로 싣고 생성 타입도 `LinkMetadata | null`이 됐다.
   그래서 §8 표의 `comment.linkMetadata` override도 `lastUsedAt`처럼 안전한 중복이 됐고,
   같은 이유로 제거하지 않고 남겨 둔다
-- `LocalDateTime`에 타임존이 없다(`"2026-09-20T17:47:15.905264"` 형태) — 이 기능 범위
-  밖의 기존 이슈. `new Date(문자열)`을 쓰면 로컬 시간대로 잘못 파싱될 위험이 있는데,
-  `eslint.config.js`의 `no-restricted-syntax` 규칙(`RESTRICTED_SYNTAX_NO_NATIVE_DATE` 목록)이
-  이미 `new Date()` 직접 사용을 막아 안전망 역할을 한다
+- **해결됨(2026-12-16)** — 응답의 시각에 시간대가 없던 문제. `"2026-09-20T17:47:15.905264"`처럼 와서 브라우저가 자기 나라
+  시각으로 읽었고, 한국 밖에서는 "몇 분 전"이 틀렸다. 이제 `"2026-12-16T09:55:16Z"`처럼 UTC로 온다([BE #263](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/263)).
+  스펙의 타입은 전과 같은 `date-time`이라 생성 타입은 바뀌지 않았다
 - 스펙 타입 MSW(§5-5)는 기본 핸들러 40개만 다룬다. 테스트 파일 안의 인라인 `http.*` 핸들러
   (2026-10-30 기준 49개 파일, 280개)와 e2e `page.route()` 목은 여전히 스펙과 연결되지 않았다. 새 테스트의
   성공 응답부터 `@/mocks/http`를 쓴다(`docs/TESTING.md` "MSW 핸들러 추가 및 오버라이드"). e2e는
