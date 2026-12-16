@@ -372,10 +372,10 @@ const DropdownMenuItem = forwardRef<
     /** 아이콘이 없는 항목의 글자를 아이콘이 있는 항목과 맞추려고 왼쪽을 비워요. */
     inset?: boolean;
     /**
-     * 항목의 종류를 정해요. `destructive`만 빨간색이고, 나머지 값은 모두 `default`와 모양이 같아요.
+     * 항목의 종류를 정해요. `destructive`는 삭제처럼 되돌리기 어려운 항목이고 빨간색으로 보여요.
      * @default default
      */
-    variant?: 'default' | 'secondary' | 'destructive' | 'ghost' | 'link';
+    variant?: 'default' | 'destructive';
     /** 누르거나 Enter로 고르면 불려요. `event.preventDefault()`를 부르면 메뉴가 닫히지 않아요. */
     onSelect?: (event: Event) => void;
     /**
@@ -390,11 +390,10 @@ const DropdownMenuItem = forwardRef<
     data-slot="dropdown-menu-item"
     data-inset={inset}
     data-variant={variant}
-    // 종류는 위험(destructive)만 모양이 따로 있고 나머지 값은 보통 모양이다
     className={cn(
       "relative flex items-center outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       DROPDOWN_MENU_RECIPE.item.base,
-      DROPDOWN_MENU_RECIPE.item.variant[variant === 'destructive' ? 'destructive' : 'default'],
+      DROPDOWN_MENU_RECIPE.item.variant[variant],
       className
     )}
     {...props}

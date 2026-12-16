@@ -13,10 +13,10 @@ export interface KebabMenuProps {
   'aria-label': string;
   /** 메뉴에 넣을 항목이에요. `DropdownMenuItem`을 넣어요. */
   children: ReactNode;
-  /** 펼쳐지는 메뉴에 더할 클래스예요. 버튼에는 `triggerClassName`을 써요. */
-  className?: string;
   /** ⋮ 버튼에 더할 클래스예요. 자리를 바꿀 때 써요. */
-  triggerClassName?: string;
+  className?: string;
+  /** 펼쳐지는 메뉴에 더할 클래스예요. 폭을 바꿀 때 써요. */
+  contentClassName?: string;
   // 부모 `group` 선례: FolderSidebar.tsx
   /**
    * `true`면 버튼을 숨겨 뒀다가 감싸는 요소에 마우스를 올리거나, 키보드 초점이 오거나, 메뉴가 열렸을 때 보여요. 감싸는
@@ -40,7 +40,7 @@ export function KebabMenu({
   'aria-label': ariaLabel,
   children,
   className,
-  triggerClassName,
+  contentClassName,
   hoverReveal = false,
   open,
   onOpenChange,
@@ -57,13 +57,17 @@ export function KebabMenu({
           className={cn(
             hoverReveal &&
               'opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100',
-            triggerClassName
+            className
           )}
         >
           <MoreVertical className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className={className} onCloseAutoFocus={onCloseAutoFocus}>
+      <DropdownMenuContent
+        align="end"
+        className={contentClassName}
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         {children}
       </DropdownMenuContent>
     </DropdownMenu>

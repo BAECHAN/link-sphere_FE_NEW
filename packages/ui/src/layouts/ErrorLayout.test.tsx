@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithUiTexts } from '#test/render';
 import { ErrorLayout } from '@baechan/ui/layouts/ErrorLayout';
@@ -37,5 +37,15 @@ describe('ErrorLayout 홈 동작', () => {
 
     expect(screen.queryByRole('link')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
+describe('ErrorLayout 이름표', () => {
+  // 역할이 없는 요소의 aria-label은 읽히지 않는다(https://www.w3.org/TR/wai-aria-1.2/#namefromprohibited)
+  it('문구 묶음 없이 그려지고, 역할 없는 요소에 이름표를 붙이지 않는다', () => {
+    const { container } = render(<ErrorLayout title="오류">자세한 내용</ErrorLayout>);
+
+    expect(container).toHaveTextContent('자세한 내용');
+    expect(container.querySelector('[aria-label]')).toBeNull();
   });
 });

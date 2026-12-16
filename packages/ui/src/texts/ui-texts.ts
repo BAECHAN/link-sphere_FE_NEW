@@ -10,7 +10,7 @@
  */
 export interface UiTexts {
   common: {
-    // Dialog, AlertDialog, ImageViewer의 닫기 버튼
+    // Dialog, AlertDialog, ImageViewer, 토스트의 닫기 버튼
     close: string;
   };
   alertDialog: {
@@ -53,14 +53,8 @@ export interface UiTexts {
     prev: string;
     next: string;
   };
-  // 레이아웃 영역의 접근 이름
-  authLayout: {
-    root: string;
-    content: string;
-  };
-  errorLayout: {
-    root: string;
-    content: string;
-    detail: string;
+  toaster: {
+    // 토스트가 뜨는 영역의 접근 이름 - 화면에는 안 보인다
+    region: string;
   };
 }

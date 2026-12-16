@@ -4,7 +4,7 @@ import { SearchIcon } from 'lucide-react';
 import { Kbd } from '@baechan/ui/atoms/kbd';
 import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useKeydown } from '@baechan/ui/lib/hooks/useKeydown';
+import { useKeydown } from '@/shared/hooks/useKeydown';
 import { useSearchParamsDraft } from '@/shared/hooks/useSearchParamsDraft';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';

@@ -8,7 +8,6 @@ const meta = {
   tags: ['experimental'],
   argTypes: {
     placeholder: { control: 'text' },
-    shortcut: { control: 'text' },
     disabled: { control: 'boolean' },
   },
   args: {
@@ -30,13 +29,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const WithShortcut: Story = {
-  args: {
-    shortcut: 'K',
-    placeholder: 'K를 누르면 여기로 와요',
-  },
-};
-
 export const Disabled: Story = {
   args: {
     disabled: true,
@@ -51,7 +43,6 @@ function ControlledSearchInput() {
       value={value}
       onChange={(e) => setValue(e.target.value)}
       onClear={() => setValue('')}
-      shortcut="K"
       aria-label="글 검색"
       placeholder="글자를 쓰면 지우기 버튼이 나와요"
     />

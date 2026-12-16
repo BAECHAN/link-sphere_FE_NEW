@@ -153,7 +153,7 @@ export const PostCard = memo(function PostCard({
 
             <KebabMenu
               aria-label={TEXTS.ariaLabels.postMenu}
-              triggerClassName="h-7 w-7 md:h-8 md:w-8"
+              className="h-7 w-7 md:h-8 md:w-8"
               open={isMenuOpen}
               onOpenChange={setIsMenuOpen}
             >

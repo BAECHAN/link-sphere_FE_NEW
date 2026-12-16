@@ -2,7 +2,7 @@
 
 > `pnpm tokens`가 [`packages/ui/tokens/`](../packages/ui/tokens/)의 원본에서 만든 파일이다. 직접 고치지 않는다.
 
-공용 UI 패키지(`@baechan/ui`)의 토큰 499개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
+공용 UI 패키지(`@baechan/ui`)의 토큰 502개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
 앱 전용 토큰(카테고리·차트·사이드바 등)은 [`src/app/globals.css`](../src/app/globals.css)에 있고 이 표에 없다.
 원본과 생성물이 어떻게 이어지는지, 값을 고치는 순서는
 [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) §5 "토큰 원본과 생성물"에 있다.
@@ -345,22 +345,25 @@ Select(packages/ui/src/atoms/select.tsx)의 부품 토큰(라이트). 부위는 
 
 ## 부품 토큰: checkbox
 
-Checkbox(packages/ui/src/atoms/checkbox.tsx)의 부품 토큰(라이트). 꺼졌을 때는 입력칸과 같은 테두리·바탕, 켜졌을 때는 브랜드 채움이다. 당근 SEED checkbox.yaml에는 상자 색이 없어 Button의 기본 변형과 같은 짝(bg.brand-solid, fg.on-brand-solid)을 썼다. 키보드 초점·오류 표시는 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.
+Checkbox(packages/ui/src/atoms/checkbox.tsx)의 부품 토큰(라이트). 꺼졌을 때는 입력칸과 같은 테두리·바탕, 켜졌거나 일부만 골랐을 때(indeterminate)는 브랜드 채움이다. 당근 SEED checkbox.yaml에는 상자 색이 없어 Button의 기본 변형과 같은 짝(bg.brand-solid, fg.on-brand-solid)을 썼다. 키보드 초점·오류 표시는 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.
 
 원본: [`components/checkbox.tokens.json`](../packages/ui/tokens/components/checkbox.tokens.json), [`components/checkbox.dark.tokens.json`](../packages/ui/tokens/components/checkbox.dark.tokens.json)
 
-| 토큰                        | 라이트                                                 | 다크                                                                           | 설명                                                          |
-| --------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| `base.background`           | `--bui-color-bg-transparent` → `oklch(0 0 0 / 0%)`     | `color-mix(in oklab, var(--bui-color-bg-neutral-weak-alpha) 30%, transparent)` |                                                               |
-| `base.background-checked`   | `--bui-color-bg-brand-solid` → `oklch(0.205 0 0)`      | `--bui-color-bg-brand-solid` → `oklch(0.922 0 0)`                              | 다크: 다크의 꺼짐 바탕보다 앞서도록 다크에도 한 번 더 적는다. |
-| `base.foreground-checked`   | `--bui-color-fg-on-brand-solid` → `oklch(0.985 0 0)`   | `--bui-color-fg-on-brand-solid` → `oklch(0.205 0 0)`                           |                                                               |
-| `base.border-color`         | `--bui-color-stroke-neutral-weak` → `oklch(0.922 0 0)` | `--bui-color-stroke-neutral-weak` → `oklch(1 0 0 / 10%)`                       |                                                               |
-| `base.border-color-checked` | `--bui-color-stroke-brand-solid` → `oklch(0.205 0 0)`  | `--bui-color-stroke-brand-solid` → `oklch(0.922 0 0)`                          |                                                               |
-| `base.border-width`         | `1px`                                                  | 라이트와 같음                                                                  |                                                               |
-| `base.radius`               | `4px`                                                  | 라이트와 같음                                                                  |                                                               |
-| `base.shadow`               | `--shadow-s1` → `0px 1px 2px 0px oklch(0 0 0 / 5%)`    | 라이트와 같음                                                                  |                                                               |
-| `base.square`               | `1rem`                                                 | 라이트와 같음                                                                  |                                                               |
-| `base.disabled-opacity`     | `0.5`                                                  | 라이트와 같음                                                                  |                                                               |
+| 토큰                              | 라이트                                                 | 다크                                                                           | 설명                                                          |
+| --------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `base.background`                 | `--bui-color-bg-transparent` → `oklch(0 0 0 / 0%)`     | `color-mix(in oklab, var(--bui-color-bg-neutral-weak-alpha) 30%, transparent)` |                                                               |
+| `base.background-checked`         | `--bui-color-bg-brand-solid` → `oklch(0.205 0 0)`      | `--bui-color-bg-brand-solid` → `oklch(0.922 0 0)`                              | 다크: 다크의 꺼짐 바탕보다 앞서도록 다크에도 한 번 더 적는다. |
+| `base.background-indeterminate`   | `--bui-color-bg-brand-solid` → `oklch(0.205 0 0)`      | `--bui-color-bg-brand-solid` → `oklch(0.922 0 0)`                              | 다크: 다크의 꺼짐 바탕보다 앞서도록 다크에도 한 번 더 적는다. |
+| `base.foreground-checked`         | `--bui-color-fg-on-brand-solid` → `oklch(0.985 0 0)`   | `--bui-color-fg-on-brand-solid` → `oklch(0.205 0 0)`                           |                                                               |
+| `base.foreground-indeterminate`   | `--bui-color-fg-on-brand-solid` → `oklch(0.985 0 0)`   | `--bui-color-fg-on-brand-solid` → `oklch(0.205 0 0)`                           |                                                               |
+| `base.border-color`               | `--bui-color-stroke-neutral-weak` → `oklch(0.922 0 0)` | `--bui-color-stroke-neutral-weak` → `oklch(1 0 0 / 10%)`                       |                                                               |
+| `base.border-color-checked`       | `--bui-color-stroke-brand-solid` → `oklch(0.205 0 0)`  | `--bui-color-stroke-brand-solid` → `oklch(0.922 0 0)`                          |                                                               |
+| `base.border-color-indeterminate` | `--bui-color-stroke-brand-solid` → `oklch(0.205 0 0)`  | `--bui-color-stroke-brand-solid` → `oklch(0.922 0 0)`                          |                                                               |
+| `base.border-width`               | `1px`                                                  | 라이트와 같음                                                                  |                                                               |
+| `base.radius`                     | `4px`                                                  | 라이트와 같음                                                                  |                                                               |
+| `base.shadow`                     | `--shadow-s1` → `0px 1px 2px 0px oklch(0 0 0 / 5%)`    | 라이트와 같음                                                                  |                                                               |
+| `base.square`                     | `1rem`                                                 | 라이트와 같음                                                                  |                                                               |
+| `base.disabled-opacity`           | `0.5`                                                  | 라이트와 같음                                                                  |                                                               |
 
 ## 부품 토큰: switch
 

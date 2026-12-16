@@ -417,6 +417,14 @@
 
 ### Fixed
 
+- `shared` 알림 토스트의 영역과 닫기 버튼을 화면 낭독기가 영어로 읽던 문제
+  <details><summary>배경·구현</summary>
+
+  토스트를 그리는 라이브러리(sonner)의 기본 이름이 그대로 남아, 화면 낭독기가 토스트 영역을 "Notifications", 닫기 버튼을 "Close toast"로 읽었다. 공용 부품 문서를 쓰다 발견했다. 이제 "알림"과 "닫기"로 읽는다. 화면에 보이는 모양은 그대로다.
+  (`packages/ui/src/atoms/sonner.tsx`, `packages/ui/src/texts/ui-texts.ts`, `packages/ui/src/texts/ko-ui-texts.ts`, `src/app/providers/UiTextsProvider.tsx`, `src/shared/config/texts.ts`, [PR #744](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/744))
+
+  </details>
+
 - `shared` 폼의 오류 글을 화면 낭독기가 입력칸에서 읽지 않던 문제
   <details><summary>배경·구현</summary>
 

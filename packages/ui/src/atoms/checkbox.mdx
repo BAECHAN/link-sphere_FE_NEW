@@ -33,6 +33,12 @@ import { Label } from '@baechan/ui/atoms/label';
 
 <Canvas of={CheckboxStories.Group} />
 
+### 일부만 고르기
+
+`checked="indeterminate"`를 주면 가로줄이 보여요. 여러 항목을 한꺼번에 고르는 칸에서, 그중 일부만 골랐을 때 써요.
+
+<Canvas of={CheckboxStories.Indeterminate} />
+
 ### 막힌 상태
 
 `disabled`면 누를 수 없고, 바로 뒤에 둔 `Label`도 함께 흐려져요.
@@ -56,7 +62,6 @@ import { Label } from '@baechan/ui/atoms/label';
   | 어디에 쓰나요   | 여러 항목 고르기, 동의  | 설정 하나 켜고 끄기 |
   | 화면 낭독기     | 체크박스로 알려요       | 스위치로 알려요     |
 
-- **일부만 고른 상태에는 전용 모양이 없어요.** `checked="indeterminate"`를 주면 화면 낭독기는 일부만 고른 것으로 알리지만, 화면에는 바탕 없이 체크 표시만 보여요.
 - **`react-hook-form`을 쓰는 폼이면 [FormCheckbox](?path=/docs/shared-ui-elements-form-formcheckbox--docs)를 써요.** 폼의 값과 이어지고, 이름표와 오류 글까지 함께 그려 줘요.
 
 ## 접근성
@@ -64,7 +69,7 @@ import { Label } from '@baechan/ui/atoms/label';
 **기본으로 되는 것**
 
 - Tab 키로 초점이 오고 Space로 켜고 꺼요.
-- 고른 상태와 막힌 상태, 오류 상태를 함께 알려요.
+- 고른 상태, 일부만 고른 상태, 막힌 상태, 오류 상태를 함께 알려요.
 
 **쓰는 쪽에서 할 것**
 

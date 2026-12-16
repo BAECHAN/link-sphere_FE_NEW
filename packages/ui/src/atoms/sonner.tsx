@@ -5,6 +5,7 @@ import { useTheme } from 'next-themes';
 import { Toaster as Sonner } from 'sonner';
 
 import { SONNER_RECIPE } from '@baechan/ui/recipes/sonner.recipe.gen';
+import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
@@ -17,6 +18,7 @@ const COLOR_VARS = SONNER_RECIPE.vars as React.CSSProperties;
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = 'system' } = useTheme();
+  const uiTexts = useUiTexts();
 
   // Radix 모달·확인창·메뉴는 열려 있는 동안 body에 pointer-events: none을 걸어, Radix 밖인 sonner 토스트는 모달 위에
   // 보이면서도 눌리지 않았다. pointer-events-auto로 되살리고, Branch로 등록해 토스트 안 클릭·포커스가 "모달 바깥"으로
@@ -29,6 +31,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         position="top-center"
         richColors
         closeButton
+        containerAriaLabel={uiTexts.toaster.region}
         offset={{ bottom: 'var(--toast-offset-bottom)' }}
         mobileOffset={{ bottom: 'var(--toast-offset-bottom)' }}
         // sonner CSS가 layer 밖에서 [data-sonner-toaster]에 시스템 글꼴을 직접 지정해 body의 Pretendard 상속을
@@ -38,6 +41,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         // (docs/DESIGN-SYSTEM.md §11)
         style={{ fontFamily: 'inherit', ...COLOR_VARS }}
         toastOptions={{
+          closeButtonAriaLabel: uiTexts.common.close,
           classNames: {
             toast: 'group toast group-[.toaster]:shadow-s4 flex items-center gap-2',
             // 래퍼(lib/toast/toast.ts)가 문장 끝에 넣은 줄바꿈을 그대로 보여준다

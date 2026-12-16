@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect, within } from 'storybook/test';
 import { Checkbox } from '@baechan/ui/atoms/checkbox';
 import { Label } from '@baechan/ui/atoms/label';
 
@@ -75,6 +76,59 @@ export const Group: Story = {
       ))}
     </fieldset>
   ),
+};
+
+const TOPICS = ['개발', '디자인', '기획'];
+
+function SelectAll() {
+  const [selected, setSelected] = useState<string[]>(['개발']);
+  const isAll = selected.length === TOPICS.length;
+
+  return (
+    <fieldset className="grid gap-3">
+      <legend className="mb-3 text-sm font-medium">관심 분야</legend>
+      <div className="flex items-center space-x-2">
+        <Checkbox
+          id="topic-all"
+          checked={isAll || (selected.length > 0 && 'indeterminate')}
+          onCheckedChange={(next) => setSelected(next === true ? TOPICS : [])}
+        />
+        <Label htmlFor="topic-all">모두 고르기</Label>
+      </div>
+      {TOPICS.map((name) => (
+        <div key={name} className="ml-6 flex items-center space-x-2">
+          <Checkbox
+            id={`topic-${name}`}
+            checked={selected.includes(name)}
+            onCheckedChange={(next) =>
+              setSelected((prev) =>
+                next === true ? [...prev, name] : prev.filter((topic) => topic !== name)
+              )
+            }
+          />
+          <Label htmlFor={`topic-${name}`}>{name}</Label>
+        </div>
+      ))}
+    </fieldset>
+  );
+}
+
+export const Indeterminate: Story = {
+  render: () => <SelectAll />,
+  // 상태마다 보이는 아이콘은 CSS가 고르므로 브라우저에서 본다
+  play: async ({ canvasElement, userEvent }) => {
+    const all = within(canvasElement).getByRole('checkbox', { name: '모두 고르기' });
+
+    await expect(all).toBePartiallyChecked();
+    await expect(all.querySelector('.lucide-minus')).toBeVisible();
+    await expect(all.querySelector('.lucide-check')).not.toBeVisible();
+
+    await userEvent.click(all);
+
+    await expect(all).toBeChecked();
+    await expect(all.querySelector('.lucide-check')).toBeVisible();
+    await expect(all.querySelector('.lucide-minus')).not.toBeVisible();
+  },
 };
 
 export const Invalid: Story = {

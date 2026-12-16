@@ -63,12 +63,12 @@
 
 ### 1.2 부품이 스스로 보여 주는 글자
 
-닫기 버튼의 라벨처럼 **쓰는 쪽이 넘기지 않아도 부품이 스스로 넣는 글자**가 범용 부품 13개에 25개 있다. 화면마다 다른
+닫기 버튼의 라벨처럼 **쓰는 쪽이 넘기지 않아도 부품이 스스로 넣는 글자**가 범용 부품 13개에 21개 있다. 화면마다 다른
 글자(제목, 버튼 문구, 안내문)는 여기에 들지 않고 지금처럼 쓰는 쪽이 속성으로 넘긴다.
 
 ```mermaid
 flowchart LR
-    T["앱 문구 파일 TEXTS<br/>src/shared/config/texts.ts"] -->|"필요한 25개를 뽑는다"| A["APP_UI_TEXTS<br/>src/app/providers/UiTextsProvider.tsx"]
+    T["앱 문구 파일 TEXTS<br/>src/shared/config/texts.ts"] -->|"필요한 21개를 뽑는다"| A["APP_UI_TEXTS<br/>src/app/providers/UiTextsProvider.tsx"]
     A -->|"texts 속성"| P["UiTextsProvider<br/>src/main.tsx에서 한 번 감싼다"]
     K["한국어 묶음 KO_UI_TEXTS<br/>packages/ui/src/texts/ko-ui-texts.ts"] -.->|"다른 프로젝트가 골라서 넘긴다<br/>자동으로 쓰이지 않는다"| P
     P --> H["useUiTexts()"]
@@ -80,8 +80,8 @@ flowchart LR
 | ---------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | 타입 `UiTexts`                     | `packages/ui/src/texts/ui-texts.ts`          | 부품이 스스로 넣는 글자의 목록. 부품별 묶음이고 값이 모두 필수라, 넘기는 쪽이 하나라도 빠뜨리면 컴파일 오류가 난다 |
 | `UiTextsProvider`, `useUiTexts()`  | `packages/ui/src/texts/UiTextsProvider.tsx`  | 문구를 React 컨텍스트로 내려보내고 읽는다. Provider 밖에서 읽으면 오류를 낸다                                      |
-| 한국어 묶음 `KO_UI_TEXTS`          | `packages/ui/src/texts/ko-ui-texts.ts`       | 25개를 직접 적지 않으려는 프로젝트가 가져다 넘기는 양식. 이 앱은 쓰지 않는다                                       |
-| 이 앱의 문구 `APP_UI_TEXTS`와 래퍼 | `src/app/providers/UiTextsProvider.tsx`      | `TEXTS`에서 25개를 뽑아 넘긴다. `src/main.tsx`가 `<App />`을 이 래퍼로 감싼다                                      |
+| 한국어 묶음 `KO_UI_TEXTS`          | `packages/ui/src/texts/ko-ui-texts.ts`       | 21개를 직접 적지 않으려는 프로젝트가 가져다 넘기는 양식. 이 앱은 쓰지 않는다                                       |
+| 이 앱의 문구 `APP_UI_TEXTS`와 래퍼 | `src/app/providers/UiTextsProvider.tsx`      | `TEXTS`에서 21개를 뽑아 넘긴다. `src/main.tsx`가 `<App />`을 이 래퍼로 감싼다                                      |
 | 묶음 검사                          | `src/app/providers/UiTextsProvider.test.tsx` | `APP_UI_TEXTS`와 `KO_UI_TEXTS`의 키와 값이 같은지 본다. 일부러 다르게 둘 때 이 테스트를 지운다                     |
 
 - **테스트와 스토리도 Provider 안에서 그린다.** `src/test/utils.tsx`의 `render`·`renderWithProviders`·`renderWithDataRouter`와
@@ -97,8 +97,10 @@ flowchart LR
 [§1.1](#11-1단계에서-정한-것) 표에서 문구에 관한 여섯 줄이 어떤 요구와 비교에서 나왔는지 적는다. 나중에 이 결정을 고치려 할 때
 판단할 근거로 남긴다. 결정한 날은 2026-11-18이고, 이 절의 개수는 2026-11-19에 다시 센 값이다([§6](#6-측정-명령) 7·8번).
 
-이 절의 "21개"와 "12개"는 결정한 때(1단계 첫 PR)의 수다. 둘째 PR에서 이미지 확대 창(`ImageViewer`, 문구 4개)이 더해져 지금은
-25개와 13개다([§1.2](#12-부품이-스스로-보여-주는-글자), [§6](#6-측정-명령) 6번). `ImageViewer`는 상태·효과 훅과 이벤트
+이 절의 "21개"와 "12개"는 결정한 때(1단계 첫 PR)의 수다. 둘째 PR에서 이미지 확대 창(`ImageViewer`, 문구 4개)이 더해져
+25개와 13개가 됐다([§6](#6-측정-명령) 6번). 그 뒤 이미지 첨부 부품이 버튼과 미리보기 둘로 나뉘었고, 2026-12-16에
+`AuthLayout`·`ErrorLayout`의 문구 5개를 지우고 `Toaster`의 영역 이름 1개를 더해 지금은 21개와
+13개다([§1.2](#12-부품이-스스로-보여-주는-글자)). `ImageViewer`는 상태·효과 훅과 이벤트
 핸들러를 써서, 아래 "치르는 값"의 "문구 훅 때문에만 클라이언트 컴포넌트가 되는 3개"에 들지 않는다.
 
 **결정** — 범용 부품이 스스로 넣는 글자 21개는 받는 앱이 맨 위 `UiTextsProvider`에 한 번 넘긴다. 넘기지 않으면 부품이 오류를
@@ -173,7 +175,8 @@ flowchart TD
   서버 컴포넌트에서 지원되지 않는다"_ (번역)고 쓰고, 클라이언트 컴포넌트를 써야 하는 때로 _"상태와 이벤트 핸들러"_, _"커스텀
   훅"_ (번역)을 든다. 아래는 문서를 읽고 낸 결론이다. 2026-12-15에 빈 Next.js 프로젝트에서 실행해 본 것은 그 항목에 적었다.
   - 12개 가운데 9개는 문구가 아니어도 상태·효과 훅이나 이벤트 핸들러를 쓴다. 문구 훅 때문에만 클라이언트 컴포넌트가 되는 것은
-    `Spinner`, `AuthLayout`, `ErrorLayout` 3개다.
+    `Spinner`, `AuthLayout`, `ErrorLayout` 3개다. `AuthLayout`과 `ErrorLayout`은 2026-12-16부터 문구를 읽지 않는다. 역할 없는
+    `<div>`에 붙인 이름이라 화면 낭독기가 읽지 않던 글이었다.
   - 서버 컴포넌트인 페이지가 이 부품들을 그리는 것은 된다. 같은 문서는 Provider를 클라이언트 컴포넌트로 감싼 예 뒤에 _"이제
     서버 컴포넌트가 provider를 직접 그릴 수 있고, 앱 곳곳의 다른 클라이언트 컴포넌트가 이 컨텍스트를 쓸 수 있다"_ (번역)고
     쓴다. _"클라이언트 컴포넌트와 RSC 페이로드는 HTML을 미리 그리는 데 쓰인다"_ (번역)는 문장도 있어, 글자가 첫 HTML에
@@ -445,9 +448,10 @@ Badge.displayName = 'Badge';
 - **`SelectValue`** — Radix 부품을 그대로 내보낸 것인데 Radix가 `className`을 받지 않는다.
 - **`Toaster`** — 맨 바깥 요소를 sonner가 그린다.
 
-조립 부품 36개의 표는 다섯으로 나뉜다. 셋 다 대상 요소로 가는 저수준 elements 8개, `className`만 맨 바깥 요소로 가는 12개,
-`className`은 맨 바깥 요소로 가고 나머지 속성은 안쪽 입력으로 가는 `FormInput`·`FormInputPassword`, `className`이 열렸을 때만
-있는 메뉴로 가는 `KebabMenu`, 셋 다 받지 않는 13개다.
+조립 부품 36개의 표는 넷으로 나뉜다. 셋 다 대상 요소로 가는 저수준 elements 8개, `className`만 맨 바깥 요소로 가는 13개,
+`className`은 맨 바깥 요소로 가고 나머지 속성은 안쪽 입력으로 가는 `FormInput`·`FormInputPassword`, 셋 다 받지 않는 13개다.
+`KebabMenu`의 `className`은 2026-12-16부터 ⋮ 버튼에 붙는다. 그 전에는 열렸을 때만 있는 메뉴에 붙었고, 메뉴에는 이제
+`contentClassName`을 쓴다.
 
 #### 이 규칙으로 생기는 제약
 
@@ -922,31 +926,31 @@ flowchart TD
 
 ### 5.1 atoms (23개)
 
-| 부품             | 파일                                        | 분류 | 묶인 것                                                                                                              | 1단계에서 할 일                                                            |
-| ---------------- | ------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `AlertDialog`    | `packages/ui/src/atoms/alert-dialog.tsx`    | 범용 | 문구 1개(`common.close`). 보조: `useOpenClickGuard`                                                                  | 끝 — 닫기 라벨을 `useUiTexts()`로 읽는다                                   |
-| `Avatar`         | `packages/ui/src/atoms/avatar.tsx`          | 범용 | —                                                                                                                    | 없음                                                                       |
-| `Badge`          | `packages/ui/src/atoms/badge.tsx`           | 범용 | —                                                                                                                    | 없음                                                                       |
-| `Button`         | `packages/ui/src/atoms/button.tsx`          | 범용 | —                                                                                                                    | 없음                                                                       |
-| `Card`           | `packages/ui/src/atoms/card.tsx`            | 범용 | —                                                                                                                    | 없음                                                                       |
-| `Checkbox`       | `packages/ui/src/atoms/checkbox.tsx`        | 범용 | —                                                                                                                    | 없음                                                                       |
-| `Dialog`         | `packages/ui/src/atoms/dialog.tsx`          | 범용 | 문구 1개(`common.close`). 보조: `useOpenClickGuard`                                                                  | 끝 — 닫기 라벨을 `useUiTexts()`로 읽는다                                   |
-| `Divider`        | `packages/ui/src/atoms/divider.tsx`         | 범용 | —                                                                                                                    | 없음                                                                       |
-| `DropdownMenu`   | `packages/ui/src/atoms/dropdown-menu.tsx`   | 범용 | —                                                                                                                    | 없음                                                                       |
-| `FeaturedIcon`   | `packages/ui/src/atoms/featured-icon.tsx`   | 범용 | —                                                                                                                    | 없음                                                                       |
-| `Input`          | `packages/ui/src/atoms/input.tsx`           | 범용 | 문구 1개(`input.clear`). 보조: `useMergedRef`                                                                        | 끝 — 지우기 버튼 라벨을 `useUiTexts()`로 읽는다                            |
-| `Kbd`            | `packages/ui/src/atoms/kbd.tsx`             | 범용 | —                                                                                                                    | 없음                                                                       |
-| `Label`          | `packages/ui/src/atoms/label.tsx`           | 범용 | —                                                                                                                    | 없음                                                                       |
-| `LabeledDivider` | `packages/ui/src/atoms/labeled-divider.tsx` | 범용 | —                                                                                                                    | 없음                                                                       |
-| `LinkThumbnail`  | `packages/ui/src/atoms/link-thumbnail.tsx`  | 범용 | 보조: `failedImageCache`(실패한 이미지 주소를 세션 동안 기억한다)                                                    | 옮겼다. 범용으로 확정했다. `className`을 맨 바깥 요소로 옮겼다(#684, §1.4) |
-| `RequiredMark`   | `packages/ui/src/atoms/required-mark.tsx`   | 범용 | —                                                                                                                    | 없음                                                                       |
-| `Select`         | `packages/ui/src/atoms/select.tsx`          | 범용 | 보조: `useClickGuard`의 상수 `CLICK_GUARD_MS`                                                                        | 보조 모듈과 함께 옮긴다                                                    |
-| `Skeleton`       | `packages/ui/src/atoms/skeleton.tsx`        | 범용 | —                                                                                                                    | 없음                                                                       |
-| `Toaster`        | `packages/ui/src/atoms/sonner.tsx`          | 범용 | CSS 변수 `--toast-offset-bottom`을 읽는다. 기본값 24px은 패키지 토큰 CSS에, 모바일 값은 `src/app/globals.css`에 있다 | 없음. 분리 리허설에서 기본값과 앱의 덮는 값으로 나눴다(§1.5)               |
-| `Spinner`        | `packages/ui/src/atoms/spinner.tsx`         | 범용 | 문구 1개(`spinner.label`)                                                                                            | 끝 — 로딩 라벨을 `useUiTexts()`로 읽는다                                   |
-| `Switch`         | `packages/ui/src/atoms/switch.tsx`          | 범용 | —                                                                                                                    | 없음                                                                       |
-| `Textarea`       | `packages/ui/src/atoms/textarea.tsx`        | 범용 | —                                                                                                                    | 없음                                                                       |
-| `Tooltip`        | `packages/ui/src/atoms/tooltip.tsx`         | 범용 | —                                                                                                                    | 없음                                                                       |
+| 부품             | 파일                                        | 분류 | 묶인 것                                                                                                                                                          | 1단계에서 할 일                                                            |
+| ---------------- | ------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `AlertDialog`    | `packages/ui/src/atoms/alert-dialog.tsx`    | 범용 | 문구 1개(`common.close`). 보조: `useOpenClickGuard`                                                                                                              | 끝 — 닫기 라벨을 `useUiTexts()`로 읽는다                                   |
+| `Avatar`         | `packages/ui/src/atoms/avatar.tsx`          | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `Badge`          | `packages/ui/src/atoms/badge.tsx`           | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `Button`         | `packages/ui/src/atoms/button.tsx`          | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `Card`           | `packages/ui/src/atoms/card.tsx`            | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `Checkbox`       | `packages/ui/src/atoms/checkbox.tsx`        | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `Dialog`         | `packages/ui/src/atoms/dialog.tsx`          | 범용 | 문구 1개(`common.close`). 보조: `useOpenClickGuard`                                                                                                              | 끝 — 닫기 라벨을 `useUiTexts()`로 읽는다                                   |
+| `Divider`        | `packages/ui/src/atoms/divider.tsx`         | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `DropdownMenu`   | `packages/ui/src/atoms/dropdown-menu.tsx`   | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `FeaturedIcon`   | `packages/ui/src/atoms/featured-icon.tsx`   | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `Input`          | `packages/ui/src/atoms/input.tsx`           | 범용 | 문구 1개(`input.clear`). 보조: `useMergedRef`                                                                                                                    | 끝 — 지우기 버튼 라벨을 `useUiTexts()`로 읽는다                            |
+| `Kbd`            | `packages/ui/src/atoms/kbd.tsx`             | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `Label`          | `packages/ui/src/atoms/label.tsx`           | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `LabeledDivider` | `packages/ui/src/atoms/labeled-divider.tsx` | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `LinkThumbnail`  | `packages/ui/src/atoms/link-thumbnail.tsx`  | 범용 | 보조: `failedImageCache`(실패한 이미지 주소를 세션 동안 기억한다)                                                                                                | 옮겼다. 범용으로 확정했다. `className`을 맨 바깥 요소로 옮겼다(#684, §1.4) |
+| `RequiredMark`   | `packages/ui/src/atoms/required-mark.tsx`   | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `Select`         | `packages/ui/src/atoms/select.tsx`          | 범용 | 보조: `useClickGuard`의 상수 `CLICK_GUARD_MS`                                                                                                                    | 보조 모듈과 함께 옮긴다                                                    |
+| `Skeleton`       | `packages/ui/src/atoms/skeleton.tsx`        | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `Toaster`        | `packages/ui/src/atoms/sonner.tsx`          | 범용 | 문구 2개(`toaster.region`, `common.close`). CSS 변수 `--toast-offset-bottom`을 읽는다. 기본값 24px은 패키지 토큰 CSS에, 모바일 값은 `src/app/globals.css`에 있다 | 없음. 분리 리허설에서 기본값과 앱의 덮는 값으로 나눴다(§1.5)               |
+| `Spinner`        | `packages/ui/src/atoms/spinner.tsx`         | 범용 | 문구 1개(`spinner.label`)                                                                                                                                        | 끝 — 로딩 라벨을 `useUiTexts()`로 읽는다                                   |
+| `Switch`         | `packages/ui/src/atoms/switch.tsx`          | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `Textarea`       | `packages/ui/src/atoms/textarea.tsx`        | 범용 | —                                                                                                                                                                | 없음                                                                       |
+| `Tooltip`        | `packages/ui/src/atoms/tooltip.tsx`         | 범용 | —                                                                                                                                                                | 없음                                                                       |
 
 ### 5.2 elements (34개)
 
@@ -973,7 +977,7 @@ flowchart TD
 | `MarkdownContent`         | `src/shared/ui/elements/MarkdownContent.tsx`                          | 앱 전용 | Supabase 이미지 주소 변환(`supabaseImage`), 라우터 이동(`NavigationService`), 뒤로가기 오버레이 등록부(`back-closable-overlay`), 코드 블록 분리(`codeBlock`), 이미지 확대 창 스토어, 문구 3개 | 앱에 남긴다                                                                           |
 | `PasswordInput`           | `packages/ui/src/elements/PasswordInput.tsx`                          | 범용    | 문구 2개(`passwordInput.show`, `passwordInput.hide`)                                                                                                                                          | 끝 — 라벨을 `useUiTexts()`로 읽는다                                                   |
 | `RelativeTime`            | `packages/ui/src/elements/RelativeTime.tsx`                           | 범용    | —. 글자는 쓰는 쪽이 `format` 함수로 넘긴다. 외부 패키지 `dayjs`로 지금 시각을 읽는다                                                                                                          | 없음(2026-11-24에 더했다)                                                             |
-| `SearchInput`             | `packages/ui/src/elements/SearchInput.tsx`                            | 범용    | 보조: `useKeydown`, `useMergedRef`                                                                                                                                                            | 보조 모듈과 함께 옮긴다                                                               |
+| `SearchInput`             | `packages/ui/src/elements/SearchInput.tsx`                            | 범용    | —                                                                                                                                                                                             | 없음                                                                                  |
 | `ToggleButton`            | `packages/ui/src/elements/ToggleButton.tsx`                           | 범용    | 보조: `useClickGuard`                                                                                                                                                                         | 보조 모듈과 함께 옮긴다                                                               |
 | `TooltipWrapper`          | `packages/ui/src/elements/TooltipWrapper.tsx`                         | 범용    | 보조: 토스트 래퍼 `toast`. 터치에서는 툴팁 대신 토스트로 이유를 알린다 — 받는 쪽이 패키지의 토스트(`Toaster`)를 함께 장착해야 보인다                                                          | 옮겼다. 범용으로 확정했다(§1.5)                                                       |
 | `SheetDialogContent`      | `packages/ui/src/elements/dialog/SheetDialogContent.tsx`              | 범용    | —                                                                                                                                                                                             | 없음                                                                                  |
@@ -989,10 +993,10 @@ flowchart TD
 
 ### 5.3 layouts (2개)
 
-| 부품          | 파일                                      | 분류 | 묶인 것                                                                                                           | 1단계에서 할 일                                                            |
-| ------------- | ----------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `AuthLayout`  | `packages/ui/src/layouts/AuthLayout.tsx`  | 범용 | 문구 2개(`authLayout.root`, `authLayout.content`)                                                                 | 끝 — 라벨을 `useUiTexts()`로 읽는다                                        |
-| `ErrorLayout` | `packages/ui/src/layouts/ErrorLayout.tsx` | 범용 | 문구 3개(`errorLayout.root`, `errorLayout.content`, `errorLayout.detail`). 홈 버튼은 `homeAction` 속성으로 받는다 | 끝 — 라벨은 `useUiTexts()`로 읽고, 홈 버튼(문구와 링크)은 쓰는 쪽이 넘긴다 |
+| 부품          | 파일                                      | 분류 | 묶인 것                                | 1단계에서 할 일                                                                          |
+| ------------- | ----------------------------------------- | ---- | -------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `AuthLayout`  | `packages/ui/src/layouts/AuthLayout.tsx`  | 범용 | —                                      | 없음. 읽히지 않던 라벨 2개는 2026-12-16에 지웠다                                         |
+| `ErrorLayout` | `packages/ui/src/layouts/ErrorLayout.tsx` | 범용 | 홈 버튼은 `homeAction` 속성으로 받는다 | 끝 — 홈 버튼(문구와 링크)은 쓰는 쪽이 넘긴다. 읽히지 않던 라벨 3개는 2026-12-16에 지웠다 |
 
 ### 5.4 부품 폴더 안의 스토어 (2개, 59개에 들지 않는다)
 
@@ -1003,12 +1007,13 @@ flowchart TD
 
 ### 5.5 함께 옮길 보조 모듈
 
-범용 부품이 가져다 쓰던 앱 코드 가운데 앱 문구·라우터·서비스 기능을 모르는 모듈이다. 12개(파일로는 13개) 모두 React·외부
+범용 부품이 가져다 쓰던 앱 코드 가운데 앱 문구·라우터·서비스 기능을 모르는 모듈이다. 11개(파일로는 12개) 모두 React·외부
 패키지·상수 파일만 가져다 쓴다.
 
 - **2026-12-01(3a단계 PR 2)에 이 표의 앱 모듈을 모두 패키지 `lib/`로 옮겼다.** 앱 것과 섞인 세 파일은 부품이 쓰는 이름만
   떼어 옮겼고, 앱도 새 자리에서 가져다 쓴다. 경계 린트가 앱 모듈을 이름까지 가려 허용하던 목록(9개)은 쓰는 곳이 없어져
-  2026-12-15(3a단계 PR 4)에 지웠다. 이제 범용 부품은 앱 모듈을 하나도 가져다 쓸 수 없다.
+  2026-12-15(3a단계 PR 4)에 지웠다. 이제 범용 부품은 앱 모듈을 하나도 가져다 쓸 수 없다. 2026-12-16에 `useKeydown`은
+  `SearchInput`의 단축키를 없애면서 앱(`src/shared/hooks/`)으로 되돌렸다.
 - **옮긴 방식.** 분리 리허설에서 `cn()`·토스트 래퍼로 해 본 대로 패키지 `lib/`로 옮기고 앱도 패키지에서 가져다 쓴다. 앱 것과
   섞인 세 파일에서는 상수 둘, 타입 `SelectOptionType`, `commaizeNumber`만 떼어 옮겼다(2026-11-23 사용자 답,
   [§1.5 "미뤄 둔 항목의 답"](#미뤄-둔-항목의-답)).
@@ -1018,9 +1023,8 @@ flowchart TD
 | `packages/ui/src/lib/tailwind/utils.ts` (`cn`)                                    | 43개 파일                                             | `clsx`, `tailwind-merge`                                                                                               |
 | `packages/ui/src/lib/hooks/useClickGuard.ts`                                      | `Select`, `ToggleButton`                              | React, `packages/ui/src/lib/config/timing.ts`                                                                          |
 | `packages/ui/src/lib/hooks/useOpenClickGuard.ts`                                  | `AlertDialog`, `Dialog`                               | React, `packages/ui/src/lib/config/timing.ts`                                                                          |
-| `packages/ui/src/lib/hooks/useMergedRef.ts`                                       | `Input`, `SearchInput`                                | React                                                                                                                  |
+| `packages/ui/src/lib/hooks/useMergedRef.ts`                                       | `Input`                                               | React                                                                                                                  |
 | `packages/ui/src/lib/hooks/useDelayedLoading.ts`                                  | `CenteredSpinner`, `DelayedFallback`                  | React                                                                                                                  |
-| `packages/ui/src/lib/hooks/useKeydown.ts`                                         | `SearchInput`                                         | React                                                                                                                  |
 | `packages/ui/src/lib/config/timing.ts`                                            | `CenteredSpinner`, `DelayedFallback`, 클릭 가드 훅 둘 | 없음. 앱 `src/shared/config/const.ts`에서 상수 둘(`LOADING_INDICATOR_DELAY_MS`, `DOUBLE_CLICK_GUARD_MS`)만 떼어 옮겼다 |
 | `packages/ui/src/lib/toast/toast.ts`, `packages/ui/src/lib/toast/toast-layout.ts` | `TooltipWrapper`                                      | `sonner`                                                                                                               |
 | `packages/ui/src/lib/image/failedImageCache.ts`                                   | `LinkThumbnail`                                       | 없음                                                                                                                   |

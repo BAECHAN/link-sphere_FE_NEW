@@ -1,5 +1,5 @@
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
-import { Check } from 'lucide-react';
+import { Check, Minus } from 'lucide-react';
 
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { CHECKBOX_RECIPE } from '@baechan/ui/recipes/checkbox.recipe.gen';
@@ -27,7 +27,7 @@ const Checkbox = forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root>, Che
     <CheckboxPrimitive.Root
       ref={ref}
       className={cn(
-        // 꺼짐·켜짐의 색과 크기는 부품 토큰(checkbox.tokens.json)의 CHECKBOX_RECIPE, 여기에는 배치와 키보드 초점·오류 표시만 둔다
+        // 꺼짐·켜짐·일부만 고름의 색과 크기는 부품 토큰(checkbox.tokens.json)의 CHECKBOX_RECIPE, 여기에는 배치와 키보드 초점·오류 표시만 둔다
         'peer shrink-0 transition-shadow outline-none disabled:cursor-not-allowed',
         CHECKBOX_RECIPE.base,
         'focus-visible:border-stroke-focus-ring focus-visible:ring-stroke-focus-ring/50 focus-visible:ring-[3px]',
@@ -38,9 +38,11 @@ const Checkbox = forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root>, Che
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none"
+        className="group/indicator grid place-content-center text-current transition-none"
       >
-        <Check className="size-3.5" />
+        {/* 상태를 Radix가 가질 때(defaultChecked)도 맞게 보이도록 아이콘은 data-state로 고른다 */}
+        <Check className="size-3.5 group-data-[state=indeterminate]/indicator:hidden" />
+        <Minus className="hidden size-3.5 group-data-[state=indeterminate]/indicator:block" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   )

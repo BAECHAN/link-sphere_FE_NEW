@@ -361,7 +361,7 @@ test.describe('회원가입 폼 이탈 확인', () => {
     await expect(page.getByText(TEXTS.auth.signup.emailDuplicate.split('. ')[0]!)).toBeVisible();
     // 로그인 화면의 제출 버튼도 "로그인"이라 토스트 안의 버튼으로 좁힌다
     await page
-      .getByRole('region', { name: /Notifications/ })
+      .getByRole('region', { name: new RegExp(`^${TEXTS.ariaLabels.toastRegion}`) })
       .getByRole('button', { name: TEXTS.buttons.login })
       .click();
 

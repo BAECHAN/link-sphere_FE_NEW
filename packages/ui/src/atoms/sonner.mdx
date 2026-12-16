@@ -14,12 +14,17 @@ import * as ToasterStories from './sonner.stories';
 
 ## 쓰는 법
 
-앱의 맨 바깥에 `Toaster`를 하나만 둬요.
+앱의 맨 바깥에 `Toaster`를 하나만 둬요. 읽어 줄 이름을 `UiTextsProvider`에서 받으니 그 안에 둬요.
 
 ```tsx
 import { Toaster } from '@baechan/ui/atoms/sonner';
+import { KO_UI_TEXTS } from '@baechan/ui/texts/ko-ui-texts';
+import { UiTextsProvider } from '@baechan/ui/texts/UiTextsProvider';
 
-<Toaster />;
+<UiTextsProvider texts={KO_UI_TEXTS}>
+  <App />
+  <Toaster />
+</UiTextsProvider>;
 ```
 
 그다음 어디서든 함수로 불러요. `sonner`가 아니라 `@baechan/ui/lib/toast/toast`에서 가져와야 아래에 적은 자리와 줄바꿈이 적용돼요.
@@ -80,10 +85,10 @@ toast.success('북마크를 제거했어요.', {
 - 토스트가 뜨면 하던 일을 끊지 않고 글을 읽어 줘요.
 - Alt+T를 누르면 초점이 토스트로 가요.
 - 마우스를 올려 둔 동안에는 사라지지 않아요.
+- 토스트 자리와 닫기 버튼은 "알림"과 "닫기"로 읽혀요. 글은 `UiTextsProvider`에서 바꿀 수 있어요.
 
 **쓰는 쪽에서 할 것**
 
-- 토스트 자리의 이름이 영어 "Notifications"로 읽혀요. `<Toaster containerAriaLabel="알림" />`처럼 바꿔요. 닫기 버튼의 이름은 아직 영어 "Close toast"예요.
 - 꼭 알아야 할 내용은 토스트에만 두지 않아요. 사라진 뒤에도 화면에서 볼 수 있게 해요.
 
 ## 속성

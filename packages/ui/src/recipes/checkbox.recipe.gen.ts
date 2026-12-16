@@ -4,5 +4,5 @@
 
 /** checkbox 부품 토큰을 Tailwind 클래스로 굳힌 것. 부품의 cva가 읽는다 */
 export const CHECKBOX_RECIPE = {
-  base: 'bg-bg-transparent dark:bg-bg-neutral-weak-alpha/30 data-[state=checked]:bg-bg-brand-solid dark:data-[state=checked]:bg-bg-brand-solid data-[state=checked]:text-fg-on-brand-solid border-stroke-neutral-weak data-[state=checked]:border-stroke-brand-solid border rounded-[4px] shadow-s1 size-4 disabled:opacity-50',
+  base: 'bg-bg-transparent dark:bg-bg-neutral-weak-alpha/30 data-[state=checked]:bg-bg-brand-solid dark:data-[state=checked]:bg-bg-brand-solid data-[state=indeterminate]:bg-bg-brand-solid dark:data-[state=indeterminate]:bg-bg-brand-solid data-[state=checked]:text-fg-on-brand-solid data-[state=indeterminate]:text-fg-on-brand-solid border-stroke-neutral-weak data-[state=checked]:border-stroke-brand-solid data-[state=indeterminate]:border-stroke-brand-solid border rounded-[4px] shadow-s1 size-4 disabled:opacity-50',
 } as const;

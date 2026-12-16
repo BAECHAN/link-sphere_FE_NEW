@@ -803,11 +803,6 @@ export const TEXTS = {
     mainContent: '메인 컨텐츠',
     pageContainer: '페이지 컨테이너',
     // 페이지 레이아웃
-    authLayout: '인증 레이아웃',
-    authContent: '인증 컨텐츠',
-    errorLayout: '에러 레이아웃',
-    errorContent: '에러 컨텐츠',
-    errorDetail: '에러 상세 정보',
     errorActions: '에러 액션 버튼',
     // 헤더/푸터/사이드바
     appHeader: '앱 헤더',
@@ -825,6 +820,7 @@ export const TEXTS = {
     pageHeaderTop: '페이지 헤더 상단',
     pageHeaderActions: '페이지 헤더 액션',
     // 기타
+    toastRegion: '알림',
     menuToggle: '메뉴 토글',
     homeLink: '홈으로 이동',
     accountMenu: '계정 메뉴',

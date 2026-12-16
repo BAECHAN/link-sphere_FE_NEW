@@ -781,7 +781,7 @@ const STATIC_UTILITIES = {
   'disabled-opacity': { utility: 'opacity', prefix: 'disabled:' },
 };
 // 입력 부품(2026-11-28 Phase 5b PR 10)부터: placeholder·selection·file은 입력칸의 가상 요소, checked·unchecked는
-// Radix의 켬·끔, no-value는 값을 고르지 않은 Radix 선택, focus는 키보드로 고른 Radix 선택 항목이다.
+// Radix의 켬·끔, indeterminate는 일부만 고름(2026-12-16), no-value는 값을 고르지 않은 Radix 선택, focus는 키보드로 고른 Radix 선택 항목이다.
 // 대화창·메뉴(2026-11-29 PR 12)부터: open은 열린 Radix 하위 메뉴 트리거, inset은 왼쪽을 비운 메뉴 항목이다
 const STATE_PREFIXES = {
   hover: 'hover:',
@@ -791,6 +791,7 @@ const STATE_PREFIXES = {
   file: 'file:',
   checked: 'data-[state=checked]:',
   unchecked: 'data-[state=unchecked]:',
+  indeterminate: 'data-[state=indeterminate]:',
   'no-value': 'data-[placeholder]:',
   focus: 'focus:',
   open: 'data-[state=open]:',

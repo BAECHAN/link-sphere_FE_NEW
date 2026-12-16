@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { useKeydown } from '@baechan/ui/lib/hooks/useKeydown';
+import { useKeydown } from '@/shared/hooks/useKeydown';
 
 type KeyInit = KeyboardEventInit & { key: string };
 
