@@ -1,3 +1,6 @@
+### 2026-12-16 (FE)
+- UI 컴포넌트 및 레이아웃 시스템 문서화 완료 ([#743](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/743))
+
 ### 2026-12-16 (BE)
 - 미사용 업로드 이미지 정리를 위한 API 구현 ([#244](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/244))
 
