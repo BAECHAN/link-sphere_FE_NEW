@@ -425,6 +425,14 @@
 
 ### Fixed
 
+- `shared` 모든 화면에 탭 제목이 생기고 화면 낭독기로 제목과 영역을 찾을 수 있음
+  <details><summary>배경·구현</summary>
+
+  글 상세를 뺀 모든 화면의 브라우저 탭 제목이 "Link Sphere"여서, 탭을 여러 개 열면 어느 탭이 무엇인지 알 수 없었다. 이제 북마크는 "북마크 - Link Sphere", 로그인은 "로그인 - Link Sphere"처럼 화면 이름이 붙는다. 글 목록은 "Link Sphere" 그대로다. 화면 낭독기를 쓰는 사람에게는 더 큰 문제가 있었다. 큰 제목(`<h1>`)이나 본문 영역(`<main>`)이 없는 화면이 있어 제목과 본문으로 건너뛸 수 없었고, 이름 없는 메뉴가 여럿이라 구분되지 않았다. 이제 화면마다 큰 제목과 본문 영역이 있고, 메뉴는 "상단 메뉴"·"왼쪽 메뉴"·"하단 메뉴"·"북마크 폴더"로 읽힌다. 댓글 칸도 "댓글 내용"·"답글 내용"처럼 이름이 생겼다. 좋아요와 댓글 버튼은 "좋아요 1개" 대신 화면에 보이는 숫자 그대로 "좋아요 1"로 읽힌다. 눈에 보이는 모양은 거의 그대로이고, 댓글 미리보기 상자의 바탕이 조금 옅어지고 어두운 테마에서 댓글 등록·저장 버튼 안의 단축키 글자가 조금 또렷해졌다. 같은 문제가 다시 생기지 않게 모든 화면과 주요 창을 컴퓨터와 폰, 밝은 테마와 어두운 테마로 자동 검사한다. 하나라도 걸리면 CI가 실패하고, 새 화면을 더하면서 검사나 탭 제목을 빠뜨려도 실패한다. 검사를 더하는 법은 `docs/TESTING.md` "화면 접근성 검사", 탭 제목은 `docs/POST.md` "브라우저 탭 제목", 계획은 [`docs/plans/2026-12-16-design-system-stage-5-checks.md`](docs/plans/2026-12-16-design-system-stage-5-checks.md).
+  (`e2e/page-a11y.cases.ts`·`page-a11y.spec.ts`·`page-a11y.mobile.spec.ts`·`document-title.spec.ts`(신규), `src/app/routes/page-coverage.test.ts`·`route-handle.ts`(신규), `src/app/hooks/useScreenTitle.ts`(신규), `src/test/page-a11y-routes.ts`(신규), `src/app/routes/AppRoutes.tsx`, `src/shared/config/texts.ts`, `src/app/globals.css`, `pages/post/hooks/usePostDetail.ts`, `widgets/post/post-card/ui/PostCard.tsx`, 인증·글쓰기 폼과 메뉴 화면들, [PR #752](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/752))
+
+  </details>
+
 - `shared` 흐리게 보이던 글자(필터 칩, AI 요약, 작성자 배지)와 구분이 어렵던 댓글 링크
   <details><summary>배경·구현</summary>
 

@@ -106,7 +106,7 @@ flowchart TD
 
 **게이트 C가 클릭 말고도 서는 자리(2026-11-23)**: 피드의 범위 칩(북마크한·좋아요한·내가 작성한·나만 볼 수 있는)은 로그아웃 상태에서 켜려고 누르면 요청 없이 로그인 창을 띄웁니다. 그런데 칩을 켠 채 로그아웃하거나 그 주소로 바로 들어오면 클릭이 없어도 같은 요청이 나갑니다. 그래서 주소에 그 필터가 남은 로그아웃 상태에서는 목록과 미리 받기를 그리지 않고 로그인 안내를 둡니다(`usePostListLoginGate.ts`의 `needsLogin`). 판단 근거는 다른 게이트 C와 같이 클라이언트 상태뿐이고 보안 효과는 없습니다. 동작과 근거는 [`SEARCH.md`](SEARCH.md) §5에 있습니다.
 
-### 라우트 그룹 구성 (`src/app/routes/AppRoutes.tsx`의 `appRoutes`, `:278-382`)
+### 라우트 그룹 구성 (`src/app/routes/AppRoutes.tsx`의 `appRoutes`, `:280-410`)
 
 ```
 RootLayout
@@ -118,9 +118,9 @@ RootLayout
 
 `ProtectedLayout.tsx:4-9`가 `ProtectedRoute`로 `AppShellLayout`을 감쌉니다. **이건 React Router의 레이아웃 라우트라, 보호 그룹 안에서 페이지를 오갈 때(`/post/submit` ↔ `/bookmark`)는 언마운트되지 않습니다.** 게이트 A가 실제로 재평가되는 유일한 순간은 공개/게스트 그룹에서 보호 그룹으로 **처음 진입**할 때뿐입니다.
 
-`GuestGuard`(`routes/AppRoutes.tsx`의 `GuestGuard` 함수, `:97-110`)는 반대 방향 가드입니다 — 로그인 상태로 `/auth/login`에 오면 이전 경로(`location.state.from.pathname`) 또는 `HOME`으로 돌려보냅니다.
+`GuestGuard`(`routes/AppRoutes.tsx`의 `GuestGuard` 함수, `:99-112`)는 반대 방향 가드입니다 — 로그인 상태로 `/auth/login`에 오면 이전 경로(`location.state.from.pathname`) 또는 `HOME`으로 돌려보냅니다.
 
-`/auth/verify-email`은 어느 가드에도 속하지 않고 `routes/AppRoutes.tsx:356-359`에서 `AuthLayout`만 직접 씌워 별도 라우트로 둡니다 — 로그인·비로그인 양쪽 모두 접근 가능해야 하기 때문입니다(로그인 상태면 인증 완료만 안내, 비로그인이면 로그인 유도).
+`/auth/verify-email`은 어느 가드에도 속하지 않고 `routes/AppRoutes.tsx:377-381`에서 `AuthLayout`만 직접 씌워 별도 라우트로 둡니다 — 로그인·비로그인 양쪽 모두 접근 가능해야 하기 때문입니다(로그인 상태면 인증 완료만 안내, 비로그인이면 로그인 유도).
 
 그래서 이 화면(`VerifyEmailStatus.tsx`)은 로그인 여부를 스스로 판단합니다. 기준은 게이트 A와 같은 `useAuthStore.isAuthenticated`이고, 계정 프로필(`useAccount()`의 `account`)은 쓰지 않습니다. 프로필은 로그인한 뒤 `/auth/account`로 따로 받아 오므로, 조회 전이나 조회 실패 때 로그인 사용자가 비로그인으로 보여 "로그인하러 가기" 버튼이 뜹니다(2026-11-03 수정 전 동작). 게이트 밖이라 복원 전에도 렌더되므로, `isAuthResolved`가 될 때까지는 확인 요청이 먼저 끝나도 "확인 중" 화면을 유지하고 버튼을 정하지 않습니다.
 

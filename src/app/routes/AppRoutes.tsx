@@ -1,11 +1,13 @@
 import React, { lazy, Suspense, useEffect } from 'react';
-import { Navigate, useLocation, useParams, type RouteObject } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useParams, type RouteObject } from 'react-router-dom';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
+import { TEXTS } from '@/shared/config/texts';
 import { ProtectedLayout } from '@/app/routes/layouts/ProtectedLayout';
 import { AppShellLayout } from '@/app/routes/layouts/AppShellLayout';
 import { PublicLayout } from '@/app/routes/layouts/PublicLayout';
 import { RootLayout } from '@/app/routes/layouts/RootLayout';
 import { RouteErrorBoundary } from '@/app/routes/RouteErrorBoundary';
+import type { RouteHandle } from '@/app/routes/route-handle';
 import { usePrefetchCategoryOptions } from '@/entities/category/api/category.queries';
 import { usePrefetchComments } from '@/entities/comment/api/comment.queries';
 import { useRemoveErroredCommentsOnLeave } from '@/entities/comment/hooks/useRemoveErroredCommentsOnLeave';
@@ -290,10 +292,12 @@ export const appRoutes: RouteObject[] = [
           },
           {
             path: ROUTES_PATHS.POST.ROOT,
+            handle: { screenName: null } satisfies RouteHandle,
             element: <PostFeedRoute />,
           },
           {
             path: '/post/:id',
+            handle: { screenName: null } satisfies RouteHandle,
             element: <PostDetailRoute />,
           },
         ],
@@ -304,22 +308,27 @@ export const appRoutes: RouteObject[] = [
         children: [
           {
             path: ROUTES_PATHS.POST.SUBMIT,
+            handle: { screenName: TEXTS.post.form.create.title } satisfies RouteHandle,
             element: withSuspense(PostSubmitPage),
           },
           {
             path: ROUTES_PATHS.POST.EDIT,
+            handle: { screenName: TEXTS.post.form.update.title } satisfies RouteHandle,
             element: withSuspense(PostEditPage),
           },
           {
             path: ROUTES_PATHS.BOOKMARK,
+            handle: { screenName: TEXTS.bookmark.folder.pageTitle } satisfies RouteHandle,
             element: withSuspense(BookmarkPage),
           },
           {
             path: ROUTES_PATHS.MY_COMMENTS,
+            handle: { screenName: TEXTS.comment.myList.pageTitle } satisfies RouteHandle,
             element: withSuspense(MyCommentPage),
           },
           {
             path: ROUTES_PATHS.MY_ACCOUNT,
+            handle: { screenName: TEXTS.accountSettings.title } satisfies RouteHandle,
             element: withSuspense(MyAccountPage),
           },
         ],
@@ -334,48 +343,67 @@ export const appRoutes: RouteObject[] = [
         children: [
           {
             path: ROUTES_PATHS.AUTH.LOGIN,
+            handle: { screenName: TEXTS.auth.title } satisfies RouteHandle,
             element: withSuspense(LoginPage),
           },
           {
             path: ROUTES_PATHS.AUTH.SIGNUP,
+            handle: { screenName: TEXTS.auth.signup.title } satisfies RouteHandle,
             element: withSuspense(SignUpPage),
           },
           {
             path: ROUTES_PATHS.AUTH.FORGOT_PASSWORD,
+            handle: { screenName: TEXTS.auth.forgotPassword.title } satisfies RouteHandle,
             element: withSuspense(ForgotPasswordPage),
           },
           {
             path: ROUTES_PATHS.AUTH.RESET_PASSWORD,
+            handle: { screenName: TEXTS.auth.resetPassword.title } satisfies RouteHandle,
             element: withSuspense(ResetPasswordPage),
           },
         ],
       },
-      // 이메일 인증 확인 링크 - 로그인·비로그인 둘 다 접근 가능해야 하므로(로그인 상태면
-      // 인증 완료만 안내, 비로그인이면 로그인 유도) GuestGuard로 감싸지 않는다. 다른 인증
-      // 화면과 같은 시각 스타일(AuthLayout)만 직접 씌운다.
+      // 공용 틀(AppLayout) 없이 화면 하나만 그리는 곳 - 본문을 여기서 <main>으로 감싼다
       {
-        path: ROUTES_PATHS.AUTH.VERIFY_EMAIL,
-        element: <AuthLayout>{withSuspense(VerifyEmailPage)}</AuthLayout>,
-      },
-      // 배포 반영 확인 - AppShellLayout의 인증 복원 스피너에 발목 잡히지 않도록 직속에 둔다
-      {
-        path: ROUTES_PATHS.VERSION,
-        element: withSuspense(VersionPage),
-      },
-      // 403 Forbidden
-      {
-        path: ROUTES_PATHS.FORBIDDEN,
-        element: withSuspense(ForbiddenPage),
-      },
-      // 500 Server Error
-      {
-        path: ROUTES_PATHS.SERVER_ERROR,
-        element: withSuspense(ServerErrorPage),
-      },
-      // 404 Not Found
-      {
-        path: ROUTES_PATHS.NOT_FOUND,
-        element: withSuspense(NotFoundPage),
+        element: (
+          <main>
+            <Outlet />
+          </main>
+        ),
+        children: [
+          // 이메일 인증 확인 링크 - 로그인·비로그인 둘 다 접근 가능해야 하므로(로그인 상태면
+          // 인증 완료만 안내, 비로그인이면 로그인 유도) GuestGuard로 감싸지 않는다. 다른 인증
+          // 화면과 같은 시각 스타일(AuthLayout)만 직접 씌운다.
+          {
+            path: ROUTES_PATHS.AUTH.VERIFY_EMAIL,
+            handle: { screenName: TEXTS.auth.verifyEmail.screenName } satisfies RouteHandle,
+            element: <AuthLayout>{withSuspense(VerifyEmailPage)}</AuthLayout>,
+          },
+          // 배포 반영 확인 - AppShellLayout의 인증 복원 스피너에 발목 잡히지 않도록 직속에 둔다
+          {
+            path: ROUTES_PATHS.VERSION,
+            handle: { screenName: TEXTS.version.title } satisfies RouteHandle,
+            element: withSuspense(VersionPage),
+          },
+          // 403 Forbidden
+          {
+            path: ROUTES_PATHS.FORBIDDEN,
+            handle: { screenName: TEXTS.errors.forbidden.title } satisfies RouteHandle,
+            element: withSuspense(ForbiddenPage),
+          },
+          // 500 Server Error
+          {
+            path: ROUTES_PATHS.SERVER_ERROR,
+            handle: { screenName: TEXTS.errors.serverError.screenName } satisfies RouteHandle,
+            element: withSuspense(ServerErrorPage),
+          },
+          // 404 Not Found
+          {
+            path: ROUTES_PATHS.NOT_FOUND,
+            handle: { screenName: TEXTS.errors.notFound.title } satisfies RouteHandle,
+            element: withSuspense(NotFoundPage),
+          },
+        ],
       },
     ],
   },

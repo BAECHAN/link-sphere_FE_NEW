@@ -90,11 +90,9 @@ test.describe('피드 가상 스크롤 — 뒤로가기 시 스크롤 위치 복
 
     await target.click();
     // mockPostDetail은 클릭한 id와 무관하게 항상 mockPost(고정 제목)를 돌려준다 — 그 제목으로
-    // 특정해서 기다려야 한다. 이름 없이 getByRole('heading', { level: 3 })만 쓰면 전환 중
-    // 목록 페이지의 카드 제목들과 겹쳐 strict mode violation이 나는데, Playwright는 이
-    // 위반을 "아직 못 찾음"으로 재시도하지 않고 즉시 실패시킨다(실측 확인) — 그래서 타임아웃을
-    // 늘려도 소용없고, 애초에 유일하게 매칭되는 선택자를 써야 한다.
-    await expect(page.getByRole('heading', { name: mockPost.title, level: 3 })).toBeVisible();
+    // 특정해서 기다려야 한다. 이름 없이 getByRole('heading', { level: 1 })만 쓰면 아직 남아 있는
+    // 목록 화면의 큰 제목이 걸려 상세가 뜨기 전에 통과한다.
+    await expect(page.getByRole('heading', { name: mockPost.title, level: 1 })).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/post$/);

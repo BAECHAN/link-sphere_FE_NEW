@@ -70,7 +70,10 @@ export function FolderSidebar({
   } = useFolderSidebar(sort, search);
 
   return (
-    <aside className={cn('flex flex-col gap-1 overflow-hidden py-2', className)}>
+    <aside
+      aria-label={TEXTS.ariaLabels.bookmarkFolders}
+      className={cn('flex flex-col gap-1 overflow-hidden py-2', className)}
+    >
       {/* 전체·미분류·최근 저장한 폴더 — 목록이 아무리 길어져도 스크롤되지 않고 상단 고정.
           아래 스크롤 영역과 짝으로 scrollbar-gutter:stable을 둔다(2026-09-21) — 이 블록엔
           스크롤바가 안 붙지만, classic 스크롤바(마우스 연결 macOS·Windows) 환경에서 아래

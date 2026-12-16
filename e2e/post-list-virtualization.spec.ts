@@ -22,10 +22,10 @@ async function renderedRowIndices(page: Page): Promise<number[]> {
 
 /**
  * 렌더된 카드 수. a[href^="/post/"]는 카드당 2개(제목 링크 + 댓글 수 링크)라 쓰지 않는다 -
- * h3(PostCard.tsx의 제목)는 카드당 정확히 1개이고 data-index가 붙은 행 안에만 나온다.
+ * h2(PostCard.tsx의 제목)는 카드당 정확히 1개이고 data-index가 붙은 행 안에만 나온다.
  */
 async function renderedCardCount(page: Page): Promise<number> {
-  return page.locator('[data-index] h3').count();
+  return page.locator('[data-index] h2').count();
 }
 
 async function domNodeCount(page: Page): Promise<number> {
@@ -46,7 +46,7 @@ test.describe('피드 가상 스크롤 — DOM 절감 증명', () => {
     test.setTimeout(60_000);
 
     await page.goto('/post');
-    await expect(page.locator('[data-index] h3').first()).toBeVisible();
+    await expect(page.locator('[data-index] h2').first()).toBeVisible();
 
     const initialDomNodes = await domNodeCount(page);
     const topIndices = await renderedRowIndices(page);

@@ -23,6 +23,10 @@ const POST_FORM_COMMON = {
   privateDescription: '체크하면 다른 사람에게 공개되지 않고 나만 볼 수 있는 게시물로 저장돼요.',
 } as const;
 
+// 브라우저 탭 제목. 뒤쪽 이름은 index.html의 기본 탭 제목(<title>Link Sphere</title>)에 맞춘다
+const SITE_NAME = 'Link Sphere';
+const withSiteName = (name: string) => `${name} - ${SITE_NAME}`;
+
 export const TEXTS = {
   common: { ...COMMON_TEXT },
   pages: {
@@ -31,6 +35,11 @@ export const TEXTS = {
       ROOT: '링크',
       SUBMIT: '링크 등록',
     },
+  },
+  // 화면마다 다른 브라우저 탭 제목. 화면 이름은 라우트의 handle에 적는다(AppRoutes.tsx)
+  documentTitle: {
+    site: SITE_NAME,
+    screen: withSiteName,
   },
   labels: {
     nickname: '닉네임',
@@ -155,6 +164,8 @@ export const TEXTS = {
       requestNewLink: '새 링크 요청하기',
     },
     verifyEmail: {
+      // 제목(h1)은 인증 결과에 따라 바뀌어, 탭 제목에는 화면 이름을 쓴다
+      screenName: '이메일 인증',
       pendingTitle: '이메일을 확인하고 있어요',
       successTitle: '이메일 인증이 완료됐어요',
       successDescription: '이제 글쓰기와 댓글 작성을 자유롭게 이용할 수 있어요.',
@@ -342,8 +353,8 @@ export const TEXTS = {
       // 그 외(북마크 - 폴더마다 화면이 달라 하나로 이름 붙일 수 없음, 상세 자기 링크 등
       //   출처 불명)는 목적지를 약속하지 않는 공용 문구 buttons.back을 쓴다.
       backToList: '목록으로',
-      // 브라우저 탭 제목. 뒤쪽 이름은 index.html의 기본 탭 제목(<title>Link Sphere</title>)에 맞춘다.
-      documentTitle: (title: string) => `${title} - Link Sphere`,
+      // 브라우저 탭 제목
+      documentTitle: withSiteName,
     },
     search: {
       corrected: (query: string) => `'${query}'(으)로 검색한 결과예요.`,
@@ -457,6 +468,8 @@ export const TEXTS = {
       description: '요청하신 페이지에 접근할 수 없어요.',
     },
     serverError: {
+      // 화면 제목(h1)은 "500"이라 탭 제목에는 이 이름을 쓴다
+      screenName: '서버 오류',
       description: '서버에 문제가 발생했어요. 잠시 후 다시 시도해주세요.',
     },
     unexpected: {
@@ -796,7 +809,6 @@ export const TEXTS = {
   },
   ariaLabels: {
     // 레이아웃
-    appLayout: '앱 레이아웃',
     bodyContainer: '본문 컨테이너',
     sidebarWrapper: '사이드바 래퍼',
     contentArea: '컨텐츠 영역',
@@ -815,6 +827,13 @@ export const TEXTS = {
     footerContent: '푸터 컨텐츠',
     sidebarNavigation: '사이드바 네비게이션',
     sidebarNavigationList: '사이드바 네비게이션 메뉴 목록',
+    // 화면에 함께 보이는 메뉴들 - 화면 낭독기의 영역 목록에서 구분되게 이름을 다르게 둔다. 낭독기가 역할(탐색)을 덧붙여
+    // 읽으므로 "내비게이션"은 넣지 않는다
+    topMenu: '상단 메뉴',
+    sideMenu: '왼쪽 메뉴',
+    bottomMenu: '하단 메뉴',
+    sidebar: '사이드바',
+    bookmarkFolders: '북마크 폴더',
     // 페이지 헤더
     pageHeader: '페이지 헤더',
     pageHeaderTop: '페이지 헤더 상단',
@@ -833,7 +852,8 @@ export const TEXTS = {
     imageViewerPrev: '이전 이미지',
     imageViewerNext: '다음 이미지',
     profileImageZoom: '프로필 사진 확대',
-    commentBarExpand: '댓글 작성창 펼치기',
+    // 보이는 글자(comment.form.mobileBarTrigger)로 시작한다 - 이유는 likeWithCount와 같다
+    commentBarExpand: '댓글을 작성하세요... 작성창 펼치기',
     backToTop: '맨 위로',
     loading: '불러오는 중',
     // 제목 없는 확인창의 접근 이름 - 화면에는 안 보인다(GlobalAlertDialogs.tsx)
@@ -863,9 +883,11 @@ export const TEXTS = {
     bookmarkSortSelectCurrent: (label: string) => `북마크 정렬 기준 선택, 지금 ${label}`,
 
     // 게시글 상호작용
-    likeWithCount: (count: number | string) => `좋아요 ${count}개`,
-    unlikeWithCount: (count: number | string) => `좋아요 취소 ${count}개`,
-    commentWithCount: (count: number | string) => `댓글 ${count}개`,
+    // 화면에 보이는 글자(숫자)가 이름에 낱말로 들어 있어야 해 "개"를 붙이지 않는다 - 보이는 글자로 버튼을 부르는 음성
+    // 조작이 이름에서 그 글자를 찾는다(https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)
+    likeWithCount: (count: number | string) => `좋아요 ${count}`,
+    unlikeWithCount: (count: number | string) => `좋아요 취소 ${count}`,
+    commentWithCount: (count: number | string) => `댓글 ${count}`,
     myCommentImageCount: (count: number) => `첨부 이미지 ${count}장`,
     attachmentImage: '첨부 이미지',
     attachmentImageAt: (order: number) => `첨부 이미지 ${order}`,
@@ -874,6 +896,9 @@ export const TEXTS = {
     avatarUploading: '프로필 사진 올리는 중',
     postMenu: '게시글 메뉴',
     commentMenu: '댓글 메뉴',
+    commentInput: '댓글 내용',
+    replyInput: '답글 내용',
+    commentEditInput: '수정할 댓글 내용',
 
     // 게시글 검색 필터
     postCategoryFilters: '카테고리 검색 태그',

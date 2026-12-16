@@ -155,7 +155,7 @@ test.describe('로그인 만료', () => {
     );
 
     await page.goto(`/post/${mockPost.id}`);
-    await expect(page.getByRole('heading', { level: 3, name: mockPost.title })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
 
     const commentInput = page.getByPlaceholder(TEXTS.comment.form.commentPlaceholder);
     await commentInput.fill('만료 중에 쓴 댓글');

@@ -624,7 +624,7 @@ sequenceDiagram
 다룬다.
 
 - **카드 댓글 아이콘(`#comments`, 2026-10-14)** — 피드·북마크·상세 카드의 💬은
-  `/post/:id#comments`로 간다(`PostCard.tsx:345`). 대상은 댓글 제목과 데스크톱 작성 폼을 감싼
+  `/post/:id#comments`로 간다(`PostCard.tsx:374`). 대상은 댓글 제목과 데스크톱 작성 폼을 감싼
   컨테이너(`formContainerRef`)라 배경 강조 없이 플로팅 버튼처럼 부드럽게 스크롤한 뒤 입력창에 포커스한다.
   모바일은 인라인 폼이 없어 제목까지만 오고 하단 바는 접힌 채다.
 - **`#comments`는 DOM id가 아니라 신호다** — 같은 id의 요소가 있으면 react-router
@@ -672,7 +672,7 @@ sequenceDiagram
 
 - **기다림 줄이기(2026-10-14)** — 게시글을 기다리며 멈추는 `PostDetailContent` 안에 `CommentList`가
   있어, 게시글이 와야 댓글을 요청하는 순차 요청이었다. 두 가지로 줄였다.
-  - 상세 진입: 상세 라우트(`PostDetailRoute`, `src/app/routes/AppRoutes.tsx:264`)가
+  - 상세 진입: 상세 라우트(`PostDetailRoute`, `src/app/routes/AppRoutes.tsx:266`)가
     `usePrefetchComments`(`src/entities/comment/api/comment.queries.ts:204`)를 불러 댓글을
     게시글과 동시에 요청한다. 처음엔 `PostDetailPage`가 경계 바깥에서 불렀다. 2026-10-26부터는 lazy 페이지
     청크도 기다리지 않도록 라우트로 옮겼다([`PERFORMANCE.md`](./PERFORMANCE.md) "LCP 데이터 요청 시점").
@@ -1175,7 +1175,7 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 목록 렌더·해시 이동·진입점 배치 | `src/widgets/comment/comment-list/ui/CommentList.tsx`의 `CommentListContent`·`CommentList`                                                                                                                   |
 | 댓글 한 개(액션·답글 폼·재귀)   | `src/widgets/comment/comment-list/ui/CommentItem.tsx:105-259`                                                                                                                                                |
 | 내 댓글 메뉴(수정·삭제)         | `CommentItem.tsx:164-179`의 `KebabMenu`(§5 "내 댓글 메뉴")                                                                                                                                                   |
-| 링크 카드                       | `CommentItem.tsx:36-94`의 `LinkCard`, `src/features/comment/update/ui/CommentEditForm.tsx:121-141`(수정 폼). 값은 BE가 고른다(§5)                                                                            |
+| 링크 카드                       | `CommentItem.tsx:36-94`의 `LinkCard`, `src/features/comment/update/ui/CommentEditForm.tsx:141-162`(수정 폼). 값은 BE가 고른다(§5)                                                                            |
 | 크롤링 중 목록 다시 받기        | `src/entities/comment/api/comment.queries.ts:133-171`의 `resolveLinkPreviewRefetchInterval`·`useSuspenseComments`, `comment.util.ts`의 `hasPendingLinkPreview`·`hasOptimisticComment`(§5 "링크 카드 채우기") |
 | 크롤링 중 썸네일 자리           | `CommentItem.tsx:45-53`(`isAwaitingPreview`), 실패 여부는 `useCommentList.ts`의 `isLastFetchFailed`                                                                                                          |
 | 댓글 한 개를 다시 그리지 않기   | `CommentItem.tsx:259`의 `memo`                                                                                                                                                                               |

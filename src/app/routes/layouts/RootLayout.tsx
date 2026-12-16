@@ -8,6 +8,7 @@ import { GlobalImageViewer } from '@/shared/ui/elements/dialog/image-viewer/Glob
 import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs';
 import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 import { useLeaveOnMemberChange } from '@/app/hooks/useLeaveOnMemberChange';
+import { useScreenTitle } from '@/app/hooks/useScreenTitle';
 
 // 비로그인 방문자 대다수는 한 번도 열지 않는 모달이라 초기 번들에서 뺀다(form-vendor
 // 포함) - 실측: 2026-09-26 빌드에서 이 모듈이 진입 청크에 정적으로 포함돼 있었다
@@ -38,6 +39,7 @@ export function RootLayout() {
   // 쓰는 중에 다른 회원으로 바뀌면 쓰던 글을 버리고 피드로 간다(로그인이 풀려도 쓰던 화면에 두기 때문)
   useLeaveOnMemberChange();
   useAppVersionCheck();
+  useScreenTitle();
 
   const isReloadingForNewVersion = useNewVersionReload();
 

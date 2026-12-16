@@ -16,7 +16,9 @@ export const LoginPage = () => {
           >
             {TEXTS.nav.brand}
           </Link>
-          <CardTitle>{TEXTS.auth.login.title}</CardTitle>
+          <CardTitle>
+            <h1>{TEXTS.auth.login.title}</h1>
+          </CardTitle>
           <CardDescription>{TEXTS.auth.login.subtitle}</CardDescription>
         </CardHeader>
         <CardContent className="pb-6">

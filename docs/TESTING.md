@@ -150,7 +150,7 @@ FE와 BE는 **같은 원칙**으로 테스트하고, **어느 층을 가장 두�
 | 정적 검사      | TypeScript, ESLint(커스텀 규칙 포함), Prettier, dependency-cruiser                                                     | Kotlin 컴파일러, ktlint, ArchUnit·리플렉션 규칙 테스트                                     |
 | 단위           | Vitest + jsdom — 유틸·스키마·훅                                                                                        | JUnit 5 + Mockito — Service·순수 함수                                                      |
 | 통합           | Vitest + Testing Library + MSW — 화면·훅·React Query를 가짜 서버와 함께 돌린다                                         | `@WebMvcTest` 컨트롤러 슬라이스, Testcontainers로 실제 Postgres를 띄우는 `integrationTest` |
-| E2E            | Playwright(API는 `page.route` 목), Storybook 스토리 접근성 검사                                                        | 배포 직후 새 버전 5회 호출(스모크 체크)                                                    |
+| E2E            | Playwright(API는 `page.route` 목, 화면 접근성 검사 포함), Storybook 스토리 접근성 검사                                 | 배포 직후 새 버전 5회 호출(스모크 체크)                                                    |
 | FE·BE 계약     | PR: 생성 파일과 계약 상수가 커밋된 스펙과 같은지. 매일: 운영 스펙과 비교([`OPENAPI-CODEGEN.md`](./OPENAPI-CODEGEN.md)) | PR: `api-compat`(oasdiff)가 운영 스펙 대비 깨지는 변경을 막는다                            |
 | 가장 두꺼운 층 | 통합                                                                                                                   | 단위                                                                                       |
 
@@ -1002,7 +1002,7 @@ e2e/
     wrap-response.ts        # ApiResponse<T> 래핑 헬퍼
     <domain>.mock.ts        # 도메인별 page.route 등록 함수
   <flow>.spec.ts            # 테스트 파일
-  <flow>.cases.ts           # 데스크톱·모바일 스펙이 함께 부르는 사례 표와 공통 검사(back-closable-overlay.cases.ts)
+  <flow>.cases.ts           # 데스크톱·모바일 스펙이 함께 부르는 사례 표와 공통 검사(back-closable-overlay·page-a11y)
 playwright.config.ts
 tsconfig.e2e.json
 ```
@@ -1123,7 +1123,7 @@ _"they run in the order opposite to their registration"_). 캐치올을 가장 �
 | `e2e/post-create-folder-picker.spec.ts`           | 등록 폼의 북마크 폴더 선택 모달(`useBackClosableOverlay`) — 열린 채 뒤로가기는 모달만 닫고 입력·선택은 그대로(이탈 확인 안 뜸), 화면 진입 시엔 폴더 목록을 안 부르고 필드 hover 시 미리 불러옴                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `e2e/post-detail-back-label.spec.ts`              | 데스크톱 상세 돌아가기 버튼 문구 — 유입 경로로 정해진 "목록으로"/"뒤로가기"가 같은 경로 위 오버레이(북마크 창)를 열어도 유지, 공유 링크로 들어와 제목 링크(같은 주소 REPLACE)를 누르면 "뒤로가기"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `e2e/auth-tab-sync.spec.ts`                       | 탭 간 로그인·로그아웃 동기화 — 한 탭에서 로그아웃하면 보호 페이지에 있던 다른 탭도 로그아웃되고 `/post`로 이동, 한 탭에서 로그인하면 로그아웃 상태이던 다른 탭도 로그인. 다른 탭이 다시 로그인한 순간 진행 중이던 요청은 TOKEN_EXPIRED를 받아도 갱신·재전송하지 않음. 받아들이려던 세션이 다른 계정이면(BE 409 SESSION_MISMATCH) 보호 화면을 떠나 그 계정으로 복원하고 안내. 쓰는 중에 다른 탭에서 로그아웃하면(2026-10-28) 글 등록·댓글 모두 그 자리에 로그인 창 → 같은 계정으로 다시 로그인하면 이어서 등록, 로그인 없이 창을 닫으면 이탈 확인창, 창에서 다른 계정으로 로그인하면 묻지 않고 쓰던 글을 버린 채 `/post`. 인증이 바뀌는 사이 첫 로딩 중이던 조회(2026-11-11) — 다른 탭 로그인을 받아들인 뒤든 전이든 만료 응답이 와도 글이 보임, 로그아웃 반영 전 만료 응답도 풀려 비로그인으로 보임, 첫 로딩 중 이 탭 로그인은 로그인한 상태로 재요청 |
-| `e2e/comment-icon-scroll.spec.ts`                 | 카드 댓글 아이콘(💬) — 피드·북마크에서 누르면 상세의 댓글 작성 폼이 navbar 바로 아래로 오고 입력창에 포커스, 상세 카드에서 누르면 폼으로 가고 돌아가기 한 번에 피드로(replace). 도착 후 오버레이를 열었다 닫아도 폼으로 다시 끌려가지 않음, `#comment-<id>` 해시 진입은 기존처럼 그 댓글로 스크롤, 동작 줄이기를 켰으면 미끄러지지 않고 바로 이동, 피드·상세 숫자가 모두 옛값(0)이어도 댓글이 도착하면 폼이 navbar 바로 아래로 옴, 피드 숫자만 옛값이면 응답 전에 최신 숫자가 보이고 빈 안내 없이 폼까지 오며 늦으면 뼈대가 드러남, 링크 이름은 `댓글 N개`이고 안에 버튼이 없어 Tab이 한 번만 멈춤                                                                                                                                                                                                                                                    |
+| `e2e/comment-icon-scroll.spec.ts`                 | 카드 댓글 아이콘(💬) — 피드·북마크에서 누르면 상세의 댓글 작성 폼이 navbar 바로 아래로 오고 입력창에 포커스, 상세 카드에서 누르면 폼으로 가고 돌아가기 한 번에 피드로(replace). 도착 후 오버레이를 열었다 닫아도 폼으로 다시 끌려가지 않음, `#comment-<id>` 해시 진입은 기존처럼 그 댓글로 스크롤, 동작 줄이기를 켰으면 미끄러지지 않고 바로 이동, 피드·상세 숫자가 모두 옛값(0)이어도 댓글이 도착하면 폼이 navbar 바로 아래로 옴, 피드 숫자만 옛값이면 응답 전에 최신 숫자가 보이고 빈 안내 없이 폼까지 오며 늦으면 뼈대가 드러남, 링크 이름은 `댓글 N`이고 안에 버튼이 없어 Tab이 한 번만 멈춤                                                                                                                                                                                                                                                      |
 | `e2e/comment-icon-scroll.mobile.spec.ts`          | 위 흐름의 모바일 버전 — 댓글 제목이 navbar 바로 아래로 오고 하단 댓글 바는 접혀 있음, 피드·상세 숫자가 모두 옛값(0)이어도 같음, 피드 숫자만 옛값이면 응답 전에 최신 숫자가 보이고 빈 안내 없음                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `e2e/comment-copied-link.spec.ts`                 | 복사한 글 링크 넣기(2026-11-19) — 피드에서 글 카드의 공유 버튼으로 복사한 뒤 같은 탭에서 다른 글 상세로 가 댓글 입력칸을 누르면 `링크 넣기 · <제목>` 버튼이 보이고, 누르면 그 글 주소와 공백이 들어가며 포커스가 입력칸에 남음(위젯 → 스토어 → 기능의 연결과 실제 브라우저의 blur·click 순서, `docs/COMMENT.md` §5 "복사한 글 링크 넣기"). 헤드리스 Chromium은 클립보드 쓰기 권한이 필요해 스펙이 `clipboard-write`를 준다                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `e2e/comment-sheet-height.mobile.spec.ts`         | 모바일 댓글 시트 높이 — 상한을 넘긴 긴 댓글에도 시트가 화면 안에 있고 글자 수·안내·등록 버튼이 보임, 미리보기를 펼쳐도 화면 안에서 안쪽이 스크롤됨(입력칸이 내용만큼 커지던 때는 한글 2,000자에 시트가 화면보다 커져 위가 잘렸다, `docs/COMMENT.md` §5 "시트 높이")                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -1153,6 +1153,9 @@ _"they run in the order opposite to their registration"_). 캐치올을 가장 �
 | `e2e/touch-targets.mobile.spec.ts`                | 터치 기기 버튼 44px — 태블릿 세로 폭에서 댓글의 좋아요·답글과 내 댓글 ⋮, 글 등록 폼의 폴더 칸과 폴더 선택 창의 행, 북마크 사이드바 행·⋮·새 폴더 만들기·제목 연필·정렬, 새 폴더·이름 바꾸기 입력 옆 취소·저장이 44px 이상이고 폴더 ⋮가 hover 없이 보임. 폰 세로(393px) 북마크 페이지의 폴더 카드 ⋮와 카드 입력 옆 취소·저장, 폴더 화면 헤더의 ←·연필·↕와 제목 편집 ✕ ✓도 44px 이상(`docs/BOOKMARK.md` §5 "터치 기기 버튼 44px")                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `e2e/touch-targets.spec.ts`                       | 위 스펙의 짝 — 데스크톱 마우스에서는 댓글 행동 버튼·내 댓글 ⋮와 북마크 사이드바 행·⋮·제목 연필·정렬이 44px로 넓어지지 않음(`md:pointer-fine:min-h-0`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `e2e/dev-server-file-access.spec.ts`              | dev 서버 파일 접근 — 화면 없이 응답 코드만 봄. `/.env.test`·`/.env.example` 요청이 403. `vite.config.ts`에 `server.fs.deny`를 적으면 Vite 기본 차단 목록(`.env`·`.env.*`·인증서·`.git`)이 통째로 사라지는 회귀를 잡음(2026-11-12)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `e2e/page-a11y.spec.ts`                           | 모든 화면의 접근성 자동 검사(컴퓨터, 2026-12-16) — 라우트 16개와 눌러야 나오는 상태(켠 필터, 펼친 AI 요약, 메뉴, 확인창, 로그인 창, 폴더 고르기, 검색창, 답글·수정 칸, 검증 오류, 오류 화면 등)를 열고 밝은 테마와 어두운 테마로 한 번씩 axe를 돌린다. 예외 목록이 없어(펼친 메뉴만 메뉴 안쪽을 잰다) 위반이 하나라도 있으면 실패. 화면 목록은 `e2e/page-a11y.cases.ts`, 자세한 것은 아래 ["화면 접근성 검사"](#화면-접근성-검사)                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `e2e/page-a11y.mobile.spec.ts`                    | 위 검사의 폰 버전 — 같은 표를 쓰고, 왼쪽 메뉴처럼 폰에만 있는 상태를 더 본다                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `e2e/document-title.spec.ts`                      | 브라우저 탭 제목 — 피드 → 상세 → 북마크 → 뒤로 두 번에서 화면마다 제목이 맞는지(상세가 떠나면서 새 화면의 제목을 덮지 않는지, `docs/POST.md` "브라우저 탭 제목")                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### 아직 만들지 않은 흐름과 판정
 
@@ -1189,6 +1192,34 @@ _"they run in the order opposite to their registration"_). 캐치올을 가장 �
 | `AppErrorFallback` 청크 로드 실패           | `error.util.test.ts` 9개(2026-09-14 기준)가 판별 로직을 덮는다. e2e로 만들려면 Vite dev 모듈 요청을 끊어야 하는데 프로덕션 청크와 dev 모듈의 에러 메시지가 같다는 보장이 없어 투자 대비 확신이 낮다                                                                                                                                                                                                                                                                                            |
 | 게시글 등록 — in-flight 재조회 취소         | 전제 소멸 — 원래 후보는 `useCreatePostMutation.onSuccess`의 `cancelQueries`가 등록 완료 전 시작된 피드 재조회를 취소해 direct patch를 지키는지였다(2026-09-14 e2e·유닛 재현 시도 모두 실패). #308(2026-10-03)부터 `useCreatePost`가 `mutateAsync`를 기다렸다 이동하고, `mutateAsync`는 `onSuccess`가 끝난 뒤에야 resolve된다(`@tanstack/query-core`의 `Mutation.execute`). 등록 화면(`/post/submit`)에는 피드 목록이 마운트돼 있지 않아 "등록 완료 전에 시작된 피드 재조회"가 생길 경로가 없다 |
 
+### 화면 접근성 검사
+
+`e2e/page-a11y.cases.ts`가 앱의 모든 화면을 [axe](https://github.com/dequelabs/axe-core)로 검사한다. axe는 흐린 글자, 이름 없는
+버튼, 빠진 큰 제목처럼 기계가 알 수 있는 문제를 찾는 도구다. 부품은 Storybook이 스토리마다 검사하지만(`docs/DESIGN-SYSTEM.md`
+§10), 부품을 화면에 놓았을 때 생기는 문제(제목 단계, 영역 이름, 겹친 바탕색)는 화면에서만 보인다. 방법은
+[Playwright 문서](https://playwright.dev/docs/accessibility-testing)를 따랐다.
+
+```mermaid
+flowchart LR
+  A["AppRoutes.tsx<br/>라우트 목록"] --> B["page-coverage.test.ts<br/>검사 표·탭 제목과 대조"]
+  C["src/test/page-a11y-routes.ts<br/>검사할 경로"] --> B
+  C --> D["e2e/page-a11y.cases.ts<br/>화면을 여는 법 + 눌러야 나오는 상태"]
+  D --> E["컴퓨터"] & F["폰"]
+  E & F --> G["밝은 테마로 axe"] --> H["어두운 테마로 axe"]
+  H --> I["위반 0이어야 통과"]
+```
+
+- **새 화면을 더할 때**: 경로를 `src/test/page-a11y-routes.ts`에, 여는 법을 `PAGE_CASES`에 적는다. 경로를 빠뜨리면
+  `page-coverage.test.ts`가, 여는 법을 빠뜨리면 타입 검사가 실패한다.
+- **창이나 메뉴를 더할 때**: `STATE_CASES`에 한 줄 더한다. 이쪽은 빠뜨려도 실패하지 않으므로 직접 챙긴다.
+- **규칙을 끄거나 위반을 예외로 적어 두지 않는다**: axe가 기본으로 켜 두는 규칙(국제 기준과 권장 규칙)을 모두 쓰고, 걸리면 화면을 고친다.
+- **펼친 메뉴는 메뉴 안쪽만 잰다**(`scope`, 재는 범위를 좁힌 유일한 곳): 메뉴는 `body` 바로 아래에 그려져 전체를 재면 "영역 밖 내용"으로 잡힌다. 뒤의
+  화면은 메뉴를 열지 않은 사례가 전체를 잰다.
+- **못 찾는 것**: axe는 스스로 [평균 57%를 자동으로 찾는다](https://github.com/dequelabs/axe-core)고 한다. 통과가 문제없음을
+  뜻하지는 않는다.
+- **실패를 읽는 법**: 테스트 이름이 화면, 실패한 단언이 테마다. 출력에 규칙 이름과 걸린 요소, 이유가 나온다. 규칙의 설명은
+  [axe 규칙 목록](https://github.com/dequelabs/axe-core/blob/develop/doc/rule-descriptions.md)에서 그 이름으로 찾는다.
+
 ### 무엇에 새 e2e 흐름을 추가하는가
 
 이 레포는 유닛 테스트에도 커버리지 목표를 두지 않는다([위 "무엇에 테스트를 쓰는가"](#무엇에-테스트를-쓰는가-테스트-범위-기준)
@@ -1204,6 +1235,8 @@ _"they run in the order opposite to their registration"_). 캐치올을 가장 �
   `bookmark.mobile.spec.ts`를 추가하며 신설 — `useIsMobile`의 `MobileFolderList`
   drill-down은 앞의 세 항목 어디에도 해당하지 않지만 jsdom에서 뷰포트 자체를 흉내
   낼 수 없어 유닛으로 원천 불가능했다).
+- **예외: 화면 접근성 검사** — 위 기준으로 고르지 않고 모든 화면을 본다. 화면 하나에 드는 시간이 짧고, 빠진 화면이 있으면
+  그 화면의 문제가 조용히 남기 때문이다.
 - 이미 유닛으로 잘 덮인 로직을 브라우저에서 한 번 더 확인하는 용도로는 추가하지
   않는다 — 이중 비용만 늘어난다.
 

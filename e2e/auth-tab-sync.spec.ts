@@ -715,7 +715,7 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
     detail.release();
     await expiredResponse;
 
-    await expect(workTab.getByRole('heading', { level: 3, name: mockPost.title })).toBeVisible();
+    await expect(workTab.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
     await expect(workTab.getByText(TEXTS.messages.error.fetchPosts)).toHaveCount(0);
     expect(detail.sentTokens).toEqual([mockLoginResponse.accessToken, ADOPTED_TOKEN]);
     // 늦게 온 만료 응답이 갱신·재전송으로 이어지지 않는다
@@ -741,7 +741,7 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
 
     refresh.releaseAdoption();
 
-    await expect(workTab.getByRole('heading', { level: 3, name: mockPost.title })).toBeVisible();
+    await expect(workTab.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
     await expect(workTab.getByText(TEXTS.messages.error.fetchPosts)).toHaveCount(0);
     expect(detail.sentTokens).toEqual([mockLoginResponse.accessToken, ADOPTED_TOKEN]);
   });
@@ -772,7 +772,7 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
     }, STORAGE_KEYS.AUTH.EPOCH);
 
     await expect(workTab.getByRole('button', { name: TEXTS.nav.logIn })).toBeVisible();
-    await expect(workTab.getByRole('heading', { level: 3, name: mockPost.title })).toBeVisible();
+    await expect(workTab.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
     await expect(workTab.getByText(TEXTS.messages.error.fetchPosts)).toHaveCount(0);
     expect(detail.sentTokens).toEqual([mockLoginResponse.accessToken, null]);
   });

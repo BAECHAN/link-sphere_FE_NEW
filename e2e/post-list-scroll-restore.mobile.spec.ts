@@ -56,7 +56,7 @@ test.describe('피드 가상 스크롤(모바일 1열) — 뒤로가기 시 스�
 
     await target.click();
     // mockPostDetail은 클릭한 id와 무관하게 항상 mockPost(고정 제목)를 돌려준다.
-    await expect(page.getByRole('heading', { name: mockPost.title, level: 3 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: mockPost.title, level: 1 })).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/post$/);

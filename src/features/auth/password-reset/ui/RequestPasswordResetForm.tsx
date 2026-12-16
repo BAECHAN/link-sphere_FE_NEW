@@ -33,9 +33,11 @@ export const RequestPasswordResetForm = () => {
             className="mx-auto mb-1"
           />
           <CardTitle>
-            {isSubmitted
-              ? TEXTS.auth.forgotPassword.checkEmailTitle
-              : TEXTS.auth.forgotPassword.title}
+            <h1>
+              {isSubmitted
+                ? TEXTS.auth.forgotPassword.checkEmailTitle
+                : TEXTS.auth.forgotPassword.title}
+            </h1>
           </CardTitle>
           <CardDescription>
             {isSubmitted ? (

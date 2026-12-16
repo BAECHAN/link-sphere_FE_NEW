@@ -101,10 +101,15 @@ export function usePostDetail() {
   useEffect(
     function syncDocumentTitle() {
       const previousTitle = document.title;
-      document.title = TEXTS.post.detail.documentTitle(post.title);
+      const postTitle = TEXTS.post.detail.documentTitle(post.title);
+
+      document.title = postTitle;
 
       return () => {
-        document.title = previousTitle;
+        // 다음 화면의 제목은 이 정리보다 먼저 쓰인다(useScreenTitle.ts) - 그때는 되돌리지 않는다
+        if (document.title === postTitle) {
+          document.title = previousTitle;
+        }
       };
     },
     [post.title]

@@ -45,7 +45,10 @@ flowchart TD
     G --> I{"컴포넌트에 스토리가 있고<br/>parameters.a11y.test=error인가?"}
     I -->|"위반 있음"| J["CI의 pnpm test:storybook(밝은·어두운 테마)<br/>실패 - axe-core 위반 메시지"]
     J --> A
-    I -->|"위반 없음 또는 'todo'로 낮춤"| H["커밋 → PR → CI green"]
+    I -->|"위반 없음 또는 'todo'로 낮춤"| K{"그 부품을 놓은 화면에<br/>axe 위반이 있는가?"}
+    K -->|"있음"| L["CI의 pnpm test:e2e(화면마다 컴퓨터·폰, 두 테마)<br/>실패 - docs/TESTING.md 화면 접근성 검사"]
+    L --> A
+    K -->|"없음"| H["커밋 → PR → CI green"]
 ```
 
 ## 2. 전제 지식

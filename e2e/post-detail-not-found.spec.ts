@@ -126,7 +126,7 @@ test.describe('게시글 상세 404', () => {
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await dialog.getByRole('button', { name: TEXTS.auth.login.signIn, exact: true }).click();
 
-    await expect(page.getByRole('heading', { level: 3, name: mockPost.title })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
     await expect(page.getByText(TEXTS.post.detail.notFound.title)).toHaveCount(0);
     expect(sentTokens).toEqual([null, mockLoginResponse.accessToken]);
     await expect(page.locator('meta[name="robots"][content="noindex"]')).toHaveCount(0);
