@@ -1299,12 +1299,13 @@ bookmarkFolderMutationKeys.pin(folderId); // ['folder', 'pin', folderId] — mut
 | `sortOrder`     | `number`                   |                                                                             |
 | `bookmarkCount` | `number`                   |                                                                             |
 | `lastUsedAt`    | `string \| null`(optional) | 이 폴더에 마지막으로 저장한 시각(ISO 문자열). 한 번도 저장 안 됐으면 `null` |
-| `pinnedAt`      | `string \| null`(optional) | 고정한 시각(ISO 문자열, 서버 시간대 KST). 고정 안 했으면 `null`(2026-10-26) |
+| `pinnedAt`      | `string \| null`(optional) | 고정한 시각(ISO 문자열, UTC). 고정 안 했으면 `null`(2026-10-26)             |
 
 고정·해제 응답은 `BookmarkFolderPinResponse`(`{ id, pinnedAt }`, 같은 파일)다. 단건 `FolderResponse`를 돌려주지 않는
 이유: 생성·수정 응답의 `lastUsedAt`은 항상 `null`이라, 그걸로 목록 캐시의 폴더를 덮으면 최근 구획 순서가 깨진다.
-낙관적 갱신은 `pinnedAt`만 바꾸고 이미 고정이면 처음 시각을 유지한다. 브라우저 시간대가 KST가 아니면 낙관적
-값(`dayjs().format()`)이 서버 값과 몇 시간 어긋날 수 있지만, 응답이 오면 서버 값으로 교정된다.
+낙관적 갱신은 `pinnedAt`만 바꾸고 이미 고정이면 처음 시각을 유지한다. 낙관적 값(`dayjs().format()`)과
+서버 값은 둘 다 시간대가 붙어 있어 브라우저가 어느 나라에 있든 같은 기준으로 비교된다(2026-12-16 전에는 서버 값에
+시간대가 없어 한국 밖에서 몇 시간 어긋날 수 있었다).
 
 `createdAt`/`updatedAt` 필드 자체가 없다 — BE `FolderResponse`에 그 필드가 없다.
 타입이 이미 `string`으로 선언돼 있어 "타입은 Date인데 런타임은 문자열"이라는 괴리는

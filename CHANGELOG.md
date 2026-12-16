@@ -425,6 +425,14 @@
 
 ### Fixed
 
+- `shared` 한국 밖에서 글·댓글의 "몇 분 전"이 틀리게 보이던 문제
+  <details><summary>배경·구현</summary>
+
+  서버가 시각을 시간대 없이 보내 브라우저가 자기 나라 시각으로 읽었다. 같은 글이 서울에서는 "1일 전", 뉴욕에서는 "16시간 전"으로 보였고, 방금 쓴 글은 뉴욕에서 몇 시간 동안 "방금 전"이었다. 서버가 시각을 UTC로 바꿔 시간대 표시(`Z`)를 붙여 보내게 고쳐, 어느 나라에서 봐도 같게 보인다. 한국에서 보는 화면은 그대로다. 화면 코드는 시각을 모두 `dayjs`로 읽고 있어 고치지 않았다. 계획은 BE [`docs/plans/2026-12-16-unify-time-zone.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/plans/2026-12-16-unify-time-zone.md).
+  ([BE #261](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/261), [BE #263](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/263), `docs/BOOKMARK.md`, `docs/OPENAPI-CODEGEN.md`)
+
+  </details>
+
 - `shared` 모든 화면에 탭 제목이 생기고 화면 낭독기로 제목과 영역을 찾을 수 있음
   <details><summary>배경·구현</summary>
 
