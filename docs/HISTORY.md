@@ -1,3 +1,6 @@
+### 2026-12-16 (FE)
+- 사용하지 않는 레거시 이미지 업로드 로직 제거를 통한 코드베이스 최적화 ([#739](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/739))
+
 ### 2026-12-16 (BE)
 - 파일 업로드 로직 고도화: 확장자 기반의 기존 업로드 API 제거 및 코드 리팩토링 ([#240](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/240))
 
