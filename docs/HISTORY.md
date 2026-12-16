@@ -1,4 +1,9 @@
 ### 2026-12-16 (BE)
+- 로그인 응답 속도 최적화 및 보안 강화 (타이밍 공격 방지)
+로그:
+- fix(auth): 없는 이메일의 로그인도 비밀번호를 대조해 응답 시간을 맞춤 ([#245](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/245))
+
+### 2026-12-16 (BE)
 - AI 분석 프로세스의 동시성 제어 개선을 통해 게시글 수정 사항이 유실되지 않도록 데이터 정합성 확보 ([#243](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/243))
 
 ### 2026-12-16 (FE)
