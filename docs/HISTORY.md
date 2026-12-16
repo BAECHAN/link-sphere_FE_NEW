@@ -1,4 +1,7 @@
 ### 2026-12-16 (FE)
+- UI 컴포넌트 시스템 고도화: Atom 단위 컴포넌트 21종에 대한 문서화 완료 ([#742](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/742))
+
+### 2026-12-16 (FE)
 - 폼 오류 메시지의 접근성을 개선하여 화면 낭독기가 입력 필드에서 즉시 인식하도록 수정 ([#741](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/741))
 
 ### 2026-12-16 (BE)
