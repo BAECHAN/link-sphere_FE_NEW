@@ -37,8 +37,23 @@ const buttonVariants = cva(
   }
 );
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
+type ButtonVariants = VariantProps<typeof buttonVariants>;
+
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /**
+   * 버튼의 종류를 정해요.
+   * @default default
+   */
+  variant?: ButtonVariants['variant'];
+  /**
+   * 버튼의 크기를 정해요. `icon`으로 시작하는 셋은 아이콘만 든 정사각형 버튼이에요.
+   * @default default
+   */
+  size?: ButtonVariants['size'];
+  /**
+   * `true`면 `<button>`을 만들지 않고 안에 넣은 요소 하나에 버튼의 모양과 속성을 입혀요. 링크를 버튼처럼 보이게 할 때 써요.
+   * @default false
+   */
   asChild?: boolean;
 }
 

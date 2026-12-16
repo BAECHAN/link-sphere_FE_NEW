@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-15 (§18 "Storybook 스토리"의 상태 태그만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-16 (§18 "Storybook 스토리"의 상태 태그·부품 문서만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -1677,9 +1677,31 @@ features·widgets에는 지금 스토리가 없다 — 하나뿐이던 `Widgets/
   계획과 업계 사례는 [`docs/plans/2026-11-18-storybook-story-name-lint.md`](plans/2026-11-18-storybook-story-name-lint.md)에 있다.
 
 **상태 태그**: 공용 UI 패키지(`packages/ui`)의 스토리는 meta의 `tags`에 상태를 하나 적는다
-(`tags: ['autodocs', 'experimental']`). CI가 Storybook을 빌드한 뒤 `scripts/check-story-status.js`로
+(`tags: ['experimental']`). CI가 Storybook을 빌드한 뒤 `scripts/check-story-status.js`로
 스토리마다 정확히 하나인지 본다. 앱 쪽 스토리에는 적지 않는다. 상태의 뜻과 보이는 자리는
 [`DESIGN-SYSTEM-PRINCIPLES.md`](./DESIGN-SYSTEM-PRINCIPLES.md#4-상태-단계) §4에 있다.
+
+**부품 문서**: 공용 UI 패키지의 부품은 스토리 옆에 `<Component>.mdx`를 둔다(2026-12-16, 디자인 시스템 4단계). 당근(SEED)과 같은
+형식이고, 절의 순서는 토스(TDS)를 따르고 당근의 가이드라인 절을 더했다. 새 문서는 `packages/ui/src/atoms/button.mdx`(속성이 많은
+부품)나 `packages/ui/src/atoms/dialog.mdx`(여러 조각으로 된 부품)를 본떠 쓴다.
+
+| 자리            | 담는 것                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| `# 부품`        | 이름, 상태 배지(`<ComponentStatus />`), 무엇이고 언제 쓰는지 한두 문장, 미리보기(`<Canvas>`) 하나 |
+| `## 쓰는 법`    | import 줄이 든 가장 짧은 코드. 조각이 여럿이면 조각마다 맡은 일을 적은 표                         |
+| `## 예제`       | 자주 쓰는 모습마다 `###` 제목, 한두 줄 설명, `<Canvas>`                                           |
+| `## 가이드라인` | 언제 쓰고 쓰지 않는지, 비슷한 부품과의 비교                                                       |
+| `## 접근성`     | "기본으로 되는 것"과 "쓰는 쪽에서 할 것". 기본으로 되는 것은 브라우저에서 해 본 것만 적는다       |
+| `## 속성`       | `<ArgTypes of={부품} />`. 설명과 기본값은 부품 소스의 속성 주석(`/** … @default … */`)에서 온다   |
+
+- 독자는 패키지를 설치해 쓰는 사람이다. 이 앱의 화면 이름이나 저장소 안 문서를 적지 않는다. 속성 주석도 같다(편집기 도움말과
+  배포된 타입 선언에 나온다). 저장소 사람에게 남길 이유는 `//` 주석으로 적는다.
+- 글은 해요체로 쓰고, 예제 글자는 한국어로 쓴다.
+- 문서를 쓴 부품의 스토리에서는 `autodocs` 태그를 뺀다. 둘 다 있으면 Storybook이 색인 오류를 낸다(설치본 10.6.9). 앱 쪽 스토리는
+  지금처럼 `autodocs`로 자동 문서를 만든다.
+- CI가 `scripts/check-story-docs.js`로 문서가 있는지, 절이 순서대로 있는지, 부품이 정한 속성마다 설명이 있는지 본다. 글 내용이
+  맞는지는 보지 못한다. 아직 쓰지 않은 부품은 그 파일의 `NOT_YET` 목록에 있다.
+- 시작하기 문서(`packages/ui/src/getting-started.mdx`)는 패키지 README를 읽어 보여 준다. 설치 방법은 README만 고친다.
 
 **허용 범위**: 레이어가 아니라 "Provider 없이 렌더되는가"로 가른다. props만으로 그려지는
 컴포넌트(React Query·라우터·auth 컨텍스트가 필요 없는 것 — 전역 Zustand 스토어는 Provider가

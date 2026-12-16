@@ -18,11 +18,12 @@ function FormProviderDecorator(Story: React.ComponentType) {
 const meta = {
   title: 'Shared/UI/Elements/Form/FormInput',
   component: FormInput,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   decorators: [FormProviderDecorator],
   args: {
     name: 'username',
-    placeholder: 'Enter value...',
+    label: '이름',
+    placeholder: '홍길동',
   },
 } satisfies Meta<typeof FormInput>;
 
@@ -32,18 +33,19 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const WithLabel: Story = {
-  args: {
-    label: '사용자 이름',
-  },
-};
-
 export const WithDescription: Story = {
   args: {
     label: '이메일',
     name: 'email',
-    description: '로그인에 사용되는 이메일 주소입니다.',
+    description: '로그인할 때 쓰는 주소예요.',
     placeholder: 'user@example.com',
+  },
+};
+
+export const WithSuccess: Story = {
+  args: {
+    description: '쓸 수 있는 이름이에요.',
+    descriptionVariant: 'success',
   },
 };
 
@@ -51,13 +53,12 @@ export const WithClear: Story = {
   args: {
     label: '검색어',
     enableClear: true,
-    placeholder: '입력 후 X 버튼으로 지울 수 있습니다.',
+    placeholder: '글자를 쓰면 지우기 버튼이 나와요',
   },
 };
 
 export const Required: Story = {
   args: {
-    label: 'URL',
     required: true,
   },
 };
@@ -66,11 +67,11 @@ function WithErrorStory() {
   const methods = useForm({
     defaultValues: { fieldWithError: '' },
   });
-  methods.setError('fieldWithError', { type: 'required', message: '필수 입력 항목입니다.' });
+  methods.setError('fieldWithError', { type: 'required', message: '이름을 적어 주세요.' });
   return (
     <FormProvider {...methods}>
       <form className="w-80">
-        <FormInput name="fieldWithError" label="에러 상태" placeholder="에러 예시" />
+        <FormInput name="fieldWithError" label="이름" />
       </form>
     </FormProvider>
   );

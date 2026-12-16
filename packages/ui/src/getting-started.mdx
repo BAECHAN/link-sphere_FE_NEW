@@ -1,0 +1,8 @@
+import { Markdown, Meta } from '@storybook/addon-docs/blocks';
+import readme from '../README.md?raw';
+
+<Meta title="시작하기" />
+
+{/* npm 페이지와 같은 글을 보여 준다. 설치 방법은 README 한 곳만 고친다 */}
+
+<Markdown>{readme}</Markdown>

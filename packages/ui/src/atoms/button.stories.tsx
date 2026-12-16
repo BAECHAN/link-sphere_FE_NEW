@@ -5,7 +5,7 @@ import { Mail, Loader2 } from 'lucide-react';
 const meta = {
   title: 'Shared/UI/Atoms/Button',
   component: Button,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     variant: {
       control: 'select',
@@ -21,7 +21,7 @@ const meta = {
   args: {
     variant: 'default',
     size: 'default',
-    children: 'Button',
+    children: '저장',
   },
 } satisfies Meta<typeof Button>;
 
@@ -34,35 +34,35 @@ export const Default: Story = {};
 export const Secondary: Story = {
   args: {
     variant: 'secondary',
-    children: 'Secondary',
+    children: '나중에',
   },
 };
 
 export const Destructive: Story = {
   args: {
     variant: 'destructive',
-    children: 'Destructive',
+    children: '삭제',
   },
 };
 
 export const Outline: Story = {
   args: {
     variant: 'outline',
-    children: 'Outline',
+    children: '취소',
   },
 };
 
 export const Ghost: Story = {
   args: {
     variant: 'ghost',
-    children: 'Ghost',
+    children: '더 보기',
   },
 };
 
 export const Link: Story = {
   args: {
     variant: 'link',
-    children: 'Link',
+    children: '약관 보기',
   },
 };
 
@@ -71,16 +71,29 @@ export const Link: Story = {
 export const None: Story = {
   args: {
     variant: 'none',
-    children: 'None',
+    children: '모양 없음',
   },
+};
+
+export const Variants: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button>저장</Button>
+      <Button variant="secondary">나중에</Button>
+      <Button variant="outline">취소</Button>
+      <Button variant="ghost">더 보기</Button>
+      <Button variant="link">약관 보기</Button>
+      <Button variant="destructive">삭제</Button>
+    </div>
+  ),
 };
 
 export const Sizes: Story = {
   render: () => (
     <div className="flex items-center gap-2">
-      <Button size="sm">Small</Button>
-      <Button size="default">Default</Button>
-      <Button size="lg">Large</Button>
+      <Button size="sm">작게</Button>
+      <Button size="default">기본</Button>
+      <Button size="lg">크게</Button>
     </div>
   ),
 };
@@ -89,17 +102,17 @@ export const Icon: Story = {
   args: {
     size: 'icon',
     variant: 'outline',
-    children: <Mail className="size-4" />,
+    children: <Mail />,
     // 아이콘만 있는 버튼은 스크린리더가 읽을 텍스트가 없다 - aria-label 필수
     // (a11y 게이트가 실측으로 발견, 2026-09-16)
-    'aria-label': 'Email',
+    'aria-label': '메일 보내기',
   },
 };
 
 export const WithIcon: Story = {
   render: (args) => (
     <Button {...args}>
-      <Mail className="size-4" /> Login with Email
+      <Mail /> 메일 보내기
     </Button>
   ),
 };
@@ -107,8 +120,16 @@ export const WithIcon: Story = {
 export const Loading: Story = {
   render: (args) => (
     <Button disabled {...args}>
-      <Loader2 className="size-4 animate-spin" />
-      Please wait
+      <Loader2 className="animate-spin" />
+      저장하는 중
+    </Button>
+  ),
+};
+
+export const AsLink: Story = {
+  render: () => (
+    <Button asChild variant="outline">
+      <a href="https://seed-design.io">당근 디자인 시스템</a>
     </Button>
   ),
 };

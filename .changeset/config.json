@@ -5,6 +5,7 @@
   "changedFilePatterns": [
     "**",
     "!**/*.stories.tsx",
+    "!**/*.mdx",
     "!**/*.test.{ts,tsx}",
     "!src/test/**",
     "!vitest.config.ts"

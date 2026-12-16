@@ -10,8 +10,9 @@ const PACKAGE_STORY_PATH = './packages/ui/src/';
  * index.json의 tags는 프로젝트·부품·스토리 세 곳의 태그를 합치고 `!태그`로 뺀 결과라, 소스를 읽지 않고 최종 값을 본다.
  */
 export function checkStoryStatus(index) {
-  const stories = Object.values(index.entries).filter((entry) =>
-    entry.importPath.startsWith(PACKAGE_STORY_PATH)
+  // 문서 페이지(docs)는 세지 않는다 - 시작하기처럼 부품이 아닌 문서에는 상태가 없다
+  const stories = Object.values(index.entries).filter(
+    (entry) => entry.type !== 'docs' && entry.importPath.startsWith(PACKAGE_STORY_PATH)
   );
   const problems = stories.flatMap((entry) => {
     const found = STATUS_TAGS.filter((tag) => entry.tags.includes(tag));

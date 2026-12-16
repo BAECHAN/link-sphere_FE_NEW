@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import {
   Dialog,
   DialogTrigger,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogFooter,
@@ -15,7 +17,7 @@ import { Label } from '@baechan/ui/atoms/label';
 const meta = {
   title: 'Shared/UI/Atoms/Dialog',
   component: Dialog,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
 } satisfies Meta<typeof Dialog>;
 
 /* eslint-disable import/no-default-export */
@@ -26,53 +28,70 @@ export const Default: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline">Edit Profile</Button>
+        <Button variant="outline">프로필 고치기</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Edit profile</DialogTitle>
-          <DialogDescription>
-            Make changes to your profile here. Click save when you're done.
-          </DialogDescription>
+          <DialogTitle>프로필 고치기</DialogTitle>
+          <DialogDescription>다른 사람에게 보이는 이름이에요.</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="name" className="text-right">
-              Name
-            </Label>
-            <Input id="name" defaultValue="Pedro Duarte" className="col-span-3" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="username" className="text-right">
-              Username
-            </Label>
-            <Input id="username" defaultValue="@peduarte" className="col-span-3" />
-          </div>
+        <div className="grid gap-2 py-4">
+          <Label htmlFor="nickname">이름</Label>
+          <Input id="nickname" defaultValue="홍길동" />
         </div>
         <DialogFooter>
-          <Button type="submit">Save changes</Button>
+          <DialogClose asChild>
+            <Button variant="outline">취소</Button>
+          </DialogClose>
+          <Button>저장</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   ),
 };
 
-/**
- * dismissOnOutsideClick={false} — 바깥(오버레이) 클릭으로 닫히지 않는다. ESC·닫기 버튼으로만
- * 닫힌다. 입력이 생긴 로그인 모달이 쓴다(docs/DECISIONS.md 2026-09-30). 확인창(Alert/Confirm)은
- * 이 prop 대신 AlertDialog(alert-dialog.stories.tsx)가 같은 동작을 한다.
- */
+function ControlledDialog() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline">이름 바꾸기</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>이름 바꾸기</DialogTitle>
+          <DialogDescription>저장이 끝나면 창을 닫아요.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button onClick={() => setOpen(false)}>저장</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** 열림 상태를 쓰는 쪽이 가진다. 저장이 성공했을 때만 닫는 것처럼 코드로 여닫아야 할 때 쓴다. */
+export const Controlled: Story = {
+  render: () => <ControlledDialog />,
+};
+
+/** 바깥(오버레이)을 눌러도 닫히지 않는다. Esc 키와 닫기 버튼으로만 닫힌다. */
 export const NoOutsideDismiss: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline">Open</Button>
+        <Button variant="outline">의견 보내기</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]" dismissOnOutsideClick={false}>
         <DialogHeader>
-          <DialogTitle>Outside click is ignored</DialogTitle>
-          <DialogDescription>Close with Escape or the close button.</DialogDescription>
+          <DialogTitle>의견 보내기</DialogTitle>
+          <DialogDescription>창 바깥을 눌러도 쓰던 글이 사라지지 않아요.</DialogDescription>
         </DialogHeader>
+        <div className="grid gap-2 py-4">
+          <Label htmlFor="feedback">의견</Label>
+          <Input id="feedback" />
+        </div>
       </DialogContent>
     </Dialog>
   ),

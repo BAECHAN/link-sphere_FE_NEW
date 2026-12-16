@@ -1,0 +1,11 @@
+// 부품의 속성 표를 만드는 도구(react-docgen-typescript)가 읽는 설정. 루트 tsconfig.json은 files가 비어 있고 공용 UI 패키지는
+// references에도 없어(docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5), 그대로 두면 패키지 부품의 타입을 찾지 못한다.
+// .storybook/main.ts와 scripts/check-story-docs.js가 함께 쓴다 - 표에 보이는 것과 검사하는 것이 같아야 한다
+{
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": {
+    "composite": false,
+    "tsBuildInfoFile": null
+  },
+  "include": ["../src", "../packages/ui/src"]
+}

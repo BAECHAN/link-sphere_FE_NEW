@@ -105,7 +105,7 @@ paths: CHANGELOG.md, .changeset/**
 | `major` | 쓰지 않는다(CI가 막는다). `1.0.0`은 로드맵 4단계가 끝날 때 올린다          |
 | 빈 파일 | 설치해 쓰는 사람에게 닿지 않는 변경. `pnpm changeset add --empty`로 만든다 |
 
-- 스토리·테스트만 고친 PR에는 필요 없다(`.changeset/config.json`의 `changedFilePatterns`).
+- 스토리·부품 문서(MDX)·테스트만 고친 PR에는 필요 없다(`.changeset/config.json`의 `changedFilePatterns`).
 - 확인은 커밋한 뒤 `pnpm check:changeset`. CI "공용 UI changeset 확인"이 같은 명령을 돌린다.
 - 버전을 올릴 때는 워크트리에서 `pnpm changeset version`을 돌린다. 쌓인 파일이 `packages/ui/CHANGELOG.md`로 합쳐지며 지워지고
   `packages/ui/package.json`의 `version`이 오른다. 둘 다 손으로 고치지 않는다. 그 변경을 담은 PR을 병합하면
