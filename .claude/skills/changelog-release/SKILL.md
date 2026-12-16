@@ -108,4 +108,5 @@ paths: CHANGELOG.md, .changeset/**
 - 스토리·테스트만 고친 PR에는 필요 없다(`.changeset/config.json`의 `changedFilePatterns`).
 - 확인은 커밋한 뒤 `pnpm check:changeset`. CI "공용 UI changeset 확인"이 같은 명령을 돌린다.
 - 버전을 올릴 때는 워크트리에서 `pnpm changeset version`을 돌린다. 쌓인 파일이 `packages/ui/CHANGELOG.md`로 합쳐지며 지워지고
-  `packages/ui/package.json`의 `version`이 오른다. 둘 다 손으로 고치지 않는다.
+  `packages/ui/package.json`의 `version`이 오른다. 둘 다 손으로 고치지 않는다. 그 변경을 담은 PR을 병합하면
+  CI가 npm에 바로 올린다(`docs/DEPLOY.md` "공용 UI 패키지 게시 (npm)").
