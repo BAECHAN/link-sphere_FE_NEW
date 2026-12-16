@@ -1,3 +1,8 @@
+### 2026-12-16 (BE)
+- DB 스키마 일관성 유지를 위한 자동화된 카탈로그 검증 테스트 도입
+로그:
+- test(common): DB 구조 규칙을 카탈로그로 검사하는 테스트를 추가함 ([#250](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/250))
+
 ### 2026-12-16 (FE)
 - 공용 컴포넌트 구조 고도화 및 명명 규칙 표준화
   - 1.0.0 버전 릴리스를 대비하여 공용 컴포넌트의 명칭, 타입 정의, 스타일 시스템을 통합 및 리팩토링 ([#744](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/744))
