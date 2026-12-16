@@ -1,4 +1,7 @@
 ### 2026-12-16 (FE)
+- 게시글 수정 기능 최적화: 변경된 필드만 서버로 전송하도록 로직 개선 ([#750](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/750))
+
+### 2026-12-16 (FE)
 - 다크 모드 가독성 개선 및 테마별 컴포넌트 검증 로직 적용 ([#749](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/749))
 
 ### 2026-12-16 (BE)
