@@ -1,3 +1,6 @@
+### 2026-12-16 (BE)
+- 데이터베이스 내 시각 저장 형식을 시간대(timezone)가 포함된 타입으로 표준화하여 데이터 일관성 및 정합성 향상 ([#261](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/261))
+
 ### 2026-12-16 (FE)
 - 게시글 수정 기능 최적화: 변경된 필드만 서버로 전송하도록 로직 개선 ([#750](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/750))
 
