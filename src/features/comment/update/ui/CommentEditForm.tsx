@@ -102,6 +102,7 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
         )}
         <Textarea
           aria-invalid={showValidationHighlight || isOverLimit}
+          aria-label={TEXTS.ariaLabels.commentEditInput}
           aria-describedby={contentCountId}
           autoFocus
           className="min-h-[80px] text-sm"
@@ -134,7 +135,7 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
         />
       </div>
       {contentValue && (
-        <div className="rounded-md border bg-bg-neutral-muted/30 p-3 text-sm">
+        <div className="rounded-md border bg-bg-neutral-muted/20 p-3 text-sm">
           <p className="text-xs text-fg-neutral-muted mb-1.5">{TEXTS.comment.form.preview}</p>
           <MarkdownContent content={contentValue} isMobile={isMobile} />
           {linkMetadata && contentValue.includes(linkMetadata.url) && (

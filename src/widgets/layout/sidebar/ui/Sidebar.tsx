@@ -234,13 +234,17 @@ export function Sidebar() {
     <>
       {/* 데스크탑: 좌측 사이드바 */}
       <aside
+        aria-label={TEXTS.ariaLabels.sidebar}
         className={cn(
           'hidden md:flex flex-col border-r bg-bg-layer-basement shrink-0 sticky top-0 h-screen overflow-hidden',
           isOpen ? 'w-60' : 'w-20'
         )}
       >
         <SidebarHeader expanded={isOpen} onToggle={toggle} />
-        <nav className="flex flex-col items-stretch gap-1 py-4 px-1">
+        <nav
+          aria-label={TEXTS.ariaLabels.sideMenu}
+          className="flex flex-col items-stretch gap-1 py-4 px-1"
+        >
           {NAV_ITEMS.map((item) => (
             <NavItem key={item.to} {...item} expanded={isOpen} />
           ))}
@@ -261,6 +265,7 @@ export function Sidebar() {
       {/* 모바일: 드로어 패널 */}
       <aside
         ref={drawerRef}
+        aria-label={TEXTS.ariaLabels.sidebar}
         className={cn(
           'md:hidden fixed top-0 left-0 z-drawer h-full w-64 bg-bg-layer-basement border-r flex flex-col',
           'duration-d4',
@@ -272,7 +277,7 @@ export function Sidebar() {
         )}
       >
         <SidebarHeader expanded onToggle={close} showCloseIcon toggleRef={drawerCloseRef} />
-        <nav className="flex flex-col gap-1 py-4 px-2">
+        <nav aria-label={TEXTS.ariaLabels.sideMenu} className="flex flex-col gap-1 py-4 px-2">
           {NAV_ITEMS.map((item) => (
             <NavItem key={item.to} {...item} expanded inDrawer />
           ))}

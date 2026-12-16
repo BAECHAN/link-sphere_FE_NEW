@@ -2,7 +2,12 @@ import { specClient } from '@/shared/api/spec-client';
 import { IDEMPOTENCY_KEY_HEADER } from '@/shared/config/api';
 import NProgress from 'nprogress';
 
-NProgress.configure({ showSpinner: false });
+// 기본 막대에는 ARIA에 없는 role="bar"가 붙어 있어 막대만 그리는 틀로 바꾼다(nprogress 0.2.0 nprogress.js:28-32)
+NProgress.configure({
+  showSpinner: false,
+  template: '<div class="bar"><div class="peg"></div></div>',
+  barSelector: '.bar',
+});
 import {
   CreatePost,
   CreatePostResponse,

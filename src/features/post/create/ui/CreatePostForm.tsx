@@ -103,7 +103,9 @@ export function CreatePostForm({ renderFolderSelect }: CreatePostFormProps) {
     <div className="flex justify-center w-full md:py-8">
       <Card className="w-full max-w-2xl">
         <CardHeader>
-          <CardTitle className="text-2xl">{TEXTS.post.form.create.title}</CardTitle>
+          <CardTitle className="text-2xl">
+            <h1>{TEXTS.post.form.create.title}</h1>
+          </CardTitle>
           <CardDescription>
             {TEXTS.post.form.create.description1}
             <br />

@@ -34,10 +34,12 @@ export const VerifyEmailStatus = () => {
             <FeaturedIcon icon={XCircle} variant="destructive" className="mx-auto mb-1" />
           )}
           <CardTitle>
-            {status === 'pending' && TEXTS.auth.verifyEmail.pendingTitle}
-            {status === 'success' && TEXTS.auth.verifyEmail.successTitle}
-            {status === 'error' && TEXTS.auth.verifyEmail.errorTitle}
-            {status === 'unknown' && TEXTS.auth.verifyEmail.unknownTitle}
+            <h1>
+              {status === 'pending' && TEXTS.auth.verifyEmail.pendingTitle}
+              {status === 'success' && TEXTS.auth.verifyEmail.successTitle}
+              {status === 'error' && TEXTS.auth.verifyEmail.errorTitle}
+              {status === 'unknown' && TEXTS.auth.verifyEmail.unknownTitle}
+            </h1>
           </CardTitle>
           {status !== 'pending' && (
             <CardDescription>

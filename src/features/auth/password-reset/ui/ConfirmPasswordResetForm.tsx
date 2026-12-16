@@ -37,9 +37,11 @@ export const ConfirmPasswordResetForm = () => {
             className="mx-auto mb-1"
           />
           <CardTitle>
-            {isFormShown
-              ? TEXTS.auth.resetPassword.title
-              : TEXTS.auth.resetPassword.invalidTokenTitle}
+            <h1>
+              {isFormShown
+                ? TEXTS.auth.resetPassword.title
+                : TEXTS.auth.resetPassword.invalidTokenTitle}
+            </h1>
           </CardTitle>
           <CardDescription>
             {isFormShown ? (

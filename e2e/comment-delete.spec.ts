@@ -72,7 +72,7 @@ test.describe('댓글 삭제', () => {
     await setupRoutes(page, [mockComment], [], 0);
 
     await page.goto(`/post/${mockPost.id}`);
-    await expect(page.getByRole('heading', { level: 3, name: mockPost.title })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
 
     await openOwnCommentMenuAndDelete(page);
 
@@ -128,7 +128,7 @@ test.describe('댓글 삭제', () => {
     await setupRoutes(page, before, after, 2);
 
     await page.goto(`/post/${mockPost.id}`);
-    await expect(page.getByRole('heading', { level: 3, name: mockPost.title })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
 
     await openOwnCommentMenuAndDelete(page);
 
@@ -186,7 +186,7 @@ test.describe('댓글 삭제', () => {
     );
 
     await page.goto(`/post/${mockPost.id}`);
-    await expect(page.getByRole('heading', { level: 3, name: mockPost.title })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
 
     await openOwnCommentMenuAndDelete(page);
 
@@ -233,7 +233,7 @@ test.describe('댓글 삭제', () => {
     );
 
     await page.goto(`/post/${mockPost.id}`);
-    await expect(page.getByRole('heading', { level: 3, name: mockPost.title })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
 
     await openOwnCommentMenuAndDelete(page);
 
@@ -267,7 +267,7 @@ test.describe('댓글 삭제', () => {
     );
 
     await page.goto(`/post/${mockPost.id}`);
-    await expect(page.getByRole('heading', { level: 3, name: mockPost.title })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
 
     await openOwnCommentMenuAndDelete(page);
 

@@ -175,6 +175,20 @@ describe('usePostDetail', () => {
 
       expect(document.title).toBe('원래 제목');
     });
+
+    it('떠나는 사이에 다음 화면이 제목을 바꿨으면 그대로 둔다', async () => {
+      const { result, unmount } = renderPostDetail(['/post/1']);
+
+      await waitFor(() => {
+        expect(result.current?.detail.post.id).toBe('1');
+      });
+
+      // 다음 화면의 제목은 상세의 정리 함수보다 먼저 쓰인다(useScreenTitle.ts)
+      document.title = '다음 화면 제목';
+      unmount();
+
+      expect(document.title).toBe('다음 화면 제목');
+    });
   });
 
   describe('조회 기록', () => {

@@ -61,7 +61,7 @@ export function AppLayout({ children }: Readonly<AppLayoutProps>) {
   );
 
   return (
-    <div aria-label={TEXTS.ariaLabels.appLayout} className="min-h-screen flex">
+    <div className="min-h-screen flex">
       <Sidebar />
       <div className="flex flex-col flex-1 min-w-0">
         <Navbar />

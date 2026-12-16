@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { NAV_ITEMS } from '@/shared/config/nav-items';
+import { TEXTS } from '@/shared/config/texts';
 import { useProtectedNavigate } from '@/entities/auth/hooks/useProtectedNavigate';
 
 export function BottomTabBar() {
@@ -8,7 +9,10 @@ export function BottomTabBar() {
   const protectedNavigate = useProtectedNavigate();
 
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-nav border-t bg-bg-layer-basement pb-[env(safe-area-inset-bottom)]">
+    <nav
+      aria-label={TEXTS.ariaLabels.bottomMenu}
+      className="md:hidden fixed bottom-0 inset-x-0 z-nav border-t bg-bg-layer-basement pb-[env(safe-area-inset-bottom)]"
+    >
       <div className="flex h-16">
         {NAV_ITEMS.map(({ to, icon: Icon, label, isActive, requiresAuth }) => {
           const active = isActive(pathname);

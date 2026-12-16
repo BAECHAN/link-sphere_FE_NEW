@@ -89,6 +89,8 @@ export const PostCard = memo(function PostCard({
   const stretchedLinkClassName = isDetail ? '' : 'after:absolute after:inset-0';
   const raisedClassName = isDetail ? '' : 'relative z-raised';
   const commentCount = NumberUtil.formatCompact(post.stats.commentCount || 0);
+  // 상세에서는 글 제목이 화면의 제목이고, 목록에서는 화면 제목(h1) 바로 아래 단계다
+  const TitleTag = isDetail ? 'h1' : 'h2';
 
   return (
     <Card
@@ -199,14 +201,14 @@ export const PostCard = memo(function PostCard({
           onFocus={handlePrefetchDetail}
           onBlur={handleCancelPrefetchComments}
         >
-          <h3
+          <TitleTag
             className={cn(
               'pl-0.5 mb-0.5',
               isDetail ? 'text-detail-title md:text-t11' : 'text-card-title md:text-t6 line-clamp-3'
             )}
           >
             {post.title}
-          </h3>
+          </TitleTag>
         </Link>
       </CardHeader>
 

@@ -82,7 +82,7 @@ test.describe('댓글 링크 카드 — 크롤링이 끝나면 스스로 채워�
     );
 
     await page.goto(`/post/${mockPost.id}`);
-    await expect(page.getByRole('heading', { level: 3, name: mockPost.title })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
     expect(listGets).toBe(1);
 
     // 새로고침하면 사라지는 표식 - 끝까지 남아 있으면 같은 문서에서 채워진 것이다

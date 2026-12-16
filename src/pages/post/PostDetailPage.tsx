@@ -70,7 +70,7 @@ function PostNotFound() {
       <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-bg-neutral-muted text-fg-neutral-muted">
         <FileX className="size-6" />
       </div>
-      <h2 className="text-screen-title text-fg-neutral">{TEXTS.post.detail.notFound.title}</h2>
+      <h1 className="text-screen-title text-fg-neutral">{TEXTS.post.detail.notFound.title}</h1>
       <p className="text-sm text-fg-neutral-muted">{TEXTS.post.detail.notFound.description}</p>
       <Button asChild className="mt-4">
         <Link to={ROUTES_PATHS.POST.ROOT}>{TEXTS.post.detail.backToList}</Link>

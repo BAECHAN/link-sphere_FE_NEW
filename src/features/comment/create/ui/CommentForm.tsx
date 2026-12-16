@@ -174,6 +174,7 @@ export const CommentFormView = forwardRef(function CommentFormView(
         )}
         <Textarea
           aria-invalid={showValidationHighlight || isOverLimit}
+          aria-label={isReply ? TEXTS.ariaLabels.replyInput : TEXTS.ariaLabels.commentInput}
           aria-describedby={contentCountId}
           placeholder={
             isReply ? TEXTS.comment.form.replyPlaceholder : TEXTS.comment.form.commentPlaceholder
@@ -253,7 +254,7 @@ export const CommentFormView = forwardRef(function CommentFormView(
       </div>
 
       {contentValue && (
-        <div className="rounded-md border bg-bg-neutral-muted/30 p-3 text-sm">
+        <div className="rounded-md border bg-bg-neutral-muted/20 p-3 text-sm">
           <ToggleButton
             type="button"
             variant="none"

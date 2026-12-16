@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-16 (§16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-16 (§16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -951,11 +951,11 @@ Android([Material Design 3](https://m3.material.io/components/dialogs/guidelines
 
 **상태를 알리는 이름** — 화면 읽기 프로그램에 버튼 상태를 어떻게 전할지는 이름이 무엇을 가리키는지로 정한다.
 
-| 버튼                             | 방식                                        | 예                                                   |
-| -------------------------------- | ------------------------------------------- | ---------------------------------------------------- |
-| 글자가 보이는 칩, 이름이 곧 대상 | 이름 고정 + `aria-pressed`                  | `FilterChip`                                         |
-| 아이콘 버튼, 이름이 곧 동작      | 동작 이름으로 바꾸고 `aria-pressed`는 안 씀 | `좋아요 취소 3개`, `메뉴 접기`, `라이트 모드로 전환` |
-| 항상 같은 동작                   | 고정 이름                                   | `닫기`, `메뉴 열기`, `검색 열기`                     |
+| 버튼                             | 방식                                        | 예                                                 |
+| -------------------------------- | ------------------------------------------- | -------------------------------------------------- |
+| 글자가 보이는 칩, 이름이 곧 대상 | 이름 고정 + `aria-pressed`                  | `FilterChip`                                       |
+| 아이콘 버튼, 이름이 곧 동작      | 동작 이름으로 바꾸고 `aria-pressed`는 안 씀 | `좋아요 취소 3`, `메뉴 접기`, `라이트 모드로 전환` |
+| 항상 같은 동작                   | 고정 이름                                   | `닫기`, `메뉴 열기`, `검색 열기`                   |
 
 [APG Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/)은 토글이면 _"라벨이 상태에 따라 바뀌지 않는 것이 매우 중요하다"_ (번역)고 하면서, 라벨을 바꾸는 설계라면 _"aria-pressed 속성은 필요 없다"_ (번역)고 한다. 그래서 두 방식을 한 버튼에 섞지 않는다. 둘 다 허용되니 어느 쪽을 고를지는 이 레포의 판단이다(`docs/plans/2026-11-06-a11y-button-names.md`). 이름이 바뀌는 버튼을 테스트할 때는 요소를 변수에 잡아 다시 누른다 - 다시 찾으면 옛 이름으로는 못 찾는다.
 
@@ -1846,7 +1846,12 @@ CLI로 이 컴포넌트를 다시 생성하면 `cursor-default`가 되돌아오�
 - [ ] `src/entities/<entity>/` 디렉토리 구조 생성 (api/, model/)
 - [ ] 복합 UI가 필요하면 `src/widgets/<도메인>/<슬라이스>/` 생성 (hooks/, ui/)
 - [ ] `src/shared/config/route-paths.ts` — 라우트 상수 추가
-- [ ] `src/app/routes/AppRoutes.tsx` — 라우트 등록
+- [ ] `src/app/routes/AppRoutes.tsx` — 라우트 등록. `handle: { screenName: … } satisfies RouteHandle`에 브라우저 탭 제목으로
+      쓸 화면 이름을 적는다(다른 화면과 겹치지 않게). 화면의 큰 제목은 `<h1>` 하나로 두고, `AppLayout`을 쓰지 않는 화면이면
+      본문이 `<main>` 안에 있는지 본다
+- [ ] 화면 접근성 검사 — 새 경로를 `src/test/page-a11y-routes.ts`의 `PAGE_A11Y_ROUTES`에 더하고, `e2e/page-a11y.cases.ts`의
+      `PAGE_CASES`에 그 화면을 여는 법을 적는다(안 적으면 타입 오류가 난다). 창이나 메뉴처럼 눌러야 나오는 상태는
+      `STATE_CASES`에 더한다. 탭 제목이나 경로를 빠뜨리면 `src/app/routes/page-coverage.test.ts`가 실패한다
 - [ ] `infra/cloudfront-functions/spa-fallback.js`의 `APP_ROUTES` — 같은 경로 추가(병합하면 `deploy.yml`이 Function을
       게시한다, `docs/DEPLOY.md` "CloudFront Function"). 빠뜨리면 `src/app/routes/cloudfront-functions.test.ts`가
       실패하고, 그대로 배포하면 새 라우트에 직접 접속했을 때 화면은 정상이지만 HTTP 상태가 404가 된다

@@ -9,8 +9,10 @@ import { AuthLayout } from '@baechan/ui/layouts/AuthLayout';
  */
 export const PublicLayout = memo(function PublicLayout() {
   return (
-    <AuthLayout>
-      <Outlet />
-    </AuthLayout>
+    <main>
+      <AuthLayout>
+        <Outlet />
+      </AuthLayout>
+    </main>
   );
 });

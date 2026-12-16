@@ -61,7 +61,7 @@ test.describe('댓글 작성 → 목록 카운트 반영', () => {
     );
 
     await page.goto(`/post/${mockPost.id}`);
-    await expect(page.getByRole('heading', { level: 3, name: mockPost.title })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
 
     await page
       .getByPlaceholder(TEXTS.comment.form.commentPlaceholder)

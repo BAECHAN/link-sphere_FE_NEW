@@ -25,7 +25,10 @@ export function RecentSearchPanel({
     // as={Slot}이라 별도 wrapper DOM이 안 생기고, 이 div 자신이 스크롤 영역이자 잠금
     // 경계라 shards는 필요 없다.
     <RemoveScroll as={Slot} allowPinchZoom>
-      <div className="md:hidden fixed inset-x-0 top-16 bottom-0 z-panel bg-bg-layer-basement overflow-y-auto">
+      <section
+        aria-label={TEXTS.recentSearch.title}
+        className="md:hidden fixed inset-x-0 top-16 bottom-0 z-panel bg-bg-layer-basement overflow-y-auto"
+      >
         <div className="flex flex-col pb-16">
           <div className="flex items-center justify-between px-4 py-3">
             <span className="text-group-label text-fg-neutral-muted">
@@ -74,7 +77,7 @@ export function RecentSearchPanel({
             </ul>
           )}
         </div>
-      </div>
+      </section>
     </RemoveScroll>
   );
 }

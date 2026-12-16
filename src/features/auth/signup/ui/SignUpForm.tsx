@@ -60,7 +60,9 @@ export const SignUpForm = () => {
           {isSubmitted ? (
             <>
               <FeaturedIcon icon={CheckCircle2} variant="success" className="mx-auto mb-1" />
-              <CardTitle>{TEXTS.auth.signup.checkEmailTitle}</CardTitle>
+              <CardTitle>
+                <h1>{TEXTS.auth.signup.checkEmailTitle}</h1>
+              </CardTitle>
               <CardDescription>{TEXTS.auth.signup.checkEmailDescription}</CardDescription>
             </>
           ) : (
@@ -72,7 +74,9 @@ export const SignUpForm = () => {
               >
                 {TEXTS.nav.brand}
               </Link>
-              <CardTitle>{TEXTS.auth.signup.title}</CardTitle>
+              <CardTitle>
+                <h1>{TEXTS.auth.signup.title}</h1>
+              </CardTitle>
               <CardDescription>{TEXTS.auth.signup.subtitle}</CardDescription>
             </>
           )}

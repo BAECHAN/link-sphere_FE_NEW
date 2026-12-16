@@ -49,7 +49,9 @@ export function UpdatePostForm({ postId }: UpdatePostFormProps) {
     <div className="flex justify-center w-full md:py-8">
       <Card className="w-full max-w-2xl">
         <CardHeader>
-          <CardTitle className="text-2xl">{TEXTS.post.form.update.title}</CardTitle>
+          <CardTitle className="text-2xl">
+            <h1>{TEXTS.post.form.update.title}</h1>
+          </CardTitle>
           <CardDescription>{TEXTS.post.form.update.description}</CardDescription>
         </CardHeader>
         <CardContent>

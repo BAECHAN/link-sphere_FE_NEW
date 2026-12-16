@@ -51,14 +51,16 @@ export function AppErrorFallback({ error }: AppErrorFallbackProps) {
   }
 
   return (
-    <ErrorLayout
-      title={TEXTS.errors.unexpected.title}
-      description={ErrorUtil.resolveMessage(error)}
-      homeAction={
-        <Button onClick={() => window.location.assign(ROUTES_PATHS.HOME)}>
-          {TEXTS.buttons.home}
-        </Button>
-      }
-    />
+    <main>
+      <ErrorLayout
+        title={TEXTS.errors.unexpected.title}
+        description={ErrorUtil.resolveMessage(error)}
+        homeAction={
+          <Button onClick={() => window.location.assign(ROUTES_PATHS.HOME)}>
+            {TEXTS.buttons.home}
+          </Button>
+        }
+      />
+    </main>
   );
 }

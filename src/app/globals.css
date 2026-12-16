@@ -106,7 +106,7 @@
 
 .dark {
   --kbd-in-primary-bg: rgba(0, 0, 0, 0.2);
-  --kbd-in-primary-color: rgba(0, 0, 0, 0.55);
+  --kbd-in-primary-color: rgba(0, 0, 0, 0.65);
   --category: oklch(0.714 0.203 292);
   --category-foreground: var(--bui-color-palette-gray-950);
   /* 다크 카테고리 - 라이트와 반대로 솔리드 배경(L 0.75) + 어두운 글자.

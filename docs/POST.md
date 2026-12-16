@@ -154,8 +154,8 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 
 ### 라우트
 
-`src/app/routes/AppRoutes.tsx`에서 피드·상세는 비로그인도 볼 수 있는 그룹(`:284-300`), 작성·수정은
-`ProtectedLayout` 그룹(`:302-326`)에 있다. 각 페이지 컴포넌트는 얇다 — `pages/post/PostFeedPage.tsx`는
+`src/app/routes/AppRoutes.tsx`에서 피드·상세는 비로그인도 볼 수 있는 그룹(`:286-304`), 작성·수정은
+`ProtectedLayout` 그룹(`:305-335`)에 있다. 각 페이지 컴포넌트는 얇다 — `pages/post/PostFeedPage.tsx`는
 제목·"링크 공유" 버튼(`useProtectedNavigate`)·`PostListFilter`·`PostList`를 배치하고, `PostList`에 카드를
 그리는 함수(`renderFeedPost` — `backSource="feed"`, 첫 행만 `priorityThumbnail`)와 카드 치수(`POST_CARD_GRID`)를
 넘긴다([`FE-ARCHITECTURE.md`](./FE-ARCHITECTURE.md) §26 위층 조립). `PostEditPage`는 수정 폼을 그대로 렌더하고,
@@ -253,7 +253,8 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   위에 올린다. 썸네일은 상세가 아니라 원문 새 탭이고, 카테고리 칩을 누르면 피드를 그
   카테고리로 거른다([`SEARCH.md`](./SEARCH.md)). 근거는 `docs/DECISIONS.md` 2026-09-30 "게시글
   카드: 제목 확대 대신 카드 전체를 상세 진입 영역으로" 항목.
-- **제목**: 목록은 3줄 말줄임(`line-clamp-3`), 상세는 전문(제목 `h3`의 `isDetail` 분기). 근거는 `docs/DECISIONS.md`
+- **제목**: 목록은 3줄 말줄임(`line-clamp-3`), 상세는 전문(`TitleTag`의 `isDetail` 분기). 요소도 다르다 — 상세에서는 글 제목이
+  화면의 큰 제목이라 `<h1>`, 목록에서는 그 아래 단계인 `<h2>`다(2026-12-16). 글자 크기는 같다. 근거는 `docs/DECISIONS.md`
   2026-08-04 항목.
 - **프리페치**: 제목 링크의 `onMouseEnter`·`onFocus`가 `prefetchPostDetail`을 부른다
   (`usePostCard.ts`의 `handlePrefetchDetail`). 상세와 같은 키·`queryFn`이라 클릭 시 캐시가 바로 쓰인다.
@@ -288,15 +289,15 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   한 줄(`TEXTS.post.card.metadataUnavailable`). **AI 처리 대기 중 표시나 폴링은 없다** — §11.
 - **수정 중 오버레이**: 같은 글의 수정 mutation이 진행 중이면(`useIsMutating`, 500ms 지연 +
   최소 400ms 유지, `usePostCard.ts`의 `isUpdating`) 내용을 흐리게 하고 "수정 중..." 오버레이로 클릭을
-  막는다(`PostCard.tsx:82`, `:97-102`). 2026-10-03부터 수정 폼이 응답을 기다리므로 평소엔 보일
+  막는다(`PostCard.tsx:83`, `:98-105`). 2026-10-03부터 수정 폼이 응답을 기다리므로 평소엔 보일
   일이 없고, 저장 중에 이탈 확인창에서 "나가기"를 골라 목록으로 먼저 돌아간 경우에만 뜬다.
 
 ### 상세
 
-- `usePostDetail`(`src/pages/post/hooks/usePostDetail.ts:75-114`)이
+- `usePostDetail`(`src/pages/post/hooks/usePostDetail.ts:75-119`)이
   `useSuspenseFetchPostDetailQuery`로 조회한다. 이 쿼리는 `retry: false`다(`post.queries.ts`)
   — 404는 재시도해도 같고 안내 화면만 늦어진다.
-- **미리 받기**: 상세 라우트(`PostDetailRoute`, `src/app/routes/AppRoutes.tsx:264`)가 lazy 페이지 청크를 요청하는
+- **미리 받기**: 상세 라우트(`PostDetailRoute`, `src/app/routes/AppRoutes.tsx:266`)가 lazy 페이지 청크를 요청하는
   같은 렌더에서 게시글(`usePrefetchPostDetail`)과 댓글(`usePrefetchComments`)을 요청한다. 게시글은 상세 조회와
   같은 옵션 묶음(`postDetailQueryOptions`)을 써 `retry: false`까지 같다. 진행 중인 요청은 먼저 시작한 쪽 옵션으로
   돌기 때문이다. 카드·내 댓글 hover의 `prefetchPostDetail`도 같은 옵션 묶음을 쓴다(2026-10-27 전에는 `retry`가
@@ -335,10 +336,19 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   캐시 전체를 무효화한다(`post.queries.ts`의 `recordPostView` → `handlePostViewRecordedSuccess`). `useMutation`을 쓰지 않는
   이유는 로그인 만료 정리가 `isMutating()`을 보기 때문이다(그 함수의 주석).
 - **브라우저 탭 제목**: 상세가 떠 있는 동안 탭 제목을 `{글 제목} - Link Sphere`(`TEXTS.post.detail.documentTitle`)로
-  바꾸고, 상세를 떠나면 원래 제목으로 되돌린다(`usePostDetail.ts:98-111`, 2026-10-26). 설치본 react-dom 18.3.1은
-  컴포넌트에서 렌더한 `<title>`을 head로 올려 주지 않아(React 19부터) effect로 `document.title`을 바꾼다. 404 안내
-  화면은 게시글을 받지 못해 기본 탭 제목(`Link Sphere`)이 그대로다. 카카오톡·슬랙 같은 링크 미리보기에는 이 제목이
+  바꾸고, 상세를 떠나면 원래 제목으로 되돌린다(`usePostDetail.ts:98-116`, 2026-10-26). 설치본 react-dom 18.3.1은
+  컴포넌트에서 렌더한 `<title>`을 head로 올려 주지 않아(React 19부터) effect로 `document.title`을 바꾼다. 볼 수 없는 글의
+  안내 화면은 게시글을 받지 못해 기본 탭 제목(`Link Sphere`)이 그대로다. 카카오톡·슬랙 같은 링크 미리보기에는 이 제목이
   쓰이지 않는다(§11).
+  - **다른 화면의 탭 제목**(2026-12-16): 글 목록은 `Link Sphere`, 나머지는 `{화면 이름} - Link Sphere`다. 화면 이름은
+    `AppRoutes.tsx`의 라우트마다 `handle.screenName`에 적고, `useScreenTitle`(`src/app/hooks/useScreenTitle.ts`)이 화면이
+    바뀔 때 탭 제목으로 쓴다. 그 전에는 상세를 뺀 모든 화면이 `Link Sphere`여서 탭이 여러 개면 구분할 수 없었다
+    (WCAG [2.4.2 Page Titled](https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html)).
+  - **둘이 겹치지 않게 하는 법**: 상세에서 이름이 있는 화면(북마크 등)으로 가면 새 제목이 먼저 쓰이고 상세의 되돌리기가
+    나중에 돈다. 그대로 두면 새 제목을 덮으므로, 되돌리기는 탭 제목이 아직 그 글의 제목일 때만 한다. 피드로 갈 때는 둘 다
+    화면 이름이 `null`이라 `useScreenTitle`이 다시 쓰지 않고, 상세의 되돌리기가 `Link Sphere`로 돌려놓는다. 들어올 때는 `useScreenTitle`이
+    `useLayoutEffect`라 상세의 `useEffect`보다 먼저 돈다. 피드 → 상세 → 북마크 → 뒤로 두 번을
+    `e2e/document-title.spec.ts`가 확인한다.
 - 상세 화면은 같은 `PostCard`(`isDetail`) 아래 `CommentList`를 붙인다.
 
 ### 조회에 실패한 화면에 다시 들어오기 (2026-11-03, #491 3번)
@@ -807,7 +817,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 목록 조회·가상화·다음 페이지 | `src/widgets/post/post-list/hooks/usePostList.ts:189-263`, `src/widgets/post/post-list/ui/PostList.tsx`                                                                                                              |
 | 카드 UI / 카드 동작          | `src/widgets/post/post-card/ui/PostCard.tsx`, `src/widgets/post/post-card/hooks/usePostCard.ts`                                                                                                                      |
 | 상세 / 404                   | `src/pages/post/PostDetailPage.tsx:65-104`                                                                                                                                                                           |
-| 조회 기록·조회수 반영        | `src/pages/post/hooks/usePostDetail.ts:87-96`, `src/entities/post/api/post.queries.ts:274-316`의 `applyRecordedViewCount`·`recordPostView`, `src/entities/post/api/post.api.ts:82-84`                                |
+| 조회 기록·조회수 반영        | `src/pages/post/hooks/usePostDetail.ts:87-96`, `src/entities/post/api/post.queries.ts:274-316`의 `applyRecordedViewCount`·`recordPostView`, `src/entities/post/api/post.api.ts:87-89`                                |
 | 떠날 때 실패 정리            | 조건 `src/shared/lib/react-query/unused-failed-query.ts`, 지우는 함수 `post.keys.ts`의 `postRemoveQueries`, 훅 `src/entities/post/hooks/useRemoveErrored*OnLeave.ts`                                                 |
 | 작성 폼 / 제출               | `src/features/post/create/ui/CreatePostForm.tsx`, `src/features/post/create/hooks/useCreatePost.ts`의 `onSubmit`                                                                                                     |
 | 수정 폼 / 제출               | `src/features/post/update/ui/UpdatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`의 `onSubmit`, 보낼 칸 고르기는 `src/features/post/update/utils/post-update.util.ts`                              |

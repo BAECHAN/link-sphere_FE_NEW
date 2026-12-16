@@ -73,6 +73,7 @@ export function Navbar() {
     <>
       <nav
         ref={navRef}
+        aria-label={TEXTS.ariaLabels.topMenu}
         className="sticky top-0 z-nav w-full bg-bg-layer-basement/95 backdrop-blur supports-backdrop-filter:bg-bg-layer-basement/60"
       >
         <div className="flex h-16 items-center justify-between px-4">
