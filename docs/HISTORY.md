@@ -1,4 +1,7 @@
 ### 2026-12-16 (FE)
+- 공용 UI 컴포넌트 라이브러리 문서화 프레임워크 구축 및 Button, Dialog, FormInput 컴포넌트 상세 문서 추가 ([#740](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/740))
+
+### 2026-12-16 (FE)
 - 사용하지 않는 레거시 이미지 업로드 로직 제거를 통한 코드베이스 최적화 ([#739](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/739))
 
 ### 2026-12-16 (BE)
