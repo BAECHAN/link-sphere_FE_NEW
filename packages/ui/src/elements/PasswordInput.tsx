@@ -4,8 +4,11 @@ import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 import { forwardRef, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
+// 지우기 버튼은 눈 모양 버튼과 같은 자리라 겹친다. 그래서 지우기 버튼을 켜는 두 속성은 받지 않는다
+export type PasswordInputProps = Omit<InputProps, 'onClear' | 'hasValue'>;
+
 /** 입력한 값을 보였다 가렸다 할 수 있는 비밀번호 칸이에요. */
-export const PasswordInput = forwardRef<HTMLInputElement, InputProps>(
+export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
   ({ disabled, ...props }, ref) => {
     const uiTexts = useUiTexts();
     const [showPassword, setShowPassword] = useState(false);

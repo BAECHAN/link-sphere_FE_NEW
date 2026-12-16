@@ -14,6 +14,11 @@
         "$type": "color",
         "$value": "{color.bg.brand-solid}",
         "$description": "다크의 꺼짐 바탕보다 앞서도록 다크에도 한 번 더 적는다."
+      },
+      "background-indeterminate": {
+        "$type": "color",
+        "$value": "{color.bg.brand-solid}",
+        "$description": "다크의 꺼짐 바탕보다 앞서도록 다크에도 한 번 더 적는다."
       }
     }
   }

@@ -50,14 +50,8 @@ export const APP_UI_TEXTS: UiTexts = {
     prev: TEXTS.ariaLabels.imageViewerPrev,
     next: TEXTS.ariaLabels.imageViewerNext,
   },
-  authLayout: {
-    root: TEXTS.ariaLabels.authLayout,
-    content: TEXTS.ariaLabels.authContent,
-  },
-  errorLayout: {
-    root: TEXTS.ariaLabels.errorLayout,
-    content: TEXTS.ariaLabels.errorContent,
-    detail: TEXTS.ariaLabels.errorDetail,
+  toaster: {
+    region: TEXTS.ariaLabels.toastRegion,
   },
 };
 

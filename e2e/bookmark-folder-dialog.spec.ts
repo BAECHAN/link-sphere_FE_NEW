@@ -315,8 +315,7 @@ test.describe('로그인 상태 — 북마크 저장 한도 안내', () => {
       buttonTop: toastElement.querySelector('[data-button]')!.getBoundingClientRect().top,
     }));
     expect(layout.buttonTop).toBeGreaterThanOrEqual(layout.titleBottom);
-    // 닫기 버튼 이름은 sonner 기본값이다
-    await expect(limitToast.getByRole('button', { name: 'Close toast' })).toBeVisible();
+    await expect(limitToast.getByRole('button', { name: TEXTS.ariaLabels.close })).toBeVisible();
     // 확인용 화면(test-results, 커밋되지 않는다) - 토스트가 내려오는 애니메이션이 끝난 뒤에 남긴다
     await page.waitForTimeout(TOAST_SETTLE_MS);
     await page.screenshot({ path: test.info().outputPath('limit-toast.png') });
@@ -386,8 +385,7 @@ test.describe('로그인 상태 — 북마크 저장 한도 안내', () => {
     await expect(
       notice.getByRole('button', { name: TEXTS.bookmark.folder.viewBookmarksAction })
     ).toBeVisible();
-    // 닫기 버튼 이름은 sonner 기본값이다
-    await expect(notice.getByRole('button', { name: 'Close toast' })).toBeVisible();
+    await expect(notice.getByRole('button', { name: TEXTS.ariaLabels.close })).toBeVisible();
     await page.waitForTimeout(TOAST_SETTLE_MS);
     await page.screenshot({ path: test.info().outputPath('limit-undo-toast.png') });
   });

@@ -26,7 +26,7 @@ export interface FeaturedIconProps extends Omit<React.ComponentPropsWithoutRef<'
    * 원과 아이콘의 색을 뜻에 맞춰 정해요.
    * @default info
    */
-  variant?: VariantProps<typeof featuredIconVariants>['variant'];
+  variant?: NonNullable<VariantProps<typeof featuredIconVariants>['variant']>;
 }
 
 const FeaturedIcon = forwardRef<HTMLDivElement, FeaturedIconProps>(

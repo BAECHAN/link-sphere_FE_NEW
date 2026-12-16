@@ -1,7 +1,5 @@
 import { ReactNode } from 'react';
 
-import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
-
 export interface ErrorLayoutProps {
   /** 가장 크게 보일 제목이에요. 화면의 `<h1>`이 돼요. */
   title: string;
@@ -18,17 +16,12 @@ export interface ErrorLayoutProps {
 
 /** 찾을 수 없는 화면이나 서버 오류처럼 화면 전체가 오류일 때의 배치예요. */
 export function ErrorLayout({ title, description, children, homeAction }: ErrorLayoutProps) {
-  const uiTexts = useUiTexts();
-
   return (
-    <div
-      aria-label={uiTexts.errorLayout.root}
-      className="min-h-screen flex items-center justify-center bg-bg-layer-basement p-4"
-    >
-      <div aria-label={uiTexts.errorLayout.content} className="w-full max-w-480 text-center">
+    <div className="min-h-screen flex items-center justify-center bg-bg-layer-basement p-4">
+      <div className="w-full max-w-480 text-center">
         <h1 className="text-display-title text-fg-neutral mb-4">{title}</h1>
         {description && <p className="text-xl text-fg-neutral-muted mb-8">{description}</p>}
-        {children && <div aria-label={uiTexts.errorLayout.detail}>{children}</div>}
+        {children && <div>{children}</div>}
         {homeAction}
       </div>
     </div>

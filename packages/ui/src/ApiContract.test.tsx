@@ -334,6 +334,7 @@ const ASSEMBLY_CONTRACTS: Record<string, AssemblyContract> = {
   FormAlert: { ...CLASS_NAME_ONLY, props: { children: 'alert' } },
   FormCheckbox: { ...CLASS_NAME_ONLY, wrap: inForm, props: { name: 'field', label: 'label' } },
   FormField: { ...CLASS_NAME_ONLY, wrap: inForm, props: { name: 'field' } },
+  KebabMenu: CLASS_NAME_ONLY,
   LoadMoreError: { ...CLASS_NAME_ONLY, props: { onRetry: noop } },
   RelativeTime: {
     ...CLASS_NAME_ONLY,
@@ -360,9 +361,6 @@ const ASSEMBLY_CONTRACTS: Record<string, AssemblyContract> = {
     wrap: inForm,
     props: { name: 'field' },
   },
-
-  // className이 맨 바깥 요소가 아니라 열렸을 때만 있는 메뉴(포털)로 간다
-  KebabMenu: { ref: 'none', rest: 'none', className: 'elsewhere' },
 
   // 셋 다 받지 않는다
   AuthLayout: NOTHING,
@@ -500,8 +498,7 @@ const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
   PasswordInput: 'Input과 ToggleButton을 감싼다. 보기 버튼의 자리, 둥근 모양, 글자색을 덧칠한다',
   RelativeTime:
     '시각을 글자로 바꿔 그리기만 한다. 자기 클래스가 없고 쓰는 쪽이 넘긴 클래스만 붙인다',
-  SearchInput:
-    'Input과 Kbd를 감싼다. 검색칸의 배경, 테두리 없앰, 초점 색, 아이콘 자리와 단축키 표시의 자리와 모양을 덧칠한다',
+  SearchInput: 'Input을 감싼다. 검색칸의 배경, 테두리 없앰, 초점 색, 아이콘 자리를 덧칠한다',
   SheetDialogContent:
     'Dialog의 덮개와 창 본체를 조립한다. 모바일에서 덮개를 옅게(의미 색 클래스에 투명도) 칠하고, 창의 자리·폭·높이 상한·세로 쌓기·넘침 숨김·위 모서리 둥글기·여백과 아래 테두리 없앰·밀기 움직임과 시간을 덧칠한다. 데스크톱에서는 폭과 높이 상한, 여백 없앰만 덧칠한다',
   ToggleButton:

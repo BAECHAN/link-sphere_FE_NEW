@@ -48,13 +48,7 @@ export const KO_UI_TEXTS: UiTexts = {
     prev: '이전 이미지',
     next: '다음 이미지',
   },
-  authLayout: {
-    root: '인증 레이아웃',
-    content: '인증 컨텐츠',
-  },
-  errorLayout: {
-    root: '에러 레이아웃',
-    content: '에러 컨텐츠',
-    detail: '에러 상세 정보',
+  toaster: {
+    region: '알림',
   },
 };

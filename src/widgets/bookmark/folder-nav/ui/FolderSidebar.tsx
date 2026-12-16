@@ -387,7 +387,7 @@ function FolderItem({ folder, selected, onClick, onDeleted, onPrefetch }: Folder
       <KebabMenu
         aria-label={TEXTS.ariaLabels.folderMenu}
         hoverReveal
-        triggerClassName="size-11 md:pointer-fine:size-9"
+        className="size-11 md:pointer-fine:size-9"
         open={menuOpen}
         onOpenChange={setMenuOpen}
         onCloseAutoFocus={handleMenuCloseAutoFocus}

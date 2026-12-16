@@ -163,7 +163,7 @@ function CommentItemBase({
             // 음수 마진으로 터치 영역(44px)은 두고 이름 줄 높이(20px)는 밀어 올리지 않는다 - PostCard.tsx의 ⋮와 같다
             <KebabMenu
               aria-label={TEXTS.ariaLabels.commentMenu}
-              triggerClassName="ml-auto -my-3 size-11 md:pointer-fine:-my-1.5 md:pointer-fine:size-8"
+              className="ml-auto -my-3 size-11 md:pointer-fine:-my-1.5 md:pointer-fine:size-8"
             >
               <DropdownMenuItem onClick={() => setIsEditing(true)}>
                 <Pencil className="mr-2 h-4 w-4" />

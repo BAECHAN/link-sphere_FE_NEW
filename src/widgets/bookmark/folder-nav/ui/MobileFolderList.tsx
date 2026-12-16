@@ -263,7 +263,7 @@ function FolderCard({ folder, onSelect }: FolderCardProps) {
           첫 줄 위 4px까지 덮는다(docs/BOOKMARK.md §5 "터치 기기 버튼 44px") */}
       <KebabMenu
         aria-label={TEXTS.ariaLabels.folderMenu}
-        triggerClassName="absolute top-0 right-0 size-11"
+        className="absolute top-0 right-0 size-11"
         open={menuOpen}
         onOpenChange={setMenuOpen}
         onCloseAutoFocus={handleMenuCloseAutoFocus}

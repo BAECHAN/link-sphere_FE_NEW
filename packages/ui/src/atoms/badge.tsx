@@ -29,7 +29,7 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
    * 배지의 종류를 정해요.
    * @default default
    */
-  variant?: VariantProps<typeof badgeVariants>['variant'];
+  variant?: NonNullable<VariantProps<typeof badgeVariants>['variant']>;
 }
 
 // 이름을 나눈 기준은 docs/FE-ARCHITECTURE.md §18
