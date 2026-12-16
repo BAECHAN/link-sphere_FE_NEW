@@ -1,4 +1,7 @@
 ### 2026-12-16 (FE)
+- 공용 UI 패키지 배포 자동화 파이프라인 구축 ([#737](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/737))
+
+### 2026-12-16 (FE)
 - 이미지 콘텐츠 검사 로직을 도입하여 부적절한 이미지 필터링 및 검수 후 공개 처리 기능 구현 ([#738](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/738))
 
 ### 2026-12-16 (BE)
