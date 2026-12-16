@@ -1,3 +1,7 @@
+### 2026-12-16 (BE)
+- AI 요약 기능의 언어 설정 고정 및 다국어 처리 최적화
+  - AI 요약 결과가 항상 한국어로 출력되도록 프롬프트 및 로직 수정 ([#252](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/252))
+
 ### 2026-12-16 (FE)
 - 댓글 및 프로필 이미지 즉시 업로드 기능 구현 ([#745](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/745))
 
