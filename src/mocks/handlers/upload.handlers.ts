@@ -21,6 +21,9 @@ export const uploadHandlers = [
     });
   }),
 
+  // DELETE /upload/image/:uploadId
+  http.delete('/upload/image/{uploadId}', () => MockEnvelopeUtil.unit()),
+
   // 받은 주소로의 직접 업로드 (외부 스토리지 도메인) — BE 스펙 밖이라 타입 없는 http.untyped
   http.untyped.put('https://mock-storage.test/upload', () => {
     return new Response(null, { status: 200 });

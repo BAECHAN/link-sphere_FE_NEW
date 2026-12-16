@@ -15,10 +15,12 @@ import { MAX_COMMENT_IMAGES } from '@/entities/comment/config/comment.contract';
 import { useImageAttachments } from '@/shared/hooks/useImageAttachments';
 import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { useHasLeftPage } from '@/shared/hooks/useHasLeftPage';
+import { startImageUpload } from '@/shared/lib/upload/uploadImageAndGetUrl';
 import { getUtf8ByteLength } from '@/shared/lib/content/textBytes';
 import { useAuthGuard } from '@/entities/auth/hooks/useAuthGuard';
 import { useSignedOutNotice } from '@/entities/auth/hooks/useSignedOutNotice';
 import { useAccount } from '@/entities/account/hooks/useAccount';
+import { useAuthStore } from '@/shared/store/auth.store';
 import { TEXTS } from '@/shared/config/texts';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { showNoticeToast } from '@/shared/lib/toast/NoticeToast';
@@ -66,6 +68,7 @@ export function useCreateComment({
   const { mutateAsync: createReply } = useCreateReplyMutation(postId);
   const guard = useAuthGuard();
   const { account } = useAccount();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(commentContentFormSchema),
@@ -103,11 +106,27 @@ export function useCreateComment({
     handleDragLeave,
     clearImage,
     clearAllImages,
+    discardAllImages,
+    imageStatuses,
+    rejectedImage,
   } = useImageAttachments({
     maxCount: MAX_COMMENT_IMAGES,
-    // 첨부를 바꾸면 이전 실패 안내를 지운다 - 파일이 검증에 걸려 들어가지 않았으면 고친 게 없으니 남긴다
-    onFilesAdded: () => setFailureMessage(null),
+    onFilesAdded: (files) => {
+      // 첨부를 바꾸면 이전 실패 안내를 지운다 - 파일이 검증에 걸려 들어가지 않았으면 고친 게 없으니 남긴다
+      setFailureMessage(null);
+
+      // 글을 쓰는 동안 올리기와 검사를 끝내 둔다. 등록할 수 없는 회원의 이미지는 올리지 않는다
+      if (isAuthenticated && account && account.emailVerified !== false) {
+        files.forEach((file) => startImageUpload(file));
+      }
+    },
   });
+
+  const rejectedImageMessage = CommentUtil.resolveRejectedImageMessage(
+    rejectedImage,
+    { count: images.length },
+    isReply ? 'reply' : 'create'
+  );
 
   // 이미지를 빼도 이전 실패 안내를 지운다(넣는 쪽은 위 onFilesAdded)
   function clearingFailure<Args extends unknown[], Result>(handler: (...args: Args) => Result) {
@@ -220,6 +239,12 @@ export function useCreateComment({
           return;
         }
 
+        // 거절된 이미지는 다시 올려도 거절된다 - 이유는 이미 버튼 위에 있다(아래 failureMessage)
+        if (rejectedImageMessage) {
+          setFailureMessage(null);
+          return;
+        }
+
         const author = { id: account.id, nickname: account.nickname, image: account.image ?? null };
 
         // 서버 응답을 기다리지 않고 즉시 폼을 비운다 - 낙관적 업데이트가 목록에 바로 반영하므로
@@ -250,9 +275,10 @@ export function useCreateComment({
     // 쓰던 글이나 첨부가 있는가 - 좁은 화면에서 시트를 접어도 되는지 CommentComposer가 본다
     hasInput,
     // 로그인이 풀린 채 남아 있으면 그 안내가 먼저다(useCreatePost.ts와 같은 이유)
-    failureMessage: signedOutNotice ?? failureMessage,
+    failureMessage: signedOutNotice ?? failureMessage ?? rejectedImageMessage,
     images,
     imagePreviewUrls,
+    imageStatuses,
     isDraggingOver,
     addFiles,
     handlePaste,
@@ -261,6 +287,6 @@ export function useCreateComment({
     handleDragEnter,
     handleDragLeave,
     clearImage: clearingFailure(clearImage),
-    clearAllImages,
+    discardAllImages,
   };
 }

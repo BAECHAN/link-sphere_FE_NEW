@@ -36,6 +36,8 @@ export const APP_UI_TEXTS: UiTexts = {
     hint: TEXTS.comment.form.attachHint,
     removeAt: TEXTS.comment.form.removeImageAt,
     imageAt: TEXTS.ariaLabels.attachmentImageAt,
+    uploadingAt: TEXTS.ariaLabels.attachmentUploadingAt,
+    rejectedAt: TEXTS.ariaLabels.attachmentRejectedAt,
   },
   dropTargetOverlay: {
     message: TEXTS.comment.form.dropHere,

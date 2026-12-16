@@ -869,6 +869,9 @@ export const TEXTS = {
     myCommentImageCount: (count: number) => `첨부 이미지 ${count}장`,
     attachmentImage: '첨부 이미지',
     attachmentImageAt: (order: number) => `첨부 이미지 ${order}`,
+    attachmentUploadingAt: (order: number) => `이미지 ${order} 올리는 중`,
+    attachmentRejectedAt: (order: number) => `이미지 ${order} 올릴 수 없음`,
+    avatarUploading: '프로필 사진 올리는 중',
     postMenu: '게시글 메뉴',
     commentMenu: '댓글 메뉴',
 

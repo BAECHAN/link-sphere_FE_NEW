@@ -9,6 +9,9 @@ export const IMAGE_ATTACHMENT_PREVIEWS_RECIPE = {
   },
   item: {
     base: 'border border-stroke-neutral-weak rounded-md',
+    variant: {
+      rejected: 'border-stroke-critical-solid',
+    },
   },
   image: {
     base: 'max-h-32 rounded-md',
@@ -18,5 +21,14 @@ export const IMAGE_ATTACHMENT_PREVIEWS_RECIPE = {
   },
   'remove-icon': {
     base: 'size-3',
+  },
+  cover: {
+    base: 'bg-bg-overlay/40 rounded-md',
+  },
+  'cover-spinner': {
+    base: 'size-6 text-fg-on-overlay',
+  },
+  'cover-alert': {
+    base: 'size-7 text-fg-on-overlay',
   },
 } as const;

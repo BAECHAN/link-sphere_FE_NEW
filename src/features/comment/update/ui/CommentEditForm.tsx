@@ -40,6 +40,7 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
     contentCountId,
     failureMessage,
     imagePreviewUrls,
+    imageStatuses,
     isDraggingOver,
     addFiles,
     handlePaste,
@@ -48,6 +49,7 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
     handleDragEnter,
     handleDragLeave,
     clearImage,
+    discardAllImages,
   } = useUpdateComment({ comment, postId, onSuccess });
 
   const { register } = form;
@@ -63,6 +65,11 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
     containerRef.current?.scrollIntoView({ behavior: ScrollUtil.getBehavior(), block: 'center' });
     setShowValidationHighlight(true);
     setTimeout(() => setShowValidationHighlight(false), 1300);
+  }
+
+  function handleCancel() {
+    discardAllImages();
+    onCancel();
   }
 
   return (
@@ -143,7 +150,11 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
         </div>
       )}
       <div className="space-y-2">
-        <ImageAttachmentPreviews previewUrls={imagePreviewUrls} onRemove={clearImage} />
+        <ImageAttachmentPreviews
+          previewUrls={imagePreviewUrls}
+          statuses={imageStatuses}
+          onRemove={clearImage}
+        />
         {failureMessage && <FormAlert>{failureMessage}</FormAlert>}
         {/* 작성 폼(CommentForm)과 같은 도구 줄 - 왼쪽 첨부, 오른쪽 취소·저장 */}
         <div className="flex items-center justify-between gap-2">
@@ -157,7 +168,7 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
               type="button"
               variant="ghost"
               size="sm"
-              onClick={onCancel}
+              onClick={handleCancel}
               className="h-8 px-2 text-xs"
             >
               <X className="mr-1 h-3 w-3" />

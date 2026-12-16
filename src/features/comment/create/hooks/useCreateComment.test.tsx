@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, renderHook, screen, waitFor, act } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { createTestQueryClient } from '@/test/utils';
@@ -21,6 +21,7 @@ import { TEXTS } from '@/shared/config/texts';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
+import { imageFile, mockUploadApi, publicUrlOf, UPLOAD_SETTLE } from '@/test/image-upload';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 
 // 기본 commentHandlers는 API_BASE_URL 접두사(/api) 없이 등록돼 있어 테스트 환경 요청 경로와
@@ -71,6 +72,10 @@ describe('useCreateComment', () => {
 
   beforeEach(() => {
     queryClient = createTestQueryClient();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('제출하면 서버 응답을 기다리지 않고 폼과 이미지가 즉시 비워진다', async () => {
@@ -699,5 +704,106 @@ describe('useCreateComment', () => {
       description: TEXTS.messages.error.leftPageFailure.retryLater,
     });
     expect(hook.failureMessage).toBeNull();
+  });
+
+  describe('사진을 고르는 순간 올리기', () => {
+    /** 등록 요청이 실어 보낸 이미지 주소를 모은다 */
+    function captureRegisteredImages() {
+      const bodies: unknown[] = [];
+      server.use(
+        http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), async ({ request }) => {
+          bodies.push(((await request.json()) as { images: unknown }).images);
+          return HttpResponse.json({ status: 200, message: 'ok', data: {}, timestamp: '' });
+        })
+      );
+      return bodies;
+    }
+
+    it('등록을 누르기 전에 올리기를 끝내고, 등록은 그 주소를 쓰며 사진을 지우지 않는다', async () => {
+      const { create, remove } = mockUploadApi();
+      const registered = captureRegisteredImages();
+      const onSuccess = vi.fn();
+      const result = await renderLoggedIn(queryClient, { onSuccess });
+
+      act(() => result.current.addFiles([imageFile('a.png')]));
+      expect(result.current.imageStatuses).toEqual(['uploading']);
+      await waitFor(() => expect(result.current.imageStatuses).toEqual([undefined]), UPLOAD_SETTLE);
+
+      await act(async () => {
+        await result.current.onSubmit();
+      });
+      await waitFor(() => expect(onSuccess).toHaveBeenCalled());
+
+      expect(registered).toEqual([[publicUrlOf('a.png')]]);
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(remove).not.toHaveBeenCalled();
+    });
+
+    it('올리는 중에 등록해도 한 번만 올린다', async () => {
+      const { create } = mockUploadApi();
+      const registered = captureRegisteredImages();
+      const result = await renderLoggedIn(queryClient);
+
+      act(() => result.current.addFiles([imageFile('a.png')]));
+      await act(async () => {
+        await result.current.onSubmit();
+      });
+
+      await waitFor(() => expect(registered).toEqual([[publicUrlOf('a.png')]]), UPLOAD_SETTLE);
+      expect(create).toHaveBeenCalledTimes(1);
+    });
+
+    it('거절된 사진이 있으면 몇 번째인지 알리고 등록하지 않다가, 그 사진을 빼면 등록한다', async () => {
+      mockUploadApi({ rejected: { 'b.png': SERVER_ERROR_CODE.INVALID_IMAGE } });
+      const registered = captureRegisteredImages();
+      const result = await renderLoggedIn(queryClient);
+      const texts = TEXTS.messages.error.uploadSubmit;
+      const message = texts.imageUnsupportedType(texts.imageAt(2));
+
+      act(() => result.current.addFiles([imageFile('a.png'), imageFile('b.png')]));
+      await waitFor(() => expect(result.current.failureMessage).toBe(message), UPLOAD_SETTLE);
+
+      // 글을 고쳐도 사진이 그대로면 안내가 남는다
+      act(() => result.current.form.setValue('content', '사진 올려요', { shouldDirty: true }));
+      await act(async () => {
+        await result.current.onSubmit();
+      });
+
+      expect(result.current.failureMessage).toBe(message);
+      expect(result.current.images).toHaveLength(2);
+      expect(registered).toEqual([]);
+
+      act(() => result.current.clearImage(1));
+      expect(result.current.failureMessage).toBeNull();
+      await act(async () => {
+        await result.current.onSubmit();
+      });
+
+      await waitFor(() => expect(registered).toEqual([[publicUrlOf('a.png')]]));
+    });
+
+    it.each([
+      ['로그인하지 않았으면', { isLoggedIn: false, emailVerified: true }],
+      ['이메일을 인증하지 않았으면', { isLoggedIn: true, emailVerified: false }],
+    ])('%s 미리 올리지 않는다', async (_label, { isLoggedIn, emailVerified }) => {
+      const { create } = mockUploadApi();
+
+      if (isLoggedIn) {
+        useAuthStore.getState().setAuth('test-access-token');
+      }
+
+      queryClient.setQueryData(accountKeys.root, { ...mockAccount, emailVerified });
+      const { result } = renderHook(() => useCreateComment({ postId: POST_ID }), {
+        wrapper: createWrapper(queryClient),
+      });
+
+      act(() => result.current.addFiles([imageFile('a.png')]));
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+
+      expect(result.current.images).toHaveLength(1);
+      expect(create).not.toHaveBeenCalled();
+    });
   });
 });

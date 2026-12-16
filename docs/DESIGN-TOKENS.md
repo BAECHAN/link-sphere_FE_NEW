@@ -2,7 +2,7 @@
 
 > `pnpm tokens`가 [`packages/ui/tokens/`](../packages/ui/tokens/)의 원본에서 만든 파일이다. 직접 고치지 않는다.
 
-공용 UI 패키지(`@baechan/ui`)의 토큰 502개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
+공용 UI 패키지(`@baechan/ui`)의 토큰 509개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
 앱 전용 토큰(카테고리·차트·사이드바 등)은 [`src/app/globals.css`](../src/app/globals.css)에 있고 이 표에 없다.
 원본과 생성물이 어떻게 이어지는지, 값을 고치는 순서는
 [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) §5 "토큰 원본과 생성물"에 있다.
@@ -842,21 +842,28 @@ DropTargetOverlay(packages/ui/src/elements/DropTargetOverlay.tsx)의 부품 토�
 
 ## 부품 토큰: image-attachment-previews
 
-ImageAttachmentPreviews(packages/ui/src/elements/ImageAttachmentPreviews.tsx)의 부품 토큰. 첨부한 그림의 작은 미리보기 목록과 하나씩 빼는 버튼이다. 부위는 목록(root), 미리보기 틀(item), 그림(image), 빼기 버튼(remove), 빼기 아이콘(remove-icon)이다. 당근 SEED의 attachment-input-item 명세는 그림 항목을 80px 정사각형에 1px 테두리(stroke.neutral-subtle)로 두고, attachment-input-item-remove-button 명세는 빼기 버튼을 20px 원에 바탕 bg.layer-default, 1px 테두리 stroke.neutral-weak, 아이콘 10px fg.neutral로 둔다. 우리는 그림을 정사각형으로 자르지 않고 높이만 묶으며(최대 8rem) 틀 테두리는 stroke.neutral-weak다. 빼기 버튼은 크기가 당근과 같은 20px이고 색은 어두운 덮개 색(바탕 bg.overlay, 아이콘 fg.on-overlay)이며 아이콘은 12px, 테두리는 없다. 전에는 버튼에 덮개 색 테두리 1px이 있어 호버 때 옅어진 바탕 둘레에 고리로 보였는데, 덮개 색에는 선 이름이 없어 테두리를 지웠다(호버 때의 고리가 사라진다, 2026-11-28 게이트 5 ③라). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 줄바꿈 배치, 버튼 자리와 둥근 끝, 호버 때 커지는 움직임과 전환, 그림 맞춤은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+ImageAttachmentPreviews(packages/ui/src/elements/ImageAttachmentPreviews.tsx)의 부품 토큰. 첨부한 그림의 작은 미리보기 목록과 하나씩 빼는 버튼이다. 부위는 목록(root), 미리보기 틀(item), 그림(image), 빼기 버튼(remove), 빼기 아이콘(remove-icon), 사진 위 덮개(cover), 덮개 가운데의 도는 표시(cover-spinner)와 경고 아이콘(cover-alert)이다. 당근 SEED의 attachment-input-item 명세는 그림 항목을 80px 정사각형에 1px 테두리(stroke.neutral-subtle)로 두고, attachment-input-item-remove-button 명세는 빼기 버튼을 20px 원에 바탕 bg.layer-default, 1px 테두리 stroke.neutral-weak, 아이콘 10px fg.neutral로 둔다. 우리는 그림을 정사각형으로 자르지 않고 높이만 묶으며(최대 8rem) 틀 테두리는 stroke.neutral-weak다. 빼기 버튼은 크기가 당근과 같은 20px이고 색은 어두운 덮개 색(바탕 bg.overlay, 아이콘 fg.on-overlay)이며 아이콘은 12px, 테두리는 없다. 전에는 버튼에 덮개 색 테두리 1px이 있어 호버 때 옅어진 바탕 둘레에 고리로 보였는데, 덮개 색에는 선 이름이 없어 테두리를 지웠다(호버 때의 고리가 사라진다, 2026-11-28 게이트 5 ③라). 덮개는 사진별 상태(올리는 중·거절)를 받았을 때만 그린다. 어두운 덮개 색을 40%로 깔고 그 위에 흰 표시를 두며, 거절된 사진은 틀 테두리도 위험 색이 된다(2026-12-16 사용자가 시안을 보고 고름). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 줄바꿈 배치, 버튼 자리와 둥근 끝, 호버 때 커지는 움직임과 전환, 그림 맞춤, 덮개의 자리, 거절된 틀의 바깥 고리는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
 
 원본: [`components/image-attachment-previews.tokens.json`](../packages/ui/tokens/components/image-attachment-previews.tokens.json)
 
-| 토큰                           | 라이트                                                                                    | 다크                                                     | 설명           |
-| ------------------------------ | ----------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------- |
-| `root.base.gap`                | `0.5rem`                                                                                  | 라이트와 같음                                            | 미리보기 사이. |
-| `item.base.border-width`       | `1px`                                                                                     | 라이트와 같음                                            |                |
-| `item.base.border-color`       | `--bui-color-stroke-neutral-weak` → `oklch(0.922 0 0)`                                    | `--bui-color-stroke-neutral-weak` → `oklch(1 0 0 / 10%)` |                |
-| `item.base.radius`             | `--radius-md` → `0.5rem`                                                                  | 라이트와 같음                                            |                |
-| `image.base.max-height`        | `8rem`                                                                                    | 라이트와 같음                                            |                |
-| `image.base.radius`            | `--radius-md` → `0.5rem`                                                                  | 라이트와 같음                                            |                |
-| `remove.base.square`           | `1.25rem`                                                                                 | 라이트와 같음                                            |                |
-| `remove.base.background`       | `--bui-color-bg-overlay` → `oklch(0 0 0)`                                                 | 라이트와 같음                                            |                |
-| `remove.base.shadow`           | `--shadow-s2` → `0px 1px 3px 0px oklch(0 0 0 / 10%), 0px 1px 2px -1px oklch(0 0 0 / 10%)` | 라이트와 같음                                            |                |
-| `remove.base.foreground`       | `--bui-color-fg-on-overlay` → `oklch(1 0 0)`                                              | 라이트와 같음                                            |                |
-| `remove.base.background-hover` | `color-mix(in oklab, var(--bui-color-bg-overlay) 70%, transparent)`                       | 라이트와 같음                                            |                |
-| `remove-icon.base.square`      | `0.75rem`                                                                                 | 라이트와 같음                                            |                |
+| 토큰                                 | 라이트                                                                                    | 다크                                                              | 설명           |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------- |
+| `root.base.gap`                      | `0.5rem`                                                                                  | 라이트와 같음                                                     | 미리보기 사이. |
+| `item.base.border-width`             | `1px`                                                                                     | 라이트와 같음                                                     |                |
+| `item.base.border-color`             | `--bui-color-stroke-neutral-weak` → `oklch(0.922 0 0)`                                    | `--bui-color-stroke-neutral-weak` → `oklch(1 0 0 / 10%)`          |                |
+| `item.base.radius`                   | `--radius-md` → `0.5rem`                                                                  | 라이트와 같음                                                     |                |
+| `item.variant.rejected.border-color` | `--bui-color-stroke-critical-solid` → `oklch(0.577 0.245 27.325)`                         | `--bui-color-stroke-critical-solid` → `oklch(0.704 0.191 22.216)` |                |
+| `image.base.max-height`              | `8rem`                                                                                    | 라이트와 같음                                                     |                |
+| `image.base.radius`                  | `--radius-md` → `0.5rem`                                                                  | 라이트와 같음                                                     |                |
+| `remove.base.square`                 | `1.25rem`                                                                                 | 라이트와 같음                                                     |                |
+| `remove.base.background`             | `--bui-color-bg-overlay` → `oklch(0 0 0)`                                                 | 라이트와 같음                                                     |                |
+| `remove.base.shadow`                 | `--shadow-s2` → `0px 1px 3px 0px oklch(0 0 0 / 10%), 0px 1px 2px -1px oklch(0 0 0 / 10%)` | 라이트와 같음                                                     |                |
+| `remove.base.foreground`             | `--bui-color-fg-on-overlay` → `oklch(1 0 0)`                                              | 라이트와 같음                                                     |                |
+| `remove.base.background-hover`       | `color-mix(in oklab, var(--bui-color-bg-overlay) 70%, transparent)`                       | 라이트와 같음                                                     |                |
+| `remove-icon.base.square`            | `0.75rem`                                                                                 | 라이트와 같음                                                     |                |
+| `cover.base.background`              | `color-mix(in oklab, var(--bui-color-bg-overlay) 40%, transparent)`                       | 라이트와 같음                                                     |                |
+| `cover.base.radius`                  | `--radius-md` → `0.5rem`                                                                  | 라이트와 같음                                                     |                |
+| `cover-spinner.base.square`          | `1.5rem`                                                                                  | 라이트와 같음                                                     |                |
+| `cover-spinner.base.foreground`      | `--bui-color-fg-on-overlay` → `oklch(1 0 0)`                                              | 라이트와 같음                                                     |                |
+| `cover-alert.base.square`            | `1.75rem`                                                                                 | 라이트와 같음                                                     |                |
+| `cover-alert.base.foreground`        | `--bui-color-fg-on-overlay` → `oklch(1 0 0)`                                              | 라이트와 같음                                                     |                |

@@ -870,6 +870,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/upload/image/{uploadId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * 등록하지 않은 이미지 삭제
+     * @description 올린 뒤 댓글·프로필에 쓰지 않기로 한 이미지를 지운다. 검사 중이거나 거절됐거나 쓰이고 있으면 지우지 않고 200으로 답한다. 실패: 404 UPLOADED_IMAGE_NOT_FOUND
+     */
+    delete: operations['delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/upload/image/{uploadId}/complete': {
     parameters: {
       query?: never;
@@ -2583,6 +2603,28 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ApiResponseImageUploadResponse'];
+        };
+      };
+    };
+  };
+  delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        uploadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseUnit'];
         };
       };
     };

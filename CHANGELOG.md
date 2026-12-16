@@ -110,6 +110,14 @@
 
 ### Changed
 
+- `shared` 댓글·프로필 사진을 고르는 순간 올려 등록할 때 기다리지 않음
+  <details><summary>배경·구현</summary>
+
+  올린 파일을 서버가 검사한 뒤 공개하게 바꾼 뒤(#738) 등록을 누르고 5.7~6.0초를 기다렸다. 전송·검사·복사가 남아 구간을 더 줄일 수 없어 시작을 앞당겼다. 댓글 작성·답글·수정과 프로필 사진은 이제 사진을 고르는 순간(붙여넣기·끌어놓기 포함) 올리기와 검사를 시작하고, 등록할 때는 남은 만큼만 기다린다. 올리는 중인 사진은 어둡게 덮고 가운데 도는 표시를 보인다. 서버가 거절한 댓글 사진은 빨간 테두리와 경고 아이콘으로 자리에 남고 이유가 등록 버튼 위에 뜨며, 그 사진을 빼야 등록된다. 거절된 프로필 사진은 원래 사진으로 돌아가고 토스트로 알린다. 끊김·한도·혼잡처럼 시간이 지나면 풀리는 실패는 알리지 않고 등록할 때 다시 올린다. X로 빼거나 취소하거나 프로필 사진을 다시 고르면 올린 파일을 서버에서도 지운다(BE #244). 로그인 전이거나 이메일 미인증이면 미리 올리지 않고, 올리는 중에 로그아웃하면 멈춘다. 등록하지 않은 사진도 업로드 한도(1분 10장, 한 시간 30장)에 들어간다. 동작은 `docs/COMMENT.md` §5 "고르는 순간 올린다", 결정은 `docs/DECISIONS.md` 2026-12-16, 계획은 [`docs/plans/2026-12-16-image-upload-on-select.md`](docs/plans/2026-12-16-image-upload-on-select.md).
+  (`shared/lib/upload/uploadImageAndGetUrl.ts`, `shared/lib/upload/useImageUploadStates.ts`(신규), `shared/api/upload.api.ts`, `shared/hooks/useImageAttachments.ts`, `entities/comment/utils/comment.util.ts`, `entities/account/api/account.api.ts`, `entities/account/api/account.queries.ts`, `features/comment/create/`, `features/comment/update/`, `features/account/update/`, `packages/ui/src/elements/ImageAttachmentPreviews.tsx`, `shared/config/texts.ts`, `e2e/image-upload-on-select.spec.ts`(신규), [PR #745](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/745))
+
+  </details>
+
 - `post` 터치 기기에서 URL 칸에 링크를 붙여 넣으면 화면 키보드를 닫음
   <details><summary>배경·구현</summary>
 

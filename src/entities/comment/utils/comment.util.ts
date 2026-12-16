@@ -9,6 +9,7 @@ import { TEXTS } from '@/shared/config/texts';
 import {
   ApiError,
   ImageUploadError,
+  type ImageUploadFailureReason,
   NetworkError,
   UserFacingError,
 } from '@/shared/types/common.type';
@@ -132,6 +133,25 @@ export class CommentUtil {
     }
 
     return fallback;
+  }
+
+  /**
+   * 미리 올린 첨부가 거절됐을 때 등록 버튼 위에 남길 안내. 순번은 등록하다 거절됐을 때(comment.api.ts
+   * uploadCommentImages)와 같은 규칙으로 센다. 없으면 null
+   */
+  static resolveRejectedImageMessage(
+    rejected: { index: number; reason: ImageUploadFailureReason } | null,
+    { count, existingCount = 0 }: { count: number; existingCount?: number },
+    mode: CommentSubmitMode
+  ): string | null {
+    if (!rejected) {
+      return null;
+    }
+
+    const error = new ImageUploadError(rejected.reason);
+    error.position = existingCount + count > 1 ? existingCount + rejected.index + 1 : undefined;
+
+    return CommentUtil.resolveSubmitError(error, mode);
   }
 
   /**

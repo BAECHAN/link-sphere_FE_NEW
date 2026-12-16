@@ -42,3 +42,11 @@ function RemovablePreviews() {
 export const Interactive: Story = {
   render: () => <RemovablePreviews />,
 };
+
+export const Uploading: Story = {
+  args: { statuses: [undefined, 'uploading'] },
+};
+
+export const Rejected: Story = {
+  args: { statuses: [undefined, 'rejected'] },
+};

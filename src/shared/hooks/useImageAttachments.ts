@@ -3,6 +3,12 @@ import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
 import { getImageFileSizeError } from '@/shared/lib/image/resizeImage';
 import { isAllowedImageType } from '@/shared/lib/image/imageFormat';
+import {
+  discardUploadedImages,
+  type ImageRejectionReason,
+  type ImageUploadState,
+} from '@/shared/lib/upload/uploadImageAndGetUrl';
+import { useImageUploadStates } from '@/shared/lib/upload/useImageUploadStates';
 
 interface UseImageAttachmentsOptions {
   /** 총 허용 장수 */
@@ -10,10 +16,39 @@ interface UseImageAttachmentsOptions {
   /** 이미 차지하고 있는 슬롯 수 (수정 폼의 기존 이미지 등) - 매 렌더 현재값을 넘겨야 한다 */
   reservedCount?: number;
   /**
-   * 사용자가 넣은 파일이 검증을 통과해 실제로 들어갔을 때 호출되는 콜백. 형식·크기·개수에 걸려 하나도 안
-   * 들어갔거나, 폼이 이미지를 되돌려 놓을 때는 부르지 않는다
+   * 첨부를 실은 저장 요청이 도는 중인가. 그동안 뺀 이미지는 서버에서 지우지 않는다 - 요청이 그 주소를 이미 실어 보냈을 수
+   * 있다. 제출하면 첨부를 바로 비우는 폼은 넘기지 않아도 된다
    */
-  onFilesAdded?: () => void;
+  isSaving?: boolean;
+  /**
+   * 사용자가 넣은 파일이 검증을 통과해 실제로 들어갔을 때 들어간 파일만 넘겨 호출되는 콜백. 형식·크기·개수에 걸려
+   * 하나도 안 들어갔거나, 폼이 이미지를 되돌려 놓을 때는 부르지 않는다
+   */
+  onFilesAdded?: (files: File[]) => void;
+}
+
+/** 서버가 올릴 수 없다고 한 첫 번째 첨부. index는 이 훅의 images 기준이다 */
+export interface RejectedImage {
+  index: number;
+  reason: ImageRejectionReason;
+}
+
+function toPreviewStatus(state: ImageUploadState): 'uploading' | 'rejected' | undefined {
+  if (state === 'idle') {
+    return undefined;
+  }
+
+  return state === 'uploading' ? 'uploading' : 'rejected';
+}
+
+function findRejectedImage(states: ImageUploadState[]): RejectedImage | null {
+  for (const [index, reason] of states.entries()) {
+    if (reason !== 'idle' && reason !== 'uploading') {
+      return { index, reason };
+    }
+  }
+
+  return null;
 }
 
 /**
@@ -23,9 +58,11 @@ interface UseImageAttachmentsOptions {
 export function useImageAttachments({
   maxCount,
   reservedCount = 0,
+  isSaving = false,
   onFilesAdded,
 }: UseImageAttachmentsOptions) {
   const [images, setImages] = useState<File[]>([]);
+  const uploadStates = useImageUploadStates(images);
   const [imagePreviewUrls, setImagePreviewUrls] = useState<string[]>([]);
   const [isDraggingOverLocal, setIsDraggingOverLocal] = useState(false);
   const dragCounterRef = useRef(0);
@@ -138,7 +175,7 @@ export function useImageAttachments({
       }
 
       setImages((prev) => [...prev, ...toAdd]);
-      onFilesAddedRef.current?.();
+      onFilesAddedRef.current?.(toAdd);
     },
     [maxCount]
   );
@@ -227,11 +264,31 @@ export function useImageAttachments({
     }
   }, []);
 
-  const clearImage = useCallback((index: number) => {
-    setImages((prev) => prev.filter((_, i) => i !== index));
-  }, []);
+  const discardUploads = useCallback(
+    (files: File[]) => {
+      if (!isSaving) {
+        discardUploadedImages(files);
+      }
+    },
+    [isSaving]
+  );
 
+  const clearImage = useCallback(
+    (index: number) => {
+      discardUploads(images.filter((_, i) => i === index));
+      setImages((prev) => prev.filter((_, i) => i !== index));
+    },
+    [discardUploads, images]
+  );
+
+  // 등록할 때 폼을 비운다 - 방금 보낸 요청이 쓰는 이미지라 서버에서 지우지 않는다
   const clearAllImages = useCallback(() => setImages([]), []);
+
+  // 쓰던 글을 버릴 때(취소) 비운다 - 미리 올린 이미지를 서버에서도 지운다
+  const discardAllImages = useCallback(() => {
+    discardUploads(images);
+    setImages([]);
+  }, [discardUploads, images]);
 
   return {
     images,
@@ -246,5 +303,8 @@ export function useImageAttachments({
     handleDragLeave,
     clearImage,
     clearAllImages,
+    discardAllImages,
+    imageStatuses: uploadStates.map(toPreviewStatus),
+    rejectedImage: findRejectedImage(uploadStates),
   };
 }

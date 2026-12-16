@@ -6,7 +6,7 @@
 >
 > **읽고 나면**: 댓글이 등록되기 전 화면에 먼저 뜨는 이유(낙관적 업데이트), 길이 상한이
 > 두 겹(6,000B·7,500B)인 이유, 입력칸 아래 글자 수를 한글 기준으로 세는 이유, 이미지가 본문 끝에
-> URL로 붙는 저장 방식, 업로드·등록이 실패했을 때 원인별로 무엇을 안내하는지, "내 댓글"에서
+> URL로 붙는 저장 방식, 고르는 순간 이미지를 올려 두는 방식, 업로드·등록이 실패했을 때 원인별로 무엇을 안내하는지, "내 댓글"에서
 > 원글의 그 댓글로 이동하는 방식, 복사한 글 링크를 입력칸이 제안하는 조건을 이해하고, 상한·장수·캐시 무효화 범위·실패
 > 문구를 어디서 바꾸는지 안다.
 >
@@ -29,11 +29,17 @@
   요청을 앱에 닿기도 전에 막는다. 그래서 FE가 미리 본문 바이트(6,000B)와 실제 전송
   바이트(7,500B)를 두 번 잰다(§5 "길이 상한"). 본문 상한은 입력칸 아래에 `57 / 2,000자 · 한글 기준`처럼
   늘 보인다.
-- **이미지는 본문의 일부다** — 첨부 이미지는 스토리지에 먼저 올리고, BE가 그 공개
-  URL을 본문 끝에 한 줄씩 이어붙여 저장한다. 별도 이미지 테이블이 없다(§5 "이미지").
+- **이미지는 본문의 일부다** — 첨부 이미지는 **고르는 순간** 스토리지에 올리기 시작하고, BE가 그 공개
+  URL을 본문 끝에 한 줄씩 이어붙여 저장한다. 글을 쓰는 동안 올리기와 검사가 끝나 등록할 때 기다리지 않는다.
+  별도 이미지 테이블이 없다(§5 "이미지").
 
 ```mermaid
 flowchart TD
+  Pick["이미지 고르기·붙여넣기·끌어놓기"] --> Early["바로 올리기 시작<br/>POST /upload/image → 격리 버킷 PUT → 검사 확인<br/>썸네일을 어둡게 덮고 도는 표시"]
+  Early -->|"통과"| Ready["표시 없음. 주소를 기억"]
+  Early -->|"내용 거절"| Rejected["빨간 테두리·경고 아이콘<br/>이유는 등록 버튼 위"]
+  Early -->|"끊김·한도·혼잡"| Later["표시 없음. 등록할 때 다시 올림"]
+  Ready -->|"X·취소"| Discard["DELETE /upload/image/:id"]
   Click["등록 버튼 또는 ⌘/Ctrl+Enter"] --> Zod{"zod: 본문 6,000B 이하?"}
   Zod -->|"초과"| TooLong["onInvalid 토스트<br/>(인라인 안내는 이미 표시 중)"]
   Zod -->|"통과"| Guard{"useAuthGuard:<br/>로그인?"}
@@ -42,8 +48,10 @@ flowchart TD
   Verified -->|"false"| VerifyToast["인증 필요 토스트"]
   Verified -->|"true"| Payload{"빈 입력? 전송 JSON 7,500B 초과?"}
   Payload -->|"예"| PayloadToast["안내 토스트"]
-  Payload -->|"아니오"| Optimistic["폼 즉시 비움<br/>temp- 댓글을 setQueryData로 맨 앞에 삽입<br/>(이미지는 blob: URL)"]
-  Optimistic --> Upload["이미지 업로드: 모두 함께<br/>POST /upload/image → 격리 버킷 PUT<br/>→ 검사가 끝날 때까지 확인"]
+  Payload -->|"아니오"| HasRejected{"거절된 이미지가 있나?"}
+  HasRejected -->|"예"| RejectedStop["보내지 않음<br/>그 이미지를 빼야 등록된다"]
+  HasRejected -->|"아니오"| Optimistic["폼 즉시 비움<br/>temp- 댓글을 setQueryData로 맨 앞에 삽입<br/>(이미지는 blob: URL)"]
+  Optimistic --> Upload["이미지 주소 모으기: 모두 함께<br/>이미 통과했으면 바로, 올리는 중이면 남은 만큼만,<br/>실패했거나 안 올렸으면 여기서 올림"]
   Upload -->|"실패"| UploadFail["업로드 단계 실패(ImageUploadError)<br/>내용 거절·업로드 한도·서버 바쁨·확인 지연·저장소·네트워크"]
   Upload -->|"성공"| Post["POST /post/:id/comment<br/>(답글은 POST /comment/:id/reply)"]
   Post -->|"성공"| Replace["temp- 항목을 응답으로 치환<br/>handleCommentCreateSuccess:<br/>post 상세·목록, 내 댓글 무효화"]
@@ -84,7 +92,9 @@ React Hook Form + zod resolver의 기본 동작은 안다고 가정한다.
   (`commentContentFormSchema`)
 - **`useImageAttachments`**(`src/shared/hooks/useImageAttachments.ts`) — 붙여넣기·파일
   선택·드래그앤드롭 첨부, 장수·용량 검증
-- **스토리지 직접 업로드** — `uploadImageAndGetUrl`(리사이즈 → 주소 발급 → 격리 버킷에 PUT → 검사 결과 확인)
+- **스토리지 직접 업로드** — `uploadImageAndGetUrl`(리사이즈 → 주소 발급 → 격리 버킷에 PUT → 검사 결과 확인), 미리 시작하는
+  `startImageUpload`, 지우는 `discardUploadedImages`
+- **`useImageUploadStates`**(`src/shared/lib/upload/useImageUploadStates.ts`) — 첨부마다 올리는 중·거절인지 구독
 - **`IntersectionObserver`** — 내 댓글 다음 페이지 선반입
 - **`ResizeObserver`** — 모바일 댓글 바 높이만큼 토스트 위치를 올림
 - **Zustand**(`useCopiedPostLinkStore`) — 공유 버튼으로 복사한 글 링크를 탭 메모리에 기억(§5 "복사한 글 링크 넣기")
@@ -124,6 +134,7 @@ Playwright e2e(`page.route()` 모킹) — §9 참고.
 | `PUT`    | `/comment/{commentId}/like`  | 좋아요(멱등, `entities/interaction`이 소유)                                                |
 | `DELETE` | `/comment/{commentId}/like`  | 좋아요 취소(멱등). 옛 `POST` 토글은 2026-10-14 제거(BE #92)                                |
 | `GET`    | `/comment/my?cursor&size`    | 내 댓글(`postId`·`postTitle` 포함). 첫 쪽은 `cursor` 없이, 다음 쪽은 응답의 `nextCursor`로 |
+| `DELETE` | `/upload/image/{uploadId}`   | 올렸다가 뺀 이미지 지우기. 올리는 두 요청과 함께 `src/shared/api/upload.api.ts`에 있다     |
 
 응답 타입은 BE OpenAPI 생성 타입의 alias다(`src/entities/comment/model/comment.dto.ts`).
 `Comment`는 `linkMetadata`의 nullable과 `replies` 재귀를 직접 override한다 — 이유는 그
@@ -235,8 +246,9 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
   5장 초과는 토스트로 거른다. SVG는 파일 안에 스크립트를 담을 수 있어 2026-12-15부터 새로 올릴 수 없다. 전에 올린
   SVG와 링크로 넣은 SVG는 계속 보인다. 허용 형식과 GIF 상한은 BE `ImageUploadService`와 맞춘 값이다 — BE보다 넓으면 고를 때는
   통과해도 업로드에서 거부된다.
-- 업로드는 요청 직전 `uploadCommentImages`(`src/entities/comment/api/comment.api.ts`)가 **모두 함께** 시작한다.
-  나눠서 하면 검사를 기다리는 시간이 쌓인다. 결과 배열은 입력 순서를 유지한다.
+- 업로드는 **고르는 순간** 시작한다(아래 "고르는 순간 올린다"). 등록할 때 `uploadCommentImages`
+  (`src/entities/comment/api/comment.api.ts`)가 모든 첨부의 주소를 **함께** 모은다 — 이미 통과한 것은 기억한 주소를 쓰고, 올리는 중인
+  것은 남은 만큼만 기다린다. 결과 배열은 입력 순서를 유지한다.
 - 장마다 `uploadImageAndGetUrl`(`src/shared/lib/upload/uploadImageAndGetUrl.ts`)이 1600px WebP로 줄여 올리고, 서버가 파일
   **내용**을 보고 새로 그린 이미지의 주소를 돌려준다(아래 "올린 파일은 검사를 거쳐 공개된다"). 원본은 저장하지 않는다.
   줄이기만 동시에 2장까지 한다 — `createImageBitmap`이 디코드된 픽셀 수만큼 메모리를 쓴다. 예외로 GIF는 댓글 업로드 기본값(`skipGifResize = true`)에서
@@ -258,6 +270,38 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
   받고, 원본까지 실패하면 닉네임 첫 글자를 보여 준다.
 - 검사를 거친 새 이미지(`/uploads/<id>.webp`)는 댓글이 `_800`, 아바타가 `_160` 사본을 받고 실패하면 원본을 받는다
   (`src/shared/lib/image/supabaseImage.ts`). 위 Supabase 설명은 그 전에 올린 이미지에만 해당한다.
+
+### 고르는 순간 올린다(2026-12-16)
+
+등록을 누른 뒤 올리면 검사까지 6초 가까이 기다렸다(아래 절의 측정값). 구간을 더 줄이는 대신 시작을 앞당겨, 글을 쓰는 동안 끝내 둔다.
+고르기·붙여넣기·끌어놓기가 모두 `useImageAttachments`의 `onFilesAdded`로 모이고, 폼 훅이 거기서 파일마다 `startImageUpload`를 부른다.
+작성·답글·수정이 같고 프로필 사진도 같은 방식이다([`MYPAGE.md`](./MYPAGE.md) §5).
+
+| 상태                                       | 썸네일                                                | 등록(저장)을 누르면                                     |
+| ------------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------- |
+| 올리는 중(검사 포함)                       | 어둡게 덮고 가운데 도는 표시                          | 눌린다. 남은 만큼만 기다린다                            |
+| 통과                                       | 표시 없음                                             | 바로 보낸다. 다시 올리지 않는다                         |
+| 거절(이미지가 아님·너무 큼·장면 너무 많음) | 빨간 테두리와 경고 아이콘. 이유는 버튼 위 `FormAlert` | 보내지 않는다. 그 이미지를 빼야 한다                    |
+| 잠깐의 실패(끊김·한도·혼잡·확인 지연)      | 표시 없음                                             | 그때 다시 올린다. 또 실패하면 "실패 안내"의 문구가 뜬다 |
+
+- **잠깐의 실패를 고른 직후 알리지 않는다** — 시간이 지나면 풀리는 실패라 빼라고 안내하면 틀린 말이 된다. 거절로 치는 것은
+  `uploadImageAndGetUrl.ts`의 `REJECTION_REASONS`뿐이다.
+- **빼거나 취소하면 서버에서도 지운다** — X로 뺄 때와 작성·답글·수정을 취소할 때 `discardUploadedImages`가
+  `DELETE /upload/image/{uploadId}`를 보낸다. 올리는 중이면 끝나기를 기다렸다가 보낸다. 실패해도 알리지 않는다 — 아래 정리 작업이
+  회수한다. 탭을 닫거나 다른 화면으로 떠나면 요청이 끝까지 간다는 보장이 없어 보내지 않는다. 답글 버튼을 다시 눌러 폼을 닫을
+  때도 보내지 않는다(취소를 거치지 않는다, `CommentItem.tsx`의 `setIsReplying`).
+- **올리는 중에 로그아웃하거나 계정이 바뀌면 거기서 멈춘다** — 올리기를 시작할 때의 로그인 상태를 기억해 두고 요청마다 그대로인지
+  본다(`uploadImageAndGetUrl.ts`의 `rememberSession`). 그대로 두면 로그아웃한 화면에서 토큰 없는 요청이 401을 받아 로그인 페이지로
+  이동한다. 로그아웃한 뒤에는 지우는 요청도 보내지 않는다.
+- **등록에 쓴 이미지는 지우지 않는다** — 폼을 비우는 함수가 둘이다. 등록이 부르는 `clearAllImages`는 지우지 않고, 취소가 부르는
+  `discardAllImages`만 지운다. 수정은 저장 중에도 폼이 남아 있어, 저장이 진행 중이면(`isSaving`) 빼거나 취소해도 지우지 않는다. 서버도
+  댓글이나 프로필이 쓰는 이미지는 지우지 않는다(BE `ImageUploadService`). 수정에서 원래 있던 이미지는 이 요청의 대상이 아니다.
+- **로그인 전이거나 이메일 미인증이면 미리 올리지 않는다** — 지금처럼 등록할 때 안내한다. 계정 정보가 아직 안 왔을 때도 같다.
+- **등록하지 않은 이미지도 업로드 한도에 들어간다**(1분 10장, 한 시간 30장). 여러 번 고르고 빼면 빨리 찬다.
+- **등록하기 전에도 공개 주소가 생긴다** — 추측할 수 없는 주소지만 아는 사람은 열 수 있다. 빼면 지우고, 열어 본 적이 있으면
+  CloudFront에 최대 하루 남는다.
+- 상태는 React 밖(모듈의 `WeakMap`)에 있어 `useSyncExternalStore`로 구독한다. 스냅샷은 매번 같은 값이어야 해서
+  ([react.dev](https://react.dev/reference/react/useSyncExternalStore)) 상태들을 문자열 하나로 이어 비교한다.
 
 ### 올린 파일은 검사를 거쳐 공개된다(2026-12-16)
 
@@ -282,14 +326,17 @@ sequenceDiagram
     end
 ```
 
-- **기다리는 시간은 장당 약 2초다.** 서울 시험 환경에서 100장의 95%가 1.84초 안에 끝났다(2026-12-15 측정,
-  [계획](./plans/2026-12-15-image-upload-main.md)). 등록·답글은 임시 댓글이 먼저 보여 화면이 전과
-  같고, 댓글 수정과 프로필 사진은 저장 중 상태가 그만큼 길어진다.
+- **올리기 시작부터 주소를 받을 때까지 운영에서 5.7~6.0초 걸렸다.** 보안을 강화하기 전에는 1.4~2.1초(두 장은 3.0초)였다. 첫 업로드
+  요청과 댓글 요청이 서버에 닿은 시각의 차이를 운영 로그로 쟀고, 조건마다 표본이 1~4개다(2026-12-16,
+  [계획](./plans/2026-12-16-image-upload-on-select.md)). 검사 함수만의 시간은 서울 시험 환경에서 100장의 95%가 1.84초 안이었다
+  (2026-12-15, [계획](./plans/2026-12-15-image-upload-main.md)). 그래서 고르는 순간 시작한다(위 절).
 - **확인 요청이 잠깐 실패해도 이어서 확인한다** — 연결 끊김·5xx·429가 3번 잇따르면 그만둔다.
 - **통과한 이미지는 같은 폼에서 다시 올리지 않는다** — 5장 중 1장이 거절돼 다시 등록할 때 4장을 또 올리면 1분 한도(10장)에 바로 걸린다.
   모듈이 `File` 객체를 키로 기억하므로(`WeakMap`) 등록에 성공해 폼이 첨부를 비우면 함께 사라진다. 12시간이 지나면 새로 올린다. BE가
   24시간 동안 쓰이지 않은 이미지를 지우기 때문이다. 등록됐는지 모르는 채 끝나면(응답 없음·중복 거절) 바로 잊는다. 저장된 댓글을
-  목록에서 보고 지우면 이미지도 지워져, 다시 등록할 때 없는 주소를 쓰게 된다(`comment.queries.ts`의 `forgetUploadedImages`).
+  목록에서 보고 지우면 이미지도 지워져, 다시 등록할 때 없는 주소를 쓰게 된다(`comment.queries.ts`의 `forgetUploadedImages`). 댓글
+  수정과 프로필 저장도 결과를 모르면 잊는다(`account.queries.ts`). 저장됐을 수 있는 이미지를 빼거나 취소할 때 지우지 않게 하려는
+  것이다.
 - **로컬 개발 서버에서는 이미지를 올릴 수 없다** — 격리 버킷이 운영 사이트의 `PUT`만 받는다(CORS, infra `lib/image-upload.ts`). 브라우저가
   막은 요청은 연결 끊김과 구분되지 않아 "인터넷 연결을 확인하고…"가 뜬다. 화면 확인은 e2e 모킹으로 한다.
 
@@ -424,6 +471,8 @@ sequenceDiagram
 검증을 통과해 실제로 들어갔을 때만 바뀐 것으로 본다(`useImageAttachments`의 `onFilesAdded`, 2026-11-03
 [#491](https://github.com/BAECHAN/link-sphere_FE_NEW/issues/491) 6번). 전에는 첨부 핸들러를 부르기만 해도 지워, bmp처럼
 검증에 걸린 파일을 넣어도 고친 게 없는데 안내가 사라졌다. 이미지를 빼는 것은 지금처럼 바로 지운다.
+미리 올린 이미지가 거절된 안내는 예외다 — 제출하지 않아도 거절된 순간 같은 자리에 뜨고, 그 이미지를 뺄 때까지 남는다
+(`CommentUtil.resolveRejectedImageMessage`). 로그인이 풀렸다는 안내와 제출 실패 안내가 있으면 그것을 먼저 보인다.
 위치(버튼 바로 위)는 게시글 폼과 같은 자리로, 시안을 나란히 비교해 정했다
 (`docs/DECISIONS.md` 2026-10-06).
 
@@ -1150,6 +1199,7 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 바이트 스키마·전송량 추정       | `src/entities/comment/model/comment.schema.ts:8-15`, `comment.util.ts`의 `estimateCommentPayloadBytes`                                                                                                       |
 | 실패 원인 판정                  | `comment.util.ts`의 `isOutcomeUnknown`·`resolveSubmitError`, `error.util.ts`의 `ErrorUtil`                                                                                                                   |
 | 한글 기준 글자 수·카운터        | `comment.util.ts`의 `countHangulEquivalentChars`, `packages/ui/src/elements/CharacterCount.tsx`의 `CharacterCount`                                                                                           |
+| 고르는 순간 올리기·지우기       | `uploadImageAndGetUrl.ts`의 `startImageUpload`·`discardUploadedImages`, 부르는 곳은 두 폼 훅의 `onFilesAdded`와 `useImageAttachments.ts`의 `clearImage`·`discardAllImages`                                   |
 | 업로드 단계 실패 분류           | `src/shared/lib/upload/uploadImageAndGetUrl.ts`의 `toImageUploadError`, 문구는 `ErrorUtil.resolveImageUploadMessage`                                                                                         |
 | WAF 403 분류·문구               | `src/shared/api/client.ts:96-105`, `src/shared/lib/react-query/config/error-toast.ts`의 `resolveErrorToast`(`EDGE_BLOCKED` 분기)                                                                             |
 | 내 댓글 목록·카드               | `src/widgets/comment/my-comment-list/ui/MyCommentList.tsx:12-59`, `src/widgets/comment/my-comment-list/ui/MyCommentCard.tsx`의 `MyCommentCard`                                                               |
@@ -1728,9 +1778,12 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
   생긴다.
 - **해시 대상이 없으면 조용히 무시한다** — 삭제됐거나 목록에 없는 댓글로 들어오면
   `scrollToHashedComment`가 아무 안내 없이 끝난다(대상 요소를 못 찾으면 바로 `return`하는 `if (!target)` 가드).
-- **실패한 업로드의 파일은 바로 지우지 않는다** — 이미지 일부만 올라간 뒤 실패하거나 본 요청이
-  확정 실패하면 올라간 파일이 고아로 남는다. 다시 등록하면 그 파일을 쓰고, 그대로 떠나면 BE 정리 작업(4일마다, 24시간 지난
-  미참조 이미지)이 회수한다.
+- **빼거나 취소하지 않고 떠나면 올린 파일이 남는다** — 이미지를 고른 채 탭을 닫거나, 다른 화면으로 가거나, 답글 버튼을 다시 눌러 폼을 닫거나, 본 요청이 확정
+  실패한 채 떠나면 쓰이지 않는 파일이 남는다. BE 정리 작업(4일마다, 24시간 지난 미참조 이미지)이 회수한다. 남아 있는 동안 다시
+  등록하면 그 파일을 쓴다.
+- **검사 확인 요청이 겹치면 기록 없는 파일이 남을 수 있다**(2026-12-16, 코드로만 확인) — 두 확인 중 하나가 끝나고 이미지까지 지운
+  뒤에 다른 쪽의 복사가 늦게 끝나는 경우다. 화면은 확인을 하나씩 보내지만, 연결이 끊긴 뒤 다시 보낸 확인은 겹칠 수 있다. 재현하지
+  않았고 고치지 않았다.
 - **수정의 504는 결과 모름으로 다루지 않는다** — 다시 보내면 같은 내용으로 덮어쓸 뿐이라 일반
   실패 안내를 쓴다. 실제로는 저장됐는데 "수정하지 못했어요"가 보일 수 있다.
 - **글자 수는 전송 상한(7,500B)을 모른다**(2026-11-04) — 카운터는 본문 상한만 센다. 계산상 이미지 5장에 본문

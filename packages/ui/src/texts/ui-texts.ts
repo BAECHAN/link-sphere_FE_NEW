@@ -37,6 +37,8 @@ export interface UiTexts {
     hint: string;
     removeAt: (order: number) => string;
     imageAt: (order: number) => string;
+    uploadingAt: (order: number) => string;
+    rejectedAt: (order: number) => string;
   };
   dropTargetOverlay: {
     message: string;

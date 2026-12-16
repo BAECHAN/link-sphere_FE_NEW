@@ -3,7 +3,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { useImageAttachments } from '@/shared/hooks/useImageAttachments';
+import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { TEXTS } from '@/shared/config/texts';
+import { startImageUpload } from '@/shared/lib/upload/uploadImageAndGetUrl';
+import { useAuthStore } from '@/shared/store/auth.store';
+import { imageFile, mockUploadApi, UPLOAD_SETTLE } from '@/test/image-upload';
 
 /** File.size는 읽기 전용이라 실제 큰 버퍼를 만들지 않고 원하는 크기로 흉내낸다 */
 function fakeFile(name: string, sizeInBytes = 1024): File {
@@ -263,5 +267,82 @@ describe('useImageAttachments', () => {
       dispatchWindowFileDragEvent('drop');
     });
     expect(result.current.isDraggingOver).toBe(false);
+  });
+
+  describe('미리 올린 이미지', () => {
+    beforeEach(() => {
+      useAuthStore.getState().setAuth('token');
+    });
+
+    function renderWithUploaded(names: string[], options: { isSaving?: boolean } = {}) {
+      const { result } = renderHook(() =>
+        useImageAttachments({
+          maxCount: 5,
+          ...options,
+          onFilesAdded: (files) => files.forEach((file) => startImageUpload(file)),
+        })
+      );
+
+      act(() => {
+        result.current.addFiles(names.map(imageFile));
+      });
+
+      return result;
+    }
+
+    it('넣은 파일만 onFilesAdded로 넘기고, 올리는 중과 거절을 사진 순서대로 보인다', async () => {
+      mockUploadApi({ rejected: { 'b.png': SERVER_ERROR_CODE.INVALID_IMAGE } });
+      const result = renderWithUploaded(['a.png', 'b.png']);
+
+      expect(result.current.imageStatuses).toEqual(['uploading', 'uploading']);
+      expect(result.current.rejectedImage).toBeNull();
+
+      await waitFor(
+        () => expect(result.current.imageStatuses).toEqual([undefined, 'rejected']),
+        UPLOAD_SETTLE
+      );
+      expect(result.current.rejectedImage).toEqual({ index: 1, reason: 'unsupportedType' });
+    });
+
+    it('빼면 그 이미지만 서버에서 지운다', async () => {
+      const { remove } = mockUploadApi();
+      const result = renderWithUploaded(['a.png', 'b.png']);
+
+      act(() => result.current.clearImage(1));
+
+      await waitFor(() => expect(remove).toHaveBeenCalledExactlyOnceWith('b.png'), UPLOAD_SETTLE);
+      expect(result.current.images.map(({ name }) => name)).toEqual(['a.png']);
+    });
+
+    it('버리면 모두 지우고, 등록하려고 비우면 하나도 지우지 않는다', async () => {
+      const { remove } = mockUploadApi();
+      const registered = renderWithUploaded(['a.png']);
+      const discarded = renderWithUploaded(['b.png', 'c.png']);
+
+      act(() => {
+        registered.current.clearAllImages();
+        discarded.current.discardAllImages();
+      });
+
+      await waitFor(() => expect(remove).toHaveBeenCalledTimes(2), UPLOAD_SETTLE);
+      expect(remove.mock.calls.flat()).toEqual(['b.png', 'c.png']);
+      expect(registered.current.images).toEqual([]);
+      expect(discarded.current.images).toEqual([]);
+    });
+
+    it('저장 요청이 도는 중이면 빼거나 버려도 서버에서 지우지 않는다', async () => {
+      const { remove, complete } = mockUploadApi();
+      const result = renderWithUploaded(['a.png', 'b.png'], { isSaving: true });
+
+      act(() => result.current.clearImage(0));
+      act(() => result.current.discardAllImages());
+
+      await waitFor(() => expect(complete).toHaveBeenCalledTimes(2), UPLOAD_SETTLE);
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+      expect(result.current.images).toEqual([]);
+      expect(remove).not.toHaveBeenCalled();
+    });
   });
 });

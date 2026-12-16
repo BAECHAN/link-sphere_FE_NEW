@@ -26,9 +26,10 @@
 
 ```mermaid
 flowchart TD
-  Enter["계정 설정 페이지 진입"] --> Pick["아바타 파일 선택<br/>(선택 시 즉시 미리보기, 아직 업로드 안 함)"]
+  Enter["계정 설정 페이지 진입"] --> Pick["아바타 파일 선택<br/>즉시 미리보기 + 올리기 시작(도는 표시)"]
+  Pick -->|"서버가 사진을 거절"| Reject["원래 사진으로 되돌림 + 에러 토스트"]
   Pick --> Submit["저장 버튼 클릭<br/>입력칸·버튼 비활성화 + '저장 중...'"]
-  Submit --> Upload["실제 업로드 + PATCH /auth/account"]
+  Submit --> Upload["업로드가 남았으면 그만큼만 기다림<br/>→ PATCH /auth/account"]
   Upload -->|성공| Replace["서버 응답으로 폼 reset<br/>+ 연관 캐시 무효화(§6) + 성공 토스트"]
   Upload -->|실패| Rollback["캐시만 롤백 + 에러 토스트<br/>입력값·이미지 미리보기는 그대로"]
   Rollback --> Submit
@@ -71,11 +72,12 @@ Navbar 드롭다운에서 여는 모달이었는데, 계정 설정(`/my/account`
 
 ### API 엔드포인트
 
-| 메서드  | 경로                                | 설명                                                                                                                                       |
-| ------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PATCH` | `/auth/account`                     | 닉네임·이미지 URL 업데이트                                                                                                                 |
-| `POST`  | `/upload/image`                     | 파일을 올릴 주소(`uploadId`·`uploadUrl`) 발급 — 아바타 전용이 아니라 이미지 업로드 전반이 쓰는 범용 엔드포인트(`shared/api/upload.api.ts`) |
-| `POST`  | `/upload/image/{uploadId}/complete` | 검사가 끝났는지 확인. 통과하면 공개 주소(`publicUrl`)                                                                                      |
+| 메서드   | 경로                                | 설명                                                                                                                                       |
+| -------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PATCH`  | `/auth/account`                     | 닉네임·이미지 URL 업데이트                                                                                                                 |
+| `POST`   | `/upload/image`                     | 파일을 올릴 주소(`uploadId`·`uploadUrl`) 발급 — 아바타 전용이 아니라 이미지 업로드 전반이 쓰는 범용 엔드포인트(`shared/api/upload.api.ts`) |
+| `POST`   | `/upload/image/{uploadId}/complete` | 검사가 끝났는지 확인. 통과하면 공개 주소(`publicUrl`)                                                                                      |
+| `DELETE` | `/upload/image/{uploadId}`          | 올렸다가 다른 사진으로 바꾼 파일 지우기                                                                                                    |
 
 **PATCH /auth/account**
 
@@ -90,7 +92,8 @@ Navbar 드롭다운에서 여는 모달이었는데, 계정 설정(`/my/account`
 }
 ```
 
-**아바타 저장은 네 단계** — BE에 파일을 직접 올리는 엔드포인트는 없다(`shared/lib/upload/uploadImageAndGetUrl.ts`):
+**아바타 저장은 네 단계** — BE에 파일을 직접 올리는 엔드포인트는 없다(`shared/lib/upload/uploadImageAndGetUrl.ts`). 1~3단계는 사진을
+고르는 순간 시작하고 4단계만 저장할 때 한다:
 
 ```json
 // 1) POST /upload/image { "contentType": "image/webp", "size": 12345 }
@@ -104,19 +107,24 @@ Navbar 드롭다운에서 여는 모달이었는데, 계정 설정(`/my/account`
 // 4) publicUrl을 PATCH /auth/account의 image로 전송
 ```
 
-검사 과정과 기다리는 방식은 [`COMMENT.md`](./COMMENT.md) §5 "올린 파일은 검사를 거쳐 공개된다"가 정본이다.
+검사 과정과 기다리는 방식은 [`COMMENT.md`](./COMMENT.md) §5 "올린 파일은 검사를 거쳐 공개된다"가, 미리 올리고 지우는 규칙은 같은 절의
+"고르는 순간 올린다"가 정본이다.
 
 ### 저장 흐름 — 응답 대기 + 실패 시 입력값 유지
 
 §1 순서도의 각 단계가 실제로 어떻게 구현됐는지:
 
-1. **파일 선택 즉시 검증**(`handleAvatarChange`) — 업로드 시점까지 기다리지
-   않고 고르는 즉시 먼저 `isAllowedImageType`(`shared/lib/image/imageFormat.ts`)으로
+1. **파일 선택 즉시 검증하고 올리기 시작**(`handleAvatarChange`) — 먼저 `isAllowedImageType`(`shared/lib/image/imageFormat.ts`)으로
    형식을 확인해 허용 목록 밖이면 `TEXTS.validation.imageFileOnly` 토스트로 거부하고,
    이어서 `getImageFileSizeError`로 용량을 검사한다. 둘 다 통과하면
-   `objectURL`로 미리보기만 만들고(`pendingAvatar` 상태 — 파일과 그 blob URL을 한
-   묶음으로 둔다), 실제 업로드는 아직 하지 않는다. 다른 파일을 고르거나 화면을 떠나면
-   effect 정리 함수(`revokeReplacedAvatarPreview`)가 앞 blob URL을 해제한다.
+   `objectURL`로 미리보기를 만들고(`selectedAvatar` 상태 — 파일과 그 blob URL을 한
+   묶음으로 둔다) `accountApi.startAvatarUpload`로 올리기 시작한다. 올리는 동안 아바타를 어둡게 덮고
+   도는 표시를 보이며(`isUploadingAvatar`), 저장 버튼은 막지 않는다. 다른 파일을 고르면 앞 파일은 서버에서도
+   지운다. 다른 파일을 고르거나 화면을 떠나면 effect 정리 함수(`revokeReplacedAvatarPreview`)가 앞 blob URL을
+   해제한다.
+   **서버가 사진을 거절하면**(이미지가 아님·너무 큼·장면 너무 많음) 원래 사진으로 돌아가고 이유를 토스트로 알린다
+   (`notifyRejectedAvatar`). 형식이 틀린 파일을 골랐을 때와 같은 결과다. 저장하던 중에 거절되면 저장 실패 토스트와
+   `id`가 같아 하나만 보인다. 연결 끊김·한도처럼 잠깐의 실패는 알리지 않고 저장할 때 다시 올린다.
 2. **제출**(`onSubmit`) — `updateAccount({ nickname, image, file, previewUrl },
 { onSuccess, onError })`를 호출한다. 페이지를 떠나지 않으므로 콜백을
    `mutate()` 호출부에 직접 넘겨도 안전하다(컴포넌트가 언마운트되지 않는 한
@@ -127,7 +135,7 @@ Navbar 드롭다운에서 여는 모달이었는데, 계정 설정(`/my/account`
    "저장 중..."으로 바뀐다(Phase 1 버튼 컨벤션, `docs/FE-ARCHITECTURE.md` §10-A).
 4. **성공**(`useUpdateAccount`의 `onSubmit`에 넘긴 `onSuccess`) — 서버가 돌려준
    실제 값(실제 업로드 URL 포함)으로 폼을 `reset`해 dirty를 해제하고
-   `pendingAvatar`를 비운다. `useUpdateAccountMutation`의 `onSuccess`가 캐시를
+   `selectedAvatar`를 비운다. `useUpdateAccountMutation`의 `onSuccess`가 캐시를
    같은 값으로 교체하고 `handleAccountUpdateSuccess(queryClient)`(§6)로 연관
    캐시를 무효화하며, `meta.successMessage`로 전역 성공 토스트가 뜬다.
 5. **실패**(`onSubmit`에 넘긴 `onError`) — 아무것도 하지 않는다. 캐시는
@@ -140,7 +148,8 @@ Navbar 드롭다운에서 여는 모달이었는데, 계정 설정(`/my/account`
    토스트는 띄우지 않고 그 화면 위 로그인 창이 안내하며, 롤백은 계정 캐시가 남아
    있을 때만 한다 — 이 화면은 보호 경로라 만료돼도 캐시가 남으므로 되돌린다
    ([`AUTH.md`](./AUTH.md) §8-B·§8-I). 응답을 못 받으면 먼저 1번 더 보내고, 그래도 없으면 "처리됐는지
-   확인하지 못했어요" 안내와 함께 계정을 다시 받아 화면을 서버 값으로 맞춘다([`AUTH.md`](./AUTH.md) §8-J).
+   확인하지 못했어요" 안내와 함께 계정을 다시 받아 화면을 서버 값으로 맞춘다([`AUTH.md`](./AUTH.md) §8-J). 이때는 올린 사진을
+   잊어(`forgetUploadedImages`), 저장됐을 수 있는 사진을 화면이 지우라고 하거나 다시 쓰지 않게 한다.
 
 ### 닉네임 중복확인 — 디바운스 선제 검사
 
@@ -254,7 +263,8 @@ const logout = () => {
 | ----------------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------- |
 | `form`                                                            | `UseFormReturn<UpdateAccount>` | react-hook-form 인스턴스                                             |
 | `avatarPreview`                                                   | `string \| null`               | 현재 보여줄 아바타(선택한 파일의 objectURL 또는 계정 이미지)         |
-| `handleAvatarChange`                                              | `(file: File) => void`         | 파일 선택 시 즉시 검증 + 미리보기                                    |
+| `isUploadingAvatar`                                               | `boolean`                      | 고른 사진을 올리거나 검사하는 중 — 아바타 위 도는 표시               |
+| `handleAvatarChange`                                              | `(file: File) => void`         | 파일 선택 시 즉시 검증 + 미리보기 + 올리기 시작                      |
 | `onSubmit`                                                        | `() => void`                   | 폼 제출 핸들러                                                       |
 | `isPending`                                                       | `boolean`                      | mutation 진행 중                                                     |
 | `isCheckingNickname` / `isNicknameAvailable` / `hasNicknameError` | `boolean`                      | `NicknameStatus`(아래) 파생값                                        |
@@ -355,6 +365,10 @@ src/
 해제한다" 2개를 추가했다. 18개 모두 바꾼 코드와 바꾸기 전 코드 양쪽에서 통과했다(직접
 실행 — 바꾸기 전 코드는 `git show HEAD:<파일>`로 잠시 되돌려 돌렸다).
 
+2026-12-16 고르는 순간 올리기를 넣으며 미리 올리기·거절·재선택·미인증 테스트를 더했다. 이때 "409(닉네임 중복)로 실패하면 …"
+테스트가 실패를 확인하지 못하고 있던 것을 찾아 고쳤다 — `isPending`이 `false`가 되기를 기다렸는데 저장을 시작하기 전에도
+`false`라, 409가 오기 전에 6ms 만에 통과했다. 지금은 `true`가 된 것을 먼저 기다린다(단언은 그대로다).
+
 ## 9. 시행착오
 
 **e2e `getByLabel(..., { exact: true })`가 계속 실패했던 원인(2026-09-29)**:
@@ -381,8 +395,8 @@ src/
   `useRef<boolean>`(§6, `useUpdateAccount.ts`)
 - **`NicknameStatus`** — 닉네임 중복확인 상태(`'idle' | 'checking' |
 'available' | 'duplicate'`, `useUpdateAccount.ts` 로컬 타입)
-- **`pendingAvatar`** — 아직 업로드하지 않고 미리보기만 만든 선택된 파일과 그 blob URL
-  (`useState<{ file, previewUrl } | null>`, `useUpdateAccount.ts`)
+- **`selectedAvatar`** — 고른 파일과 그 blob URL(`useState<{ file, previewUrl } | null>`, `useUpdateAccount.ts`)
+- **`pendingAvatar`** — 저장할 사진. `selectedAvatar`에서 렌더 중에 파생하고, 서버가 거절했으면 `null`이라 원래 사진으로 돌아간다
 - **`nicknameResult`** — 마지막으로 중복확인을 마친 닉네임과 그 결과(`useUpdateAccount.ts`).
   화면의 `NicknameStatus`는 이 값과 지금 입력값으로 렌더 중에 파생한다
 - **`isDirty`** — React Hook Form의 `formState.isDirty`와 `pendingAvatar`

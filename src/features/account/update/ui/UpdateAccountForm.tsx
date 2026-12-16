@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { Camera } from 'lucide-react';
 import { Button } from '@baechan/ui/atoms/button';
+import { Spinner } from '@baechan/ui/atoms/spinner';
 import { FormInput } from '@baechan/ui/elements/form/FormInput';
 import { TooltipWrapper } from '@baechan/ui/elements/TooltipWrapper';
 import { TEXTS } from '@/shared/config/texts';
@@ -13,6 +14,7 @@ export function UpdateAccountForm() {
   const {
     form,
     avatarPreview,
+    isUploadingAvatar,
     handleAvatarChange,
     onSubmit,
     isPending,
@@ -47,23 +49,36 @@ export function UpdateAccountForm() {
     <FormProvider {...form}>
       <form onSubmit={onSubmit} className="space-y-6" noValidate>
         <div className="flex flex-col items-center gap-3">
-          <button
-            type="button"
-            className="relative rounded-full"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isPending}
-            aria-label={TEXTS.mypage.changeImage}
-          >
-            <UserAvatar
-              image={avatarPreview}
-              nickname={account?.nickname}
-              size="lg"
-              className="text-xl"
-            />
-            <div className="absolute inset-0 rounded-full bg-bg-overlay/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-              <Camera className="text-fg-on-overlay h-5 w-5" />
-            </div>
-          </button>
+          <div className="relative flex">
+            <button
+              type="button"
+              className="relative rounded-full"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isPending}
+              aria-label={TEXTS.mypage.changeImage}
+            >
+              <UserAvatar
+                image={avatarPreview}
+                nickname={account?.nickname}
+                size="lg"
+                className="text-xl"
+              />
+              {!isUploadingAvatar && (
+                <div className="absolute inset-0 rounded-full bg-bg-overlay/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                  <Camera className="text-fg-on-overlay h-5 w-5" />
+                </div>
+              )}
+            </button>
+            {/* 버튼 안에 두면 버튼 이름에 가려 화면 낭독기가 읽지 못한다. 클릭은 아래 버튼으로 지나간다 */}
+            {isUploadingAvatar && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-full bg-bg-overlay/40">
+                <Spinner
+                  aria-label={TEXTS.ariaLabels.avatarUploading}
+                  className="size-6 text-fg-on-overlay"
+                />
+              </div>
+            )}
+          </div>
           <span className="text-sm font-medium">{account?.nickname}</span>
           <input
             ref={fileInputRef}
