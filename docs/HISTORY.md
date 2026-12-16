@@ -1,3 +1,6 @@
+### 2026-12-16 (FE)
+- 폼 오류 메시지의 접근성을 개선하여 화면 낭독기가 입력 필드에서 즉시 인식하도록 수정 ([#741](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/741))
+
 ### 2026-12-16 (BE)
 - 이미지 업로드 성능 최적화: 첫 이미지에 대한 S3 사전 동작 처리 및 동시 복사 로직 도입 ([#241](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/241))
 
