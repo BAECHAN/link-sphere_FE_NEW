@@ -1,3 +1,6 @@
+### 2026-12-16 (BE)
+- AI 분석 프로세스의 동시성 제어 개선을 통해 게시글 수정 사항이 유실되지 않도록 데이터 정합성 확보 ([#243](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/243))
+
 ### 2026-12-16 (FE)
 - UI 컴포넌트 시스템 고도화: Atom 단위 컴포넌트 21종에 대한 문서화 완료 ([#742](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/742))
 
