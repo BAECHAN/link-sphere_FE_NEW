@@ -20,7 +20,7 @@ interface MarkdownContentProps {
 const URL_PATTERN = /(blob:https?:\/\/[^\s]+|https?:\/\/[^\s]+)/g;
 const TEXT_LINK_CLASS =
   'text-fg-informative hover:text-fg-informative/80 hover:underline transition-colors';
-// 업로드 허용 확장자(config/image-format.ts)를 모두 포함해야 한다 - 빠지면 올린 이미지가 링크로 보인다
+// 빠진 확장자의 이미지는 링크로 보인다. 새로 올린 이미지는 모두 webp 주소다. 나머지 확장자는 전에 올린 이미지와 본문에 넣은 이미지 링크를 위해 둔다
 const IMAGE_EXT_PATTERN = /\.(jpeg|jpg|gif|png|webp|avif|heic|heif|svg)(\?.*)?$/i;
 
 function isImageUrl(url: string): boolean {

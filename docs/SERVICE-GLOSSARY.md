@@ -391,7 +391,7 @@ flowchart TD
 - **우리는**: 공개 버킷 `comments`에 예전 댓글 이미지와 아바타가 있다.
 - **없으면**: 예전 댓글 이미지와 아바타를 보여 줄 수 없다.
 - **알아 둘 것**: 이미지 변환은 [공식 문서](https://supabase.com/docs/guides/storage/serving/image-transformations)상 Pro 이상의 기능인데 Free인 우리에게서 지금은 동작한다(2026-10-28 확인). 그래서 FE는 변환이 실패하면 원본 주소로 다시 받는다.
-- **정본**: [COMMENT](./COMMENT.md), [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 11·13장, 코드 [`upload.api.ts`](../src/shared/api/upload.api.ts), [`supabaseImage.ts`](../src/shared/lib/image/supabaseImage.ts)
+- **정본**: [COMMENT](./COMMENT.md), [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 11·13장, 코드 [`supabaseImage.ts`](../src/shared/lib/image/supabaseImage.ts)
 
 | 말          | 뜻                                                                                                                                                                                                                                              |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

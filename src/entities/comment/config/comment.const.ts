@@ -36,8 +36,8 @@ export const MAX_COMMENT_PAYLOAD_BYTES = 7_500;
 
 /**
  * 아직 업로드 전(File)이라 실제 URL을 모르는 이미지 1장의 전송 바이트 추정치.
- * 실제 URL 형식은 `<supabaseUrl>/storage/v1/object/public/comments/<uuid>.<ext>` -
- * 실측 150~160바이트대라 여유를 두고 200으로 잡는다.
+ * 새로 올린 이미지는 `https://linksphere.click/uploads/<uuid>.webp`로 74바이트다. 2026-12-16 전에 올린 Supabase
+ * 주소가 실측 150~160바이트대라 그때 여유를 두고 잡은 200을 그대로 쓴다.
  */
 export const ESTIMATED_IMAGE_URL_BYTES = 200;
 
