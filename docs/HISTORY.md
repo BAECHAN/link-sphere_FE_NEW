@@ -1,3 +1,7 @@
+### 2026-12-16 (FE)
+- 공용 컴포넌트 구조 고도화 및 명명 규칙 표준화
+  - 1.0.0 버전 릴리스를 대비하여 공용 컴포넌트의 명칭, 타입 정의, 스타일 시스템을 통합 및 리팩토링 ([#744](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/744))
+
 ### 2026-12-16 (BE)
 - 크롤링 프로세스 중 DB 커넥션 점유 문제를 해결하여 리소스 효율성 및 안정성 개선 ([#248](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/248))
 
