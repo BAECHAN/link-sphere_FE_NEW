@@ -1,3 +1,6 @@
+### 2026-12-16 (BE)
+- Flyway를 도입하여 데이터베이스 마이그레이션 스크립트에 버전 관리를 적용함으로써 인프라 안정성 및 배포 효율성 향상 ([#255](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/255))
+
 ### 2026-12-16 (FE)
 - 모달 종료 및 이미지 제거 시 발생하는 키보드 포커스 유실 문제 해결 ([#746](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/746))
 
