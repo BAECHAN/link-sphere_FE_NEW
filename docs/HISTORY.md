@@ -1,4 +1,9 @@
 ### 2026-12-16 (BE)
+- 데이터베이스 마이그레이션 절차 최적화 및 안정성 강화
+로그:
+- ci(infra): DB 구조를 바꾸는 SQL을 승인받아 실행한 뒤 코드를 배포함 ([#258](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/258))
+
+### 2026-12-16 (BE)
 - 게시글 카테고리 분류 실패 시에도 AI 요약 데이터가 정상적으로 저장되도록 로직 개선 ([#257](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/257))
 
 ### 2026-12-16 (FE)
