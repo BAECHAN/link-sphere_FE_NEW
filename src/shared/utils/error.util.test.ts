@@ -93,10 +93,65 @@ describe('ErrorUtil.resolveImageUploadMessage', () => {
     expect(ErrorUtil.resolveImageUploadMessage(error, 'save')).toBe(texts.save.storageUnavailable);
   });
 
-  it('Retry-After가 있으면 분 단위로 올림한 대기 시간을 넣는다', () => {
-    expect(
-      ErrorUtil.resolveImageUploadMessage(new ImageUploadError('rateLimited', 1380), 'save')
-    ).toBe(texts.save.imageRateLimitedIn(23));
+  // 승인된 문구(docs/plans/2026-12-15-image-upload-main.md "안내 문구")를 글자 그대로 본다
+  it.each([
+    [
+      new ImageUploadError('limitPerMinute', 38),
+      '이미지를 한꺼번에 많이 올려 잠시 멈췄어요. 1분에 10장까지 올릴 수 있어요. 약 40초 뒤 다시 등록해주세요.',
+    ],
+    [
+      new ImageUploadError('limitPerHour', 1380),
+      '이미지는 한 시간에 30장까지 올릴 수 있어요. 약 23분 뒤 다시 등록해주세요.',
+    ],
+    [
+      new ImageUploadError('busy'),
+      '지금 요청이 많아 이미지를 올리지 못했어요. 잠시 후 다시 등록해주세요.',
+    ],
+    [
+      new ImageUploadError('unsupportedType'),
+      '이 이미지는 올릴 수 없는 파일이에요. JPG·PNG·GIF·WEBP·AVIF만 올릴 수 있어요.',
+    ],
+    [
+      new ImageUploadError('tooManyFrames'),
+      '이 이미지는 장면이 너무 많아요. 1,000장면까지 올릴 수 있어요.',
+    ],
+    [
+      new ImageUploadError('tooLarge'),
+      '이 이미지는 크기가 너무 커요. 크기를 줄이거나 빼고 다시 등록해주세요.',
+    ],
+    [
+      new ImageUploadError('checkDelayed'),
+      '이미지 확인이 늦어지고 있어요. 잠시 후 다시 등록해주세요.',
+    ],
+  ])('$reason은 정한 문구로 안내하고, 저장하는 폼에서는 "저장"으로 끝맺는다', (error, message) => {
+    expect(ErrorUtil.resolveImageUploadMessage(error, 'register')).toBe(message);
+    expect(ErrorUtil.resolveImageUploadMessage(error, 'save')).toBe(
+      message.replace('다시 등록', '다시 저장')
+    );
+  });
+
+  it('순번이 있으면 몇 번째 이미지인지 알린다', () => {
+    const error = new ImageUploadError('unsupportedType');
+    error.position = 2;
+
+    expect(ErrorUtil.resolveImageUploadMessage(error, 'register')).toBe(
+      '2번째 이미지는 올릴 수 없는 파일이에요. JPG·PNG·GIF·WEBP·AVIF만 올릴 수 있어요.'
+    );
+  });
+
+  it.each([
+    [3, '약 10초 뒤'],
+    [50, '약 50초 뒤'],
+    [51, '약 1분 뒤'],
+    [60, '약 1분 뒤'],
+    [61, '약 2분 뒤'],
+    [undefined, '잠시 후'],
+  ])('남은 시간 %s초는 "%s"로 올림해 보여준다', (seconds, when) => {
+    const error = new ImageUploadError('limitPerMinute', seconds);
+
+    expect(ErrorUtil.resolveImageUploadMessage(error, 'register')).toBe(
+      texts.register.imageLimitPerMinute(when)
+    );
   });
 
   it('원인을 특정하지 못한 실패는 null - 호출부가 일반 문구를 고른다', () => {

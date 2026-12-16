@@ -171,7 +171,7 @@ entities/<entity>/api/
 모든 엔티티가 이 세 파일을 갖는다. 다만 `interaction`의 `keys.ts`는 자체 쿼리 키 없이 mutation 키와,
 요청이 실패했을 때 다른 엔티티 캐시를 다시 맞추는 핸들러(그 엔티티의 `@x` 공개 표면 경유)만 둔다.
 `upload`는 엔티티가 아니라 `shared/api/upload.api.ts`로 이동했다(용도별 정책 없이
-서명 URL 발급만 담당하는 범용 API라 entity가 아니었다). 상세는 FE-ARCHITECTURE.md
+업로드 요청만 담당하는 범용 API라 entity가 아니었다). 상세는 FE-ARCHITECTURE.md
 §3·§4 참고.
 
 ### Feature 폴더 구조 (표준형)

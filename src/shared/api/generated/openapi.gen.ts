@@ -850,6 +850,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/upload/image': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 이미지 업로드 시작
+     * @description 파일을 직접 올릴 주소를 준다(10분 유효). 실패: 400 INVALID_IMAGE · 400 IMAGE_TOO_LARGE · 429 UPLOAD_LIMIT_PER_MINUTE(회원당 1분 10장) · 429 UPLOAD_LIMIT_PER_HOUR(회원당 1시간 30장)
+     */
+    post: operations['createUpload'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/upload/image/{uploadId}/complete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 이미지 검사 결과 확인
+     * @description READY가 될 때까지 반복해서 부른다. 실패: 400 INVALID_IMAGE · 400 IMAGE_TOO_LARGE · 400 IMAGE_TOO_COMPLEX · 400 IMAGE_TOO_MANY_FRAMES · 404 UPLOADED_IMAGE_NOT_FOUND
+     */
+    post: operations['complete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/upload/signed-url': {
     parameters: {
       query?: never;
@@ -947,6 +987,20 @@ export interface components {
     };
     ApiResponseFolderResponse: {
       data: components['schemas']['FolderResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponseImageUploadResponse: {
+      data: components['schemas']['ImageUploadResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponseImageUploadStatusResponse: {
+      data: components['schemas']['ImageUploadStatusResponse'];
       message: string;
       /** Format: int32 */
       status: number;
@@ -1129,6 +1183,20 @@ export interface components {
       pinnedAt?: string | null;
       /** Format: int32 */
       sortOrder: number;
+    };
+    ImageUploadRequest: {
+      contentType: string;
+      /** Format: int64 */
+      size: number;
+    };
+    ImageUploadResponse: {
+      /** Format: uuid */
+      uploadId: string;
+      uploadUrl: string;
+    };
+    ImageUploadStatusResponse: {
+      publicUrl?: string | null;
+      status: string;
     };
     LinkMetadata: {
       description?: string | null;
@@ -2526,6 +2594,52 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ApiResponsePostLikeResponse'];
+        };
+      };
+    };
+  };
+  createUpload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ImageUploadRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseImageUploadResponse'];
+        };
+      };
+    };
+  };
+  complete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        uploadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseImageUploadStatusResponse'];
         };
       };
     };

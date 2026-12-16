@@ -215,6 +215,44 @@
         "required": ["data", "message", "status", "timestamp"],
         "type": "object"
       },
+      "ApiResponseImageUploadResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ImageUploadResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["data", "message", "status", "timestamp"],
+        "type": "object"
+      },
+      "ApiResponseImageUploadStatusResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ImageUploadStatusResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["data", "message", "status", "timestamp"],
+        "type": "object"
+      },
       "ApiResponseLinkPreviewResponse": {
         "properties": {
           "data": {
@@ -744,6 +782,44 @@
           }
         },
         "required": ["bookmarkCount", "id", "name", "sortOrder"],
+        "type": "object"
+      },
+      "ImageUploadRequest": {
+        "properties": {
+          "contentType": {
+            "type": "string"
+          },
+          "size": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": ["contentType", "size"],
+        "type": "object"
+      },
+      "ImageUploadResponse": {
+        "properties": {
+          "uploadId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "uploadUrl": {
+            "type": "string"
+          }
+        },
+        "required": ["uploadId", "uploadUrl"],
+        "type": "object"
+      },
+      "ImageUploadStatusResponse": {
+        "properties": {
+          "publicUrl": {
+            "type": ["string", "null"]
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": ["status"],
         "type": "object"
       },
       "LinkMetadata": {
@@ -3042,6 +3118,67 @@
         },
         "summary": "게시글 좋아요",
         "tags": ["좋아요·북마크"]
+      }
+    },
+    "/upload/image": {
+      "post": {
+        "description": "파일을 직접 올릴 주소를 준다(10분 유효). 실패: 400 INVALID_IMAGE · 400 IMAGE_TOO_LARGE · 429 UPLOAD_LIMIT_PER_MINUTE(회원당 1분 10장) · 429 UPLOAD_LIMIT_PER_HOUR(회원당 1시간 30장)",
+        "operationId": "createUpload",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageUploadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseImageUploadResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "이미지 업로드 시작",
+        "tags": ["업로드"]
+      }
+    },
+    "/upload/image/{uploadId}/complete": {
+      "post": {
+        "description": "READY가 될 때까지 반복해서 부른다. 실패: 400 INVALID_IMAGE · 400 IMAGE_TOO_LARGE · 400 IMAGE_TOO_COMPLEX · 400 IMAGE_TOO_MANY_FRAMES · 404 UPLOADED_IMAGE_NOT_FOUND",
+        "operationId": "complete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uploadId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseImageUploadStatusResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "이미지 검사 결과 확인",
+        "tags": ["업로드"]
       }
     },
     "/upload/signed-url": {

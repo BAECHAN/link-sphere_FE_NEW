@@ -35,14 +35,15 @@ function buildCsp(scriptHashes) {
   return [
     `default-src 'self'`,
     `script-src 'self' ${scriptHashes.join(' ')} https://client.rum.us-east-1.amazonaws.com`,
-    // dataplane.rum·supabase는 RUM 전송·업로드 서명 URL. firebaseinstallations·
+    // dataplane.rum은 RUM 전송, link-sphere-upload-quarantine은 이미지를 올리는 격리 S3 버킷(infra lib/image-upload.ts),
+    // supabase는 옛 업로드 서명 URL이다(PR 6에서 지운다). firebaseinstallations·
     // fcmregistrations는 로그인 직후 호출되는 firebase/messaging의 getToken()이
     // SDK 내부에서 직접 부르는 Firebase Installations/FCM 등록 API 도메인이다
     // (Firebase Web SDK 공식 동작 - https://firebase.google.com/docs/cloud-messaging/js/client
     // 는 이 도메인을 명시하진 않지만, SDK 소스에서 고정된 엔드포인트다). 빠지면
     // 로그인마다 FCM 토큰 등록이 CSP로 조용히 막힌다(fcm.ts의 catch가 콘솔 로그만
     // 남겨 겉으로 드러나지 않는다) - pr-review-toolkit 리뷰에서 발견.
-    `connect-src 'self' https://dataplane.rum.ap-northeast-1.amazonaws.com https://*.supabase.co https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com`,
+    `connect-src 'self' https://dataplane.rum.ap-northeast-1.amazonaws.com https://link-sphere-upload-quarantine.s3.ap-northeast-1.amazonaws.com https://*.supabase.co https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com`,
     // blob:은 업로드 전 미리보기 - 댓글 첨부 썸네일(useImageAttachments)·낙관적 댓글
     // 이미지(comment.queries)·프로필 사진 미리보기(useUpdateAccount)가 모두
     // URL.createObjectURL로 만든 blob: URL을 <img>에 넣는다. 처음 주입할 때(#242) 빠져

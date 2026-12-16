@@ -1,13 +1,10 @@
 /**
  * 업로드를 허용하는 이미지 형식(MIME → 업로드할 때 쓰는 확장자).
  *
- * 아래 다섯 곳이 이 목록을 함께 따라야 한다 - 어긋나면 FE가 받은 파일을 BE나 버킷이 거부해 사용자는
- * 원인 없이 "서버 오류"만 보게 된다(docs/plans/2026-10-05-image-upload-lifecycle.md).
+ * 아래 네 곳이 이 목록을 함께 따라야 한다 - 어긋나면 고를 때는 통과한 파일을 BE가 거부한다.
  * - FE 첨부(useImageAttachments)·아바타(useUpdateAccount): 이 목록 밖이면 고르는 즉시 안내
- * - FE 업로드 확장자(uploadImageAndGetUrl): 파일명이 아니라 MIME에서 뽑는다(.jfif·확장자 없는 파일 대응)
- * - BE `UploadService.ALLOWED_EXTENSIONS`: 이 표의 확장자를 모두 포함해야 한다
- * - Supabase 버킷 `allowed_mime_types`: 이 표의 키를 모두 포함해야 한다(대시보드·Storage API 설정,
- *   2026-10-05 기준 png·jpeg·jpg·gif·webp·avif·svg+xml)
+ * - BE `ImageUploadService`의 허용 형식: 이 표의 키를 모두 포함해야 한다
+ * - infra 검사 함수(`functions/image-processor/process.mjs`)의 허용 형식: 파일 내용으로 판정한다
  * - 렌더러(MarkdownContent·imageContent의 확장자 정규식): 이 표의 확장자를 모두 포함해야 한다
  *
  * SVG는 넣지 않는다 - 파일 안에 스크립트를 담을 수 있는 형식이다(2026-12-15 사용자 결정,

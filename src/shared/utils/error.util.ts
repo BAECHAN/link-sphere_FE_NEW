@@ -78,19 +78,38 @@ export class ErrorUtil {
     action: 'register' | 'save'
   ): string | null {
     const texts = TEXTS.messages.error.uploadSubmit;
+    const image = error.position ? texts.imageAt(error.position) : texts.image;
 
     if (error.reason === 'unsupportedType') {
-      return texts.imageUnsupportedType;
+      return texts.imageUnsupportedType(image);
+    }
+
+    if (error.reason === 'tooManyFrames') {
+      return texts.imageTooManyFrames(image);
     }
 
     if (error.reason === 'tooLarge') {
-      return texts[action].imageTooLarge;
+      return texts[action].imageTooLarge(image);
     }
 
-    if (error.reason === 'rateLimited') {
-      return error.retryAfterSeconds
-        ? texts[action].imageRateLimitedIn(Math.ceil(error.retryAfterSeconds / SECONDS_PER_MINUTE))
-        : texts[action].imageRateLimited;
+    if (error.reason === 'limitPerMinute') {
+      return texts[action].imageLimitPerMinute(
+        ErrorUtil.formatUploadRetryTime(error.retryAfterSeconds)
+      );
+    }
+
+    if (error.reason === 'limitPerHour') {
+      return texts[action].imageLimitPerHour(
+        ErrorUtil.formatUploadRetryTime(error.retryAfterSeconds)
+      );
+    }
+
+    if (error.reason === 'busy') {
+      return texts[action].imageServerBusy;
+    }
+
+    if (error.reason === 'checkDelayed') {
+      return texts[action].imageCheckDelayed;
     }
 
     if (error.reason === 'storageUnavailable') {
@@ -102,6 +121,21 @@ export class ErrorUtil {
     }
 
     return null;
+  }
+
+  // 안내한 때보다 일찍 누르면 또 막히므로 올림한다. 1분이 안 남았으면 10초 단위, 그보다 길면 분 단위다
+  private static formatUploadRetryTime(retryAfterSeconds: number | undefined): string {
+    const texts = TEXTS.messages.error.uploadSubmit;
+
+    if (!retryAfterSeconds) {
+      return texts.retrySoon;
+    }
+
+    const seconds = Math.ceil(retryAfterSeconds / 10) * 10;
+
+    return seconds < SECONDS_PER_MINUTE
+      ? texts.retryInSeconds(seconds)
+      : texts.retryInMinutes(Math.ceil(retryAfterSeconds / SECONDS_PER_MINUTE));
   }
 
   /**

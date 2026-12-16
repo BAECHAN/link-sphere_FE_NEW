@@ -41,10 +41,10 @@ function apiError(overrides: Partial<ApiErrorResponse>): ApiError {
 
 describe('CommentUtil.resolveSubmitError', () => {
   it.each([
-    [new ImageUploadError('unsupportedType'), UPLOAD.imageUnsupportedType],
-    [new ImageUploadError('tooLarge'), UPLOAD.register.imageTooLarge],
-    [new ImageUploadError('rateLimited', 1380), UPLOAD.register.imageRateLimitedIn(23)],
-    [new ImageUploadError('rateLimited'), UPLOAD.register.imageRateLimited],
+    [new ImageUploadError('unsupportedType'), UPLOAD.imageUnsupportedType('이 이미지는')],
+    [new ImageUploadError('tooLarge'), UPLOAD.register.imageTooLarge('이 이미지는')],
+    [new ImageUploadError('limitPerHour', 1380), UPLOAD.register.imageLimitPerHour('약 23분 뒤')],
+    [new ImageUploadError('busy'), UPLOAD.register.imageServerBusy],
     [new ImageUploadError('storageUnavailable'), UPLOAD.register.storageUnavailable],
     [new ImageUploadError('network'), UPLOAD.register.network],
     [new ImageUploadError('failed'), MESSAGES.createFailed],
@@ -54,13 +54,7 @@ describe('CommentUtil.resolveSubmitError', () => {
 
   it('수정 폼은 업로드 단계 실패 안내를 "저장" 문구로 끝맺는다', () => {
     expect(CommentUtil.resolveSubmitError(new ImageUploadError('tooLarge'), 'update')).toBe(
-      UPLOAD.save.imageTooLarge
-    );
-  });
-
-  it('업로드 한도의 대기 시간은 분 단위로 올림한다(61초 → 2분)', () => {
-    expect(CommentUtil.resolveSubmitError(new ImageUploadError('rateLimited', 61), 'reply')).toBe(
-      UPLOAD.register.imageRateLimitedIn(2)
+      UPLOAD.save.imageTooLarge('이 이미지는')
     );
   });
 

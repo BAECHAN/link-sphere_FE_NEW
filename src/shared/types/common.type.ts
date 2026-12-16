@@ -100,14 +100,25 @@ export class SessionExpiredError extends Error {
 }
 
 /**
- * 이미지 업로드 단계(서명 URL 발급 → 스토리지 PUT)에서 실패한 원인.
- * - unsupportedType·tooLarge: 그 이미지를 바꾸면 해결된다
- * - rateLimited: 우리 서버의 업로드 한도(시간당 30회). retryAfterSeconds가 함께 온다
- * - storageUnavailable: 스토리지 혼잡(429)·장애(5xx)
+ * 이미지 업로드 단계(주소 발급 → 스토리지 PUT → 검사 결과 확인)에서 실패한 원인.
+ * - unsupportedType·tooManyFrames·tooLarge: 그 이미지를 바꾸면 해결된다
+ * - limitPerMinute·limitPerHour: 회원당 업로드 한도. retryAfterSeconds가 함께 온다
+ * - busy: 우리 서버가 바쁘다(한도 코드가 아닌 429) - 사용자가 많이 올린 탓이 아니다
+ * - checkDelayed: 올렸지만 검사가 제때 끝나지 않았다
+ * - storageUnavailable: 스토리지 혼잡·장애(5xx)
  * - failed: 원인을 특정하지 못했다
  */
 export type ImageUploadFailureReason =
-  'unsupportedType' | 'tooLarge' | 'rateLimited' | 'storageUnavailable' | 'network' | 'failed';
+  | 'unsupportedType'
+  | 'tooManyFrames'
+  | 'tooLarge'
+  | 'limitPerMinute'
+  | 'limitPerHour'
+  | 'busy'
+  | 'checkDelayed'
+  | 'storageUnavailable'
+  | 'network'
+  | 'failed';
 
 /**
  * 이미지 업로드 단계의 실패. 본 요청(댓글 등록 등)을 보내기 전이라 그 글은 저장되지 않았다 - 같은
@@ -116,8 +127,10 @@ export type ImageUploadFailureReason =
  */
 export class ImageUploadError extends Error {
   reason: ImageUploadFailureReason;
-  /** reason이 rateLimited일 때 서버가 준 Retry-After(초) */
+  /** reason이 limitPerMinute·limitPerHour일 때 서버가 준 Retry-After(초) */
   retryAfterSeconds?: number;
+  /** 화면에 보이는 첨부 순서로 몇 번째 이미지인지(1부터). 첨부가 한 장뿐이면 없다 */
+  position?: number;
 
   constructor(reason: ImageUploadFailureReason, retryAfterSeconds?: number) {
     super(`Image upload failed: ${reason}`);
