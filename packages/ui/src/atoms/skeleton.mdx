@@ -1,0 +1,61 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import * as SkeletonStories from './skeleton.stories';
+
+<Meta of={SkeletonStories} />
+
+# Skeleton
+
+<ComponentStatus />
+
+내용을 불러오는 동안 들어올 자리를 회색 칸으로 미리 보여 줘요.
+
+<Canvas of={SkeletonStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { Skeleton } from '@baechan/ui/atoms/skeleton';
+
+<Skeleton className="h-4 w-48" />;
+```
+
+크기와 모양은 `className`으로 정해요.
+
+## 예제
+
+### 글 여러 줄
+
+<Canvas of={SkeletonStories.Text} />
+
+### 사진과 글
+
+여러 개를 들어올 내용과 같은 모양으로 놓아요.
+
+<Canvas of={SkeletonStories.CardPlaceholder} />
+
+## 가이드라인
+
+- **들어올 내용과 크기를 맞춰요.** 다르면 내용이 나타날 때 화면이 밀려요.
+- **모양을 미리 알 수 없거나 짧은 처리를 기다릴 때는 [Spinner](?path=/docs/shared-ui-atoms-spinner--docs)를 써요.** 한 자리에 둘을 함께 보이지 않아요.
+
+  |           | `Skeleton`                      | `Spinner`                   |
+  | --------- | ------------------------------- | --------------------------- |
+  | 알려 줌   | 무엇이 들어올지                 | 지금 처리하고 있다는 것     |
+  | 쓰는 자리 | 목록, 본문처럼 모양이 정해진 곳 | 버튼 안, 모양을 모르는 화면 |
+
+- **금방 끝나는 일에는 띄우지 않아요.** 잠깐 떴다 사라지면 깜빡임으로 보여요. [DelayedFallback](?path=/docs/shared-ui-elements-delayedfallback--docs)으로 감싸면 조금 기다렸다 보여 줘요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 화면 낭독기가 읽지 않아요. 칸마다 멈추지 않아요.
+
+**쓰는 쪽에서 할 것**
+
+- 불러오는 중이라는 것을 따로 알려요. `<Spinner className="sr-only" />`를 하나 함께 두면 화면에는 보이지 않고 화면 낭독기에는 "불러오는 중"으로 전해져요.
+
+## 속성
+
+따로 정한 속성은 없고, 받은 속성을 `<div>`에 그대로 전달해요.

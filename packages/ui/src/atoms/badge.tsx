@@ -24,13 +24,16 @@ const badgeVariants = cva(
   }
 );
 
-export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
+export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
+  /**
+   * 배지의 종류를 정해요.
+   * @default default
+   */
+  variant?: VariantProps<typeof badgeVariants>['variant'];
+}
 
-/**
- * 누를 수 없는 작은 라벨(작성자 표시, 자동 태그 등). 누르는 칩은 `ActionChip`·`FilterChip`을 쓴다
- * (docs/FE-ARCHITECTURE.md §18).
- */
+// 이름을 나눈 기준은 docs/FE-ARCHITECTURE.md §18
+/** 누를 수 없는 작은 라벨이에요. 누르는 칩은 `ActionChip`이나 `FilterChip`을 써요. */
 const Badge = forwardRef<HTMLDivElement, BadgeProps>(({ className, variant, ...props }, ref) => (
   <div ref={ref} className={cn(badgeVariants({ variant }), className)} {...props} />
 ));

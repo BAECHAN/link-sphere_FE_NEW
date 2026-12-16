@@ -1,0 +1,51 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { LabeledDivider } from './labeled-divider';
+import * as LabeledDividerStories from './labeled-divider.stories';
+
+<Meta of={LabeledDividerStories} />
+
+# LabeledDivider
+
+<ComponentStatus />
+
+가운데에 글이 든 가로 구분선이에요. 선 아래 내용이 무엇인지 짧게 알려 줘요.
+
+<Canvas of={LabeledDividerStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { LabeledDivider } from '@baechan/ui/atoms/labeled-divider';
+
+<LabeledDivider>메일이 안 왔나요</LabeledDivider>;
+```
+
+## 예제
+
+### 두 방법 나누기
+
+놓인 자리의 폭을 꽉 채우고, 글을 뺀 나머지 폭을 양쪽 선이 똑같이 나눠 가져요.
+
+<Canvas of={LabeledDividerStories.BetweenButtons} />
+
+## 가이드라인
+
+- **글은 짧게 적어요.** 길어지면 선이 보이지 않을 만큼 짧아져요.
+- **글이 필요 없으면 [Divider](?path=/docs/shared-ui-atoms-divider--docs)를 써요.**
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 양쪽 선은 읽지 않고 가운데 글만 읽어요.
+
+**쓰는 쪽에서 할 것**
+
+- 이 글은 제목으로 읽히지 않아요. 제목이 필요한 자리면 `<h2>` 같은 제목 요소를 따로 둬요.
+
+## 속성
+
+아래에 없는 속성은 `<div>`에 그대로 전달돼요.
+
+<ArgTypes of={LabeledDivider} />

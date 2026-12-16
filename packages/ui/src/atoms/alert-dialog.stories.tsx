@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useRef, useState } from 'react';
 import {
   AlertDialog,
   AlertDialogTrigger,
@@ -13,34 +14,50 @@ import { Button } from '@baechan/ui/atoms/button';
 const meta = {
   title: 'Shared/UI/Atoms/AlertDialog',
   component: AlertDialog,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
 } satisfies Meta<typeof AlertDialog>;
 
 /* eslint-disable import/no-default-export */
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * role="alertdialog" — 응답이 필요한 확인창 전용. 바깥(오버레이) 클릭으로는 닫히지 않고
- * ESC·닫기 버튼으로 닫힌다. 앱에서는 전역 확인창(`GlobalAlertDialogs.tsx`)이 이 atom을 쓴다
- * (docs/DECISIONS.md 2026-09-30).
- */
-export const Default: Story = {
-  render: () => (
-    <AlertDialog>
+function DeletePostDialog({ showCloseButton }: { showCloseButton?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="outline">Delete</Button>
+        <Button variant="outline">글 삭제</Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="sm:max-w-[400px]">
+      <AlertDialogContent
+        className="sm:max-w-[400px]"
+        showCloseButton={showCloseButton}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          cancelRef.current?.focus();
+        }}
+      >
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete this post?</AlertDialogTitle>
-          <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+          <AlertDialogTitle>글을 삭제할까요?</AlertDialogTitle>
+          <AlertDialogDescription>삭제한 글은 되돌릴 수 없어요.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <Button variant="outline">Delete</Button>
-          <Button>Cancel</Button>
+          <Button ref={cancelRef} variant="outline" onClick={() => setOpen(false)}>
+            취소
+          </Button>
+          <Button onClick={() => setOpen(false)}>삭제</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  ),
+  );
+}
+
+// 취소가 왼쪽 흰색이고 열릴 때 초점을 받는다 - 확인 창의 기본 규칙(docs/DECISIONS.md 2026-11-19)
+export const Default: Story = {
+  render: () => <DeletePostDialog />,
+};
+
+export const WithoutCloseButton: Story = {
+  render: () => <DeletePostDialog showCloseButton={false} />,
 };

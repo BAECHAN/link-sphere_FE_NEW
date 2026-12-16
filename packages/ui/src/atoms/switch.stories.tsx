@@ -1,13 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Switch } from '@baechan/ui/atoms/switch';
 import { useState } from 'react';
+import { Label } from '@baechan/ui/atoms/label';
+import { Switch } from '@baechan/ui/atoms/switch';
 
 const SwitchWithState = (args: React.ComponentProps<typeof Switch>) => {
   const [checked, setChecked] = useState(false);
+
   return (
     <div className="flex items-center gap-2">
-      <Switch id="airplane-mode" checked={checked} onCheckedChange={setChecked} {...args} />
-      <label htmlFor="airplane-mode">Airplane mode</label>
+      <Switch id="push" checked={checked} onCheckedChange={setChecked} {...args} />
+      <Label htmlFor="push">푸시 알림 받기</Label>
     </div>
   );
 };
@@ -15,7 +17,7 @@ const SwitchWithState = (args: React.ComponentProps<typeof Switch>) => {
 const meta = {
   title: 'Shared/UI/Atoms/Switch',
   component: Switch,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     checked: {
       control: 'boolean',
@@ -38,7 +40,7 @@ export const Checked: Story = {
   render: (args) => (
     <div className="flex items-center gap-2">
       <Switch id="checked" {...args} checked />
-      <label htmlFor="checked">Checked</label>
+      <Label htmlFor="checked">켜진 설정</Label>
     </div>
   ),
 };
@@ -47,7 +49,7 @@ export const Disabled: Story = {
   render: () => (
     <div className="flex items-center gap-2">
       <Switch id="disabled" disabled />
-      <label htmlFor="disabled">Disabled</label>
+      <Label htmlFor="disabled">켤 수 없는 설정</Label>
     </div>
   ),
 };
@@ -56,7 +58,7 @@ export const DisabledChecked: Story = {
   render: () => (
     <div className="flex items-center gap-2">
       <Switch id="disabled-checked" disabled checked />
-      <label htmlFor="disabled-checked">Disabled Checked</label>
+      <Label htmlFor="disabled-checked">끌 수 없는 설정</Label>
     </div>
   ),
 };

@@ -19,11 +19,14 @@ const featuredIconVariants = cva(
   }
 );
 
-export interface FeaturedIconProps
-  extends
-    Omit<React.ComponentPropsWithoutRef<'div'>, 'children'>,
-    VariantProps<typeof featuredIconVariants> {
+export interface FeaturedIconProps extends Omit<React.ComponentPropsWithoutRef<'div'>, 'children'> {
+  /** 원 안에 그릴 [lucide](https://lucide.dev) 아이콘 컴포넌트예요. `<Mail />`이 아니라 `Mail`을 넘겨요. */
   icon: LucideIcon;
+  /**
+   * 원과 아이콘의 색을 뜻에 맞춰 정해요.
+   * @default info
+   */
+  variant?: VariantProps<typeof featuredIconVariants>['variant'];
 }
 
 const FeaturedIcon = forwardRef<HTMLDivElement, FeaturedIconProps>(

@@ -1,0 +1,147 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSubTrigger,
+} from './dropdown-menu';
+import * as DropdownMenuStories from './dropdown-menu.stories';
+
+<Meta of={DropdownMenuStories} />
+
+# DropdownMenu
+
+<ComponentStatus />
+
+버튼을 누르면 할 수 있는 일을 목록으로 펼쳐 보여 줘요. 수정, 공유, 삭제처럼 화면에 늘 꺼내 두지 않아도 되는 동작을 모아 둘 때 써요.
+
+<Canvas of={DropdownMenuStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@baechan/ui/atoms/dropdown-menu';
+import { Button } from '@baechan/ui/atoms/button';
+
+<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="outline">글 메뉴</Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent align="start">
+    <DropdownMenuItem onSelect={edit}>수정</DropdownMenuItem>
+    <DropdownMenuItem variant="destructive" onSelect={remove}>
+      삭제
+    </DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>;
+```
+
+여러 조각을 엮어 만들어요.
+
+| 조각                                                                                        | 맡은 일                                                                                        |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `DropdownMenu`                                                                              | 전체를 감싸고 열림 상태를 가져요                                                               |
+| `DropdownMenuTrigger`                                                                       | 누르면 메뉴를 열어요. `asChild`로 `Button`을 감싸요                                            |
+| `DropdownMenuContent`                                                                       | 펼쳐지는 목록이에요                                                                            |
+| `DropdownMenuItem`                                                                          | 누르면 동작하는 항목이에요                                                                     |
+| `DropdownMenuCheckboxItem`                                                                  | 켜고 끄는 항목이에요                                                                           |
+| `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`                                           | 여러 값 가운데 하나를 고르는 묶음과 항목이에요                                                 |
+| `DropdownMenuLabel`, `DropdownMenuGroup`, `DropdownMenuSeparator`                           | 작은 제목, 묶음, 구분선이에요                                                                  |
+| `DropdownMenuShortcut`                                                                      | 항목 오른쪽 끝의 단축키 글자예요. 보여 주기만 하고 키를 눌렀을 때의 동작은 연결하지 않아요     |
+| `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`, `DropdownMenuPortal` | 항목 안에서 한 번 더 펼치는 메뉴예요. `DropdownMenuPortal`이 `DropdownMenuSubContent`를 감싸요 |
+
+## 예제
+
+### 묶고 나누기
+
+성격이 다른 항목은 구분선으로 나눠요.
+
+<Canvas of={DropdownMenuStories.Groups} />
+
+### 켜고 끄는 항목
+
+<Canvas of={DropdownMenuStories.Checkboxes} />
+
+### 하나만 고르는 항목
+
+<Canvas of={DropdownMenuStories.RadioGroup} />
+
+### 한 번 더 펼치기
+
+<Canvas of={DropdownMenuStories.SubMenu} />
+
+### 코드로 여닫기
+
+`open`과 `onOpenChange`를 넘기면 열림 상태를 직접 가질 수 있어요.
+
+<Canvas of={DropdownMenuStories.Controlled} />
+
+## 가이드라인
+
+- **폼에서 값을 고르는 자리면 [Select](?path=/docs/shared-ui-atoms-select--docs)를 써요.** 메뉴는 동작과 이동, `Select`는 값 고르기예요.
+- **⋮ 버튼으로 여는 메뉴면 [KebabMenu](?path=/docs/shared-ui-elements-kebabmenu--docs)를 써요.** 버튼까지 만들어져 있어요.
+- **자주 쓰는 것을 맨 위에, 삭제는 맨 아래에 둬요.** 삭제처럼 되돌리기 어려운 항목은 `variant="destructive"`로 빨갛게 보여요.
+- **항목의 글은 짧게, 할 일로 적어요.** "수정", "주소 복사"처럼요.
+- **아이콘은 모두 넣거나 모두 빼요.** 일부에만 있으면 글자의 시작 자리가 어긋나요.
+- **항목이 일곱 개를 넘으면 묶어서 나눠요.**
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 버튼에서 Enter, Space, 아래 화살표로 열고 첫 항목에 초점이 가요.
+- 위아래 화살표로 옮겨 다녀요. 막힌 항목은 건너뛰어요.
+- 하위 메뉴는 오른쪽 화살표로 열고 왼쪽 화살표로 닫아요.
+- Esc로 닫으면 초점이 버튼으로 돌아가요.
+- 메뉴 바깥을 누르면 메뉴만 닫히고, 그 자리에 있던 것은 눌리지 않아요.
+
+**쓰는 쪽에서 할 것**
+
+- 아이콘만 든 버튼으로 열면 `aria-label`로 이름을 적어요.
+- `DropdownMenuShortcut`의 글자는 항목 이름에 이어서 읽혀요. 실제로 듣는 단축키만 적어요.
+
+## 속성
+
+`DropdownMenuShortcut`은 보여 줄 단축키 글자를 `children`으로 받아요. 그 밖에 여기 없는 조각은 받은 속성을 [Radix의 같은 조각](https://www.radix-ui.com/primitives/docs/components/dropdown-menu)에 그대로 전달해요.
+
+### DropdownMenu
+
+<ArgTypes of={DropdownMenu} />
+
+### DropdownMenuContent
+
+<ArgTypes of={DropdownMenuContent} />
+
+### DropdownMenuItem
+
+<ArgTypes of={DropdownMenuItem} />
+
+### DropdownMenuCheckboxItem
+
+<ArgTypes of={DropdownMenuCheckboxItem} />
+
+### DropdownMenuRadioGroup
+
+<ArgTypes of={DropdownMenuRadioGroup} />
+
+### DropdownMenuRadioItem
+
+<ArgTypes of={DropdownMenuRadioItem} />
+
+### DropdownMenuLabel
+
+<ArgTypes of={DropdownMenuLabel} />
+
+### DropdownMenuSubTrigger
+
+<ArgTypes of={DropdownMenuSubTrigger} />

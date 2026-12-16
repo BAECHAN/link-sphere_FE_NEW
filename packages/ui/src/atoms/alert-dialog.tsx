@@ -21,7 +21,21 @@ const CLOSE_FOCUS_RING =
   // eslint-disable-next-line custom-tailwind/semantic-color-kind -- 링 간격은 선이 아니라 창 바탕을 비워 보이게 하는 칸이라 창 바탕색과 같아야 한다
   'ring-offset-bg-layer-floating focus:outline-none focus:ring-2 focus:ring-stroke-focus-ring focus:ring-offset-2';
 
-const AlertDialog = AlertDialogPrimitive.Root;
+interface AlertDialogProps extends React.ComponentPropsWithoutRef<
+  typeof AlertDialogPrimitive.Root
+> {
+  /** 열림 상태예요. 넘기면 여닫는 일을 쓰는 쪽이 맡아요. `onOpenChange`와 함께 써요. */
+  open?: boolean;
+  /**
+   * 처음 그릴 때의 열림 상태예요. 여닫는 일을 `AlertDialog`에 맡길 때만 써요.
+   * @default false
+   */
+  defaultOpen?: boolean;
+  /** 열리거나 닫히려 할 때 불려요. 새 열림 상태를 받아요. */
+  onOpenChange?: (open: boolean) => void;
+}
+
+const AlertDialog: React.FC<AlertDialogProps> = AlertDialogPrimitive.Root;
 
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 
@@ -47,6 +61,10 @@ AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName;
 type AlertDialogContentProps = React.ComponentPropsWithoutRef<
   typeof AlertDialogPrimitive.Content
 > & {
+  /**
+   * 오른쪽 위의 닫기 버튼을 보여요.
+   * @default true
+   */
   showCloseButton?: boolean;
 };
 

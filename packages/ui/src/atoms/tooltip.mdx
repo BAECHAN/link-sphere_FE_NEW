@@ -1,0 +1,97 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { Tooltip, TooltipContent, TooltipProvider } from './tooltip';
+import * as TooltipStories from './tooltip.stories';
+
+<Meta of={TooltipStories} />
+
+# Tooltip
+
+<ComponentStatus />
+
+마우스를 올리거나 키보드로 초점을 옮기면 짧은 설명이 떠요. 아이콘만 든 버튼이 무엇을 하는지 알려 줄 때 써요.
+
+<Canvas of={TooltipStories.Default} />
+
+## 쓰는 법
+
+앱의 맨 바깥을 `TooltipProvider`로 한 번 감싸요. 없으면 오류가 나요.
+
+```tsx
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@baechan/ui/atoms/tooltip';
+import { Button } from '@baechan/ui/atoms/button';
+import { Bookmark } from 'lucide-react';
+
+<TooltipProvider>
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <Button size="icon" aria-label="저장">
+        <Bookmark />
+      </Button>
+    </TooltipTrigger>
+    <TooltipContent>저장</TooltipContent>
+  </Tooltip>
+</TooltipProvider>;
+```
+
+| 조각              | 맡은 일                                                           |
+| ----------------- | ----------------------------------------------------------------- |
+| `TooltipProvider` | 안에 든 모든 툴팁이 뜨기까지 기다리는 시간을 함께 정해요          |
+| `Tooltip`         | 툴팁 하나의 열림 상태를 가져요                                    |
+| `TooltipTrigger`  | 마우스를 올리거나 초점을 받는 요소예요. `asChild`로 버튼을 감싸요 |
+| `TooltipContent`  | 떠오르는 설명이에요                                               |
+
+## 예제
+
+### 뜨는 쪽
+
+`side`로 골라요. 자리가 모자라면 반대쪽에 떠요.
+
+<Canvas of={TooltipStories.Sides} />
+
+### 단축키와 함께
+
+<Canvas of={TooltipStories.WithShortcut} />
+
+### 긴 글
+
+폭은 글만큼 늘어나요. `className`에 `max-w-60`처럼 적으면 줄이 바뀌어요.
+
+<Canvas of={TooltipStories.WithLongContent} />
+
+## 가이드라인
+
+- **꼭 알아야 하는 내용은 넣지 않아요.** 폰처럼 손가락으로 누르는 화면에서는 뜨지 않아요. 화면에 늘 보이는 글로 적어요.
+- **막힌 버튼의 이유를 알려 줄 때는 [TooltipWrapper](?path=/docs/shared-ui-elements-tooltipwrapper--docs)를 써요.** 막힌 버튼은 마우스와 초점을 받지 못해서 `Tooltip`으로는 뜨지 않아요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 키보드로 초점이 오면 기다리지 않고 바로 뜨고, Esc로 닫혀요.
+- 툴팁의 글은 버튼의 설명으로 읽혀요.
+
+**쓰는 쪽에서 할 것**
+
+- 아이콘만 든 버튼에는 툴팁이 있어도 `aria-label`을 적어요. 툴팁은 이름이 아니라 덧붙는 설명이에요.
+
+## 속성
+
+`TooltipTrigger`는 따로 정한 속성이 없고, 받은 속성을 `<button>`에 그대로 전달해요.
+
+### TooltipProvider
+
+<ArgTypes of={TooltipProvider} />
+
+### Tooltip
+
+<ArgTypes of={Tooltip} />
+
+### TooltipContent
+
+<ArgTypes of={TooltipContent} />

@@ -1,0 +1,54 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import * as KbdStories from './kbd.stories';
+
+<Meta of={KbdStories} />
+
+# Kbd
+
+<ComponentStatus />
+
+키보드 키를 글 옆에 작게 보여 줘요.
+
+<Canvas of={KbdStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { Kbd, KbdGroup } from '@baechan/ui/atoms/kbd';
+
+<KbdGroup>
+  <Kbd>⌘</Kbd>
+  <Kbd>K</Kbd>
+</KbdGroup>;
+```
+
+## 예제
+
+### 함께 누르는 키
+
+키마다 `Kbd`로 감싸고 `KbdGroup`으로 묶으면 간격이 맞춰져요.
+
+<Canvas of={KbdStories.Combination} />
+<Canvas of={KbdStories.ComplexCombination} />
+
+### 한 칸에 쓰기
+
+자리가 좁으면 한 `Kbd` 안에 이어 적어요.
+
+<Canvas of={KbdStories.Command} />
+
+## 가이드라인
+
+- **터치 기기에서는 숨겨요.** 키보드가 없는 화면에 단축키가 보이면 쓸 수 없는 안내가 돼요. `className="pointer-coarse:hidden"`을 적어요.
+- **보여 주기만 해요.** 키를 눌렀을 때의 동작은 따로 만들어야 해요.
+
+## 접근성
+
+**쓰는 쪽에서 할 것**
+
+- 키 이름도 글로 읽혀요. 버튼 안에 두면 버튼 이름에 이어서 읽히니, 원하지 않으면 `aria-hidden="true"`를 줘요.
+
+## 속성
+
+`Kbd`와 `KbdGroup` 모두 따로 정한 속성이 없고, 받은 속성을 `<kbd>`에 그대로 전달해요.

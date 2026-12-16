@@ -4,7 +4,7 @@ import { LinkThumbnail } from '@baechan/ui/atoms/link-thumbnail';
 const meta = {
   title: 'Shared/UI/Atoms/LinkThumbnail',
   component: LinkThumbnail,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     src: { control: 'text' },
     alt: { control: 'text' },
@@ -32,7 +32,7 @@ export const Default: Story = {
   },
 };
 
-// src가 없으면 og:image가 없는 게시글이다 - 영역을 통째로 감춘다
+// src가 없으면 대표 이미지가 없는 링크다 - 영역을 통째로 감춘다
 export const NoSource: Story = {
   args: {
     src: null,

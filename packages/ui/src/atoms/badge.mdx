@@ -1,0 +1,72 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { Badge } from './badge';
+import * as BadgeStories from './badge.stories';
+
+<Meta of={BadgeStories} />
+
+# Badge
+
+<ComponentStatus />
+
+분류나 상태를 한눈에 보여 주는 작은 라벨이에요. 누를 수 없어요.
+
+<Canvas of={BadgeStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { Badge } from '@baechan/ui/atoms/badge';
+
+<Badge variant="secondary">개발</Badge>;
+```
+
+## 예제
+
+### 종류
+
+`variant`로 골라요.
+
+<Canvas of={BadgeStories.AllVariants} />
+
+| `variant`     | 언제 쓰나요                                                    |
+| ------------- | -------------------------------------------------------------- |
+| `default`     | 가장 눈에 띄어야 할 때. 글쓴이 표시                            |
+| `secondary`   | 목록에서 여러 번 되풀이돼 눈에 덜 띄어야 할 때. 분류, 태그     |
+| `destructive` | 거절, 실패처럼 나쁜 상태                                       |
+| `outline`     | 바탕색 없이 테두리로만 구분할 때. `default`보다 눈에 덜 띄어요 |
+
+### 아이콘
+
+아이콘을 글자 앞에 넣으면 크기와 간격이 맞춰져요.
+
+<Canvas of={BadgeStories.WithIcon} />
+
+## 가이드라인
+
+- **누르는 라벨이 필요하면 칩을 써요.** 모양이 비슷해도 누를 수 있으면 다른 부품이에요.
+
+  | 누르면                 | 쓸 부품                                                       |
+  | ---------------------- | ------------------------------------------------------------- |
+  | 아무 일도 없어요       | `Badge`                                                       |
+  | 켜지거나 꺼져요        | [FilterChip](?path=/docs/shared-ui-elements-filterchip--docs) |
+  | 이동하거나 동작을 해요 | [ActionChip](?path=/docs/shared-ui-elements-actionchip--docs) |
+
+- **글은 짧게 적어요.** 줄이 바뀌지 않아서 긴 글은 옆으로 늘어나요.
+- **한 대상에 한두 개만 붙여요.** 많아지면 무엇이 중요한지 알아보기 어려워요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 안에 든 글을 그대로 읽어요. Tab 키로는 멈추지 않아요.
+
+**쓰는 쪽에서 할 것**
+
+- 색만으로 뜻을 전하지 않아요. "거절됨"처럼 상태를 글로 적어요.
+
+## 속성
+
+아래에 없는 속성은 `<div>`에 그대로 전달돼요.
+
+<ArgTypes of={Badge} />
