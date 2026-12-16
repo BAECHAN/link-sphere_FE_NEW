@@ -1,0 +1,76 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../../.storybook/ComponentStatus';
+import { FormCheckboxGroup } from './FormCheckboxGroup';
+import * as FormCheckboxGroupStories from './FormCheckboxGroup.stories';
+
+<Meta of={FormCheckboxGroupStories} />
+
+# FormCheckboxGroup
+
+<ComponentStatus />
+
+여러 항목을 골라 배열 값 하나로 모으는 체크박스 묶음이에요. [React Hook Form](https://react-hook-form.com)과 연결돼 있어요.
+
+<Canvas of={FormCheckboxGroupStories.Default} />
+
+## 쓰는 법
+
+`useForm`으로 만든 폼을 `FormProvider`로 감싸요. 처음 값은 빈 배열로 둬요.
+
+```tsx
+import { FormProvider, useForm } from 'react-hook-form';
+import { FormCheckboxGroup } from '@baechan/ui/elements/form/FormCheckboxGroup';
+
+const INTERESTS = [
+  { value: 'tech', label: '기술' },
+  { value: 'design', label: '디자인' },
+];
+
+function InterestForm() {
+  const form = useForm({ defaultValues: { interests: [] as string[] } });
+
+  return (
+    <FormProvider {...form}>
+      <form onSubmit={form.handleSubmit(save)} noValidate>
+        <FormCheckboxGroup name="interests" label="관심 분야" options={INTERESTS} />
+      </form>
+    </FormProvider>
+  );
+}
+```
+
+`interests`에는 `['tech', 'design']`처럼 고른 항목의 `value`가 누른 순서대로 들어가요.
+
+## 예제
+
+### 오류
+
+<Canvas of={FormCheckboxGroupStories.WithError} />
+
+### 막힌 상태
+
+`disabled`는 모든 항목을 함께 막아요. 하나씩 막을 수는 없어요.
+
+<Canvas of={FormCheckboxGroupStories.Disabled} />
+
+## 가이드라인
+
+- **하나만 고를 때는 [Select](?path=/docs/shared-ui-atoms-select--docs)를 써요.** 이 부품은 여러 개를 고를 수 있어요.
+- **켜고 끄는 값 하나뿐이면 [FormCheckbox](?path=/docs/shared-ui-elements-form-formcheckbox--docs)를 써요.**
+- **항목 이름은 짧게 적어요.** 한 줄에 두 개씩, 640px부터는 세 개씩 놓여요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 항목마다 Tab 키로 멈추고 Space로 켜고 꺼요. 항목의 글을 눌러도 바뀌어요.
+
+**쓰는 쪽에서 할 것**
+
+- 묶음의 `label`과 오류 글은 항목과 이어져 있지 않아요. 화면 낭독기는 항목에서 "기술"만 읽고 무엇을 고르는 묶음인지 알리지 않아요. `<fieldset>`으로 감싸고 `<legend className="sr-only">관심 분야</legend>`를 넣어요.
+
+## 속성
+
+아래에 없는 속성은 받지 않아요. 자리를 바꾸려면 다른 요소로 감싸요.
+
+<ArgTypes of={FormCheckboxGroup} />

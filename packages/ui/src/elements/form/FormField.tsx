@@ -1,7 +1,7 @@
 import { get, useFormState, type FieldError } from 'react-hook-form';
 import { Label } from '@baechan/ui/atoms/label';
 import { RequiredMark } from '@baechan/ui/atoms/required-mark';
-import { PropsWithChildren } from 'react';
+import type { ReactNode } from 'react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { FORM_FIELD_RECIPE } from '@baechan/ui/recipes/FormField.recipe.gen';
 import {
@@ -9,24 +9,40 @@ import {
   resolveFormFieldMessage,
 } from '@baechan/ui/lib/form/form-field-message';
 
-export interface FormFieldProps extends PropsWithChildren {
+export interface FormFieldProps {
+  /** 폼에서 이 칸을 가리키는 이름이에요. 이름표가 이 이름을 `id`로 가진 요소와 이어져요. */
   name: string;
+  /** 입력 요소 위의 이름표예요. */
   label?: string;
-  /** true면 라벨 옆에 필수 표시(*)를 붙인다 - 실제 "필수" 안내는 input의 required 속성이 담당 */
+  /**
+   * 이름표 옆에 별표를 붙여요. 화면 낭독기에 알리려면 안에 든 입력 요소에도 `required`를 줘요.
+   * @default false
+   */
   required?: boolean;
+  /** 묶음 전체를 감싸는 요소에 더할 클래스예요. */
   className?: string;
+  /** 입력 요소 아래의 안내 글이에요. 검증 오류가 있으면 그 자리에 오류 글이 대신 나와요. */
   description?: string;
-  /** description을 성공(초록) 톤으로 강조한다 - 기본은 muted */
+  /**
+   * 안내 글의 종류를 정해요. `success`는 확인이 끝났음을 초록색으로 알려요.
+   * @default default
+   */
   descriptionVariant?: 'default' | 'success';
-  /** description/에러가 없을 때도 줄 높이를 미리 확보해, 메시지가 나타나고 사라질 때
-   * 아래 요소(제출 버튼 등)가 밀리지 않게 한다 */
+  /**
+   * 안내 글이 없을 때도 한 줄 높이를 비워 둬요. 글이 나타날 때 아래 요소가 밀리지 않아요.
+   * @default false
+   */
   reserveDescriptionSpace?: boolean;
-  /** true면 RHF 필드 에러 문구를 그리지 않는다 - 호출자가 children으로 자체 안내(예: 비밀번호
-   * 조건 체크리스트)를 그려 같은 에러를 두 번 보여주지 않게 할 때 쓴다. 에러 자체(제출 차단,
-   * 첫 에러 포커스)는 그대로 동작한다 */
+  /**
+   * 검증에 걸려도 오류 글을 그리지 않아요. 같은 내용을 안에서 따로 알릴 때 써요. 제출은 그대로 막혀요.
+   * @default false
+   */
   hideErrorMessage?: boolean;
+  /** 이름표와 안내 글 사이에 둘 입력 요소예요. */
+  children?: ReactNode;
 }
 
+/** 입력 요소 하나에 이름표, 안내 글, 오류 글을 붙이는 틀이에요. */
 export const FormField = ({
   name,
   label,

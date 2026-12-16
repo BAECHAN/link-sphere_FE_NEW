@@ -6,10 +6,21 @@ import {
 } from '@baechan/ui/elements/dialog/image-viewer/ImageViewer';
 import { Button } from '@baechan/ui/atoms/button';
 
+// 바깥 주소 대신 그림을 직접 넣는다 - 문서와 테스트가 다른 사이트의 상태에 흔들리지 않는다
+const LANDSCAPE = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675"><rect width="1200" height="675" fill="#c7d2fe"/><circle cx="600" cy="337" r="200" fill="#4f46e5"/></svg>'
+)}`;
+const PORTRAIT = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="900" height="1600"><rect width="900" height="1600" fill="#bbf7d0"/><circle cx="450" cy="800" r="200" fill="#15803d"/></svg>'
+)}`;
+const SQUARE = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000"><rect width="1000" height="1000" fill="#fde68a"/><circle cx="500" cy="500" r="200" fill="#b45309"/></svg>'
+)}`;
+
 const meta = {
   title: 'Shared/UI/Elements/Dialog/ImageViewer',
   component: ImageViewer,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   args: {
     open: false,
     images: [],
@@ -63,11 +74,11 @@ export const Landscape: Story = {
     <ControlledViewer
       images={[
         {
-          src: 'https://picsum.photos/seed/link-sphere-landscape/1200/675',
-          alt: '가로형 샘플 이미지',
+          src: LANDSCAPE,
+          alt: '가로로 긴 그림',
         },
       ]}
-      openLabel="가로형 이미지 확대"
+      openLabel="가로로 긴 이미지 보기"
     />
   ),
 };
@@ -77,36 +88,34 @@ export const Portrait: Story = {
     <ControlledViewer
       images={[
         {
-          src: 'https://picsum.photos/seed/link-sphere-portrait/900/1600',
-          alt: '세로형 샘플 이미지(긴 스크린샷)',
+          src: PORTRAIT,
+          alt: '세로로 긴 그림',
         },
       ]}
-      openLabel="세로형 이미지 확대 (긴 스크린샷)"
+      openLabel="세로로 긴 이미지 보기"
     />
   ),
 };
 
-/**
- * 여러 장 - 이전/다음 버튼과 좌우 화살표 키로 넘긴다. 순서는 쓰는 쪽의 상태다.
- */
+// 여러 장 - 이전/다음 버튼과 좌우 화살표 키로 넘긴다. 순서는 쓰는 쪽의 상태다
 export const Gallery: Story = {
   render: () => (
     <ControlledViewer
       images={[
         {
-          src: 'https://picsum.photos/seed/link-sphere-landscape/1200/675.jpg',
-          alt: '가로형 샘플 이미지',
+          src: LANDSCAPE,
+          alt: '가로로 긴 그림',
         },
         {
-          src: 'https://picsum.photos/seed/link-sphere-portrait/900/1600.jpg',
-          alt: '세로형 샘플 이미지',
+          src: PORTRAIT,
+          alt: '세로로 긴 그림',
         },
         {
-          src: 'https://picsum.photos/seed/link-sphere-square/1000/1000.jpg',
-          alt: '정사각형 샘플 이미지',
+          src: SQUARE,
+          alt: '정사각형 그림',
         },
       ]}
-      openLabel="여러 장 확대"
+      openLabel="여러 장 보기"
     />
   ),
 };

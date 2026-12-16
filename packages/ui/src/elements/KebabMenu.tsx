@@ -9,28 +9,33 @@ import {
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 
 export interface KebabMenuProps {
+  /** 화면 낭독기가 읽을 버튼의 이름이에요. */
   'aria-label': string;
+  /** 메뉴에 넣을 항목이에요. `DropdownMenuItem`을 넣어요. */
   children: ReactNode;
-  /** 메뉴 항목 안 `DropdownMenuContent`에 붙는 클래스 */
+  /** 펼쳐지는 메뉴에 더할 클래스예요. 버튼에는 `triggerClassName`을 써요. */
   className?: string;
-  /** 트리거 버튼에 붙는 클래스 — 위치 커스텀(예: absolute) 등에 사용 */
+  /** ⋮ 버튼에 더할 클래스예요. 자리를 바꿀 때 써요. */
   triggerClassName?: string;
-  /** true면 평소엔 숨겼다가 부모의 `group` hover·열림·키보드 포커스 때 보인다. 주 입력이
-   * 터치(pointer: coarse)면 hover가 없어 항상 보인다. 부모 요소에 `group` 클래스가 있어야
-   * 동작한다(FolderSidebar.tsx의 `.group` 선례 참고) */
+  // 부모 `group` 선례: FolderSidebar.tsx
+  /**
+   * `true`면 버튼을 숨겨 뒀다가 감싸는 요소에 마우스를 올리거나, 키보드 초점이 오거나, 메뉴가 열렸을 때 보여요. 감싸는
+   * 요소에 `group` 클래스가 있어야 해요. 손가락으로 누르는 기기에서는 늘 보여요.
+   * @default false
+   */
   hoverReveal?: boolean;
+  /** 열림 상태예요. 넘기면 여닫는 일을 쓰는 쪽이 맡아요. `onOpenChange`와 함께 써요. */
   open?: boolean;
+  /** 열리거나 닫히려 할 때 불려요. 새 열림 상태를 받아요. */
   onOpenChange?: (open: boolean) => void;
-  /** 메뉴가 닫히는 애니메이션까지 끝난 뒤 불린다(Radix `DropdownMenuContent`의 `onCloseAutoFocus`) */
+  /** 메뉴가 닫히고 초점을 돌려주기 직전에 불려요. `event.preventDefault()`를 부르면 초점을 버튼으로 돌려주지 않아요. */
   onCloseAutoFocus?: (event: Event) => void;
 }
 
-/**
- * ⋮ 트리거 + DropdownMenu 셸을 감싼 compound 컴포넌트. PostCard·FolderSidebar·
- * MobileFolderList가 각자 구현하던 거의 같은 마크업(ghost 아이콘 버튼 + MoreVertical +
- * DropdownMenu)을 통합했다(2026-09-29, docs/DECISIONS.md 참고). 메뉴 항목(수정·삭제·
- * 이름변경 등)은 도메인마다 달라 여기서 정의하지 않고 children으로 호출부가 채운다.
- */
+// PostCard·FolderSidebar·MobileFolderList가 각자 구현하던 거의 같은 마크업(ghost 아이콘 버튼 + MoreVertical +
+// DropdownMenu)을 통합했다(2026-09-29, docs/DECISIONS.md 참고). 메뉴 항목(수정·삭제·이름변경 등)은 도메인마다 달라
+// 여기서 정의하지 않고 children으로 호출부가 채운다.
+/** ⋮ 버튼을 누르면 펼쳐지는 메뉴예요. */
 export function KebabMenu({
   'aria-label': ariaLabel,
   children,

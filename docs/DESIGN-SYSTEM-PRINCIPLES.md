@@ -870,8 +870,8 @@ flowchart TD
 3. 스토리의 접근성 검사를 통과한다(`.storybook/preview.tsx:44`의 `a11y.test: 'error'`).
 4. 부품 문서가 있다(틀: [`FE-ARCHITECTURE.md`](./FE-ARCHITECTURE.md) §18 "부품 문서").
 
-**지금 패키지 부품은 모두 `Experimental`이다**(2026-12-15, 3a PR 6). 넷째 조건인 부품 문서를 4단계에서 쓰고 있다. 문서를 먼저 쓴
-부품도 1.0.0을 낼 때 모두 함께 `Ready`로 올린다([4단계 계획](./plans/2026-12-16-design-system-docs-stage4.md)). 앱 전용
+**지금 패키지 부품은 모두 `Experimental`이다**(2026-12-15, 3a PR 6). 넷째 조건인 부품 문서는 4단계 PR 3에서 54개를
+모두 썼다(2026-12-16). 1.0.0을 낼 때 모두 함께 `Ready`로 올린다([4단계 계획](./plans/2026-12-16-design-system-docs-stage4.md)). 앱 전용
 부품에는 상태를 붙이지 않는다. 다른 프로젝트가 쓰지 않아 알릴 상대가 없다.
 
 **적는 자리와 보이는 자리**
@@ -985,7 +985,7 @@ flowchart TD
 | `FormCheckboxGroup`       | `packages/ui/src/elements/form/FormCheckboxGroup.tsx`                 | 범용    | 보조: 타입 `SelectOptionType`                                                                                                                                                                 | 보조 모듈과 함께 옮긴다                                                               |
 | `FormInput`               | `packages/ui/src/elements/form/FormInput.tsx`                         | 범용    | —                                                                                                                                                                                             | 없음                                                                                  |
 | `FormInputPassword`       | `packages/ui/src/elements/form/FormInputPassword.tsx`                 | 범용    | —                                                                                                                                                                                             | 없음                                                                                  |
-| `FormField`               | `packages/ui/src/elements/form/_base/FormField.tsx`                   | 범용    | —                                                                                                                                                                                             | 없음                                                                                  |
+| `FormField`               | `packages/ui/src/elements/form/FormField.tsx`                         | 범용    | —                                                                                                                                                                                             | 없음                                                                                  |
 
 ### 5.3 layouts (2개)
 

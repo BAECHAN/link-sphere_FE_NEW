@@ -1,12 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { TooltipWrapper } from '@baechan/ui/elements/TooltipWrapper';
 import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
 import { Button } from '@baechan/ui/atoms/button';
+import { Input } from '@baechan/ui/atoms/input';
+import { Toaster } from '@baechan/ui/atoms/sonner';
 
 const meta = {
   title: 'Shared/UI/Elements/TooltipWrapper',
   component: TooltipWrapper,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   decorators: [
     (Story) => (
       <TooltipProvider>
@@ -20,9 +23,9 @@ const meta = {
     className: { control: 'text' },
   },
   args: {
-    content: 'This is a tooltip',
-    disabled: false,
-    children: <Button variant="outline">Hover me</Button>,
+    content: '제목을 먼저 적어 주세요.',
+    disabled: true,
+    children: <Button disabled>등록</Button>,
   },
 } satisfies Meta<typeof TooltipWrapper>;
 
@@ -35,24 +38,29 @@ export const Default: Story = {};
 export const NoTooltip: Story = {
   args: {
     content: '',
+    disabled: false,
+    children: <Button>등록</Button>,
   },
 };
 
-export const WithDisabledButton: Story = {
-  args: {
-    content: 'This action is not available',
-    disabled: true,
-    children: (
-      <Button variant="outline" disabled>
-        Disabled Button
-      </Button>
-    ),
-  },
-};
+// 이유가 있을 때만 막고 알린다. 손가락으로 누르면 토스트로 뜨므로 Toaster를 함께 둔다
+function ReasonByInputStory() {
+  const [title, setTitle] = useState('');
+  const reason = title.trim() === '' ? '제목을 먼저 적어 주세요.' : '';
 
-export const WithTextContent: Story = {
-  args: {
-    content: 'Tooltip with longer descriptive text',
-    children: <span className="underline decoration-dotted cursor-help">Hover for info</span>,
-  },
+  return (
+    <form noValidate className="flex w-80 gap-2" onSubmit={(event) => event.preventDefault()}>
+      <Toaster />
+      <Input aria-label="제목" value={title} onChange={(event) => setTitle(event.target.value)} />
+      <TooltipWrapper content={reason} disabled={reason !== ''}>
+        <Button type="submit" disabled={reason !== ''}>
+          등록
+        </Button>
+      </TooltipWrapper>
+    </form>
+  );
+}
+
+export const ReasonByInput: Story = {
+  render: () => <ReasonByInputStory />,
 };

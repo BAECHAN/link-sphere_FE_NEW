@@ -1,0 +1,47 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import * as BackToTopButtonStories from './BackToTopButton.stories';
+
+<Meta of={BackToTopButtonStories} />
+
+# BackToTopButton
+
+<ComponentStatus />
+
+긴 화면을 내렸을 때 오른쪽 아래에 나타나는, 맨 위로 가는 버튼이에요. 300px 넘게 내리면 나타나고 다시 올라가면 사라져요.
+
+<Canvas of={BackToTopButtonStories.Default} story={{ inline: false, height: '320px' }} />
+
+## 쓰는 법
+
+페이지에 하나만 둬요. 어디에 적어도 화면 오른쪽 아래에 떠요.
+
+```tsx
+import { BackToTopButton } from '@baechan/ui/elements/BackToTopButton';
+
+<BackToTopButton />;
+```
+
+## 예제
+
+위 미리보기 안을 아래로 내리면 버튼이 나타나요. 누르면 부드럽게 맨 위로 올라가요.
+
+## 가이드라인
+
+- **페이지 전체가 스크롤되는 화면에 써요.** 창의 스크롤만 봐요. 안쪽 상자만 따로 스크롤되는 화면에서는 나타나지 않아요.
+- **오른쪽 아래를 비워 둬요.** 좁은 화면에서는 아래에서 80px, 768px부터는 24px 위에 떠요. 자리는 바꿀 수 없어요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 화면 낭독기가 "맨 위로"로 읽어요. 글은 `UiTextsProvider`에서 바꿀 수 있어요.
+- 기기에서 동작 줄이기를 켜 두면 움직임 없이 바로 올라가요.
+
+**쓰는 쪽에서 할 것**
+
+- 키보드로 누르면 버튼이 사라지면서 초점도 함께 사라져요. 맨 위에서 이어서 움직여야 하는 화면이면 초점을 옮길 곳을 따로 정해요.
+
+## 속성
+
+받는 속성이 없어요.

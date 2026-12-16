@@ -6,7 +6,7 @@ import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
 const meta = {
   title: 'Shared/UI/Elements/ToggleButton',
   component: ToggleButton,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     variant: {
       control: 'select',
@@ -34,16 +34,17 @@ function CountingToggleButton() {
       <ToggleButton
         variant="ghost"
         size="icon"
+        aria-pressed={isOn}
         onClick={() => {
           setIsOn((prev) => !prev);
           setCount((prev) => prev + 1);
         }}
       >
         {isOn ? <EyeOff /> : <Eye />}
-        <span className="sr-only">표시 전환</span>
+        <span className="sr-only">미리보기</span>
       </ToggleButton>
       <span className="text-sm text-fg-neutral-muted">
-        더블클릭해도 한 번만 바뀐다 — 전환 횟수: {count}
+        더블클릭해도 한 번만 바뀌어요. 바뀐 횟수: {count}
       </span>
     </div>
   );

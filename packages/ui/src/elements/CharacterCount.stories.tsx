@@ -6,11 +6,11 @@ import { Textarea } from '@baechan/ui/atoms/textarea';
 const meta = {
   title: 'Shared/UI/Elements/CharacterCount',
   component: CharacterCount,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   args: {
     current: 0,
     max: 2000,
-    suffix: '자 · 한글 기준',
+    suffix: '자',
   },
 } satisfies Meta<typeof CharacterCount>;
 
@@ -32,14 +32,12 @@ export const OverLimit: Story = {
   args: { current: 2016 },
 };
 
-/** 넘었을 때 이유 문구와 한 줄에 놓는 모양 - CommentForm·CommentEditForm이 이렇게 쓴다 */
+// 넘었을 때 이유 문구와 한 줄에 놓는 모양 - CommentForm·CommentEditForm이 이렇게 쓴다
 export const BesideReason: Story = {
   args: { current: 2016 },
   render: (args) => (
     <div className="flex items-start gap-2">
-      <p className="min-w-0 flex-1 text-xs text-fg-critical">
-        댓글은 한글 2,000자까지 작성할 수 있어요.
-      </p>
+      <p className="min-w-0 flex-1 text-xs text-fg-critical">댓글은 2,000자까지 쓸 수 있어요.</p>
       <CharacterCount {...args} className="ml-auto shrink-0" />
     </div>
   ),
@@ -52,7 +50,7 @@ function CharacterCountWithTextarea() {
   return (
     <div className="space-y-2">
       <Textarea
-        aria-label="댓글을 작성하세요..."
+        aria-label="댓글"
         aria-describedby={countId}
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -63,7 +61,7 @@ function CharacterCountWithTextarea() {
   );
 }
 
-/** 입력칸의 aria-describedby가 글자 수를 가리켜 포커스할 때 함께 읽힌다 */
+// 입력칸의 aria-describedby가 글자 수를 가리켜 포커스할 때 함께 읽힌다
 export const WithTextarea: Story = {
   render: () => <CharacterCountWithTextarea />,
 };

@@ -1,0 +1,56 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { AuthLayout } from './AuthLayout';
+import * as AuthLayoutStories from './AuthLayout.stories';
+
+<Meta of={AuthLayoutStories} />
+
+# AuthLayout
+
+<ComponentStatus />
+
+로그인이나 가입처럼 내용 하나만 있는 화면을 가운데에 놓아요. 화면 전체를 바탕색으로 채워요.
+
+<Canvas of={AuthLayoutStories.Default} story={{ inline: false, height: '560px' }} />
+
+## 쓰는 법
+
+```tsx
+import { AuthLayout } from '@baechan/ui/layouts/AuthLayout';
+
+<AuthLayout>
+  <div className="mx-auto w-full max-w-sm rounded-lg bg-bg-layer-default p-8 shadow-s2">
+    <h1 className="text-screen-title">로그인</h1>
+    <LoginForm />
+  </div>
+</AuthLayout>;
+```
+
+안에 넣는 내용의 폭은 쓰는 쪽이 정해요. 정하지 않으면 화면 폭을 따라 1920px까지 늘어나요. 카드 모양도 그려 주지 않아요.
+
+## 예제
+
+### 버튼만 있는 화면
+
+<Canvas of={AuthLayoutStories.WithCard} story={{ inline: false, height: '420px' }} />
+
+## 가이드라인
+
+- **화면 전체에 하나만 써요.** 높이가 적어도 화면만큼이라 위아래에 다른 내용을 두면 스크롤이 생겨요.
+- **메뉴나 목록이 함께 있는 화면에는 쓰지 않아요.**
+- **화면 전체가 오류이면 [ErrorLayout](?path=/docs/shared-ui-layouts-errorlayout--docs)을 써요.**
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 배치만 잡아요. 안에 넣은 내용을 그대로 읽어요.
+
+**쓰는 쪽에서 할 것**
+
+- 화면 제목을 `<h1>`로 넣어요. 이 부품은 제목을 그리지 않아요.
+- 본문 영역을 알리려면 `<main>`으로 감싸요.
+
+## 속성
+
+<ArgTypes of={AuthLayout} />

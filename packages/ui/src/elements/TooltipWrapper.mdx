@@ -1,0 +1,68 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { TooltipWrapper } from './TooltipWrapper';
+import * as TooltipWrapperStories from './TooltipWrapper.stories';
+
+<Meta of={TooltipWrapperStories} />
+
+# TooltipWrapper
+
+<ComponentStatus />
+
+막힌 버튼을 감싸서 왜 막혔는지 알려요. 마우스를 올리면 툴팁으로, 손가락으로 누르면 토스트로 떠요.
+
+<Canvas of={TooltipWrapperStories.Default} />
+
+## 쓰는 법
+
+앱의 맨 바깥에 [Tooltip](?path=/docs/shared-ui-atoms-tooltip--docs)의 `TooltipProvider`와 토스트가 뜨는 [Toaster](?path=/docs/shared-ui-atoms-sonner--docs)가 있어야 해요.
+
+```tsx
+import { Button } from '@baechan/ui/atoms/button';
+import { TooltipWrapper } from '@baechan/ui/elements/TooltipWrapper';
+
+const reason = title === '' ? '제목을 먼저 적어 주세요.' : '';
+
+<TooltipWrapper content={reason} disabled={reason !== ''}>
+  <Button type="submit" disabled={reason !== ''}>
+    등록
+  </Button>
+</TooltipWrapper>;
+```
+
+`disabled`는 감싼 버튼과 같은 값으로 줘요. 버튼을 막는 것은 버튼의 `disabled`예요.
+
+## 예제
+
+### 이유가 있을 때만 막기
+
+제목을 적으면 버튼이 풀리고 이유도 뜨지 않아요.
+
+<Canvas of={TooltipWrapperStories.ReasonByInput} />
+
+### 이유가 없을 때
+
+`content`가 비었으면 아무것도 뜨지 않아요.
+
+<Canvas of={TooltipWrapperStories.NoTooltip} />
+
+## 가이드라인
+
+- **이유는 화면에도 보이게 적어요.** 이 부품은 덧붙이는 안내예요. 키보드만 쓰는 사람은 막힌 버튼에 닿지 못해서 이유를 볼 수 없어요.
+- **눌러도 나쁜 일이 없는 버튼은 막지 않아요.** 초기화나 지우기는 할 일이 없어도 눌리게 두는 편이 나아요.
+- **막히지 않은 버튼을 설명할 때는 `Tooltip`을 써요.** 키보드로 초점이 와도 떠요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 손가락으로 눌러도 이유가 떠요. 여러 번 눌러도 토스트가 쌓이지 않아요.
+- 툴팁은 Esc로 닫히고, 같은 폼의 입력칸에 글을 쓰면 바로 닫혀요.
+
+**쓰는 쪽에서 할 것**
+
+- 키보드로는 이유가 뜨지 않아요. 입력칸 아래의 안내 글이나 오류 글로도 같은 이유를 알려요.
+
+## 속성
+
+<ArgTypes of={TooltipWrapper} />

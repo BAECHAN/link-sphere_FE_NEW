@@ -4,15 +4,16 @@ import { Button } from '@baechan/ui/atoms/button';
 import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 
 interface ImageAttachmentButtonProps {
+  /** 지금 첨부한 장수예요. */
   count: number;
+  /** 첨부할 수 있는 장수예요. `count`가 이 값에 닿으면 버튼이 막혀요. */
   maxCount: number;
+  /** 파일을 고르면 불려요. 고른 파일 전부를 받아요. 장수와 용량을 넘었는지는 여기서 확인해요. */
   onAttach: (files: FileList) => void;
 }
 
-/**
- * 이미지 첨부 버튼 + 숨은 파일 입력. 첨부한 이미지의 썸네일은 ImageAttachmentPreviews가 그린다 - 둘을 나눠 둬야
- * 버튼은 폼의 도구 줄(취소·등록 버튼 옆)에, 썸네일은 그 위 줄에 따로 놓을 수 있다.
- */
+// 첨부 버튼과 썸네일을 나눠 둬야 버튼은 폼의 도구 줄(취소·등록 버튼 옆)에, 썸네일은 그 위 줄에 따로 놓을 수 있다.
+/** 이미지 파일을 고르는 버튼이에요. 고른 이미지는 `ImageAttachmentPreviews`가 그려요. */
 export function ImageAttachmentButton({ count, maxCount, onAttach }: ImageAttachmentButtonProps) {
   const uiTexts = useUiTexts();
   const fileInputRef = useRef<HTMLInputElement>(null);

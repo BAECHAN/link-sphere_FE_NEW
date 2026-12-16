@@ -4,19 +4,14 @@ import { Button } from '@baechan/ui/atoms/button';
 import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 
 export interface LoadMoreErrorProps {
+  /** 다시 시도 버튼을 누르면 불려요. */
   onRetry: () => void;
+  /** 감싸는 요소에 더할 클래스예요. */
   className?: string;
 }
 
-/**
- * 무한 스크롤 목록 끝에서 다음 페이지를 받지 못했을 때 스피너 자리에 두는 안내 + 다시 시도 행.
- * 실패하면 목록은 자동으로 다시 받지 않으므로, 이 버튼이 다음 페이지를 받는 길이다(docs/POST.md 무한 스크롤).
- *
- * @example
- * ```tsx
- * {isNextPageFailed && <LoadMoreError onRetry={retryNextPage} />}
- * ```
- */
+// 실패하면 목록은 자동으로 다시 받지 않으므로, 이 버튼이 다음 페이지를 받는 길이다(docs/POST.md 무한 스크롤).
+/** 목록의 다음 묶음을 받지 못했을 때 목록 끝에 안내와 다시 시도 버튼을 보여요. */
 export function LoadMoreError({ onRetry, className }: LoadMoreErrorProps) {
   const uiTexts = useUiTexts();
 

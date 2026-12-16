@@ -1,0 +1,65 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { FormAlert } from './FormAlert';
+import * as FormAlertStories from './FormAlert.stories';
+
+<Meta of={FormAlertStories} />
+
+# FormAlert
+
+<ComponentStatus />
+
+폼을 보내지 못한 이유를 제출 버튼 위에 남기는 상자예요. 연결이 끊겼거나 서버가 거절했을 때처럼 특정 입력칸의 잘못이 아닐 때 써요.
+
+<Canvas of={FormAlertStories.Default} />
+
+## 쓰는 법
+
+보내지 못했을 때만 그려요.
+
+```tsx
+import { Button } from '@baechan/ui/atoms/button';
+import { Input } from '@baechan/ui/atoms/input';
+import { FormAlert } from '@baechan/ui/elements/FormAlert';
+
+<form onSubmit={send}>
+  <Input name="email" aria-label="이메일" />
+  {failed && <FormAlert>서버와 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.</FormAlert>}
+  <Button type="submit">보내기</Button>
+</form>;
+```
+
+## 예제
+
+### 버튼 위
+
+보내기를 누르면 나타나요.
+
+<Canvas of={FormAlertStories.AboveSubmit} />
+
+### 링크가 든 글
+
+글이 길면 줄이 바뀌고, 아이콘은 첫 줄에 맞춰 남아요.
+
+<Canvas of={FormAlertStories.LongMessageWithLink} />
+
+## 가이드라인
+
+- **한 칸의 잘못이면 그 칸 아래에 알려요.** [FormInput](?path=/docs/shared-ui-elements-form-forminput--docs) 같은 폼 부품이 오류 글을 그려 줘요.
+- **무엇을 하면 되는지까지 적어요.** "실패했어요"만 적으면 다시 눌러야 할지 고쳐야 할지 알 수 없어요.
+- **다시 보낼 때는 지워요.** 남아 있으면 새로 보낸 것도 실패한 줄 알아요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 나타나는 순간 화면 낭독기가 하던 말을 멈추고 읽어요. 초점은 옮기지 않아요.
+- 아이콘은 읽지 않아요.
+
+**쓰는 쪽에서 할 것**
+
+- 페이지를 처음 열 때부터 그려 두지 않아요. 그때는 읽히지 않을 수 있어요.
+
+## 속성
+
+<ArgTypes of={FormAlert} />

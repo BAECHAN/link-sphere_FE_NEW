@@ -27,18 +27,22 @@ const MODAL_MAX_HEIGHT = 'max-h-[calc(100dvh-2rem)]';
 export interface SheetDialogContentProps extends React.ComponentPropsWithoutRef<
   typeof DialogContent
 > {
-  /** 모바일: 하단 시트로 슬라이드업. 데스크탑: 중앙 모달(narrow). */
+  /** `true`면 화면 아래에서 올라오는 시트, `false`면 가운데 창으로 보여요. */
   isMobile: boolean;
+  /**
+   * 오른쪽 위에 닫기 버튼을 보여요.
+   * @default false
+   */
+  showCloseButton?: boolean;
 }
 
-/**
- * PostCardBookmarkFolderDialog 에서 처음 쓰인 모바일 바텀시트 ↔ 데스크탑 모달 전환 패턴의 공통 컴포넌트.
- * 폴더 선택 계열 UI(북마크 폴더 선택기, 등록 폼 폴더 픽커 등)에서 재사용한다.
- *
- * DialogContent 대신 Portal·Overlay·Panel을 직접 조립한다 — 모바일 시트만 딤을 옅게(32%, Material 3 scrim)
- * 하고 시트는 밀기만 하기 위해서다. 두 분기가 같은 트리 모양이라 회전으로 isMobile이 바뀌어도 다시
- * 마운트되지 않고 클래스만 바뀐다.
- */
+// PostCardBookmarkFolderDialog 에서 처음 쓰인 모바일 바텀시트 ↔ 데스크탑 모달 전환 패턴의 공통 컴포넌트.
+// 폴더 선택 계열 UI(북마크 폴더 선택기, 등록 폼 폴더 픽커 등)에서 재사용한다.
+//
+// DialogContent 대신 Portal·Overlay·Panel을 직접 조립한다 — 모바일 시트만 딤을 옅게(32%, Material 3 scrim)
+// 하고 시트는 밀기만 하기 위해서다. 두 분기가 같은 트리 모양이라 회전으로 isMobile이 바뀌어도 다시
+// 마운트되지 않고 클래스만 바뀐다.
+/** 폰에서는 아래에서 올라오는 시트, 넓은 화면에서는 가운데 창으로 보이는 `Dialog`의 내용이에요. */
 export const SheetDialogContent = React.forwardRef<
   React.ElementRef<typeof DialogContent>,
   SheetDialogContentProps

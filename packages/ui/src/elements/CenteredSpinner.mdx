@@ -1,0 +1,67 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { CenteredSpinner } from './CenteredSpinner';
+import * as CenteredSpinnerStories from './CenteredSpinner.stories';
+
+<Meta of={CenteredSpinnerStories} />
+
+# CenteredSpinner
+
+<ComponentStatus />
+
+감싸는 요소의 가운데에 로딩 표시를 크게 보여요. 0.5초 안에 끝나면 아예 보이지 않아서 화면이 깜빡이지 않아요.
+
+<Canvas of={CenteredSpinnerStories.Default} />
+
+## 쓰는 법
+
+불러오는 동안에만 그려요. 그려진 순간부터 시간을 재요.
+
+```tsx
+import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
+
+<section className="h-80">{isLoading && <CenteredSpinner />}</section>;
+```
+
+React의 `Suspense`에 쓸 때는 `fallback`에 넣어요.
+
+```tsx
+<Suspense fallback={<CenteredSpinner />}>
+  <PostList />
+</Suspense>
+```
+
+감싸는 요소의 높이를 꽉 채워요. 화면 한가운데에 보이려면 감싸는 요소의 높이를 정해요.
+
+## 예제
+
+### 크기
+
+`spinnerClassName`에 `size-16`처럼 적어요. 기본은 40px이에요.
+
+<Canvas of={CenteredSpinnerStories.LargeSpinner} />
+
+### 바탕
+
+<Canvas of={CenteredSpinnerStories.CustomBackground} />
+
+## 가이드라인
+
+- **로딩 표시가 있는 자리가 곧 불러오는 범위예요.** 목록만 다시 불러온다면 목록 자리에만 보여요. 페이지 한가운데에 두면 페이지 전체를 불러오는 것으로 읽혀요.
+- **들어올 내용의 모양을 알면 [Skeleton](?path=/docs/shared-ui-atoms-skeleton--docs)을 [DelayedFallback](?path=/docs/shared-ui-elements-delayedfallback--docs)으로 감싸 써요.** 둘을 한 자리에 함께 보이지 않아요.
+- **버튼 안이나 글 옆의 작은 로딩 표시는 [Spinner](?path=/docs/shared-ui-atoms-spinner--docs)를 써요.**
+- **`DelayedFallback`으로 다시 감싸지 않아요.** 기다리는 시간이 두 번 더해져요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 화면 낭독기가 "불러오는 중"으로 읽어요. 글은 `UiTextsProvider`에서 바꿀 수 있어요.
+
+**쓰는 쪽에서 할 것**
+
+- 무엇을 기다리는지까지 알려야 하면 옆에 글을 함께 적어요. 읽히는 글은 늘 같아요.
+
+## 속성
+
+<ArgTypes of={CenteredSpinner} />

@@ -13,17 +13,19 @@ function isTextEditable(node: EventTarget | null): boolean {
   );
 }
 
-export const TooltipWrapper = ({
-  children,
-  content,
-  disabled,
-  className,
-}: {
+interface TooltipWrapperProps {
+  /** 감쌀 요소예요. 막힌 버튼을 넣어요. */
   children: React.ReactNode;
+  /** 알려 줄 이유예요. 비었으면 아무것도 뜨지 않아요. */
   content: React.ReactNode;
+  /** 안에 든 버튼이 막혔는지예요. `true`면 마우스 모양이 금지 표시로 바뀌어요. 버튼을 막아 주지는 않아요. */
   disabled: boolean;
+  /** 감싸는 요소에 더할 클래스예요. */
   className?: string;
-}) => {
+}
+
+/** 막힌 버튼에 마우스를 올리거나 손가락으로 누르면 왜 막혔는지 알려요. */
+export const TooltipWrapper = ({ children, content, disabled, className }: TooltipWrapperProps) => {
   const triggerRef = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
 

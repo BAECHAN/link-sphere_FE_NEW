@@ -11,6 +11,7 @@ import { DURATION_MS } from '@baechan/ui/tokens';
 // 그래서 아래 duration-d4 클래스와 같은 토큰을 읽는다.
 const TRANSITION_MS = DURATION_MS.d4;
 
+/** 화면을 300px 넘게 내리면 오른쪽 아래에 나타나는 맨 위로 가기 버튼이에요. */
 export function BackToTopButton() {
   const uiTexts = useUiTexts();
   const [isVisible, setIsVisible] = useState(false);

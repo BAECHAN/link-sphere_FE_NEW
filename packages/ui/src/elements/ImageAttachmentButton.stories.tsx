@@ -6,7 +6,7 @@ import { ImageAttachmentPreviews } from '@baechan/ui/elements/ImageAttachmentPre
 const meta = {
   title: 'Shared/UI/Elements/ImageAttachmentButton',
   component: ImageAttachmentButton,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   args: {
     count: 0,
     maxCount: 4,
@@ -18,7 +18,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 실제로 첨부해 보는 예시 - 댓글 폼처럼 썸네일을 위 줄에, 버튼을 아래 줄에 둔다 */
+// 실제로 첨부해 보는 예시 - 썸네일을 위 줄에, 버튼을 아래 줄에 둔다
 function InteractiveImageAttachment() {
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const maxCount = 4;

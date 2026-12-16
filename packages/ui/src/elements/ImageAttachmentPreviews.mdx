@@ -1,0 +1,63 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { ImageAttachmentPreviews } from './ImageAttachmentPreviews';
+import * as ImageAttachmentPreviewsStories from './ImageAttachmentPreviews.stories';
+
+<Meta of={ImageAttachmentPreviewsStories} />
+
+# ImageAttachmentPreviews
+
+<ComponentStatus />
+
+첨부한 이미지를 작게 보여 주고, 하나씩 뺄 수 있게 해요. 파일을 고르는 버튼은 [ImageAttachmentButton](?path=/docs/shared-ui-elements-imageattachmentbutton--docs)이에요.
+
+<Canvas of={ImageAttachmentPreviewsStories.Interactive} />
+
+## 쓰는 법
+
+파일을 화면에 보이는 주소로 바꿔 넘겨요.
+
+```tsx
+import { ImageAttachmentPreviews } from '@baechan/ui/elements/ImageAttachmentPreviews';
+
+const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+
+const attach = (files: FileList) => {
+  const urls = Array.from(files, (file) => URL.createObjectURL(file));
+  setPreviewUrls((prev) => [...prev, ...urls]);
+};
+
+const remove = (index: number) => {
+  URL.revokeObjectURL(previewUrls[index]);
+  setPreviewUrls((prev) => prev.filter((_, i) => i !== index));
+};
+
+<ImageAttachmentPreviews previewUrls={previewUrls} onRemove={remove} />;
+```
+
+이미지가 없으면 아무것도 그리지 않아서, 개수를 확인하지 않고 그대로 둬도 돼요.
+
+## 예제
+
+위 미리보기에서 이미지 오른쪽 위의 버튼을 누르면 하나씩 빠져요.
+
+## 가이드라인
+
+- **첨부 버튼과 다른 줄에 둬요.** 이미지가 늘어도 버튼 자리가 밀리지 않아요.
+- **다 쓴 주소는 `URL.revokeObjectURL`로 지워요.** 지우지 않으면 페이지를 닫을 때까지 메모리에 남아요.
+- **같은 주소를 두 번 넣지 않아요.** 주소로 이미지를 구분해요. 같은 파일이라도 `URL.createObjectURL`은 부를 때마다 새 주소를 만들어요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 이미지는 "첨부 이미지 1", 버튼은 "이미지 1 삭제"처럼 몇 번째인지 함께 읽어요. 글은 `UiTextsProvider`에서 바꿀 수 있어요.
+- 버튼마다 Tab 키로 멈추고 Enter와 Space로 빼요.
+
+**쓰는 쪽에서 할 것**
+
+- 하나를 빼면 누른 버튼이 사라지면서 초점도 함께 사라져요. `onRemove`에서 다음 이미지나 첨부 버튼으로 초점을 옮겨요.
+
+## 속성
+
+<ArgTypes of={ImageAttachmentPreviews} />

@@ -7,6 +7,7 @@ import { useMergedRef } from '@baechan/ui/lib/hooks/useMergedRef';
 import { SearchIcon } from 'lucide-react';
 
 export interface SearchInputProps extends InputProps {
+  /** 누르면 검색창으로 초점이 가는 글쇠예요. 오른쪽 끝에 보여요. */
   shortcut?: string;
 }
 
@@ -17,6 +18,7 @@ const kbdVariant =
   'pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 select-none items-center gap-1 rounded border px-1.5 font-mono font-bold opacity-100 flex';
 const kbdVariantSize = 'size-5';
 
+/** 돋보기 아이콘이 든 검색창이에요. */
 export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
   ({ shortcut, className, ...props }, ref) => {
     const inputRef = useRef<HTMLInputElement>(null);

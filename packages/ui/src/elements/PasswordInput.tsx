@@ -4,6 +4,7 @@ import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 import { forwardRef, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
+/** 입력한 값을 보였다 가렸다 할 수 있는 비밀번호 칸이에요. */
 export const PasswordInput = forwardRef<HTMLInputElement, InputProps>(
   ({ disabled, ...props }, ref) => {
     const uiTexts = useUiTexts();

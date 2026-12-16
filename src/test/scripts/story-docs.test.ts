@@ -46,12 +46,10 @@ function check(
   mdx: string | null,
   {
     props = [{ name: 'variant', description: '종류를 정해요.' }],
-    notYet = [],
-  }: { props?: { name: string; description: string }[]; notYet?: string[] } = {}
+  }: { props?: { name: string; description: string }[] } = {}
 ) {
   return checkStoryDocs({
     components: [{ path: 'atoms/button', mdx, exports: [{ name: 'Button', props }] }],
-    notYet,
   });
 }
 
@@ -103,16 +101,6 @@ describe('공용 UI 부품 문서', () => {
 
     expect(check(withoutTable).problems).toEqual(['atoms/button: 속성 표(<ArgTypes>)가 없습니다']);
     expect(check(withoutTable, { props: [] }).problems).toEqual([]);
-  });
-
-  it('아직 안 쓴 부품은 넘어가고, 문서를 쓰고도 목록에 남은 것과 없는 부품은 알린다', () => {
-    expect(check(null, { notYet: ['atoms/button'] })).toEqual({ checked: 0, problems: [] });
-    expect(check(DOC, { notYet: ['atoms/button'] }).problems).toEqual([
-      'atoms/button: 문서를 썼으니 아직 안 쓴 부품 목록에서 지웁니다',
-    ]);
-    expect(check(DOC, { notYet: ['atoms/gone'] }).problems).toEqual([
-      'atoms/gone: 없는 부품이 아직 안 쓴 부품 목록에 있습니다',
-    ]);
   });
 });
 

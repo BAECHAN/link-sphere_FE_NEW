@@ -1,0 +1,79 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { DropTargetOverlay } from './DropTargetOverlay';
+import * as DropTargetOverlayStories from './DropTargetOverlay.stories';
+
+<Meta of={DropTargetOverlayStories} />
+
+# DropTargetOverlay
+
+<ComponentStatus />
+
+이미지 파일을 화면으로 끌고 왔을 때, 놓을 자리를 덮어서 알려요. 파일을 받는 일은 쓰는 쪽이 해요.
+
+<Canvas of={DropTargetOverlayStories.Default} />
+
+## 쓰는 법
+
+덮을 요소를 `relative`로 감싸고, 파일을 끌고 들어온 동안에만 그려요.
+
+```tsx
+import { Textarea } from '@baechan/ui/atoms/textarea';
+import { DropTargetOverlay } from '@baechan/ui/elements/DropTargetOverlay';
+
+const [isDragging, setIsDragging] = useState(false);
+
+<div
+  className="relative"
+  onDragEnter={(event) => {
+    if (event.dataTransfer.types.includes('Files')) {
+      setIsDragging(true);
+    }
+  }}
+>
+  <Textarea aria-label="본문" />
+  {isDragging && (
+    <DropTargetOverlay
+      onDragEnter={(event) => event.preventDefault()}
+      onDragOver={(event) => event.preventDefault()}
+      onDragLeave={() => setIsDragging(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setIsDragging(false);
+        attach(event.dataTransfer.files);
+      }}
+    />
+  )}
+</div>;
+```
+
+`onDragOver`와 `onDrop`에서는 `event.preventDefault()`를 꼭 불러요. 빠뜨리면 파일을 놓았을 때 브라우저가 그 파일을 열어 버려요.
+
+## 예제
+
+### 입력칸 덮기
+
+컴퓨터에 있는 이미지 파일을 입력칸 위로 끌어 보세요.
+
+<Canvas of={DropTargetOverlayStories.WithTextarea} />
+
+## 가이드라인
+
+- **늘 그려 두지 않아요.** 입력칸 위를 덮고 있어서 글을 쓰거나 누를 수 없어요.
+- **끌어 놓기만으로 받지 않아요.** 폰에서는 파일을 끌 수 없어요. [ImageAttachmentButton](?path=/docs/shared-ui-elements-imageattachmentbutton--docs)을 함께 둬요.
+- **놓는 자리는 보이는 점선보다 넓어요.** 위아래로 72px, 양옆으로 16px까지 받아요. 그 안에 다른 놓는 자리를 두지 않아요.
+- **파일 종류와 크기는 받은 뒤에 확인해요.** 이 부품은 이미지가 아닌 파일도 막지 않아요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 놓을 자리를 색뿐 아니라 아이콘과 글로도 알려요. 글은 `UiTextsProvider`에서 바꿀 수 있어요.
+
+**쓰는 쪽에서 할 것**
+
+- 끌어 놓기는 키보드로 할 수 없어요. 같은 일을 하는 버튼을 꼭 함께 둬요.
+
+## 속성
+
+<ArgTypes of={DropTargetOverlay} />

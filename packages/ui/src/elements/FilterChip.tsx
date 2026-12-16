@@ -10,17 +10,25 @@ export interface FilterChipProps extends Omit<
   React.ComponentPropsWithoutRef<'button'>,
   'type' | 'children' | 'aria-pressed'
 > {
+  /** 칩에 보일 글이에요. */
   label: string;
+  /** 켜졌는지예요. 화면 낭독기에도 켜짐과 꺼짐으로 전해져요. */
   isActive: boolean;
+  /** 누르면 불려요. 여기서 `isActive`를 뒤집어요. */
   onClick: () => void;
+  /** 켜졌을 때만 더할 클래스예요. 바탕색과 글자색을 정해요. */
   activeClassName: string;
+  /** 칩에 더할 클래스예요. */
   className?: string;
   // 기본 button 속성이라 나머지 속성으로도 받지만, Storybook 자동 속성 표는 여기 직접 적은 속성만 보여 줘서 다시
   // 적는다(docs/DESIGN-SYSTEM-PRINCIPLES.md §1.4)
+  /** 버튼의 `id`예요. */
   id?: string;
+  /** 버튼의 `name`이에요. */
   name?: string;
 }
 
+/** 누를 때마다 켜지고 꺼지는 칩이에요. */
 export const FilterChip = forwardRef<HTMLButtonElement, FilterChipProps>(
   ({ label, isActive, onClick, activeClassName, className, ...props }, ref) => (
     <ToggleButton

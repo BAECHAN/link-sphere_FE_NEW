@@ -8,7 +8,7 @@ import {
   type FieldError,
   type FieldValues,
 } from 'react-hook-form';
-import { FormField } from '@baechan/ui/elements/form/_base/FormField';
+import { FormField } from '@baechan/ui/elements/form/FormField';
 import { getFormFieldInputAria } from '@baechan/ui/lib/form/form-field-message';
 
 export interface FormInputProps extends React.ComponentProps<'input'> {

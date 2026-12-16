@@ -529,7 +529,6 @@ shared/
     atoms/        ← 집합 명사 단수 (atom ❌)
     elements/
       form/
-        _base/    ← 내부 전용은 _ 접두사
 ```
 
 ---

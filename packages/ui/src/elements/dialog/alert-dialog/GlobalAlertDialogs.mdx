@@ -1,0 +1,92 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../../../.storybook/ComponentStatus';
+import { GlobalAlertDialogs } from './GlobalAlertDialogs';
+import * as GlobalAlertDialogsStories from './GlobalAlertDialogs.stories';
+
+<Meta of={GlobalAlertDialogsStories} />
+
+# GlobalAlertDialogs
+
+<ComponentStatus />
+
+화면 어디서든 함수를 불러 알림창과 확인창을 띄우게 해 주는 자리예요. 창마다 열림 상태를 만들지 않아도 돼요.
+
+<Canvas of={GlobalAlertDialogsStories.Confirm} story={{ inline: false, height: '360px' }} />
+
+## 쓰는 법
+
+앱의 맨 바깥에 한 번만 둬요.
+
+```tsx
+import { GlobalAlertDialogs } from '@baechan/ui/elements/dialog/alert-dialog/GlobalAlertDialogs';
+
+<GlobalAlertDialogs />;
+```
+
+창을 띄울 곳에서는 `useAlertDialog`의 함수를 불러요.
+
+```tsx
+import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
+
+const { openAlert, openConfirm } = useAlertDialog();
+
+openConfirm({
+  title: '글을 삭제할까요?',
+  message: '삭제한 글은 되돌릴 수 없어요.',
+  confirmText: '삭제',
+  onConfirm: deletePost,
+});
+```
+
+| 함수          | 버튼       | 언제 쓰나요                       |
+| ------------- | ---------- | --------------------------------- |
+| `openAlert`   | 확인       | 읽고 넘어가면 되는 내용을 알릴 때 |
+| `openConfirm` | 취소, 확인 | 할지 말지 대답을 받아야 할 때     |
+
+두 함수가 받는 값이에요.
+
+| 이름          | 설명                                                                      |
+| ------------- | ------------------------------------------------------------------------- |
+| `message`     | 본문이에요. 꼭 적어요. 글자로 적으면 마침표와 물음표 뒤에서 줄이 바뀌어요 |
+| `title`       | 제목이에요. 없으면 화면에는 보이지 않고 화면 낭독기가 "알림"으로 읽어요   |
+| `confirmText` | 확인 버튼의 글이에요. 없으면 "확인"이에요                                 |
+| `onConfirm`   | 확인을 누르면 창을 닫고 불러요. Esc나 닫기 버튼으로 닫으면 불리지 않아요  |
+| `cancelText`  | 취소 버튼의 글이에요. 없으면 "취소"예요. `openConfirm`만 받아요           |
+| `onCancel`    | 취소하거나 창을 닫으면 불려요. `openConfirm`만 받아요                     |
+
+## 예제
+
+### 알림창
+
+<Canvas of={GlobalAlertDialogsStories.Default} story={{ inline: false, height: '360px' }} />
+
+### 여러 창
+
+<Canvas
+  of={GlobalAlertDialogsStories.MultipleAlertDialogs}
+  story={{ inline: false, height: '360px' }}
+/>
+
+## 가이드라인
+
+- **저장했다는 안내처럼 대답이 필요 없는 말은 토스트로 해요.** 창은 닫을 때까지 다른 일을 못 하게 막아요.
+- **확인 버튼에는 할 일을 적어요.** "확인"보다 "삭제"가 분명해요.
+- **버튼의 색과 자리는 바꿀 수 없어요.** 취소는 늘 왼쪽의 흰 버튼, 묻는 일은 오른쪽의 채운 버튼이에요. 창마다 자리가 달라 잘못 누르는 일을 막아요.
+- **창 안에 입력칸을 두거나 배치를 바꿔야 하면 [AlertDialog](?path=/docs/shared-ui-atoms-alertdialog--docs)나 [Dialog](?path=/docs/shared-ui-atoms-dialog--docs)로 만들어요.**
+- **라우터를 쓰면 화면마다 달라지는 값을 `dismissKey`로 넘겨요.** 뒤로 가기로 화면이 바뀌면 창을 취소로 닫아요. 넘기지 않으면 새 화면 위에 창이 남아요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 화면 낭독기가 "경고 대화상자"로 알리고 제목과 본문을 함께 읽어요.
+- 확인창은 취소 버튼에, 알림창은 확인 버튼에 초점이 가요. 창이 뜨자마자 Enter를 눌러도 삭제되지 않아요.
+- Esc 키로 취소돼요. 바깥을 눌러도 닫히지 않아요.
+
+**쓰는 쪽에서 할 것**
+
+- 창이 닫힌 뒤 초점이 원래 버튼으로 돌아가지 않아요. 이어서 키보드로 움직여야 하는 화면이면 `onConfirm`과 `onCancel`에서 초점을 옮겨요.
+
+## 속성
+
+<ArgTypes of={GlobalAlertDialogs} />

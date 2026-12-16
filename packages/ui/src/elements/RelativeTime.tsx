@@ -87,34 +87,24 @@ function subscribe(listener: NowListener) {
 }
 
 export interface RelativeTimeProps<TDate> {
-  /** 기준이 되는 시각(작성 시각 등) - 타입을 정하지 않고 그대로 format에 넘긴다 */
+  /** 기준이 되는 시각이에요. 타입은 정해져 있지 않고 `format`에 그대로 전해져요. */
   date: TDate;
-  /** 글자를 만드는 함수 - 문구는 쓰는 쪽이 정한다. now는 이 부품이 들고 있는 "지금"(epoch 밀리초)이다 */
+  /** 보일 글을 만드는 함수예요. 기준 시각과 지금 시각(1970년부터 센 밀리초)을 받아요. */
   format: (date: TDate, now: number) => string;
+  /** 글에 더할 클래스예요. */
   className?: string;
 }
 
-/**
- * "방금 전 / 3분 전"처럼 시간이 지나면 바뀌어야 하는 글자. 탭을 열어 둔 채 시간이 지나도 새로고침 없이 따라
- * 바뀐다 - 1분마다, 그리고 탭·창으로 돌아온 순간 이 글자만 다시 그린다(카드 전체는 다시 그리지 않는다).
- *
- * "지금"을 state로 들고 format에 넘긴다. 렌더가 시계를 직접 읽으면 다시 그릴 계기가 없어 글자가 멈춘다
- * (https://react.dev/reference/rules/components-and-hooks-must-be-pure).
- * 구독은 useSyncExternalStore가 아니라 useState + useEffect로 한다 - 외부 스토어 변경은 동기 갱신이라, 목록이
- * 전환(transition)으로 바뀌는 중에 틱이 오면 스켈레톤이 번쩍일 수 있다(같은 판단: usePostList.ts의
- * usePostListApplying).
- *
- * role은 주지 않는다 - 1분마다 바뀌는 글을 화면 읽기 프로그램이 매번 읽지 않게 한다.
- *
- * @example
- * ```tsx
- * <RelativeTime
- *   date={post.createdAt}
- *   format={(date, now) => DateUtil.formatRelativeShort(date, now)}
- *   className="text-xs shrink-0"
- * />
- * ```
- */
+// 1분마다, 그리고 탭·창으로 돌아온 순간 이 글자만 다시 그린다(카드 전체는 다시 그리지 않는다).
+//
+// "지금"을 state로 들고 format에 넘긴다. 렌더가 시계를 직접 읽으면 다시 그릴 계기가 없어 글자가 멈춘다
+// (https://react.dev/reference/rules/components-and-hooks-must-be-pure).
+// 구독은 useSyncExternalStore가 아니라 useState + useEffect로 한다 - 외부 스토어 변경은 동기 갱신이라, 목록이
+// 전환(transition)으로 바뀌는 중에 틱이 오면 스켈레톤이 번쩍일 수 있다(같은 판단: usePostList.ts의
+// usePostListApplying).
+//
+// role은 주지 않는다 - 1분마다 바뀌는 글을 화면 읽기 프로그램이 매번 읽지 않게 한다.
+/** "방금 전", "3분 전"처럼 시간이 지나면 스스로 바뀌는 글이에요. */
 export function RelativeTime<TDate>({ date, format, className }: RelativeTimeProps<TDate>) {
   const [now, setNow] = useState(readNow);
 

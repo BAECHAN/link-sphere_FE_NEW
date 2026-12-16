@@ -1,0 +1,71 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { KebabMenu } from './KebabMenu';
+import * as KebabMenuStories from './KebabMenu.stories';
+
+<Meta of={KebabMenuStories} />
+
+# KebabMenu
+
+<ComponentStatus />
+
+⋮ 버튼을 누르면 펼쳐지는 메뉴예요. 글이나 폴더 하나에 딸린 수정, 삭제 같은 동작을 모아 둘 때 써요.
+
+<Canvas of={KebabMenuStories.Default} />
+
+## 쓰는 법
+
+항목은 [DropdownMenu](?path=/docs/shared-ui-atoms-dropdownmenu--docs)의 조각을 넣어요.
+
+```tsx
+import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
+import { KebabMenu } from '@baechan/ui/elements/KebabMenu';
+
+<KebabMenu aria-label="글 메뉴 열기">
+  <DropdownMenuItem onSelect={edit}>수정</DropdownMenuItem>
+  <DropdownMenuItem variant="destructive" onSelect={remove}>
+    삭제
+  </DropdownMenuItem>
+</KebabMenu>;
+```
+
+## 예제
+
+### 마우스를 올렸을 때만 보이기
+
+`hoverReveal`을 주고 감싸는 요소에 `group` 클래스를 적어요.
+
+<Canvas of={KebabMenuStories.HoverReveal} />
+
+```tsx
+<div className="group">
+  읽을거리
+  <KebabMenu aria-label="폴더 메뉴 열기" hoverReveal>
+    …
+  </KebabMenu>
+</div>
+```
+
+## 가이드라인
+
+- **자주 쓰는 동작은 밖에 꺼내 둬요.** 메뉴 안에 있으면 한 번 더 눌러야 하고, 있는 줄 모를 수도 있어요.
+- **`hoverReveal`은 같은 줄이 여러 번 되풀이되는 목록에 써요.** 줄마다 ⋮이 보이면 글보다 버튼이 먼저 눈에 들어와요.
+- **삭제처럼 되돌릴 수 없는 항목은 `variant="destructive"`로 맨 아래에 둬요.** 누르면 [GlobalAlertDialogs](?path=/docs/shared-ui-elements-dialog-alertdialog-globalalertdialogs--docs)로 한 번 더 확인받아요.
+- **⋮ 말고 다른 버튼으로 열고 싶으면 `DropdownMenu`를 바로 써요.**
+
+## 접근성
+
+**기본으로 되는 것**
+
+- Enter와 Space로 열리고 첫 항목에 초점이 가요. 화살표 키로 움직이고 Esc로 닫혀요. 닫히면 초점이 ⋮ 버튼으로 돌아와요.
+- `hoverReveal`로 숨긴 버튼도 Tab 키로 멈추면 보여요. 손가락으로 누르는 기기에서는 늘 보여요.
+
+**쓰는 쪽에서 할 것**
+
+- `aria-label`에는 무엇의 메뉴인지 적어요. 목록의 모든 줄이 "메뉴"로만 읽히면 구분할 수 없어요.
+
+## 속성
+
+`className`은 ⋮ 버튼이 아니라 펼쳐지는 메뉴에 붙어요. 버튼에는 `triggerClassName`을 써요. 아래에 없는 속성은 받지 않아요.
+
+<ArgTypes of={KebabMenu} />

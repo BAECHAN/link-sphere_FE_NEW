@@ -4,7 +4,7 @@ import { ErrorState } from '@baechan/ui/elements/ErrorState';
 const meta = {
   title: 'Shared/UI/Elements/ErrorState',
   component: ErrorState,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     className: { control: 'text' },
   },
@@ -16,6 +16,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    children: '목록을 불러오지 못했습니다.',
+    children: '목록을 불러오지 못했어요.',
   },
 };
