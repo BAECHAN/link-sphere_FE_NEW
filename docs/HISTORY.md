@@ -1,3 +1,6 @@
+### 2026-12-16 (BE)
+- 파일 업로드 로직 고도화: 확장자 기반의 기존 업로드 API 제거 및 코드 리팩토링 ([#240](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/240))
+
 ### 2026-12-16 (FE)
 - 공용 UI 패키지 배포 자동화 파이프라인 구축 ([#737](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/737))
 
