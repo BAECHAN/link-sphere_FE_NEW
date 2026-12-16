@@ -26,6 +26,11 @@ export function getFormFieldMessageId(name: string): string {
   return `${name}-message`;
 }
 
+/** FormField가 그리는 이름표의 id. 입력 요소가 여럿인 묶음(role="group")이 이 이름표를 자기 이름으로 쓴다 */
+export function getFormFieldLabelId(name: string): string {
+  return `${name}-label`;
+}
+
 /**
  * 입력칸이 자기 오류와 글을 화면 낭독기에 알리는 속성. 글이 없으면 빈 줄(reserveDescriptionSpace)을 가리키지 않는다.
  * 오류 글을 aria-describedby로 잇고 aria-invalid를 켜는 방식은 W3C 기법 ARIA21·ARIA1을 따른다

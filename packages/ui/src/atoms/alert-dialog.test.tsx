@@ -188,3 +188,44 @@ describe('AlertDialogContent — 딤 시간', () => {
     expect(durations(overlay)).toEqual(durations(panel));
   });
 });
+
+describe('AlertDialogContent — 처음 초점', () => {
+  function renderWithoutCloseButton(onOpenAutoFocus?: (event: Event) => void) {
+    renderWithUiTexts(
+      <AlertDialog open>
+        <AlertDialogContent showCloseButton={false} onOpenAutoFocus={onOpenAutoFocus}>
+          <AlertDialogTitle>확인</AlertDialogTitle>
+          <AlertDialogDescription>정말 삭제할까요?</AlertDialogDescription>
+          <button type="button" disabled>
+            막힌 버튼
+          </button>
+          <button type="button">취소</button>
+          <button type="button">삭제</button>
+        </AlertDialogContent>
+      </AlertDialog>
+    );
+  }
+
+  it('닫기 버튼이 없으면 누를 수 있는 첫 버튼으로 간다', async () => {
+    renderWithoutCloseButton();
+
+    await waitFor(() => expect(screen.getByRole('button', { name: '취소' })).toHaveFocus());
+  });
+
+  it('쓰는 쪽이 onOpenAutoFocus에서 직접 정하면 그쪽을 따른다', async () => {
+    renderWithoutCloseButton((event) => {
+      event.preventDefault();
+      screen.getByRole('button', { name: '삭제' }).focus();
+    });
+
+    await waitFor(() => expect(screen.getByRole('button', { name: '삭제' })).toHaveFocus());
+  });
+
+  it('닫기 버튼이 있으면 지금처럼 닫기 버튼으로 간다', async () => {
+    renderAlertDialog();
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: KO_UI_TEXTS.common.close })).toHaveFocus()
+    );
+  });
+});

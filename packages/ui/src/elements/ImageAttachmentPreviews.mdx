@@ -18,8 +18,10 @@ import * as ImageAttachmentPreviewsStories from './ImageAttachmentPreviews.stori
 파일을 화면에 보이는 주소로 바꿔 넘겨요.
 
 ```tsx
+import { ImageAttachmentButton } from '@baechan/ui/elements/ImageAttachmentButton';
 import { ImageAttachmentPreviews } from '@baechan/ui/elements/ImageAttachmentPreviews';
 
+const attachButtonRef = useRef<HTMLButtonElement>(null);
 const [previewUrls, setPreviewUrls] = useState<string[]>([]);
 
 const attach = (files: FileList) => {
@@ -30,9 +32,21 @@ const attach = (files: FileList) => {
 const remove = (index: number) => {
   URL.revokeObjectURL(previewUrls[index]);
   setPreviewUrls((prev) => prev.filter((_, i) => i !== index));
+
+  if (previewUrls.length === 1) {
+    attachButtonRef.current?.focus();
+  }
 };
 
-<ImageAttachmentPreviews previewUrls={previewUrls} onRemove={remove} />;
+<>
+  <ImageAttachmentPreviews previewUrls={previewUrls} onRemove={remove} />
+  <ImageAttachmentButton
+    ref={attachButtonRef}
+    count={previewUrls.length}
+    maxCount={4}
+    onAttach={attach}
+  />
+</>;
 ```
 
 이미지가 없으면 아무것도 그리지 않아서, 개수를 확인하지 않고 그대로 둬도 돼요.
@@ -67,10 +81,11 @@ const remove = (index: number) => {
 - 이미지는 "첨부 이미지 1", 버튼은 "이미지 1 삭제"처럼 몇 번째인지 함께 읽어요. 글은 `UiTextsProvider`에서 바꿀 수 있어요.
 - 상태를 넘긴 이미지는 "이미지 1 올리는 중", "이미지 1 올릴 수 없음"도 함께 읽어요.
 - 버튼마다 Tab 키로 멈추고 Enter와 Space로 빼요.
+- 하나를 빼면 초점이 그 자리로 당겨 온 이미지의 빼기 버튼으로 가요. 맨 뒤를 뺐으면 그 앞 이미지로 가요.
 
 **쓰는 쪽에서 할 것**
 
-- 하나를 빼면 누른 버튼이 사라지면서 초점도 함께 사라져요. `onRemove`에서 다음 이미지나 첨부 버튼으로 초점을 옮겨요.
+- 마지막 하나를 빼면 이 부품이 통째로 사라져요. 쓰는 법의 `remove`처럼 첨부 버튼으로 초점을 옮겨요.
 
 ## 속성
 

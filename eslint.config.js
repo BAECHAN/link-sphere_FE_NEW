@@ -1246,7 +1246,7 @@ export default [
   // 정합성 감사 중 발견, 이미 전부 camelCase로 지켜지고 있어 위반은 없었음 — 예방
   // 목적으로 승격). .ts를 추가해 둘 다 검증한다.
   {
-    files: ['src/**/use*.{ts,tsx}'],
+    files: ['src/**/use*.{ts,tsx}', 'packages/ui/src/**/use*.{ts,tsx}'],
     plugins: {
       unicorn: unicornPlugin,
     },

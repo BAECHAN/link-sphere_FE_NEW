@@ -158,6 +158,37 @@ describe('CommentForm', () => {
     });
   });
 
+  // 첨부한 이미지를 모두 빼면 미리보기가 통째로 사라진다 - 초점이 함께 사라지지 않게 첨부 버튼이 받는다
+  it('이미지를 하나씩 빼면 남은 빼기 버튼으로, 마지막까지 빼면 첨부 버튼으로 초점이 간다', async () => {
+    // jsdom에는 createObjectURL이 없다(useUpdateAccount.test.tsx와 같은 스텁)
+    let order = 0;
+    URL.createObjectURL = vi.fn(() => `blob:preview-${++order}`);
+    URL.revokeObjectURL = vi.fn();
+    const user = userEvent.setup();
+    const { container } = renderCommentForm();
+    const fileInput = container.querySelector<HTMLInputElement>('input[type="file"]');
+
+    if (!fileInput) {
+      throw new Error('file input not found');
+    }
+
+    await user.upload(fileInput, [imageFile('a.png'), imageFile('b.png')]);
+    await user.click(
+      await screen.findByRole('button', { name: TEXTS.comment.form.removeImageAt(2) })
+    );
+
+    const lastRemove = screen.getByRole('button', {
+      name: TEXTS.comment.form.removeImageAt(1),
+    });
+    expect(lastRemove).toHaveFocus();
+
+    await user.click(lastRemove);
+
+    expect(
+      screen.getByRole('button', { name: new RegExp(TEXTS.comment.form.attachImage) })
+    ).toHaveFocus();
+  });
+
   it('입력칸 아래 한글 기준 글자 수가 0부터 보이고, 입력칸의 설명으로 읽힌다', async () => {
     const user = userEvent.setup();
 

@@ -19,11 +19,11 @@ const MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)';
 const WINDOWS_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
 
 // 첫 테스트와 같은 이유로 TooltipProvider로 감싼다
-function renderEditForm() {
+function renderEditForm(comment = mockComment) {
   return renderWithProviders(
     <TooltipProvider>
       <CommentEditForm
-        comment={mockComment}
+        comment={comment}
         postId={mockPost.id}
         onCancel={vi.fn()}
         onSuccess={vi.fn()}
@@ -77,6 +77,45 @@ describe('CommentEditForm', () => {
     await user.type(textarea, '!');
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  // 첨부한 이미지를 모두 빼면 미리보기가 통째로 사라진다 - 초점이 함께 사라지지 않게 첨부 버튼이 받는다.
+  // 이미 있던 이미지와 새로 넣은 이미지는 빠지는 경로가 달라(useUpdateComment의 clearImage) 섞어서 본다
+  it('새로 넣은 이미지와 있던 이미지를 빼도 초점이 이어지고, 마지막까지 빼면 첨부 버튼으로 간다', async () => {
+    // jsdom에는 createObjectURL이 없다(useUpdateAccount.test.tsx와 같은 스텁)
+    let order = 0;
+    URL.createObjectURL = vi.fn(() => `blob:preview-${++order}`);
+    URL.revokeObjectURL = vi.fn();
+    const { remove } = mockUploadApi();
+    const user = userEvent.setup();
+    const { container } = renderEditForm({
+      ...mockComment,
+      content: 'comment\nhttps://example.com/old.png',
+    });
+    const fileInput = container.querySelector<HTMLInputElement>('input[type="file"]');
+
+    if (!fileInput) {
+      throw new Error('file input not found');
+    }
+
+    const removeButton = (position: number) =>
+      screen.findByRole('button', { name: TEXTS.comment.form.removeImageAt(position) });
+
+    await user.upload(fileInput, [imageFile('a.png'), imageFile('b.png')]);
+
+    await user.click(await removeButton(3));
+    expect(await removeButton(2)).toHaveFocus();
+
+    await user.click(await removeButton(1));
+    expect(await removeButton(1)).toHaveFocus();
+
+    await user.click(await removeButton(1));
+    expect(
+      screen.getByRole('button', { name: new RegExp(TEXTS.comment.form.attachImage) })
+    ).toHaveFocus();
+
+    // 뺀 이미지는 다 올라간 뒤에 서버에서 지운다 - 기다리지 않으면 그 요청이 다음 테스트의 기록에 섞인다
+    await waitFor(() => expect(remove).toHaveBeenCalledTimes(2), UPLOAD_SETTLE);
   });
 
   // Windows·안드로이드 키보드에는 ⌘가 없다 - 사이드바(Sidebar.tsx)처럼 ⌘와 Ctrl을 둘 다 받는다

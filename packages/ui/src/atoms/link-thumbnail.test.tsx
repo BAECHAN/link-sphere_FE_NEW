@@ -174,4 +174,32 @@ describe('LinkThumbnail', () => {
     // 이미지 요소가 없으면 imageClassName은 어디에도 쓰이지 않는다(안내 아이콘에 붙이지 않는다)
     expect(container.querySelector('.image-class')).not.toBeInTheDocument();
   });
+
+  it('로드에 실패한 자리도 alt로 읽힌다', () => {
+    const { getByRole } = render(
+      <LinkThumbnail src="https://example.com/broken-named.png" alt="제목" />
+    );
+
+    fireEvent.error(getByRole('img', { name: '제목' }));
+
+    const fallback = getByRole('img', { name: '제목' });
+    expect(fallback.tagName).not.toBe('IMG');
+    expect(fallback.querySelector('svg')).toBeInTheDocument();
+  });
+
+  it('alt가 비었으면 로드에 실패한 자리도 읽히지 않는다', () => {
+    const { container, queryByRole } = render(
+      <LinkThumbnail src="https://example.com/broken-decorative.png" alt="" />
+    );
+    const img = container.querySelector('img');
+
+    if (!img) {
+      throw new Error('image not found');
+    }
+
+    fireEvent.error(img);
+
+    expect(container.querySelector('svg')).toBeInTheDocument();
+    expect(queryByRole('img')).not.toBeInTheDocument();
+  });
 });

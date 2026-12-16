@@ -1501,7 +1501,9 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
   `aria-invalid`를 켠다(`packages/ui/src/lib/form/form-field-message.ts`,
   [ARIA1](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA1)·[ARIA21](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA21)).
   쓰는 쪽이 넘긴 `aria-describedby`는 함께 이어지고 `aria-invalid`는 넘긴 값이 먼저다. 오류 테두리와 초점 고리는
-  `Input`의 `aria-invalid:` 클래스가 그리므로 부품마다 따로 칠하지 않는다. `FormCheckbox`·`FormCheckboxGroup`은 아직 잇지 않는다.
+  `Input`의 `aria-invalid:` 클래스가 그리므로 부품마다 따로 칠하지 않는다. `FormCheckbox`도 같은 함수로 잇는다.
+  `FormCheckboxGroup`은 항목이 여럿이라 `role="group"` 칸에 이름표(`aria-labelledby`)와 오류 글(`aria-describedby`)을 잇는다.
+  둘 다 `useController`의 `ref`를 체크박스(묶음은 첫 항목)에 넘겨, 검증에 걸리면 폼이 초점을 준다(2026-12-16).
 - **선택**: 별도 컴포넌트 없이 라벨 텍스트 자체에 "(선택사항)"을 붙인다(예: `texts.ts`의
   `POST_FORM_COMMON.titleLabel`, `categoryLabel`).
 - **근거**: 필수·선택 모두 명시하는 이유는

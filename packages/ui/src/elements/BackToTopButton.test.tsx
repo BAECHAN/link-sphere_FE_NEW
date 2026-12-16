@@ -75,4 +75,21 @@ describe('BackToTopButton', () => {
       screen.getByRole('button', { name: KO_UI_TEXTS.backToTopButton.label })
     ).toBeInTheDocument();
   });
+
+  // 버튼은 맨 위에서 사라진다 - 초점이 버튼에 남으면 함께 사라진다. 다음 Tab이 첫 요소로 가는지는 jsdom이 못 봐
+  // scroll-to-top-detail.spec.ts(e2e)가 본다
+  it('누르면 초점이 버튼을 떠나 페이지 맨 앞(body)으로 가고 body에 흔적을 남기지 않는다', () => {
+    window.scrollTo = vi.fn();
+    renderWithUiTexts(<BackToTopButton />);
+    scrollTo(301);
+    const button = screen.getByRole('button', { name: KO_UI_TEXTS.backToTopButton.label });
+    const focusBody = vi.spyOn(document.body, 'focus');
+    button.focus();
+
+    fireEvent.click(button);
+
+    expect(focusBody).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+    expect(document.body).toHaveFocus();
+    expect(document.body).not.toHaveAttribute('tabindex');
+  });
 });

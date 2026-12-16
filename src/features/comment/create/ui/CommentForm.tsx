@@ -90,6 +90,7 @@ export const CommentFormView = forwardRef(function CommentFormView(
   const canSubmit = !!contentValue.trim() || images.length > 0;
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const attachButtonRef = useRef<HTMLButtonElement>(null);
   // 병합 콜백 ref에서 직접 .current를 대입해야 해서 MutableRefObject가 되도록
   // null을 타입에 포함시킨다(useRef<T>(null)은 readonly RefObject를 반환함).
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -133,6 +134,16 @@ export const CommentFormView = forwardRef(function CommentFormView(
   function handleCancel() {
     discardAllImages();
     onCancel?.();
+  }
+
+  // 마지막 이미지를 빼면 미리보기가 통째로 사라진다 - 초점이 함께 사라지지 않게 첨부 버튼으로 옮긴다. 이미지가 남으면
+  // 미리보기 부품이 다음 빼기 버튼으로 옮긴다
+  function handleRemoveImage(index: number) {
+    clearImage(index);
+
+    if (imagePreviewUrls.length === 1) {
+      attachButtonRef.current?.focus();
+    }
   }
 
   // 제안 버튼을 누르면 포커스가 버튼으로 옮겨 간다 - 링크를 넣은 뒤 바로 이어 쓸 수 있게 입력칸으로 돌려준다
@@ -264,12 +275,13 @@ export const CommentFormView = forwardRef(function CommentFormView(
         <ImageAttachmentPreviews
           previewUrls={imagePreviewUrls}
           statuses={imageStatuses}
-          onRemove={clearImage}
+          onRemove={handleRemoveImage}
         />
         {failureMessage && <FormAlert>{failureMessage}</FormAlert>}
         {/* 왼쪽은 내용을 바꾸는 도구(첨부), 오른쪽은 마무리 동작(취소·등록) - 한 줄로 둬 폼 높이를 줄인다 */}
         <div className="flex items-center justify-between gap-2">
           <ImageAttachmentButton
+            ref={attachButtonRef}
             count={images.length}
             maxCount={MAX_COMMENT_IMAGES}
             onAttach={addFiles}

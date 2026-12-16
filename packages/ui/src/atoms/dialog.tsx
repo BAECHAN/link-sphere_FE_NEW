@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { DIALOG_RECIPE } from '@baechan/ui/recipes/dialog.recipe.gen';
 import { useOpenClickGuard } from '@baechan/ui/lib/hooks/useOpenClickGuard';
+import { useReturnFocus } from '@baechan/ui/lib/hooks/useReturnFocus';
 import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 
 interface DialogProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root> {
@@ -114,6 +115,7 @@ const DialogContentPanel = React.forwardRef<
       dismissOnOutsideClick = true,
       onPointerDownOutside,
       onEscapeKeyDown,
+      onCloseAutoFocus,
       onClickCapture,
       ...props
     },
@@ -126,6 +128,7 @@ const DialogContentPanel = React.forwardRef<
     // 적용하기 위해 여기로 올렸다(docs/BOOKMARK.md §5, docs/plans/2026-09-29-dialog-open-click-guard.md 참고).
     const isOpenClickGuarded = useOpenClickGuard(true);
     const uiTexts = useUiTexts();
+    const returnFocus = useReturnFocus();
 
     return (
       <DialogPrimitive.Content
@@ -160,6 +163,10 @@ const DialogContentPanel = React.forwardRef<
             return;
           }
           onEscapeKeyDown?.(e);
+        }}
+        onCloseAutoFocus={(e) => {
+          onCloseAutoFocus?.(e);
+          returnFocus(e);
         }}
         onClickCapture={(e) => {
           // 모달 안(취소/확인/닫기 버튼, 폼 등)에 떨어지는 열린 직후 클릭도 캡처

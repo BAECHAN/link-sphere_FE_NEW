@@ -362,6 +362,15 @@ const ASSEMBLY_CONTRACTS: Record<string, AssemblyContract> = {
     props: { name: 'field' },
   },
 
+  // ref만 버튼으로 간다 - 마지막 이미지를 뺀 뒤 쓰는 쪽이 초점을 옮긴다
+  ImageAttachmentButton: {
+    ref: 'target',
+    rest: 'none',
+    className: 'none',
+    target: 'button',
+    props: { count: 0, maxCount: 1, onAttach: noop },
+  },
+
   // 셋 다 받지 않는다
   AuthLayout: NOTHING,
   BackToTopButton: NOTHING,
@@ -369,7 +378,6 @@ const ASSEMBLY_CONTRACTS: Record<string, AssemblyContract> = {
   ErrorLayout: NOTHING,
   FormCheckboxGroup: NOTHING,
   GlobalAlertDialogs: NOTHING,
-  ImageAttachmentButton: { ...NOTHING, props: { count: 0, maxCount: 1, onAttach: noop } },
   ImageAttachmentPreviews: { ...NOTHING, props: { previewUrls: ['blob:a'], onRemove: noop } },
   ImageViewer: NOTHING,
 };
