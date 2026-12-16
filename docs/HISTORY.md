@@ -1,3 +1,6 @@
+### 2026-12-16 (BE)
+- 이미지 업로드 성능 최적화: 첫 이미지에 대한 S3 사전 동작 처리 및 동시 복사 로직 도입 ([#241](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/241))
+
 ### 2026-12-16 (FE)
 - 공용 UI 컴포넌트 라이브러리 문서화 프레임워크 구축 및 Button, Dialog, FormInput 컴포넌트 상세 문서 추가 ([#740](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/740))
 
