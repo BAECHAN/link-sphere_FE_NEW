@@ -133,6 +133,51 @@ test.describe('게시글 수정', () => {
     expect(patchCount).toBe(2);
   });
 
+  test('수정 화면을 연 뒤 다른 곳에서 비공개로 바뀐 글은 제목만 저장해도 비공개로 남는다', async ({
+    page,
+  }) => {
+    // 서버처럼 보낸 칸만 바꾸고 안 보낸 칸은 그대로 둔다
+    let serverPost = { ...mockPost };
+    const bodies: unknown[] = [];
+
+    // LIFO라 beforeEach의 핸들러보다 먼저 탄다
+    await page.route(
+      (url) => isApiPath(url, ENDPOINTS.post.base),
+      (route) =>
+        route.fulfill({ json: wrapResponse({ ...mockPostListResponse, content: [serverPost] }) })
+    );
+    await page.route(
+      (url) => /^\/api\/post\/[^/]+$/.test(url.pathname),
+      (route) => {
+        if (route.request().method() === 'PATCH') {
+          const body = route.request().postDataJSON() as Partial<typeof mockPost>;
+          bodies.push(body);
+          serverPost = { ...serverPost, ...body };
+        }
+
+        return route.fulfill({ json: wrapResponse(serverPost) });
+      }
+    );
+
+    await page.goto('/post');
+    await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
+    await page.getByRole('menuitem', { name: TEXTS.post.card.edit }).click();
+
+    const titleInput = page.getByLabel(TEXTS.post.form.update.titleLabel);
+    await expect(titleInput).toHaveValue(mockPost.title);
+
+    // 휴대폰에서 비공개로 바꿨다
+    serverPost = { ...serverPost, isPrivate: true };
+
+    await titleInput.fill(NEW_TITLE);
+    await page.getByRole('button', { name: TEXTS.post.form.update.update }).click();
+
+    await expect(page).toHaveURL(/\/post$/);
+    await expect(page.getByRole('link', { name: NEW_TITLE })).toBeVisible();
+    expect(bodies).toEqual([{ title: NEW_TITLE }]);
+    expect(serverPost.isPrivate).toBe(true);
+  });
+
   test('direct patch가 재조회 응답을 기다리지 않고 먼저 화면에 반영된다', async ({ page }) => {
     // 위 테스트는 "PATCH 응답 이후 최종적으로 새 제목이 보인다"만 증명한다 — direct
     // patch(onSuccess의 setQueriesData)와 그 직후 invalidate가 트리거하는 재조회가

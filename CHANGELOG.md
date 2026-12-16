@@ -433,6 +433,22 @@
 
   </details>
 
+- `post` 글 수정이 그 사이 다른 곳에서 바뀐 공개 여부·관심 분야를 되돌리던 문제
+  <details><summary>배경·구현</summary>
+
+  수정 화면은 손대지 않은 칸까지 네 칸을 모두 보냈다. 그래서 화면을 열어 둔 사이 휴대폰에서 비공개로 바꾼 글은 컴퓨터에서 제목만 고쳐 저장해도 다시 공개됐고, AI가 붙인 관심 분야도 지워졌다. 이제 폼을 처음 채운 값과 달라진 칸만 보내고, 나머지는 서버의 최신 값이 남는다. 링크를 바꾸면 새로 쓰는 제목·관심 분야도 함께 보낸다. 저장에 실패해 [다시 수정하기]로 돌아와도 바꾼 칸만 되살린다. 두 곳에서 같은 칸을 바꾸면 지금처럼 나중에 저장한 값이 남는다. 계획은 [`docs/plans/2026-12-16-post-edit-changed-fields.md`](docs/plans/2026-12-16-post-edit-changed-fields.md).
+  (`features/post/update/utils/post-update.util.ts`(신규), `features/post/update/hooks/useUpdatePost.ts`, `entities/post/api/post.api.ts`·`post.queries.ts`, `entities/post/model/post.dto.ts`, `shared/api/generated/openapi.json`·`openapi.gen.ts`, `e2e/post-update.spec.ts`, [PR #750](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/750))
+
+  </details>
+
+- `post` 글 수정에서 제목만 비우면 링크에서 다시 가져오지 않던 문제
+  <details><summary>배경·구현</summary>
+
+  BE [#260](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/260)이 배포된 2026-12-16부터 생긴 문제다. 공용 요청 코드가 빈 글자를 `null`로 바꿔 보내는데, #260부터 서버는 `null`을 "그대로 두기"로 읽는다. 그래서 "수정했어요"가 뜨면서 옛 제목이 남았다. 이 요청만 빈 글자를 그대로 보내는 옵션 `keepEmptyStrings`를 켰다. 다른 요청은 그대로다.
+  (`shared/api/client.ts`, `entities/post/api/post.api.ts`, [PR #750](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/750))
+
+  </details>
+
 - `shared` 창을 닫거나 이미지를 빼면 키보드 초점이 사라지던 문제
   <details><summary>배경·구현</summary>
 
@@ -904,6 +920,7 @@
 
 ### Notes
 
+- BE API 의존: `link-sphere_BE_NEW` [PR #260](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/260) 필요(`PATCH /post/{id}`가 안 보낸 칸을 그대로 둔다, 2026-12-16 배포). **배포 순서: BE 먼저 → FE.** 거꾸로면 비공개 글의 제목만 고쳐도 공개된다. BE만 먼저 나간 동안에는 제목만 비운 수정이 제목을 다시 가져오지 않는다. 되돌릴 때는 FE 먼저.
 - BE API 의존: `link-sphere_BE_NEW` [PR #238](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/238)(`POST /upload/image`, `POST /upload/image/{uploadId}/complete` 신규)과 [PR #239](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/239)(새 이미지의 삭제·정리·백업) 필요. **배포 순서: infra → 표 SQL → BE #238 → BE #239 → FE.** #238 없이 FE가 나가면 이미지 올리기가 실패하고, #239 없이 나가면 댓글을 지워도 새 이미지가 남는다. 되돌릴 때는 FE 먼저.
 - BE API 의존: `link-sphere_BE_NEW` [PR #234](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/234) 필요(댓글 응답의 링크 카드에 `isPending`, 링크가 그대로인 수정은 카드 유지). **배포 순서: BE 먼저 → FE**(BE는 2026-11-30 반영). 필드가 없는 응답이면 FE는 목록을 다시 받지 않아 예전과 같게 동작하므로, 순서가 엇갈려도 화면은 깨지지 않는다.
 - BE API 의존: `link-sphere_BE_NEW` [PR #230](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/230) 필요(게시글 응답에 `ogImageThumbnail`, null 허용). **배포 순서: FE 배포 제외 줄(#689) → 컬럼 SQL → BE → FE**(2026-11-25 모두 BE까지 반영). 필드가 없거나 null이면 FE가 원본을 그려, 어느 순서로 엇갈려도 화면은 깨지지 않는다. 제외 줄 없이 FE를 배포하면 사본이 지워진다.

@@ -34,6 +34,21 @@ function createWrapper(queryClient: QueryClient) {
   };
 }
 
+/** 서버로 나간 수정 요청의 본문을 순서대로 모은다 */
+function captureUpdateBodies() {
+  const bodies: unknown[] = [];
+
+  server.use(
+    http.patch(url(`${API_ENDPOINTS.post.base}/:id`), async ({ request }) => {
+      bodies.push(await request.json());
+
+      return HttpResponse.json({ status: 200, message: 'ok', data: mockPost, timestamp: '' });
+    })
+  );
+
+  return bodies;
+}
+
 describe('useUpdatePost', () => {
   let queryClient: QueryClient;
 
@@ -159,6 +174,108 @@ describe('useUpdatePost', () => {
     });
 
     expect(goBackSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('고치던 중에 다른 곳에서 바뀐 글을 다시 받아도 바꾼 칸만 보낸다', async () => {
+    const bodies = captureUpdateBodies();
+    const { result } = renderHook(() => useUpdatePost(mockPost.id), {
+      wrapper: createWrapper(queryClient),
+    });
+
+    await waitFor(() => expect(result.current.form.getValues('title')).toBe(mockPost.title));
+
+    act(() => {
+      result.current.form.setValue('title', '고친 제목', {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    });
+    await waitFor(() => expect(result.current.form.formState.isDirty).toBe(true));
+
+    // 다른 기기가 비공개로 바꾸고 AI가 관심 분야를 붙였다
+    act(() => {
+      queryClient.setQueryData(postKeys.detail(mockPost.id), {
+        ...mockPost,
+        isPrivate: true,
+        categories: [...(mockPost.categories ?? []), { id: 2, name: 'AI' }],
+      });
+    });
+    await waitFor(() => expect(result.current.post?.isPrivate).toBe(true));
+
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+
+    expect(bodies).toEqual([{ title: '고친 제목' }]);
+  });
+
+  it('고치기 전에 다시 받은 글이 폼을 채웠으면 그 값을 기준으로 바꾼 칸을 고른다', async () => {
+    const bodies = captureUpdateBodies();
+    const { result } = renderHook(() => useUpdatePost(mockPost.id), {
+      wrapper: createWrapper(queryClient),
+    });
+
+    await waitFor(() => expect(result.current.form.getValues('title')).toBe(mockPost.title));
+
+    act(() => {
+      queryClient.setQueryData(postKeys.detail(mockPost.id), { ...mockPost, isPrivate: true });
+    });
+    await waitFor(() => expect(result.current.form.getValues('isPrivate')).toBe(true));
+
+    act(() => {
+      result.current.form.setValue('isPrivate', false, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    });
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+
+    expect(bodies).toEqual([{ isPrivate: false }]);
+  });
+
+  it('제목만 비우면 서버가 링크에서 다시 가져오게 빈 글자를 그대로 보낸다', async () => {
+    const bodies = captureUpdateBodies();
+    const { result } = renderHook(() => useUpdatePost(mockPost.id), {
+      wrapper: createWrapper(queryClient),
+    });
+
+    await waitFor(() => expect(result.current.form.getValues('title')).toBe(mockPost.title));
+
+    act(() => {
+      result.current.form.setValue('title', '', { shouldDirty: true, shouldValidate: true });
+    });
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+
+    // null은 "그대로 두기"라 옛 제목이 남는다
+    expect(bodies).toEqual([{ title: '' }]);
+  });
+
+  it('링크를 바꾸면 비워진 제목·관심 분야를 함께 보내고, 안 바꾼 공개 여부는 보내지 않는다', async () => {
+    const bodies = captureUpdateBodies();
+    const { result } = renderHook(() => useUpdatePost(mockPost.id), {
+      wrapper: createWrapper(queryClient),
+    });
+
+    await waitFor(() => expect(result.current.form.getValues('url')).toBe(mockPost.url));
+
+    act(() => {
+      result.current.form.setValue('url', ' https://example.com/another article ', {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    });
+    await waitFor(() => expect(result.current.form.getValues('title')).toBe(''));
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+
+    expect(bodies).toEqual([
+      { url: 'https://example.com/another%20article', title: '', categoryIds: [] },
+    ]);
   });
 
   it('수정이 실패하면 돌아가지 않고 고친 값을 그대로 남긴다', async () => {

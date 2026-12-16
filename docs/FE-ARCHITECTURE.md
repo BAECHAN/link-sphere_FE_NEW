@@ -229,7 +229,7 @@ src/
 ├── features/                     # 사용자 상호작용 — 도메인 그룹 → 액션 슬라이스
 │   ├── post/
 │   │   ├── create/{hooks,ui}     # useCreatePost, usePostCreateBookmarkFolderField, CreatePostForm, PostCreateBookmarkFolderField
-│   │   ├── update/{hooks,ui}     # useUpdatePost, UpdatePostForm
+│   │   ├── update/{hooks,ui,utils} # useUpdatePost, UpdatePostForm, PostUpdateUtil(바꾼 칸 고르기)
 │   │   ├── delete/hooks          # usePostDelete
 │   │   └── like/{hooks,ui}       # useLikePost, LikePostButton
 │   ├── comment/
@@ -2229,7 +2229,7 @@ flowchart TD
 return useMutation({
   mutationKey: postMutationKeys.update(postId),
   retry: shouldRetryIdempotentMutation,
-  mutationFn: async (payload: UpdatePost, context) => {
+  mutationFn: async (payload: UpdatePostRequest, context) => {
     assertMutationAuthEpochUnchanged(context);
 
     return await postApi.updatePost(postId, payload);

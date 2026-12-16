@@ -416,4 +416,40 @@ describe('useUpdatePost - 저장 중 이탈', () => {
     // 버튼 위 안내가 화면 밖이면 보이게 제출 버튼까지 내린다(useCreatePost.ts와 같은 이유)
     expect(scrolledElements()).toContain(screen.getByRole('button', { name: 'submit' }));
   });
+
+  it('[다시 수정하기]로 돌아온 사이 다른 곳에서 바뀐 칸은 다시 저장해도 보내지 않는다', async () => {
+    const errorSpy = vi.spyOn(toast, 'error');
+    const gate = holdUpdateResponse(updateFailed);
+    const { router, queryClient } = renderUpdatePost();
+
+    await editAndSubmit(gate);
+    await leaveThenRespond(gate, router, queryClient);
+
+    const bodies: unknown[] = [];
+    server.use(
+      http.get(url(`${API_ENDPOINTS.post.base}/:id`), () =>
+        HttpResponse.json({
+          status: 200,
+          message: 'ok',
+          data: { ...mockPost, isPrivate: true, url: EDITED_URL },
+          timestamp: '',
+        })
+      ),
+      http.patch(url(`${API_ENDPOINTS.post.base}/:id`), async ({ request }) => {
+        bodies.push(await request.json());
+
+        return updateSucceeded();
+      })
+    );
+    queryClient.removeQueries({ queryKey: postKeys.detail(mockPost.id) });
+    await clickToastAction(lastToastOptions(errorSpy), router);
+
+    await waitFor(() => expect(screen.getByLabelText('title')).toHaveValue(EDITED_TITLE));
+    // 손대지 않은 칸은 새로 받은 값으로 채운다
+    expect(screen.getByLabelText('url')).toHaveValue(EDITED_URL);
+
+    fireEvent.click(screen.getByRole('button', { name: 'submit' }));
+
+    await waitFor(() => expect(bodies).toEqual([{ title: EDITED_TITLE }]));
+  });
 });

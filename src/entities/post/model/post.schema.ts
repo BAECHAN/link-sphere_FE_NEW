@@ -50,4 +50,5 @@ export type {
   CreatePostResponse,
   LinkPreview,
   PostViewRecord,
+  UpdatePostRequest,
 } from '@/entities/post/model/post.dto';

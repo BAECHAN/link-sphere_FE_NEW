@@ -11,7 +11,7 @@ import {
   PostListRequest,
   Post,
   PostViewRecord,
-  UpdatePost,
+  UpdatePostRequest,
 } from '@/entities/post/model/post.schema';
 
 export const postApi = {
@@ -90,13 +90,14 @@ export const postApi = {
     });
   },
 
-  updatePost: async (postId: string, payload: UpdatePost): Promise<Post> => {
+  updatePost: async (postId: string, payload: UpdatePostRequest): Promise<Post> => {
     // keepalive: createPost와 동일한 이유 - 응답을 기다리는 동안 탭을 닫거나 새로고침해도
     // 브라우저가 이미 시작된 요청을 끝까지 전송하도록 보장한다.
     return await specClient.patch(
       '/post/{id}',
       { path: { id: postId }, body: payload },
-      { keepalive: true }
+      // keepEmptyStrings: 빈 제목은 "링크에서 다시 가져오기", null은 "그대로 두기"라 빈 글자를 그대로 보낸다
+      { keepalive: true, keepEmptyStrings: true }
     );
   },
 

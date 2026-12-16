@@ -21,6 +21,8 @@ import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 interface ApiRequestOptions extends RequestInit {
   searchParams?: Record<string, any>;
   responseType?: 'json' | 'blob' | 'text';
+  /** 본문의 빈 문자열을 null로 바꾸지 않고 그대로 보낸다 - "비움"과 "안 보냄"을 가르는 API에 쓴다(PATCH /post/{id}의 title) */
+  keepEmptyStrings?: boolean;
 }
 
 // entities/auth의 LoginResponse를 그대로 쓰지 않는다 - shared 레이어는 entities를 import할 수
@@ -193,13 +195,17 @@ class ApiClient {
   /**
    * 데이터 전처리 (NFC 정규화 -> 빈 문자열 null 처리)
    */
-  private processRequestData(data: unknown): unknown {
+  private processRequestData(data: unknown, keepEmptyStrings = false): unknown {
     if (!data || typeof data !== 'object') {
       return data;
     }
 
     // 1. 모든 문자열 NFC 정규화 (Mac/Window 한글 호환)
     const normalizedData = FormUtil.normalizePayload(data);
+
+    if (keepEmptyStrings) {
+      return normalizedData;
+    }
 
     // 2. 빈 문자열("")을 null로 변환 (기존 로직 유지)
     // normalizePayload가 객체를 리턴하므로 타입 단언이 안전함
@@ -508,7 +514,7 @@ class ApiClient {
 
   async post<T>(endpoint: string, data?: unknown, options?: ApiRequestOptions): Promise<T> {
     const isFormData = data instanceof FormData;
-    const bodyData = isFormData ? data : this.processRequestData(data);
+    const bodyData = isFormData ? data : this.processRequestData(data, options?.keepEmptyStrings);
 
     return this.request<T>(endpoint, {
       ...options,
@@ -519,7 +525,7 @@ class ApiClient {
 
   async put<T>(endpoint: string, data: unknown, options?: ApiRequestOptions): Promise<T> {
     const isFormData = data instanceof FormData;
-    const bodyData = isFormData ? data : this.processRequestData(data);
+    const bodyData = isFormData ? data : this.processRequestData(data, options?.keepEmptyStrings);
 
     return this.request<T>(endpoint, {
       ...options,
@@ -530,7 +536,7 @@ class ApiClient {
 
   async patch<T>(endpoint: string, data: unknown, options?: ApiRequestOptions): Promise<T> {
     const isFormData = data instanceof FormData;
-    const bodyData = isFormData ? data : this.processRequestData(data);
+    const bodyData = isFormData ? data : this.processRequestData(data, options?.keepEmptyStrings);
 
     return this.request<T>(endpoint, {
       ...options,
@@ -541,7 +547,7 @@ class ApiClient {
 
   async delete<T>(endpoint: string, data?: unknown, options?: ApiRequestOptions): Promise<T> {
     const isFormData = data instanceof FormData;
-    const bodyData = isFormData ? data : this.processRequestData(data);
+    const bodyData = isFormData ? data : this.processRequestData(data, options?.keepEmptyStrings);
 
     return this.request<T>(endpoint, {
       ...options,
