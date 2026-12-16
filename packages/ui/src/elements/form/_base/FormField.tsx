@@ -4,6 +4,10 @@ import { RequiredMark } from '@baechan/ui/atoms/required-mark';
 import { PropsWithChildren } from 'react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { FORM_FIELD_RECIPE } from '@baechan/ui/recipes/FormField.recipe.gen';
+import {
+  getFormFieldMessageId,
+  resolveFormFieldMessage,
+} from '@baechan/ui/lib/form/form-field-message';
 
 export interface FormFieldProps extends PropsWithChildren {
   name: string;
@@ -39,7 +43,7 @@ export const FormField = ({
   const error = get(errors, name) as FieldError | undefined;
 
   const visibleError = hideErrorMessage ? undefined : error;
-  const message = visibleError?.message ?? description;
+  const message = resolveFormFieldMessage({ error, description, hideErrorMessage });
   // 검증 오류가 있으면 쓰는 쪽이 고른 종류보다 오류 색이 먼저다
   const messageVariant = visibleError ? 'error' : descriptionVariant;
 
@@ -59,6 +63,7 @@ export const FormField = ({
         // 왼쪽 2px 띄움(부품 토큰) - 입력칸 테두리 바로 아래 텍스트가 딱 붙어 시작하면 살짝
         // 답답해 보인다는 지적으로 추가(비밀번호 재설정 화면 검토 중 발견)
         <p
+          id={getFormFieldMessageId(name)}
           className={cn(
             FORM_FIELD_RECIPE.message.base,
             FORM_FIELD_RECIPE.message.variant[messageVariant]

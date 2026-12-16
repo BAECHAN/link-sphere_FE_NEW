@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod/mini';
 import { renderWithUiTexts } from '#test/render';
 import { KO_UI_TEXTS } from '@baechan/ui/texts/ko-ui-texts';
-import { FormInput } from '@baechan/ui/elements/form/FormInput';
+import { FormInput, type FormInputProps } from '@baechan/ui/elements/form/FormInput';
 
 // FormInput은 자체 useForm 없이 useFormContext로만 동작하므로, 실제 폼을 흉내 낸
 // 최소 harness로 감싼다 - 선례: PostCreateBookmarkFolderField.test.tsx의 Harness 패턴.
@@ -62,6 +62,25 @@ function SubmitHarness({ enableClear }: { enableClear?: boolean }) {
         <button type="button" onClick={() => form.setValue('url', 'https://set.example')}>
           set
         </button>
+        <button type="submit">submit</button>
+      </form>
+    </FormProvider>
+  );
+}
+
+// 오류 글·안내 글이 입력칸과 이어지는지 보는 harness
+function MessageHarness(props: Omit<FormInputProps, 'name' | 'label'>) {
+  const form = useForm({
+    resolver: zodResolver(requiredUrlSchema),
+    defaultValues: { url: '' },
+    mode: 'onSubmit',
+  });
+
+  return (
+    <FormProvider {...form}>
+      <form onSubmit={form.handleSubmit(() => {})} noValidate>
+        <FormInput name="url" label="URL" {...props} />
+        <p id="extra">extra</p>
         <button type="submit">submit</button>
       </form>
     </FormProvider>
@@ -184,6 +203,56 @@ describe('FormInput', () => {
       await user.click(screen.getByRole('button', { name: KO_UI_TEXTS.input.clear }));
 
       expect(await screen.findByText('required')).toBeInTheDocument();
+    });
+  });
+
+  describe('안내 글·오류 글과 입력칸의 연결', () => {
+    it('안내 글이 입력칸의 설명으로 이어지고, 오류가 없으면 오류로 알리지 않는다', () => {
+      renderWithUiTexts(<MessageHarness description="guide" />);
+
+      const input = screen.getByRole('textbox', { name: 'URL' });
+      expect(input).toHaveAccessibleDescription('guide');
+      expect(input).toBeValid();
+    });
+
+    it('검증에 걸리면 입력칸이 오류로 알려지고 오류 글이 설명으로 이어진다', async () => {
+      const user = userEvent.setup();
+      renderWithUiTexts(<MessageHarness description="guide" />);
+
+      await user.click(screen.getByRole('button', { name: 'submit' }));
+
+      const input = screen.getByRole('textbox', { name: 'URL' });
+      expect(await screen.findByText('required')).toBeInTheDocument();
+      expect(input).toBeInvalid();
+      expect(input).toHaveAccessibleDescription('required');
+    });
+
+    it('고쳐서 오류가 사라지면 오류 알림도 사라지고 안내 글로 돌아온다', async () => {
+      const user = userEvent.setup();
+      renderWithUiTexts(<MessageHarness description="guide" />);
+      const input = screen.getByRole('textbox', { name: 'URL' });
+
+      await user.click(screen.getByRole('button', { name: 'submit' }));
+      expect(await screen.findByText('required')).toBeInTheDocument();
+      await user.type(input, 'a');
+
+      expect(await screen.findByText('guide')).toBeInTheDocument();
+      expect(input).toBeValid();
+      expect(input).toHaveAccessibleDescription('guide');
+    });
+
+    it('보여 줄 글이 없으면 줄 높이만 비워 둔 때에도 설명을 가리키지 않는다', () => {
+      renderWithUiTexts(<MessageHarness reserveDescriptionSpace />);
+
+      expect(screen.getByRole('textbox', { name: 'URL' })).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('쓰는 쪽이 넘긴 설명은 지우지 않고 함께 잇는다', () => {
+      renderWithUiTexts(<MessageHarness description="guide" aria-describedby="extra" />);
+
+      expect(screen.getByRole('textbox', { name: 'URL' })).toHaveAccessibleDescription(
+        'guide extra'
+      );
     });
   });
 });

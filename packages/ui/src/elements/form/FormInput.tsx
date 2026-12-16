@@ -9,6 +9,7 @@ import {
   type FieldValues,
 } from 'react-hook-form';
 import { FormField } from '@baechan/ui/elements/form/_base/FormField';
+import { getFormFieldInputAria } from '@baechan/ui/lib/form/form-field-message';
 
 export interface FormInputProps extends React.ComponentProps<'input'> {
   /** 폼에서 이 칸을 가리키는 이름이에요. 입력칸의 `id`로도 써요. */
@@ -50,6 +51,7 @@ export const FormInput = ({
   reserveDescriptionSpace,
   enableClear,
   required,
+  'aria-describedby': describedBy,
   ...props
 }: FormInputProps) => {
   const { register } = useFormContext<FieldValues>();
@@ -93,9 +95,7 @@ export const FormInput = ({
         <Input
           id={name}
           required={required}
-          className={
-            error ? 'border-stroke-critical-solid focus-visible:ring-stroke-critical-solid' : ''
-          }
+          {...getFormFieldInputAria({ name, error, description, describedBy })}
           hasValue={hasValue}
           onClear={enableClear ? handleClear : undefined}
           {...props}

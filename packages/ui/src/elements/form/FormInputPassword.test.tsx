@@ -1,12 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
 import { Profiler, type ProfilerOnRenderCallback } from 'react';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod/mini';
 import { renderWithUiTexts } from '#test/render';
-import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
+import {
+  FormInputPassword,
+  type FormInputPasswordProps,
+} from '@baechan/ui/elements/form/FormInputPassword';
 
 const schema = z
   .object({ password: z.string().check(z.minLength(1, 'required')), confirm: z.string() })
@@ -19,10 +22,12 @@ function Harness({
   withDeps = true,
   hideConfirmError = false,
   onConfirmBlur,
+  confirmProps,
 }: {
   withDeps?: boolean;
   hideConfirmError?: boolean;
   onConfirmBlur?: () => void;
+  confirmProps?: Partial<FormInputPasswordProps>;
 }) {
   const form = useForm({
     resolver: zodResolver(schema),
@@ -40,7 +45,8 @@ function Harness({
           label="confirm"
           hideErrorMessage={hideConfirmError}
           onBlur={onConfirmBlur}
-          belowInput={<p>below</p>}
+          belowInput={<p id="below">below</p>}
+          {...confirmProps}
         />
         <p data-testid="confirm-touched">{String(isConfirmTouched)}</p>
         <button type="submit">submit</button>
@@ -114,6 +120,40 @@ describe('FormInputPassword', () => {
     expect(screen.queryByText('mismatch')).not.toBeInTheDocument();
     expect(screen.getByLabelText('confirm')).toHaveClass('border-stroke-critical-solid');
     expect(screen.getByText('below')).toBeInTheDocument();
+  });
+
+  it('검증에 걸리면 입력칸이 오류로 알려지고 오류 글이 설명으로 이어진다', async () => {
+    const user = userEvent.setup();
+    renderWithUiTexts(<Harness />);
+
+    await user.click(screen.getByRole('button', { name: 'submit' }));
+
+    const input = screen.getByLabelText('pw');
+    expect(await screen.findByText('required')).toBeInTheDocument();
+    expect(input).toBeInvalid();
+    expect(input).toHaveAccessibleDescription('required');
+  });
+
+  it('hideErrorMessage면 오류로 알리되, 그리지 않은 오류 글을 설명으로 가리키지 않는다', async () => {
+    const user = userEvent.setup();
+    renderWithUiTexts(<Harness hideConfirmError />);
+
+    await user.type(screen.getByLabelText('pw'), 'abc');
+    await user.click(screen.getByRole('button', { name: 'submit' }));
+
+    const input = screen.getByLabelText('confirm');
+    await waitFor(() => expect(input).toBeInvalid());
+    expect(input).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('쓰는 쪽이 aria-invalid와 설명을 직접 넘기면 그 값을 쓴다', () => {
+    renderWithUiTexts(
+      <Harness confirmProps={{ 'aria-invalid': true, 'aria-describedby': 'below' }} />
+    );
+
+    const input = screen.getByLabelText('confirm');
+    expect(input).toBeInvalid();
+    expect(input).toHaveAccessibleDescription('below');
   });
 
   it('onBlur를 넘겨도 RHF touched 처리가 유지되고 넘긴 핸들러도 불린다', async () => {

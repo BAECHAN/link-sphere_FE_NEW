@@ -8,6 +8,7 @@ import {
   type FieldValues,
 } from 'react-hook-form';
 import { FormField } from '@baechan/ui/elements/form/_base/FormField';
+import { getFormFieldInputAria } from '@baechan/ui/lib/form/form-field-message';
 
 export interface FormInputPasswordProps extends React.ComponentProps<'input'> {
   name: string;
@@ -33,6 +34,7 @@ export const FormInputPassword = ({
   belowInput,
   required,
   onBlur,
+  'aria-describedby': describedBy,
   ...props
 }: FormInputPasswordProps) => {
   // 값은 register로 DOM이 들고 있어 입력할 때마다 다시 그려지지 않는다(FormInput.tsx와 같은 방식)
@@ -54,9 +56,8 @@ export const FormInputPassword = ({
       <PasswordInput
         id={name}
         required={required}
-        className={
-          error ? 'border-stroke-critical-solid focus-visible:ring-stroke-critical-solid' : ''
-        }
+        className={error ? 'border-stroke-critical-solid' : ''}
+        {...getFormFieldInputAria({ name, error, description, hideErrorMessage, describedBy })}
         {...props}
         {...registration}
         // 호출자가 onBlur를 넘겨도 RHF의 blur 처리(touched)가 덮어써지지 않게 둘 다 부른다. register의
