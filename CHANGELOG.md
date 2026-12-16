@@ -801,6 +801,14 @@
 
 ### Removed
 
+- `shared` 쓰지 않게 된 옛 이미지 업로드 코드와 CSP의 Supabase 전송 허용을 없앰
+  <details><summary>배경·구현</summary>
+
+  이미지를 내용으로 검사하는 새 방식으로 바꾸면서(#738) 되돌릴 때를 위해 남겨 둔 코드다. 일주일 지켜본 뒤 지우기로 했지만, 지켜볼 다른 사용자가 없어 바로 지웠다(2026-12-16 사용자 결정). Supabase로 올리던 함수와 테스트, 확장자를 뽑던 `getUploadExtension`, 옛 API만 내던 오류 코드 `UNSUPPORTED_IMAGE_TYPE`을 지우고, BE가 `/upload/signed-url`을 지운 생성 스펙을 다시 받았다. 빌드가 넣는 CSP의 `connect-src`에서 `https://*.supabase.co`를 빼, 화면 코드가 Supabase로 요청을 보낼 수 없다. 전에 올린 이미지는 `img-src`로 받으므로 그대로 보인다. 계획은 [`docs/plans/2026-12-15-image-upload-main.md`](docs/plans/2026-12-15-image-upload-main.md) PR 6.
+  (`src/shared/api/upload.api.ts`, `src/shared/lib/image/imageFormat.ts`, `src/shared/config/image-format.ts`, `src/shared/config/error-code.ts`, `scripts/inject-csp.js`, `src/shared/api/generated/`)
+
+  </details>
+
 - `bookmark` 새 폴더·이름 바꾸기 입력 중 Android 뒤로가기로 입력만 접던 동작을 없앰
   <details><summary>배경·구현</summary>
 

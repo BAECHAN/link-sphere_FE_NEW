@@ -326,7 +326,7 @@ src/
     │   ├── api.ts                 # API 엔드포인트 상수 (API_ENDPOINTS — client.ts 인증 판별·테스트용, *.api.ts는 specClient)
     │   ├── route-paths.ts         # 라우트 경로 상수 (ROUTES_PATHS)
     │   ├── build-info.ts          # BUILD_INFO — 이 번들이 빌드된 커밋(빌드타임 주입)
-    │   ├── image-format.ts        # UPLOAD_IMAGE_EXTENSION_BY_MIME — 업로드 허용 이미지 형식
+    │   ├── image-format.ts        # UPLOAD_IMAGE_MIME_TYPES — 업로드 허용 이미지 형식
     │   ├── nav-items.ts
     │   ├── storage-keys.ts
     │   ├── const.ts

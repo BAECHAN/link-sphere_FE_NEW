@@ -370,7 +370,7 @@ class ApiClient {
     // 리뷰에서 지적 - 빠뜨리면 새로고침마다 호출되는 refresh가 전환 즉시 깨질 수 있었다).
     // FormData는 브라우저가 전송 시점에 실제 바이트(멀티파트 boundary 포함)를
     // 만들어 미리 해시할 방법이 없다 - 지금은 apiClient로 FormData를 보내는
-    // 프로덕션 경로가 없어(이미지 업로드는 Supabase에 직접 감, upload.api.ts 참고)
+    // 프로덕션 경로가 없어(이미지 업로드는 S3에 직접 감, upload.api.ts 참고)
     // 생략한다. 앞으로 FormData 경로가 생기면 별도 해결이 필요하다.
     if (!isFormData && options?.method && options.method !== 'GET') {
       const body = typeof options.body === 'string' ? options.body : '';

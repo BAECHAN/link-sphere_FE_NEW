@@ -303,20 +303,20 @@ flowchart TB
 
 주요 항목만 담는다 — 서비스·컨트롤러 전체 목록은 BE 저장소 `src/main/kotlin/`이 정본이다.
 
-| 도메인      | Controller                              | Service                                 | 비고                                                                                                                                |
-| ----------- | --------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| auth        | AuthController                          | AuthService                             | 서버 관리 세션(access/refresh), 로그인/회원가입 — JWT는 PR #42로 폐지                                                               |
-| post        | PostController                          | PostService, PostAIService              | UrlMetadataExtractor, Jsoup, YouTube Data API                                                                                       |
-| post        | LinkPreviewController                   | PostService, LinkPreviewService         | 등록 전 링크 미리보기(`GET /link-preview`, 로그인 전용). 결과를 10분 캐시해 등록 때 재사용                                          |
-| comment     | CommentController                       | CommentService                          |                                                                                                                                     |
-| interaction | InteractionController                   | InteractionService                      | 좋아요, 북마크                                                                                                                      |
-| interaction | BookmarkFolderController                | BookmarkFolderService                   | 북마크 폴더                                                                                                                         |
-| category    | CategoryController                      | CategoryService                         |                                                                                                                                     |
-| member      | —                                       | MemberService                           | Repository만 사용                                                                                                                   |
-| upload      | ImageUploadController, UploadController | ImageUploadService, UploadService       | 이미지 업로드(격리 S3에서 검사한 뒤 공개). `UploadController`는 Supabase에 바로 올리던 옛 방식이고 곧 지운다                        |
-| infra/fcm   | FcmTokenController                      | FcmTokenService, FcmNotificationService | FCM 토큰 등록/해제, 댓글·답글 알림 발송. `domain/`이 아니라 `infra/`에 위치                                                         |
-| infra/mail  | —                                       | MailService                             | AWS SES로 비밀번호 재설정·이메일 인증 메일 발송(BE `docs/DEPLOY.md` §9). 컨트롤러 없음, AuthController에서 호출                     |
-| feed        | —                                       | FeedCrawlService                        | 컨트롤러 없음 — EventBridge cron(4일 1회)가 직접 호출. RSS 피드를 봇 계정 명의로 게시글 등록, 상세는 BE 저장소 `docs/DEPLOY.md` 8장 |
+| 도메인      | Controller               | Service                                 | 비고                                                                                                                                |
+| ----------- | ------------------------ | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| auth        | AuthController           | AuthService                             | 서버 관리 세션(access/refresh), 로그인/회원가입 — JWT는 PR #42로 폐지                                                               |
+| post        | PostController           | PostService, PostAIService              | UrlMetadataExtractor, Jsoup, YouTube Data API                                                                                       |
+| post        | LinkPreviewController    | PostService, LinkPreviewService         | 등록 전 링크 미리보기(`GET /link-preview`, 로그인 전용). 결과를 10분 캐시해 등록 때 재사용                                          |
+| comment     | CommentController        | CommentService                          |                                                                                                                                     |
+| interaction | InteractionController    | InteractionService                      | 좋아요, 북마크                                                                                                                      |
+| interaction | BookmarkFolderController | BookmarkFolderService                   | 북마크 폴더                                                                                                                         |
+| category    | CategoryController       | CategoryService                         |                                                                                                                                     |
+| member      | —                        | MemberService                           | Repository만 사용                                                                                                                   |
+| upload      | ImageUploadController    | ImageUploadService                      | 이미지 업로드(격리 S3에서 검사한 뒤 공개)                                                                                           |
+| infra/fcm   | FcmTokenController       | FcmTokenService, FcmNotificationService | FCM 토큰 등록/해제, 댓글·답글 알림 발송. `domain/`이 아니라 `infra/`에 위치                                                         |
+| infra/mail  | —                        | MailService                             | AWS SES로 비밀번호 재설정·이메일 인증 메일 발송(BE `docs/DEPLOY.md` §9). 컨트롤러 없음, AuthController에서 호출                     |
+| feed        | —                        | FeedCrawlService                        | 컨트롤러 없음 — EventBridge cron(4일 1회)가 직접 호출. RSS 피드를 봇 계정 명의로 게시글 등록, 상세는 BE 저장소 `docs/DEPLOY.md` 8장 |
 
 ### BE 스택·설정 요약
 

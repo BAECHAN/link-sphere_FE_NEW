@@ -890,26 +890,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/upload/signed-url': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * 이미지 업로드용 서명 URL 발급
-     * @description Supabase Storage 서명 URL 을 발급한다(실제 업로드는 클라이언트가 이 URL로 직접 한다). 실패: 400 UNSUPPORTED_IMAGE_TYPE(허용되지 않은 확장자) · 429 RATE_LIMIT_EXCEEDED(회원당 시간당 발급 한도 초과)
-     */
-    post: operations['createSignedUploadUrl'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1077,13 +1057,6 @@ export interface components {
       timestamp: string;
     };
     ApiResponseUnit: {
-      message: string;
-      /** Format: int32 */
-      status: number;
-      timestamp: string;
-    };
-    ApiResponseUploadUrlResponse: {
-      data: components['schemas']['UploadUrlResponse'];
       message: string;
       /** Format: int32 */
       status: number;
@@ -1329,14 +1302,6 @@ export interface components {
     };
     UpdateFolderRequest: {
       name: string;
-    };
-    UploadUrlRequest: {
-      fileExtension: string;
-    };
-    UploadUrlResponse: {
-      publicUrl: string;
-      token: string;
-      uploadUrl: string;
     };
     UserSummary: {
       /** Format: uuid */
@@ -2640,30 +2605,6 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ApiResponseImageUploadStatusResponse'];
-        };
-      };
-    };
-  };
-  createSignedUploadUrl: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['UploadUrlRequest'];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['ApiResponseUploadUrlResponse'];
         };
       };
     };

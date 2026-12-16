@@ -465,25 +465,6 @@
         "required": ["message", "status", "timestamp"],
         "type": "object"
       },
-      "ApiResponseUploadUrlResponse": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/UploadUrlResponse"
-          },
-          "message": {
-            "type": "string"
-          },
-          "status": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "timestamp": {
-            "type": "string"
-          }
-        },
-        "required": ["data", "message", "status", "timestamp"],
-        "type": "object"
-      },
       "BatchDeleteBookmarksRequest": {
         "properties": {
           "postIds": {
@@ -1243,30 +1224,6 @@
           }
         },
         "required": ["name"],
-        "type": "object"
-      },
-      "UploadUrlRequest": {
-        "properties": {
-          "fileExtension": {
-            "type": "string"
-          }
-        },
-        "required": ["fileExtension"],
-        "type": "object"
-      },
-      "UploadUrlResponse": {
-        "properties": {
-          "publicUrl": {
-            "type": "string"
-          },
-          "token": {
-            "type": "string"
-          },
-          "uploadUrl": {
-            "type": "string"
-          }
-        },
-        "required": ["publicUrl", "token", "uploadUrl"],
         "type": "object"
       },
       "UserSummary": {
@@ -3180,36 +3137,6 @@
         "summary": "이미지 검사 결과 확인",
         "tags": ["업로드"]
       }
-    },
-    "/upload/signed-url": {
-      "post": {
-        "description": "Supabase Storage 서명 URL 을 발급한다(실제 업로드는 클라이언트가 이 URL로 직접 한다). 실패: 400 UNSUPPORTED_IMAGE_TYPE(허용되지 않은 확장자) · 429 RATE_LIMIT_EXCEEDED(회원당 시간당 발급 한도 초과)",
-        "operationId": "createSignedUploadUrl",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UploadUrlRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseUploadUrlResponse"
-                }
-              }
-            },
-            "description": "Created"
-          }
-        },
-        "summary": "이미지 업로드용 서명 URL 발급",
-        "tags": ["업로드"]
-      }
     }
   },
   "security": [
@@ -3218,6 +3145,10 @@
     }
   ],
   "tags": [
+    {
+      "description": "이미지 업로드 시작과 검사 결과 확인",
+      "name": "업로드"
+    },
     {
       "description": "게시글·댓글 좋아요, 게시글 북마크, 북마크-폴더 소속 관리",
       "name": "좋아요·북마크"
@@ -3245,10 +3176,6 @@
     {
       "description": "북마크를 담는 폴더의 생성·조회·수정·삭제",
       "name": "북마크 폴더"
-    },
-    {
-      "description": "이미지 업로드용 서명 URL 발급",
-      "name": "업로드"
     },
     {
       "description": "게시글 등록·조회·수정·삭제",

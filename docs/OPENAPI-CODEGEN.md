@@ -244,7 +244,7 @@ src/shared/api/
 
 생성 파일을 직접 import하는 곳은 엔티티 `.dto.ts`(§5-4), `src/shared/api/spec-types.ts`·`src/shared/api/spec-client.ts`(§5-2,
 테스트 `spec-client.test.ts` 포함), `src/mocks/http.ts`(§5-5), `src/test/openapi-spec.ts`(§5-6, 타입 import), 그리고 `.dto.ts`가
-없는 shared 레이어의 `upload.api.ts`(`UploadUrlResponse` 별칭)뿐이다.
+없는 shared 레이어의 `upload.api.ts`(`ImageUploadResponse`·`ImageUploadStatusResponse` 별칭)뿐이다.
 
 ### 5-4. 엔티티별 `.dto.ts` — 정본을 가리키는 얇은 표지판
 

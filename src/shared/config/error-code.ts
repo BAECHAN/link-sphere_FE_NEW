@@ -42,8 +42,6 @@ export const SERVER_ERROR_CODE = {
   // 키가 다른데 같은 회원이 1분 안에 같은 대상에 같은 본문을 또 등록(BE DuplicateCommentException, 409)
   DUPLICATE_COMMENT: 'DUPLICATE_COMMENT',
 
-  // Upload - 서명 URL 발급 시 허용 목록 밖 확장자(BE #68)
-  UNSUPPORTED_IMAGE_TYPE: 'UNSUPPORTED_IMAGE_TYPE',
   // Upload - 올린 파일을 내용으로 검사한 결과(BE InvalidImageException)
   INVALID_IMAGE: 'INVALID_IMAGE',
   IMAGE_TOO_LARGE: 'IMAGE_TOO_LARGE',
