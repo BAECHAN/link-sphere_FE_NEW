@@ -1,4 +1,7 @@
 ### 2026-12-16 (BE)
+- API 응답의 시간 데이터 포맷을 Instant로 표준화하고 표준 시간대(Timezone) 정보를 포함하도록 개선 ([#263](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/263))
+
+### 2026-12-16 (BE)
 - 데이터베이스 내 시각 저장 형식을 시간대(timezone)가 포함된 타입으로 표준화하여 데이터 일관성 및 정합성 향상 ([#261](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/261))
 
 ### 2026-12-16 (FE)
