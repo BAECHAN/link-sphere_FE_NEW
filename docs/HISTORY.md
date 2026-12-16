@@ -1,3 +1,6 @@
+### 2026-12-16 (FE)
+- 모든 페이지의 접근성 검사를 통해 탭 제목 및 화면 구조 개선 ([#752](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/752))
+
 ### 2026-12-16 (BE)
 - API 응답의 시간 데이터 포맷을 Instant로 표준화하고 표준 시간대(Timezone) 정보를 포함하도록 개선 ([#263](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/263))
 
