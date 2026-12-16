@@ -1,3 +1,6 @@
+### 2026-12-16 (BE)
+- 댓글 삭제 시 연관된 검증 완료 이미지의 정리 및 백업 프로세스 구현 ([#239](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/239))
+
 ### 2026-12-15 (FE)
 - 공용 UI 패키지 배포 파이프라인 구축 및 변경 기록(Changelog) 자동화 강제화 ([#735](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/735))
 
