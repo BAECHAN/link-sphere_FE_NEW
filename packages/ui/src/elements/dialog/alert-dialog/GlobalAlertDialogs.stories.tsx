@@ -7,7 +7,7 @@ import { Button } from '@baechan/ui/atoms/button';
 const meta = {
   title: 'Shared/UI/Elements/Dialog/AlertDialog/GlobalAlertDialogs',
   component: GlobalAlertDialogs,
-  tags: ['experimental'],
+  tags: ['ready'],
 } satisfies Meta<typeof GlobalAlertDialogs>;
 
 /* eslint-disable import/no-default-export */

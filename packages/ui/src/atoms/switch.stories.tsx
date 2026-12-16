@@ -17,7 +17,7 @@ const SwitchWithState = (args: React.ComponentProps<typeof Switch>) => {
 const meta = {
   title: 'Shared/UI/Atoms/Switch',
   component: Switch,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     checked: {
       control: 'boolean',

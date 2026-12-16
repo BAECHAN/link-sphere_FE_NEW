@@ -6,7 +6,7 @@ import { Label } from '@baechan/ui/atoms/label';
 const meta = {
   title: 'Shared/UI/Atoms/Input',
   component: Input,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     type: {
       control: 'select',

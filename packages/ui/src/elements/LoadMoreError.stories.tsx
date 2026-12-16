@@ -5,7 +5,7 @@ import { LoadMoreError } from '@baechan/ui/elements/LoadMoreError';
 const meta = {
   title: 'Shared/UI/Elements/LoadMoreError',
   component: LoadMoreError,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     className: { control: 'text' },
   },

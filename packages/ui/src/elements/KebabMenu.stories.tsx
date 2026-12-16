@@ -6,7 +6,7 @@ import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
 const meta = {
   title: 'Shared/UI/Elements/KebabMenu',
   component: KebabMenu,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     hoverReveal: { control: 'boolean' },
     'aria-label': { control: 'text' },

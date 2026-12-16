@@ -4,7 +4,7 @@ import { ActionChip } from '@baechan/ui/elements/ActionChip';
 const meta = {
   title: 'Shared/UI/Elements/ActionChip',
   component: ActionChip,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     label: { control: 'text' },
   },

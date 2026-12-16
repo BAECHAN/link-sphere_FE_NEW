@@ -63,6 +63,9 @@ const declared = new Set([
   ...Object.keys(manifest.peerDependencies),
 ]);
 
+/** 포장본이 자기 패키지 이름으로 가져오는 경로(6번에서 본다) */
+const selfImports = [];
+
 for (const file of globSync('**/*.{js,ts}', { cwd: DIST_DIR })) {
   const { importedFiles } = ts.preProcessFile(readFileSync(path.join(DIST_DIR, file), 'utf8'));
 
@@ -75,6 +78,10 @@ for (const file of globSync('**/*.{js,ts}', { cwd: DIST_DIR })) {
       .split('/')
       .slice(0, fileName.startsWith('@') ? 2 : 1)
       .join('/');
+
+    if (packageName === manifest.name) {
+      selfImports.push({ file, subpath: `.${fileName.slice(manifest.name.length)}` });
+    }
 
     if (!declared.has(packageName)) {
       problems.push(
@@ -96,23 +103,57 @@ for (const [subpath, target] of Object.entries(manifest.exports)) {
   }
 }
 
-// 5. 묶음에 실리는 공개 경로(publishConfig.exports, pnpm pack이 exports 자리에 넣는다)는 exports에서 개발용 조건만 뺀 것이다.
-//    원본(src)은 묶음에 없어 그 조건을 남기면 없는 파일을 가리킨다
+// 5. 묶음에 실리는 공개 경로(publishConfig.exports, pnpm pack이 exports 자리에 넣는다)는 exports에서 개발용 조건과 이 저장소만
+//    쓰는 경로를 뺀 것이다. 원본(src)은 묶음에 없어 그 조건을 남기면 없는 파일을 가리킨다.
+//    한 번 연 경로는 주 버전을 올려야 닫을 수 있어, 새 보조 함수나 레시피가 저절로 열리지 않게 여는 것만 적는다
+const CLOSED_SUBPATHS = ['./recipes/*'];
+const OPENED_FILES = {
+  './lib/*': ['toast/toast', 'tailwind/utils', 'types/select-option'],
+};
+
+/** 개발용 조건을 빼고, 폴더를 통째로 열지 않는 경로면 `*` 자리에 파일 이름을 넣는다 */
+function toPublicTarget(target, file) {
+  if (typeof target === 'string') {
+    return target;
+  }
+
+  return Object.fromEntries(
+    Object.entries(target)
+      .filter(([condition]) => condition !== SOURCE_CONDITION)
+      .map(([condition, output]) => [condition, file ? output.replace('*', file) : output])
+  );
+}
+
 const publicExports = Object.fromEntries(
-  Object.entries(manifest.exports).map(([subpath, target]) => [
-    subpath,
-    typeof target === 'string'
-      ? target
-      : Object.fromEntries(
-          Object.entries(target).filter(([condition]) => condition !== SOURCE_CONDITION)
-        ),
-  ])
+  Object.entries(manifest.exports)
+    .filter(([subpath]) => !CLOSED_SUBPATHS.includes(subpath))
+    .flatMap(([subpath, target]) => {
+      const files = OPENED_FILES[subpath];
+
+      return files
+        ? files.map((file) => [subpath.replace('*', file), toPublicTarget(target, file)])
+        : [[subpath, toPublicTarget(target)]];
+    })
 );
 
 if (JSON.stringify(publicExports) !== JSON.stringify(manifest.publishConfig.exports)) {
   problems.push(
-    `package.json의 publishConfig.exports가 exports에서 "${SOURCE_CONDITION}"만 뺀 것과 다릅니다. 두 곳을 함께 고칩니다(순서도 같게).`
+    `package.json의 publishConfig.exports가 exports에서 "${SOURCE_CONDITION}"과 이 저장소만 쓰는 경로를 뺀 것과 다릅니다. 두 곳과 이 파일의 CLOSED_SUBPATHS·OPENED_FILES를 함께 고칩니다(순서도 같게).`
   );
+}
+
+// 6. 포장본이 자기 패키지 이름으로 가져오는 경로는 모두 열려 있다 - 닫혀 있으면 받는 쪽에서 타입이 조용히 any가 되거나 import가 실패한다
+const isPublicSubpath = (subpath) =>
+  Object.keys(manifest.publishConfig.exports).some((pattern) =>
+    pattern.endsWith('*') ? subpath.startsWith(pattern.slice(0, -1)) : subpath === pattern
+  );
+
+for (const { file, subpath } of selfImports) {
+  if (!isPublicSubpath(subpath)) {
+    problems.push(
+      `dist/${file}가 가져오는 ${manifest.name}${subpath.slice(1)}는 밖에 열리지 않은 경로입니다. 그 경로를 열거나 공개된 파일에서 쓰지 않게 고칩니다.`
+    );
+  }
 }
 
 if (sources.length === 0) {

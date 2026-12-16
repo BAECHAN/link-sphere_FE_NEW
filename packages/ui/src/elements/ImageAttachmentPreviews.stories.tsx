@@ -15,7 +15,7 @@ const IMAGES = [
 const meta = {
   title: 'Shared/UI/Elements/ImageAttachmentPreviews',
   component: ImageAttachmentPreviews,
-  tags: ['experimental'],
+  tags: ['ready'],
   args: {
     previewUrls: IMAGES,
     onRemove: () => {},

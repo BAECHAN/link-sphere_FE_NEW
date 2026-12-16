@@ -5,9 +5,6 @@
 const PACKAGE_NAME = '@baechan/ui';
 const DEPENDABOT = 'dependabot[bot]';
 
-// 1.0.0은 로드맵 4단계가 끝날 때 올린다. 그때 이 판정을 쓰는 두 곳을 지운다
-const isPreRelease = (version) => version.startsWith('0.');
-
 /** 이력에 그 버전의 제목(`## 0.1.0`)이 있는가 */
 function hasRelease(changelog, version) {
   return changelog.split('\n').some((line) => line.trim() === `## ${version}`);
@@ -15,12 +12,6 @@ function hasRelease(changelog, version) {
 
 /** 버전 PR은 쌓인 changeset을 이력으로 합치며 지우므로 changeset이 없는 것이 맞다. 대신 올라간 버전을 본다 */
 function checkVersionBump(baseVersion, version, changelog) {
-  if (isPreRelease(baseVersion) && !isPreRelease(version)) {
-    return [
-      `버전이 ${baseVersion}에서 ${version}으로 올랐습니다. 0.x 동안에는 major를 쓰지 않습니다.`,
-    ];
-  }
-
   if (!hasRelease(changelog, version)) {
     return [
       `버전이 ${baseVersion}에서 ${version}으로 바뀌었는데 packages/ui/CHANGELOG.md에 그 버전이 없습니다. 버전은 손으로 고치지 않고 pnpm changeset version으로 올립니다.`,
@@ -31,15 +22,9 @@ function checkVersionBump(baseVersion, version, changelog) {
 }
 
 /** changeset 하나의 문제. 빈 changeset(releases가 빈 것)은 통과한다 */
-function checkEntry({ id, releases }, version) {
+function checkEntry({ id, releases }) {
   if (releases.length > 0 && !releases.some(({ name }) => name === PACKAGE_NAME)) {
     return [`.changeset/${id}.md: '${PACKAGE_NAME}'가 없어 패키지 이력에 남지 않습니다.`];
-  }
-
-  if (isPreRelease(version) && releases.some(({ type }) => type === 'major')) {
-    return [
-      `.changeset/${id}.md: 0.x 동안에는 major를 쓰지 않습니다. 쓰는 쪽 코드를 깨는 변경과 새 부품은 minor로 적습니다.`,
-    ];
   }
 
   return [];
@@ -55,7 +40,7 @@ export function checkChangeset({ author, baseVersion, version, changelog, plan }
   }
 
   if (plan !== null) {
-    return plan.changesets.flatMap((changeset) => checkEntry(changeset, version));
+    return plan.changesets.flatMap(checkEntry);
   }
 
   // Dependabot은 changeset을 쓰지 못한다. 패키지의 실행 의존성이 올랐으면 사람이 더한다(docs/DEPLOY.md)

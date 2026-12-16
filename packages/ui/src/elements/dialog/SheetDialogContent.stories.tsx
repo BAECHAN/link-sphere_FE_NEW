@@ -14,7 +14,7 @@ import { Button } from '@baechan/ui/atoms/button';
 const meta = {
   title: 'Shared/UI/Elements/Dialog/SheetDialogContent',
   component: SheetDialogContent,
-  tags: ['experimental'],
+  tags: ['ready'],
   args: {
     isMobile: false,
   },

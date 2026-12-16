@@ -6,7 +6,7 @@ import { Label } from '@baechan/ui/atoms/label';
 const meta = {
   title: 'Shared/UI/Atoms/RequiredMark',
   component: RequiredMark,
-  tags: ['experimental'],
+  tags: ['ready'],
 } satisfies Meta<typeof RequiredMark>;
 
 /* eslint-disable import/no-default-export */

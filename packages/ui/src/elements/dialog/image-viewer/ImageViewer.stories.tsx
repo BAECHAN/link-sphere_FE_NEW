@@ -20,7 +20,7 @@ const SQUARE = `data:image/svg+xml,${encodeURIComponent(
 const meta = {
   title: 'Shared/UI/Elements/Dialog/ImageViewer',
   component: ImageViewer,
-  tags: ['experimental'],
+  tags: ['ready'],
   args: {
     open: false,
     images: [],

@@ -5,7 +5,7 @@ import { EditButton } from '@baechan/ui/elements/EditButton';
 const meta = {
   title: 'Shared/UI/Elements/EditButton',
   component: EditButton,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     label: { control: 'text' },
     className: { control: 'text' },

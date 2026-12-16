@@ -4,7 +4,7 @@ import { Spinner } from '@baechan/ui/atoms/spinner';
 const meta = {
   title: 'Shared/UI/Atoms/Spinner',
   component: Spinner,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     className: { control: 'text' },
   },

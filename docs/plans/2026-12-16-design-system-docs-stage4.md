@@ -36,6 +36,14 @@
 - 계획에 없던 변경(보강): `SheetDialogContent` 예제는 닫힌 채 시작하고 테스트가 열어서 확인함. 예제의 외부 사진과 하드코딩 색을 없앰
 - 계획에 없던 변경(보강): 문서 동기화와 1.0.0 전에 물을 문제 목록 — `docs/DESIGN-SYSTEM-ROADMAP.md`, `docs/DESIGN-SYSTEM-PRINCIPLES.md`, `docs/FE-ARCHITECTURE.md`, `.claude/CLAUDE.md`
 
+> #747 · 2026-12-16 대조 · 이탈 0 · 미구현 0 — PR 4(1.0.0)를 대조했다
+
+- npm의 `latest`, 저장소의 "Latest" Release, 공개 Storybook에서 문서 54장 다시 재기는 병합 뒤에 확인한다. 올리기 전 빌드에서는 54장 모두 소개 글과 속성 설명이 있다
+- 계획에 없던 변경(필수): 결정 색인의 주제 분류에 새 결정을 더하고, 상태 태그 검사의 실패 안내 예시를 `ready`로 바꿈
+- 계획에 없던 변경(보강): `major`를 더는 막지 않아, Dependabot PR의 changeset도 검사하는지 보는 테스트의 입력을 잘못된 패키지 이름으로 바꿈. 기대값은 그대로다
+- 계획에 없던 변경(보강): 문서 동기화 — `.claude/CLAUDE.md`, `docs/FE-ARCHITECTURE.md`, `docs/DESIGN-SYSTEM-PRINCIPLES.md`
+- 대조 뒤 고침: 배지와 패키지 이력의 첫 항목이 새 속성까지 주 버전에서만 바뀐다고 읽히던 것을 README의 약속에 맞추고, 결정 기록에서 사용자가 정한 것과 구현하며 정한 것(잘못된 모양을 바로잡는 변경은 수 버전)을 나눔
+
 <!-- plan-result:end -->
 
 > 부품마다 쓰는 법·예제·가이드라인·접근성·속성을 담은 문서 한 장을 공개 Storybook에 둔다. 틀을 부품 3개에 먼저 써서 화면을 확인받은 뒤 나머지 51개로 넓히고, 마지막 PR에서 1.0.0을 npm에 올린다. PR 4개.

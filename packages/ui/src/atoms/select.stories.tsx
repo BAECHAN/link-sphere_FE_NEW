@@ -15,7 +15,7 @@ import {
 const meta = {
   title: 'Shared/UI/Atoms/Select',
   component: Select,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     disabled: { control: 'boolean' },
   },

@@ -5,7 +5,7 @@ import { Badge } from '@baechan/ui/atoms/badge';
 const meta = {
   title: 'Shared/UI/Atoms/Badge',
   component: Badge,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     variant: {
       control: 'select',

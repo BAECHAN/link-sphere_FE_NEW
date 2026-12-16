@@ -5,7 +5,7 @@ import { Mail, Loader2 } from 'lucide-react';
 const meta = {
   title: 'Shared/UI/Atoms/Button',
   component: Button,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     variant: {
       control: 'select',

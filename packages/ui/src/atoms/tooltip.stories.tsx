@@ -12,7 +12,7 @@ import { Bookmark } from 'lucide-react';
 const meta = {
   title: 'Shared/UI/Atoms/Tooltip',
   component: Tooltip,
-  tags: ['experimental'],
+  tags: ['ready'],
   decorators: [
     (Story) => (
       <TooltipProvider>

@@ -9,7 +9,7 @@ const PHOTO = `data:image/svg+xml,${encodeURIComponent(
 const meta = {
   title: 'Shared/UI/Atoms/Avatar',
   component: Avatar,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     className: { control: 'text' },
   },

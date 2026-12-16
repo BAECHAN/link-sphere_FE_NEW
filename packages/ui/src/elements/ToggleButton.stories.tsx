@@ -6,7 +6,7 @@ import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
 const meta = {
   title: 'Shared/UI/Elements/ToggleButton',
   component: ToggleButton,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     variant: {
       control: 'select',

@@ -5,7 +5,7 @@ import { Label } from '@baechan/ui/atoms/label';
 const meta = {
   title: 'Shared/UI/Atoms/Textarea',
   component: Textarea,
-  tags: ['experimental'],
+  tags: ['ready'],
   argTypes: {
     placeholder: { control: 'text' },
     disabled: { control: 'boolean' },

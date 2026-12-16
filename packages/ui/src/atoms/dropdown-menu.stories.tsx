@@ -23,7 +23,7 @@ import { useState } from 'react';
 const meta = {
   title: 'Shared/UI/Atoms/DropdownMenu',
   component: DropdownMenu,
-  tags: ['experimental'],
+  tags: ['ready'],
 } satisfies Meta<typeof DropdownMenu>;
 
 /* eslint-disable import/no-default-export */
