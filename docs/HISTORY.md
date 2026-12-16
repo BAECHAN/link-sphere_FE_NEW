@@ -1,3 +1,6 @@
+### 2026-12-16 (FE)
+- 공용 UI 패키지 1.0.0 버전 배포 및 내부 모듈 캡슐화 적용 ([#747](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/747))
+
 ### 2026-12-16 (BE)
 - Flyway를 도입하여 데이터베이스 마이그레이션 스크립트에 버전 관리를 적용함으로써 인프라 안정성 및 배포 효율성 향상 ([#255](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/255))
 
