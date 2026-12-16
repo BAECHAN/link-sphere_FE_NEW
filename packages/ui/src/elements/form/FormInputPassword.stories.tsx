@@ -60,6 +60,24 @@ export const Required: Story = {
   },
 };
 
+function WithErrorStory() {
+  const methods = useForm({
+    defaultValues: { passwordWithError: '' },
+  });
+  methods.setError('passwordWithError', { type: 'required', message: '비밀번호를 적어 주세요.' });
+  return (
+    <FormProvider {...methods}>
+      <form className="w-80">
+        <FormInputPassword name="passwordWithError" label="비밀번호" />
+      </form>
+    </FormProvider>
+  );
+}
+
+export const WithError: Story = {
+  render: () => <WithErrorStory />,
+};
+
 export const WithBelowInput: Story = {
   args: {
     label: '비밀번호',

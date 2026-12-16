@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-16 (§18 "Storybook 스토리"의 상태 태그·부품 문서만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-16 (§16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -1497,6 +1497,11 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
   announcement)는 이 속성이 담당하고, `RequiredMark`는 `aria-hidden="true"`라 "별표"로
   읽히지 않는다([W3C WAI](https://www.w3.org/WAI/tutorials/forms/validation/): `required`
   속성이 필수임을 프로그래밍적으로 알린다).
+- **안내 글·오류 글**: `FormInput`·`FormInputPassword`가 글을 입력칸의 `aria-describedby`로 잇고, 검증 오류가 있으면
+  `aria-invalid`를 켠다(`packages/ui/src/lib/form/form-field-message.ts`,
+  [ARIA1](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA1)·[ARIA21](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA21)).
+  쓰는 쪽이 넘긴 `aria-describedby`는 함께 이어지고 `aria-invalid`는 넘긴 값이 먼저다. 오류 테두리와 초점 고리는
+  `Input`의 `aria-invalid:` 클래스가 그리므로 부품마다 따로 칠하지 않는다. `FormCheckbox`·`FormCheckboxGroup`은 아직 잇지 않는다.
 - **선택**: 별도 컴포넌트 없이 라벨 텍스트 자체에 "(선택사항)"을 붙인다(예: `texts.ts`의
   `POST_FORM_COMMON.titleLabel`, `categoryLabel`).
 - **근거**: 필수·선택 모두 명시하는 이유는

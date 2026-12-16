@@ -417,6 +417,14 @@
 
 ### Fixed
 
+- `shared` 폼의 오류 글을 화면 낭독기가 입력칸에서 읽지 않던 문제
+  <details><summary>배경·구현</summary>
+
+  로그인·가입·글 등록 같은 폼에서 검증에 걸리면 입력칸 아래에 오류 글이 보이지만 입력칸과 연결돼 있지 않아, 화면 낭독기는 오류가 있다는 것도 이유도 알리지 않았다. 공용 부품 문서를 쓰다 발견했다(#740). 이제 `FormInput`·`FormInputPassword`가 안내 글과 오류 글을 `aria-describedby`로 잇고 오류가 있으면 `aria-invalid`를 켠다. 가입 화면의 비밀번호 조건 목록처럼 쓰는 쪽이 이미 이은 설명은 그대로 남는다. 오류가 난 칸에 초점이 있을 때의 모양도 하나로 맞췄다 — 같은 가입 화면에서 이메일 칸은 진한 빨강 고리, 비밀번호 칸은 옅은 빨강 고리였는데 모두 옅은 쪽이다(2026-12-16 사용자 결정).
+  (`packages/ui/src/lib/form/form-field-message.ts`(신규), `packages/ui/src/elements/form/FormInput.tsx`, `packages/ui/src/elements/form/FormInputPassword.tsx`, `packages/ui/src/elements/form/_base/FormField.tsx`, `docs/FE-ARCHITECTURE.md`, [PR #741](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/741))
+
+  </details>
+
 - `comment` 링크를 넣은 댓글을 등록하면 썸네일이 새로고침해야 보이던 문제
   <details><summary>배경·구현</summary>
 
