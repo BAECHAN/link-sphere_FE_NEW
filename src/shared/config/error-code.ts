@@ -44,6 +44,14 @@ export const SERVER_ERROR_CODE = {
 
   // Upload - 서명 URL 발급 시 허용 목록 밖 확장자(BE #68)
   UNSUPPORTED_IMAGE_TYPE: 'UNSUPPORTED_IMAGE_TYPE',
+  // Upload - 올린 파일을 내용으로 검사한 결과(BE InvalidImageException)
+  INVALID_IMAGE: 'INVALID_IMAGE',
+  IMAGE_TOO_LARGE: 'IMAGE_TOO_LARGE',
+  IMAGE_TOO_COMPLEX: 'IMAGE_TOO_COMPLEX',
+  IMAGE_TOO_MANY_FRAMES: 'IMAGE_TOO_MANY_FRAMES',
+  // Upload - 회원당 업로드 한도(BE ImageUploadController). 이 코드가 아닌 429는 서버가 바쁜 것이다
+  UPLOAD_LIMIT_PER_MINUTE: 'UPLOAD_LIMIT_PER_MINUTE',
+  UPLOAD_LIMIT_PER_HOUR: 'UPLOAD_LIMIT_PER_HOUR',
 
   // Common
   INTERNAL_SERVER_ERROR: 'INTERNAL_SERVER_ERROR',

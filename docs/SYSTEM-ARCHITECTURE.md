@@ -69,10 +69,14 @@ ACL)는 CloudFront 배포 전체(양쪽 비헤이비어 공통)에 붙어 요청
 Lambda 설정, EventBridge 룰, 알람, IAM 역할, 배포·백업 버킷은 비공개 저장소 `link-sphere-infra`의 CDK 스택으로 관리한다. PR을 병합하면 서울 시험 단계를
 거쳐 운영에 적용되고, 매일 실제와 비교한다(`docs/DEPLOY.md` "AWS 설정 코드화(CDK)"). CloudFront·WAF는 그 대상이 아니다.
 
-Lambda가 FE 버킷에 쓰는 곳은 `og-thumbnails/` 하나다(API 역할의 권한도 이 접두사의 쓰기·지우기뿐이다). 글을 쓸 때 og 이미지를
-가로 960px로 줄인 사본을 여기에 두고, 목록 카드가 사이트와 같은 주소(`/og-thumbnails/…`)로 받는다(2026-11-25, BE
-[`docs/OG-THUMBNAIL.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/OG-THUMBNAIL.md)). 앱 배포의 `--delete`
-동기화는 이 접두사를 건드리지 않는다(`docs/DEPLOY.md` 6번).
+Lambda가 FE 버킷에 쓰는 곳은 `og-thumbnails/`와 `uploads/` 둘이다(API 역할의 권한도 이 접두사의 쓰기·지우기뿐이다). 앱 배포의
+`--delete` 동기화는 두 접두사를 건드리지 않는다(`docs/DEPLOY.md` 6번).
+
+- **`uploads/`**(2026-12-16): 회원이 올린 이미지. 브라우저는 비공개 격리 버킷(도쿄 `link-sphere-upload-quarantine`)에 올리고, 외부 통신이
+  막힌 검사 함수(`link-sphere-image-processor`)가 내용을 보고 새로 그린 것만 API Lambda가 여기로 복사한다. 흐름은
+  [`COMMENT.md`](./COMMENT.md) §5 "올린 파일은 검사를 거쳐 공개된다", 리소스는 infra 저장소 `lib/image-upload.ts`에 있다.
+- **`og-thumbnails/`**(2026-11-25): 글을 쓸 때 og 이미지를 가로 960px로 줄인 사본을 두고, 목록 카드가 사이트와 같은
+  주소(`/og-thumbnails/…`)로 받는다(BE [`docs/OG-THUMBNAIL.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/OG-THUMBNAIL.md)).
 
 ### `infra/` — AWS 인프라 직접 배포 코드
 
@@ -299,20 +303,20 @@ flowchart TB
 
 주요 항목만 담는다 — 서비스·컨트롤러 전체 목록은 BE 저장소 `src/main/kotlin/`이 정본이다.
 
-| 도메인      | Controller               | Service                                 | 비고                                                                                                                                |
-| ----------- | ------------------------ | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| auth        | AuthController           | AuthService                             | 서버 관리 세션(access/refresh), 로그인/회원가입 — JWT는 PR #42로 폐지                                                               |
-| post        | PostController           | PostService, PostAIService              | UrlMetadataExtractor, Jsoup, YouTube Data API                                                                                       |
-| post        | LinkPreviewController    | PostService, LinkPreviewService         | 등록 전 링크 미리보기(`GET /link-preview`, 로그인 전용). 결과를 10분 캐시해 등록 때 재사용                                          |
-| comment     | CommentController        | CommentService                          |                                                                                                                                     |
-| interaction | InteractionController    | InteractionService                      | 좋아요, 북마크                                                                                                                      |
-| interaction | BookmarkFolderController | BookmarkFolderService                   | 북마크 폴더                                                                                                                         |
-| category    | CategoryController       | CategoryService                         |                                                                                                                                     |
-| member      | —                        | MemberService                           | Repository만 사용                                                                                                                   |
-| upload      | UploadController         | UploadService                           | 이미지 업로드(Supabase Storage)                                                                                                     |
-| infra/fcm   | FcmTokenController       | FcmTokenService, FcmNotificationService | FCM 토큰 등록/해제, 댓글·답글 알림 발송. `domain/`이 아니라 `infra/`에 위치                                                         |
-| infra/mail  | —                        | MailService                             | AWS SES로 비밀번호 재설정·이메일 인증 메일 발송(BE `docs/DEPLOY.md` §9). 컨트롤러 없음, AuthController에서 호출                     |
-| feed        | —                        | FeedCrawlService                        | 컨트롤러 없음 — EventBridge cron(4일 1회)가 직접 호출. RSS 피드를 봇 계정 명의로 게시글 등록, 상세는 BE 저장소 `docs/DEPLOY.md` 8장 |
+| 도메인      | Controller                              | Service                                 | 비고                                                                                                                                |
+| ----------- | --------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| auth        | AuthController                          | AuthService                             | 서버 관리 세션(access/refresh), 로그인/회원가입 — JWT는 PR #42로 폐지                                                               |
+| post        | PostController                          | PostService, PostAIService              | UrlMetadataExtractor, Jsoup, YouTube Data API                                                                                       |
+| post        | LinkPreviewController                   | PostService, LinkPreviewService         | 등록 전 링크 미리보기(`GET /link-preview`, 로그인 전용). 결과를 10분 캐시해 등록 때 재사용                                          |
+| comment     | CommentController                       | CommentService                          |                                                                                                                                     |
+| interaction | InteractionController                   | InteractionService                      | 좋아요, 북마크                                                                                                                      |
+| interaction | BookmarkFolderController                | BookmarkFolderService                   | 북마크 폴더                                                                                                                         |
+| category    | CategoryController                      | CategoryService                         |                                                                                                                                     |
+| member      | —                                       | MemberService                           | Repository만 사용                                                                                                                   |
+| upload      | ImageUploadController, UploadController | ImageUploadService, UploadService       | 이미지 업로드(격리 S3에서 검사한 뒤 공개). `UploadController`는 Supabase에 바로 올리던 옛 방식이고 곧 지운다                        |
+| infra/fcm   | FcmTokenController                      | FcmTokenService, FcmNotificationService | FCM 토큰 등록/해제, 댓글·답글 알림 발송. `domain/`이 아니라 `infra/`에 위치                                                         |
+| infra/mail  | —                                       | MailService                             | AWS SES로 비밀번호 재설정·이메일 인증 메일 발송(BE `docs/DEPLOY.md` §9). 컨트롤러 없음, AuthController에서 호출                     |
+| feed        | —                                       | FeedCrawlService                        | 컨트롤러 없음 — EventBridge cron(4일 1회)가 직접 호출. RSS 피드를 봇 계정 명의로 게시글 등록, 상세는 BE 저장소 `docs/DEPLOY.md` 8장 |
 
 ### BE 스택·설정 요약
 

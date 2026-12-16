@@ -180,22 +180,26 @@ describe('useUpdateAccountMutation', () => {
 
   it('새 아바타 파일이 있으면 업로드 후 그 URL로 계정을 갱신한다', async () => {
     server.use(
-      http.post(url(API_ENDPOINTS.upload.signedUrl), () =>
+      http.post(url(API_ENDPOINTS.upload.image), () =>
         HttpResponse.json(
           {
             status: 201,
             message: 'ok',
-            data: {
-              uploadUrl: 'https://fake-storage.test/upload',
-              token: 'fake-token',
-              publicUrl: 'https://example.com/new-avatar.png',
-            },
+            data: { uploadId: 'upload-1', uploadUrl: 'https://fake-storage.test/upload' },
             timestamp: '',
           },
           { status: 201 }
         )
       ),
       http.put('https://fake-storage.test/upload', () => new HttpResponse(null, { status: 200 })),
+      http.post(url(API_ENDPOINTS.upload.imageComplete('upload-1')), () =>
+        HttpResponse.json({
+          status: 200,
+          message: 'ok',
+          data: { status: 'READY', publicUrl: 'https://example.com/new-avatar.webp' },
+          timestamp: '',
+        })
+      ),
       http.patch(url(API_ENDPOINTS.auth.updateAccount), async ({ request }) => {
         const body = (await request.json()) as { nickname?: string; image?: string };
         return HttpResponse.json(
@@ -212,8 +216,9 @@ describe('useUpdateAccountMutation', () => {
       result.current.mutate({ nickname: mockAccount.nickname, file });
     });
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.image).toBe('https://example.com/new-avatar.png');
+    // 첫 확인은 올린 지 1초 뒤다
+    await waitFor(() => expect(result.current.isSuccess).toBe(true), { timeout: 3_000 });
+    expect(result.current.data?.image).toBe('https://example.com/new-avatar.webp');
   });
 
   it('끝내 응답을 못 받으면 날것 메시지 대신 확인하지 못했다고 안내하고 화면을 다시 받는다', async () => {
@@ -291,9 +296,14 @@ describe('useUpdateAccountMutation', () => {
 
   it('사진 업로드 한도(429)에 걸리면 Retry-After로 기다릴 시간을 안내한다', async () => {
     server.use(
-      http.post(url(API_ENDPOINTS.upload.signedUrl), () =>
+      http.post(url(API_ENDPOINTS.upload.image), () =>
         HttpResponse.json(
-          { status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'too many', timestamp: '' },
+          {
+            status: 429,
+            code: SERVER_ERROR_CODE.UPLOAD_LIMIT_PER_HOUR,
+            message: 'too many',
+            timestamp: '',
+          },
           { status: 429, headers: { 'Retry-After': '1380' } }
         )
       )
@@ -308,7 +318,7 @@ describe('useUpdateAccountMutation', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(mockToastError).toHaveBeenCalledWith(
-      TEXTS.messages.error.uploadSubmit.save.imageRateLimitedIn(23),
+      TEXTS.messages.error.uploadSubmit.save.imageLimitPerHour('약 23분 뒤'),
       expect.anything()
     );
   });

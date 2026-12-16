@@ -817,6 +817,14 @@
 
 ### Security
 
+- `shared` 올린 이미지를 이름이 아니라 내용으로 검사한 뒤 공개함
+  <details><summary>배경·구현</summary>
+
+  지금까지는 파일 이름의 확장자와 브라우저가 알려 준 형식만 봐서, 이름만 `.png`로 바꾼 HTML도 그대로 공개됐다. 이제 댓글 이미지와 프로필 사진을 비공개 격리 저장소에 올리고, 서버가 내용을 읽어 새로 그린 이미지만 공개한다. 화면은 검사가 끝날 때까지 1~2초마다 확인한다(장당 약 2초, 최대 60초). 여러 장은 줄이기만 두 장씩 하고 올리기와 확인은 함께 해 기다림이 쌓이지 않는다. 통과한 이미지는 같은 폼에서 다시 등록할 때 새로 올리지 않는다. 실패 안내는 이유마다 나눴다. 거절된 이미지가 몇 번째인지, 업로드 한도(1분 10장, 한 시간 30장)와 남은 시간을 알리고, 서버가 바쁠 때는 사용자가 많이 올린 탓으로 안내하지 않는다. 로컬 개발 서버에서는 이미지를 올릴 수 없다(격리 저장소가 운영 사이트의 요청만 받는다). 옛 업로드 코드는 되돌릴 때를 위해 일주일 남긴다. 동작은 `docs/COMMENT.md` §5 "올린 파일은 검사를 거쳐 공개된다", 계획은 [`docs/plans/2026-12-15-image-upload-main.md`](docs/plans/2026-12-15-image-upload-main.md) PR 5.
+  (`shared/lib/upload/uploadImageAndGetUrl.ts`, `shared/api/upload.api.ts`, `entities/comment/api/comment.api.ts`, `entities/comment/api/comment.queries.ts`, `shared/utils/error.util.ts`, `shared/types/common.type.ts`, `shared/config/error-code.ts`, `shared/config/texts.ts`, `shared/config/api.ts`, `shared/api/generated/openapi.json`·`openapi.gen.ts`, `scripts/inject-csp.js`, `docs/COMMENT.md`, [PR #738](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/738))
+
+  </details>
+
 - `shared` 댓글·프로필 사진에 SVG를 새로 올릴 수 없게 함
   <details><summary>배경·구현</summary>
 
@@ -848,6 +856,7 @@
 
 ### Notes
 
+- BE API 의존: `link-sphere_BE_NEW` [PR #238](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/238)(`POST /upload/image`, `POST /upload/image/{uploadId}/complete` 신규)과 [PR #239](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/239)(새 이미지의 삭제·정리·백업) 필요. **배포 순서: infra → 표 SQL → BE #238 → BE #239 → FE.** #238 없이 FE가 나가면 이미지 올리기가 실패하고, #239 없이 나가면 댓글을 지워도 새 이미지가 남는다. 되돌릴 때는 FE 먼저.
 - BE API 의존: `link-sphere_BE_NEW` [PR #234](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/234) 필요(댓글 응답의 링크 카드에 `isPending`, 링크가 그대로인 수정은 카드 유지). **배포 순서: BE 먼저 → FE**(BE는 2026-11-30 반영). 필드가 없는 응답이면 FE는 목록을 다시 받지 않아 예전과 같게 동작하므로, 순서가 엇갈려도 화면은 깨지지 않는다.
 - BE API 의존: `link-sphere_BE_NEW` [PR #230](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/230) 필요(게시글 응답에 `ogImageThumbnail`, null 허용). **배포 순서: FE 배포 제외 줄(#689) → 컬럼 SQL → BE → FE**(2026-11-25 모두 BE까지 반영). 필드가 없거나 null이면 FE가 원본을 그려, 어느 순서로 엇갈려도 화면은 깨지지 않는다. 제외 줄 없이 FE를 배포하면 사본이 지워진다.
 - 배포 순서: **FE(범위 칩 로그인 유도) 먼저 → BE**. `link-sphere_BE_NEW` [PR #227](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/227)이 토큰 없는 범위 필터 요청(`GET /post?filter=isMyPosts` 등)을 401 `NOT_LOGGED_IN`으로 거절한다(FE는 2026-11-23, BE는 2026-11-24에 배포). FE는 그 요청을 보내지 않아 BE 응답과 무관하게 동작한다. BE를 먼저 올리면 옛 화면에서 로그아웃 상태로 칩을 누를 때 로그인 페이지로 이동한다.

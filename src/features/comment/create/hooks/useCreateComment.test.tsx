@@ -410,9 +410,14 @@ describe('useCreateComment', () => {
   it('첨부 이미지까지 복원돼도 안내는 남고, 이미지를 빼면 지운다', async () => {
     // 업로드 한도(429)에 걸린 경우 - 복원된 이미지가 미리보기를 다시 만들 때 안내가 지워지면 안 된다
     server.use(
-      http.post(url(API_ENDPOINTS.upload.signedUrl), () =>
+      http.post(url(API_ENDPOINTS.upload.image), () =>
         HttpResponse.json(
-          { status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'too many', timestamp: '' },
+          {
+            status: 429,
+            code: SERVER_ERROR_CODE.UPLOAD_LIMIT_PER_HOUR,
+            message: 'too many',
+            timestamp: '',
+          },
           { status: 429, headers: { 'Retry-After': '1380' } }
         )
       )
@@ -431,7 +436,7 @@ describe('useCreateComment', () => {
 
     await waitFor(() =>
       expect(result.current.failureMessage).toBe(
-        TEXTS.messages.error.uploadSubmit.register.imageRateLimitedIn(23)
+        TEXTS.messages.error.uploadSubmit.register.imageLimitPerHour('약 23분 뒤')
       )
     );
     expect(result.current.images).toHaveLength(1);

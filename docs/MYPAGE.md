@@ -7,7 +7,7 @@
 > **읽고 나면**: 저장 실패 시 입력값이 유지되는 방식과 닉네임 중복확인이 어떻게
 > 동작하는지 이해하고, 이 폼에 필드를 추가하거나 캐시 무효화 범위를 바꿀 수 있다.
 >
-> **마지막 검토**: 2026-11-05
+> **마지막 검토**: 2026-12-16
 
 "계정 설정"(`/my/account`) 페이지 맨 위(이메일 미인증 계정이면 그 위에 이메일 인증
 안내 배너 `EmailVerificationBanner`가 먼저 뜬다), 비밀번호 변경 섹션 바로 위에 있는
@@ -71,10 +71,11 @@ Navbar 드롭다운에서 여는 모달이었는데, 계정 설정(`/my/account`
 
 ### API 엔드포인트
 
-| 메서드  | 경로                 | 설명                                                                                                                                                               |
-| ------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PATCH` | `/auth/account`      | 닉네임·이미지 URL 업데이트                                                                                                                                         |
-| `POST`  | `/upload/signed-url` | 파일 확장자로 서명된 업로드 URL(`uploadUrl`/`token`/`publicUrl`) 발급 — 아바타 전용이 아니라 이미지 업로드 전반이 쓰는 범용 엔드포인트(`shared/api/upload.api.ts`) |
+| 메서드  | 경로                                | 설명                                                                                                                                       |
+| ------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PATCH` | `/auth/account`                     | 닉네임·이미지 URL 업데이트                                                                                                                 |
+| `POST`  | `/upload/image`                     | 파일을 올릴 주소(`uploadId`·`uploadUrl`) 발급 — 아바타 전용이 아니라 이미지 업로드 전반이 쓰는 범용 엔드포인트(`shared/api/upload.api.ts`) |
+| `POST`  | `/upload/image/{uploadId}/complete` | 검사가 끝났는지 확인. 통과하면 공개 주소(`publicUrl`)                                                                                      |
 
 **PATCH /auth/account**
 
@@ -89,16 +90,21 @@ Navbar 드롭다운에서 여는 모달이었는데, 계정 설정(`/my/account`
 }
 ```
 
-**아바타 저장은 두 단계** — BE에 파일을 직접 올리는 엔드포인트는 없다(`shared/lib/upload/uploadImageAndGetUrl.ts`):
+**아바타 저장은 네 단계** — BE에 파일을 직접 올리는 엔드포인트는 없다(`shared/lib/upload/uploadImageAndGetUrl.ts`):
 
 ```json
-// 1) POST /upload/signed-url { "fileExtension": "png" }
+// 1) POST /upload/image { "contentType": "image/webp", "size": 12345 }
 // Response
-{ "uploadUrl": "https://...", "token": "...", "publicUrl": "https://..." }
+{ "uploadId": "...", "uploadUrl": "https://..." }
 
-// 2) uploadUrl로 파일을 스토리지에 직접 PUT(BE를 거치지 않음)
-// 3) 반환받은 publicUrl을 PATCH /auth/account의 image로 전송
+// 2) uploadUrl로 파일을 격리 버킷에 직접 PUT(BE를 거치지 않음)
+// 3) POST /upload/image/{uploadId}/complete 를 READY가 될 때까지 반복
+{ "status": "READY", "publicUrl": "https://linksphere.click/uploads/<id>.webp" }
+
+// 4) publicUrl을 PATCH /auth/account의 image로 전송
 ```
+
+검사 과정과 기다리는 방식은 [`COMMENT.md`](./COMMENT.md) §5 "올린 파일은 검사를 거쳐 공개된다"가 정본이다.
 
 ### 저장 흐름 — 응답 대기 + 실패 시 입력값 유지
 
@@ -311,7 +317,7 @@ src/
     │   ├── image/imageFormat.ts             # isAllowedImageType — 아바타 형식 검증
     │   └── image/resizeImage.ts             # getImageFileSizeError — 아바타 업로드 전 용량 검증
     └── config/
-        ├── api.ts                           # updateAccount 엔드포인트, upload.signedUrl(범용)
+        ├── api.ts                           # updateAccount 엔드포인트, upload.image(범용)
         └── texts.ts                         # mypage, success/error 텍스트 상수
 ```
 

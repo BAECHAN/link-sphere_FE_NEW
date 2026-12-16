@@ -22,6 +22,7 @@ import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockAccount, mockOtherAccount } from '@/mocks/fixtures/account.fixtures';
 import type { Comment } from '@/entities/comment/model/comment.schema';
 import { useImageViewerStore } from '@/shared/ui/elements/dialog/image-viewer/imageViewer.store';
+import { forgetUploadedImages } from '@/shared/lib/upload/uploadImageAndGetUrl';
 import {
   prefetchComments,
   seedEmptyComments,
@@ -35,6 +36,7 @@ import {
 // 업로드 자체는 comment.api.test.ts가 본다 - 여기서는 키를 고르는 데 쓰는 파일 속성만 본다
 vi.mock('@/shared/lib/upload/uploadImageAndGetUrl', () => ({
   uploadImageAndGetUrl: vi.fn(async (file: File) => `https://cdn.example.com/${file.name}`),
+  forgetUploadedImages: vi.fn(),
 }));
 
 const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
@@ -382,6 +384,68 @@ describe('useCreateReplyMutation', () => {
 
     expect(received[0]).toBeTruthy();
     expect(received[1]).toBe(received[0]);
+  });
+});
+
+// 저장됐을지 모르는 댓글을 목록에서 보고 지우면 서버가 그 이미지도 지운다 - 다시 등록할 때 그 주소를 쓰면 깨진 이미지가 된다
+describe('등록 결과에 따라 올린 이미지를 다시 쓸지', () => {
+  const image = new File(['aaa'], 'a.png', { type: 'image/png' });
+  const respondWith = (status: number, code?: string) => {
+    const respond = () => HttpResponse.json({ status, code }, { status });
+    server.use(
+      http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), respond),
+      http.post(url(API_ENDPOINTS.post.commentReply('parent-comment')), respond)
+    );
+  };
+
+  beforeEach(() => {
+    vi.mocked(forgetUploadedImages).mockClear();
+  });
+
+  it.each([
+    ['응답을 못 받음(504)', 504, undefined],
+    ['방금 등록한 내용(409)', 409, SERVER_ERROR_CODE.DUPLICATE_COMMENT],
+  ])('댓글·답글: %s이면 올린 이미지를 잊는다', async (_name, status, code) => {
+    respondWith(status, code);
+    const { result } = renderHook(
+      () => ({
+        comment: useCreateCommentMutation(POST_ID),
+        reply: useCreateReplyMutation(POST_ID),
+      }),
+      { wrapper: Wrapper }
+    );
+
+    await act(async () => {
+      await result.current.comment
+        .mutateAsync({ content: '댓글', images: [image], author: AUTHOR })
+        .catch(() => undefined);
+    });
+    expect(forgetUploadedImages).toHaveBeenCalledExactlyOnceWith([image]);
+
+    await act(async () => {
+      await result.current.reply
+        .mutateAsync({
+          commentId: 'parent-comment',
+          content: '답글',
+          images: [image],
+          author: AUTHOR,
+        })
+        .catch(() => undefined);
+    });
+    expect(forgetUploadedImages).toHaveBeenCalledTimes(2);
+  });
+
+  it('저장되지 않은 것이 확실하면(500) 잊지 않아 다시 올리지 않는다', async () => {
+    respondWith(500);
+    const { result } = renderHook(() => useCreateCommentMutation(POST_ID), { wrapper: Wrapper });
+
+    await act(async () => {
+      await result.current
+        .mutateAsync({ content: '댓글', images: [image], author: AUTHOR })
+        .catch(() => undefined);
+    });
+
+    expect(forgetUploadedImages).not.toHaveBeenCalled();
   });
 });
 

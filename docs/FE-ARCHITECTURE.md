@@ -318,7 +318,7 @@ src/
     │   ├── client.ts             # HTTP 클라이언트 (apiClient) — fetch 기반, axios 아님
     │   ├── spec-client.ts        # specClient — 스펙 경로가 요청·응답 타입을 정하는 apiClient 래퍼(*.api.ts는 이것만)
     │   ├── spec-types.ts         # specClient가 쓰는 경로→요청·응답 타입 헬퍼(타입만)
-    │   ├── upload.api.ts         # uploadApi — 서명 URL 발급 + PUT 요청 함수
+    │   ├── upload.api.ts         # uploadApi — 업로드 주소 발급 + PUT + 검사 결과 확인 요청 함수
     │   ├── fcm.api.ts             # fcmApi — FCM 토큰 등록
     │   └── generated/            # openapi.json(스펙 스냅샷) + openapi.gen.ts(생성 타입) — 커밋됨, 직접 편집 금지
     ├── config/

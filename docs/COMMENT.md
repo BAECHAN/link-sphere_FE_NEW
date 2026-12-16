@@ -10,7 +10,7 @@
 > 원글의 그 댓글로 이동하는 방식, 복사한 글 링크를 입력칸이 제안하는 조건을 이해하고, 상한·장수·캐시 무효화 범위·실패
 > 문구를 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-11-30
+> **마지막 검토**: 2026-12-16
 
 게시글 상세(`/post/:id`) 하단의 댓글 섹션과, 내가 쓴 댓글을 모아보는 "내 댓글"
 화면(`/my/comments`)을 다룬다. 게시글 자체(목록·상세·작성)는
@@ -43,11 +43,11 @@ flowchart TD
   Verified -->|"true"| Payload{"빈 입력? 전송 JSON 7,500B 초과?"}
   Payload -->|"예"| PayloadToast["안내 토스트"]
   Payload -->|"아니오"| Optimistic["폼 즉시 비움<br/>temp- 댓글을 setQueryData로 맨 앞에 삽입<br/>(이미지는 blob: URL)"]
-  Optimistic --> Upload["이미지 업로드: 2장씩<br/>POST /upload/signed-url + 스토리지 PUT"]
-  Upload -->|"실패"| UploadFail["업로드 단계 실패(ImageUploadError)<br/>형식·용량·업로드 한도·저장소·네트워크"]
+  Optimistic --> Upload["이미지 업로드: 모두 함께<br/>POST /upload/image → 격리 버킷 PUT<br/>→ 검사가 끝날 때까지 확인"]
+  Upload -->|"실패"| UploadFail["업로드 단계 실패(ImageUploadError)<br/>내용 거절·업로드 한도·서버 바쁨·확인 지연·저장소·네트워크"]
   Upload -->|"성공"| Post["POST /post/:id/comment<br/>(답글은 POST /comment/:id/reply)"]
   Post -->|"성공"| Replace["temp- 항목을 응답으로 치환<br/>handleCommentCreateSuccess:<br/>post 상세·목록, 내 댓글 무효화"]
-  Post -->|"504·연결 끊김"| Resend["약 1초 뒤 같은 Idempotency-Key로 1번 더<br/>임시 댓글은 그대로, 첨부는 다시 업로드"]
+  Post -->|"504·연결 끊김"| Resend["약 1초 뒤 같은 Idempotency-Key로 1번 더<br/>임시 댓글은 그대로, 올린 첨부도 그대로 씀"]
   Resend -->|"성공: 저장돼 있었으면 첫 댓글"| Replace
   Resend -->|"그 외 실패"| Settled
   Resend -->|"또 응답 없음"| Unknown["결과 모름: 롤백 뒤<br/>handleCommentCreateOutcomeUnknown:<br/>댓글 목록·개수 재조회"]
@@ -84,7 +84,7 @@ React Hook Form + zod resolver의 기본 동작은 안다고 가정한다.
   (`commentContentFormSchema`)
 - **`useImageAttachments`**(`src/shared/hooks/useImageAttachments.ts`) — 붙여넣기·파일
   선택·드래그앤드롭 첨부, 장수·용량 검증
-- **스토리지 직접 업로드** — `uploadImageAndGetUrl`(리사이즈 → 서명 URL 발급 → PUT)
+- **스토리지 직접 업로드** — `uploadImageAndGetUrl`(리사이즈 → 주소 발급 → 격리 버킷에 PUT → 검사 결과 확인)
 - **`IntersectionObserver`** — 내 댓글 다음 페이지 선반입
 - **`ResizeObserver`** — 모바일 댓글 바 높이만큼 토스트 위치를 올림
 - **Zustand**(`useCopiedPostLinkStore`) — 공유 버튼으로 복사한 글 링크를 탭 메모리에 기억(§5 "복사한 글 링크 넣기")
@@ -233,14 +233,13 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
 - 첨부는 `useImageAttachments({ maxCount: 5 })`가 받는다. 허용 형식(JPG·PNG·GIF·WEBP·AVIF,
   `src/shared/config/image-format.ts`) 밖의 파일, 30MB 초과(리사이즈하지 않는 GIF는 10MB 초과),
   5장 초과는 토스트로 거른다. SVG는 파일 안에 스크립트를 담을 수 있어 2026-12-15부터 새로 올릴 수 없다. 전에 올린
-  SVG와 링크로 넣은 SVG는 계속 보인다. 허용 형식과 GIF 상한은 업로드 버킷 설정(`allowed_mime_types`,
-  `file_size_limit` 10MB)과 맞춘 값이다 — 버킷보다 넓으면 고를 때는 통과해도 업로드에서 거부된다.
-- 업로드는 요청 직전 `uploadCommentImages`(`src/entities/comment/api/comment.api.ts:10-22`)가
-  **2장씩** 처리한다. `createImageBitmap`이 디코드된 픽셀 수만큼 메모리를 쓰기 때문에
-  동시 디코드를 줄이려는 것이고, 결과 배열은 입력 순서를 유지한다.
-- 장마다 `uploadImageAndGetUrl`(`src/shared/lib/upload/uploadImageAndGetUrl.ts:48-68`)이
-  1600px WebP로 리사이즈 → `POST /upload/signed-url` → 스토리지 `PUT` → `publicUrl`을
-  돌려준다. 원본은 저장하지 않는다. 예외로 GIF는 댓글 업로드 기본값(`skipGifResize = true`)에서
+  SVG와 링크로 넣은 SVG는 계속 보인다. 허용 형식과 GIF 상한은 BE `ImageUploadService`와 맞춘 값이다 — BE보다 넓으면 고를 때는
+  통과해도 업로드에서 거부된다.
+- 업로드는 요청 직전 `uploadCommentImages`(`src/entities/comment/api/comment.api.ts`)가 **모두 함께** 시작한다.
+  나눠서 하면 검사를 기다리는 시간이 쌓인다. 결과 배열은 입력 순서를 유지한다.
+- 장마다 `uploadImageAndGetUrl`(`src/shared/lib/upload/uploadImageAndGetUrl.ts`)이 1600px WebP로 줄여 올리고, 서버가 파일
+  **내용**을 보고 새로 그린 이미지의 주소를 돌려준다(아래 "올린 파일은 검사를 거쳐 공개된다"). 원본은 저장하지 않는다.
+  줄이기만 동시에 2장까지 한다 — `createImageBitmap`이 디코드된 픽셀 수만큼 메모리를 쓴다. 예외로 GIF는 댓글 업로드 기본값(`skipGifResize = true`)에서
   리사이즈 없이 원본을 올린다(`src/shared/lib/image/resizeImage.ts:14-20`, 39-41줄) — 그래서 상한이 10MB로 따로 있다.
 - BE가 `content` 끝에 URL을 이어붙여 저장한다 — 본문이 있으면 빈 줄 하나 뒤에, 이미지
   URL은 한 줄에 하나씩(BE [`CommentService.kt`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/src/main/kotlin/com/example/linksphere/domain/comment/CommentService.kt)
@@ -257,9 +256,42 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
   [Image Transformations](https://supabase.com/docs/guides/storage/serving/image-transformations)),
   지금은 동작해도(2026-10-28 직접 확인) 언제 막힐지 모른다. 아바타(`UserAvatar`)도 같은 순서로
   받고, 원본까지 실패하면 닉네임 첫 글자를 보여 준다.
-- `/uploads/<id>.webp` 주소도 이미지로 그릴 준비가 돼 있다(2026-12-15). 댓글은 `_800`, 아바타는 `_160` 사본을 받고
-  실패하면 원본을 받는다(`src/shared/lib/image/supabaseImage.ts`). 아직 이 주소를 만드는 곳은 없다 — 업로드 방식을 바꾸는
-  [계획](./plans/2026-12-15-image-upload-main.md)의 첫 단계다.
+- 검사를 거친 새 이미지(`/uploads/<id>.webp`)는 댓글이 `_800`, 아바타가 `_160` 사본을 받고 실패하면 원본을 받는다
+  (`src/shared/lib/image/supabaseImage.ts`). 위 Supabase 설명은 그 전에 올린 이미지에만 해당한다.
+
+### 올린 파일은 검사를 거쳐 공개된다(2026-12-16)
+
+파일 이름이나 브라우저가 알려 준 형식은 바꿀 수 있어 믿지 않는다. 올린 파일은 아무도 볼 수 없는 격리 버킷에 먼저 들어가고, 검사 함수가
+내용을 읽어 webp로 새로 그린 것만 공개된다. 이름만 `.png`로 바꾼 HTML은 공개 주소가 생기지 않는다.
+
+```mermaid
+sequenceDiagram
+    participant FE as 브라우저
+    participant BE as 서버
+    participant Q as 격리 버킷
+    participant P as 검사 함수
+    FE->>FE: 줄이기(동시에 2장)
+    FE->>BE: POST /upload/image (형식, 크기)
+    BE-->>FE: uploadId, 올릴 주소(10분)
+    FE->>Q: PUT 파일
+    Q-)P: 알림
+    P->>Q: 새로 그린 사본 3개 또는 거절 이유
+    loop 1초마다 5번, 그 뒤 2초마다, 60초까지
+        FE->>BE: POST /upload/image/{uploadId}/complete
+        BE-->>FE: PROCESSING, READY와 공개 주소, 또는 이유별 code의 400
+    end
+```
+
+- **기다리는 시간은 장당 약 2초다.** 서울 시험 환경에서 100장의 95%가 1.84초 안에 끝났다(2026-12-15 측정,
+  [계획](./plans/2026-12-15-image-upload-main.md)). 등록·답글은 임시 댓글이 먼저 보여 화면이 전과
+  같고, 댓글 수정과 프로필 사진은 저장 중 상태가 그만큼 길어진다.
+- **확인 요청이 잠깐 실패해도 이어서 확인한다** — 연결 끊김·5xx·429가 3번 잇따르면 그만둔다.
+- **통과한 이미지는 같은 폼에서 다시 올리지 않는다** — 5장 중 1장이 거절돼 다시 등록할 때 4장을 또 올리면 1분 한도(10장)에 바로 걸린다.
+  모듈이 `File` 객체를 키로 기억하므로(`WeakMap`) 등록에 성공해 폼이 첨부를 비우면 함께 사라진다. 12시간이 지나면 새로 올린다. BE가
+  24시간 동안 쓰이지 않은 이미지를 지우기 때문이다. 등록됐는지 모르는 채 끝나면(응답 없음·중복 거절) 바로 잊는다. 저장된 댓글을
+  목록에서 보고 지우면 이미지도 지워져, 다시 등록할 때 없는 주소를 쓰게 된다(`comment.queries.ts`의 `forgetUploadedImages`).
+- **로컬 개발 서버에서는 이미지를 올릴 수 없다** — 격리 버킷이 운영 사이트의 `PUT`만 받는다(CORS, infra `lib/image-upload.ts`). 브라우저가
+  막은 요청은 연결 끊김과 구분되지 않아 "인터넷 연결을 확인하고…"가 뜬다. 화면 확인은 e2e 모킹으로 한다.
 
 ### 링크 카드 — 외부 링크는 크롤링값, 우리 글 링크는 그 글의 값(2026-11-19)
 
@@ -398,15 +430,17 @@ sequenceDiagram
 판정은 **어느 단계에서 실패했는가**부터 나눈다. 업로드 단계는 본 요청을 보내기 전이라
 댓글이 저장되지 않은 게 확실하고, 본 요청 단계의 504·연결 끊김은 서버에 저장됐을 수도
 있다. 같은 429·네트워크 실패라도 안내가 달라야 해서, 업로드 단계 실패는
-`uploadImageAndGetUrl`이 `ImageUploadError`로 따로 감싼다
-(`src/shared/lib/upload/uploadImageAndGetUrl.ts:13-39`).
+`uploadImageAndGetUrl`이 `ImageUploadError`로 따로 감싼다(같은 파일의 `toImageUploadError`).
 
 | 단계    | 원인                                                         | 판별 근거                                                                                                                                                                                                                                            | 문구 키(`TEXTS.messages.error.*`)                                                                                                                                                                                                                                                                                                            |
 | ------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 업로드  | 허용 밖 형식                                                 | 서명 URL `UNSUPPORTED_IMAGE_TYPE`, 스토리지 `statusCode` "415"                                                                                                                                                                                       | `uploadSubmit.imageUnsupportedType`                                                                                                                                                                                                                                                                                                          |
-| 업로드  | 10MB 초과                                                    | 스토리지 `statusCode` "413"                                                                                                                                                                                                                          | `uploadSubmit.register.imageTooLarge`                                                                                                                                                                                                                                                                                                        |
-| 업로드  | 업로드 한도(회원당 시간당 30회)                              | 서명 URL 429 + `Retry-After`(없으면 분 없는 문구)                                                                                                                                                                                                    | `uploadSubmit.register.imageRateLimitedIn(분)`·`imageRateLimited`                                                                                                                                                                                                                                                                            |
-| 업로드  | 저장소 혼잡·장애                                             | 스토리지 429·5xx(544 DB 타임아웃 포함)                                                                                                                                                                                                               | `uploadSubmit.register.storageUnavailable`                                                                                                                                                                                                                                                                                                   |
+| 업로드  | 이미지가 아니거나 깨진 파일                                  | `INVALID_IMAGE`                                                                                                                                                                                                                                      | `uploadSubmit.imageUnsupportedType`                                                                                                                                                                                                                                                                                                          |
+| 업로드  | 장면이 1,000개를 넘는 GIF                                    | `IMAGE_TOO_MANY_FRAMES`                                                                                                                                                                                                                              | `uploadSubmit.imageTooManyFrames`                                                                                                                                                                                                                                                                                                            |
+| 업로드  | 10MB 초과, 총 픽셀 5천만 초과, 검사 40초 초과                | `IMAGE_TOO_LARGE`·`IMAGE_TOO_COMPLEX`                                                                                                                                                                                                                | `uploadSubmit.register.imageTooLarge`                                                                                                                                                                                                                                                                                                        |
+| 업로드  | 회원당 1분 10장 / 한 시간 30장 초과                          | 429 `UPLOAD_LIMIT_PER_MINUTE` / `UPLOAD_LIMIT_PER_HOUR` + `Retry-After`                                                                                                                                                                              | `uploadSubmit.register.imageLimitPerMinute`·`imageLimitPerHour`                                                                                                                                                                                                                                                                              |
+| 업로드  | 우리 서버가 바쁨                                             | 한도 코드가 아닌 429                                                                                                                                                                                                                                 | `uploadSubmit.register.imageServerBusy`                                                                                                                                                                                                                                                                                                      |
+| 업로드  | 검사가 60초 안에 안 끝남                                     | 계속 `PROCESSING`                                                                                                                                                                                                                                    | `uploadSubmit.register.imageCheckDelayed`                                                                                                                                                                                                                                                                                                    |
+| 업로드  | 저장소 혼잡·장애                                             | 격리 버킷 `PUT`의 5xx                                                                                                                                                                                                                                | `uploadSubmit.register.storageUnavailable`                                                                                                                                                                                                                                                                                                   |
 | 업로드  | 연결 끊김                                                    | `fetch` reject → `NetworkError`                                                                                                                                                                                                                      | `uploadSubmit.register.network`                                                                                                                                                                                                                                                                                                              |
 | 본 요청 | 결과 모름(등록·답글만)                                       | 504, `NetworkError`                                                                                                                                                                                                                                  | `commentSubmit.outcomeUnknown` + 목록 재조회                                                                                                                                                                                                                                                                                                 |
 | 본 요청 | 1분 안에 같은 내용을 또 등록(등록·답글만, BE 필수화 뒤 발생) | 키가 다른데 같은 대상·같은 본문이면 BE가 409 `DUPLICATE_COMMENT`                                                                                                                                                                                     | `commentSubmit.duplicate` + 목록 재조회                                                                                                                                                                                                                                                                                                      |
@@ -423,16 +457,16 @@ sequenceDiagram
   내용으로 덮어쓸 뿐이라 결과 모름 안내 대신 일반 안내(`save.network`·`updateFailed`)를 쓴다.
 - **수정은 자동으로 1번 더 보낸다** — 응답을 못 받으면 약 1초 뒤 같은 PATCH를 1번 더 보내고(`FE-ARCHITECTURE.md` §28), 또 응답이
   없으면 위 일반 안내와 함께 댓글 목록을 다시 받는다(`handleCommentUpdateSuccess`). 등록·답글도 같은 키로 1번 더 보낸다(아래).
-- **스토리지 원인은 본문에 있다** — Supabase Storage는 500이 아닌 오류를 HTTP 400으로 보내고
-  원래 상태 코드는 본문 `statusCode`에 남긴다([storage 서버 `http` 폴더의 `error-handler.ts`](https://github.com/supabase/storage/tree/master/src/http),
-  413·415·544 정의는 [`internal/errors` 폴더의 `codes.ts`](https://github.com/supabase/storage/tree/master/src/internal/errors),
-  2026-10-06 소스 확인). 그래서 `upload.api.ts`의 `resolveStorageFailureReason`이 본문을 먼저 읽고,
-  없으면 HTTP 상태로 판정한다.
+- **몇 번째 이미지인지 알린다** — 첨부가 2장 이상이면 거절 안내가 "2번째 이미지는"으로 시작한다(한 장이면 "이 이미지는"). 순번은
+  `uploadCommentImages`가 화면에 보이는 순서로 붙이고, 수정 폼은 이미 있던 이미지까지 합쳐 센다(2026-12-15 사용자 선택).
+- **한도와 서버가 바쁜 것을 구분한다** — 둘 다 429지만, BE의 한도 코드(`UPLOAD_LIMIT_PER_MINUTE`·`UPLOAD_LIMIT_PER_HOUR`)일 때만
+  "많이 올렸다"고 안내한다. 남은 시간은 `Retry-After`를 올림해 1분 안이면 10초 단위, 그보다 길면 분 단위로 보여 준다
+  (`ErrorUtil.formatUploadRetryTime`). 문구 속 10장·30장은 BE `ImageUploadController`의 값과 손으로 맞춘다.
 - **같은 시도는 같은 키로 보낸다** — 등록·답글 요청에 `Idempotency-Key`를 싣는다(`comment.queries.ts`의 `mutationFn`). 응답을 못
   받으면 약 1초 뒤 같은 키로 자동으로 1번 더 보내고(그동안 임시 댓글은 화면에 그대로다), 실패해 복원된 입력을 그대로 다시 보내도
   같은 키다. 그래서 첫 요청이 저장됐어도 댓글이 둘이 되지 않고 기존 댓글이 돌아온다. 그 댓글은 이미 재조회로 목록에 있을 수 있어
-  `settleTempComment`가 임시 댓글만 걷어낸다. 본문이나 첨부를 고치면 새 키다(`docs/FE-ARCHITECTURE.md` §27). 첨부가 있으면 시도마다
-  이미지를 다시 올리고, 먼저 올린 파일은 아래 "실패한 업로드의 파일" 절차대로 BE 정리 작업이 지운다.
+  `settleTempComment`가 임시 댓글만 걷어낸다. 본문이나 첨부를 고치면 새 키다(`docs/FE-ARCHITECTURE.md` §27). 통과한 첨부는 다시 올리지
+  않고 같은 주소를 쓴다(아래 "올린 파일은 검사를 거쳐 공개된다").
 - **결과 모름이면 목록을 다시 불러온다** — 다시 보낸 요청까지 응답을 못 받은 경우다. 504면 CloudFront가 기다림을 끊었을 뿐 서버는
   저장을 마쳤을 수 있다. 낙관적 댓글을 롤백한 뒤 `handleCommentCreateOutcomeUnknown`
   (`src/entities/comment/api/comment.keys.ts:37-42`)이 목록과 댓글 수를 다시 불러와, 실제로
@@ -1050,10 +1084,13 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 글자 수 상한(표시용 파생값)     | 2,000자(6,000B ÷ 3)  | `src/entities/comment/config/comment.const.ts:24`                                                                                            |
 | 전송 상한                       | 7,500B               | `src/entities/comment/config/comment.const.ts:35`                                                                                            |
 | 업로드 전 이미지 URL 추정치     | 200B                 | `src/entities/comment/config/comment.const.ts:42`                                                                                            |
-| 이미지 동시 업로드 수           | 2                    | `src/entities/comment/api/comment.api.ts:14`                                                                                                 |
-| 리사이즈 최대 변 길이           | 1600px               | `src/shared/lib/upload/uploadImageAndGetUrl.ts:50`                                                                                           |
+| 이미지 줄이기 동시 실행 수      | 2                    | `uploadImageAndGetUrl.ts`의 `resizeLanes`                                                                                                    |
+| 검사 확인 간격                  | 1초 5번, 그 뒤 2초   | `uploadImageAndGetUrl.ts`의 `FIRST_CHECK_INTERVAL_MS`·`CHECK_INTERVAL_MS`                                                                    |
+| 검사 기다림 상한                | 60초                 | `uploadImageAndGetUrl.ts`의 `CHECK_TIMEOUT_MS`                                                                                               |
+| 올린 이미지 기억                | 12시간               | `uploadImageAndGetUrl.ts`의 `REUSE_HOURS`                                                                                                    |
+| 리사이즈 최대 변 길이           | 1600px               | `uploadImageAndGetUrl`의 `maxDimension` 기본값                                                                                               |
 | 원본 파일 상한                  | 30MB                 | `src/shared/lib/image/resizeImage.ts:11`                                                                                                     |
-| GIF(리사이즈 안 함) 상한        | 10MB(버킷과 같게)    | `src/shared/lib/image/resizeImage.ts:19`                                                                                                     |
+| GIF(리사이즈 안 함) 상한        | 10MB(BE와 같게)      | `src/shared/lib/image/resizeImage.ts:19`                                                                                                     |
 | 해시 이동 강조 시간             | 1600ms               | `src/widgets/comment/comment-list/ui/CommentList.tsx`의 `scrollToHashedComment` 안 `setTimeout`                                              |
 | 해시 이동 강조 페이드           | 200ms / 600ms        | 나타남·사라짐. 같은 effect의 `duration-d4`·`duration-d12` 클래스. 안쪽 정리 타이머도 `DURATION_MS.d12`를 읽는다                              |
 | 빈 제출 강조 시간               | 1300ms               | `src/features/comment/create/ui/CommentForm.tsx`·`src/features/comment/update/ui/CommentEditForm.tsx`의 `highlightEmptyForm` 안 `setTimeout` |
@@ -1107,13 +1144,13 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 삭제 확인                       | `src/features/comment/delete/hooks/useDeleteComment.ts:9-28`                                                                                                                                                 |
 | 좋아요 버튼·feature 훅          | `src/features/comment/like/ui/LikeCommentButton.tsx`, `src/features/comment/like/hooks/useLikeComment.ts`                                                                                                    |
 | 좋아요 낙관적 반영              | `src/entities/interaction/api/interaction.queries.ts`의 `useLikeCommentMutation`, 실패 무효화는 `interaction.keys.ts`                                                                                        |
-| API·이미지 업로드               | `src/entities/comment/api/comment.api.ts:10-67`                                                                                                                                                              |
+| API·이미지 업로드               | `src/entities/comment/api/comment.api.ts`                                                                                                                                                                    |
 | 쿼리·낙관적 업데이트            | `src/entities/comment/api/comment.queries.ts`(파일 전체 — `buildOptimisticComment`부터 `useUpdateCommentMutation`까지)                                                                                       |
 | 키·무효화 핸들러                | `src/entities/comment/api/comment.keys.ts:4-54`                                                                                                                                                              |
 | 바이트 스키마·전송량 추정       | `src/entities/comment/model/comment.schema.ts:8-15`, `comment.util.ts`의 `estimateCommentPayloadBytes`                                                                                                       |
-| 실패 원인 판정                  | `comment.util.ts`의 `isOutcomeUnknown`·`resolveSubmitError`, `src/shared/utils/error.util.ts:71-105`                                                                                                         |
+| 실패 원인 판정                  | `comment.util.ts`의 `isOutcomeUnknown`·`resolveSubmitError`, `error.util.ts`의 `ErrorUtil`                                                                                                                   |
 | 한글 기준 글자 수·카운터        | `comment.util.ts`의 `countHangulEquivalentChars`, `packages/ui/src/elements/CharacterCount.tsx`의 `CharacterCount`                                                                                           |
-| 업로드 단계 실패 분류           | `src/shared/lib/upload/uploadImageAndGetUrl.ts:13-39`, `src/shared/api/upload.api.ts:15-37`                                                                                                                  |
+| 업로드 단계 실패 분류           | `src/shared/lib/upload/uploadImageAndGetUrl.ts`의 `toImageUploadError`, 문구는 `ErrorUtil.resolveImageUploadMessage`                                                                                         |
 | WAF 403 분류·문구               | `src/shared/api/client.ts:96-105`, `src/shared/lib/react-query/config/error-toast.ts`의 `resolveErrorToast`(`EDGE_BLOCKED` 분기)                                                                             |
 | 내 댓글 목록·카드               | `src/widgets/comment/my-comment-list/ui/MyCommentList.tsx:12-59`, `src/widgets/comment/my-comment-list/ui/MyCommentCard.tsx`의 `MyCommentCard`                                                               |
 | 떠날 때 실패 정리               | `comment.keys.ts`의 `commentRemoveQueries`, `src/entities/comment/hooks/useRemoveErrored*OnLeave.ts`                                                                                                         |
@@ -1157,7 +1194,7 @@ npx vitest run src/entities/comment src/features/comment \
 | 파일                                                          | 개수 | 확인하는 것                                                                |
 | ------------------------------------------------------------- | ---- | -------------------------------------------------------------------------- |
 | `src/entities/comment/api/comment.queries.test.ts`            | 8    | 낙관적 삽입·치환·롤백(루트·답글), 수정 시 좋아요·답글 보존, 수정 후 무효화 |
-| `src/entities/comment/api/comment.api.test.ts`                | 2    | 5장 업로드 시 동시 2개 제한, 순서 유지                                     |
+| `src/entities/comment/api/comment.api.test.ts`                | 2    | 5장을 함께 올림, 순서 유지, 실패한 이미지의 순번                           |
 | `src/features/comment/create/hooks/useCreateComment.test.tsx` | 6    | 즉시 비움, 실패 복원, 새 입력 보호, 6,000B·7,500B 차단, 이메일 미인증 차단 |
 | `src/features/comment/update/hooks/useUpdateComment.test.tsx` | 6    | 원본 초기화, `canSubmit`, 초과 시 버튼 미차단·제출 차단, 전송량 차단, 성공 |
 | `src/features/comment/create/ui/CommentComposer.test.tsx`     | 18   | 2026-11-19 기준. 아래 "폭 경계" 문단 참고                                  |
@@ -1692,9 +1729,8 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
 - **해시 대상이 없으면 조용히 무시한다** — 삭제됐거나 목록에 없는 댓글로 들어오면
   `scrollToHashedComment`가 아무 안내 없이 끝난다(대상 요소를 못 찾으면 바로 `return`하는 `if (!target)` 가드).
 - **실패한 업로드의 파일은 바로 지우지 않는다** — 이미지 일부만 올라간 뒤 실패하거나 본 요청이
-  확정 실패하면 올라간 파일이 고아로 남는다. BE 정리 작업(4일마다, 24시간 지난 미참조 객체)이
-  회수하고, 결과가 확실한 실패에서 바로 지우는 것은 BE 업로더 기록 도입 뒤로 미뤘다
-  (BE `docs/plans/2026-10-05-image-upload-lifecycle.md`).
+  확정 실패하면 올라간 파일이 고아로 남는다. 다시 등록하면 그 파일을 쓰고, 그대로 떠나면 BE 정리 작업(4일마다, 24시간 지난
+  미참조 이미지)이 회수한다.
 - **수정의 504는 결과 모름으로 다루지 않는다** — 다시 보내면 같은 내용으로 덮어쓸 뿐이라 일반
   실패 안내를 쓴다. 실제로는 저장됐는데 "수정하지 못했어요"가 보일 수 있다.
 - **글자 수는 전송 상한(7,500B)을 모른다**(2026-11-04) — 카운터는 본문 상한만 센다. 계산상 이미지 5장에 본문
@@ -1804,8 +1840,8 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
 - **맨 위로 버튼(`BackToTopButton`)** — 300px 넘게 내리면 우하단에 뜨는 전역 플로팅 버튼
   (`packages/ui/src/elements/BackToTopButton.tsx`). 어느 화면에 그릴지는 `AppLayout.tsx`가 정한다.
 - **`z-panel` / `z-scrim`** — z-index 토큰 `panel`·`scrim`(40 / 55). 값은 [토큰 표](./DESIGN-TOKENS.md#겹침-순서)가 정본이다.
-- **`ImageUploadError`** — 이미지 업로드 단계(서명 URL 발급·스토리지 PUT)의 실패. `reason`
-  (형식·용량·한도·저장소·네트워크·원인 불명)과 한도일 때 `retryAfterSeconds`를 담는다
+- **`ImageUploadError`** — 이미지 업로드 단계(주소 발급·격리 버킷 PUT·검사 결과 확인)의 실패. `reason`과 한도일 때
+  `retryAfterSeconds`, 여러 장일 때 몇 번째인지(`position`)를 담는다
   (`src/shared/types/common.type.ts`).
 - **`NetworkError`** — 서버 응답을 받기 전에 `fetch`가 실패한 경우(오프라인·연결 끊김).
 - **결과 모름(outcome unknown)** — 본 요청을 보냈지만 응답을 못 받은 실패(504·연결 끊김).

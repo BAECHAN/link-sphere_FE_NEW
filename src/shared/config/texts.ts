@@ -660,27 +660,41 @@ export const TEXTS = {
       // 이미지 업로드 관련
       // 이미지를 올린 뒤 제출하는 폼(댓글 등록·수정, 프로필 사진)의 업로드 단계 실패 안내
       // (ErrorUtil.resolveImageUploadMessage). 끝의 동작을 그 폼의 버튼 이름에 맞춰 register(댓글
-      // 등록)·save(댓글 수정·프로필 사진)로 나눈다. 10MB는 업로드 버킷의 용량 제한이다.
+      // 등록)·save(댓글 수정·프로필 사진)로 나눈다.
       uploadSubmit: {
-        imageUnsupportedType:
-          '올릴 수 없는 형식의 이미지가 있어요. JPG·PNG·GIF·WEBP·AVIF만 올릴 수 있어요.',
+        // 아래 문구의 첫 낱말. 첨부가 한 장이면 순번을 붙이지 않는다
+        image: '이 이미지는',
+        imageAt: (position: number) => `${position}번째 이미지는`,
+        imageUnsupportedType: (image: string) =>
+          `${image} 올릴 수 없는 파일이에요. JPG·PNG·GIF·WEBP·AVIF만 올릴 수 있어요.`,
+        imageTooManyFrames: (image: string) =>
+          `${image} 장면이 너무 많아요. 1,000장면까지 올릴 수 있어요.`,
+        // 다시 할 수 있는 때. 아래 한도 문구가 받는다
+        retryInSeconds: (seconds: number) => `약 ${seconds}초 뒤`,
+        retryInMinutes: (minutes: number) => `약 ${minutes}분 뒤`,
+        retrySoon: '잠시 후',
+        // 10장·30장은 BE ImageUploadController의 BURST_LIMIT·HOURLY_LIMIT과 같은 값이다. 한쪽을 바꾸면 함께 고친다
         register: {
-          imageTooLarge:
-            '10MB를 넘는 이미지가 있어 올리지 못했어요. 그 이미지를 빼고 다시 등록해주세요.',
-          imageRateLimitedIn: (minutes: number) =>
-            `이미지를 짧은 시간에 너무 많이 올려 잠시 막혔어요. 약 ${minutes}분 뒤 다시 등록해주세요.`,
-          imageRateLimited:
-            '이미지를 짧은 시간에 너무 많이 올려 잠시 막혔어요. 잠시 후 다시 등록해주세요.',
+          imageTooLarge: (image: string) =>
+            `${image} 크기가 너무 커요. 크기를 줄이거나 빼고 다시 등록해주세요.`,
+          imageLimitPerMinute: (when: string) =>
+            `이미지를 한꺼번에 많이 올려 잠시 멈췄어요. 1분에 10장까지 올릴 수 있어요. ${when} 다시 등록해주세요.`,
+          imageLimitPerHour: (when: string) =>
+            `이미지는 한 시간에 30장까지 올릴 수 있어요. ${when} 다시 등록해주세요.`,
+          imageServerBusy: '지금 요청이 많아 이미지를 올리지 못했어요. 잠시 후 다시 등록해주세요.',
+          imageCheckDelayed: '이미지 확인이 늦어지고 있어요. 잠시 후 다시 등록해주세요.',
           storageUnavailable: '이미지 저장소가 잠시 불안정해요. 잠시 후 다시 등록해주세요.',
           network: '인터넷 연결을 확인하고 다시 등록해주세요.',
         },
         save: {
-          imageTooLarge:
-            '10MB를 넘는 이미지가 있어 올리지 못했어요. 그 이미지를 빼고 다시 저장해주세요.',
-          imageRateLimitedIn: (minutes: number) =>
-            `이미지를 짧은 시간에 너무 많이 올려 잠시 막혔어요. 약 ${minutes}분 뒤 다시 저장해주세요.`,
-          imageRateLimited:
-            '이미지를 짧은 시간에 너무 많이 올려 잠시 막혔어요. 잠시 후 다시 저장해주세요.',
+          imageTooLarge: (image: string) =>
+            `${image} 크기가 너무 커요. 크기를 줄이거나 빼고 다시 저장해주세요.`,
+          imageLimitPerMinute: (when: string) =>
+            `이미지를 한꺼번에 많이 올려 잠시 멈췄어요. 1분에 10장까지 올릴 수 있어요. ${when} 다시 저장해주세요.`,
+          imageLimitPerHour: (when: string) =>
+            `이미지는 한 시간에 30장까지 올릴 수 있어요. ${when} 다시 저장해주세요.`,
+          imageServerBusy: '지금 요청이 많아 이미지를 올리지 못했어요. 잠시 후 다시 저장해주세요.',
+          imageCheckDelayed: '이미지 확인이 늦어지고 있어요. 잠시 후 다시 저장해주세요.',
           storageUnavailable: '이미지 저장소가 잠시 불안정해요. 잠시 후 다시 저장해주세요.',
           network: '인터넷 연결을 확인하고 다시 저장해주세요.',
         },

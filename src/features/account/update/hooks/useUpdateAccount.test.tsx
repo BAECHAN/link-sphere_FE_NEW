@@ -207,23 +207,19 @@ describe('useUpdateAccount', () => {
     );
   });
 
-  it('이미지와 닉네임 모두 변경 시 서명 URL 발급→직접 업로드 후 updateAccount가 호출된다', async () => {
-    const signUrlCalled = vi.fn();
+  it('이미지와 닉네임 모두 변경 시 업로드와 검사가 끝난 뒤 updateAccount가 호출된다', async () => {
+    const createUploadCalled = vi.fn();
     const uploadCalled = vi.fn();
     const patchCalled = vi.fn();
 
     server.use(
-      http.post(url(API_ENDPOINTS.upload.signedUrl), () => {
-        signUrlCalled();
+      http.post(url(API_ENDPOINTS.upload.image), () => {
+        createUploadCalled();
         return HttpResponse.json(
           {
             status: 201,
             message: 'ok',
-            data: {
-              uploadUrl: 'https://fake-storage.test/upload',
-              token: 'fake-token',
-              publicUrl: 'https://example.com/new-avatar.png',
-            },
+            data: { uploadId: 'upload-1', uploadUrl: 'https://fake-storage.test/upload' },
             timestamp: '',
           },
           { status: 201 }
@@ -233,6 +229,14 @@ describe('useUpdateAccount', () => {
         uploadCalled();
         return new HttpResponse(null, { status: 200 });
       }),
+      http.post(url(API_ENDPOINTS.upload.imageComplete('upload-1')), () =>
+        HttpResponse.json({
+          status: 200,
+          message: 'ok',
+          data: { status: 'READY', publicUrl: 'https://example.com/new-avatar.webp' },
+          timestamp: '',
+        })
+      ),
       http.patch(url(API_ENDPOINTS.auth.updateAccount), async ({ request }) => {
         patchCalled(await request.json());
         return HttpResponse.json(
@@ -258,13 +262,17 @@ describe('useUpdateAccount', () => {
       await result.current.onSubmit({ preventDefault: vi.fn() } as never);
     });
 
-    await waitFor(() => {
-      expect(signUrlCalled).toHaveBeenCalled();
-      expect(uploadCalled).toHaveBeenCalled();
-      expect(patchCalled).toHaveBeenCalledWith(
-        expect.objectContaining({ image: 'https://example.com/new-avatar.png' })
-      );
-    });
+    // 첫 확인은 올린 지 1초 뒤다
+    await waitFor(
+      () => {
+        expect(createUploadCalled).toHaveBeenCalled();
+        expect(uploadCalled).toHaveBeenCalled();
+        expect(patchCalled).toHaveBeenCalledWith(
+          expect.objectContaining({ image: 'https://example.com/new-avatar.webp' })
+        );
+      },
+      { timeout: 3_000 }
+    );
   });
 
   it('409(닉네임 중복)로 실패하면 롤백 후에도 닉네임·이미지 미리보기가 그대로 남아 바로 재시도할 수 있다', async () => {

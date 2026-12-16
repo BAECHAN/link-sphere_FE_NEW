@@ -28,6 +28,7 @@ import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { assertMutationAuthEpochUnchanged } from '@/shared/lib/react-query/config/mutation-auth-epoch';
 import { shouldRetryIdempotentMutation } from '@/shared/lib/react-query/config/retry-policy';
 import { prefetchQueryQuietly } from '@/shared/lib/react-query/prefetch-quietly';
+import { forgetUploadedImages } from '@/shared/lib/upload/uploadImageAndGetUrl';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
 import { ApiError } from '@/shared/types/common.type';
@@ -278,13 +279,14 @@ export const useCreateCommentMutation = (postId: string) => {
       );
       handleCommentCreateSuccess(queryClient, postId);
     },
-    onError: (error, _variables, context) => {
+    onError: (error, variables, context) => {
       if (context?.previousComments) {
         queryClient.setQueryData(commentKeys.list(postId), context.previousComments);
       }
 
       if (CommentUtil.isOutcomeUnknown(error) || CommentUtil.isDuplicate(error)) {
         handleCommentCreateOutcomeUnknown(queryClient, postId);
+        forgetUploadedImages(variables.images);
       }
     },
     onSettled: (_data, _err, _variables, context) => {
@@ -357,13 +359,14 @@ export const useCreateReplyMutation = (postId: string) => {
       );
       handleCommentCreateSuccess(queryClient, postId);
     },
-    onError: (error, _variables, context) => {
+    onError: (error, variables, context) => {
       if (context?.previousComments) {
         queryClient.setQueryData(commentKeys.list(postId), context.previousComments);
       }
 
       if (CommentUtil.isOutcomeUnknown(error) || CommentUtil.isDuplicate(error)) {
         handleCommentCreateOutcomeUnknown(queryClient, postId);
+        forgetUploadedImages(variables.images);
       }
     },
     onSettled: (_data, _err, _variables, context) => {

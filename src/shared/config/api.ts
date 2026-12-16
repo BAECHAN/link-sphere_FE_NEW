@@ -36,7 +36,8 @@ const API_ENDPOINTS = {
   },
 
   upload: {
-    signedUrl: `${API_BASES.upload}/signed-url`,
+    image: `${API_BASES.upload}/image`,
+    imageComplete: (uploadId: string) => `${API_BASES.upload}/image/${uploadId}/complete`,
   },
 
   fcm: {

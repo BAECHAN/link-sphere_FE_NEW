@@ -95,9 +95,8 @@
       [`plans/2026-11-25-og-thumbnail.md`](./plans/2026-11-25-og-thumbnail.md)). 제외 줄이 빠지면 배포할 때마다 사본이 전부
       지워집니다. 그래서 `src/test/scripts/deploy-workflow.test.ts`가 `--delete`가 붙은 모든 동기화에 이 제외가 있는지
       확인합니다.
-    - `uploads/`도 같은 이유로 제외합니다(2026-12-15). 회원이 올린 이미지를 BE가 여기에 두게 되며, 사본이 아니라 원본이라
-      지워지면 배포로 되살릴 수 없습니다. 제외만 먼저 넣었고, 아직 쓰는 곳은 없습니다
-      ([계획](./plans/2026-12-15-image-upload-main.md)).
+    - `uploads/`도 같은 이유로 제외합니다(2026-12-15). 검사를 통과한 회원 이미지를 BE가 여기에 두며, 사본이 아니라 원본이라
+      지워지면 배포로 되살릴 수 없습니다([`COMMENT.md`](./COMMENT.md) §5 "올린 파일은 검사를 거쳐 공개된다").
 7.  **CloudFront Invalidation**:
     - 배포 후 즉시 변경 사항이 반영되도록 CloudFront 캐시를 무효화합니다.
     - 대상 경로: `/*`
@@ -679,8 +678,8 @@ GET이 아닌 문자열 바디가 있는 요청에는 `x-amz-content-sha256` 헤
 > 지원하지 않음 - AWS 공식 문서)."
 
 `FormData`(멀티파트) 요청은 이 해시 계산에서 제외된다 — 지금은 `apiClient`로
-FormData를 보내는 프로덕션 경로가 없다(이미지 업로드는 Supabase 서명 URL로 직접
-감, `upload.api.ts` 참고). 전환 직후 한동안은 하위 호환이었다 — BE가
+FormData를 보내는 프로덕션 경로가 없다(이미지는 S3 격리 버킷으로 직접
+올림, `upload.api.ts` 참고). 전환 직후 한동안은 하위 호환이었다 — BE가
 `X-Access-Token`과 기존 `Authorization: Bearer` 둘 다 읽는다(`CHANGELOG.md`
 `[0.18.0]` "CloudFront Origin Access Control(OAC) 전환" 항목 참고).
 
