@@ -1,4 +1,7 @@
 ### 2026-12-16 (BE)
+- 게시글 수정 시 요청 데이터가 포함된 필드만 부분 업데이트되도록 로직 개선 ([#260](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/260))
+
+### 2026-12-16 (BE)
 - 데이터베이스 마이그레이션 절차 최적화 및 안정성 강화
 로그:
 - ci(infra): DB 구조를 바꾸는 SQL을 승인받아 실행한 뒤 코드를 배포함 ([#258](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/258))
