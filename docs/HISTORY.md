@@ -1,3 +1,6 @@
+### 2026-12-16 (BE)
+- 게시글 카테고리 분류 실패 시에도 AI 요약 데이터가 정상적으로 저장되도록 로직 개선 ([#257](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/257))
+
 ### 2026-12-16 (FE)
 - 공용 UI 패키지 1.0.0 버전 배포 및 내부 모듈 캡슐화 적용 ([#747](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/747))
 
