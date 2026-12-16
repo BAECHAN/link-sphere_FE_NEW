@@ -659,9 +659,10 @@ export const TOKENS = [
     cssVar: '--bui-color-fg-on-critical-solid',
     value: 'var(--bui-color-palette-white)',
     resolved: 'oklch(1 0 0)',
-    darkValue: null,
-    darkResolved: 'oklch(1 0 0)',
-    description: 'bg.critical-solid 위의 글자색.',
+    darkValue: 'var(--bui-color-palette-gray-950)',
+    darkResolved: 'oklch(0.145 0 0)',
+    description:
+      'bg.critical-solid 위의 글자색. 다크에서는 바탕이 밝아져 어두운 글자로 바꾼다(대비 4.5 이상).',
     darkDescription: null,
   },
   {
@@ -685,9 +686,10 @@ export const TOKENS = [
     cssVar: '--bui-color-fg-on-informative-solid',
     value: 'var(--bui-color-palette-white)',
     resolved: 'oklch(1 0 0)',
-    darkValue: null,
-    darkResolved: 'oklch(1 0 0)',
-    description: 'bg.informative-solid 위의 글자색.',
+    darkValue: 'var(--bui-color-palette-gray-950)',
+    darkResolved: 'oklch(0.145 0 0)',
+    description:
+      'bg.informative-solid 위의 글자색. 다크에서는 바탕이 밝아져 어두운 글자로 바꾼다(대비 4.5 이상).',
     darkDescription: null,
   },
   {
@@ -711,9 +713,10 @@ export const TOKENS = [
     cssVar: '--bui-color-fg-on-positive-solid',
     value: 'var(--bui-color-palette-white)',
     resolved: 'oklch(1 0 0)',
-    darkValue: null,
-    darkResolved: 'oklch(1 0 0)',
-    description: 'bg.positive-solid 위의 글자색.',
+    darkValue: 'var(--bui-color-palette-gray-950)',
+    darkResolved: 'oklch(0.145 0 0)',
+    description:
+      'bg.positive-solid 위의 글자색. 다크에서는 바탕이 밝아져 어두운 글자로 바꾼다(대비 4.5 이상).',
     darkDescription: null,
   },
   {
@@ -2185,10 +2188,11 @@ export const TOKENS = [
     cssVar: '--bui-button-variant-destructive-foreground',
     value: 'var(--bui-color-fg-on-critical-solid)',
     resolved: 'oklch(1 0 0)',
-    darkValue: null,
+    darkValue: 'var(--bui-color-fg-on-overlay)',
     darkResolved: 'oklch(1 0 0)',
     description: null,
-    darkDescription: null,
+    darkDescription:
+      '다크에서는 바탕이 60%만 칠해져 어둡다. 다 칠한 바탕의 어두운 글자(fg.on-critical-solid)는 읽히지 않아 흰 글자를 쓴다.',
   },
   {
     id: 'button.variant.destructive.focus-ring',
@@ -5321,10 +5325,11 @@ export const TOKENS = [
     cssVar: '--bui-badge-variant-destructive-foreground',
     value: 'var(--bui-color-fg-on-critical-solid)',
     resolved: 'oklch(1 0 0)',
-    darkValue: null,
+    darkValue: 'var(--bui-color-fg-on-overlay)',
     darkResolved: 'oklch(1 0 0)',
     description: null,
-    darkDescription: null,
+    darkDescription:
+      '다크에서는 바탕이 60%만 칠해져 어둡다. 다 칠한 바탕의 어두운 글자(fg.on-critical-solid)는 읽히지 않아 흰 글자를 쓴다.',
   },
   {
     id: 'badge.variant.destructive.focus-ring',

@@ -35,7 +35,7 @@
       "on-critical-solid": {
         "$type": "color",
         "$value": "{palette.white}",
-        "$description": "bg.critical-solid 위의 글자색."
+        "$description": "bg.critical-solid 위의 글자색. 다크에서는 바탕이 밝아져 어두운 글자로 바꾼다(대비 4.5 이상)."
       },
       "informative": {
         "$type": "color",
@@ -45,7 +45,7 @@
       "on-informative-solid": {
         "$type": "color",
         "$value": "{palette.white}",
-        "$description": "bg.informative-solid 위의 글자색."
+        "$description": "bg.informative-solid 위의 글자색. 다크에서는 바탕이 밝아져 어두운 글자로 바꾼다(대비 4.5 이상)."
       },
       "positive": {
         "$type": "color",
@@ -55,7 +55,7 @@
       "on-positive-solid": {
         "$type": "color",
         "$value": "{palette.white}",
-        "$description": "bg.positive-solid 위의 글자색."
+        "$description": "bg.positive-solid 위의 글자색. 다크에서는 바탕이 밝아져 어두운 글자로 바꾼다(대비 4.5 이상)."
       },
       "warning": {
         "$type": "color",

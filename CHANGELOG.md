@@ -425,6 +425,14 @@
 
 ### Fixed
 
+- `shared` 흐리게 보이던 글자(필터 칩, AI 요약, 작성자 배지)와 구분이 어렵던 댓글 링크
+  <details><summary>배경·구현</summary>
+
+  부품의 접근성 자동 검사가 밝은 테마만 보고 있었다. 어두운 테마로도 돌리니 스토리 4개가, 앱 화면을 같은 도구로 재니 필터 칩과 배포 확인 화면까지 걸렸다. 어두운 테마에서는 채운 바탕이 밝아지는데 글자는 흰색 그대로라 대비가 2.1~2.9였다(작은 글자의 기준은 4.5). 이제 켠 필터 칩 "좋아요한"·"내가 작성한"·"나만 볼 수 있는"과 배포 확인 화면의 배지는 어두운 테마에서 거의 검정 글자다. 두 안의 실제 화면을 보고 사용자가 골랐다. 회원 탈퇴 같은 삭제 버튼은 바탕이 어두워 흰 글자 그대로다. 글 카드의 "AI 요약"은 밝은 테마에서 옅은 파란 바탕에 파란 글자라 4.1이었다. 이제 두 테마 모두 글자는 본문색이고 전구와 화살표 아이콘만 파랗다(사용자 선택). 댓글의 작성자 배지는 밝은 테마의 글자를 흰색으로 바꿔 기준을 넘겼다(4.41에서). 댓글 속 링크는 마우스를 올려야 보이던 밑줄이 늘 보인다. 이제 부품 스토리 241개를 밝은 테마와 어두운 테마로 한 번씩 검사해, 한쪽이라도 걸리면 CI가 실패한다. 실측과 시행착오는 `docs/DESIGN-SYSTEM.md` §9·§10, 계획은 [`docs/plans/2026-12-16-design-system-stage-5-checks.md`](docs/plans/2026-12-16-design-system-stage-5-checks.md).
+  (`vitest.config.ts`, `.storybook/vitest.setup.ts`, `packages/ui/tokens/color.dark.tokens.json`, `packages/ui/tokens/components/button.dark.tokens.json`·`badge.dark.tokens.json`, `src/app/globals.css`, `widgets/post/post-card/ui/PostCard.tsx`, `widgets/comment/comment-list/ui/CommentItem.tsx`, `shared/ui/elements/MarkdownContent.tsx`, [PR #749](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/749))
+
+  </details>
+
 - `shared` 창을 닫거나 이미지를 빼면 키보드 초점이 사라지던 문제
   <details><summary>배경·구현</summary>
 

@@ -10,7 +10,7 @@
 > 이유, 부품의 속성 이름과 `className`을 어떻게 맞추는지, 어느 부품이 `ref`와 나머지 속성을 받는지, 지금 부품이 어느 분류에
 > 속하는지 안다.
 >
-> **마지막 검토**: 2026-12-16 (§1.5의 패키지 이름 "다시 볼 조건"과 게시 서술, §4의 부품 문서·배지 자리·`Ready` 전환, §1과 §1.5의 공개 경로만. 2026-12-15에는 범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
+> **마지막 검토**: 2026-12-16 (§1.5의 원본 수와 묶음 목록, §1.5의 패키지 이름 "다시 볼 조건"과 게시 서술, §4의 부품 문서·배지 자리·`Ready` 전환, §1과 §1.5의 공개 경로만. 2026-12-15에는 범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
 
 **읽는 법**
 
@@ -600,12 +600,12 @@ pnpm build:example   # 위를 마친 뒤 예제 앱에 다시 깔고 빌드한�
 ```
 
 - **형태**: Vite 라이브러리 모드로 원본 파일마다 JS 하나를 내고(`packages/ui/vite.config.ts`), 타입 선언은 TypeScript가 만든다
-  (`packages/ui/tsconfig.build.json`). 원본 104개가 JS 104개와 `.d.ts` 104개가 된다. 형식은 ESM뿐이고 압축하지 않는다. 외부 패키지는
+  (`packages/ui/tsconfig.build.json`). 원본 105개가 JS 105개와 `.d.ts` 105개가 된다. 형식은 ESM뿐이고 압축하지 않는다. 외부 패키지는
   묶지 않고 import로 남긴다.
 - **`'use client'`는 빌드가 붙인다.** 원본이 `.tsx`인 55개(부품 54개와 문구 Provider)의 첫 줄에만 붙는다. 보조 함수·레시피·토큰 목록·문구
   데이터(`.ts`)에 붙이면 서버 컴포넌트가 그 값을 읽지 못한다. 소스에 적으면 ESLint `custom-design-system/no-use-client`가 막는다. 대가로
   훅이 없는 `Button`도 클라이언트 부품이 된다.
-- **묶음에 드는 것**: `dist`, `src/styles`(`files`)와 `package.json`, `README.md`뿐이다. `pnpm pack`이 `exports`를 `publishConfig.exports`로 바꿔 싣는다.
+- **묶음에 드는 것**: `dist`, `src/styles`(`files`)와 `package.json`, `README.md`, `CHANGELOG.md`, `LICENSE`, `NOTICE`다(1.0.0은 파일 217개). `pnpm pack`이 `exports`를 `publishConfig.exports`로 바꿔 싣는다.
   원본이 묶음에 없어 `@baechan/source`를 남기면 없는 파일을 가리키기 때문이다.
 - **검사**(`packages/ui/scripts/check-dist.js`): ① 원본마다 JS와 타입이 있고 남는 파일이 없는지 ② `'use client'`가 `.tsx`에만 있는지
   ③ 외부 import가 모두 선언됐는지 ④ `exports`가 가리키는 파일이 있는지 ⑤ `publishConfig.exports`가 `exports`에서 개발용 조건과 이

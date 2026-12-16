@@ -8,6 +8,9 @@ import { sharedViteConfig, unitTestConfig } from './vitest.unit';
 
 const dirname = path.resolve(__dirname);
 
+// 대비는 테마마다 달라 밝은 테마만 보면 다크의 위반을 놓친다(2026-12-16, 다크에서만 스토리 4개 위반).
+const STORYBOOK_THEMES = ['light', 'dark'] as const;
+
 export default defineConfig({
   ...sharedViteConfig,
   test: {
@@ -37,7 +40,11 @@ export default defineConfig({
             enabled: true,
             provider: playwright({}),
             headless: true,
-            instances: [{ browser: 'chromium' }],
+            instances: STORYBOOK_THEMES.map((storybookTheme) => ({
+              browser: 'chromium' as const,
+              name: `storybook-${storybookTheme}`,
+              provide: { storybookTheme },
+            })),
           },
           setupFiles: ['./.storybook/vitest.setup.ts'],
         },
