@@ -259,7 +259,7 @@ export const PostCard = memo(function PostCard({
               <div className="flex items-center gap-2">
                 <Lightbulb className="h-3 w-3 md:h-4 md:w-4 text-fg-informative" />
                 {/* eslint-disable-next-line custom-tailwind/no-raw-title -- 배지 라벨, 제목 아님 */}
-                <span className="text-xs font-semibold text-fg-informative">
+                <span className="text-xs font-semibold text-fg-neutral">
                   {TEXTS.post.card.aiSummary}
                 </span>
               </div>

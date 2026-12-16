@@ -18,8 +18,9 @@ interface MarkdownContentProps {
 }
 
 const URL_PATTERN = /(blob:https?:\/\/[^\s]+|https?:\/\/[^\s]+)/g;
+// 밑줄은 늘 보인다 - 다크에서 링크 색과 본문 색의 차이가 2.53:1이라 색만으로는 링크인지 알기 어렵다(WCAG 1.4.1, 기준 3:1)
 const TEXT_LINK_CLASS =
-  'text-fg-informative hover:text-fg-informative/80 hover:underline transition-colors';
+  'text-fg-informative underline underline-offset-2 hover:text-fg-informative/80 transition-colors';
 // 빠진 확장자의 이미지는 링크로 보인다. 새로 올린 이미지는 모두 webp 주소다. 나머지 확장자는 전에 올린 이미지와 본문에 넣은 이미지 링크를 위해 둔다
 const IMAGE_EXT_PATTERN = /\.(jpeg|jpg|gif|png|webp|avif|heic|heif|svg)(\?.*)?$/i;
 

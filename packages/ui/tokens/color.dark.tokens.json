@@ -7,8 +7,11 @@
       "brand": { "$type": "color", "$value": "{palette.gray.200}" },
       "on-brand-solid": { "$type": "color", "$value": "{palette.gray.900}" },
       "critical": { "$type": "color", "$value": "{palette.red.400}" },
+      "on-critical-solid": { "$type": "color", "$value": "{palette.gray.950}" },
       "informative": { "$type": "color", "$value": "{palette.blue.400}" },
-      "positive": { "$type": "color", "$value": "{palette.green.500}" }
+      "on-informative-solid": { "$type": "color", "$value": "{palette.gray.950}" },
+      "positive": { "$type": "color", "$value": "{palette.green.500}" },
+      "on-positive-solid": { "$type": "color", "$value": "{palette.gray.950}" }
     },
     "bg": {
       "layer-basement": { "$type": "color", "$value": "{palette.gray.950}" },

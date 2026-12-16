@@ -208,8 +208,11 @@
   --bui-color-fg-brand: var(--bui-color-palette-gray-200);
   --bui-color-fg-on-brand-solid: var(--bui-color-palette-gray-900);
   --bui-color-fg-critical: var(--bui-color-palette-red-400);
+  --bui-color-fg-on-critical-solid: var(--bui-color-palette-gray-950);
   --bui-color-fg-informative: var(--bui-color-palette-blue-400);
+  --bui-color-fg-on-informative-solid: var(--bui-color-palette-gray-950);
   --bui-color-fg-positive: var(--bui-color-palette-green-500);
+  --bui-color-fg-on-positive-solid: var(--bui-color-palette-gray-950);
   --bui-color-bg-layer-basement: var(--bui-color-palette-gray-950);
   --bui-color-bg-layer-default: var(--bui-color-palette-gray-900);
   --bui-color-bg-layer-floating: var(--bui-color-palette-gray-900);

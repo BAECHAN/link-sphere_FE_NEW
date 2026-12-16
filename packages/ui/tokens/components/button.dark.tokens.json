@@ -21,6 +21,11 @@
           },
           "$description": "다크에서는 호버해도 배경이 그대로다(지금 화면 그대로 옮겼다)."
         },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.on-overlay}",
+          "$description": "다크에서는 바탕이 60%만 칠해져 어둡다. 다 칠한 바탕의 어두운 글자(fg.on-critical-solid)는 읽히지 않아 흰 글자를 쓴다."
+        },
         "focus-ring": {
           "$type": "color",
           "$value": "{color.stroke.critical-solid}",

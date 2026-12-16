@@ -108,7 +108,7 @@
   --kbd-in-primary-bg: rgba(0, 0, 0, 0.2);
   --kbd-in-primary-color: rgba(0, 0, 0, 0.55);
   --category: oklch(0.714 0.203 292);
-  --category-foreground: var(--bui-color-palette-white);
+  --category-foreground: var(--bui-color-palette-gray-950);
   /* 다크 카테고리 - 라이트와 반대로 솔리드 배경(L 0.75) + 어두운 글자.
      그림자가 어두운 배경에서 거의 안 보이는 것과 같은 이유로, 낮은 알파 틴트를
      다크 배경에 얹으면 대비가 부족해진다 - 직접 계산 결과 L 0.75 + 어두운 글자
