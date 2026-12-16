@@ -610,8 +610,8 @@ FE 쪽에서 토큰 등록에 필요한 상태는 `useAuthStore`(Zustand)의 `ac
 `createdAt`/`updatedAt`. `sessionFamilyId`는 BE `member_sessions.family_id`를
 가리키지만 JPA 연관관계·FK로 묶여있지 않다(리포지토리 레벨 EXISTS 서브쿼리로만 참조 -
 회전한 세션 행들이 함께 쓰는 계열 id라 FK로 걸 대상이 없다). 반면 `fcm_tokens.user_id`는
-`members(id)`에 `ON DELETE CASCADE` FK가 있다(BE 테스트 리소스의 운영 스키마
-덤프 `db/schema.sql`에 있는 `fcm_tokens_user_id_fkey`).
+`members(id)`에 `ON DELETE CASCADE` FK가 있다(BE
+`db/migration/V1__baseline.sql`에 있는 `fcm_tokens_user_id_fkey`).
 
 ## 7. 운영 파라미터
 

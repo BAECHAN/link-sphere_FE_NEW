@@ -159,13 +159,18 @@ flowchart LR
   end
   subgraph be_deploy [BE Deploy]
     BE_Trigger["push main / paths"]
-    BE_Jar["./gradlew ktlintCheck test integrationTest shadowJar"]
+    BE_Test["test job<br/>ktlintCheck·test·integrationTest<br/>운영에 실행할 SQL 확인"]
+    BE_Migrate["migrate job<br/>사람이 승인하면 Flyway가 운영 DB에 실행"]
+    BE_Jar["deploy job<br/>shadowJar"]
     BE_S3["S3 업로드"]
     BE_Code["update-function-code"]
     BE_Ver["publish-version<br/>(SnapStart 스냅샷)"]
     BE_Gate["새 버전 5회 연속 호출 검증<br/>(하나라도 실패하면 prod 유지)"]
     BE_Alias["update-alias prod"]
-    BE_Trigger --> BE_Jar --> BE_S3 --> BE_Code --> BE_Ver --> BE_Gate --> BE_Alias
+    BE_Trigger --> BE_Test
+    BE_Test -->|실행할 SQL 있음| BE_Migrate --> BE_Jar
+    BE_Test -->|없음| BE_Jar
+    BE_Jar --> BE_S3 --> BE_Code --> BE_Ver --> BE_Gate --> BE_Alias
   end
 ```
 
@@ -182,13 +187,14 @@ flowchart LR
 
 ### BE 배포 (Deploy to AWS Lambda)
 
-| 항목        | 내용                                                                                                                                                                                                                                                                                                                                                                                               |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **파일**    | `.github/workflows/deploy.yml` (BE 저장소)                                                                                                                                                                                                                                                                                                                                                         |
-| **트리거**  | `push` to `main`, paths: `src/**`, `build.gradle.kts`, `settings.gradle.kts`, `gradle/**`, `.github/workflows/deploy.yml`                                                                                                                                                                                                                                                                          |
-| **단계**    | Checkout → JDK 17 → Firebase 서비스 계정 JSON 생성 → `./gradlew ktlintCheck test integrationTest shadowJar` → JAR 검증 → Configure AWS → S3 업로드 → `update-function-code` → `publish-version`(SnapStart 스냅샷) → SnapStart 활성 대기 → 새 버전 5회 연속 호출 검증(하나라도 실패하면 워크플로 실패, `prod`는 이전 버전 유지) → `update-alias prod`(정본: BE 저장소 `docs/DEPLOY.md` "배포 흐름") |
-| **Secrets** | `AWS_ROLE_ARN`(OIDC 역할), `FIREBASE_SERVICE_ACCOUNT_JSON`                                                                                                                                                                                                                                                                                                                                         |
-| **런타임**  | java17 / arm64 / 2048MB / SnapStart `PublishedVersions`, 리전 ap-northeast-1                                                                                                                                                                                                                                                                                                                       |
+| 항목            | 내용                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **파일**        | `.github/workflows/deploy.yml` (BE 저장소)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **트리거**      | `push` to `main`, paths: `src/**`, `build.gradle.kts`, `settings.gradle.kts`, `gradle/**`, `.github/workflows/deploy.yml`                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **단계**        | `test` job: `./gradlew ktlintCheck test integrationTest shadowJar` → 운영에 실행할 SQL 확인. `migrate` job(실행할 SQL이 있을 때만): `production-db` 환경의 승인을 기다렸다가 Flyway가 운영 DB에 실행. `deploy` job: Checkout → JDK 17 → Firebase 서비스 계정 JSON 생성 → `./gradlew shadowJar` → JAR 검증 → Configure AWS → S3 업로드 → `update-function-code` → `publish-version`(SnapStart 스냅샷) → SnapStart 활성 대기 → 새 버전 5회 연속 호출 검증(하나라도 실패하면 워크플로 실패, `prod`는 이전 버전 유지) → `update-alias prod`(정본: BE 저장소 `docs/DEPLOY.md` "배포 흐름"·16장) |
+| **concurrency** | `deploy` 그룹, `cancel-in-progress: false`(승인을 기다리는 배포보다 뒤의 코드가 먼저 나가지 않게 한 번에 하나만 돈다)                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Secrets**     | `AWS_ROLE_ARN`(OIDC 역할), `FIREBASE_SERVICE_ACCOUNT_JSON`, `BACKUP_DATABASE_URL`(실행 기록 조회). `production-db` 환경: `FLYWAY_URL`·`FLYWAY_USER`·`FLYWAY_PASSWORD`                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **런타임**      | java17 / arm64 / 2048MB / SnapStart `PublishedVersions`, 리전 ap-northeast-1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 > **App Runner·ECR 방식은 더 이상 쓰지 않는다.** 컨테이너 이미지 배포는 SnapStart를 쓸 수 없어
 > Shadow JAR 직접 배포로 전환했다. 상세는 BE 저장소 `docs/DEPLOY.md` 참고.
@@ -343,12 +349,13 @@ flowchart TB
 
 장애를 알아채는 장치와 데이터를 되살리는 장치다. 각 항목의 정본은 오른쪽 문서다.
 
-| 무엇            | 어떻게                                                                                                                                 | 알림·결과                              | 정본                                                                                                                      |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 사이트·API 응답 | FE `uptime-check.yml`이 하루 몇 번(10분 간격 예약, GitHub가 보장하지 않음) `https://linksphere.click/`와 `/api/actuator/health`를 확인 | 응답이 없으면 `uptime` 이슈            | [DEPLOY.md "업타임 감시"](./DEPLOY.md#업타임-감시)                                                                        |
-| BE 오류·제한    | CloudWatch 알람 3개 — 앱 500(`GlobalExceptionHandler` ERROR 로그), Lambda `Errors`, `Throttles`                                        | SNS `link-sphere-alerts` → 이메일      | BE [`docs/TRAFFIC-MANAGEMENT.md` 8-2](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/TRAFFIC-MANAGEMENT.md) |
-| DB·Storage 백업 | BE `db-backup.yml`이 매일 public 스키마를 덤프해 빈 컨테이너에 복원 검증 후 비공개 S3로, 이미지도 함께                                 | 실패하면 `db-backup` 이슈              | BE [`docs/DEPLOY.md` 13장](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md)                        |
-| AWS 설정 차이   | 비공개 저장소 `link-sphere-infra`의 `drift-check.yml`이 매일 CDK 코드·스택·실제를 비교                                                 | 다르면 `iac-drift` 이슈(비공개 저장소) | [DEPLOY.md "AWS 설정 코드화(CDK)"](./DEPLOY.md)                                                                           |
+| 무엇            | 어떻게                                                                                                                                    | 알림·결과                              | 정본                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 사이트·API 응답 | FE `uptime-check.yml`이 하루 몇 번(10분 간격 예약, GitHub가 보장하지 않음) `https://linksphere.click/`와 `/api/actuator/health`를 확인    | 응답이 없으면 `uptime` 이슈            | [DEPLOY.md "업타임 감시"](./DEPLOY.md#업타임-감시)                                                                        |
+| BE 오류·제한    | CloudWatch 알람 3개 — 앱 500(`GlobalExceptionHandler` ERROR 로그), Lambda `Errors`, `Throttles`                                           | SNS `link-sphere-alerts` → 이메일      | BE [`docs/TRAFFIC-MANAGEMENT.md` 8-2](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/TRAFFIC-MANAGEMENT.md) |
+| DB·Storage 백업 | BE `db-backup.yml`이 매일 public 스키마와 마이그레이션 실행 기록(`flyway`)을 덤프해 빈 컨테이너에 복원 검증 후 비공개 S3로, 이미지도 함께 | 실패하면 `db-backup` 이슈              | BE [`docs/DEPLOY.md` 13장](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md)                        |
+| DB 구조 차이    | BE `schema-drift-check.yml`이 매일 운영 DB의 구조를 저장소의 번호 붙은 SQL로 만든 구조와 비교                                             | 다르면 `schema-drift` 이슈             | BE [`docs/DEPLOY.md` 16장](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md)                        |
+| AWS 설정 차이   | 비공개 저장소 `link-sphere-infra`의 `drift-check.yml`이 매일 CDK 코드·스택·실제를 비교                                                    | 다르면 `iac-drift` 이슈(비공개 저장소) | [DEPLOY.md "AWS 설정 코드화(CDK)"](./DEPLOY.md)                                                                           |
 
 ---
 
