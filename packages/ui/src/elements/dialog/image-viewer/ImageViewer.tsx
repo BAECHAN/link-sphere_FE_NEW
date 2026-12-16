@@ -87,6 +87,23 @@ export function ImageViewer({
     [open, hasMultiple, onNext, onPrev]
   );
 
+  const prevButtonRef = useRef<HTMLButtonElement>(null);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
+
+  // 끝에 닿아 누르던 버튼이 막히면 브라우저가 초점을 버린다 - 이어서 넘길 수 있게 반대쪽 버튼으로 옮긴다
+  useEffect(
+    function keepFocusAtEdges() {
+      const focused = document.activeElement;
+
+      if (!hasNext && focused === nextButtonRef.current) {
+        prevButtonRef.current?.focus();
+      } else if (!hasPrev && focused === prevButtonRef.current) {
+        nextButtonRef.current?.focus();
+      }
+    },
+    [hasNext, hasPrev]
+  );
+
   const wasOpenRef = useRef(false);
 
   useEffect(
@@ -136,6 +153,7 @@ export function ImageViewer({
         {hasMultiple && (
           <>
             <button
+              ref={prevButtonRef}
               type="button"
               disabled={!hasPrev}
               onClick={(e) => {
@@ -148,6 +166,7 @@ export function ImageViewer({
               <span className="sr-only">{uiTexts.imageViewer.prev}</span>
             </button>
             <button
+              ref={nextButtonRef}
               type="button"
               disabled={!hasNext}
               onClick={(e) => {

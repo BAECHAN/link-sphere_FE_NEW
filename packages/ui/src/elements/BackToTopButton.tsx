@@ -11,6 +11,16 @@ import { DURATION_MS } from '@baechan/ui/tokens';
 // 그래서 아래 duration-d4 클래스와 같은 토큰을 읽는다.
 const TRANSITION_MS = DURATION_MS.d4;
 
+/**
+ * 초점을 페이지 맨 앞으로 옮긴다 - 다음 Tab이 첫 요소로 간다. 그냥 blur하면 브라우저가 버튼이 있던 자리부터 이어
+ * 가므로 body에 실제로 초점을 준다. body는 원래 초점을 받지 못해 그 순간만 tabindex를 붙인다.
+ */
+function moveFocusToPageStart() {
+  document.body.setAttribute('tabindex', '-1');
+  document.body.focus({ preventScroll: true });
+  document.body.removeAttribute('tabindex');
+}
+
 /** 화면을 300px 넘게 내리면 오른쪽 아래에 나타나는 맨 위로 가기 버튼이에요. */
 export function BackToTopButton() {
   const uiTexts = useUiTexts();
@@ -48,6 +58,8 @@ export function BackToTopButton() {
       top: 0,
       behavior: ScrollUtil.getBehavior(),
     });
+    // 맨 위에 닿으면 버튼이 사라진다 - 초점이 함께 사라지지 않게 먼저 옮긴다
+    moveFocusToPageStart();
   };
 
   if (!shouldRender) {

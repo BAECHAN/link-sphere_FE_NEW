@@ -57,6 +57,7 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
   const linkMetadata = comment.linkMetadata;
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const attachButtonRef = useRef<HTMLButtonElement>(null);
   const [showValidationHighlight, setShowValidationHighlight] = useState(false);
 
   // ⌘/Ctrl+Enter로 빈 상태 제출 시, 토스트만으로는 어느 폼인지 알기 어려워 그 폼 자신을 화면
@@ -70,6 +71,16 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
   function handleCancel() {
     discardAllImages();
     onCancel();
+  }
+
+  // 마지막 이미지를 빼면 미리보기가 통째로 사라진다 - 초점이 함께 사라지지 않게 첨부 버튼으로 옮긴다. 이미지가 남으면
+  // 미리보기 부품이 다음 빼기 버튼으로 옮긴다
+  function handleRemoveImage(index: number) {
+    clearImage(index);
+
+    if (imagePreviewUrls.length === 1) {
+      attachButtonRef.current?.focus();
+    }
   }
 
   return (
@@ -153,12 +164,13 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
         <ImageAttachmentPreviews
           previewUrls={imagePreviewUrls}
           statuses={imageStatuses}
-          onRemove={clearImage}
+          onRemove={handleRemoveImage}
         />
         {failureMessage && <FormAlert>{failureMessage}</FormAlert>}
         {/* 작성 폼(CommentForm)과 같은 도구 줄 - 왼쪽 첨부, 오른쪽 취소·저장 */}
         <div className="flex items-center justify-between gap-2">
           <ImageAttachmentButton
+            ref={attachButtonRef}
             count={imagePreviewUrls.length}
             maxCount={MAX_COMMENT_IMAGES}
             onAttach={addFiles}

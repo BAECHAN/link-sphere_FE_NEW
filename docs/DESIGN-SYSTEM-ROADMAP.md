@@ -260,15 +260,14 @@ flowchart TB
     않았으며, 이 앱은 쓰지 않았다.
   - 읽히지 않던 `AuthLayout`·`ErrorLayout`의 문구 다섯 개를 없앴고, 토스트 영역과 닫기 버튼의 영어 이름을 문구 묶음에서 읽는다.
   - `Checkbox`의 일부만 고른 상태에 가로줄을 넣었다.
-- 접근성 — 남은 것(둘째 PR)
-  - `FormCheckbox`·`FormCheckboxGroup`의 오류 글이 입력과 이어지지 않고, `FormCheckbox`는 검증에 걸려도 초점이 가지 않는다.
-    `FormCheckboxGroup`의 묶음 이름표는 없는 `id`를 가리킨다.
-  - `DialogTrigger` 없이 연 창(확인창, 이미지 크게 보기, 앱의 폴더 고르기와 로그인 창)이 닫히면 초점이 연 버튼으로 돌아가지
-    않는다(Radix 1.3.1은 `DialogTrigger`로만 돌려준다).
-  - `ImageAttachmentPreviews`에서 하나를 빼거나, `BackToTopButton`을 누르거나, `ImageViewer`의 첫 장·끝 장에 닿으면 초점이
-    사라진다.
-  - 닫기 버튼이 없는 `AlertDialog`는 초점이 창 밖에 남는다. `LinkThumbnail`이 이미지를 받지 못하면 `alt`가 사라진다.
-    `inset={false}`를 넘겨도 메뉴 항목이 들여 써진다.
+- 접근성 — 고쳤다
+  - 창을 닫으면 초점이 열기 직전에 있던 곳으로 돌아간다(`useReturnFocus`). 전에는 `DialogTrigger` 없이 연 창(확인창, 이미지 크게
+    보기, 앱의 폴더 고르기와 로그인 창)을 닫으면 초점이 사라졌다. ⋮ 메뉴 항목으로 연 창은 ⋮ 버튼으로 돌아간다.
+  - 이미지를 하나 빼면 남은 이미지의 빼기 버튼으로, `ImageViewer`의 첫 장·끝 장에서 누르던 버튼이 막히면 반대쪽 버튼으로, `BackToTopButton`을 누르면 페이지
+    맨 앞으로 초점이 간다. 마지막 이미지를 빼면 앱이 첨부 버튼으로 옮긴다(`ImageAttachmentButton`이 `ref`를 받는다).
+  - `FormCheckbox`·`FormCheckboxGroup`의 오류 글을 화면 낭독기가 함께 읽고, 검증에 걸리면 초점이 간다. 묶음은 이름표로 읽힌다.
+  - 닫기 버튼이 없는 `AlertDialog`는 첫 버튼으로 초점이 간다. `LinkThumbnail`은 이미지를 받지 못해도 `alt`를 읽는다.
+    `inset={false}`인 메뉴 항목은 들여 쓰지 않는다.
 - 그대로 두는 것: `AlertDialog`가 `Action`·`Cancel` 조각을 내보내지 않는 것, `FilterChip`의 `activeClassName`을 꼭 넘겨야 하는 것,
   `openAlert`로 연 창을 Esc나 닫기 버튼으로 닫으면 `onConfirm`이 불리지 않는 것, 아이콘이 있는 `ActionButton`의 좌우 12px 여백,
   `AuthLayout`·`ErrorLayout`의 최대 폭(`max-w-480`, 1920px).

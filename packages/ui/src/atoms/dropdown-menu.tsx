@@ -242,7 +242,7 @@ const DropdownMenuSubTrigger = forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     data-slot="dropdown-menu-sub-trigger"
-    data-inset={inset}
+    data-inset={inset || undefined}
     // 부위마다의 색·테두리·그림자·여백·글자는 부품 토큰(dropdown-menu.tokens.json)의 DROPDOWN_MENU_RECIPE가 갖는다.
     // 이 파일에는 배치, 아이콘 크기 고정, 최소 폭, 겹침 순서, 움직임, Radix 속성으로 거는 꺼짐 흐림만 둔다(docs/DESIGN-SYSTEM.md §5)
     className={cn(
@@ -388,7 +388,7 @@ const DropdownMenuItem = forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     data-slot="dropdown-menu-item"
-    data-inset={inset}
+    data-inset={inset || undefined}
     data-variant={variant}
     className={cn(
       "relative flex items-center outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -476,7 +476,7 @@ const DropdownMenuLabel = forwardRef<
   <DropdownMenuPrimitive.Label
     ref={ref}
     data-slot="dropdown-menu-label"
-    data-inset={inset}
+    data-inset={inset || undefined}
     className={cn(DROPDOWN_MENU_RECIPE.label.base, className)}
     {...props}
   />

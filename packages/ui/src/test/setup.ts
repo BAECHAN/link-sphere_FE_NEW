@@ -20,3 +20,15 @@ vi.stubGlobal('matchMedia', (query: string) => ({
   removeEventListener: vi.fn(),
   dispatchEvent: vi.fn(),
 }));
+
+// jsdom에는 ResizeObserver가 없다. Radix가 메뉴의 자리와 체크박스의 크기를 잴 때 쓴다 - 앱 setup과 같은 빈 구현을 둔다
+vi.stubGlobal(
+  'ResizeObserver',
+  vi.fn(function ResizeObserverMock() {
+    return {
+      disconnect: vi.fn(),
+      observe: vi.fn(),
+      unobserve: vi.fn(),
+    };
+  })
+);

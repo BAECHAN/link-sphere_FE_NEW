@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { CircleAlert, X } from 'lucide-react';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
@@ -28,13 +29,38 @@ export function ImageAttachmentPreviews({
   statuses,
 }: ImageAttachmentPreviewsProps) {
   const uiTexts = useUiTexts();
+  const listRef = useRef<HTMLDivElement>(null);
+  const removedIndexRef = useRef<number | null>(null);
+
+  // 누른 버튼은 이미지와 함께 사라진다 - 같은 자리로 당겨 온 이미지(마지막이었으면 그 앞)의 빼기 버튼으로 초점을 옮긴다.
+  // 쓰는 쪽이 이미 다른 곳으로 옮겼으면 그대로 둔다. 남은 이미지가 없을 때는 쓰는 쪽이 옮긴다
+  useEffect(
+    function focusNextRemoveButton() {
+      const removedIndex = removedIndexRef.current;
+      removedIndexRef.current = null;
+
+      if (removedIndex === null || document.activeElement !== document.body) {
+        return;
+      }
+
+      const removeButtons = listRef.current?.querySelectorAll('button');
+      removeButtons?.[Math.min(removedIndex, removeButtons.length - 1)]?.focus();
+    },
+    // 배열이 아니라 장수로 본다 - 쓰는 쪽이 그릴 때마다 새 배열을 넘기면 아직 빠지기 전에 돌아 버린다
+    [previewUrls.length]
+  );
+
+  function handleRemove(index: number) {
+    removedIndexRef.current = index;
+    onRemove(index);
+  }
 
   if (previewUrls.length === 0) {
     return null;
   }
 
   return (
-    <div className={cn('flex flex-wrap', IMAGE_ATTACHMENT_PREVIEWS_RECIPE.root.base)}>
+    <div ref={listRef} className={cn('flex flex-wrap', IMAGE_ATTACHMENT_PREVIEWS_RECIPE.root.base)}>
       {previewUrls.map((url, index) => (
         <div
           key={url}
@@ -75,7 +101,7 @@ export function ImageAttachmentPreviews({
           )}
           <button
             type="button"
-            onClick={() => onRemove(index)}
+            onClick={() => handleRemove(index)}
             title={uiTexts.imageAttachmentField.removeAt(index + 1)}
             className={cn(
               'absolute -top-2 -right-2 rounded-full',

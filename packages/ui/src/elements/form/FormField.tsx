@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { FORM_FIELD_RECIPE } from '@baechan/ui/recipes/FormField.recipe.gen';
 import {
+  getFormFieldLabelId,
   getFormFieldMessageId,
   resolveFormFieldMessage,
 } from '@baechan/ui/lib/form/form-field-message';
@@ -67,7 +68,7 @@ export const FormField = ({
   return (
     <div className={cn('flex flex-col', FORM_FIELD_RECIPE.root.base, className)}>
       {label && (
-        <Label htmlFor={name}>
+        <Label id={getFormFieldLabelId(name)} htmlFor={name}>
           <span>
             {label}
             {required && <RequiredMark />}

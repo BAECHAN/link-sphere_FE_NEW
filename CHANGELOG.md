@@ -425,6 +425,14 @@
 
 ### Fixed
 
+- `shared` 창을 닫거나 이미지를 빼면 키보드 초점이 사라지던 문제
+  <details><summary>배경·구현</summary>
+
+  확인창, 폴더 고르기, 로그인 창, 이미지 크게 보기를 닫으면 초점이 사라져, 키보드나 화면 낭독기를 쓰는 사람은 화면 맨 앞부터 다시 찾아가야 했다. Radix는 트리거 부품으로 연 창만 초점을 돌려주는데 이 창들은 상태만 바꿔 열기 때문이다. 이제 창이 열리는 순간의 초점을 기억해 두고 닫힐 때 그곳으로 돌려준다. 글을 쓰다 뜬 이탈 확인창을 취소하면 쓰던 칸으로 돌아가 바로 이어 쓸 수 있다. ⋮ 메뉴 항목은 창을 닫을 때 이미 없으므로 메뉴의 `aria-labelledby`가 가리키는 ⋮ 버튼으로 간다. 새 화면이 먼저 초점을 가져갔으면 뺏지 않는다. 첨부 이미지를 빼면 남은 이미지의 빼기 버튼이나 첨부 버튼으로, 이미지 크게 보기의 끝 장에서 누르던 버튼이 막히면 반대쪽 버튼으로, 맨 위로 버튼을 누르면 페이지 맨 앞으로 초점이 간다. 체크박스 묶음은 이름표와 오류 글이 함께 읽히고, 체크박스 하나짜리 칸은 검증에 걸리면 테두리가 빨갛게 바뀌지만, 이 앱에는 검증에 걸리는 체크박스가 아직 없다. 받지 못한 링크 썸네일도 이름이 읽힌다. 글을 삭제해 ⋮ 버튼까지 사라지면 초점이 돌아갈 곳은 아직 없다. 계획은 [`docs/plans/2026-12-16-design-system-fixes-before-1-0.md`](docs/plans/2026-12-16-design-system-fixes-before-1-0.md).
+  (`packages/ui/src/lib/hooks/useReturnFocus.ts`(신규), `packages/ui/src/atoms/dialog.tsx`·`alert-dialog.tsx`·`link-thumbnail.tsx`·`dropdown-menu.tsx`, `packages/ui/src/elements/dialog/image-viewer/ImageViewer.tsx`, `packages/ui/src/elements/BackToTopButton.tsx`·`ImageAttachmentPreviews.tsx`·`ImageAttachmentButton.tsx`, `packages/ui/src/elements/form/FormCheckbox.tsx`·`FormCheckboxGroup.tsx`·`FormField.tsx`, `features/comment/create/ui/CommentForm.tsx`, `features/comment/update/ui/CommentEditForm.tsx`, `e2e/dialog-return-focus.spec.ts`(신규), [PR #746](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/746))
+
+  </details>
+
 - `shared` 알림 토스트의 영역과 닫기 버튼을 화면 낭독기가 영어로 읽던 문제
   <details><summary>배경·구현</summary>
 

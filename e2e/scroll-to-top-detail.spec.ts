@@ -49,4 +49,26 @@ test.describe('글 상세 맨 위로 버튼 — 데스크톱', () => {
 
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
+
+  // 버튼은 맨 위에서 사라진다 - 초점이 함께 사라지면 다음 Tab이 사라진 버튼 근처부터 이어 간다
+  test('누르고 Tab을 치면 페이지의 첫 요소로 간다', async ({ page }) => {
+    await page.goto(`/post/${mockPost.id}`);
+    await page.getByText('Comment 14').waitFor();
+
+    // 새로 연 화면에서 첫 Tab이 닿는 요소를 기준으로 삼는다
+    await page.keyboard.press('Tab');
+    const firstStop = await page.evaluateHandle(() => document.activeElement);
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const button = page.getByRole('button', { name: TEXTS.ariaLabels.backToTop });
+    await expect(button).toBeVisible();
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(button).toHaveCount(0);
+
+    await page.keyboard.press('Tab');
+
+    expect(await page.evaluate((first) => document.activeElement === first, firstStop)).toBe(true);
+  });
 });

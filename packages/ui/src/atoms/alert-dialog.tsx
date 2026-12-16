@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { ALERT_DIALOG_RECIPE } from '@baechan/ui/recipes/alert-dialog.recipe.gen';
 import { useOpenClickGuard } from '@baechan/ui/lib/hooks/useOpenClickGuard';
+import { useReturnFocus } from '@baechan/ui/lib/hooks/useReturnFocus';
 import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 
 // 응답을 받아야 하는 확인창(삭제·이탈 등) 전용 — role="alertdialog"로 렌더돼 스크린리더가
@@ -75,13 +76,23 @@ const AlertDialogContentPanel = React.forwardRef<
   AlertDialogContentProps
 >(
   (
-    { className, children, showCloseButton = true, onEscapeKeyDown, onClickCapture, ...props },
+    {
+      className,
+      children,
+      showCloseButton = true,
+      onEscapeKeyDown,
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      onClickCapture,
+      ...props
+    },
     ref
   ) => {
     // 열린 직후(더블클릭/더블탭) 확인창 안의 취소·확인 버튼에 두 번째 클릭이 떨어져
     // 의도치 않게 확정되는 것을 막는다 — dialog.tsx의 onClickCapture 가드와 같다.
     const isOpenClickGuarded = useOpenClickGuard(true);
     const uiTexts = useUiTexts();
+    const returnFocus = useReturnFocus();
 
     return (
       <AlertDialogPrimitive.Content
@@ -93,6 +104,26 @@ const AlertDialogContentPanel = React.forwardRef<
             return;
           }
           onEscapeKeyDown?.(e);
+        }}
+        onOpenAutoFocus={(e) => {
+          onOpenAutoFocus?.(e);
+
+          if (e.defaultPrevented || showCloseButton) {
+            return;
+          }
+
+          // Radix는 Cancel 부품(여기서는 닫기 버튼)으로만 초점을 보내, 닫기 버튼이 없으면 초점이 창 밖에 남는다
+          const panel = e.currentTarget as HTMLElement;
+          const firstButton = panel.querySelector<HTMLElement>('button:enabled');
+
+          if (firstButton) {
+            e.preventDefault();
+            firstButton.focus({ preventScroll: true });
+          }
+        }}
+        onCloseAutoFocus={(e) => {
+          onCloseAutoFocus?.(e);
+          returnFocus(e);
         }}
         onClickCapture={(e) => {
           if (isOpenClickGuarded()) {

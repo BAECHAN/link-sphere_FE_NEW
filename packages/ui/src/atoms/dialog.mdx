@@ -83,13 +83,13 @@ import { Button } from '@baechan/ui/atoms/button';
 
 - 열리면 초점이 창 안으로 들어가고, Tab을 눌러도 창 밖으로 나가지 않아요.
 - Esc 키로 닫혀요. 한글을 조합하는 중에 누른 Esc로는 닫히지 않아요.
-- `DialogTrigger`로 연 창은 닫히면 초점이 그 버튼으로 돌아가요.
+- 닫히면 초점이 창을 열기 직전에 있던 곳으로 돌아가요. `DialogTrigger` 없이 `open`만 바꿔 열어도 같아요. 메뉴 항목으로 열었으면 메뉴를 연 버튼으로 가요.
 - 창을 연 직후 잠깐 동안의 클릭은 무시해요. 버튼을 두 번 눌러도 창이 바로 닫히지 않아요.
 
 **쓰는 쪽에서 할 것**
 
 - `DialogTitle`은 꼭 넣어요. 화면 낭독기가 창의 이름으로 읽어요. 화면에 보이지 않아야 하면 `className="sr-only"`로 숨겨요.
-- `DialogTrigger` 없이 `open`만 바꿔 연 창은 닫힌 뒤 초점을 둘 곳을 몰라요. `DialogContent`의 `onCloseAutoFocus`에서 초점을 옮겨요.
+- 글을 삭제하는 창처럼 닫힐 때 연 버튼도 함께 사라지면 초점이 돌아갈 곳이 없어요. `DialogContent`의 `onCloseAutoFocus`에서 `event.preventDefault()`를 부르고 초점을 옮겨요.
 
 ## 속성
 

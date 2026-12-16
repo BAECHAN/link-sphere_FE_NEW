@@ -45,6 +45,24 @@ test.describe('비로그인 인증 가드 — 요청 없이 로그인 모달만 
     expect(likeRequestCount).toBe(0);
   });
 
+  test('로그인 모달을 닫으면 초점이 누른 버튼으로 돌아간다', async ({ page }) => {
+    await page.goto('/post');
+    const likeButton = page.getByRole('button', {
+      name: TEXTS.ariaLabels.likeWithCount(mockPost.stats.likeCount),
+    });
+    await likeButton.focus();
+    await page.keyboard.press('Enter');
+
+    const loginDialog = page.getByRole('dialog', { name: TEXTS.auth.guard.title });
+    await expect(loginDialog).toBeVisible();
+    // 창이 ESC를 받을 준비가 된 뒤 누른다(이유는 auth-tab-sync.spec.ts의 closeWithEscape)
+    await expect(loginDialog).toHaveAttribute('style', /pointer-events: auto/);
+    await page.keyboard.press('Escape');
+    await expect(loginDialog).toHaveCount(0);
+
+    await expect(likeButton).toBeFocused();
+  });
+
   test('북마크 버튼 클릭 → 로그인 모달, 폴더 선택 모달은 안 뜸', async ({ page }) => {
     let folderListRequestCount = 0;
     page.on('request', (req) => {

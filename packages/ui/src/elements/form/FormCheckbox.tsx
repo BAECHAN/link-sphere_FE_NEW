@@ -2,6 +2,10 @@ import { useController, useFormContext, type FieldValues } from 'react-hook-form
 import { Checkbox } from '@baechan/ui/atoms/checkbox';
 import { Label } from '@baechan/ui/atoms/label';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import {
+  getFormFieldInputAria,
+  getFormFieldMessageId,
+} from '@baechan/ui/lib/form/form-field-message';
 
 export interface FormCheckboxProps {
   /** 폼에서 이 칸을 가리키는 이름이에요. 체크박스의 `id`로도 써요. */
@@ -32,12 +36,22 @@ export const FormCheckbox = ({
     name,
     control,
   });
+  // ref를 따로 꺼낸다 - field째로 읽으면 React 린트가 field 전체를 ref로 본다(react-hooks/refs)
+  const { ref: fieldRef } = field;
 
   return (
     <div className={cn('space-y-1', className)}>
       <div className="flex items-center space-x-2">
         <Checkbox
+          // 검증에 걸리면 폼이 이 ref로 초점을 준다
+          ref={fieldRef}
           id={name}
+          {...getFormFieldInputAria({
+            name,
+            error: fieldState.error,
+            description,
+            describedBy: undefined,
+          })}
           checked={field.value as boolean}
           onCheckedChange={field.onChange}
           disabled={disabled}
@@ -50,9 +64,15 @@ export const FormCheckbox = ({
         </Label>
       </div>
       {fieldState.error ? (
-        <p className="text-sm font-medium text-fg-critical">{fieldState.error.message}</p>
+        <p id={getFormFieldMessageId(name)} className="text-sm font-medium text-fg-critical">
+          {fieldState.error.message}
+        </p>
       ) : (
-        description && <p className="text-sm text-fg-neutral-muted">{description}</p>
+        description && (
+          <p id={getFormFieldMessageId(name)} className="text-sm text-fg-neutral-muted">
+            {description}
+          </p>
+        )
       )}
     </div>
   );

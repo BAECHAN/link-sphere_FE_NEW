@@ -436,7 +436,7 @@ Badge.displayName = 'Badge';
 | 대상             | 보는 것                                                                                                                                                               | 못 보는 것                                                                                                                                             |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | atoms            | 폴더의 파일을 훑어 내보낸 부품 76개 가운데 61개를 그리고 `ref`·`className`·`data-*` 속성이 같은 요소에 닿는지 본다. 표에 적지 않은 새 부품도 단독으로 그려 검사한다   | 그 요소가 맨 바깥 요소인지(셋이 같은 요소인지만 본다). 계약 밖으로 뺀 15개. `data-*`가 아닌 속성이 중간에서 걸러지는지. 타입이 `ref`를 받는다고 적는지 |
-| elements·layouts | 내보낸 부품 36개가 모두 표에 있는지, 표에 "대상 요소로 간다"고 적은 칸(부품 22개)이 실제로 닿는지, 버튼을 감싼 4개가 스스로 정한 속성을 넘겨받은 값으로 바꾸지 않는지 | "받지 않는다"·"다른 요소로 간다"고 적은 칸 — 지금 동작을 적어 둔 것이고 고정하지 않는다. 타입에서 뺀 속성을 넘기면 타입 오류가 나는지                  |
+| elements·layouts | 내보낸 부품 36개가 모두 표에 있는지, 표에 "대상 요소로 간다"고 적은 칸(부품 24개)이 실제로 닿는지, 버튼을 감싼 4개가 스스로 정한 속성을 넘겨받은 값으로 바꾸지 않는지 | "받지 않는다"·"다른 요소로 간다"고 적은 칸 — 지금 동작을 적어 둔 것이고 고정하지 않는다. 타입에서 뺀 속성을 넘기면 타입 오류가 나는지                  |
 
 계약 밖으로 뺀 atoms 15개는 이렇게 나뉜다. 부품별 이유와 근거(설치본 `파일:줄`)는 테스트 파일의 `ATOMS_OUTSIDE_CONTRACT`에
 있다.
@@ -448,8 +448,8 @@ Badge.displayName = 'Badge';
 - **`SelectValue`** — Radix 부품을 그대로 내보낸 것인데 Radix가 `className`을 받지 않는다.
 - **`Toaster`** — 맨 바깥 요소를 sonner가 그린다.
 
-조립 부품 36개의 표는 넷으로 나뉜다. 셋 다 대상 요소로 가는 저수준 elements 8개, `className`만 맨 바깥 요소로 가는 13개,
-`className`은 맨 바깥 요소로 가고 나머지 속성은 안쪽 입력으로 가는 `FormInput`·`FormInputPassword`, 셋 다 받지 않는 13개다.
+조립 부품 36개의 표는 다섯으로 나뉜다. 셋 다 대상 요소로 가는 저수준 elements 8개, `className`만 맨 바깥 요소로 가는 13개,
+`className`은 맨 바깥 요소로 가고 나머지 속성은 안쪽 입력으로 가는 `FormInput`·`FormInputPassword`, `ref`만 버튼으로 가는 `ImageAttachmentButton`, 셋 다 받지 않는 12개다.
 `KebabMenu`의 `className`은 2026-12-16부터 ⋮ 버튼에 붙는다. 그 전에는 열렸을 때만 있는 메뉴에 붙었고, 메뉴에는 이제
 `contentClassName`을 쓴다.
 
@@ -928,13 +928,13 @@ flowchart TD
 
 | 부품             | 파일                                        | 분류 | 묶인 것                                                                                                                                                          | 1단계에서 할 일                                                            |
 | ---------------- | ------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `AlertDialog`    | `packages/ui/src/atoms/alert-dialog.tsx`    | 범용 | 문구 1개(`common.close`). 보조: `useOpenClickGuard`                                                                                                              | 끝 — 닫기 라벨을 `useUiTexts()`로 읽는다                                   |
+| `AlertDialog`    | `packages/ui/src/atoms/alert-dialog.tsx`    | 범용 | 문구 1개(`common.close`). 보조: `useOpenClickGuard`, `useReturnFocus`                                                                                            | 끝 — 닫기 라벨을 `useUiTexts()`로 읽는다                                   |
 | `Avatar`         | `packages/ui/src/atoms/avatar.tsx`          | 범용 | —                                                                                                                                                                | 없음                                                                       |
 | `Badge`          | `packages/ui/src/atoms/badge.tsx`           | 범용 | —                                                                                                                                                                | 없음                                                                       |
 | `Button`         | `packages/ui/src/atoms/button.tsx`          | 범용 | —                                                                                                                                                                | 없음                                                                       |
 | `Card`           | `packages/ui/src/atoms/card.tsx`            | 범용 | —                                                                                                                                                                | 없음                                                                       |
 | `Checkbox`       | `packages/ui/src/atoms/checkbox.tsx`        | 범용 | —                                                                                                                                                                | 없음                                                                       |
-| `Dialog`         | `packages/ui/src/atoms/dialog.tsx`          | 범용 | 문구 1개(`common.close`). 보조: `useOpenClickGuard`                                                                                                              | 끝 — 닫기 라벨을 `useUiTexts()`로 읽는다                                   |
+| `Dialog`         | `packages/ui/src/atoms/dialog.tsx`          | 범용 | 문구 1개(`common.close`). 보조: `useOpenClickGuard`, `useReturnFocus`                                                                                            | 끝 — 닫기 라벨을 `useUiTexts()`로 읽는다                                   |
 | `Divider`        | `packages/ui/src/atoms/divider.tsx`         | 범용 | —                                                                                                                                                                | 없음                                                                       |
 | `DropdownMenu`   | `packages/ui/src/atoms/dropdown-menu.tsx`   | 범용 | —                                                                                                                                                                | 없음                                                                       |
 | `FeaturedIcon`   | `packages/ui/src/atoms/featured-icon.tsx`   | 범용 | —                                                                                                                                                                | 없음                                                                       |

@@ -67,7 +67,11 @@ const LinkThumbnail = forwardRef<HTMLDivElement, LinkThumbnailProps>(
         {...props}
       >
         {showFallback ? (
-          <div className="flex h-full w-full items-center justify-center">
+          // 그림 대신 아이콘이 나와도 alt를 그대로 읽는다. alt가 비었으면 꾸밈이라 읽지 않는다
+          <div
+            className="flex h-full w-full items-center justify-center"
+            {...(alt && { role: 'img', 'aria-label': alt })}
+          >
             <ImageOff className={LINK_THUMBNAIL_RECIPE.icon.base} />
           </div>
         ) : (

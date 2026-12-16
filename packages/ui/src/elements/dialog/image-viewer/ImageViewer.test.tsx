@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
@@ -27,6 +27,8 @@ const IMAGES = [
   { src: 'https://example.com/b.png', alt: 'image-b' },
   { src: 'https://example.com/c.png', alt: 'image-c' },
 ];
+
+const noop = () => {};
 
 function renderViewer(props: Partial<ComponentProps<typeof ImageViewer>> = {}) {
   const handlers = { onClose: vi.fn(), onNext: vi.fn(), onPrev: vi.fn() };
@@ -153,5 +155,60 @@ describe('ImageViewer', () => {
     expect(screen.queryByText('1 / 1')).toBeNull();
     expect(onNext).not.toHaveBeenCalled();
     expect(onPrev).not.toHaveBeenCalled();
+  });
+
+  // 누르던 버튼이 막히면 브라우저가 초점을 버린다 - 이어서 넘길 수 있게 반대쪽 버튼이 받는다
+  describe('끝에 닿아 누르던 버튼이 막히면', () => {
+    function StatefulViewer({ initialIndex }: { initialIndex: number }) {
+      const [index, setIndex] = useState(initialIndex);
+
+      return (
+        <UiTextsProvider texts={VIEWER_TEXTS}>
+          <ImageViewer
+            open
+            images={IMAGES}
+            currentIndex={index}
+            onClose={noop}
+            onNext={() => setIndex((prev) => Math.min(prev + 1, IMAGES.length - 1))}
+            onPrev={() => setIndex((prev) => Math.max(prev - 1, 0))}
+          />
+        </UiTextsProvider>
+      );
+    }
+
+    it('마지막 장에서는 이전 버튼으로 초점이 간다', () => {
+      render(<StatefulViewer initialIndex={1} />);
+      passOpenClickGuard();
+      const next = screen.getByRole('button', { name: 'next-label' });
+      next.focus();
+
+      fireEvent.click(next);
+
+      expect(next).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'prev-label' })).toHaveFocus();
+    });
+
+    it('첫 장에서는 다음 버튼으로 초점이 간다', () => {
+      render(<StatefulViewer initialIndex={1} />);
+      passOpenClickGuard();
+      const prev = screen.getByRole('button', { name: 'prev-label' });
+      prev.focus();
+
+      fireEvent.click(prev);
+
+      expect(prev).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'next-label' })).toHaveFocus();
+    });
+
+    it('초점이 다른 버튼에 있으면 화살표 키로 끝에 닿아도 그대로 둔다', () => {
+      render(<StatefulViewer initialIndex={1} />);
+      const close = screen.getByRole('button', { name: 'close-label' });
+      close.focus();
+
+      fireEvent.keyDown(window, { key: 'ArrowRight' });
+
+      expect(screen.getByText('3 / 3')).toBeInTheDocument();
+      expect(close).toHaveFocus();
+    });
   });
 });

@@ -2,6 +2,10 @@ import { Checkbox } from '@baechan/ui/atoms/checkbox';
 import { useController, useFormContext, type FieldValues } from 'react-hook-form';
 import type { SelectOptionType } from '@baechan/ui/lib/types/select-option';
 import { FormField } from '@baechan/ui/elements/form/FormField';
+import {
+  getFormFieldLabelId,
+  getFormFieldMessageId,
+} from '@baechan/ui/lib/form/form-field-message';
 
 export interface FormCheckboxGroupProps {
   /** 폼에서 이 묶음을 가리키는 이름이에요. 값은 고른 항목의 `value`를 모은 배열이에요. */
@@ -20,10 +24,12 @@ export interface FormCheckboxGroupProps {
 /** 여러 항목을 골라 배열 값 하나로 모으는 체크박스 묶음이에요. */
 export const FormCheckboxGroup = ({ name, label, options, disabled }: FormCheckboxGroupProps) => {
   const { control, getValues } = useFormContext<FieldValues>();
-  const { field } = useController<FieldValues>({
+  const { field, fieldState } = useController<FieldValues>({
     name,
     control,
   });
+  // ref를 따로 꺼낸다 - field째로 읽으면 React 린트가 field 전체를 ref로 본다(react-hooks/refs)
+  const { ref: fieldRef } = field;
 
   const selectedValues: string[] = (field.value as string[]) ?? [];
 
@@ -35,10 +41,17 @@ export const FormCheckboxGroup = ({ name, label, options, disabled }: FormCheckb
 
   return (
     <FormField name={name} label={label}>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        {options.map((option) => (
+      <div
+        role="group"
+        aria-labelledby={label ? getFormFieldLabelId(name) : undefined}
+        aria-describedby={fieldState.error?.message ? getFormFieldMessageId(name) : undefined}
+        className="grid grid-cols-2 sm:grid-cols-3 gap-4"
+      >
+        {options.map((option, index) => (
           <div key={option.value} className="flex items-center space-x-2">
             <Checkbox
+              // 검증에 걸리면 폼이 이 ref로 초점을 준다 - 묶음에서는 첫 항목이 받는다
+              ref={index === 0 ? fieldRef : undefined}
               id={`${name}-${option.value}`}
               name={name}
               checked={selectedValues.includes(option.value)}
