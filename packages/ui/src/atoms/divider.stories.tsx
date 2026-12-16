@@ -4,7 +4,7 @@ import { Divider } from '@baechan/ui/atoms/divider';
 const meta = {
   title: 'Shared/UI/Atoms/Divider',
   component: Divider,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     className: { control: 'text' },
   },
@@ -17,7 +17,9 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: (args) => (
     <div className="w-80">
-      <Divider {...args} />
+      <p>프로필</p>
+      <Divider {...args} className="my-4" />
+      <p>비밀번호</p>
     </div>
   ),
 };

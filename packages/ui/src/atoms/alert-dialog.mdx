@@ -1,0 +1,109 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { AlertDialog, AlertDialogContent } from './alert-dialog';
+import * as AlertDialogStories from './alert-dialog.stories';
+
+<Meta of={AlertDialogStories} />
+
+# AlertDialog
+
+<ComponentStatus />
+
+대답을 꼭 받아야 할 때 띄우는 확인 창이에요. 글 삭제처럼 되돌릴 수 없는 일이나, 쓰던 내용이 사라지는 나가기를 확인받을 때 써요. 바깥을 눌러도 닫히지 않아요.
+
+<Canvas of={AlertDialogStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@baechan/ui/atoms/alert-dialog';
+import { Button } from '@baechan/ui/atoms/button';
+
+const [open, setOpen] = useState(false);
+const cancelRef = useRef<HTMLButtonElement>(null);
+
+<AlertDialog open={open} onOpenChange={setOpen}>
+  <AlertDialogTrigger asChild>
+    <Button variant="outline">글 삭제</Button>
+  </AlertDialogTrigger>
+  <AlertDialogContent
+    onOpenAutoFocus={(event) => {
+      event.preventDefault();
+      cancelRef.current?.focus();
+    }}
+  >
+    <AlertDialogHeader>
+      <AlertDialogTitle>글을 삭제할까요?</AlertDialogTitle>
+      <AlertDialogDescription>삭제한 글은 되돌릴 수 없어요.</AlertDialogDescription>
+    </AlertDialogHeader>
+    <AlertDialogFooter>
+      <Button ref={cancelRef} variant="outline" onClick={() => setOpen(false)}>
+        취소
+      </Button>
+      <Button onClick={deletePost}>삭제</Button>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>;
+```
+
+여러 조각을 엮어 만들어요.
+
+| 조각                                         | 맡은 일                                                           |
+| -------------------------------------------- | ----------------------------------------------------------------- |
+| `AlertDialog`                                | 전체를 감싸고 열림 상태를 가져요. 화면에는 아무것도 그리지 않아요 |
+| `AlertDialogTrigger`                         | 누르면 창을 열어요. `asChild`로 `Button`을 감싸요                 |
+| `AlertDialogContent`                         | 창 본체예요. 뒤를 어둡게 덮는 딤과 닫기 버튼이 함께 나와요        |
+| `AlertDialogHeader`, `AlertDialogFooter`     | 제목 자리와 버튼 자리의 배치를 잡아요                             |
+| `AlertDialogTitle`, `AlertDialogDescription` | 창의 이름과 설명이에요. 화면 낭독기가 창이 열릴 때 읽어요         |
+
+취소와 확인 버튼은 `Button`으로 만들고, 누르면 `open`을 바꿔 닫아요.
+
+## 예제
+
+### 닫기 버튼 없이
+
+`showCloseButton={false}`를 주면 오른쪽 위의 닫기 버튼이 나오지 않아요. 취소 버튼과 Esc 키로만 닫을 수 있어요.
+
+<Canvas of={AlertDialogStories.WithoutCloseButton} />
+
+## 가이드라인
+
+- **꼭 확인받아야 할 때만 써요.** 하던 일을 멈추게 하는 창이에요. 입력하거나 고르는 창은 [Dialog](?path=/docs/shared-ui-atoms-dialog--docs)를 써요. 두 창의 차이는 그 문서의 표에 있어요.
+- **취소는 왼쪽에 `outline`으로, 확인은 오른쪽에 `default`로 둬요.** 폰처럼 좁은 화면에서는 확인이 위, 취소가 아래로 쌓여요.
+- **확인 버튼에는 할 일을 적어요.** "확인"보다 "삭제"라고 적으면 본문을 읽지 않아도 무엇이 일어나는지 알 수 있어요.
+- **화면 어디서든 함수로 띄우고 싶다면 [GlobalAlertDialogs](?path=/docs/shared-ui-elements-dialog-alertdialog-globalalertdialogs--docs)를 써요.** 창마다 열림 상태를 만들지 않아도 돼요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 화면 낭독기가 "경고 대화상자"로 알리고 제목과 설명을 함께 읽어요.
+- Tab을 눌러도 초점이 창 밖으로 나가지 않아요.
+- Esc 키로 닫혀요. 한글을 조합하는 중에 누른 Esc로는 닫히지 않아요.
+- `AlertDialogTrigger`로 연 창은 닫히면 초점이 그 버튼으로 돌아가요.
+- 창을 연 직후 잠깐 동안의 클릭은 무시해요. 버튼을 두 번 눌러도 확인 버튼이 바로 눌리지 않아요.
+
+**쓰는 쪽에서 할 것**
+
+- 열릴 때 초점을 취소 버튼에 둬요. 쓰는 법의 `onOpenAutoFocus`처럼 해요. 그러면 창이 뜨자마자 Enter를 눌러도 삭제되지 않아요. 정하지 않으면 초점이 닫기 버튼에 가고, 닫기 버튼도 없으면 창 안으로 들어오지 않아요.
+- `AlertDialogTitle`과 `AlertDialogDescription`은 꼭 넣어요.
+
+## 속성
+
+여기 없는 조각은 따로 정한 속성이 없고, 받은 속성을 자기 요소에 그대로 전달해요.
+
+### AlertDialog
+
+<ArgTypes of={AlertDialog} />
+
+### AlertDialogContent
+
+<ArgTypes of={AlertDialogContent} />

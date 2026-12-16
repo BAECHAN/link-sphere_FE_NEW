@@ -1,0 +1,78 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { Checkbox } from './checkbox';
+import * as CheckboxStories from './checkbox.stories';
+
+<Meta of={CheckboxStories} />
+
+# Checkbox
+
+<ComponentStatus />
+
+여러 개 가운데 원하는 만큼 고르거나, 동의처럼 하나를 켜고 끄는 네모 칸이에요.
+
+<Canvas of={CheckboxStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { Checkbox } from '@baechan/ui/atoms/checkbox';
+import { Label } from '@baechan/ui/atoms/label';
+
+<div className="flex items-center gap-2">
+  <Checkbox id="terms" checked={agreed} onCheckedChange={(next) => setAgreed(next === true)} />
+  <Label htmlFor="terms">약관에 동의해요</Label>
+</div>;
+```
+
+## 예제
+
+### 여러 개 고르기
+
+묶음의 이름은 `<fieldset>`과 `<legend>`로 알려요.
+
+<Canvas of={CheckboxStories.Group} />
+
+### 막힌 상태
+
+`disabled`면 누를 수 없고, 바로 뒤에 둔 `Label`도 함께 흐려져요.
+
+<Canvas of={CheckboxStories.Disabled} />
+<Canvas of={CheckboxStories.DisabledChecked} />
+
+### 오류
+
+`aria-invalid`를 주면 테두리가 빨갛게 바뀌어요.
+
+<Canvas of={CheckboxStories.Invalid} />
+
+## 가이드라인
+
+- **누르자마자 적용되는 설정이면 [Switch](?path=/docs/shared-ui-atoms-switch--docs)를 써요.**
+
+  |                 | `Checkbox`              | `Switch`            |
+  | --------------- | ----------------------- | ------------------- |
+  | 언제 적용되나요 | 저장이나 제출을 누른 뒤 | 누르자마자          |
+  | 어디에 쓰나요   | 여러 항목 고르기, 동의  | 설정 하나 켜고 끄기 |
+  | 화면 낭독기     | 체크박스로 알려요       | 스위치로 알려요     |
+
+- **일부만 고른 상태에는 전용 모양이 없어요.** `checked="indeterminate"`를 주면 화면 낭독기는 일부만 고른 것으로 알리지만, 화면에는 바탕 없이 체크 표시만 보여요.
+- **`react-hook-form`을 쓰는 폼이면 [FormCheckbox](?path=/docs/shared-ui-elements-form-formcheckbox--docs)를 써요.** 폼의 값과 이어지고, 이름표와 오류 글까지 함께 그려 줘요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- Tab 키로 초점이 오고 Space로 켜고 꺼요.
+- 고른 상태와 막힌 상태, 오류 상태를 함께 알려요.
+
+**쓰는 쪽에서 할 것**
+
+- `Label`의 `htmlFor`와 `id`를 맞춰 이름을 붙여요. 이름표를 눌러도 켜지고 꺼져서 누르는 자리도 넓어져요.
+- 오류 글이 있으면 `aria-describedby`로 이어요. 초점이 왔을 때 글도 함께 읽어요.
+
+## 속성
+
+아래에 없는 속성은 `<button>`에 그대로 전달돼요.
+
+<ArgTypes of={Checkbox} />

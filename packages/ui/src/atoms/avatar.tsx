@@ -22,21 +22,36 @@ const Avatar = forwardRef<
 ));
 Avatar.displayName = AvatarPrimitive.Root.displayName;
 
-const AvatarImage = forwardRef<
-  React.ElementRef<typeof AvatarPrimitive.Image>,
-  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>
->(({ className, ...props }, ref) => (
-  <AvatarPrimitive.Image
-    ref={ref}
-    className={cn('aspect-square size-full', className)}
-    {...props}
-  />
-));
+interface AvatarImageProps extends React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image> {
+  /** 사진 주소예요. 없거나 받지 못하면 `AvatarFallback`이 대신 보여요. */
+  src?: string;
+  /** 화면 낭독기가 읽을 사진 설명이에요. */
+  alt?: string;
+  /** 사진을 받는 상태가 바뀔 때 불려요. `loading`, `loaded`, `error` 가운데 하나를 받아요. */
+  onLoadingStatusChange?: AvatarPrimitive.AvatarImageProps['onLoadingStatusChange'];
+}
+
+const AvatarImage = forwardRef<React.ElementRef<typeof AvatarPrimitive.Image>, AvatarImageProps>(
+  ({ className, ...props }, ref) => (
+    <AvatarPrimitive.Image
+      ref={ref}
+      className={cn('aspect-square size-full', className)}
+      {...props}
+    />
+  )
+);
 AvatarImage.displayName = AvatarPrimitive.Image.displayName;
+
+interface AvatarFallbackProps extends React.ComponentPropsWithoutRef<
+  typeof AvatarPrimitive.Fallback
+> {
+  /** 이 시간(밀리초)이 지난 뒤에 보여요. 사진이 금방 오는 동안 글자가 깜빡이는 것을 막아요. */
+  delayMs?: number;
+}
 
 const AvatarFallback = forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Fallback>,
-  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>
+  AvatarFallbackProps
 >(({ className, ...props }, ref) => (
   <AvatarPrimitive.Fallback
     ref={ref}

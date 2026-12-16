@@ -1,0 +1,54 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import * as SpinnerStories from './spinner.stories';
+
+<Meta of={SpinnerStories} />
+
+# Spinner
+
+<ComponentStatus />
+
+지금 처리하고 있다는 것을 알리는 도는 아이콘이에요.
+
+<Canvas of={SpinnerStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { Spinner } from '@baechan/ui/atoms/spinner';
+
+<Spinner />;
+```
+
+## 예제
+
+### 크기
+
+기본은 16px이에요. `className`에 `size-6`처럼 적어 바꿔요.
+
+<Canvas of={SpinnerStories.AllSizes} />
+
+### 색
+
+둘레의 글자색을 따라가요. `className`에 글자색 클래스를 적으면 바뀌어요.
+
+<Canvas of={SpinnerStories.CustomColor} />
+
+## 가이드라인
+
+- **들어올 내용의 모양을 알면 [Skeleton](?path=/docs/shared-ui-atoms-skeleton--docs)을 써요.** 둘의 차이는 그 문서의 표에 있어요.
+- **감싸는 요소의 가운데에 크게 보일 때는 [CenteredSpinner](?path=/docs/shared-ui-elements-centeredspinner--docs)를 써요.** 금방 끝나면 아예 보이지 않아서 깜빡이지 않아요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 화면 낭독기가 "불러오는 중"으로 읽어요. 글은 `UiTextsProvider`에서 바꿀 수 있어요.
+
+**쓰는 쪽에서 할 것**
+
+- 무엇을 기다리는지 알려야 하면 `aria-label`로 바꿔 적어요. 글을 이미 옆에 적었다면 `aria-hidden="true"`를 줘서 두 번 읽히지 않게 해요.
+
+## 속성
+
+따로 정한 속성은 없고, 받은 속성을 `<svg>`에 그대로 전달해요.

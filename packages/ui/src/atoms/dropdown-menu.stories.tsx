@@ -17,28 +17,13 @@ import {
   DropdownMenuRadioGroup,
 } from '@baechan/ui/atoms/dropdown-menu';
 import { Button } from '@baechan/ui/atoms/button';
-import {
-  User,
-  CreditCard,
-  Settings,
-  Keyboard,
-  Users,
-  UserPlus,
-  Mail,
-  MessageSquare,
-  PlusCircle,
-  Plus,
-  Github,
-  LifeBuoy,
-  Cloud,
-  LogOut,
-} from 'lucide-react';
+import { Copy, Folder, Link, MoreVertical, Pencil, Share2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 const meta = {
   title: 'Shared/UI/Atoms/DropdownMenu',
   component: DropdownMenu,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
 } satisfies Meta<typeof DropdownMenu>;
 
 /* eslint-disable import/no-default-export */
@@ -49,117 +34,108 @@ export const Default: Story = {
   render: () => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline">Open Menu</Button>
+        <Button variant="ghost" size="icon" aria-label="글 메뉴">
+          <MoreVertical />
+        </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56">
-        <DropdownMenuLabel>My Account</DropdownMenuLabel>
+      <DropdownMenuContent align="start">
+        <DropdownMenuItem>수정</DropdownMenuItem>
+        <DropdownMenuItem>비공개로 바꾸기</DropdownMenuItem>
+        <DropdownMenuItem variant="destructive">삭제</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+};
+
+export const Groups: Story = {
+  render: () => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">폴더 메뉴</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-56" align="start">
+        <DropdownMenuLabel>읽을거리</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem>
-            <User className="mr-2 size-4" />
-            <span>Profile</span>
-            <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+            <Pencil />
+            이름 바꾸기
+            <DropdownMenuShortcut>F2</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem>
-            <CreditCard className="mr-2 size-4" />
-            <span>Billing</span>
-            <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+            <Copy />
+            복제
+            <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
           </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Settings className="mr-2 size-4" />
-            <span>Settings</span>
-            <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Keyboard className="mr-2 size-4" />
-            <span>Keyboard shortcuts</span>
-            <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+          <DropdownMenuItem disabled>
+            <Folder />
+            다른 폴더로 옮기기
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <Users className="mr-2 size-4" />
-            <span>Team</span>
-          </DropdownMenuItem>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <UserPlus className="mr-2 size-4" />
-              <span>Invite users</span>
-            </DropdownMenuSubTrigger>
-            <DropdownMenuPortal>
-              <DropdownMenuSubContent>
-                <DropdownMenuItem>
-                  <Mail className="mr-2 size-4" />
-                  <span>Email</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <MessageSquare className="mr-2 size-4" />
-                  <span>Message</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <PlusCircle className="mr-2 size-4" />
-                  <span>More...</span>
-                </DropdownMenuItem>
-              </DropdownMenuSubContent>
-            </DropdownMenuPortal>
-          </DropdownMenuSub>
-          <DropdownMenuItem>
-            <Plus className="mr-2 size-4" />
-            <span>New Team</span>
-            <DropdownMenuShortcut>⌘+T</DropdownMenuShortcut>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          <Github className="mr-2 size-4" />
-          <span>GitHub</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          <LifeBuoy className="mr-2 size-4" />
-          <span>Support</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem disabled>
-          <Cloud className="mr-2 size-4" />
-          <span>API</span>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          <LogOut className="mr-2 size-4" />
-          <span>Log out</span>
-          <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
+        <DropdownMenuItem variant="destructive">
+          <Trash2 />
+          삭제
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   ),
 };
 
+export const SubMenu: Story = {
+  render: () => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">더 보기</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-48" align="start">
+        <DropdownMenuItem>
+          <Pencil />
+          수정
+        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <Share2 />
+            공유
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent>
+              <DropdownMenuItem>
+                <Link />
+                주소 복사
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Copy />
+                내용 복사
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+};
+
 const DropdownMenuCheckboxesComponent = () => {
-  const [showStatusBar, setShowStatusBar] = useState(true);
-  const [showActivityBar, setShowActivityBar] = useState(false);
-  const [showPanel, setShowPanel] = useState(false);
+  const [showThumbnail, setShowThumbnail] = useState(true);
+  const [showTag, setShowTag] = useState(false);
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline">Open Checkbox Menu</Button>
+        <Button variant="outline">보기 설정</Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56">
-        <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+      <DropdownMenuContent className="w-48" align="start">
+        <DropdownMenuLabel>목록에 보일 것</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuCheckboxItem checked={showStatusBar} onCheckedChange={setShowStatusBar}>
-          Status Bar
+        <DropdownMenuCheckboxItem checked disabled>
+          제목
         </DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem
-          checked={showActivityBar}
-          onCheckedChange={setShowActivityBar}
-          disabled
-        >
-          Activity Bar
+        <DropdownMenuCheckboxItem checked={showThumbnail} onCheckedChange={setShowThumbnail}>
+          미리보기 그림
         </DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem checked={showPanel} onCheckedChange={setShowPanel}>
-          Panel
+        <DropdownMenuCheckboxItem checked={showTag} onCheckedChange={setShowTag}>
+          태그
         </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -171,20 +147,18 @@ export const Checkboxes: Story = {
 };
 
 const DropdownMenuRadioGroupComponent = () => {
-  const [position, setPosition] = useState('bottom');
+  const [density, setDensity] = useState('normal');
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline">Open Radio Menu</Button>
+        <Button variant="outline">줄 간격</Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56">
-        <DropdownMenuLabel>Panel Position</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuRadioGroup value={position} onValueChange={setPosition}>
-          <DropdownMenuRadioItem value="top">Top</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="bottom">Bottom</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="right">Right</DropdownMenuRadioItem>
+      <DropdownMenuContent className="w-40" align="start">
+        <DropdownMenuRadioGroup value={density} onValueChange={setDensity}>
+          <DropdownMenuRadioItem value="compact">좁게</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="normal">보통</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="wide">넓게</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -204,11 +178,11 @@ export const Uncontrolled: Story = {
   render: () => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline">Open Menu</Button>
+        <Button variant="outline">메뉴 열기</Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
-        <DropdownMenuItem>Profile</DropdownMenuItem>
-        <DropdownMenuItem>Settings</DropdownMenuItem>
+        <DropdownMenuItem>수정</DropdownMenuItem>
+        <DropdownMenuItem>복제</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   ),
@@ -220,10 +194,10 @@ const ControlledComponent = () => {
   return (
     <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline">{open ? 'Menu is open' : 'Open Menu (controlled)'}</Button>
+        <Button variant="outline">{open ? '메뉴가 열려 있어요' : '메뉴 열기'}</Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
-        <DropdownMenuItem onClick={() => setOpen(false)}>Close</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setOpen(false)}>닫기</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

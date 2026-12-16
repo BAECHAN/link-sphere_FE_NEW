@@ -1,17 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import { Input } from '@baechan/ui/atoms/input';
-// Label import removed as it was unused
-
-// Create a wrapper component to demonstrate Label + Input combination since they are often used together
-// referencing Label though it might not have stories yet, it exists in the directory.
-// Actually, for pure unit story of Input, we can just use Input.
-// But context makes it look better.
+import { Label } from '@baechan/ui/atoms/label';
 
 const meta = {
   title: 'Shared/UI/Atoms/Input',
   component: Input,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     type: {
       control: 'select',
@@ -22,7 +17,7 @@ const meta = {
   },
   args: {
     type: 'text',
-    placeholder: 'Type something...',
+    placeholder: '이름을 입력하세요',
   },
 } satisfies Meta<typeof Input>;
 
@@ -30,12 +25,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  render: (args) => (
+    <div className="grid w-full max-w-sm gap-1.5">
+      <Label htmlFor="name">이름</Label>
+      <Input {...args} id="name" />
+    </div>
+  ),
+};
 
 export const Email: Story = {
   args: {
     type: 'email',
-    placeholder: 'Email',
+    placeholder: 'name@example.com',
   },
 };
 
@@ -43,39 +45,47 @@ export const File: Story = {
   args: {
     type: 'file',
   },
+  render: (args) => (
+    <div className="grid w-full max-w-sm gap-1.5">
+      <Label htmlFor="attachment">첨부 파일</Label>
+      <Input {...args} id="attachment" />
+    </div>
+  ),
 };
 
 export const Disabled: Story = {
   args: {
     disabled: true,
-    value: 'Disabled input',
+    defaultValue: '바꿀 수 없는 값',
   },
 };
 
-export const WithLabel: Story = {
-  render: (args) => (
-    <div className="grid w-full max-w-sm items-center gap-1.5">
-      <label
-        htmlFor="email"
-        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-      >
-        Email
-      </label>
-      <Input {...args} id="email" />
+export const Invalid: Story = {
+  render: () => (
+    <div className="grid w-full max-w-sm gap-1.5">
+      <Label htmlFor="nickname">이름</Label>
+      <Input id="nickname" defaultValue="홍" aria-invalid aria-describedby="nickname-error" />
+      <p id="nickname-error" className="text-sm text-fg-critical">
+        이름은 두 글자 이상이어야 해요.
+      </p>
     </div>
   ),
 };
 
 function WithClearStory() {
   const [value, setValue] = useState('지울 수 있는 값');
+
   return (
-    <div className="relative w-full max-w-sm">
-      <Input
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        onClear={() => setValue('')}
-        placeholder="입력 후 X 버튼으로 지울 수 있습니다."
-      />
+    <div className="grid w-full max-w-sm gap-1.5">
+      <Label htmlFor="clearable">검색어</Label>
+      <div className="relative">
+        <Input
+          id="clearable"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onClear={() => setValue('')}
+        />
+      </div>
     </div>
   );
 }
@@ -88,22 +98,26 @@ export const WithClear: Story = {
 function UncontrolledWithClearStory() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [hasValue, setHasValue] = useState(true);
-  return (
-    <div className="relative w-full max-w-sm">
-      <Input
-        ref={inputRef}
-        defaultValue="지울 수 있는 값"
-        hasValue={hasValue}
-        onChange={(e) => setHasValue(e.target.value !== '')}
-        onClear={() => {
-          if (inputRef.current) {
-            inputRef.current.value = '';
-          }
 
-          setHasValue(false);
-        }}
-        placeholder="입력 후 X 버튼으로 지울 수 있습니다."
-      />
+  return (
+    <div className="grid w-full max-w-sm gap-1.5">
+      <Label htmlFor="uncontrolled-clearable">검색어</Label>
+      <div className="relative">
+        <Input
+          id="uncontrolled-clearable"
+          ref={inputRef}
+          defaultValue="지울 수 있는 값"
+          hasValue={hasValue}
+          onChange={(e) => setHasValue(e.target.value !== '')}
+          onClear={() => {
+            if (inputRef.current) {
+              inputRef.current.value = '';
+            }
+
+            setHasValue(false);
+          }}
+        />
+      </div>
     </div>
   );
 }

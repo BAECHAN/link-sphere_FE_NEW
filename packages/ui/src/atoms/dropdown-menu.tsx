@@ -23,6 +23,25 @@ interface DropdownMenuOpenContextValue {
   consumeClosedByScroll: () => boolean;
 }
 
+interface DropdownMenuProps extends React.ComponentPropsWithoutRef<
+  typeof DropdownMenuPrimitive.Root
+> {
+  /** 열림 상태예요. 넘기면 여닫는 일을 쓰는 쪽이 맡아요. `onOpenChange`와 함께 써요. */
+  open?: boolean;
+  /**
+   * 처음 그릴 때의 열림 상태예요. 여닫는 일을 `DropdownMenu`에 맡길 때만 써요.
+   * @default false
+   */
+  defaultOpen?: boolean;
+  /** 열리거나 닫히려 할 때 불려요. 새 열림 상태를 받아요. */
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * `true`면 열려 있는 동안 뒤 화면의 스크롤을 잠가요. `false`면 스크롤할 수 있고, 스크롤하면 메뉴가 닫혀요.
+   * @default false
+   */
+  modal?: boolean;
+}
+
 /**
  * Radix DropdownMenuTrigger는 onPointerDown에서 즉시 열린다(누르는 순간, 떼기 전) —
  * WCAG 2.2 SC 2.5.2(Pointer Cancellation) 위반이자, 트리거를 누른 채 손이 몇 px만
@@ -60,18 +79,16 @@ function getScrollPosition(target: EventTarget): number {
   return 0;
 }
 
-/**
- * modal 기본값을 Radix와 반대로 false로 둔다 — modal이면 react-remove-scroll이 걸려 메뉴가
- * 열린 동안 페이지 스크롤이 잠긴다. 대신 스크롤하면 메뉴를 닫고, 바깥 클릭은
- * DropdownMenuContent의 오버레이가 흡수한다(docs/DECISIONS.md 2026-09-24).
- */
+// modal 기본값을 Radix와 반대로 false로 둔다 — modal이면 react-remove-scroll이 걸려 메뉴가
+// 열린 동안 페이지 스크롤이 잠긴다. 대신 스크롤하면 메뉴를 닫고, 바깥 클릭은
+// DropdownMenuContent의 오버레이가 흡수한다(docs/DECISIONS.md 2026-09-24).
 const DropdownMenu = ({
   open: openProp,
   defaultOpen,
   onOpenChange,
   modal = false,
   ...props
-}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Root>) => {
+}: DropdownMenuProps) => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen ?? false);
   const open = openProp ?? uncontrolledOpen;
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -202,11 +219,23 @@ const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
 
 const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 
-const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
+interface DropdownMenuRadioGroupProps extends React.ComponentPropsWithoutRef<
+  typeof DropdownMenuPrimitive.RadioGroup
+> {
+  /** 고른 항목의 값이에요. */
+  value?: string;
+  /** 항목을 고르면 불려요. 고른 값을 받아요. */
+  onValueChange?: (value: string) => void;
+}
+
+const DropdownMenuRadioGroup: React.ForwardRefExoticComponent<
+  DropdownMenuRadioGroupProps & React.RefAttributes<HTMLDivElement>
+> = DropdownMenuPrimitive.RadioGroup;
 
 const DropdownMenuSubTrigger = forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
+    /** 아이콘이 없는 항목의 글자를 아이콘이 있는 항목과 맞추려고 왼쪽을 비워요. */
     inset?: boolean;
   }
 >(({ className, inset, children, ...props }, ref) => (
@@ -247,9 +276,29 @@ const DropdownMenuSubContent = forwardRef<
 ));
 DropdownMenuSubContent.displayName = DropdownMenuPrimitive.SubContent.displayName;
 
+interface DropdownMenuContentProps extends React.ComponentPropsWithoutRef<
+  typeof DropdownMenuPrimitive.Content
+> {
+  /**
+   * 버튼의 어느 쪽에 띄울지 정해요. 자리가 모자라면 반대쪽에 떠요.
+   * @default bottom
+   */
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  /**
+   * 버튼의 어느 쪽 끝에 맞출지 정해요.
+   * @default center
+   */
+  align?: 'start' | 'center' | 'end';
+  /**
+   * 버튼과 메뉴 사이의 간격(px)이에요.
+   * @default 4
+   */
+  sideOffset?: number;
+}
+
 const DropdownMenuContent = forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
+  DropdownMenuContentProps
 >(({ className, sideOffset = 4, onCloseAutoFocus, ...props }, ref) => {
   const openContext = useContext(DropdownMenuOpenContext);
 
@@ -320,8 +369,20 @@ DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 const DropdownMenuItem = forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
+    /** 아이콘이 없는 항목의 글자를 아이콘이 있는 항목과 맞추려고 왼쪽을 비워요. */
     inset?: boolean;
+    /**
+     * 항목의 종류를 정해요. `destructive`만 빨간색이고, 나머지 값은 모두 `default`와 모양이 같아요.
+     * @default default
+     */
     variant?: 'default' | 'secondary' | 'destructive' | 'ghost' | 'link';
+    /** 누르거나 Enter로 고르면 불려요. `event.preventDefault()`를 부르면 메뉴가 닫히지 않아요. */
+    onSelect?: (event: Event) => void;
+    /**
+     * 고르지 못하게 막아요.
+     * @default false
+     */
+    disabled?: boolean;
   }
 >(({ className, inset, variant = 'default', ...props }, ref) => (
   <DropdownMenuPrimitive.Item
@@ -341,9 +402,18 @@ const DropdownMenuItem = forwardRef<
 ));
 DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
 
+interface DropdownMenuCheckboxItemProps extends React.ComponentPropsWithoutRef<
+  typeof DropdownMenuPrimitive.CheckboxItem
+> {
+  /** 켜진 상태예요. */
+  checked?: DropdownMenuPrimitive.DropdownMenuCheckboxItemProps['checked'];
+  /** 누를 때마다 불려요. 새 상태를 받아요. */
+  onCheckedChange?: (checked: boolean) => void;
+}
+
 const DropdownMenuCheckboxItem = forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>
+  DropdownMenuCheckboxItemProps
 >(({ className, children, checked, ...props }, ref) => (
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
@@ -366,9 +436,16 @@ const DropdownMenuCheckboxItem = forwardRef<
 ));
 DropdownMenuCheckboxItem.displayName = DropdownMenuPrimitive.CheckboxItem.displayName;
 
+interface DropdownMenuRadioItemProps extends React.ComponentPropsWithoutRef<
+  typeof DropdownMenuPrimitive.RadioItem
+> {
+  /** 이 항목을 고르면 `onValueChange`로 나가는 값이에요. */
+  value: string;
+}
+
 const DropdownMenuRadioItem = forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
+  DropdownMenuRadioItemProps
 >(({ className, children, ...props }, ref) => (
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
@@ -393,6 +470,7 @@ DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
 const DropdownMenuLabel = forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Label>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & {
+    /** 아이콘이 있는 항목의 글자와 맞추려고 왼쪽을 비워요. */
     inset?: boolean;
   }
 >(({ className, inset, ...props }, ref) => (
@@ -422,6 +500,7 @@ DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
 const DropdownMenuShortcut = forwardRef<
   HTMLSpanElement,
   React.HTMLAttributes<HTMLSpanElement> & {
+    /** 항목 오른쪽 끝에 보일 단축키 글자예요. 누르는 일까지 연결해 주지는 않아요. */
     children: React.ReactNode;
   }
 >(({ className, ...props }, ref) => (

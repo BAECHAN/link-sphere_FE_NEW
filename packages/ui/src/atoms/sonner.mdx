@@ -1,0 +1,91 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import * as ToasterStories from './sonner.stories';
+
+<Meta of={ToasterStories} />
+
+# Toaster
+
+<ComponentStatus />
+
+화면에 잠깐 떴다 사라지는 짧은 알림(토스트)을 띄워요. `Toaster`는 토스트가 뜨는 자리이고, 띄울 때는 `toast` 함수를 불러요. 파일 이름 `sonner`는 안에서 쓰는 [라이브러리](https://sonner.emilkowal.ski) 이름이에요.
+
+<Canvas of={ToasterStories.Kinds} />
+
+## 쓰는 법
+
+앱의 맨 바깥에 `Toaster`를 하나만 둬요.
+
+```tsx
+import { Toaster } from '@baechan/ui/atoms/sonner';
+
+<Toaster />;
+```
+
+그다음 어디서든 함수로 불러요. `sonner`가 아니라 `@baechan/ui/lib/toast/toast`에서 가져와야 아래에 적은 자리와 줄바꿈이 적용돼요.
+
+```tsx
+import { toast } from '@baechan/ui/lib/toast/toast';
+
+toast.success('북마크를 제거했어요.');
+```
+
+| 함수                                         | 뜨는 자리   | 언제 쓰나요                                        |
+| -------------------------------------------- | ----------- | -------------------------------------------------- |
+| `toast.success`                              | 아래 가운데 | 방금 한 일이 잘 끝났을 때                          |
+| `toast.loading`                              | 아래 가운데 | 아직 처리하고 있을 때. 스스로 사라지지 않아요      |
+| `toast.error`, `toast.warning`, `toast.info` | 위 가운데   | 실패, 주의, 안내                                   |
+| `toast`                                      | 위 가운데   | 종류 색이 없는 알림                                |
+| `toast.dismiss`                              |             | 떠 있는 토스트를 닫을 때. 띄울 때 받은 값을 넘겨요 |
+
+## 예제
+
+### 버튼 달기
+
+`action`에 글과 할 일을 넘겨요. 버튼 자리는 알아서 정해져요. 문장이 하나면 글 옆에, 둘 이상이거나 `description`이 있으면 글 아래에 놓여요. 글 옆에 놓일 때는 닫기 버튼이 없어요.
+
+```tsx
+toast.success('북마크를 제거했어요.', {
+  action: { label: '되돌리기', onClick: restore },
+});
+```
+
+<Canvas of={ToasterStories.InlineAction} />
+<Canvas of={ToasterStories.StackedAction} />
+
+### 여러 문장
+
+문장이 끝나는 곳에서 줄이 바뀌어요.
+
+<Canvas of={ToasterStories.SentenceLineBreak} />
+
+### 창 위에 띄우기
+
+`Dialog`가 열려 있어도 토스트를 누를 수 있고, 눌러도 창은 닫히지 않아요.
+
+<Canvas of={ToasterStories.OverModal} />
+
+## 가이드라인
+
+- **대답이 꼭 필요하면 [AlertDialog](?path=/docs/shared-ui-atoms-alertdialog--docs)를 써요.** 토스트는 약 4초 뒤에 사라져서 못 보고 지나칠 수 있어요.
+- **짧게 적어요.** 사라지기 전에 다 읽을 수 있어야 해요.
+- **버튼은 하나만, 할 일을 적어요.** "확인"보다 "되돌리기", "보기"처럼 적어요.
+- **놓치면 실패한 줄 모르게 되는 오류는 사라지지 않게 해요.** 화면에 실패한 흔적이 남지 않는 경우예요. `duration: Infinity`와 정해 둔 `id`를 함께 넘기면, 닫을 때까지 남고 여러 번 실패해도 한 장만 보여요.
+- **화면 아래에 고정된 막대가 있으면 자리를 올려요.** CSS 변수 `--toast-offset-bottom`(기본 24px)을 바꿔요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 토스트가 뜨면 하던 일을 끊지 않고 글을 읽어 줘요.
+- Alt+T를 누르면 초점이 토스트로 가요.
+- 마우스를 올려 둔 동안에는 사라지지 않아요.
+
+**쓰는 쪽에서 할 것**
+
+- 토스트 자리의 이름이 영어 "Notifications"로 읽혀요. `<Toaster containerAriaLabel="알림" />`처럼 바꿔요. 닫기 버튼의 이름은 아직 영어 "Close toast"예요.
+- 꼭 알아야 할 내용은 토스트에만 두지 않아요. 사라진 뒤에도 화면에서 볼 수 있게 해요.
+
+## 속성
+
+`Toaster`는 따로 정한 속성이 없고, 받은 속성을 `sonner`의 [`Toaster`](https://sonner.emilkowal.ski/toaster)에 그대로 전달해요. 밝은 테마와 어두운 테마는 `next-themes`의 값을 따라가요.

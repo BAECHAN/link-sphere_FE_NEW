@@ -1,0 +1,110 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
+import * as SelectStories from './select.stories';
+
+<Meta of={SelectStories} />
+
+# Select
+
+<ComponentStatus />
+
+정해진 값 가운데 하나를 고르는 칸이에요. 누르면 목록이 펼쳐져요.
+
+<Canvas of={SelectStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@baechan/ui/atoms/select';
+
+<Select value={sort} onValueChange={setSort}>
+  <SelectTrigger aria-label="정렬">
+    <SelectValue placeholder="정렬을 고르세요" />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="latest">최신순</SelectItem>
+    <SelectItem value="title">제목순</SelectItem>
+  </SelectContent>
+</Select>;
+```
+
+여러 조각을 엮어 만들어요.
+
+| 조각                                            | 맡은 일                                             |
+| ----------------------------------------------- | --------------------------------------------------- |
+| `Select`                                        | 전체를 감싸고 고른 값과 열림 상태를 가져요          |
+| `SelectTrigger`                                 | 누르면 목록을 여는 칸이에요. 폭도 여기서 정해요     |
+| `SelectValue`                                   | 고른 값, 또는 아직 고르지 않았을 때의 안내 글이에요 |
+| `SelectContent`                                 | 펼쳐지는 목록이에요                                 |
+| `SelectItem`                                    | 고를 수 있는 값 하나예요                            |
+| `SelectGroup`, `SelectLabel`, `SelectSeparator` | 묶음, 묶음의 이름, 구분선이에요                     |
+
+## 예제
+
+### 이름표와 함께
+
+`Label`의 `htmlFor`와 `SelectTrigger`의 `id`를 맞춰요.
+
+<Canvas of={SelectStories.WithLabel} />
+
+### 묶고 나누기
+
+<Canvas of={SelectStories.WithSeparator} />
+
+### 아이콘만 보이기
+
+`hideIcon`을 주고 안에 아이콘을 넣어요. 지금 값이 보이지 않으니 `aria-label`에 값까지 적어요.
+
+<Canvas of={SelectStories.IconOnly} />
+
+### 막힌 상태
+
+<Canvas of={SelectStories.Disabled} />
+
+## 가이드라인
+
+- **동작이나 이동을 모아 둘 때는 [DropdownMenu](?path=/docs/shared-ui-atoms-dropdownmenu--docs)를 써요.** `Select`는 값을 고르는 칸이에요.
+- **열려 있는 동안 뒤 화면은 스크롤되지 않아요.** 목록이 길면 목록 안에서 스크롤해요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- Tab 키로 초점이 오고 Enter, Space, 아래 화살표로 열려요.
+- 위아래 화살표로 옮기고 Enter로 고르면 초점이 칸으로 돌아와요. Esc로는 고르지 않고 닫아요.
+- 고른 항목과 묶음의 이름을 함께 알려요.
+
+**쓰는 쪽에서 할 것**
+
+- 이름을 꼭 붙여요. `Label`로 잇거나 `SelectTrigger`에 `aria-label`을 적어요. 안에 보이는 글은 값으로만 읽히고 이름이 되지 않아요.
+
+## 속성
+
+여기 없는 조각은 따로 정한 속성이 없고, 받은 속성을 자기 요소에 그대로 전달해요.
+
+### Select
+
+<ArgTypes of={Select} />
+
+### SelectTrigger
+
+<ArgTypes of={SelectTrigger} />
+
+### SelectValue
+
+<ArgTypes of={SelectValue} />
+
+### SelectContent
+
+<ArgTypes of={SelectContent} />
+
+### SelectItem
+
+<ArgTypes of={SelectItem} />

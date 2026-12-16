@@ -6,17 +6,33 @@ import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { SELECT_RECIPE } from '@baechan/ui/recipes/select.recipe.gen';
 import { forwardRef, useRef, useState } from 'react';
 
-/**
- * 닫힌 직후(CLICK_GUARD_MS 이내)의 열기 요청은 무시한다. 모바일에서 닫으려고 트리거를 다시
- * 탭하면, 한 번의 탭을 Radix의 바깥 감지(닫기)와 트리거 click(열기)이 따로 받아 닫혔다가
- * 곧바로 다시 열리는 문제가 실기기에서 보고됐다. 닫기는 항상 반영한다.
- */
-const Select = ({
-  open: openProp,
-  defaultOpen,
-  onOpenChange,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root>) => {
+interface SelectProps extends React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root> {
+  /** 고른 값이에요. 넘기면 값을 쓰는 쪽이 가져요. `onValueChange`와 함께 써요. */
+  value?: string;
+  /** 처음 그릴 때의 값이에요. 값을 `Select`에 맡길 때만 써요. */
+  defaultValue?: string;
+  /** 항목을 고르면 불려요. 고른 값을 받아요. */
+  onValueChange?: (value: string) => void;
+  /**
+   * 열지 못하게 막아요.
+   * @default false
+   */
+  disabled?: boolean;
+  /** 열림 상태예요. 넘기면 여닫는 일을 쓰는 쪽이 맡아요. `onOpenChange`와 함께 써요. */
+  open?: boolean;
+  /**
+   * 처음 그릴 때의 열림 상태예요. 여닫는 일을 `Select`에 맡길 때만 써요.
+   * @default false
+   */
+  defaultOpen?: boolean;
+  /** 열리거나 닫히려 할 때 불려요. 새 열림 상태를 받아요. */
+  onOpenChange?: (open: boolean) => void;
+}
+
+// 닫힌 직후(CLICK_GUARD_MS 이내)의 열기 요청은 무시한다. 모바일에서 닫으려고 트리거를 다시
+// 탭하면, 한 번의 탭을 Radix의 바깥 감지(닫기)와 트리거 click(열기)이 따로 받아 닫혔다가
+// 곧바로 다시 열리는 문제가 실기기에서 보고됐다. 닫기는 항상 반영한다.
+const Select = ({ open: openProp, defaultOpen, onOpenChange, ...props }: SelectProps) => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen ?? false);
   const open = openProp ?? uncontrolledOpen;
   const closedAtRef = useRef(0);
@@ -44,13 +60,27 @@ const Select = ({
 
 const SelectGroup = SelectPrimitive.Group;
 
-const SelectValue = SelectPrimitive.Value;
+interface SelectValueProps extends React.ComponentPropsWithoutRef<typeof SelectPrimitive.Value> {
+  /** 아직 고르지 않았을 때 보일 글이에요. */
+  placeholder?: React.ReactNode;
+}
+
+const SelectValue: React.ForwardRefExoticComponent<
+  SelectValueProps & React.RefAttributes<HTMLSpanElement>
+> = SelectPrimitive.Value;
 
 const SelectTrigger = forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
+    /**
+     * 높이를 정해요. `sm`이 조금 더 낮아요.
+     * @default default
+     */
     size?: 'default' | 'sm';
-    /** 아이콘만 있는 트리거처럼 오른쪽 ▾를 그리지 않을 때. 글자가 없으면 aria-label에 지금 값을 넣는다 */
+    /**
+     * `true`면 오른쪽 화살표를 그리지 않아요. 아이콘만 든 버튼으로 만들 때 써요.
+     * @default false
+     */
     hideIcon?: boolean;
   }
 >(({ className, children, size = 'default', hideIcon = false, ...props }, ref) => (
@@ -110,9 +140,24 @@ const SelectScrollDownButton = forwardRef<
 ));
 SelectScrollDownButton.displayName = SelectPrimitive.ScrollDownButton.displayName;
 
+interface SelectContentProps extends React.ComponentPropsWithoutRef<
+  typeof SelectPrimitive.Content
+> {
+  /**
+   * 목록이 뜨는 방식이에요. `popper`는 버튼 위나 아래에, `item-aligned`는 고른 항목이 버튼과 겹치게 떠요.
+   * @default popper
+   */
+  position?: 'popper' | 'item-aligned';
+  /**
+   * 목록을 버튼의 어느 쪽 끝에 맞출지 정해요. `position`이 `popper`일 때만 들어요.
+   * @default start
+   */
+  align?: 'start' | 'center' | 'end';
+}
+
 const SelectContent = forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
+  SelectContentProps
 >(({ className, children, position = 'popper', align = 'start', ...props }, ref) => (
   <SelectPrimitive.Portal>
     <SelectPrimitive.Content
@@ -158,28 +203,37 @@ const SelectLabel = forwardRef<
 ));
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
-const SelectItem = forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
->(({ className, children, ...props }, ref) => (
-  <SelectPrimitive.Item
-    ref={ref}
-    data-slot="select-item"
-    className={cn(
-      "relative flex w-full items-center outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
-      SELECT_RECIPE.item.base,
-      className
-    )}
-    {...props}
-  >
-    <span className="absolute right-2 flex size-3.5 items-center justify-center">
-      <SelectPrimitive.ItemIndicator>
-        <Check className="size-4" />
-      </SelectPrimitive.ItemIndicator>
-    </span>
-    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-  </SelectPrimitive.Item>
-));
+interface SelectItemProps extends React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item> {
+  /** 이 항목을 고르면 `onValueChange`로 나가는 값이에요. */
+  value: string;
+  /**
+   * 고르지 못하게 막아요.
+   * @default false
+   */
+  disabled?: boolean;
+}
+
+const SelectItem = forwardRef<React.ElementRef<typeof SelectPrimitive.Item>, SelectItemProps>(
+  ({ className, children, ...props }, ref) => (
+    <SelectPrimitive.Item
+      ref={ref}
+      data-slot="select-item"
+      className={cn(
+        "relative flex w-full items-center outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        SELECT_RECIPE.item.base,
+        className
+      )}
+      {...props}
+    >
+      <span className="absolute right-2 flex size-3.5 items-center justify-center">
+        <SelectPrimitive.ItemIndicator>
+          <Check className="size-4" />
+        </SelectPrimitive.ItemIndicator>
+      </span>
+      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+    </SelectPrimitive.Item>
+  )
+);
 SelectItem.displayName = SelectPrimitive.Item.displayName;
 
 const SelectSeparator = forwardRef<

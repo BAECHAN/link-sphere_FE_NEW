@@ -5,35 +5,31 @@ import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { LINK_THUMBNAIL_RECIPE } from '@baechan/ui/recipes/link-thumbnail.recipe.gen';
 
 interface LinkThumbnailProps extends Omit<React.ComponentPropsWithoutRef<'div'>, 'children'> {
+  /** 이미지 주소예요. 없으면 아무것도 그리지 않아요. */
   src?: string | null;
+  /** 화면 낭독기가 읽을 이미지 설명이에요. */
   alt: string;
-  /** 맨 바깥 요소(16:9 자리)에 추가할 클래스 */
+  /** 16:9 자리를 잡는 맨 바깥 요소에 더할 클래스예요. */
   className?: string;
-  /**
-   * 이미지 요소에 추가할 클래스 (호버 확대 등 호출부별 연출).
-   * 이미지를 받지 못해 안내 아이콘으로 바뀐 동안에는 쓰이지 않는다.
-   */
+  /** 이미지에만 더할 클래스예요. 이미지를 받지 못해 안내 아이콘이 나온 동안에는 쓰이지 않아요. */
   imageClassName?: string;
+  // LCP 후보(목록 첫 행 등)용이다. loading="eager" + fetchPriority="high"로 바뀐다
   /**
-   * LCP 후보로 화면에 바로 보이는 썸네일(예: 목록 첫 행)이면 true로 넘긴다.
-   * `loading="eager"` + `fetchPriority="high"`로 바뀌어 브라우저가 이 이미지를 먼저 받는다.
-   * 기본값 false(lazy)는 스크롤해야 보이는 나머지 썸네일용이다.
+   * `true`면 브라우저가 이 이미지를 먼저 받아요. `false`면 화면에 가까워질 때 받아요.
+   * @default false
    */
   priority?: boolean;
 }
 
-/**
- * 외부 링크의 og:image 썸네일.
- * 원본 사이트가 이미지를 내리거나 차단하면 브라우저 기본 깨진 아이콘 대신 자리는 그대로
- * 두고 안내 아이콘만 보여준다 — 실패 시 영역 자체를 없애면(과거 동작) 아래 콘텐츠가
- * 밀려 올라와 레이아웃 시프트가 생기고, 그 순간 마우스가 고정돼 있어도 커서 아래 있던
- * 요소가 바뀌어 pointer/default가 반복 전환되는 문제가 있었다(2026-09-11, Playwright로
- * 마우스 고정 좌표를 이미지 성공/실패 조건만 바꿔 재현 — 41개 지점 중 30개에서 전환 확인).
- *
- * 자리의 바탕과 안내 아이콘의 크기·색은 부품 토큰(link-thumbnail.tokens.json)의 LINK_THUMBNAIL_RECIPE가 갖는다. 여기에는
- * 자리 기준(relative), 16:9 비율, 가로 폭, 넘치는 그림 자르기, 안내 아이콘 칸의 채우기와 가운데 맞춤, 그림의 채우기만 둔다
- * (docs/DESIGN-SYSTEM.md §5 "부품 토큰").
- */
+// 원본 사이트가 이미지를 내리거나 차단하면 브라우저 기본 깨진 아이콘 대신 자리는 그대로 두고 안내 아이콘만 보여준다 -
+// 실패 시 영역 자체를 없애면(과거 동작) 아래 콘텐츠가 밀려 올라와 레이아웃 시프트가 생기고, 그 순간 마우스가 고정돼
+// 있어도 커서 아래 있던 요소가 바뀌어 pointer/default가 반복 전환되는 문제가 있었다(2026-09-11, Playwright로 마우스 고정
+// 좌표를 이미지 성공/실패 조건만 바꿔 재현 - 41개 지점 중 30개에서 전환 확인).
+//
+// 자리의 바탕과 안내 아이콘의 크기·색은 부품 토큰(link-thumbnail.tokens.json)의 LINK_THUMBNAIL_RECIPE가 갖는다. 여기에는
+// 자리 기준(relative), 16:9 비율, 가로 폭, 넘치는 그림 자르기, 안내 아이콘 칸의 채우기와 가운데 맞춤, 그림의 채우기만 둔다
+// (docs/DESIGN-SYSTEM.md §5 "부품 토큰").
+/** 다른 사이트 링크의 대표 이미지를 16:9로 보여 줘요. 받지 못하면 자리는 두고 안내 아이콘을 그려요. */
 const LinkThumbnail = forwardRef<HTMLDivElement, LinkThumbnailProps>(
   ({ src, alt, className, imageClassName, priority = false, ...props }, ref) => {
     const [hasError, setHasError] = useState(false);

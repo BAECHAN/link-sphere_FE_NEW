@@ -9,9 +9,10 @@ import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 import { X } from 'lucide-react';
 
 export interface InputProps extends React.ComponentProps<'input'> {
+  /** 넘기면 값이 있을 때 오른쪽에 지우기 버튼이 나와요. 눌렀을 때 불리고, 값은 쓰는 쪽에서 비워요. */
   onClear?: () => void;
-  /** clear 버튼을 보일지 정하는 값 유무 - value를 받지 않는 비제어 입력(RHF register)이 넘긴다.
-   * 없으면 value prop으로 판단한다 */
+  // value를 받지 않는 비제어 입력(RHF register)이 넘긴다
+  /** 지우기 버튼을 보일지 직접 정해요. 넘기지 않으면 `value`가 비었는지로 정해요. `defaultValue`로 쓰는 칸에서 필요해요. */
   hasValue?: boolean;
 }
 

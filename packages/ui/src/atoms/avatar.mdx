@@ -1,0 +1,73 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { AvatarFallback, AvatarImage } from './avatar';
+import * as AvatarStories from './avatar.stories';
+
+<Meta of={AvatarStories} />
+
+# Avatar
+
+<ComponentStatus />
+
+사람의 사진을 동그랗게 보여 줘요. 사진이 없거나 받지 못하면 이름 첫 글자 같은 대신할 글을 보여 줘요.
+
+<Canvas of={AvatarStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { Avatar, AvatarFallback, AvatarImage } from '@baechan/ui/atoms/avatar';
+
+<Avatar>
+  <AvatarImage src={user.photoUrl} alt={user.name} />
+  <AvatarFallback>{user.name[0]}</AvatarFallback>
+</Avatar>;
+```
+
+| 조각             | 맡은 일                                                |
+| ---------------- | ------------------------------------------------------ |
+| `Avatar`         | 동그란 자리를 잡아요. 크기도 여기서 정해요             |
+| `AvatarImage`    | 사진이에요. 다 받은 뒤에만 보여요                      |
+| `AvatarFallback` | 사진을 받는 동안, 그리고 받지 못했을 때 대신 보이는 글 |
+
+## 예제
+
+### 사진을 받지 못했을 때
+
+`AvatarFallback`에 넣은 글이 보여요. 자리 크기는 그대로예요.
+
+<Canvas of={AvatarStories.Fallback} />
+
+### 크기
+
+기본은 32px이에요. `Avatar`의 `className`에 `size-12`처럼 적어 바꿔요.
+
+<Canvas of={AvatarStories.Sizes} />
+
+## 가이드라인
+
+- **`AvatarFallback`을 늘 함께 넣어요.** 없으면 사진을 받지 못했을 때 빈자리만 남아요.
+- **사진이 금방 오는 곳에서 글자가 깜빡이면 `delayMs`를 줘요.** 그 시간이 지나도 사진이 오지 않을 때만 글자가 나와요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 사진이 보이면 `alt`를 읽고, 받지 못하면 `AvatarFallback`의 글을 읽어요.
+
+**쓰는 쪽에서 할 것**
+
+- 옆에 이름이 글자로 있으면 `alt=""`로 둬요. 같은 이름을 두 번 읽지 않아요.
+- 이름 없이 사진만 있으면 `alt`에 누구인지 적어요.
+
+## 속성
+
+`Avatar`는 따로 정한 속성이 없고, 받은 속성을 `<span>`에 그대로 전달해요.
+
+### AvatarImage
+
+<ArgTypes of={AvatarImage} />
+
+### AvatarFallback
+
+<ArgTypes of={AvatarFallback} />

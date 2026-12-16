@@ -1,0 +1,86 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import * as CardStories from './card.stories';
+
+<Meta of={CardStories} />
+
+# Card
+
+<ComponentStatus />
+
+관련 있는 내용을 테두리로 묶어 보여 주는 상자예요. 제목, 본문, 버튼 자리의 간격이 미리 맞춰져 있어요.
+
+<Canvas of={CardStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@baechan/ui/atoms/card';
+
+<Card>
+  <CardHeader>
+    <CardTitle>새 폴더</CardTitle>
+    <CardDescription>저장한 링크를 모아 둘 폴더를 만들어요.</CardDescription>
+  </CardHeader>
+  <CardContent>…</CardContent>
+  <CardFooter>…</CardFooter>
+</Card>;
+```
+
+필요한 조각만 골라 써요.
+
+| 조각              | 맡은 일                                         |
+| ----------------- | ----------------------------------------------- |
+| `Card`            | 바탕과 테두리를 그리고 안쪽 간격을 잡아요       |
+| `CardHeader`      | 제목, 설명, 동작 버튼이 놓이는 윗자리예요       |
+| `CardTitle`       | 제목이에요                                      |
+| `CardDescription` | 제목 아래의 흐린 설명이에요                     |
+| `CardAction`      | `CardHeader` 오른쪽 위에 놓이는 버튼 자리예요   |
+| `CardContent`     | 본문 자리예요                                   |
+| `CardFooter`      | 버튼이나 덧붙이는 글을 가로로 놓는 아랫자리예요 |
+
+## 예제
+
+### 본문만 간단히
+
+<Canvas of={CardStories.Simple} />
+
+### 오른쪽 위에 버튼 두기
+
+`CardHeader` 안에 `CardAction`을 넣어요.
+
+<Canvas of={CardStories.WithAction} />
+
+### 구분선 넣기
+
+`CardHeader`에 `border-b`, `CardFooter`에 `border-t`를 더하면 선이 생기고 선 안쪽 여백도 맞춰져요.
+
+<Canvas of={CardStories.WithBorders} />
+
+## 가이드라인
+
+- **폭은 쓰는 쪽에서 정해요.** `Card`는 놓인 자리의 폭을 꽉 채워요.
+- **카드 전체를 누르게 하려고 `Card`에 `onClick`만 달지 않아요.** 키보드로는 누를 수 없는 카드가 돼요. 제목에 링크를 넣거나 안에 버튼을 둬요.
+
+## 접근성
+
+**쓰는 쪽에서 할 것**
+
+- `CardTitle`은 글자 모양만 제목이에요. 화면 낭독기로 제목만 골라 훑는 화면이라면 안에 `<h2>` 같은 제목 요소를 넣어요.
+
+  ```tsx
+  <CardTitle>
+    <h2>새 폴더</h2>
+  </CardTitle>
+  ```
+
+## 속성
+
+조각 모두 따로 정한 속성이 없고, 받은 속성을 `<div>`에 그대로 전달해요.

@@ -1,0 +1,56 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import * as RequiredMarkStories from './required-mark.stories';
+
+<Meta of={RequiredMarkStories} />
+
+# RequiredMark
+
+<ComponentStatus />
+
+꼭 채워야 하는 칸의 이름표 옆에 붙이는 빨간 별표예요.
+
+<Canvas of={RequiredMarkStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { Input } from '@baechan/ui/atoms/input';
+import { Label } from '@baechan/ui/atoms/label';
+import { RequiredMark } from '@baechan/ui/atoms/required-mark';
+
+<Label htmlFor="nickname">
+  <span>
+    이름
+    <RequiredMark />
+  </span>
+</Label>
+<Input id="nickname" required />
+```
+
+이름과 별표를 `<span>` 하나로 묶어요. 묶지 않으면 `Label`의 간격이 끼어들어 별표가 멀어져요.
+
+## 예제
+
+### 이름표와 함께
+
+<Canvas of={RequiredMarkStories.WithLabel} />
+
+## 가이드라인
+
+- **[FormInput](?path=/docs/shared-ui-elements-form-forminput--docs)을 쓰면 따로 붙이지 않아요.** `required`를 주면 알아서 그려요.
+- **안 채워도 되는 칸은 이름표에 "(선택사항)"이라고 적어요.**
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 별표는 화면 낭독기가 읽지 않아요.
+
+**쓰는 쪽에서 할 것**
+
+- 입력칸에 `required`를 꼭 함께 줘요. 화면 낭독기는 별표가 아니라 이 속성을 보고 꼭 채워야 하는 칸이라고 알려요.
+
+## 속성
+
+따로 정한 속성은 없고, 받은 속성을 `<span>`에 그대로 전달해요. 글자는 늘 별표라 `children`은 받지 않아요.

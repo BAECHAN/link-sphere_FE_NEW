@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ArrowUpDown } from 'lucide-react';
+import { Label } from '@baechan/ui/atoms/label';
 import {
   Select,
   SelectGroup,
@@ -14,7 +15,7 @@ import {
 const meta = {
   title: 'Shared/UI/Atoms/Select',
   component: Select,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     disabled: { control: 'boolean' },
   },
@@ -29,50 +30,56 @@ export const Default: Story = {
     <Select>
       {/* role="combobox"는 시각적으로 보이는 placeholder/값 텍스트를 접근성
           이름으로 자동 인식하지 않는다(combobox는 name-from-content 미지원 역할) -
-          aria-label이 필수다(2026-09-16 a11y 게이트 실측으로 발견, 실제
+          aria-label이나 Label이 필수다(2026-09-16 a11y 게이트 실측으로 발견, 실제
           BookmarkPage.tsx의 정렬 Select에도 같은 수정 적용). */}
-      <SelectTrigger className="w-[180px]" aria-label="과일 선택">
-        <SelectValue placeholder="Select a fruit" />
+      <SelectTrigger className="w-[180px]" aria-label="분야">
+        <SelectValue placeholder="분야를 고르세요" />
       </SelectTrigger>
       <SelectContent>
-        <SelectGroup>
-          <SelectLabel>Fruits</SelectLabel>
-          <SelectItem value="apple">Apple</SelectItem>
-          <SelectItem value="banana">Banana</SelectItem>
-          <SelectItem value="blueberry">Blueberry</SelectItem>
-          <SelectItem value="grapes">Grapes</SelectItem>
-          <SelectItem value="pineapple">Pineapple</SelectItem>
-        </SelectGroup>
+        <SelectItem value="dev">개발</SelectItem>
+        <SelectItem value="design">디자인</SelectItem>
+        <SelectItem value="product">기획</SelectItem>
       </SelectContent>
     </Select>
+  ),
+};
+
+export const WithLabel: Story = {
+  render: () => (
+    <div className="grid gap-1.5">
+      <Label htmlFor="sort">정렬</Label>
+      <Select defaultValue="latest">
+        <SelectTrigger id="sort" className="w-[180px]">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="latest">최신순</SelectItem>
+          <SelectItem value="title">제목순</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
   ),
 };
 
 export const WithSeparator: Story = {
   render: () => (
     <Select>
-      <SelectTrigger className="w-[180px]" aria-label="시간대 선택">
-        <SelectValue placeholder="Select a timezone" />
+      <SelectTrigger className="w-[180px]" aria-label="시간대">
+        <SelectValue placeholder="시간대를 고르세요" />
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
-          <SelectLabel>North America</SelectLabel>
-          <SelectItem value="est">Eastern Standard Time (EST)</SelectItem>
-          <SelectItem value="cst">Central Standard Time (CST)</SelectItem>
-          <SelectItem value="mst">Mountain Standard Time (MST)</SelectItem>
-          <SelectItem value="pst">Pacific Standard Time (PST)</SelectItem>
-          <SelectItem value="akst">Alaska Standard Time (AKST)</SelectItem>
-          <SelectItem value="hst">Hawaii Standard Time (HST)</SelectItem>
+          <SelectLabel>아시아</SelectLabel>
+          <SelectItem value="seoul">서울</SelectItem>
+          <SelectItem value="tokyo">도쿄</SelectItem>
+          <SelectItem value="singapore">싱가포르</SelectItem>
         </SelectGroup>
         <SelectSeparator />
         <SelectGroup>
-          <SelectLabel>Europe & Africa</SelectLabel>
-          <SelectItem value="gmt">Greenwich Mean Time (GMT)</SelectItem>
-          <SelectItem value="cet">Central European Time (CET)</SelectItem>
-          <SelectItem value="eet">Eastern European Time (EET)</SelectItem>
-          <SelectItem value="west">Western European Summer Time (WEST)</SelectItem>
-          <SelectItem value="cat">Central Africa Time (CAT)</SelectItem>
-          <SelectItem value="eat">East Africa Time (EAT)</SelectItem>
+          <SelectLabel>유럽</SelectLabel>
+          <SelectItem value="london">런던</SelectItem>
+          <SelectItem value="paris">파리</SelectItem>
+          <SelectItem value="berlin">베를린</SelectItem>
         </SelectGroup>
       </SelectContent>
     </Select>
@@ -82,11 +89,11 @@ export const WithSeparator: Story = {
 export const Disabled: Story = {
   render: () => (
     <Select disabled>
-      <SelectTrigger className="w-[180px]" aria-label="과일 선택">
-        <SelectValue placeholder="Select a fruit" />
+      <SelectTrigger className="w-[180px]" aria-label="분야">
+        <SelectValue placeholder="분야를 고르세요" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="apple">Apple</SelectItem>
+        <SelectItem value="dev">개발</SelectItem>
       </SelectContent>
     </Select>
   ),

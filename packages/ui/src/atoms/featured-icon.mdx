@@ -1,0 +1,64 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { FeaturedIcon } from './featured-icon';
+import * as FeaturedIconStories from './featured-icon.stories';
+
+<Meta of={FeaturedIconStories} />
+
+# FeaturedIcon
+
+<ComponentStatus />
+
+색이 든 원 안에 아이콘을 크게 보여 줘요. 메일을 보냈다는 안내처럼 화면 하나가 한 가지 소식을 전할 때 맨 위에 둬요.
+
+<Canvas of={FeaturedIconStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { FeaturedIcon } from '@baechan/ui/atoms/featured-icon';
+import { Mail } from 'lucide-react';
+
+<FeaturedIcon icon={Mail} />;
+```
+
+`icon`에는 `<Mail />`이 아니라 `Mail`을 넘겨요.
+
+## 예제
+
+### 종류
+
+`variant`로 골라요. 소식의 뜻에 맞춰요.
+
+<Canvas of={FeaturedIconStories.AllVariants} />
+
+| `variant`     | 언제 쓰나요        |
+| ------------- | ------------------ |
+| `info`        | 안내. 메일 보냄    |
+| `success`     | 잘 끝남. 인증 완료 |
+| `warning`     | 주의               |
+| `destructive` | 실패, 오류         |
+
+### 글과 함께
+
+<Canvas of={FeaturedIconStories.WithMessage} />
+
+## 가이드라인
+
+- **글과 함께 써요.** 아이콘만으로는 무슨 일인지 알기 어려워요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 아이콘은 꾸밈이라 화면 낭독기가 읽지 않아요.
+
+**쓰는 쪽에서 할 것**
+
+- 성공인지 실패인지는 옆의 글에 적어요. 색과 아이콘은 읽히지 않아요.
+
+## 속성
+
+아래에 없는 속성은 `<div>`에 그대로 전달돼요.
+
+<ArgTypes of={FeaturedIcon} />

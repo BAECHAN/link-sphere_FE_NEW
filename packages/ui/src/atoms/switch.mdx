@@ -1,0 +1,57 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { Switch } from './switch';
+import * as SwitchStories from './switch.stories';
+
+<Meta of={SwitchStories} />
+
+# Switch
+
+<ComponentStatus />
+
+설정 하나를 켜고 끄는 스위치예요. 누르는 즉시 적용되는 설정에 써요.
+
+<Canvas of={SwitchStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { Label } from '@baechan/ui/atoms/label';
+import { Switch } from '@baechan/ui/atoms/switch';
+
+<div className="flex items-center gap-2">
+  <Switch id="push" checked={enabled} onCheckedChange={setEnabled} />
+  <Label htmlFor="push">푸시 알림 받기</Label>
+</div>;
+```
+
+## 예제
+
+### 막힌 상태
+
+`disabled`면 누를 수 없고, 바로 뒤에 둔 `Label`도 함께 흐려져요.
+
+<Canvas of={SwitchStories.Disabled} />
+<Canvas of={SwitchStories.DisabledChecked} />
+
+## 가이드라인
+
+- **누르자마자 결과가 나타날 때만 써요.** 켰는데 아무 일도 없으면 고장난 것처럼 보여요.
+- **저장을 눌러야 적용되거나 여러 개를 고르는 자리면 [Checkbox](?path=/docs/shared-ui-atoms-checkbox--docs)를 써요.** 둘의 차이는 그 문서의 표에 있어요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- Tab 키로 초점이 오고 Space와 Enter로 켜고 꺼요.
+- 켜졌는지 꺼졌는지 함께 알려요.
+
+**쓰는 쪽에서 할 것**
+
+- `Label`의 `htmlFor`와 `id`를 맞춰 이름을 붙여요. 이름표를 눌러도 켜지고 꺼져요.
+
+## 속성
+
+아래에 없는 속성은 `<button>`에 그대로 전달돼요.
+
+<ArgTypes of={Switch} />

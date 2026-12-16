@@ -1,0 +1,49 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import * as DividerStories from './divider.stories';
+
+<Meta of={DividerStories} />
+
+# Divider
+
+<ComponentStatus />
+
+위아래 내용을 나누는 가로선이에요.
+
+<Canvas of={DividerStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { Divider } from '@baechan/ui/atoms/divider';
+
+<Divider className="my-4" />;
+```
+
+## 예제
+
+### 간격
+
+선 위아래의 간격은 없어요. `className`에 `my-4`처럼 적어요.
+
+<Canvas of={DividerStories.WithMargin} />
+
+## 가이드라인
+
+- **간격만으로 나뉘어 보이면 넣지 않아요.** 목록의 항목마다 선을 그으면 화면이 복잡해 보여요.
+- **맨 아래에는 두지 않아요.** 나눌 내용이 없어요.
+- **선 가운데에 글을 넣으려면 [LabeledDivider](?path=/docs/shared-ui-atoms-labeleddivider--docs)를 써요.**
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 보기에만 쓰는 선이라 화면 낭독기가 읽지 않아요.
+
+**쓰는 쪽에서 할 것**
+
+- 선 아래부터 다른 내용이라는 것을 꼭 알려야 하면 제목을 함께 둬요.
+
+## 속성
+
+따로 정한 속성은 없고, 받은 속성을 `<div>`에 그대로 전달해요.

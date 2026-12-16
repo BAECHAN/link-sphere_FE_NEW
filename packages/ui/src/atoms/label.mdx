@@ -1,0 +1,58 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import * as LabelStories from './label.stories';
+
+<Meta of={LabelStories} />
+
+# Label
+
+<ComponentStatus />
+
+입력칸의 이름표예요. 누르면 이어진 입력칸으로 초점이 가요.
+
+<Canvas of={LabelStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { Input } from '@baechan/ui/atoms/input';
+import { Label } from '@baechan/ui/atoms/label';
+
+<Label htmlFor="nickname">이름</Label>
+<Input id="nickname" />
+```
+
+`htmlFor`와 입력칸의 `id`를 같게 적어요.
+
+## 예제
+
+### 체크박스와 함께
+
+이름표를 눌러도 체크박스가 켜지고 꺼져요.
+
+<Canvas of={LabelStories.WithControl} />
+
+### 막힌 입력칸
+
+입력칸을 이름표 바로 앞에 두면, 입력칸이 막혔을 때 이름표도 함께 흐려져요. `Checkbox`와 `Switch`가 그래요.
+
+<Canvas of={LabelStories.DisabledControl} />
+
+## 가이드라인
+
+- **입력칸마다 이름표를 붙여요.** `placeholder`는 글을 쓰면 사라져서 무엇을 적는 칸인지 다시 볼 수 없어요.
+- **꼭 채워야 하는 칸이면 [RequiredMark](?path=/docs/shared-ui-atoms-requiredmark--docs)를 붙여요.**
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 이어진 입력칸에 초점이 오면 이름표의 글을 이름으로 읽어요.
+
+**쓰는 쪽에서 할 것**
+
+- `htmlFor`를 빠뜨리지 않아요. 없으면 글자만 보이고 입력칸과 이어지지 않아요.
+
+## 속성
+
+따로 정한 속성은 없고, 받은 속성을 `<label>`에 그대로 전달해요.

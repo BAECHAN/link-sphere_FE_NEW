@@ -4,7 +4,7 @@ import { Spinner } from '@baechan/ui/atoms/spinner';
 const meta = {
   title: 'Shared/UI/Atoms/Spinner',
   component: Spinner,
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   argTypes: {
     className: { control: 'text' },
   },
@@ -30,7 +30,7 @@ export const Small: Story = {
 
 export const CustomColor: Story = {
   args: {
-    className: 'size-6 text-blue-500',
+    className: 'size-6 text-fg-informative',
   },
 };
 
