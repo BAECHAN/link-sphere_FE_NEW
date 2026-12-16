@@ -6,8 +6,6 @@ React와 Tailwind CSS v4로 만든 공용 UI 부품입니다. 버튼·입력·�
 - 부품 보기: [Storybook](https://baechan.github.io/link-sphere_FE_NEW/storybook/)
 - 토큰 값: [DESIGN-TOKENS.md](https://github.com/BAECHAN/link-sphere_FE_NEW/blob/main/docs/DESIGN-TOKENS.md)
 
-> **아직 npm에 올리지 않았습니다.** 아래 설치 명령은 첫 버전을 올린 뒤부터 쓸 수 있습니다.
-
 ## 상태: Experimental
 
 지금은 모든 부품이 `Experimental`입니다. 쓸 수는 있지만 안정됐다고 약속하기 전이라는 뜻입니다.

@@ -195,7 +195,7 @@ gh workflow run deploy.yml --repo BAECHAN/link-sphere_FE_NEW --ref main
 1. PR의 CI(`ci.yml`)가 통과했는지 본다 — `ci.yml`은 시크릿을 쓰지 않아 Dependabot PR에서도
    그대로 돈다.
 2. 메이저가 올라간 액션이 있으면 그 액션 릴리스 노트의 깨지는 변경(Breaking)만 훑는다.
-3. squash 병합 후 확인한다. `deploy.yml`·`deploy-storybook.yml`은 자기 파일이 바뀌면 병합
+3. squash 병합 후 확인한다. `deploy.yml`·`deploy-storybook.yml`·`publish-ui.yml`은 자기 파일이 바뀌면 병합
    직후 자동 실행되므로 그 run이 성공했는지 본다(`gh run list --branch main`). 수동 실행이
    없는 `history.yml`·`release.yml`은 다음 실제 이벤트 때, `openapi-drift-check.yml`·
    `cloudfront-drift-check.yml`은 다음 예약 실행 때 처음 돈다(둘 다 수동 실행으로 앞당길 수 있다).
@@ -346,6 +346,106 @@ PR 하나(`npm` 그룹)로 묶어 올린다(2026-11-12 도입). 위 절처럼 �
 - **롤백**: 되돌릴 PR을 revert해 main에 병합하면 다시 게시된다. revert가 경로 필터에 걸리지 않으면
   `gh workflow run "Storybook Deploy (GitHub Pages)" --ref main`으로 수동 실행한다(수동 실행은 main 최신 커밋을
   빌드한다). 공개를 멈추려면 저장소 Settings → Pages에서 끄거나 `gh api -X DELETE repos/BAECHAN/link-sphere_FE_NEW/pages`.
+
+## 공용 UI 패키지 게시 (npm)
+
+공용 UI 패키지 `@baechan/ui`(`packages/ui`)를 npm에 올리는 절차다. 첫 버전 `0.1.0`만 사용자가 직접 올리고, 그 뒤로는 버전 PR을
+병합하면 [`.github/workflows/publish-ui.yml`](../.github/workflows/publish-ui.yml)(`Publish UI (npm)`)이 올린다. 저장소에 npm
+토큰은 없다. 이렇게 정한 이유와 버린 대안은 [`DECISIONS.md`](DECISIONS.md) 2026-12-16 항목에 있다.
+
+```mermaid
+flowchart TD
+  A["부품을 고친 PR<br/>+ changeset 파일"] --> B["main에 병합<br/>(게시 안 함)"]
+  B --> C["버전 PR<br/>pnpm changeset version"]
+  C -->|"병합 = 게시 승인"| D{"pack 잡<br/>npm에 있는 버전인가"}
+  D -->|"있음"| E["건너뜀"]
+  D -->|"없음"| F["묶음 만들기·검사<br/>(게시 권한 없음)"]
+  F --> G["publish 잡<br/>묶음만 받아 npm publish<br/>(환경 npm, OIDC)"]
+  G --> H["tag 잡<br/>태그·GitHub Release<br/>@baechan/ui@x.y.z"]
+  G -.->|"실패"| I["태그 없음<br/>아래 게시가 실패했을 때 표"]
+```
+
+- **신뢰할 게시자(trusted publisher)**: npm에 "이 저장소의 이 워크플로가 올리는 것은 믿는다"고 등록해 두는 것이다. npm CLI가
+  GitHub이 이 실행에 발급한 OIDC 토큰(실행의 신분증)을 게시용 임시 토큰으로 바꾼다([npm 문서](https://docs.npmjs.com/trusted-publishers)).
+- **출처 증명(provenance)**: 이 묶음이 어느 커밋·워크플로에서 만들어졌는지 npm 페이지에 붙는 표시다. 증명을 못 만들면 올리지 않고
+  실패하도록 `--provenance`를 적었다.
+
+### 새 버전 올리기
+
+1. 워크트리에서 `pnpm changeset version`을 돌린다. `.changeset/`에 쌓인 파일이 `packages/ui/CHANGELOG.md`로 합쳐지고
+   `packages/ui/package.json`의 버전이 오른다(올리는 정도는 `.claude/skills/changelog-release/SKILL.md` "공용 UI 패키지 이력").
+2. 그 변경으로 PR을 연다. **이 PR을 병합하면 바로 공개된다.** 한 번 쓴 버전 번호는 다시 쓸 수 없다(아래 "잘못 올렸을 때").
+3. 병합 뒤 실행이 성공했는지, npm에 올라갔는지 확인한다.
+
+```bash
+gh run list --workflow "Publish UI (npm)" --limit 3
+npm view @baechan/ui version dist.attestations.url   # 버전과 출처 증명 주소
+gh release list --limit 5                            # "Latest"는 앱 버전(v*)에 남아 있어야 한다
+```
+
+- 게시가 성공해도 바로 설치되지는 않는다. npm이 접수(HTTP 202)한 뒤 따로 처리하고, 로그에 _"패키지를 처리하고 있으며 쓸 수 있기까지 몇
+  분 걸릴 수 있다"_ (번역)고 남긴다. 버전 정보가 파일보다 먼저 보이므로 `npm view`만으로 판단하지 않고 빈 폴더에서 설치해 본다. 패키지를
+  처음 올릴 때는 그사이 임시 버전 `0.0.0-stage`도 보였다(2026-12-16 `0.1.0` 게시에서 직접 봄). 다시 올리지 말고 기다린다.
+- `packages/**`가 바뀌므로 버전 PR은 앱 배포(`deploy.yml`)도 한 번 돌린다. 앱 코드가 같아 해가 없다.
+
+### 잡 구조와 권한
+
+| 잡        | 하는 일                                                            | 권한                          |
+| --------- | ------------------------------------------------------------------ | ----------------------------- |
+| `pack`    | npm에 있는 버전이면 건너뜀. 아니면 의존성 설치·빌드·포장본 검사    | `contents: read`              |
+| `publish` | 묶음만 받아 `npm publish`. 저장소를 받지 않고 설치도 하지 않는다   | `id-token: write`, 환경 `npm` |
+| `tag`     | 태그와 GitHub Release(`--latest=false`, 내용은 패키지 `CHANGELOG`) | `contents: write`             |
+
+- **왜 나눴나**: `id-token: write`가 있는 잡에서 도는 코드는 패키지를 올릴 수 있다. npm 의존성 코드가 도는 `pack`에는 그 권한을 주지
+  않는다. [`publish-ui-workflow.test.ts`](../src/test/scripts/publish-ui-workflow.test.ts)가 이 모양을 지킨다.
+- **환경 `npm`**: 배포 브랜치를 main으로 제한한 GitHub 환경이다(승인자는 없다). 다른 브랜치에서 워크플로를 고쳐 돌려도 `publish`
+  잡이 시작되지 않는다. 저장소 설정이라 코드에는 없다. 아래 명령으로 만들었다(2026-12-16).
+
+```bash
+printf '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' |
+  gh api -X PUT repos/BAECHAN/link-sphere_FE_NEW/environments/npm --input -
+gh api -X POST repos/BAECHAN/link-sphere_FE_NEW/environments/npm/deployment-branch-policies -f name=main -f type=branch
+```
+
+### 신뢰할 게시자 등록 (사용자, 1회)
+
+등록하려면 패키지가 npm에 있고 계정에 2단계 인증이 켜져 있어야 한다. 아래 명령은 npm 11.15.0 이상이 필요하다
+([npm trust 문서](https://docs.npmjs.com/cli/v11/commands/npm-trust)). 등록한 뒤 2일 안에 첫 게시가 성공하지 않으면 만료된다
+([npm 문서 "Trusted publisher configuration expiry"](https://docs.npmjs.com/trusted-publishers#trusted-publisher-configuration-expiry)).
+그래서 게시할 PR을 병합하기 직전에 등록한다.
+
+```bash
+npm trust github @baechan/ui --file publish-ui.yml --repo BAECHAN/link-sphere_FE_NEW --env npm --allow-publish
+npm trust list @baechan/ui   # 등록된 값 확인
+```
+
+npmjs.com의 패키지 **Settings → Trusted Publisher**에서 같은 값을 넣어도 된다. npm은 저장할 때 값이 맞는지 확인하지 않으므로 파일
+이름·저장소·환경 이름의 철자와 대소문자를 맞춘다. 워크플로 파일이나 환경의 이름을 바꾸면 등록도 다시 해야 한다.
+
+CI가 처음 올린 것을 확인한 뒤에는 패키지 **Settings → Publishing access**에서 "Require two-factor authentication and disallow tokens"를
+켠다. 계정 토큰이 새어도 그 토큰으로는 올릴 수 없고, 신뢰할 게시자는 그대로 동작한다.
+
+### 게시가 실패했을 때
+
+| 증상                                     | 원인과 할 일                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `publish` 잡이 `ENEEDAUTH`로 실패        | 등록이 없거나 값이 다르거나 만료됐다. 로그의 `oidc` 줄에 이유가 있다. 등록은 고칠 수 없으니 `npm trust list @baechan/ui`로 id를 보고 `npm trust revoke --id <id> @baechan/ui`로 지운 뒤 다시 등록하고 실패한 잡만 재실행한다                                                                                                                                                                                     |
+| `pack` 잡 실패                           | 포장본 검사나 빌드가 깨졌고 npm에는 아무것도 올라가지 않았다. `pnpm pack:ui`로 재현해 PR로 고치고, 병합한 뒤 `gh workflow run "Publish UI (npm)" --ref main`으로 직접 돌린다. `packages/ui/package.json`이 바뀌지 않은 병합으로는 이 워크플로가 돌지 않고, 실패한 잡을 재실행하면 고치기 전 커밋을 다시 빌드한다. 수동 실행은 main 최신 커밋을 올리므로 그사이 병합된 패키지 변경이 있으면 버전 PR부터 다시 연다 |
+| `publish` 잡이 실패했는데 npm에는 올라감 | 올린 직후 연결이 끊긴 경우다. `npm view @baechan/ui@<버전> version`으로 확인한다. 재실행은 npm이 중복이라 거절하고 새 실행은 건너뛰어 둘 다 태그를 만들지 못한다. 그 실행의 커밋에 직접 만든다: `gh release create "@baechan/ui@<버전>" --target <커밋> --title "@baechan/ui@<버전>" --notes "<패키지 CHANGELOG의 그 버전 내용>" --latest=false`                                                                 |
+| `tag` 잡만 실패                          | npm에는 올라갔다. 같은 실행에서 실패한 잡만 재실행한다. 새로 실행하면 "이미 게시됨"으로 건너뛰어 태그가 생기지 않는다                                                                                                                                                                                                                                                                                            |
+| 병합했는데 "이미 게시됨"으로 건너뜀      | `packages/ui/package.json`의 버전이 오르지 않았다. `pnpm changeset version`을 돌렸는지 본다                                                                                                                                                                                                                                                                                                                      |
+
+실패한 잡만 재실행하는 명령은 `gh run rerun <실행 번호> --failed`다. 묶음은 7일 동안 남아 있다.
+
+### 잘못 올렸을 때
+
+- 고친 버전을 다음 번호로 올리는 것이 먼저다. npm은 _"한 번 쓴 `package@version`은 다시 쓸 수 없다"_ (번역,
+  [npm Unpublish Policy](https://docs.npmjs.com/policies/unpublish))고 쓴다. 지워도 그 번호는 돌아오지 않는다.
+- 설치하는 사람에게 경고만 띄우려면 `npm deprecate @baechan/ui@<버전> "<이유>"`.
+- 지워야 하면 `npm unpublish @baechan/ui@<버전>`. 같은 정책에 따르면 올린 지 72시간 안에는 이 패키지에 기대는 다른 공개 패키지가 없을
+  때, 그 뒤에는 추가로 지난주 내려받기가 300회 미만이고 관리자가 한 명일 때 지울 수 있다. 모든 버전을 지우면 24시간 동안 새 버전을
+  올리지 못한다.
+- `npm deprecate`와 `npm unpublish`는 npm에 로그인한 사용자가 직접 한다.
 
 ## 환경 변수 및 Secrets 설정
 

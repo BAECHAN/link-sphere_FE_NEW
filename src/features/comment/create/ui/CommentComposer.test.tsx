@@ -94,6 +94,28 @@ function queryCollapsedBar() {
   return screen.queryByRole('button', { name: TEXTS.ariaLabels.commentBarExpand });
 }
 
+/**
+ * 댓글 등록 요청을 붙잡아 두고, 돌려준 함수를 부를 때 응답한다. 입력칸이 비는 것은 요청이 나가기 전이라, 그것만 보고
+ * 바로 응답하면 아직 도착하지 않은 요청을 놓쳐 응답이 영영 오지 않는다 - 그래서 요청이 도착할 때까지 기다린다.
+ */
+function holdCommentRequest(respondWith?: () => Response) {
+  const arrived: Array<() => void> = [];
+
+  server.use(
+    http.post(`${API_BASE_URL}${API_ENDPOINTS.post.postComment(POST_ID)}`, async () => {
+      await new Promise<void>((resolve) => arrived.push(resolve));
+
+      // 돌려줄 응답이 없으면 기본 핸들러(등록 성공)가 이어 받는다
+      return respondWith?.();
+    })
+  );
+
+  return async () => {
+    await waitFor(() => expect(arrived).toHaveLength(1));
+    arrived.shift()?.();
+  };
+}
+
 afterEach(() => {
   stubViewport('wide');
   useUnsavedChangesStore.setState({ dirtyKeys: new Set() });
@@ -279,17 +301,7 @@ describe('CommentComposer — 좁은 화면의 바와 시트', () => {
   // 되돌아오면 그 글이 접힌 바 뒤에 숨지 않게 시트가 펼쳐져야 한다. 떼어졌다 다시 붙은 입력칸에
   // react-hook-form이 값을 채워 주는지도 여기서 본다
   it('등록 직후 좁아졌다가 실패하면, 되돌아온 글이 펼친 시트에 보인다', async () => {
-    let failRequest: () => void = () => {};
-
-    server.use(
-      http.post(`${API_BASE_URL}${API_ENDPOINTS.post.postComment(POST_ID)}`, async () => {
-        await new Promise<void>((resolve) => {
-          failRequest = resolve;
-        });
-
-        return HttpResponse.json({}, { status: 500 });
-      })
-    );
+    const failRequest = holdCommentRequest(() => HttpResponse.json({}, { status: 500 }));
 
     const viewport = stubViewport('wide');
     const user = userEvent.setup();
@@ -311,7 +323,7 @@ describe('CommentComposer — 좁은 화면의 바와 시트', () => {
     viewport.resizeTo('narrow');
     expect(queryCollapsedBar()).toBeInTheDocument();
 
-    failRequest();
+    await failRequest();
 
     await waitFor(() => expect(queryInput()).toHaveValue('실패할 댓글'));
     expect(queryCollapsedBar()).not.toBeInTheDocument();
@@ -321,16 +333,7 @@ describe('CommentComposer — 좁은 화면의 바와 시트', () => {
   // 응답을 기다리는 동안 다음 댓글을 쓰기 시작했다면 그 글도 쓰던 글이다. 등록이 성공해도 시트를 접지 않는다 -
   // 접으면 그 글이 접힌 바 뒤에 숨는다. 새로 쓴 글이 없으면 지금처럼 접는다
   it('등록에 성공하면 접히지만, 응답을 기다리며 새로 쓴 글이 있으면 펼친 채 남는다', async () => {
-    let respond: () => void = () => {};
-
-    server.use(
-      http.post(`${API_BASE_URL}${API_ENDPOINTS.post.postComment(POST_ID)}`, async () => {
-        await new Promise<void>((resolve) => {
-          respond = resolve;
-        });
-        // 응답을 돌려주지 않으면 기본 핸들러(등록 성공)가 이어 받는다
-      })
-    );
+    const respond = holdCommentRequest();
 
     stubViewport('narrow');
     const user = userEvent.setup();
@@ -349,7 +352,7 @@ describe('CommentComposer — 좁은 화면의 바와 시트', () => {
     await user.click(screen.getByRole('button', { name: submitName }));
     await waitFor(() => expect(getInput()).toHaveValue(''));
 
-    respond();
+    await respond();
 
     await waitFor(() => expect(queryCollapsedBar()).toBeInTheDocument());
 
@@ -363,7 +366,7 @@ describe('CommentComposer — 좁은 화면의 바와 시트', () => {
     const typingInput = getInput();
     const pendingRequests = queryClient.isMutating();
 
-    respond();
+    await respond();
 
     await waitFor(() => expect(queryClient.isMutating()).toBeLessThan(pendingRequests));
     expect(getInput()).toHaveValue('기다리며 쓴 글');
@@ -394,16 +397,7 @@ describe('CommentComposer — 좁은 화면의 바와 시트', () => {
   });
 
   it('폭이 바뀌어 펼쳐진 시트에서 등록하면 응답을 기다리는 동안 펼친 채이고, 성공하면 접힌다', async () => {
-    let respond: () => void = () => {};
-
-    server.use(
-      http.post(`${API_BASE_URL}${API_ENDPOINTS.post.postComment(POST_ID)}`, async () => {
-        await new Promise<void>((resolve) => {
-          respond = resolve;
-        });
-        // 응답을 돌려주지 않으면 기본 핸들러(등록 성공)가 이어 받는다
-      })
-    );
+    const respond = holdCommentRequest();
 
     const viewport = stubViewport('wide');
     const user = userEvent.setup();
@@ -425,7 +419,7 @@ describe('CommentComposer — 좁은 화면의 바와 시트', () => {
     expect(getInput()).toHaveValue('');
     expect(queryCollapsedBar()).not.toBeInTheDocument();
 
-    respond();
+    await respond();
 
     await waitFor(() => expect(queryCollapsedBar()).toBeInTheDocument());
     expect(queryInput()).not.toBeInTheDocument();

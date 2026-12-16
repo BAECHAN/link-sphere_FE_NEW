@@ -1,0 +1,165 @@
+name: Publish UI (npm)
+
+# 공용 UI 패키지(packages/ui, @baechan/ui)를 npm에 올린다. 버전 PR(`pnpm changeset version`으로 버전을 올린 PR)을
+# 병합하면 돌고, npm에 이미 있는 버전이면 아무것도 하지 않는다 - 버전 PR 병합이 곧 게시 승인이다.
+#
+# 비밀 토큰이 없다. npm에 "이 저장소의 publish-ui.yml이 환경 npm에서 올리는 것은 믿는다"고 등록해 두면(신뢰할 게시자),
+# npm CLI가 GitHub이 발급한 OIDC 토큰을 이 실행에서만 쓰는 게시 권한으로 바꾼다(https://docs.npmjs.com/trusted-publishers).
+# 이 파일의 이름이나 환경 이름을 바꾸면 등록 값과 어긋나 게시가 실패한다.
+#
+# 등록 값·실패했을 때·게시 취소는 docs/DEPLOY.md "공용 UI 패키지 게시 (npm)" 절 참고.
+on:
+  push:
+    branches: ['main']
+    paths:
+      - 'packages/ui/package.json'
+      # 자기 파일이 바뀌면(Dependabot의 액션 버전 갱신 포함) 바로 한 번 돌려 확인한다(deploy.yml과 같은 방식)
+      - '.github/workflows/publish-ui.yml'
+  workflow_dispatch:
+
+# 올리는 도중에 다른 실행이 오면 취소하지 않고 기다리게 한다
+concurrency:
+  group: publish-ui
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # 의존성 설치와 빌드는 여기서만 한다. npm 의존성 코드가 도는 잡이라 게시 권한을 주지 않는다.
+  pack:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      published: ${{ steps.version.outputs.published }}
+      node: ${{ steps.version.outputs.node }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 버전 확인 (npm에 이미 있으면 건너뛴다)
+        id: version
+        # 200(있음)과 404(없음)만 답으로 친다. 그 밖의 응답을 "없음"으로 읽으면 등록소 장애 때 엉뚱한 단계에서 실패한다.
+        run: |
+          set -euo pipefail
+
+          version=$(jq -r .version packages/ui/package.json)
+          status=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@baechan%2fui/$version")
+
+          case "$status" in
+            200)
+              published=true
+              echo "@baechan/ui@$version 은 이미 게시됨 — 건너뛴다" | tee -a "$GITHUB_STEP_SUMMARY"
+              ;;
+            404)
+              published=false
+              echo "@baechan/ui@$version 을 게시한다" | tee -a "$GITHUB_STEP_SUMMARY"
+              ;;
+            *)
+              echo "::error::npm 등록소가 예상 밖의 응답을 줌: HTTP $status"
+              exit 1
+              ;;
+          esac
+
+          {
+            echo "version=$version"
+            echo "published=$published"
+            echo "node=$(cat .nvmrc)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up pnpm
+        if: steps.version.outputs.published == 'false'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        if: steps.version.outputs.published == 'false'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          # 다른 실행이 채운 캐시가 게시할 묶음에 섞이지 않게 한다 - npm 문서 예제도 게시 빌드에서 캐시를 끈다
+          package-manager-cache: false
+
+      - name: 묶음 만들기와 검사
+        if: steps.version.outputs.published == 'false'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm pack:ui
+          cp packages/ui/node_modules/.tmp/baechan-ui.tgz "$RUNNER_TEMP/baechan-ui.tgz"
+
+      - name: 묶음 올리기
+        if: steps.version.outputs.published == 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: baechan-ui
+          path: ${{ runner.temp }}/baechan-ui.tgz
+          if-no-files-found: error
+          # 게시가 실패했을 때 원인을 고치고 publish 잡만 다시 돌릴 수 있는 기간
+          retention-days: 7
+
+  # 게시 권한이 있는 유일한 잡. 저장소를 받지 않고 설치도 하지 않는다 - 위 잡이 만든 묶음만 받아 올린다. npm은 묶음
+  # 파일을 올릴 때 패키지 스크립트를 실행하지 않는다(npm 11.19.1 lib/commands/publish.js).
+  # src/test/scripts/publish-ui-workflow.test.ts가 이 모양을 지킨다.
+  publish:
+    needs: pack
+    if: needs.pack.outputs.published == 'false'
+    runs-on: ubuntu-latest
+    # main 브랜치만 쓸 수 있는 환경 - 다른 브랜치에서 이 파일을 고쳐 돌려도 게시하지 못한다
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ needs.pack.outputs.node }}
+          package-manager-cache: false
+          # registry-url은 일부러 적지 않는다. 적으면 설정에 토큰 자리(_authToken)가 생겨, 신뢰할 게시자 인증이
+          # 실패해도 npm이 토큰이 있다고 보고 "로그인 필요(ENEEDAUTH)"로 멈추지 않는다.
+
+      - name: 묶음 내려받기
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: baechan-ui
+
+      - name: npm에 게시
+        # --provenance: 적지 않아도 npm이 출처 증명을 켜지만, 켜는 과정이 실패하면 조용히 빼고 올린다. 적으면 실패로 멈춘다.
+        # --loglevel verbose: 신뢰할 게시자 인증이 실패한 이유를 npm이 이 단계의 로그에만 남긴다.
+        run: npm publish ./baechan-ui.tgz --access public --provenance --loglevel verbose
+
+  # 올라간 뒤에만 태그를 만든다. 이 잡이 실패하면 이 잡만 다시 돌린다 - 새로 실행하면 "이미 게시됨"으로 건너뛴다.
+  tag:
+    needs: [pack, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 태그와 GitHub Release 만들기
+        # 저장소 첫 화면의 "Latest"는 앱 버전(v*)의 자리라 --latest=false로 만든다
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          tag="@baechan/ui@$VERSION"
+
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag 이미 있음 — 건너뛴다"
+            exit 0
+          fi
+
+          awk -v heading="## $VERSION" '
+            $0 == heading { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' packages/ui/CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" --latest=false
