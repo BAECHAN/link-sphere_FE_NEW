@@ -344,7 +344,7 @@ flowchart TD
 - **우리는**: Supabase가 운영하는 Postgres 17을 쓴다. 앱은 HikariCP 연결 풀로 Supavisor를 거쳐 붙는다.
 - **없으면**: 글, 회원, 댓글을 저장할 곳이 없어 API 대부분이 멈춘다.
 - **알아 둘 것**: 운영 DB 임시 조회는 앱 계정이 아니라 읽기 전용 계정으로 한다.
-- **정본**: [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 12장, BE 스키마 덤프 `db/schema.sql`
+- **정본**: [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 12장, BE 번호 붙은 SQL `src/main/resources/db/migration/`(16장)
 
 ### pgvector
 
@@ -381,7 +381,7 @@ flowchart TD
 - **무엇인가**: [PostgreSQL 문서](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)는 정책이 없으면 _"기본 거부 정책이 사용되어 어떤 행도 보이거나 수정될 수 없다"_ (번역)고 쓴다. 테이블 소유자, 수퍼유저, `BYPASSRLS` 역할은 보통 이를 우회한다.
 - **우리는**: 공개 테이블 전부 RLS를 켜고 정책을 두지 않았다. 일반 접근은 다 막히므로 임시 조회 계정과 백업 계정에 `BYPASSRLS`를 줬다.
 - **없으면**: Supabase가 자동으로 여는 API로 테이블이 노출될 수 있다. [Supabase 문서](https://supabase.com/docs/guides/database/postgres/row-level-security)가 이 경로를 설명한다.
-- **정본**: [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 12장, BE 스키마 덤프 `db/schema.sql`
+- **정본**: [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 12장, BE 번호 붙은 SQL `src/main/resources/db/migration/`(16장)
 
 ### Supabase Storage
 
