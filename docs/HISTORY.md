@@ -1,3 +1,6 @@
+### 2026-12-16 (FE)
+- 모달 종료 및 이미지 제거 시 발생하는 키보드 포커스 유실 문제 해결 ([#746](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/746))
+
 ### 2026-12-16 (BE)
 - AI 요약 기능의 언어 설정 고정 및 다국어 처리 최적화
   - AI 요약 결과가 항상 한국어로 출력되도록 프롬프트 및 로직 수정 ([#252](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/252))
