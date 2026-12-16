@@ -1,0 +1,93 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { Button } from './button';
+import * as ButtonStories from './button.stories';
+
+<Meta of={ButtonStories} />
+
+# Button
+
+<ComponentStatus />
+
+누르면 저장·삭제·취소 같은 동작이 일어나는 버튼이에요. 다른 화면으로 이동할 때는 [링크에 버튼 모양을 입혀](#링크로-쓰기) 써요.
+
+<Canvas of={ButtonStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { Button } from '@baechan/ui/atoms/button';
+
+<Button onClick={save}>저장</Button>;
+```
+
+`<button>`이 받는 속성(`onClick`, `disabled`, `type`, `aria-label` 등)을 그대로 넘길 수 있어요.
+
+## 예제
+
+### 종류
+
+`variant`로 골라요. 눈에 띄는 정도와 뜻이 달라요.
+
+<Canvas of={ButtonStories.Variants} />
+
+| `variant`     | 언제 쓰나요                                                                 |
+| ------------- | --------------------------------------------------------------------------- |
+| `default`     | 그 화면에서 가장 중요한 동작. 저장, 등록                                    |
+| `secondary`   | 중요한 동작 옆에 두는 보조 동작. 나중에 하기                                |
+| `outline`     | 테두리로만 구분하는 동작. 취소, 다시 시도                                   |
+| `ghost`       | 도구 모음이나 목록처럼 버튼이 여럿 모인 자리. 올려놓기 전에는 바탕이 없어요 |
+| `link`        | 바탕도 테두리도 없이 글자만 보이는 버튼. 올려놓으면 밑줄이 생겨요           |
+| `destructive` | 되돌리기 어려운 동작. 삭제, 탈퇴                                            |
+| `none`        | 배경색과 글자색을 쓰는 쪽에서 모두 정할 때                                  |
+
+### 크기
+
+`size`로 골라요. 글자가 든 버튼은 `sm`·`default`·`lg`, 아이콘만 든 버튼은 `icon-sm`·`icon`·`icon-lg`예요.
+
+<Canvas of={ButtonStories.Sizes} />
+
+### 아이콘
+
+아이콘을 글자와 나란히 넣으면 크기와 간격이 맞춰져요. 아이콘만 넣을 때는 `aria-label`로 이름을 적어요.
+
+<Canvas of={ButtonStories.WithIcon} />
+<Canvas of={ButtonStories.Icon} />
+
+### 처리 중
+
+동작이 끝날 때까지 `disabled`로 막고, 글자를 바꿔 지금 무엇을 하는지 알려요.
+
+<Canvas of={ButtonStories.Loading} />
+
+### 링크로 쓰기
+
+`asChild`를 주면 `<button>` 대신 안에 넣은 요소가 버튼 모양이 돼요. 주소가 있는 이동은 링크로 만들어야 새 탭으로 열기와 주소 복사가 돼요.
+
+<Canvas of={ButtonStories.AsLink} />
+
+## 가이드라인
+
+- **이유 없이 막지 않아요.** `disabled`인 버튼은 눌리지 않고 키보드로도 닿지 않아서, 왜 못 누르는지 알려 줄 기회가 없어요. 입력이 잘못됐다면 버튼은 눌리게 두고 누른 뒤에 이유를 보여 주세요. 이유가 이미 화면에 보일 때는 막아도 괜찮아요.
+- **초기화·지우기 버튼은 할 일이 없어도 막지 않아요.** 눌러도 결과가 같으니 조용히 넘어가면 돼요.
+- **켜고 끄는 버튼은 [ToggleButton](?path=/docs/shared-ui-elements-togglebutton--docs)을 써요.** 빠르게 두 번 눌러 켜자마자 꺼지는 일을 막아 줘요.
+- **폼 안에서 제출이 아닌 버튼에는 `type="button"`을 적어요.** 적지 않으면 브라우저가 제출 버튼으로 봐요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- Tab 키로 초점이 오고 Enter와 Space로 눌려요.
+- 키보드로 초점이 왔을 때만 테두리 바깥에 고리가 보여요.
+- 안에 든 글자를 버튼의 이름으로 읽어요.
+
+**쓰는 쪽에서 할 것**
+
+- 아이콘만 든 버튼에는 `aria-label`을 적어요. 없으면 이름 없이 "버튼"으로만 읽혀요.
+- `asChild`로 만든 링크에는 `disabled`가 듣지 않아요. 갈 수 없는 링크라면 그리지 않거나 글자로 바꿔요.
+
+## 속성
+
+아래에 없는 속성은 `<button>`에 그대로 전달돼요.
+
+<ArgTypes of={Button} />

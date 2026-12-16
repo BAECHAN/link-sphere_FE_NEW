@@ -1,6 +1,7 @@
 import type { Preview } from '@storybook/react-vite';
 import { useEffect } from 'react';
 import '../src/app/globals.css';
+import './docs.css';
 import { UiTextsProvider } from '../src/app/providers/UiTextsProvider';
 import { StatusDocsPage } from './StatusDocsPage';
 
@@ -50,7 +51,7 @@ const preview: Preview = {
     // 레이어와 무관하게 섞인다. 제목 규칙은 docs/FE-ARCHITECTURE.md §18 참고.
     options: {
       storySort: {
-        order: ['Shared', 'Entities', 'Features', 'Widgets', 'Pages'],
+        order: ['시작하기', 'Shared', 'Entities', 'Features', 'Widgets', 'Pages'],
       },
     },
   },

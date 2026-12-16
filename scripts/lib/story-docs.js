@@ -1,0 +1,126 @@
+// 공용 UI 패키지(packages/ui)의 부품 문서(<부품>.mdx)를 판정한다(scripts/check-story-docs.js가 쓴다). 틀과 정한 이유는
+// docs/FE-ARCHITECTURE.md §18 "부품 문서". 판정만 떼어 단위 테스트로 고정한다(src/test/scripts/story-docs.test.ts).
+
+/** 제목(# 부품 이름) 아래에 이 순서로 있어야 하는 절 */
+export const DOC_SECTIONS = ['쓰는 법', '예제', '가이드라인', '접근성', '속성'];
+
+/**
+ * 속성 표를 만드는 도구(react-docgen-typescript)의 설정. Storybook(.storybook/main.ts)과 검사가 같은 값을 써서
+ * 표에 보이는 속성과 검사하는 속성이 같다. Storybook 기본값과 다른 것은 propFilter뿐이다 - 기본값은 이름 없는 타입으로
+ * 선언된 Radix의 asChild를 거르지 못한다.
+ */
+export const DOCGEN_OPTIONS = {
+  shouldExtractLiteralValuesFromEnum: true,
+  shouldRemoveUndefinedFromOptional: true,
+  savePropValueAsString: true,
+  // 설치한 패키지에서만 온 속성(onClick 등)은 표에 싣지 않는다. 부품이 다시 선언한 속성은 남는다
+  propFilter: (prop) =>
+    (prop.declarations ?? []).some(({ fileName }) => !fileName.includes('node_modules')),
+};
+
+function splitByHeading(mdx) {
+  const lines = mdx.split('\n');
+  const headings = [];
+  let inCode = false;
+
+  lines.forEach((line, index) => {
+    if (line.trimStart().startsWith('```')) {
+      inCode = !inCode;
+      return;
+    }
+
+    const heading = inCode ? null : /^(#{1,2}) (.+)$/.exec(line);
+
+    if (heading) {
+      headings.push({ level: heading[1].length, text: heading[2].trim(), index });
+    }
+  });
+
+  return headings.map((heading, i) => ({
+    ...heading,
+    body: lines.slice(heading.index + 1, headings[i + 1]?.index).join('\n'),
+  }));
+}
+
+function findDocProblems(mdx) {
+  const [title, ...sections] = splitByHeading(mdx);
+
+  if (title?.level !== 1 || sections.some(({ level }) => level === 1)) {
+    return ['제목(# 부품 이름)이 맨 앞에 하나 있어야 합니다'];
+  }
+
+  const problems = [];
+  const found = sections.map(({ text }) => text);
+
+  if (found.join('|') !== DOC_SECTIONS.join('|')) {
+    problems.push(
+      `절은 "${DOC_SECTIONS.join(' → ')}" 순서여야 합니다(지금: ${found.join(' → ') || '없음'})`
+    );
+  }
+
+  for (const { text, body } of sections) {
+    if (body.trim() === '') {
+      problems.push(`"${text}" 절이 비어 있습니다`);
+    }
+  }
+
+  // 소개 글은 미리보기 앞에 온다. 태그로 시작하지 않는 줄이 있으면 글이 있는 것으로 본다
+  const [intro, ...preview] = title.body.split('<Canvas');
+
+  if (!intro.split('\n').some((line) => line.trim() !== '' && !line.trim().startsWith('<'))) {
+    problems.push('제목 아래에 소개 글이 없습니다');
+  }
+
+  if (preview.length === 0) {
+    problems.push('소개 글 아래에 미리보기(<Canvas>)가 없습니다');
+  }
+
+  return problems;
+}
+
+/**
+ * 부품마다 문서가 있고 틀을 지켰는지, 부품이 스스로 정한 속성에 설명이 있는지 본다.
+ * notYet은 아직 문서를 쓰지 않은 부품의 경로다. 문서를 쓰고도 목록에 남아 있으면 알린다.
+ */
+export function checkStoryDocs({ components, notYet }) {
+  const problems = [];
+
+  for (const { path, mdx, exports } of components) {
+    if (notYet.includes(path)) {
+      if (mdx !== null) {
+        problems.push(`${path}: 문서를 썼으니 아직 안 쓴 부품 목록에서 지웁니다`);
+      }
+
+      continue;
+    }
+
+    if (mdx === null) {
+      problems.push(`${path}: 옆에 부품 문서(.mdx)가 없습니다`);
+      continue;
+    }
+
+    problems.push(...findDocProblems(mdx).map((problem) => `${path}: ${problem}`));
+
+    if (exports.some(({ props }) => props.length > 0) && !mdx.includes('<ArgTypes')) {
+      problems.push(`${path}: 속성 표(<ArgTypes>)가 없습니다`);
+    }
+
+    for (const { name, props } of exports) {
+      for (const prop of props) {
+        if (prop.description.trim() === '') {
+          problems.push(`${path}: ${name}의 ${prop.name} 속성에 설명(/** */ 주석)이 없습니다`);
+        }
+      }
+    }
+  }
+
+  const known = new Set(components.map(({ path }) => path));
+
+  for (const path of notYet) {
+    if (!known.has(path)) {
+      problems.push(`${path}: 없는 부품이 아직 안 쓴 부품 목록에 있습니다`);
+    }
+  }
+
+  return { checked: components.length - notYet.length, problems };
+}

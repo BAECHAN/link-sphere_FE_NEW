@@ -22,6 +22,8 @@ on:
       - 'pnpm-workspace.yaml'
       - 'public/**'
       - '.storybook/**'
+      # 속성 표에 무엇을 실을지 정하는 설정(.storybook/main.ts가 읽는다)
+      - 'scripts/lib/story-docs.js'
       - 'pages-site/**'
       - 'package.json'
       - 'pnpm-lock.yaml'

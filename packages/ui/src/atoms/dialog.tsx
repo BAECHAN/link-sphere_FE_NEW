@@ -7,7 +7,24 @@ import { DIALOG_RECIPE } from '@baechan/ui/recipes/dialog.recipe.gen';
 import { useOpenClickGuard } from '@baechan/ui/lib/hooks/useOpenClickGuard';
 import { useUiTexts } from '@baechan/ui/texts/UiTextsProvider';
 
-const Dialog = DialogPrimitive.Root;
+interface DialogProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root> {
+  /** 열림 상태예요. 넘기면 여닫는 일을 쓰는 쪽이 맡아요. `onOpenChange`와 함께 써요. */
+  open?: boolean;
+  /**
+   * 처음 그릴 때의 열림 상태예요. 여닫는 일을 `Dialog`에 맡길 때만 써요.
+   * @default false
+   */
+  defaultOpen?: boolean;
+  /** 열리거나 닫히려 할 때 불려요. 새 열림 상태를 받아요. */
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * `false`면 딤 없이 열리고 뒤 화면도 누를 수 있어요. 누르면 창은 닫혀요.
+   * @default true
+   */
+  modal?: boolean;
+}
+
+const Dialog: React.FC<DialogProps> = DialogPrimitive.Root;
 
 const DialogTrigger = DialogPrimitive.Trigger;
 
@@ -53,12 +70,15 @@ const DialogOverlay = React.forwardRef<
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
-  showCloseButton?: boolean;
   /**
-   * false면 바깥(오버레이) 클릭으로 닫지 않는다. ESC·닫기 버튼·뒤로가기는 그대로 닫힌다.
-   * 닫히면 사용자가 입력한 내용이 사라지는 모달(입력이 생긴 로그인 모달 등)에 쓴다
-   * (docs/DECISIONS.md 2026-09-30 "바깥 클릭 닫기 정책"). 확인창(Alert/Confirm)은 이 prop
-   * 대신 alert-dialog.tsx(Radix AlertDialog)가 바깥 클릭을 항상 막는다.
+   * 오른쪽 위의 닫기 버튼을 보여요.
+   * @default true
+   */
+  showCloseButton?: boolean;
+  // 언제 막는지는 docs/DECISIONS.md 2026-09-30 "바깥 클릭 닫기 정책". 확인 창(alert-dialog.tsx)은 이 속성 없이 늘 막는다
+  /**
+   * `false`면 창 바깥을 눌러도 닫히지 않아요. Esc 키와 닫기 버튼으로는 닫혀요.
+   * @default true
    */
   dismissOnOutsideClick?: boolean;
 };

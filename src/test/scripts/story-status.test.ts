@@ -26,6 +26,17 @@ describe('패키지 스토리의 상태 태그', () => {
     ]);
   });
 
+  it('부품이 아닌 문서 페이지는 세지 않는다', () => {
+    const docs = {
+      type: 'docs' as const,
+      importPath: './packages/ui/src/getting-started.mdx',
+      name: 'Docs',
+      tags: ['dev', 'unattached-mdx'],
+    };
+
+    expect(checkStoryStatus({ entries: { docs } })).toEqual({ checked: 0, problems: [] });
+  });
+
   it('앱 스토리는 세지 않는다', () => {
     expect(check(['dev'], './src/shared/ui/tokens/DesignTokens.stories.tsx')).toEqual({
       checked: 0,

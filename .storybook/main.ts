@@ -1,6 +1,8 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 import path from 'path';
+import remarkGfm from 'remark-gfm';
 import { fileURLToPath } from 'url';
+import { DOCGEN_OPTIONS } from '../scripts/lib/story-docs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -10,15 +12,30 @@ const config: StorybookConfig = {
   stories: [
     '../src/**/*.mdx',
     '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
+    '../packages/ui/src/**/*.mdx',
     '../packages/ui/src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
   ],
   addons: [
     '@chromatic-com/storybook',
     '@storybook/addon-vitest',
     '@storybook/addon-a11y',
-    '@storybook/addon-docs',
+    {
+      name: '@storybook/addon-docs',
+      options: {
+        // MDX에서 표를 쓰려면 필요하다(https://storybook.js.org/docs/writing-docs/mdx#markdown-tables-arent-rendering-correctly)
+        mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } },
+      },
+    },
   ],
   framework: '@storybook/react-vite',
+  typescript: {
+    // 기본값(react-docgen)은 cva로 만든 variant의 선택지를 string으로만 보여 준다
+    reactDocgen: 'react-docgen-typescript',
+    reactDocgenTypescriptOptions: {
+      ...DOCGEN_OPTIONS,
+      tsconfigPath: path.resolve(__dirname, 'tsconfig.docgen.json'),
+    },
+  },
   viteFinal: async (config) => {
     if (config.resolve) {
       config.resolve.alias = {

@@ -1,0 +1,7 @@
+/* 문서 페이지의 바탕은 다크 토글과 상관없이 흰색이라, 다크에서는 예제 칸이라도 앱 바탕색으로 칠한다. 칠하지 않으면 바탕이
+   없는 버튼이나 글자가 흰 바탕에 흰 글자로 보인다. .docs-story는 Storybook이 예제 칸에 붙이는 클래스다.
+   Tailwind 테마 변수가 아니라 그것이 가리키는 변수를 적는다 - 테마 변수를 적으면 앱 빌드의 Tailwind가 이 파일을 훑다가
+   그 변수를 쓰는 줄로 알고 앱 CSS에 선언을 더한다 */
+.dark .docs-story {
+  background: var(--bui-color-bg-layer-basement);
+}

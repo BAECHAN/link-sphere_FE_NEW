@@ -11,12 +11,32 @@ import {
 import { FormField } from '@baechan/ui/elements/form/_base/FormField';
 
 export interface FormInputProps extends React.ComponentProps<'input'> {
+  /** 폼에서 이 칸을 가리키는 이름이에요. 입력칸의 `id`로도 써요. */
   name: string;
+  /** 입력칸 위의 이름표예요. 누르면 입력칸으로 초점이 가요. */
   label?: string;
+  /** 입력칸 아래의 안내 글이에요. 검증 오류가 있으면 그 자리에 오류 글이 대신 나와요. */
   description?: string;
+  /**
+   * 안내 글의 종류를 정해요. `success`는 확인이 끝났음을 초록색으로 알려요.
+   * @default default
+   */
   descriptionVariant?: 'default' | 'success';
+  /**
+   * 안내 글이 없을 때도 한 줄 높이를 비워 둬요. 글이 나타날 때 아래 요소가 밀리지 않아요.
+   * @default false
+   */
   reserveDescriptionSpace?: boolean;
+  /**
+   * 값이 있을 때 입력칸 오른쪽에 지우기 버튼을 보여요.
+   * @default false
+   */
   enableClear?: boolean;
+  /**
+   * 꼭 적어야 하는 칸임을 알려요. 이름표 옆에 별표가 붙어요. 값이 있는지 확인하는 일은 폼의 검증 규칙이 맡아요.
+   * @default false
+   */
+  required?: boolean;
 }
 
 // 값은 register로 DOM이 들고 있어 입력할 때마다 다시 그려지지 않는다 - RHF FAQ가 ref가 닿는 네이티브 입력에

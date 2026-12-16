@@ -1984,7 +1984,7 @@ a11y 12건, e2e 3건).
 
 - **원인**: 다크 토글은 `<html>`에 `dark` 클래스를 붙여 우리 토큰만 바꾼다(`.storybook/preview.tsx`의 `withTheme`). 문서 페이지의
   바탕은 Storybook 테마가 칠해 늘 흰색이고, 우리가 넣은 글자는 `body`의 글자색을 물려받는다.
-- **고침**: 설명 글자를 Storybook 테마의 글자색으로 칠했다(`.storybook/StatusDocsPage.tsx`의 `useTheme`).
+- **고침**: 설명 글자를 Storybook 테마의 글자색으로 칠했다(`.storybook/ComponentStatus.tsx`의 `useTheme`).
 - **남는 것**: 문서 페이지에 우리 글자색을 쓰는 요소를 더하면 같은 일이 생긴다. 검사로는 막지 않으니 다크로 바꿔 눈으로 본다.
 
 ### raw 팔레트 클래스가 공용 UI에 남아 있었다 (2026-09-09)
