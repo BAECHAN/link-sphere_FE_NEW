@@ -65,7 +65,7 @@ import { UiTextsProvider } from '@baechan/ui/texts/UiTextsProvider';
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
       <UiTextsProvider texts={KO_UI_TEXTS}>
         <TooltipProvider>
           {children}
@@ -79,7 +79,9 @@ export function Providers({ children }: { children: ReactNode }) {
 
 - **`UiTextsProvider`는 꼭 필요합니다.** "닫기"처럼 부품이 스스로 보여 주는 글자를 여기서 받습니다. 없으면 글자가 필요한 부품이
   오류를 냅니다. 한국어 묶음 `KO_UI_TEXTS`를 넘기거나, `@baechan/ui/texts/ui-texts`의 `UiTexts` 타입에 맞춰 직접 적습니다.
-- **어두운 테마**는 `<html>`에 `dark` 클래스가 있을 때 켜집니다. 위의 `attribute="class"`가 그 클래스를 붙입니다.
+- **위 예시는 늘 밝은 테마입니다.** 앱의 화면도 어두운 테마를 갖췄다면 `defaultTheme="system" enableSystem`으로 바꿉니다. 컴퓨터
+  설정에 따라 `<html>`에 `dark` 클래스가 붙고 부품이 어두워집니다. 갖추지 않은 앱에서 켜면 바탕은 밝은데 글자만 밝아져 안 보일 수
+  있습니다.
 
 ### 3. 부품 쓰기
 
@@ -104,6 +106,55 @@ export function SaveButton() {
 | `@baechan/ui/texts/*`                 | 부품이 스스로 보여 주는 글자의 묶음과 Provider    |
 | `@baechan/ui/tokens`                  | 토큰 이름과 값                                    |
 | `@baechan/ui/styles.css`              | 토큰과 애니메이션 CSS                             |
+
+### 4. 앱에 맞추기
+
+**포인트 색**은 CSS 변수 네 개로 바꿉니다. 위 1번의 `@import` 아래에 적습니다.
+
+```css
+:root {
+  --bui-color-bg-brand-solid: #1d4ed8; /* 주 버튼처럼 채운 바탕 */
+  --bui-color-fg-on-brand-solid: #ffffff; /* 그 바탕 위의 글자 */
+  --bui-color-fg-brand: #1d4ed8; /* 링크와 선택된 메뉴의 글자 */
+  --bui-color-stroke-brand-solid: #1d4ed8; /* 강조하는 테두리 */
+}
+```
+
+- 바탕과 그 위 글자의 대비는 4.5 이상이어야 합니다. 부품이 대신 확인해 주지 않습니다.
+- 어두운 테마도 쓴다면 `.dark`에도 네 개를 적습니다. 적지 않으면 어두운 테마에서도 `:root`의 색이 쓰입니다.
+- `Tooltip`의 바탕도 이 색을 따릅니다.
+
+**부품이 보여 주는 글자**는 한국어 묶음에서 바꿀 것만 덮어씁니다. 컴포넌트 밖에 두고 `UiTextsProvider`의 `texts`로 넘깁니다.
+
+```tsx
+import { KO_UI_TEXTS } from '@baechan/ui/texts/ko-ui-texts';
+import type { UiTexts } from '@baechan/ui/texts/ui-texts';
+
+const UI_TEXTS: UiTexts = {
+  ...KO_UI_TEXTS,
+  backToTopButton: { ...KO_UI_TEXTS.backToTopButton, label: '처음으로' },
+};
+```
+
+- 어느 글자가 어느 자리인지는 `@baechan/ui/texts/ui-texts`의 `UiTexts` 타입에 있습니다. 여기서 바꾸면 그 글자를 쓰는 부품이 모두
+  바뀝니다. 예를 들어 `input.clear`는 지우기 버튼이 있는 입력칸 전부의 글자입니다.
+- 예시처럼 `: UiTexts`를 적어 두면 잘못 적은 자리를 타입 검사가 잡습니다. 빼면 오류 없이 원래 글자가 그대로 나옵니다.
+
+**색 이름**은 `bg-bg-neutral-muted`, `text-fg-critical`처럼 정해진 것만 있습니다. 없는 이름을 적으면 오류 없이 색만 빠집니다. 전체
+목록은 패키지 안의 `node_modules/@baechan/ui/dist/docs/colors.md`와
+[공개 주소](https://baechan.github.io/link-sphere_FE_NEW/ui/colors.md)에 있습니다.
+
+### 5. 이미 Radix를 쓰고 있다면
+
+창·메뉴·고르기 상자는 [Radix](https://www.radix-ui.com/primitives)로 만들었습니다. 프로젝트에 옛 버전의 Radix가 묶여 있으면 같은
+모듈이 여러 벌 깔려 **창 안의 메뉴가 열리지 않거나 화면이 눌리지 않을 수 있습니다.** 설치한 뒤 확인합니다.
+
+```bash
+npm ls @radix-ui/react-dismissable-layer   # pnpm은 pnpm why
+```
+
+버전이 둘 이상 나오면 프로젝트가 직접 설치한 Radix 패키지를 최신으로 올립니다(예: `npm install @radix-ui/react-dialog@latest`).
+npm에서는 버전이 같아도 `deduped` 표시가 없는 줄이 둘 이상이면 여러 벌입니다.
 
 ## AI 도구에 알려 주기
 

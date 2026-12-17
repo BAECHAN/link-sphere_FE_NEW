@@ -10,7 +10,7 @@
 > 이유, 부품의 속성 이름과 `className`을 어떻게 맞추는지, 어느 부품이 `ref`와 나머지 속성을 받는지, 지금 부품이 어느 분류에
 > 속하는지 안다.
 >
-> **마지막 검토**: 2026-12-17 (§1.5의 포장본 명령·묶음 목록·검사, "AI가 읽을 글", 예제 앱 CI 조건과 §4만. 2026-12-16에는 §1.5의 원본 수와 묶음 목록, §1.5의 패키지 이름 "다시 볼 조건"과 게시 서술, §4의 부품 문서·배지 자리·`Ready` 전환, §1과 §1.5의 공개 경로만. 2026-12-15에는 범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
+> **마지막 검토**: 2026-12-17 (§1.5의 포장본 명령·묶음 목록·검사, Radix 버전, "AI가 읽을 글", 예제 앱 CI 조건과 §4만. 2026-12-16에는 §1.5의 원본 수와 묶음 목록, §1.5의 패키지 이름 "다시 볼 조건"과 게시 서술, §4의 부품 문서·배지 자리·`Ready` 전환, §1과 §1.5의 공개 경로만. 2026-12-15에는 범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
 
 **읽는 법**
 
@@ -605,12 +605,13 @@ pnpm build:example   # 위를 마친 뒤 예제 앱에 다시 깔고 빌드한�
 - **`'use client'`는 빌드가 붙인다.** 원본이 `.tsx`인 55개(부품 54개와 문구 Provider)의 첫 줄에만 붙는다. 보조 함수·레시피·토큰 목록·문구
   데이터(`.ts`)에 붙이면 서버 컴포넌트가 그 값을 읽지 못한다. 소스에 적으면 ESLint `custom-design-system/no-use-client`가 막는다. 대가로
   훅이 없는 `Button`도 클라이언트 부품이 된다.
-- **묶음에 드는 것**: `dist`, `src/styles`(`files`)와 `package.json`, `README.md`, `CHANGELOG.md`, `LICENSE`, `NOTICE`다(1.0.0은 파일 217개). 1.1.0부터 `dist/docs`에 [AI가 읽을 글](#ai가-읽을-글) 56개가 함께 든다. `pnpm pack`이 `exports`를 `publishConfig.exports`로 바꿔 싣는다.
+- **묶음에 드는 것**: `dist`, `src/styles`(`files`)와 `package.json`, `README.md`, `CHANGELOG.md`, `LICENSE`, `NOTICE`다(1.0.0은 파일 217개). 1.1.0부터 `dist/docs`에 [AI가 읽을 글](#ai가-읽을-글)이 함께 든다(57개, 2026-12-17). `pnpm pack`이 `exports`를 `publishConfig.exports`로 바꿔 싣는다.
   원본이 묶음에 없어 `@baechan/source`를 남기면 없는 파일을 가리키기 때문이다.
 - **검사**(`packages/ui/scripts/check-dist.js`): ① 원본마다 JS와 타입이 있고 남는 파일이 없는지 ② `'use client'`가 `.tsx`에만 있는지
   ③ 외부 import가 모두 선언됐는지 ④ `exports`가 가리키는 파일이 있는지 ⑤ `publishConfig.exports`가 `exports`에서 개발용 조건과 이
   저장소만 쓰는 경로를 뺀 것인지 ⑥ 포장본이 자기 패키지 이름으로 가져오는 경로가 모두 열려 있는지(닫혀 있으면 설치한 쪽에서 그 타입을
-  찾지 못한다) ⑦ 부품마다 AI가 읽을 글이 있고 목차와 글 안의 링크가 모두 열리는지. 이어서 [publint](https://publint.dev)(패키지 설정)와 [attw](https://github.com/arethetypeswrong/arethetypeswrong.github.io)(타입
+  찾지 못한다) ⑦ 부품마다 AI가 읽을 글이 있고 목차와 글 안의 링크가 모두 열리는지 ⑧ 창·메뉴·고르기 상자가 함께 쓰는
+  `@radix-ui/react-dismissable-layer`가 한 벌이고 범위로 적혔는지([아래](#radix-부품의-버전을-범위로-적는-이유)). 이어서 [publint](https://publint.dev)(패키지 설정)와 [attw](https://github.com/arethetypeswrong/arethetypeswrong.github.io)(타입
   해석)가 묶음 파일을 본다.
 - **공개 경로를 더할 때**는 `exports`와 `publishConfig.exports`를 함께 고친다. 한쪽만 고치면 ⑤가 실패한다. `lib`의 파일을 밖에 열 때는
   `check-dist.js`의 `OPENED_FILES`와 `publishConfig.exports`에 그 파일을 더한다. 한 번 연 경로는 주 버전을 올려야 닫을 수 있다
@@ -620,6 +621,36 @@ pnpm build:example   # 위를 마친 뒤 예제 앱에 다시 깔고 빌드한�
 `react-hook-form`·`next-themes`를 설치하고 `globals.css`에 패키지 CSS 한 줄을 더하자, `transpilePackages` 없이 서버 컴포넌트에서
 `Button`이 그려졌다. 네 종류의 배경·높이·여백·반경 계산값이 예제 앱과 같다. 프로젝트는 커밋하지 않았다.
 
+#### Radix 부품의 버전을 범위로 적는 이유
+
+2026-12-17에 정했다(사용자 결정). 창(`Dialog`·`AlertDialog`)·메뉴·고르기 상자·툴팁은 열린 순서를
+`@radix-ui/react-dismissable-layer` 한 모듈 안에서 함께 기억한다. 이 모듈이 여러 벌 깔리면 서로의 순서를 모른다. 버전이 같아도 폴더가
+다르면 따로 동작한다.
+
+- **겪은 일**: 1.1.0을 다른 프로젝트에 새로 설치하자 창은 1.2.1, 메뉴와 고르기 상자는 1.2.4를 썼다. 창 안의 메뉴가 열리지 않았고, 창
+  안의 고르기 상자를 Esc로 닫으면 창까지 닫히면서 화면 전체가 눌리지 않았다.
+- **까닭**: Radix 패키지끼리는 정확한 버전으로 묶여 있는데, 우리 `package.json`에는 정확한 버전과 범위(`^`)가 섞여 있었다. `.npmrc`의
+  `save-exact=true` 때문에 `pnpm add`가 정확한 버전을 적는다. 이 앱과 예제 앱은 잠금 파일(`pnpm-lock.yaml`)이 한 벌로 묶어 줘
+  드러나지 않았다.
+- **지금**: 모두 범위로 적고, 이 저장소의 Radix도 함께 최신으로 올렸다. ⑧이 정확한 버전으로 적은 것과 이 저장소에 두 벌 깔린 것을
+  막는다. `pnpm add`로 Radix를 더하면 `^`를 손으로 붙인다.
+- **비교한 것** (npm으로 설치해 이 모듈의 폴더를 셌다. 2026-12-17)
+
+  | 설치하는 프로젝트              | 모두 정확한 버전                                | 모두 범위 |
+  | ------------------------------ | ----------------------------------------------- | --------- |
+  | Radix 없음                     | 한 벌                                           | 한 벌     |
+  | 최신 `react-popover`를 먼저 씀 | 갈라짐. 브라우저에서 위의 "겪은 일"이 다시 났다 | 한 벌     |
+  | `react-dialog` 1.3.1로 묶음    | 한 벌                                           | 갈라짐    |
+  | `react-dialog` 1.1.14로 묶음   | 갈라짐                                          | 갈라짐    |
+
+  정확한 버전으로 적으면, Radix가 새로 나올 때마다 우리가 따라 올리지 않는 한 최신 Radix를 쓰는 프로젝트에서 깨진다. 공개 패키지인 `@radix-ui/themes`, `cmdk`, `vaul`도 범위로
+  적는다(`npm view <패키지> dependencies`). Radix를 우리 패키지 안에 넣는 안은, 이미 Radix를 쓰는 앱이 같은 코드를 두 번 받고 그 앱의
+  창과 우리 메뉴가 서로를 몰라서 고르지 않았다.
+
+- **남는 경우**: 옛 Radix를 묶어 둔 프로젝트에서는 갈라진다. README "이미 Radix를 쓰고 있다면"에 확인하는 명령과 푸는 법을 적었다.
+  위 표의 아래 두 줄은 `react-dialog`를 최신으로 올리자 한 벌이 됐다. 나중에 나온 Radix가 동작을 바꾸면 우리 검사보다 쓰는 쪽에 먼저
+  닿는다.
+
 #### AI가 읽을 글
 
 다른 프로젝트의 AI 도구가 부품을 찾아 쓰게, 부품 문서(`.mdx`)를 글(`.md`)로 바꿔 패키지에 넣는다(2026-12-17, 디자인 시스템 7단계).
@@ -627,12 +658,14 @@ pnpm build:example   # 위를 마친 뒤 예제 앱에 다시 깔고 빌드한�
 
 ```mermaid
 flowchart LR
-    doc["부품 문서 .mdx<br/>스토리 .stories.tsx<br/>속성 주석"] -- "scripts/generate-ui-docs.js" --> out["llms.txt(목차)<br/>부품별 .md 54개<br/>getting-started.md(README)"]
+    doc["부품 문서 .mdx<br/>스토리 .stories.tsx<br/>속성 주석<br/>토큰 목록"] -- "scripts/generate-ui-docs.js" --> out["llms.txt(목차)<br/>부품별 .md 54개<br/>getting-started.md(README)<br/>colors.md(색 이름)"]
     out -- "pnpm pack:ui" --> pack["packages/ui/dist/docs<br/>npm 패키지"]
     out -- "deploy-storybook.yml" --> pages["공개 주소 /ui/llms.txt"]
 ```
 
 - **`llms.txt`** 는 AI가 읽는 목차 파일이다([형식](https://llmstxt.org/)). 부품마다 링크와 소개 첫 문장이 있다.
+- **`colors.md`** 는 쓸 수 있는 색 클래스의 목록이다(2026-12-17). 생성된 토큰 목록에서 만든다. 다른 프로젝트에서 글만 보고 부품을 바꿀 때 없는
+  색 이름을 짐작해 썼고, 오류 없이 색만 빠져서 더했다.
 - **바꾸는 것**(`scripts/lib/ui-docs.js`): 미리보기(`<Canvas>`)는 그 스토리의 코드로, 속성 표(`<ArgTypes>`)는 표로, 다른 부품으로
   가는 Storybook 링크는 상대 링크로 바꾼다. 코드에는 쓰인 import와 예제 부품까지 넣고, 주석·`play`·기본값을 다시 적은 속성은 뺀다.
   나머지 글은 그대로 둔다.

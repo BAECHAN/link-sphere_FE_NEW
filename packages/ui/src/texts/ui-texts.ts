@@ -10,16 +10,17 @@
  */
 export interface UiTexts {
   common: {
-    // Dialog, AlertDialog, ImageViewer, 토스트의 닫기 버튼
+    /** Dialog, AlertDialog, ImageViewer, 토스트의 닫기 버튼 */
     close: string;
   };
   alertDialog: {
     confirm: string;
     cancel: string;
-    // 제목 없는 확인창의 접근 이름 - 화면에는 안 보인다
+    /** 제목 없는 확인창의 접근 이름 - 화면에는 안 보인다 */
     fallbackTitle: string;
   };
   input: {
+    /** 지우기 버튼 - SearchInput, FormInput도 이 글자를 쓴다 */
     clear: string;
   };
   passwordInput: {
@@ -43,20 +44,20 @@ export interface UiTexts {
   dropTargetOverlay: {
     message: string;
   };
-  // 목록 끝에서 다음 묶음을 받지 못했을 때
+  /** 목록 끝에서 다음 묶음을 받지 못했을 때 */
   loadMoreError: {
     failed: string;
     retry: string;
   };
   imageViewer: {
-    // 확대 창의 접근 이름과 설명 - 화면에는 안 보인다
+    /** 확대 창의 접근 이름과 설명 - 화면에는 안 보인다 */
     title: string;
     description: string;
     prev: string;
     next: string;
   };
   toaster: {
-    // 토스트가 뜨는 영역의 접근 이름 - 화면에는 안 보인다
+    /** 토스트가 뜨는 영역의 접근 이름 - 화면에는 안 보인다 */
     region: string;
   };
 }

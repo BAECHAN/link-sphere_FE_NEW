@@ -255,11 +255,30 @@ const GROUP = {
   exports: [],
 };
 
+const TOKENS = [
+  {
+    id: 'color.bg.warning-solid',
+    group: 'color',
+    name: 'bg-warning-solid',
+    cssVar: '--bui-color-bg-warning-solid',
+    description: '주의 채움. 값을 정한 근거는 따로 있다.',
+  },
+  {
+    id: 'color.stroke.neutral-weak',
+    group: 'color',
+    name: 'stroke-neutral-weak',
+    cssVar: '--bui-color-stroke-neutral-weak',
+    description: '구분선.',
+  },
+  { id: 'palette.white', group: 'palette', name: 'white', cssVar: '--white', description: null },
+];
+
 const build = (mdx = MDX) =>
   buildUiDocs({
     components: [{ path: 'atoms/button', mdx, story: STORY, exports: [BUTTON] }, GROUP],
     readme: '# 시작하기\n',
     publicPaths: ['./atoms/*', './lib/toast/toast'],
+    tokens: TOKENS,
     format,
   });
 
@@ -303,6 +322,7 @@ import { Button } from '@baechan/ui/atoms/button';
     expect([...files.keys()]).toEqual([
       'llms.txt',
       'getting-started.md',
+      'colors.md',
       'atoms/button.md',
       'elements/form/Group.md',
     ]);
@@ -313,6 +333,15 @@ import { Button } from '@baechan/ui/atoms/button';
       '- [Group](elements/form/Group.md): Button을 묶어요.\n'
     );
     expect(files.get('getting-started.md')).toBe('# 시작하기\n');
+  });
+
+  it('색 이름 목록에는 의미 색만 클래스 이름과 쓰는 곳 한 문장으로 적는다', async () => {
+    const colors = (await build()).get('colors.md');
+
+    expect(colors?.split('\n').filter((line) => line.startsWith('| `'))).toEqual([
+      '| `bg-bg-warning-solid` | `--bui-color-bg-warning-solid` | 주의 채움. |',
+      '| `border-stroke-neutral-weak` | `--bui-color-stroke-neutral-weak` | 구분선. |',
+    ]);
   });
 
   it.each([
@@ -381,6 +410,7 @@ import { toast } from '@baechan/ui/lib/toast/toast';
         ],
         readme: '# 시작하기\n',
         publicPaths: ['./atoms/*', './lib/toast/toast'],
+        tokens: TOKENS,
         format,
       });
 
