@@ -1,6 +1,13 @@
 import { Unstyled, useOf } from '@storybook/addon-docs/blocks';
 import { useTheme } from 'storybook/theming';
 import { Badge } from '@baechan/ui/atoms/badge';
+import { STATUS_INFO, STATUS_TAGS } from '../scripts/lib/story-status.js';
+
+const BADGE_VARIANTS = {
+  experimental: 'outline',
+  ready: 'secondary',
+  deprecated: 'destructive',
+} as const;
 
 /**
  * 부품 문서의 제목 아래에 두는 상태 배지. 상태는 스토리의 태그에서 읽으므로 문서마다 따로 적지 않는다.
@@ -10,17 +17,21 @@ export function ComponentStatus() {
   const { preparedMeta } = useOf('meta', ['meta']);
   // 문서 페이지의 바탕은 다크 토글과 상관없이 흰색이다. 우리 글자 색을 물려받으면 다크에서 흰 바탕에 흰 글자가 된다
   const { color } = useTheme();
+  const status = STATUS_TAGS.find((tag) => preparedMeta.tags.includes(tag));
 
-  if (!preparedMeta.tags.includes('ready')) {
+  if (!status) {
     return null;
   }
 
   return (
     <Unstyled>
       <div className="mb-4 flex items-center gap-2">
-        <Badge variant="secondary">Ready</Badge>
+        {/* 배지는 테마 바탕 위에 놓이는 것으로 만든 색이다. 바탕을 깔지 않으면 다크에서 흰 페이지에 흰 글자가 된다 */}
+        <span className="inline-flex rounded-full bg-bg-layer-default">
+          <Badge variant={BADGE_VARIANTS[status]}>{STATUS_INFO[status].label}</Badge>
+        </span>
         <span className="text-sm" style={{ color: color.defaultText }}>
-          쓰던 코드가 깨지거나 모양이 달라지는 변경은 주 버전에서만 해요.
+          {STATUS_INFO[status].description}
         </span>
       </div>
     </Unstyled>

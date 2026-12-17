@@ -362,4 +362,71 @@ import { toast } from '@baechan/ui/lib/toast/toast';
 
     expect(files.get('atoms/button.md')).toContain('developer.mozilla.org');
   });
+
+  describe('상태', () => {
+    const buildWith = (
+      status: string,
+      { deprecated, label = LABEL }: { deprecated?: string; label?: typeof LABEL } = {}
+    ) =>
+      buildUiDocs({
+        components: [
+          {
+            path: 'atoms/button',
+            mdx: MDX,
+            story: STORY,
+            status,
+            exports: [{ name: 'Button', deprecated, props: [VARIANT, label] }],
+          },
+          GROUP,
+        ],
+        readme: '# 시작하기\n',
+        publicPaths: ['./atoms/*', './lib/toast/toast'],
+        format,
+      });
+
+    it('Ready는 아무것도 덧붙이지 않는다', async () => {
+      expect(await buildWith('ready')).toEqual(await build());
+    });
+
+    it('실험 부품은 제목 아래와 목차에 약속 밖이라는 것을 적는다', async () => {
+      const files = await buildWith('experimental');
+
+      expect(files.get('atoms/button.md')).toMatch(
+        /^# Button\n\n> \*\*Experimental\*\*: 아직 써 보는 중이에요\. .+\n\n누르면 동작하는/
+      );
+      expect(files.get('llms.txt')).toContain(
+        '- [Button](atoms/button.md) (Experimental): 누르면 동작하는 버튼이에요.\n'
+      );
+    });
+
+    it('폐기 예정 부품은 대신 쓸 것까지 적는다', async () => {
+      const files = await buildWith('deprecated', { deprecated: 'ActionButton을 써요.' });
+
+      expect(files.get('atoms/button.md')).toMatch(
+        /^# Button\n\n> \*\*Deprecated\*\*: 새로 쓰지 마세요\. .+ ActionButton을 써요\.\n\n누르면 동작하는/
+      );
+      expect(files.get('llms.txt')).toContain('- [Button](atoms/button.md) (Deprecated): ');
+    });
+
+    it('대신 쓸 것이 여러 줄이어도 목차에는 소개 글을 적는다', async () => {
+      const files = await buildWith('deprecated', {
+        deprecated: 'ActionButton을 써요.\n아이콘은 자식으로 넣어요.',
+      });
+
+      expect(files.get('atoms/button.md')).toContain(
+        'ActionButton을 써요. 아이콘은 자식으로 넣어요.\n\n누르면'
+      );
+      expect(files.get('llms.txt')).toContain('(Deprecated): 누르면 동작하는 버튼이에요.\n');
+    });
+
+    it('폐기 예정 속성은 속성 표에 드러난다', async () => {
+      const files = await buildWith('ready', {
+        label: { ...LABEL, description: '보일 글이에요.\n@deprecated children을 써요.' },
+      });
+
+      expect(files.get('atoms/button.md')).toContain(
+        '| 보일 글이에요. **폐기 예정**: children을 써요. |'
+      );
+    });
+  });
 });

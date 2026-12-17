@@ -1,6 +1,8 @@
 // scripts/는 tsconfig 밖 평문 JS라, src/의 테스트가 import할 때 쓰는 타입 선언(ui-docs.js와 함께 고친다)
 interface DocumentedExport {
   name: string;
+  /** 부품에 적은 `@deprecated` 뒤의 글 */
+  deprecated?: string;
   props: {
     name: string;
     type: { name: string; value?: { value: string }[] };
@@ -15,6 +17,8 @@ interface DocumentedComponent {
   path: string;
   mdx: string;
   story: string;
+  /** 스토리 meta의 상태 태그 */
+  status?: string | null;
   exports: DocumentedExport[];
 }
 

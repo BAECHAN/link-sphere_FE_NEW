@@ -3,6 +3,7 @@
 // 오류를 던진다. 단위 테스트는 src/test/scripts/ui-docs.test.ts, 배경은 docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "AI가 읽을 글".
 import path from 'node:path';
 import ts from 'typescript';
+import { STATUS_INFO } from './story-status.js';
 
 const PACKAGE = '@baechan/ui';
 
@@ -393,7 +394,7 @@ function renderProps(props) {
       `\`${name}\`${required ? ' (필수)' : ''}`,
       `\`${toCell(typeText)}\``,
       defaultValue ? `\`${toCell(String(defaultValue.value))}\`` : '-',
-      toCell(description),
+      toCell(description.replace(/^@deprecated\s*/m, '**폐기 예정**: ')),
     ];
   });
 
@@ -458,6 +459,27 @@ function findLeftovers(markdown, publicPaths) {
   return problems;
 }
 
+/** Ready가 아닌 상태. 대부분이 Ready라 다른 것만 글에 적는다 */
+const readNotice = ({ status }) => (status === 'ready' ? undefined : STATUS_INFO[status]);
+
+/** 제목 아래에 적는 상태. 폐기 예정이면 대신 쓸 것을 잇는다 */
+function renderNotice(component) {
+  const notice = readNotice(component);
+
+  if (!notice) {
+    return '';
+  }
+
+  const replacements = new Set(component.exports.map(({ deprecated }) => deprecated));
+
+  const text = [`**${notice.label}**: ${notice.description}`, ...replacements]
+    .filter(Boolean)
+    .join(' ')
+    .replace(/\s*\n\s*/g, ' ');
+
+  return `> ${text}\n\n`;
+}
+
 async function toMarkdown({ component, idToPath, publicPaths, format }) {
   const { mdx, story, exports } = component;
   const parts = splitCodeBlocks(mdx);
@@ -491,7 +513,8 @@ async function toMarkdown({ component, idToPath, publicPaths, format }) {
   const markdown = `${parts
     .join('')
     .replace(/\n{3,}/g, '\n\n')
-    .trim()}\n`;
+    .trim()
+    .replace(/^# .+\n+/, (title) => title + renderNotice(component))}\n`;
   const problems = findLeftovers(markdown, publicPaths);
 
   if (problems.length > 0) {
@@ -513,16 +536,23 @@ const readDocTitle = (markdown) => /^# (.+)$/m.exec(markdown)[1];
 
 /** 제목 아래 소개 글의 첫 문장 */
 function readSummary(markdown) {
-  const intro = markdown.replace(/^# .+\n+/, '').split('\n')[0];
+  const intro = markdown.replace(/^# .+\n+(?:> .+\n+)?/, '').split('\n')[0];
 
   return /^.+?[.!?](?=\s|$)/.exec(intro.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'))?.[0] ?? intro;
 }
 
-function renderIndex(files) {
+function renderIndex(files, components) {
+  const notices = new Map(
+    components.map((component) => [`${component.path}.md`, readNotice(component)])
+  );
   const sections = SECTIONS.map(({ folder, title }) => {
     const links = [...files]
       .filter(([file]) => file.startsWith(`${folder}/`))
-      .map(([file, text]) => `- [${readDocTitle(text)}](${file}): ${readSummary(text)}`);
+      .map(([file, text]) => {
+        const notice = notices.get(file);
+
+        return `- [${readDocTitle(text)}](${file})${notice ? ` (${notice.label})` : ''}: ${readSummary(text)}`;
+      });
 
     return `## ${title}\n\n${links.join('\n')}`;
   });
@@ -575,5 +605,9 @@ export async function buildUiDocs({ components, readme, publicPaths, format }) {
     throw new Error(problems.join('\n'));
   }
 
-  return new Map([['llms.txt', renderIndex(docs)], ['getting-started.md', readme], ...docs]);
+  return new Map([
+    ['llms.txt', renderIndex(docs, components)],
+    ['getting-started.md', readme],
+    ...docs,
+  ]);
 }

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { withCustomConfig } from 'react-docgen-typescript';
 import { DOCGEN_OPTIONS } from './story-docs.js';
+import { readStatus } from './story-status.js';
 
 export const UI_SOURCE = 'packages/ui/src';
 const STORY = '.stories.tsx';
@@ -29,14 +30,21 @@ export function readUiComponents() {
 
   return names.map((name) => {
     const doc = path.join(UI_SOURCE, `${name}.mdx`);
+    const story = fs.readFileSync(path.join(UI_SOURCE, `${name}${STORY}`), 'utf8');
 
     return {
       path: name,
       mdx: fs.existsSync(doc) ? fs.readFileSync(doc, 'utf8') : null,
-      story: fs.readFileSync(path.join(UI_SOURCE, `${name}${STORY}`), 'utf8'),
+      story,
+      status: readStatus(story),
       exports: parsed
         .filter(({ filePath }) => path.resolve(filePath) === path.resolve(UI_SOURCE, `${name}.tsx`))
-        .map(({ displayName, props }) => ({ name: displayName, props: Object.values(props) })),
+        .map(({ displayName, tags, props }) => ({
+          name: displayName,
+          // 부품에 적은 `@deprecated` 뒤의 글. 주석이 없으면 undefined다
+          deprecated: tags?.deprecated,
+          props: Object.values(props),
+        })),
     };
   });
 }
