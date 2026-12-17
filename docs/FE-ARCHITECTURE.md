@@ -1706,7 +1706,10 @@ features·widgets에는 지금 스토리가 없다 — 하나뿐이던 `Widgets/
 - 글은 해요체로 쓰고, 예제 글자는 한국어로 쓴다.
 - 문서를 쓴 부품의 스토리에서는 `autodocs` 태그를 뺀다. 둘 다 있으면 Storybook이 색인 오류를 낸다(설치본 10.6.9). 앱 쪽 스토리는
   지금처럼 `autodocs`로 자동 문서를 만든다.
-- CI가 `scripts/check-story-docs.js`로 문서가 있는지, 절이 순서대로 있는지, 부품이 정한 속성마다 설명이 있는지 본다. 글 내용이
+- "접근성" 절에 키보드 동작을 새로 적으면 그것을 확인하는 테스트도 함께 둔다. 스토리의 `play`, 단위 테스트, `e2e` 중 어디에 둘지는 [`TESTING.md`](./TESTING.md) "부품의
+  동작은 어디서 확인하는가"에서 정한다.
+- CI가 `scripts/check-story-docs.js`로 문서가 있는지, 절이 순서대로 있는지, 문서가 쓰는 이름을 `import`했는지, 부품이 정한
+  속성마다 설명이 있는지 본다. `import`가 빠져도 Storybook 빌드는 통과하고 문서를 열 때만 오류 화면이 나온다. 글 내용이
   맞는지는 보지 못한다.
 - 시작하기 문서(`packages/ui/src/getting-started.mdx`)는 패키지 README를 읽어 보여 준다. 설치 방법은 README만 고친다.
 

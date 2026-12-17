@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor, within } from 'storybook/test';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -45,6 +46,25 @@ export const Default: Story = {
       </DropdownMenuContent>
     </DropdownMenu>
   ),
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: '글 메뉴' });
+
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+
+    for (const key of ['{Enter}', ' ', '{ArrowDown}']) {
+      await userEvent.keyboard(key);
+
+      const first = await within(document.body).findByRole('menuitem', { name: '수정' });
+
+      await waitFor(() => expect(first).toHaveFocus());
+
+      // 다음 키는 메뉴가 닫히고 버튼이 다시 초점을 받은 뒤에 눌러야 한다
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(within(document.body).queryByRole('menu')).toBeNull());
+      await waitFor(() => expect(trigger).toHaveFocus());
+    }
+  },
 };
 
 export const Groups: Story = {
@@ -80,6 +100,24 @@ export const Groups: Story = {
       </DropdownMenuContent>
     </DropdownMenu>
   ),
+  // 가운데의 막힌 항목은 화살표로 오갈 때 모두 건너뛴다
+  play: async ({ canvas, userEvent }) => {
+    canvas.getByRole('button', { name: '폴더 메뉴' }).focus();
+    await userEvent.keyboard('{Enter}');
+
+    const item = (name: RegExp) => within(document.body).getByRole('menuitem', { name });
+
+    await waitFor(() => expect(item(/이름 바꾸기/)).toHaveFocus());
+
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(item(/복제/)).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(item(/삭제/)).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(item(/복제/)).toHaveFocus();
+  },
 };
 
 export const SubMenu: Story = {
@@ -114,6 +152,25 @@ export const SubMenu: Story = {
       </DropdownMenuContent>
     </DropdownMenu>
   ),
+  play: async ({ canvas, userEvent }) => {
+    canvas.getByRole('button', { name: '더 보기' }).focus();
+    await userEvent.keyboard('{Enter}');
+
+    const body = within(document.body);
+    const share = await body.findByRole('menuitem', { name: '공유' });
+
+    await waitFor(() => expect(body.getByRole('menuitem', { name: '수정' })).toHaveFocus());
+
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(share).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => expect(body.getByRole('menuitem', { name: '주소 복사' })).toHaveFocus());
+
+    await userEvent.keyboard('{ArrowLeft}');
+    await waitFor(() => expect(share).toHaveFocus());
+    await expect(share).toHaveAttribute('aria-expanded', 'false');
+  },
 };
 
 const DropdownMenuCheckboxesComponent = () => {

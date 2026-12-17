@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor } from 'storybook/test';
 import { FormProvider, useController, useForm } from 'react-hook-form';
 import { FormField } from '@baechan/ui/elements/form/FormField';
 import {
@@ -71,7 +72,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('combobox', { name: '폴더' });
+
+    // Select는 이름표를 누르면 초점을 받으면서 목록까지 연다
+    await userEvent.click(canvas.getByText('폴더'));
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
 
 export const WithDescription: Story = {
   args: {

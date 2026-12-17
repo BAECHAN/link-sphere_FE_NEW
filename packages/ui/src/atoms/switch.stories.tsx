@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect } from 'storybook/test';
 import { Label } from '@baechan/ui/atoms/label';
 import { Switch } from '@baechan/ui/atoms/switch';
 
@@ -34,6 +35,21 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: (args) => <SwitchWithState {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole('switch', { name: '푸시 알림 받기' });
+
+    await userEvent.tab();
+    await expect(toggle).toHaveFocus();
+
+    await userEvent.keyboard(' ');
+    await expect(toggle).toBeChecked();
+
+    await userEvent.keyboard('{Enter}');
+    await expect(toggle).not.toBeChecked();
+
+    await userEvent.click(canvas.getByText('푸시 알림 받기'));
+    await expect(toggle).toBeChecked();
+  },
 };
 
 export const Checked: Story = {

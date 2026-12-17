@@ -205,6 +205,15 @@ describe('DialogContent — dismissOnOutsideClick', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it('한글 조합 중인 ESC는 무시한다', async () => {
+    const onOpenChange = renderDialog();
+    await waitForOutsideListener();
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape', isComposing: true });
+
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+  });
+
   it('기본값(true)은 가드 시간이 지난 뒤의 바깥 클릭으로 닫힌다', async () => {
     const onOpenChange = renderDialog();
     await waitForOutsideListener();

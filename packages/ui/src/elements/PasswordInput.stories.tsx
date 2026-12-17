@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect, fn } from 'storybook/test';
 import { PasswordInput } from '@baechan/ui/elements/PasswordInput';
 
 const meta = {
@@ -36,18 +37,34 @@ export const Disabled: Story = {
   },
 };
 
+const onSubmit = fn((event: React.FormEvent) => event.preventDefault());
+
 function ControlledPasswordInput() {
   const [value, setValue] = useState('');
   return (
-    <PasswordInput
-      value={value}
-      onChange={(e) => setValue(e.target.value)}
-      aria-label="새 비밀번호"
-      placeholder="눈 모양 버튼으로 보였다 가려요"
-    />
+    <form onSubmit={onSubmit}>
+      <PasswordInput
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        aria-label="새 비밀번호"
+        placeholder="눈 모양 버튼으로 보였다 가려요"
+      />
+    </form>
   );
 }
 
 export const Interactive: Story = {
   render: () => <ControlledPasswordInput />,
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByLabelText('새 비밀번호');
+
+    onSubmit.mockClear();
+    await userEvent.type(input, 'password1234');
+    await userEvent.click(canvas.getByRole('button', { name: '비밀번호 보기' }));
+
+    await expect(canvas.getByRole('button', { name: '비밀번호 숨기기' })).toBeVisible();
+    await expect(input).toHaveAttribute('type', 'text');
+    await expect(input).toHaveValue('password1234');
+    await expect(onSubmit).not.toHaveBeenCalled();
+  },
 };

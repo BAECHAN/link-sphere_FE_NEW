@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor, within } from 'storybook/test';
 import { useState } from 'react';
 import {
   Dialog,
@@ -48,6 +49,29 @@ export const Default: Story = {
       </DialogContent>
     </Dialog>
   ),
+  // Tab과 Shift+Tab으로 창 안을 한 바퀴씩 돌아도 초점이 뒤 화면으로 새지 않는다
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '프로필 고치기' }));
+
+    const dialog = await within(document.body).findByRole('dialog');
+
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
+
+    const start = document.activeElement;
+    const visited = new Set<Element | null>();
+
+    for (const shift of [false, true]) {
+      for (let i = 0; i < 4; i += 1) {
+        await userEvent.tab({ shift });
+        await expect(dialog).toContainElement(document.activeElement as HTMLElement);
+        visited.add(document.activeElement);
+      }
+
+      await expect(start).toHaveFocus();
+    }
+
+    await expect(visited.size).toBe(4);
+  },
 };
 
 function ControlledDialog() {

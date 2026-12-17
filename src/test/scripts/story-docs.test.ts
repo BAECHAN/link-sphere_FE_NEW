@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 // eslint-disable-next-line custom-import/no-relative-import-except-styles -- @/ 별칭은 src/만 가리켜 scripts/를 가리킬 수 없다
 import { checkStoryDocs, DOCGEN_OPTIONS } from '../../../scripts/lib/story-docs.js';
 
-const INTRO = `import { Meta } from '@storybook/addon-docs/blocks';
+const INTRO = `import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { Button } from './button';
+import * as Stories from './button.stories';
+
+<Meta of={Stories} />
 
 # Button
 
@@ -21,6 +26,10 @@ const SECTIONS = `
 # 코드 안의 주석은 제목이 아니다
 \`\`\`
 
+\`\`\`tsx
+<Card>보여 주기만 하는 코드는 import하지 않아도 된다</Card>
+\`\`\`
+
 ## 예제
 
 ### 종류
@@ -29,7 +38,7 @@ const SECTIONS = `
 
 ## 가이드라인
 
-- 이유 없이 막지 않아요.
+- 이유 없이 막지 않아요. 링크면 \`<Link>\`를 감싸요.
 
 ## 접근성
 
@@ -77,7 +86,7 @@ describe('공용 UI 부품 문서', () => {
   it('제목이 없거나 둘이면 알린다', () => {
     const message = 'atoms/button: 제목(# 부품 이름)이 맨 앞에 하나 있어야 합니다';
 
-    expect(check(SECTIONS).problems).toEqual([message]);
+    expect(check(DOC.replace('# Button\n', '')).problems).toEqual([message]);
     expect(check(`${DOC}\n# 또 제목\n`).problems).toEqual([message]);
   });
 
@@ -88,6 +97,27 @@ describe('공용 UI 부품 문서', () => {
     expect(check(DOC.replace('<Canvas of={Stories.Default} />', '')).problems).toEqual([
       'atoms/button: 소개 글 아래에 미리보기(<Canvas>)가 없습니다',
     ]);
+  });
+
+  it('쓰는 이름을 import하지 않았으면 이름마다 한 번씩 알린다', () => {
+    const missing = (name: string) => `atoms/button: ${name}을(를) import하지 않고 씁니다`;
+
+    expect(check(DOC.replace('ArgTypes, Canvas, Meta', 'ArgTypes, Meta')).problems).toEqual([
+      missing('Canvas'),
+    ]);
+    expect(check(DOC.replace(/^import \* as Stories.*$/m, '')).problems).toEqual([
+      missing('Stories'),
+    ]);
+    expect(check(DOC.replace(/^import { Button }.*$/m, '')).problems).toEqual([missing('Button')]);
+  });
+
+  it('여러 줄에 걸친 import와 바꿔 붙인 이름도 알아본다', () => {
+    const reformatted = DOC.replace(
+      'import { Button } from',
+      'import {\n  ButtonIcon,\n  SubmitButton as Button,\n} from'
+    );
+
+    expect(check(reformatted).problems).toEqual([]);
   });
 
   it('설명이 없는 속성을 부품 이름과 함께 알린다', () => {

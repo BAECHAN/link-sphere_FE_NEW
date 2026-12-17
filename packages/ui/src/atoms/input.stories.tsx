@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
+import { expect } from 'storybook/test';
 import { Input } from '@baechan/ui/atoms/input';
 import { Label } from '@baechan/ui/atoms/label';
 
@@ -92,6 +93,13 @@ function WithClearStory() {
 
 export const WithClear: Story = {
   render: () => <WithClearStory />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole('textbox', { name: '검색어' })).toHaveFocus();
+
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: '입력값 지우기' })).toHaveFocus();
+  },
 };
 
 // value를 받지 않는 비제어 입력(RHF register 등)은 값 유무를 hasValue로 따로 알려야 X가 보인다

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
 import { Toaster } from '@baechan/ui/atoms/sonner';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { Button } from '@baechan/ui/atoms/button';
@@ -66,6 +67,18 @@ const KINDS: ToastSample[] = [
 
 export const Kinds: Story = {
   render: () => <ToastSamples samples={KINDS} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '안내' }));
+
+    const toastMessage = await within(document.body).findByText(/다른 탭에서 로그인한 계정/);
+
+    await userEvent.keyboard('{Alt>}[KeyT]{/Alt}');
+
+    const region = within(document.body).getByRole('region', { name: /알림/ });
+
+    await expect(region).toContainElement(toastMessage);
+    await expect(region).toContainElement(document.activeElement as HTMLElement);
+  },
 };
 
 const logAction = (label: string) => ({ label, onClick: () => console.log(label) });

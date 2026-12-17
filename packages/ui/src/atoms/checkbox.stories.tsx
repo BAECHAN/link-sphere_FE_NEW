@@ -35,6 +35,21 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: (args) => <CheckboxWithState {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    const checkbox = canvas.getByRole('checkbox', { name: '약관에 동의해요' });
+
+    await userEvent.tab();
+    await expect(checkbox).toHaveFocus();
+
+    await userEvent.keyboard(' ');
+    await expect(checkbox).toBeChecked();
+
+    await userEvent.keyboard(' ');
+    await expect(checkbox).not.toBeChecked();
+
+    await userEvent.click(canvas.getByText('약관에 동의해요'));
+    await expect(checkbox).toBeChecked();
+  },
 };
 
 export const Checked: Story = {
