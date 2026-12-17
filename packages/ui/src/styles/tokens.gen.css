@@ -11,6 +11,7 @@
   --color-fg-brand: var(--bui-color-fg-brand);
   --color-fg-on-brand-solid: var(--bui-color-fg-on-brand-solid);
   --color-fg-critical: var(--bui-color-fg-critical);
+  --color-fg-critical-contrast: var(--bui-color-fg-critical-contrast);
   --color-fg-on-critical-solid: var(--bui-color-fg-on-critical-solid);
   --color-fg-informative: var(--bui-color-fg-informative);
   --color-fg-on-informative-solid: var(--bui-color-fg-on-informative-solid);
@@ -160,6 +161,7 @@
   --bui-color-palette-white-alpha-15: oklch(1 0 0 / 15%);
   --bui-color-palette-red-400: oklch(0.704 0.191 22.216);
   --bui-color-palette-red-600: oklch(0.577 0.245 27.325);
+  --bui-color-palette-red-700: oklch(0.505 0.213 27.518);
   --bui-color-palette-blue-400: oklch(0.707 0.165 254);
   --bui-color-palette-blue-600: oklch(0.575 0.233 262);
   --bui-color-palette-yellow-500: oklch(0.769 0.188 85);
@@ -171,6 +173,7 @@
   --bui-color-fg-brand: var(--bui-color-palette-gray-900);
   --bui-color-fg-on-brand-solid: var(--bui-color-palette-gray-50);
   --bui-color-fg-critical: var(--bui-color-palette-red-600);
+  --bui-color-fg-critical-contrast: var(--bui-color-palette-red-700);
   --bui-color-fg-on-critical-solid: var(--bui-color-palette-white);
   --bui-color-fg-informative: var(--bui-color-palette-blue-600);
   --bui-color-fg-on-informative-solid: var(--bui-color-palette-white);
@@ -208,6 +211,7 @@
   --bui-color-fg-brand: var(--bui-color-palette-gray-200);
   --bui-color-fg-on-brand-solid: var(--bui-color-palette-gray-900);
   --bui-color-fg-critical: var(--bui-color-palette-red-400);
+  --bui-color-fg-critical-contrast: var(--bui-color-palette-red-400);
   --bui-color-fg-on-critical-solid: var(--bui-color-palette-gray-950);
   --bui-color-fg-informative: var(--bui-color-palette-blue-400);
   --bui-color-fg-on-informative-solid: var(--bui-color-palette-gray-950);

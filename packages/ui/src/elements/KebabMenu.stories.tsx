@@ -47,10 +47,6 @@ export const Default: Story = {
 
     await userEvent.keyboard('{ArrowDown}');
     await expect(within(document.body).getByRole('menuitem', { name: '삭제' })).toHaveFocus();
-
-    // 밝은 테마에서 초점이 간 빨간 항목은 글자 대비가 4.0이라(기준 4.5) 동작 뒤의 접근성 검사에 걸린다.
-    // 색을 고치면 이 줄을 지운다
-    await userEvent.keyboard('{ArrowUp}');
   },
 };
 

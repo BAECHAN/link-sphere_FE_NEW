@@ -221,7 +221,7 @@ sequenceDiagram
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------- |
 | 등록부 타입 | 훅의 인자가 `BackClosableOverlayKey`라 등록하지 않은 키는 컴파일되지 않는다                                                                                                                                       | `pnpm type-check`                           | `src/shared/config/back-closable-overlay.ts:7`  |
 | e2e 행렬    | 키를 더하고 사례를 안 적으면 컴파일되지 않는다. 사례를 적으면 데스크톱·폰 두 화면에서 검사 4개가 돈다                                                                                                             | `pnpm type-check`(`tsconfig.e2e.json`), e2e | `e2e/back-closable-overlay.cases.ts:65`, `:166` |
-| 금지 린트   | 운영 코드에서 `CloseWatcher`, `history.pushState`·`replaceState`, `popstate` 리스너를 직접 쓰는 것, `state`에 `…Open` 키를 리터럴로 적는 것(`state: { fooOpen: true }`, `<Navigate state={{ fooOpen: true }} />`) | `pnpm lint`(pre-commit, CI)                 | `eslint.config.js:100`                          |
+| 금지 린트   | 운영 코드에서 `CloseWatcher`, `history.pushState`·`replaceState`, `popstate` 리스너를 직접 쓰는 것, `state`에 `…Open` 키를 리터럴로 적는 것(`state: { fooOpen: true }`, `<Navigate state={{ fooOpen: true }} />`) | `pnpm lint`(pre-commit, CI)                 | `eslint.config.js:101`                          |
 
 행렬의 검사 4개는 이렇다 — ① 열면 칸이 하나 늘고 주소는 그대로다 ② 연 채 뒤로가기를 누르면 오버레이만 닫힌다
 ③ 화면에서 닫아도 칸이 빠진다(이어서 뒤로가기를 눌러도 한 번에 이전 화면으로 간다) ④ 닫은 뒤 앞으로 가기로 다시
@@ -298,7 +298,7 @@ React Router는 칸마다 `history.state`에 `{ usr, key, idx }`를 적는다. `
 | 폰의 검색창                   | `src/widgets/layout/navbar/hooks/useMobileSearchPanel.ts:20`(여닫기), `:29`(제출이 칸을 바꿈)                                                                                                                                  |
 | 검색창 열림만 읽는 곳         | `src/app/layouts/app-layout/AppLayout.tsx:34`, `src/features/post/create/ui/CreatePostForm.tsx:47`, `src/features/comment/create/hooks/useCommentComposer.ts:54`                                                               |
 | e2e 행렬(사례 표, 공통 검사)  | `e2e/back-closable-overlay.cases.ts:65`, `:166`                                                                                                                                                                                |
-| 금지 린트                     | `eslint.config.js:100`                                                                                                                                                                                                         |
+| 금지 린트                     | `eslint.config.js:101`                                                                                                                                                                                                         |
 | 단위 테스트용 데이터 라우터   | `src/test/utils.tsx:153`(컴포넌트), `:169`(훅)                                                                                                                                                                                 |
 | 측정                          | `scripts/back-overlay-measure/measure.mjs`                                                                                                                                                                                     |
 

@@ -75,6 +75,11 @@
         "$type": "color",
         "$value": { "colorSpace": "oklch", "components": [0.577, 0.245, 27.325] },
         "$description": "Tailwind red-600과 같은 값."
+      },
+      "700": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.505, 0.213, 27.518] },
+        "$description": "Tailwind red-700과 같은 값."
       }
     },
     "blue": {

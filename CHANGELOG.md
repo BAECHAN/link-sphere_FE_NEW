@@ -9,6 +9,16 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `shared` 밝은 테마에서 마우스를 올린 "삭제"와 좋아요의 빨간 글자가 흐리던 문제
+  <details><summary>배경·구현</summary>
+
+  글과 댓글 메뉴의 "삭제"를 고르거나 좋아요, 필터 "초기화", 폴더 고르기 창의 "북마크 제거"·"북마크 안 함"에 마우스를 올리면 빨간 글자와 바탕의 대비가 4.0~4.4로 떨어졌다(작은 글자의 기준은 4.5). 바탕이 칠해지거나, 글 좋아요처럼 글자가 옅어져서다. 이제 그동안만 더 진한 빨강을 써서 5.4~6.4다. 글 좋아요는 마우스를 올리면 흐려졌는데 반대로 진해진다. 평소 모습과 어두운 테마는 그대로다. 화면 접근성 검사가 메뉴를 열기만 하고 항목을 고르지 않아 못 잡고 있었다. 고른 상태와 마우스를 올린 상태 다섯 가지를 검사에 더했다. 함께 접근성 린트(`eslint-plugin-jsx-a11y`)를 켜서 이름 없는 이미지나 주소 없는 링크를 코드를 쓸 때 막는다. 두 안의 화면을 보고 사용자가 골랐다.
+  (`packages/ui/tokens/`(원본과 생성물), `features/post/like/ui/LikePostButton.tsx`, `features/comment/like/ui/LikeCommentButton.tsx`, `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `widgets/post/post-card/ui/PostCard.tsx`, `widgets/comment/comment-list/ui/CommentItem.tsx`, `widgets/post/post-list/ui/PostListFilter.tsx`, `e2e/page-a11y.cases.ts`, `eslint.config.js`, [PR #759](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/759))
+
+  </details>
+
 ### Security
 
 - `auth` 비밀번호를 여러 번 틀려 막히면 막힌 이유와 남은 시간을 알림

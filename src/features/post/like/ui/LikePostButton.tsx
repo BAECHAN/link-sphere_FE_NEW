@@ -31,7 +31,7 @@ export function LikePostButton({ postId, isLiked, likeCount }: LikePostButtonPro
       size="sm"
       className={cn(
         'gap-1 md:gap-1.5 h-6 md:h-8 px-2 md:px-3 text-micro md:text-sm rounded-full hover:bg-bg-layer-basement/80',
-        isLiked && 'text-fg-critical hover:text-fg-critical/80'
+        isLiked && 'text-fg-critical hover:text-fg-critical-contrast dark:hover:text-fg-critical/80'
       )}
       onClick={handleLike}
       aria-label={
