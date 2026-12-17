@@ -1,4 +1,8 @@
 ### 2026-12-17 (FE)
+- UI 접근성 개선 및 린트 설정 강화
+  - 마우스 호버 시 텍스트 대비 이슈 해결 및 접근성 린트 규칙 적용 ([#759](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/759))
+
+### 2026-12-17 (FE)
 - 인증 실패 시 차단 사유 및 잔여 시간 안내 기능 구현 ([#757](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/757))
 
 ### 2026-12-17 (FE)
