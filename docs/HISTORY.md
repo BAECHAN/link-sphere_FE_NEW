@@ -1,4 +1,9 @@
 ### 2026-12-17 (FE)
+- 배포 프로세스 안정성 강화 및 환경 변수 검증 자동화
+로그:
+- ci(shared): 필수 환경 변수가 비면 배포를 멈추고 빠뜨린 이름을 PR에서 막음 ([#765](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/765))
+
+### 2026-12-17 (FE)
 - 문서 내 파일명과 실제 파일 간의 매칭 검증을 수행하는 CI 자동화 로직 추가 ([#763](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/763))
 
 ### 2026-12-17 (FE)
