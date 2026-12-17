@@ -1,3 +1,6 @@
+### 2026-12-17 (FE)
+- 신규 설치 환경에서 메뉴 UI가 노출되지 않던 오류 수정 및 앱 최적화 가이드 추가 ([#766](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/766))
+
 ### 2026-12-17 (BE)
 - 인증 시스템 보안 강화: 비밀번호 재설정 시 기존 활성 세션이 중복 유지되던 문제 해결 및 로그아웃 처리 로직 최적화 ([#272](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/272))
 
