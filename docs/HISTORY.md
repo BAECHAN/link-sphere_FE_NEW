@@ -1,4 +1,7 @@
 ### 2026-12-17 (BE)
+- 비밀번호 보안 정책 강화: 취약한 비밀번호 설정 제한 로직 도입 ([#271](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/271))
+
+### 2026-12-17 (BE)
 - 보안 강화: 비밀번호 5회 오류 시 계정 잠금 처리 및 이메일 인증을 통한 잠금 해제 기능 구현 ([#270](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/270))
 
 ### 2026-12-17 (FE)
