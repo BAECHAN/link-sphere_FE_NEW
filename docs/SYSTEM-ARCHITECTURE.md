@@ -313,7 +313,7 @@ flowchart TB
 | ----------- | ------------------------ | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | auth        | AuthController           | AuthService                             | 서버 관리 세션(access/refresh), 로그인/회원가입 — JWT는 PR #42로 폐지                                                               |
 | post        | PostController           | PostService, PostAIService              | UrlMetadataExtractor, Jsoup, YouTube Data API                                                                                       |
-| post        | LinkPreviewController    | PostService, LinkPreviewService         | 등록 전 링크 미리보기(`GET /link-preview`, 로그인 전용). 결과를 10분 캐시해 등록 때 재사용                                          |
+| post        | LinkPreviewController    | PostService, LinkPreviewService         | 등록 전 링크 미리보기(`GET /link-preview`, 로그인 전용). 읽힌 결과만 10분 캐시해 등록 때 재사용                                     |
 | comment     | CommentController        | CommentService                          |                                                                                                                                     |
 | interaction | InteractionController    | InteractionService                      | 좋아요, 북마크                                                                                                                      |
 | interaction | BookmarkFolderController | BookmarkFolderService                   | 북마크 폴더                                                                                                                         |
