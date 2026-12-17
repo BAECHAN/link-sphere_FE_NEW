@@ -10,7 +10,7 @@
 > 이유, 부품의 속성 이름과 `className`을 어떻게 맞추는지, 어느 부품이 `ref`와 나머지 속성을 받는지, 지금 부품이 어느 분류에
 > 속하는지 안다.
 >
-> **마지막 검토**: 2026-12-16 (§1.5의 원본 수와 묶음 목록, §1.5의 패키지 이름 "다시 볼 조건"과 게시 서술, §4의 부품 문서·배지 자리·`Ready` 전환, §1과 §1.5의 공개 경로만. 2026-12-15에는 범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
+> **마지막 검토**: 2026-12-17 (§1.5의 포장본 명령·묶음 목록·검사, "AI가 읽을 글", 예제 앱 CI 조건만. 2026-12-16에는 §1.5의 원본 수와 묶음 목록, §1.5의 패키지 이름 "다시 볼 조건"과 게시 서술, §4의 부품 문서·배지 자리·`Ready` 전환, §1과 §1.5의 공개 경로만. 2026-12-15에는 범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
 
 **읽는 법**
 
@@ -595,7 +595,7 @@ flowchart LR
 #### 포장본(dist)
 
 ```bash
-pnpm pack:ui         # 포장본 빌드 → 검사 → 묶음 파일(baechan-ui.tgz) → publint·attw
+pnpm pack:ui         # 포장본 빌드 → AI가 읽을 글 만들기 → 검사 → 묶음 파일(baechan-ui.tgz) → publint·attw
 pnpm build:example   # 위를 마친 뒤 예제 앱에 다시 깔고 빌드한다. CI가 돌리는 명령
 ```
 
@@ -605,12 +605,12 @@ pnpm build:example   # 위를 마친 뒤 예제 앱에 다시 깔고 빌드한�
 - **`'use client'`는 빌드가 붙인다.** 원본이 `.tsx`인 55개(부품 54개와 문구 Provider)의 첫 줄에만 붙는다. 보조 함수·레시피·토큰 목록·문구
   데이터(`.ts`)에 붙이면 서버 컴포넌트가 그 값을 읽지 못한다. 소스에 적으면 ESLint `custom-design-system/no-use-client`가 막는다. 대가로
   훅이 없는 `Button`도 클라이언트 부품이 된다.
-- **묶음에 드는 것**: `dist`, `src/styles`(`files`)와 `package.json`, `README.md`, `CHANGELOG.md`, `LICENSE`, `NOTICE`다(1.0.0은 파일 217개). `pnpm pack`이 `exports`를 `publishConfig.exports`로 바꿔 싣는다.
+- **묶음에 드는 것**: `dist`, `src/styles`(`files`)와 `package.json`, `README.md`, `CHANGELOG.md`, `LICENSE`, `NOTICE`다(1.0.0은 파일 217개). 1.1.0부터 `dist/docs`에 [AI가 읽을 글](#ai가-읽을-글) 56개가 함께 든다. `pnpm pack`이 `exports`를 `publishConfig.exports`로 바꿔 싣는다.
   원본이 묶음에 없어 `@baechan/source`를 남기면 없는 파일을 가리키기 때문이다.
 - **검사**(`packages/ui/scripts/check-dist.js`): ① 원본마다 JS와 타입이 있고 남는 파일이 없는지 ② `'use client'`가 `.tsx`에만 있는지
   ③ 외부 import가 모두 선언됐는지 ④ `exports`가 가리키는 파일이 있는지 ⑤ `publishConfig.exports`가 `exports`에서 개발용 조건과 이
   저장소만 쓰는 경로를 뺀 것인지 ⑥ 포장본이 자기 패키지 이름으로 가져오는 경로가 모두 열려 있는지(닫혀 있으면 설치한 쪽에서 그 타입을
-  찾지 못한다). 이어서 [publint](https://publint.dev)(패키지 설정)와 [attw](https://github.com/arethetypeswrong/arethetypeswrong.github.io)(타입
+  찾지 못한다) ⑦ 부품마다 AI가 읽을 글이 있고 목차와 글 안의 링크가 모두 열리는지. 이어서 [publint](https://publint.dev)(패키지 설정)와 [attw](https://github.com/arethetypeswrong/arethetypeswrong.github.io)(타입
   해석)가 묶음 파일을 본다.
 - **공개 경로를 더할 때**는 `exports`와 `publishConfig.exports`를 함께 고친다. 한쪽만 고치면 ⑤가 실패한다. `lib`의 파일을 밖에 열 때는
   `check-dist.js`의 `OPENED_FILES`와 `publishConfig.exports`에 그 파일을 더한다. 한 번 연 경로는 주 버전을 올려야 닫을 수 있다
@@ -619,6 +619,32 @@ pnpm build:example   # 위를 마친 뒤 예제 앱에 다시 깔고 빌드한�
 저장소 밖 빈 프로젝트에서도 확인했다(2026-12-15, `create-next-app@16` — Next.js 16.5.1, React 19.3.1, Tailwind 4.3.3). 묶음 파일과
 `react-hook-form`·`next-themes`를 설치하고 `globals.css`에 패키지 CSS 한 줄을 더하자, `transpilePackages` 없이 서버 컴포넌트에서
 `Button`이 그려졌다. 네 종류의 배경·높이·여백·반경 계산값이 예제 앱과 같다. 프로젝트는 커밋하지 않았다.
+
+#### AI가 읽을 글
+
+다른 프로젝트의 AI 도구가 부품을 찾아 쓰게, 부품 문서(`.mdx`)를 글(`.md`)로 바꿔 패키지에 넣는다(2026-12-17, 디자인 시스템 7단계).
+부품 문서는 Storybook이 그려야 읽히는 파일이라 미리보기와 속성 표가 코드로는 보이지 않는다.
+
+```mermaid
+flowchart LR
+    doc["부품 문서 .mdx<br/>스토리 .stories.tsx<br/>속성 주석"] -- "scripts/generate-ui-docs.js" --> out["llms.txt(목차)<br/>부품별 .md 54개<br/>getting-started.md(README)"]
+    out -- "pnpm pack:ui" --> pack["packages/ui/dist/docs<br/>npm 패키지"]
+    out -- "deploy-storybook.yml" --> pages["공개 주소 /ui/llms.txt"]
+```
+
+- **`llms.txt`** 는 AI가 읽는 목차 파일이다([형식](https://llmstxt.org/)). 부품마다 링크와 소개 첫 문장이 있다.
+- **바꾸는 것**(`scripts/lib/ui-docs.js`): 미리보기(`<Canvas>`)는 그 스토리의 코드로, 속성 표(`<ArgTypes>`)는 표로, 다른 부품으로
+  가는 Storybook 링크는 상대 링크로 바꾼다. 코드에는 쓰인 import와 예제 부품까지 넣고, 주석·`play`·기본값을 다시 적은 속성은 뺀다.
+  나머지 글은 그대로 둔다.
+- **바깥 틀**: 스토리 하나에 두른 것(`decorators`)은 예제의 일부라 싣고, 스토리 파일 전체에 두른 것은 싣지 않는다. 그래서 폼 부품과 툴팁의
+  예제에는 `FormProvider`·`TooltipProvider`가 없고 예제만 옮기면 실행할 때 오류가 난다. 감싸야 한다는 것은 목차와 각 문서의 글이 알린다.
+- **빠진 채로 나가지 않는다.** 모르는 태그, 없는 스토리, 풀리지 않은 링크, 패키지 밖에서 쓸 수 없는 import, 저장소 안 문서 경로가 있으면
+  `pnpm pack:ui`가 실패한다. CI에서는 "공용 UI 포장본 검사와 예제 앱 빌드" 단계다.
+- **저장소에 커밋하지 않는다.** 원본은 부품 문서 하나다. 문서만 고치면 공개 주소에는 바로 오르고 패키지에는 다음 버전에 실린다.
+- **알리는 것은 쓰는 프로젝트의 몫이다.** 패키지에 들어 있어도 AI가 저절로 읽지는 않으므로, AI 안내문(`AGENTS.md`)에 붙여 넣을 문구를 패키지
+  README "AI 도구에 알려 주기"에 적었다.
+- 효과는 재지 않았다([로드맵 §5](./DESIGN-SYSTEM-ROADMAP.md#5-단계) "7단계에서 하지 않은 것"). 확인한 것은 묶음 파일을 저장소 밖 빈
+  프로젝트에 설치해 목차의 링크가 모두 열리고, 미리보기에서 만든 코드 186곳이 모두 타입 검사를 통과한다는 것이다(2026-12-17, TypeScript 5.9).
 
 #### 토큰을 나눈 기준
 
@@ -684,7 +710,7 @@ pnpm --filter @baechan/ui-example dev     # 개발 서버
   (2026-12-15, pnpm 10.20.0). 다만 복사본의 `package.json`은 저장소의 것 그대로라 밖에 닫은 경로도 열려 있다. 닫힌 경로를 쓰는지는 예제
   앱이 알려 주지 않으므로 묶음 파일을 저장소 밖 빈 프로젝트에 설치해 본다(2026-12-16 확인).
 - **CI**: `ci.yml` check 잡의 "공용 UI 포장본 검사와 예제 앱 빌드" 단계가 `pnpm build:example`을 돌린다. `packages`·`examples`·`pnpm-lock.yaml`·
-  `pnpm-workspace.yaml`이 바뀐 PR에서만 돌고, 수동 실행(`workflow_dispatch`)이면 늘 돈다.
+  `pnpm-workspace.yaml`이나 AI가 읽을 글을 만드는 스크립트가 바뀐 PR에서만 돌고, 수동 실행(`workflow_dispatch`)이면 늘 돈다.
 - **TypeScript는 5.9.3이다.** 계획은 최신 안정판(7.0.2)이었지만 저장소 안의 TypeScript를 한 벌로 두려고 루트와 같은 버전을
   골랐다. Next.js 16.4가 7을 받는지는 확인하지 않았다.
 - 스크립트와 CI 모두 `NEXT_TELEMETRY_DISABLED=1`로 Next.js의 익명 사용 정보 전송을 끈다.

@@ -156,6 +156,27 @@ for (const { file, subpath } of selfImports) {
   }
 }
 
+// 7. 부품마다 AI가 읽을 글(dist/docs, scripts/generate-ui-docs.js가 만든다)이 있고, 목차와 글 안의 링크가 모두 열린다
+const DOCS_DIR = path.join(DIST_DIR, 'docs');
+const stories = globSync('**/*.stories.tsx', { cwd: SRC_DIR });
+const docs = globSync('**/*.{md,txt}', { cwd: DOCS_DIR });
+
+for (const name of ['llms.txt', ...stories.map((file) => file.replace('.stories.tsx', '.md'))]) {
+  if (!docs.includes(name)) {
+    problems.push(`dist/docs/${name}가 없습니다. 저장소 루트에서 pnpm pack:ui로 만듭니다.`);
+  }
+}
+
+for (const file of docs) {
+  const text = readFileSync(path.join(DOCS_DIR, file), 'utf8');
+
+  for (const [, href] of text.matchAll(/\]\(([^)#:]+\.md)\)/g)) {
+    if (!existsSync(path.join(DOCS_DIR, path.dirname(file), href))) {
+      problems.push(`dist/docs/${file}의 링크 ${href}가 열리지 않습니다.`);
+    }
+  }
+}
+
 if (sources.length === 0) {
   problems.push('원본을 하나도 찾지 못했습니다. 검사 경로가 깨졌을 수 있습니다.');
 }
@@ -166,4 +187,4 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log(`포장본 검사 통과 (원본 ${sources.length}개)`);
+console.log(`포장본 검사 통과 (원본 ${sources.length}개, 글 ${docs.length}개)`);

@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-16 (§16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-17 (§18 "부품 문서"의 쓸 수 있는 태그와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -1720,6 +1720,10 @@ features·widgets에는 지금 스토리가 없다 — 하나뿐이던 `Widgets/
 - CI가 `scripts/check-story-docs.js`로 문서가 있는지, 절이 순서대로 있는지, 문서가 쓰는 이름을 `import`했는지, 부품이 정한
   속성마다 설명이 있는지 본다. `import`가 빠져도 Storybook 빌드는 통과하고 문서를 열 때만 오류 화면이 나온다. 글 내용이
   맞는지는 보지 못한다.
+- 이 문서는 AI가 읽을 글로도 바뀌어 npm 패키지와 공개 주소에 실린다([원칙 문서 §1.5](./DESIGN-SYSTEM-PRINCIPLES.md#ai가-읽을-글)). 그래서 쓸 수
+  있는 태그는 `<Meta>`·`<ComponentStatus>`·`<Canvas of={…}>`·`<ArgTypes of={…}>`뿐이고, 미리보기에 쓰는 스토리의 `render`는 화면을 바로
+  돌려주는 화살표 함수(`() => (…)`)로 쓴다. 벗어나면 CI "공용 UI 포장본 검사와 예제 앱 빌드"가 실패한다. 결과는
+  `node scripts/generate-ui-docs.js <폴더>`로 본다.
 - 시작하기 문서(`packages/ui/src/getting-started.mdx`)는 패키지 README를 읽어 보여 준다. 설치 방법은 README만 고친다.
 
 **허용 범위**: 레이어가 아니라 "Provider 없이 렌더되는가"로 가른다. props만으로 그려지는
@@ -1762,7 +1766,7 @@ pnpm test:mutation  # StrykerJS 변이 테스트 (stryker.config.json, docs/TEST
 pnpm perf:lh        # Lighthouse CI — 공개 페이지 (lighthouserc.cjs, docs/PERFORMANCE.md)
 pnpm perf:lh:auth   # Lighthouse CI — 로그인 필요 페이지 (lighthouserc.auth.cjs, LH_TEST_PASSWORD 필요)
 pnpm storybook      # Storybook (port 6006, 공개본은 https://baechan.github.io/link-sphere_FE_NEW/storybook/)
-pnpm pack:ui        # 공용 UI 패키지 포장본(packages/ui/dist) 빌드·검사와 묶음 파일 만들기 (docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "포장본(dist)")
+pnpm pack:ui        # 공용 UI 패키지 포장본(packages/ui/dist) 빌드, AI가 읽을 글(dist/docs) 만들기, 검사, 묶음 파일 만들기 (docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "포장본(dist)")
 pnpm build:example  # pack:ui를 마친 뒤 예제 앱(examples/next)에 다시 깔고 next build
 ```
 

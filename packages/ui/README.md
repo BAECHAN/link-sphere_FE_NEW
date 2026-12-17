@@ -103,6 +103,21 @@ export function SaveButton() {
 | `@baechan/ui/tokens`                  | 토큰 이름과 값                                    |
 | `@baechan/ui/styles.css`              | 토큰과 애니메이션 CSS                             |
 
+## AI 도구에 알려 주기
+
+부품마다 언제 쓰는지, 예제, 접근성 안내, 속성을 적은 글이 패키지 안에 있습니다. AI 도구가 작업을 시작할 때 읽는 프로젝트
+안내문(`AGENTS.md`, Claude Code는 `CLAUDE.md`)에 아래를 붙여 넣으면 새로 만들기 전에 맞는 부품부터 찾습니다.
+
+```md
+## UI 부품 (@baechan/ui)
+
+화면을 만들거나 고치기 전에 `node_modules/@baechan/ui/dist/docs/llms.txt`에서 맞는 부품을 찾고, 그 부품의 문서를 읽은 뒤에 쓴다.
+맞는 부품이 있으면 새로 만들지 않는다.
+```
+
+설치하기 전에는 [공개 주소](https://baechan.github.io/link-sphere_FE_NEW/ui/llms.txt)에서 같은 글을 볼 수 있습니다. 저장소 최신
+기준이라 설치한 버전과 다를 수 있습니다.
+
 ## Next.js(App Router)에서
 
 - `next.config`에 `transpilePackages`를 적지 않아도 됩니다.

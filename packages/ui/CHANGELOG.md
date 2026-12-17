@@ -1,5 +1,15 @@
 # @baechan/ui
 
+## 1.1.0
+
+### Minor Changes
+
+- AI 도구가 읽을 부품 문서를 패키지에 넣었습니다.
+
+  - `node_modules/@baechan/ui/dist/docs/llms.txt`가 목차이고, 부품마다 언제 쓰는지, 예제 코드, 접근성 안내, 속성을 적은 글이 있습니다. 설치한 버전에 맞는 내용입니다.
+  - 프로젝트의 AI 안내문(`AGENTS.md`, Claude Code는 `CLAUDE.md`)에 붙여 넣을 문구가 README "AI 도구에 알려 주기"에 있습니다.
+  - 부품과 가져오는 경로는 그대로입니다.
+
 ## 1.0.1
 
 ### Patch Changes
