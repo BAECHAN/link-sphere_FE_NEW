@@ -180,11 +180,12 @@ export const useDeleteAccountMutation = () => {
         toast.error(TEXTS.messages.error.accessDenied);
       } else {
         toast.error(
-          ErrorUtil.resolveFailureMessage(
-            error,
-            TEXTS.messages.error.accountDeleteFailed,
-            TEXTS.messages.error.accountDeleteOutcomeUnknown
-          )
+          ErrorUtil.resolvePasswordLimitMessage(error, { signedIn: true }) ??
+            ErrorUtil.resolveFailureMessage(
+              error,
+              TEXTS.messages.error.accountDeleteFailed,
+              TEXTS.messages.error.accountDeleteOutcomeUnknown
+            )
         );
       }
     },

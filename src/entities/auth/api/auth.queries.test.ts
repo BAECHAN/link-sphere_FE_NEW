@@ -245,6 +245,30 @@ describe('useLoginMutation', () => {
     expect(mockToastError).toHaveBeenCalledWith(TEXTS.messages.error.loginFailed);
   });
 
+  it('비밀번호 시도가 많아 막히면(429) 막혔다는 것과 남은 시간을 안내한다', async () => {
+    mockToastError.mockClear();
+    server.use(
+      http.post(url(API_ENDPOINTS.auth.login), () =>
+        HttpResponse.json(
+          { status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'too many', timestamp: '' },
+          { status: 429, headers: { 'Retry-After': '600' } }
+        )
+      )
+    );
+
+    const { result } = renderHook(() => useLoginMutation(), { wrapper: LoginWrapper });
+
+    act(() => {
+      result.current.mutate({ email: 'user@example.com', password: 'password1!' });
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(mockToastError).toHaveBeenCalledTimes(1);
+    expect(mockToastError).toHaveBeenCalledWith(
+      '비밀번호 시도가 많아 잠시 막혔어요. 약 10분 뒤 다시 시도해주세요.'
+    );
+  });
+
   it('로그인 응답의 deletionCancelled가 true면 탈퇴 신청 취소 토스트를 띄운다', async () => {
     mockToastSuccess.mockClear();
     server.use(
@@ -370,6 +394,41 @@ describe('useChangePasswordMutation', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(mockToastError).toHaveBeenCalledWith(TEXTS.messages.error.accessDenied);
   });
+
+  it.each([
+    ['600', '비밀번호 시도가 많아 잠시 막혔어요. 약 10분 뒤 다시 시도해주세요.'],
+    [
+      '17400',
+      '비밀번호 시도가 많아 막혔어요. 약 5시간 뒤 다시 시도하거나, 로그아웃한 뒤 비밀번호 찾기로 새로 정해주세요.',
+    ],
+  ])(
+    '현재 비밀번호를 여러 번 틀려 막히면(429, %s초) "%s"로 안내한다',
+    async (retryAfter, message) => {
+      server.use(
+        http.patch(url(API_ENDPOINTS.auth.changePassword), () =>
+          HttpResponse.json(
+            { status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'too many', timestamp: '' },
+            { status: 429, headers: { 'Retry-After': retryAfter } }
+          )
+        )
+      );
+      mockToastError.mockClear();
+
+      const { result } = renderHook(() => useChangePasswordMutation(), { wrapper: Wrapper });
+
+      act(() => {
+        result.current.mutate({
+          currentPassword: 'wrongPassword1!',
+          newPassword: 'newPassword1!',
+          confirmPassword: 'newPassword1!',
+        });
+      });
+
+      await waitFor(() => expect(result.current.isError).toBe(true));
+      expect(mockToastError).toHaveBeenCalledTimes(1);
+      expect(mockToastError).toHaveBeenCalledWith(message);
+    }
+  );
 });
 
 describe('useCreateAccountMutation', () => {

@@ -9,6 +9,16 @@
 
 ## [Unreleased]
 
+### Security
+
+- `auth` 비밀번호를 여러 번 틀려 막히면 막힌 이유와 남은 시간을 알림
+  <details><summary>배경·구현</summary>
+
+  로그인이 막혀도 "로그인에 실패했어요."만 나와, 비밀번호가 틀린 것인지 잠시 막힌 것인지 알 수 없었다. 이제 로그인·비밀번호 변경·탈퇴에서 막히면 "약 10분 뒤 다시 시도해주세요."처럼 남은 시간을 알리고, 1시간 넘게 막혔으면 비밀번호 찾기로 새로 정하는 길도 함께 알린다(로그인한 채 쓰는 변경·탈퇴에서는 로그아웃한 뒤라고 알린다). 남은 시간은 BE가 429에 싣는 `Retry-After`를 올림해 쓴다. 비밀번호 변경·탈퇴의 제한은 BE [#267](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/267)에서 생겼다.
+  (`shared/utils/error.util.ts`, `shared/config/texts.ts`, `entities/auth/api/auth.queries.ts`, `entities/account/api/account.queries.ts`, `e2e/login.spec.ts`, `docs/AUTH.md`, [PR #757](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/757))
+
+  </details>
+
 ## [0.22.0] - 2026-12-17
 
 2026-11-16부터 2026-12-16까지 병합된 변경이다. 그 전 변경은 v0.21.0에 있다. 두 버전으로 나눈 이유도 거기에 적었다.

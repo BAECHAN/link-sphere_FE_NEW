@@ -88,7 +88,9 @@ export const useLoginMutation = () => {
           // "날것의 error.message를 노출하지 않는다" 정책과 동일한 규칙(보안·UX).
           toast.error(TEXTS.messages.error.loginFailedPasswordMismatch);
         } else {
-          toast.error(TEXTS.messages.error.loginFailed);
+          toast.error(
+            ErrorUtil.resolvePasswordLimitMessage(error) ?? TEXTS.messages.error.loginFailed
+          );
         }
       } else {
         // ApiError가 아닌 경우(오프라인·CORS·DNS 실패 등 네트워크 자체 실패)도 반드시 토스트를
@@ -253,11 +255,12 @@ export const useChangePasswordMutation = () => {
         toast.error(TEXTS.messages.error.accessDenied);
       } else {
         toast.error(
-          ErrorUtil.resolveFailureMessage(
-            error,
-            TEXTS.messages.error.passwordChangeFailed,
-            TEXTS.messages.error.passwordChangeOutcomeUnknown
-          )
+          ErrorUtil.resolvePasswordLimitMessage(error, { signedIn: true }) ??
+            ErrorUtil.resolveFailureMessage(
+              error,
+              TEXTS.messages.error.passwordChangeFailed,
+              TEXTS.messages.error.passwordChangeOutcomeUnknown
+            )
         );
       }
     },

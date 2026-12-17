@@ -367,4 +367,27 @@ describe('useDeleteAccountMutation', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(mockToastError).toHaveBeenCalledWith(TEXTS.messages.error.accessDenied);
   });
+
+  it('비밀번호를 여러 번 틀려 하루 한도까지 막히면(429) 남은 시간과 로그아웃한 뒤 비밀번호를 찾는 길을 안내한다', async () => {
+    server.use(
+      http.post(url(API_ENDPOINTS.auth.deleteAccount), () =>
+        HttpResponse.json(
+          { status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'too many', timestamp: '' },
+          { status: 429, headers: { 'Retry-After': '17400' } }
+        )
+      )
+    );
+
+    const { result } = renderHook(() => useDeleteAccountMutation(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.mutate({ password: 'wrongPassword1!' });
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(mockToastError).toHaveBeenCalledTimes(1);
+    expect(mockToastError).toHaveBeenCalledWith(
+      '비밀번호 시도가 많아 막혔어요. 약 5시간 뒤 다시 시도하거나, 로그아웃한 뒤 비밀번호 찾기로 새로 정해주세요.'
+    );
+  });
 });

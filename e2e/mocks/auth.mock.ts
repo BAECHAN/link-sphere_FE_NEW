@@ -48,6 +48,24 @@ export async function mockLoginFailure(page: Page, message: string): Promise<voi
   );
 }
 
+/** POST /auth/login (429) — 비밀번호를 여러 번 틀려 막힌 경우. BE는 남은 시간을 Retry-After(초)로 준다. */
+export async function mockLoginRateLimited(page: Page, retryAfterSeconds: number): Promise<void> {
+  await page.route(
+    (url) => isApiPath(url, ENDPOINTS.auth.login),
+    (route) =>
+      route.fulfill({
+        status: 429,
+        headers: { 'Retry-After': String(retryAfterSeconds) },
+        json: {
+          status: 429,
+          code: 'RATE_LIMIT_EXCEEDED',
+          message: 'Too many requests, please try again later',
+          timestamp: new Date().toISOString(),
+        },
+      })
+  );
+}
+
 /** POST /auth/signup (성공) — useCreateAccountMutation.onSuccess가 /auth/login으로 이동시킨다(auth.queries.ts:100). */
 export async function mockSignUpSuccess(page: Page): Promise<void> {
   await page.route(
