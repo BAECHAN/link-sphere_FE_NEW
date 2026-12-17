@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import '../src/app/globals.css';
 import './docs.css';
 import { UiTextsProvider } from '../src/app/providers/UiTextsProvider';
+import { removePlay } from '../scripts/lib/story-source.js';
 
 // 실제 앱의 다크모드 구현(src/main.tsx의 ThemeProvider attribute="class")과 동일하게
 // <html>에 'dark' 클래스를 토글한다 - 토큰 CSS(packages/ui/src/styles/tokens.css)의 @custom-variant dark (&:is(.dark *))
@@ -42,6 +43,12 @@ const preview: Preview = {
     // 위반을 이유와 함께 'todo'로 낮추면 여기서 상속된 'error'를 덮어쓴다.
     a11y: {
       test: 'error',
+    },
+    // 문서의 "코드 보기"에는 부품을 쓰는 법만 보인다
+    docs: {
+      source: {
+        transform: removePlay,
+      },
     },
     // 루트 그룹을 FSD 레이어 순서(하위 → 상위)로 고정한다. 없으면 import 순서를 따라
     // 레이어와 무관하게 섞인다. 제목 규칙은 docs/FE-ARCHITECTURE.md §18 참고.

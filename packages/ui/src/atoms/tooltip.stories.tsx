@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor, within } from 'storybook/test';
 import {
   Tooltip,
   TooltipTrigger,
@@ -72,6 +73,19 @@ export const WithShortcut: Story = {
       </TooltipContent>
     </Tooltip>
   ),
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: '검색' });
+
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    // 마우스를 올렸을 때와 달리 기다리지 않고 바로 뜬다
+    await expect(within(document.body).getByRole('tooltip')).toBeInTheDocument();
+    await expect(button).toHaveAccessibleDescription('검색 열기 /');
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('tooltip')).toBeNull());
+    await expect(button).toHaveFocus();
+  },
 };
 
 export const WithLongContent: Story = {

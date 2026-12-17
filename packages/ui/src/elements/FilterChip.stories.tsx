@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect } from 'storybook/test';
 import { FilterChip } from '@baechan/ui/elements/FilterChip';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 const meta = {
   title: 'Shared/UI/Elements/FilterChip',
@@ -89,4 +90,18 @@ function ToggleableChip() {
 
 export const Interactive: Story = {
   render: () => <ToggleableChip />,
+  play: async ({ canvas, userEvent }) => {
+    const chip = canvas.getByRole('button', { name: '북마크한' });
+
+    await userEvent.tab();
+    await expect(chip).toHaveFocus();
+
+    await userEvent.keyboard('{Enter}');
+    await expect(chip).toHaveAttribute('aria-pressed', 'true');
+
+    // 앞의 누름을 더블클릭으로 보는 시간이 지날 때까지 기다린다
+    await new Promise((resolve) => setTimeout(resolve, DOUBLE_CLICK_GUARD_MS));
+    await userEvent.keyboard(' ');
+    await expect(chip).toHaveAttribute('aria-pressed', 'false');
+  },
 };

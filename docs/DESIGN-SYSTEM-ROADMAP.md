@@ -271,7 +271,8 @@ flowchart TB
 - 그대로 두는 것: `AlertDialog`가 `Action`·`Cancel` 조각을 내보내지 않는 것, `FilterChip`의 `activeClassName`을 꼭 넘겨야 하는 것,
   `openAlert`로 연 창을 Esc나 닫기 버튼으로 닫으면 `onConfirm`이 불리지 않는 것, 아이콘이 있는 `ActionButton`의 좌우 12px 여백,
   `AuthLayout`·`ErrorLayout`의 최대 폭(`max-w-480`, 1920px).
-- 5단계에서 볼 것: `check-story-docs.js`가 문서에서 빠진 `import`를 잡지 못한다. 빌드도 통과하고 페이지를 열어야 오류가 보인다.
+- 5단계로 넘긴 것: `check-story-docs.js`가 문서에서 빠진 `import`를 잡지 못했다. 빌드도 통과하고 페이지를 열어야 오류가 보인다
+  (5단계 PR 3에서 검사를 더했다).
 
 **하지 않기로 한 것** (2026-11-18 사용자 결정)
 

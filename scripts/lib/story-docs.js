@@ -78,7 +78,31 @@ function findDocProblems(mdx) {
   return problems;
 }
 
-/** 부품마다 문서가 있고 틀을 지켰는지, 부품이 스스로 정한 속성에 설명이 있는지 본다. */
+/**
+ * 문서가 쓰는 이름(<Canvas>, of={ButtonStories}) 중 import하지 않은 것. Storybook 빌드는 통과하고 그 문서를 열 때만
+ * 깨진다. 코드 예시(``` 블록과 `글 안의 코드`)는 보여 주기만 하는 글이라 보지 않는다.
+ */
+function findMissingImports(mdx) {
+  const source = mdx.replace(/^\s*```[\s\S]*?^\s*```/gm, '').replace(/`[^`\n]*`/g, '');
+  const imported = new Set(
+    [...source.matchAll(/^import\s+([^;]*?)\s+from\s/gm)].flatMap(([, names]) =>
+      // `A as B`, `* as B`는 뒤의 이름으로 쓴다
+      names.split(/[{},]/).map((name) =>
+        name
+          .trim()
+          .split(/\s+as\s+/)
+          .at(-1)
+      )
+    )
+  );
+  const used = [...source.matchAll(/<([A-Z]\w*)|\bof=\{(\w+)/g)].map(([, tag, of]) => tag ?? of);
+
+  return [...new Set(used)].filter((name) => !imported.has(name));
+}
+
+/**
+ * 부품마다 문서가 있고 틀을 지켰는지, 문서가 쓰는 이름을 import했는지, 부품이 스스로 정한 속성에 설명이 있는지 본다.
+ */
 export function checkStoryDocs({ components }) {
   const problems = [];
 
@@ -89,6 +113,9 @@ export function checkStoryDocs({ components }) {
     }
 
     problems.push(...findDocProblems(mdx).map((problem) => `${path}: ${problem}`));
+    problems.push(
+      ...findMissingImports(mdx).map((name) => `${path}: ${name}을(를) import하지 않고 씁니다`)
+    );
 
     if (exports.some(({ props }) => props.length > 0) && !mdx.includes('<ArgTypes')) {
       problems.push(`${path}: 속성 표(<ArgTypes>)가 없습니다`);

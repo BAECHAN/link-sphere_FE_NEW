@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor, within } from 'storybook/test';
 import { ArrowUpDown } from 'lucide-react';
 import { Label } from '@baechan/ui/atoms/label';
 import {
@@ -11,6 +12,7 @@ import {
   SelectItem,
   SelectSeparator,
 } from '@baechan/ui/atoms/select';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 const meta = {
   title: 'Shared/UI/Atoms/Select',
@@ -59,6 +61,45 @@ export const WithLabel: Story = {
       </Select>
     </div>
   ),
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('combobox', { name: '정렬' });
+    const option = (name: string) => within(document.body).findByRole('option', { name });
+    const waitUntilClosed = () =>
+      waitFor(() => expect(within(document.body).queryByRole('listbox')).toBeNull());
+
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+
+    await userEvent.keyboard('{Enter}');
+
+    const latest = await option('최신순');
+
+    await waitFor(() => expect(latest).toHaveFocus());
+
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(await option('제목순')).toHaveFocus();
+
+    await userEvent.keyboard('{Enter}');
+    await waitUntilClosed();
+    await expect(trigger).toHaveTextContent('제목순');
+    await expect(trigger).toHaveFocus();
+
+    // 닫힌 직후의 열기 요청은 일부러 무시한다(select.tsx) - 그 시간이 지난 뒤에 다시 연다
+    await new Promise((resolve) => setTimeout(resolve, DOUBLE_CLICK_GUARD_MS));
+    await userEvent.keyboard(' ');
+
+    const title = await option('제목순');
+
+    await waitFor(() => expect(title).toHaveFocus());
+
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(await option('최신순')).toHaveFocus();
+
+    await userEvent.keyboard('{Escape}');
+    await waitUntilClosed();
+    await expect(trigger).toHaveTextContent('제목순');
+    await expect(trigger).toHaveFocus();
+  },
 };
 
 export const WithSeparator: Story = {
