@@ -1,4 +1,7 @@
 ### 2026-12-17 (FE)
+- 인증 실패 시 차단 사유 및 잔여 시간 안내 기능 구현 ([#757](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/757))
+
+### 2026-12-17 (FE)
 - 스토리북 내 부품 문서에 키보드 인터랙션 테스트 케이스 추가 및 검증 로직 구현 ([#756](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/756))
 
 ### 2026-12-17 (BE)
