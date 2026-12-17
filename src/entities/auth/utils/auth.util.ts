@@ -1,4 +1,12 @@
-import { PASSWORD_REQUIREMENTS, type PasswordRequirement } from '@/entities/auth/config/auth.const';
+import {
+  COMMON_PASSWORD_WORDS,
+  EMAIL_ID_MIN_LENGTH,
+  LOOKALIKE_LETTERS,
+  PASSWORD_REQUIREMENTS,
+  WEAK_SEQUENCE_LENGTH,
+  WEAK_SEQUENCE_ROWS,
+  type PasswordRequirement,
+} from '@/entities/auth/config/auth.const';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/entities/auth/config/auth.contract';
 import { ApiError } from '@/shared/types/common.type';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
@@ -24,6 +32,25 @@ const REQUIREMENT_TESTS: Record<PasswordRequirement, (value: string) => boolean>
   special: (value) => /[\x20-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]/.test(value),
 };
 
+const REPEATED_CHARACTER = /(.)\1\1/;
+const REPEATED_CHUNK = /(.{3,})\1/;
+
+const WEAK_SEQUENCES = WEAK_SEQUENCE_ROWS.flatMap((row) => [
+  row,
+  [...row].reverse().join(''),
+]).flatMap((row) =>
+  Array.from({ length: row.length - WEAK_SEQUENCE_LENGTH + 1 }, (_, start) =>
+    row.slice(start, start + WEAK_SEQUENCE_LENGTH)
+  )
+);
+
+// 흔한 단어의 앞뒤에 숫자·특수문자만 붙은 것
+const COMMON_WORD_ONLY = new RegExp(
+  `^[^a-z]*(?:${COMMON_PASSWORD_WORDS.map((word) =>
+    [...word].map((letter) => LOOKALIKE_LETTERS[letter] ?? letter).join('')
+  ).join('|')})[^a-z]*$`
+);
+
 export class PasswordUtil {
   /** 체크리스트 조건별 충족 여부 */
   static checkRequirements(value: string): Record<PasswordRequirement, boolean> {
@@ -46,6 +73,24 @@ export class PasswordUtil {
     }
 
     return null;
+  }
+
+  /**
+   * 남이 추측하기 쉬운 비밀번호인지(국내 안내서의 "쉬운 비밀번호 제한", 기준과 근거는 docs/AUTH.md §8-L). 새로 정할 때만
+   * 보고 로그인에서는 보지 않는다. 서버가 최종 판단한다(BE PasswordStrengthPolicy) - 재설정 화면은 이메일을 알 수 없어
+   * "이메일이 들어간 비밀번호"는 서버가 거절한 뒤에 알린다
+   */
+  static isWeak(value: string, email = ''): boolean {
+    const lowered = value.toLowerCase();
+    const emailId = email.toLowerCase().split('@')[0] ?? '';
+
+    return (
+      REPEATED_CHARACTER.test(lowered) ||
+      REPEATED_CHUNK.test(lowered) ||
+      WEAK_SEQUENCES.some((sequence) => lowered.includes(sequence)) ||
+      COMMON_WORD_ONLY.test(lowered) ||
+      (emailId.length >= EMAIL_ID_MIN_LENGTH && lowered.includes(emailId))
+    );
   }
 
   /** passwordValidationSchema와 같은 판정 - 둘이 같은지는 auth.util.test.ts가 검사한다 */
@@ -121,7 +166,7 @@ export class PasswordUtil {
 
 /** 가입 실패 원인 - 화면에 머물렀으면 message 토스트, 떠났으면 원인별 안내와 버튼(useSignUp) */
 export interface SignUpSubmitErrorResolution {
-  reason: 'duplicateNickname' | 'duplicateEmail' | 'outcomeUnknown' | 'failed';
+  reason: 'duplicateNickname' | 'duplicateEmail' | 'weakPassword' | 'outcomeUnknown' | 'failed';
   message: string;
 }
 
@@ -145,6 +190,10 @@ export class SignUpUtil {
 
     if (error.code === SERVER_ERROR_CODE.DUPLICATE_NICKNAME) {
       return { reason: 'duplicateNickname', message: TEXTS.messages.error.nicknameDuplicate };
+    }
+
+    if (error.code === SERVER_ERROR_CODE.WEAK_PASSWORD) {
+      return { reason: 'weakPassword', message: TEXTS.validation.passwordWeak };
     }
 
     if (error.status === 409) {

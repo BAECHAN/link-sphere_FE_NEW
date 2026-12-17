@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   loginSchema,
+  createChangePasswordSchema,
   createAccountSchema,
+  passwordResetConfirmSchema,
   passwordValidationSchema,
 } from '@/entities/auth/model/auth.schema';
 import { TEXTS } from '@/shared/config/texts';
@@ -72,17 +74,17 @@ describe('createAccountSchema', () => {
   const base = {
     nickname: '남극곰',
     email: 'user@example.com',
-    password: 'password1!',
+    password: 'maple7!River',
   };
 
   it('비밀번호와 확인 칸이 같으면 통과한다', () => {
-    const result = createAccountSchema.safeParse({ ...base, confirmPassword: 'password1!' });
+    const result = createAccountSchema.safeParse({ ...base, confirmPassword: 'maple7!River' });
 
     expect(result.success).toBe(true);
   });
 
   it('비밀번호와 확인 칸이 다르면 confirmPassword 필드에 에러를 붙인다', () => {
-    const result = createAccountSchema.safeParse({ ...base, confirmPassword: 'password2!' });
+    const result = createAccountSchema.safeParse({ ...base, confirmPassword: 'maple8!River' });
 
     expect(result.success).toBe(false);
 
@@ -90,5 +92,67 @@ describe('createAccountSchema', () => {
       expect(result.error.issues[0]?.path).toEqual(['confirmPassword']);
       expect(result.error.issues[0]?.message).toBe(TEXTS.validation.passwordMismatch);
     }
+  });
+});
+
+describe('새로 정하는 비밀번호 - 쉬운 비밀번호', () => {
+  const WEAK = 'password1!';
+
+  it.each([
+    [
+      '가입',
+      createAccountSchema,
+      { nickname: '남극곰', email: 'user@example.com', password: WEAK, confirmPassword: WEAK },
+      'password',
+    ],
+    [
+      '가입(이메일이 들어간 비밀번호)',
+      createAccountSchema,
+      {
+        nickname: '남극곰',
+        email: 'river@example.com',
+        password: 'maple7!River',
+        confirmPassword: 'maple7!River',
+      },
+      'password',
+    ],
+    [
+      '재설정',
+      passwordResetConfirmSchema,
+      { token: 'tok', newPassword: WEAK, confirmPassword: WEAK },
+      'newPassword',
+    ],
+    [
+      '변경',
+      createChangePasswordSchema(),
+      { currentPassword: 'old', newPassword: WEAK, confirmPassword: WEAK },
+      'newPassword',
+    ],
+    [
+      '이메일이 들어간 비밀번호로 변경',
+      createChangePasswordSchema('river@example.com'),
+      { currentPassword: 'old', newPassword: 'maple7!River', confirmPassword: 'maple7!River' },
+      'newPassword',
+    ],
+  ])('%s에서 막고 비밀번호 칸에 에러를 붙인다', (_, schema, input, field) => {
+    const result = schema.safeParse(input);
+
+    expect(result.success).toBe(false);
+
+    if (!result.success) {
+      expect(result.error.issues.map(({ path, message }) => ({ path, message }))).toEqual([
+        { path: [field], message: TEXTS.validation.passwordWeak },
+      ]);
+    }
+  });
+
+  it('변경할 때 지금 쓰는 비밀번호는 쉬워도 막지 않는다', () => {
+    const result = createChangePasswordSchema().safeParse({
+      currentPassword: WEAK,
+      newPassword: 'maple7!River',
+      confirmPassword: 'maple7!River',
+    });
+
+    expect(result.success).toBe(true);
   });
 });

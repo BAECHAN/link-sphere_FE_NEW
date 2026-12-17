@@ -61,6 +61,7 @@ function showSignUpFailedAfterLeaving(
   const restoredState: SignUpLocationState = { restoredInput: { nickname, email } };
   const descriptionByReason = {
     duplicateNickname: leftPageFailure.signUpDuplicateNickname,
+    weakPassword: message,
     outcomeUnknown: message,
     failed: leftPageFailure.retryLater,
   };
@@ -92,10 +93,12 @@ export function useSignUp() {
   });
 
   const { mutateAsync: createMember, isPending } = useCreateAccountMutation();
-  const passwordFeedback = usePasswordFieldsFeedback(form, {
-    password: 'password',
-    confirm: 'confirmPassword',
-  });
+  const watchedEmail = useWatch({ control: form.control, name: 'email' });
+  const passwordFeedback = usePasswordFieldsFeedback(
+    form,
+    { password: 'password', confirm: 'confirmPassword' },
+    watchedEmail
+  );
 
   // 가입 요청 중에도 dirty로 잡는다 - 응답 전에 떠나면 완료 화면을 못 봐 결과를 모르게 되므로
   // 게시글 폼처럼 확인창을 띄운다(docs/UNSAVED-CHANGES-GUARD.md §5 "저장 요청 중 이탈").
@@ -123,7 +126,6 @@ export function useSignUp() {
     [restoredInput, form]
   );
 
-  const watchedEmail = useWatch({ control: form.control, name: 'email' });
   const watchedNickname = useWatch({ control: form.control, name: 'nickname' });
 
   const emailCheck = useAvailabilityCheck({
@@ -179,6 +181,8 @@ export function useSignUp() {
         emailCheck.markDuplicate(data.email);
       } else if (resolution.reason === 'duplicateNickname') {
         nicknameCheck.markDuplicate(data.nickname);
+      } else if (resolution.reason === 'weakPassword') {
+        passwordFeedback.markWeakPassword();
       }
 
       // 화면에 머물렀으면 입력이 그대로 남아 바로 다시 시도할 수 있다

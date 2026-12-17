@@ -9,6 +9,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { type ReactNode } from 'react';
 import { useSignUp } from '@/features/auth/signup/hooks/useSignUp';
+import { TEXTS } from '@/shared/config/texts';
 
 vi.mock('@baechan/ui/lib/toast/toast', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
@@ -137,8 +138,8 @@ describe('useSignUp', () => {
     act(() => {
       result.current.form.setValue('nickname', 'newNick', { shouldDirty: true });
       result.current.form.setValue('email', 'new@example.com', { shouldDirty: true });
-      result.current.form.setValue('password', 'Passw0rd!', { shouldDirty: true });
-      result.current.form.setValue('confirmPassword', 'Passw0rd!', { shouldDirty: true });
+      result.current.form.setValue('password', 'maple7!River', { shouldDirty: true });
+      result.current.form.setValue('confirmPassword', 'maple7!River', { shouldDirty: true });
     });
 
     expect(result.current.isSubmitted).toBe(false);
@@ -171,8 +172,8 @@ describe('useSignUp', () => {
       act(() => {
         result.current.form.setValue('nickname', 'newNick', { shouldDirty: true });
         result.current.form.setValue('email', 'new@example.com', { shouldDirty: true });
-        result.current.form.setValue('password', 'Passw0rd!', { shouldDirty: true });
-        result.current.form.setValue('confirmPassword', 'Passw0rd!', { shouldDirty: true });
+        result.current.form.setValue('password', 'maple7!River', { shouldDirty: true });
+        result.current.form.setValue('confirmPassword', 'maple7!River', { shouldDirty: true });
       });
 
       await waitFor(() => expect(result.current[check].isAvailable).toBe(true), {
@@ -188,4 +189,48 @@ describe('useSignUp', () => {
       expect(result.current.isSubmitDisabled).toBe(true);
     }
   );
+
+  it('서버가 쉬운 비밀번호라고 거절하면 비밀번호 칸에 이유를 알리고 제출은 막지 않는다', async () => {
+    server.use(
+      http.post(url(API_ENDPOINTS.auth.signup), () =>
+        HttpResponse.json(
+          { status: 400, code: 'WEAK_PASSWORD', message: 'weak', timestamp: '' },
+          { status: 400 }
+        )
+      )
+    );
+    const { result } = renderHook(() => useSignUp(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.form.setValue('nickname', 'newNick');
+      result.current.form.setValue('email', 'new@example.com');
+      result.current.form.setValue('password', 'maple7!River');
+      result.current.form.setValue('confirmPassword', 'maple7!River');
+    });
+    await waitFor(() => expect(result.current.emailCheck.isAvailable).toBe(true), {
+      timeout: 2000,
+    });
+    await act(async () => {
+      await result.current.onSubmit(result.current.form.getValues());
+    });
+
+    expect(result.current.isSubmitted).toBe(false);
+    expect(result.current.passwordFeedback.requirementListProps.message).toBe(
+      TEXTS.validation.passwordWeak
+    );
+    expect(result.current.isSubmitDisabled).toBe(false);
+  });
+
+  it('이메일이 들어간 비밀번호를 입력 중에 알린다', () => {
+    const { result } = renderHook(() => useSignUp(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.form.setValue('email', 'river@example.com');
+      result.current.form.setValue('password', 'maple7!River');
+    });
+
+    expect(result.current.passwordFeedback.requirementListProps.message).toBe(
+      TEXTS.validation.passwordWeak
+    );
+  });
 });

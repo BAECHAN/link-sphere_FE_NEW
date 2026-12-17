@@ -51,6 +51,13 @@ export const NonAsciiViolation: Story = {
   },
 };
 
+export const WeakPassword: Story = {
+  args: {
+    states: { minLength: 'met', letter: 'met', digit: 'met', special: 'met' },
+    message: TEXTS.validation.passwordWeak,
+  },
+};
+
 export const SubmittedEmpty: Story = {
   args: {
     states: { minLength: 'unmet', letter: 'unmet', digit: 'unmet', special: 'unmet' },

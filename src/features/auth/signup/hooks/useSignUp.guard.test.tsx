@@ -36,7 +36,7 @@ import { SignUpForm } from '@/features/auth/signup/ui/SignUpForm';
 const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
 const SIGNUP_PATH = ROUTES_PATHS.AUTH.SIGNUP;
 const LOGIN_PATH = ROUTES_PATHS.AUTH.LOGIN;
-const VALID_PASSWORD = 'Passw0rd!';
+const VALID_PASSWORD = 'maple7!River';
 // 가입 요청 중에 떠나려 하면 이미 요청했다는 문구로 확인창이 뜬다(usePendingSubmit)
 const PENDING_TEXTS = TEXTS.unsavedChanges.pending.signup;
 

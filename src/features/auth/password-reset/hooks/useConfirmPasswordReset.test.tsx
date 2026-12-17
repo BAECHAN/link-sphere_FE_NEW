@@ -4,6 +4,7 @@ import { server } from '@/mocks/server';
 import { http, HttpResponse } from 'msw';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
+import { TEXTS } from '@/shared/config/texts';
 import { createTestQueryClient } from '@/test/utils';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -108,4 +109,32 @@ describe('useConfirmPasswordReset', () => {
       expect(result.current.hasToken).toBe(true);
     }
   );
+
+  it('서버가 쉬운 비밀번호라고 거절하면 폼을 그대로 두고 칸에 이유를 알린다', async () => {
+    server.use(
+      http.post(url(API_ENDPOINTS.auth.passwordResetConfirm), () =>
+        HttpResponse.json(
+          { status: 400, code: 'WEAK_PASSWORD', message: 'weak', timestamp: '' },
+          { status: 400 }
+        )
+      )
+    );
+
+    const { result } = renderHook(() => useConfirmPasswordReset(), {
+      wrapper: wrapperWithSearch('?token=raw-token-value'),
+    });
+
+    act(() => {
+      result.current.form.setValue('newPassword', 'maple7!River');
+      result.current.form.setValue('confirmPassword', 'maple7!River');
+    });
+    await act(async () => {
+      await result.current.onSubmit(result.current.form.getValues());
+    });
+
+    expect(result.current.isTokenRejected).toBe(false);
+    expect(result.current.passwordFeedback.requirementListProps.message).toBe(
+      TEXTS.validation.passwordWeak
+    );
+  });
 });

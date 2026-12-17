@@ -372,13 +372,21 @@ describe('useDeleteAccountMutation', () => {
     expect(mockToastError).toHaveBeenCalledWith(TEXTS.messages.error.accessDenied);
   });
 
-  it('비밀번호를 여러 번 틀려 하루 한도까지 막히면(429) 남은 시간과 로그아웃한 뒤 비밀번호를 찾는 길을 안내한다', async () => {
+  it.each([
+    [
+      '틀리면 몇 번째인지',
+      { status: 401, code: 'INVALID_CREDENTIALS', failedAttempts: 3, maxAttempts: 5 },
+      '현재 비밀번호가 일치하지 않아요. 5회 실패 시 비밀번호 변경과 탈퇴가 잠겨요. (3/5)',
+    ],
+    [
+      '5번 틀려 잠기면 푸는 방법을',
+      { status: 429, code: 'PASSWORD_LOCKED', failedAttempts: 5, maxAttempts: 5 },
+      '비밀번호를 5회 틀려 잠겼어요. 로그아웃한 뒤 비밀번호 찾기로 새로 정하면 바로 풀려요.',
+    ],
+  ])('비밀번호를 %s 안내한다', async (_, body, message) => {
     server.use(
       http.post(url(API_ENDPOINTS.auth.deleteAccount), () =>
-        HttpResponse.json(
-          { status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'too many', timestamp: '' },
-          { status: 429, headers: { 'Retry-After': '17400' } }
-        )
+        HttpResponse.json({ message: 'x', timestamp: '', ...body }, { status: body.status })
       )
     );
 
@@ -390,8 +398,6 @@ describe('useDeleteAccountMutation', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(mockToastError).toHaveBeenCalledTimes(1);
-    expect(mockToastError).toHaveBeenCalledWith(
-      '비밀번호 시도가 많아 막혔어요. 약 5시간 뒤 다시 시도하거나, 로그아웃한 뒤 비밀번호 찾기로 새로 정해주세요.'
-    );
+    expect(mockToastError).toHaveBeenCalledWith(message);
   });
 });

@@ -491,6 +491,7 @@ export const TEXTS = {
     passwordRegex: '비밀번호는 8자 이상, 영문, 숫자, 특수문자 조합으로 입력해주세요.',
     passwordMaxLength: '비밀번호는 64자 이하로 입력해주세요.',
     passwordAsciiOnly: '비밀번호에는 한글이나 이모지를 사용할 수 없어요.',
+    passwordWeak: '추측하기 쉬운 비밀번호예요. 연속된 글자, 이메일, 흔한 단어는 피해주세요.',
     passwordMismatch: '비밀번호가 일치하지 않아요.',
     tokenRequired: '유효하지 않은 링크예요. 다시 요청해주세요.',
     emailRegex: '올바른 이메일 형식(예: user@mail.com)인지 확인해주세요.',
@@ -604,14 +605,19 @@ export const TEXTS = {
       unauthorizedRefreshToken: '리프레시 토큰이 유효하지 않아요.',
       loginFailed: '로그인에 실패했어요.',
       loginFailedPasswordMismatch: '아이디 또는 비밀번호가 일치하지 않아요.',
-      // 비밀번호를 여러 번 틀려 막힌 경우(로그인·비밀번호 변경·탈퇴의 429, ErrorUtil.resolvePasswordLimitMessage)
+      // 틀린 횟수를 첫 번째부터 알린다(사용자 결정 2026-12-17, ErrorUtil.resolvePasswordMismatchMessage)
+      loginFailedWithAttempts: (failed: number, max: number) =>
+        `아이디 또는 비밀번호가 일치하지 않아요. ${max}회 실패 시 로그인이 잠겨요. (${failed}/${max})`,
+      currentPasswordMismatchWithAttempts: (failed: number, max: number) =>
+        `현재 비밀번호가 일치하지 않아요. ${max}회 실패 시 비밀번호 변경과 탈퇴가 잠겨요. (${failed}/${max})`,
+      // 연속으로 틀려 잠긴 경우와, 같은 네트워크에서 로그인 시도가 많아 막힌 경우(ErrorUtil.resolvePasswordLimitMessage)
+      loginLocked: (max: number) =>
+        `비밀번호를 ${max}회 틀려 로그인이 잠겼어요. 비밀번호 찾기로 새로 정하면 바로 풀려요.`,
+      // 로그인한 채 쓰는 화면용 - 비밀번호 찾기는 로그인한 사람을 돌려보낸다(AppRoutes.tsx GuestGuard)
+      currentPasswordLocked: (max: number) =>
+        `비밀번호를 ${max}회 틀려 잠겼어요. 로그아웃한 뒤 비밀번호 찾기로 새로 정하면 바로 풀려요.`,
       passwordLimitedForMinutes: (minutes: number) =>
         `비밀번호 시도가 많아 잠시 막혔어요. 약 ${minutes}분 뒤 다시 시도해주세요.`,
-      passwordLimitedForHours: (hours: number) =>
-        `비밀번호 시도가 많아 막혔어요. 약 ${hours}시간 뒤 다시 시도하거나 비밀번호 찾기로 새로 정해주세요.`,
-      // 로그인한 채 쓰는 화면용 - 비밀번호 찾기는 로그인한 사람을 돌려보낸다(AppRoutes.tsx GuestGuard)
-      passwordLimitedForHoursSignedIn: (hours: number) =>
-        `비밀번호 시도가 많아 막혔어요. 약 ${hours}시간 뒤 다시 시도하거나, 로그아웃한 뒤 비밀번호 찾기로 새로 정해주세요.`,
       logoutError: '로그아웃 처리 중 오류가 발생했어요.',
       tokenRefreshFailed: '토큰 갱신 실패', // 콘솔 로그 전용 - 톤 규칙 대상 아님
       authRestoreFailed: '인증 복원에 실패했어요.',

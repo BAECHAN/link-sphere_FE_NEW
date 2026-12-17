@@ -47,6 +47,47 @@ describe('ErrorUtil.resolveFailureMessage', () => {
   });
 });
 
+// 승인된 문구(docs/plans/2026-12-17-password-lockout-domestic.md)를 글자 그대로 본다
+describe('ErrorUtil.resolvePasswordMismatchMessage', () => {
+  function makeMismatchError(attempts: { failedAttempts?: number; maxAttempts?: number }) {
+    return new ApiError({
+      status: 401,
+      code: 'INVALID_CREDENTIALS',
+      message: 'internal english message',
+      timestamp: '',
+      ...attempts,
+    });
+  }
+
+  it('로그인은 첫 번째 실패부터 몇 번째인지 알린다', () => {
+    expect(
+      ErrorUtil.resolvePasswordMismatchMessage(
+        makeMismatchError({ failedAttempts: 1, maxAttempts: 5 })
+      )
+    ).toBe('아이디 또는 비밀번호가 일치하지 않아요. 5회 실패 시 로그인이 잠겨요. (1/5)');
+  });
+
+  it('로그인한 채 쓰는 화면은 무엇이 잠기는지 다르게 알린다', () => {
+    expect(
+      ErrorUtil.resolvePasswordMismatchMessage(
+        makeMismatchError({ failedAttempts: 2, maxAttempts: 5 }),
+        { signedIn: true }
+      )
+    ).toBe('현재 비밀번호가 일치하지 않아요. 5회 실패 시 비밀번호 변경과 탈퇴가 잠겨요. (2/5)');
+  });
+
+  it('횟수가 없으면(데모 계정) 틀렸다는 것만 알린다', () => {
+    const error = makeMismatchError({});
+
+    expect(ErrorUtil.resolvePasswordMismatchMessage(error)).toBe(
+      '아이디 또는 비밀번호가 일치하지 않아요.'
+    );
+    expect(ErrorUtil.resolvePasswordMismatchMessage(error, { signedIn: true })).toBe(
+      '현재 비밀번호가 일치하지 않아요.'
+    );
+  });
+});
+
 describe('ErrorUtil.resolvePasswordLimitMessage', () => {
   function makeLimitError(retryAfterSeconds?: number): ApiError {
     const error = makeApiError(429);
@@ -56,19 +97,34 @@ describe('ErrorUtil.resolvePasswordLimitMessage', () => {
     return error;
   }
 
-  // 승인된 문구(BE docs/plans/2026-12-16-password-attempt-limits.md Phase 4)를 글자 그대로 본다
+  function makeLockedError(): ApiError {
+    return new ApiError({
+      status: 429,
+      code: 'PASSWORD_LOCKED',
+      message: 'internal english message',
+      timestamp: '',
+      failedAttempts: 5,
+      maxAttempts: 5,
+    });
+  }
+
+  it('잠겼으면 푸는 방법을 알린다', () => {
+    expect(ErrorUtil.resolvePasswordLimitMessage(makeLockedError())).toBe(
+      '비밀번호를 5회 틀려 로그인이 잠겼어요. 비밀번호 찾기로 새로 정하면 바로 풀려요.'
+    );
+  });
+
+  it('로그인한 채 쓰는 화면에서 잠겼으면 로그아웃이 먼저라고 알린다', () => {
+    expect(ErrorUtil.resolvePasswordLimitMessage(makeLockedError(), { signedIn: true })).toBe(
+      '비밀번호를 5회 틀려 잠겼어요. 로그아웃한 뒤 비밀번호 찾기로 새로 정하면 바로 풀려요.'
+    );
+  });
+
+  // 잠금이 아닌 429 - 같은 네트워크에서 로그인 시도가 많아 막힌 경우(BE IP 한도)
   it.each([
     [1, '비밀번호 시도가 많아 잠시 막혔어요. 약 1분 뒤 다시 시도해주세요.'],
     [601, '비밀번호 시도가 많아 잠시 막혔어요. 약 11분 뒤 다시 시도해주세요.'],
     [3540, '비밀번호 시도가 많아 잠시 막혔어요. 약 59분 뒤 다시 시도해주세요.'],
-    [
-      3541,
-      '비밀번호 시도가 많아 막혔어요. 약 1시간 뒤 다시 시도하거나 비밀번호 찾기로 새로 정해주세요.',
-    ],
-    [
-      3601,
-      '비밀번호 시도가 많아 막혔어요. 약 2시간 뒤 다시 시도하거나 비밀번호 찾기로 새로 정해주세요.',
-    ],
   ])('남은 시간 %s초는 올림해 "%s"로 안내한다', (seconds, message) => {
     expect(ErrorUtil.resolvePasswordLimitMessage(makeLimitError(seconds))).toBe(message);
   });

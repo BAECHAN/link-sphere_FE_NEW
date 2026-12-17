@@ -32,7 +32,11 @@ export async function mockLoginSuccess(page: Page): Promise<void> {
  * 성공 응답(wrapResponse)과 다른 ApiErrorResponse(status/code/message/timestamp,
  * common.type.ts:88-93)다.
  */
-export async function mockLoginFailure(page: Page, message: string): Promise<void> {
+export async function mockLoginFailure(
+  page: Page,
+  message: string,
+  attempts: { failedAttempts?: number; maxAttempts?: number } = {}
+): Promise<void> {
   await page.route(
     (url) => isApiPath(url, ENDPOINTS.auth.login),
     (route) =>
@@ -43,12 +47,32 @@ export async function mockLoginFailure(page: Page, message: string): Promise<voi
           code: 'INVALID_PASSWORD',
           message,
           timestamp: new Date().toISOString(),
+          ...attempts,
         },
       })
   );
 }
 
-/** POST /auth/login (429) — 비밀번호를 여러 번 틀려 막힌 경우. BE는 남은 시간을 Retry-After(초)로 준다. */
+/** POST /auth/login (429) — 비밀번호를 연속으로 틀려 잠긴 경우. 시간이 지나도 풀리지 않아 Retry-After가 없다. */
+export async function mockLoginLocked(page: Page, maxAttempts: number): Promise<void> {
+  await page.route(
+    (url) => isApiPath(url, ENDPOINTS.auth.login),
+    (route) =>
+      route.fulfill({
+        status: 429,
+        json: {
+          status: 429,
+          code: 'PASSWORD_LOCKED',
+          message: 'Password locked',
+          timestamp: new Date().toISOString(),
+          failedAttempts: maxAttempts,
+          maxAttempts,
+        },
+      })
+  );
+}
+
+/** POST /auth/login (429) — 같은 네트워크에서 로그인 시도가 많아 막힌 경우. BE는 남은 시간을 Retry-After(초)로 준다. */
 export async function mockLoginRateLimited(page: Page, retryAfterSeconds: number): Promise<void> {
   await page.route(
     (url) => isApiPath(url, ENDPOINTS.auth.login),

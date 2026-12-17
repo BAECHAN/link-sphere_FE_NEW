@@ -29,6 +29,9 @@ export interface ApiErrorResponse {
   code: string;
   message: string;
   timestamp: string;
+  /** 비밀번호를 연속으로 틀린 횟수와 잠기는 횟수 - 로그인·비밀번호 변경·탈퇴의 실패에만 있다(BE PasswordAttemptLimiter) */
+  failedAttempts?: number;
+  maxAttempts?: number;
 }
 
 /**

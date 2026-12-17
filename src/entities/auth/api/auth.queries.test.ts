@@ -250,6 +250,36 @@ describe('useLoginMutation', () => {
     expect(mockToastError).toHaveBeenCalledWith(TEXTS.messages.error.loginFailed);
   });
 
+  it.each([
+    [
+      '틀리면 몇 번째인지',
+      { status: 401, code: 'INVALID_CREDENTIALS', failedAttempts: 2, maxAttempts: 5 },
+      '아이디 또는 비밀번호가 일치하지 않아요. 5회 실패 시 로그인이 잠겨요. (2/5)',
+    ],
+    [
+      '5번 틀려 잠기면 푸는 방법을',
+      { status: 429, code: 'PASSWORD_LOCKED', failedAttempts: 5, maxAttempts: 5 },
+      '비밀번호를 5회 틀려 로그인이 잠겼어요. 비밀번호 찾기로 새로 정하면 바로 풀려요.',
+    ],
+  ])('비밀번호를 %s 안내한다', async (_, body, message) => {
+    mockToastError.mockClear();
+    server.use(
+      http.post(url(API_ENDPOINTS.auth.login), () =>
+        HttpResponse.json({ message: 'x', timestamp: '', ...body }, { status: body.status })
+      )
+    );
+
+    const { result } = renderHook(() => useLoginMutation(), { wrapper: LoginWrapper });
+
+    act(() => {
+      result.current.mutate({ email: 'user@example.com', password: 'password1!' });
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(mockToastError).toHaveBeenCalledTimes(1);
+    expect(mockToastError).toHaveBeenCalledWith(message);
+  });
+
   it('비밀번호 시도가 많아 막히면(429) 막혔다는 것과 남은 시간을 안내한다', async () => {
     mockToastError.mockClear();
     server.use(
@@ -401,39 +431,72 @@ describe('useChangePasswordMutation', () => {
   });
 
   it.each([
-    ['600', '비밀번호 시도가 많아 잠시 막혔어요. 약 10분 뒤 다시 시도해주세요.'],
     [
-      '17400',
-      '비밀번호 시도가 많아 막혔어요. 약 5시간 뒤 다시 시도하거나, 로그아웃한 뒤 비밀번호 찾기로 새로 정해주세요.',
+      '틀리면 몇 번째인지',
+      { status: 401, code: 'INVALID_CREDENTIALS', failedAttempts: 1, maxAttempts: 5 },
+      '현재 비밀번호가 일치하지 않아요. 5회 실패 시 비밀번호 변경과 탈퇴가 잠겨요. (1/5)',
     ],
-  ])(
-    '현재 비밀번호를 여러 번 틀려 막히면(429, %s초) "%s"로 안내한다',
-    async (retryAfter, message) => {
-      server.use(
-        http.patch(url(API_ENDPOINTS.auth.changePassword), () =>
-          HttpResponse.json(
-            { status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'too many', timestamp: '' },
-            { status: 429, headers: { 'Retry-After': retryAfter } }
-          )
-        )
-      );
-      mockToastError.mockClear();
+    [
+      '5번 틀려 잠기면 푸는 방법을',
+      { status: 429, code: 'PASSWORD_LOCKED', failedAttempts: 5, maxAttempts: 5 },
+      '비밀번호를 5회 틀려 잠겼어요. 로그아웃한 뒤 비밀번호 찾기로 새로 정하면 바로 풀려요.',
+    ],
+    [
+      '쉬운 것으로 바꾸려다 거절되면 그 이유를',
+      { status: 400, code: 'WEAK_PASSWORD' },
+      TEXTS.validation.passwordWeak,
+    ],
+  ])('비밀번호를 %s 안내한다', async (_, body, message) => {
+    server.use(
+      http.patch(url(API_ENDPOINTS.auth.changePassword), () =>
+        HttpResponse.json({ message: 'x', timestamp: '', ...body }, { status: body.status })
+      )
+    );
+    mockToastError.mockClear();
 
-      const { result } = renderHook(() => useChangePasswordMutation(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useChangePasswordMutation(), { wrapper: Wrapper });
 
-      act(() => {
-        result.current.mutate({
-          currentPassword: 'wrongPassword1!',
-          newPassword: 'newPassword1!',
-          confirmPassword: 'newPassword1!',
-        });
+    act(() => {
+      result.current.mutate({
+        currentPassword: 'wrongPassword1!',
+        newPassword: 'newPassword1!',
+        confirmPassword: 'newPassword1!',
       });
+    });
 
-      await waitFor(() => expect(result.current.isError).toBe(true));
-      expect(mockToastError).toHaveBeenCalledTimes(1);
-      expect(mockToastError).toHaveBeenCalledWith(message);
-    }
-  );
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(mockToastError).toHaveBeenCalledTimes(1);
+    expect(mockToastError).toHaveBeenCalledWith(message);
+  });
+
+  // 잠금이 들어가기 전 서버(15분 5번 제한)의 응답 - 화면이 먼저 배포되는 동안 온다
+  it('잠금이 아닌 시도 제한(429)이면 남은 시간을 안내한다', async () => {
+    server.use(
+      http.patch(url(API_ENDPOINTS.auth.changePassword), () =>
+        HttpResponse.json(
+          { status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'too many', timestamp: '' },
+          { status: 429, headers: { 'Retry-After': '600' } }
+        )
+      )
+    );
+    mockToastError.mockClear();
+
+    const { result } = renderHook(() => useChangePasswordMutation(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.mutate({
+        currentPassword: 'wrongPassword1!',
+        newPassword: 'newPassword1!',
+        confirmPassword: 'newPassword1!',
+      });
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(mockToastError).toHaveBeenCalledTimes(1);
+    expect(mockToastError).toHaveBeenCalledWith(
+      '비밀번호 시도가 많아 잠시 막혔어요. 약 10분 뒤 다시 시도해주세요.'
+    );
+  });
 });
 
 describe('useCreateAccountMutation', () => {
