@@ -260,7 +260,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = 'pull_request' ]; then
             mapfile -t changed < <(git diff --name-only HEAD^1 HEAD -- packages examples pnpm-lock.yaml pnpm-workspace.yaml \
               scripts/generate-ui-docs.js scripts/lib/ui-docs.js scripts/lib/read-ui-components.js scripts/lib/story-docs.js \
-              scripts/lib/story-status.js)
+              scripts/lib/story-status.js scripts/lib/semantic-color-class.js)
 
             if [ ${#changed[@]} -eq 0 ]; then
               echo "패키지·예제 앱·설치 설정·글을 만드는 스크립트가 바뀌지 않아 건너뛴다."

@@ -30,6 +30,7 @@ on:
       - 'scripts/generate-ui-docs.js'
       - 'scripts/lib/ui-docs.js'
       - 'scripts/lib/read-ui-components.js'
+      - 'scripts/lib/semantic-color-class.js'
       - 'pages-site/**'
       - 'package.json'
       - 'pnpm-lock.yaml'

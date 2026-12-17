@@ -17,6 +17,7 @@ import {
   TOKEN_GROUPS,
   TOKENS,
 } from '../packages/ui/src/generated/tokens.gen.ts';
+import { toSemanticColorClass } from './lib/semantic-color-class.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -24,8 +25,6 @@ const OUTPUT = 'docs/DESIGN-TOKENS.md';
 const SOURCE_DIR = 'packages/ui/tokens';
 const ROOT_FONT_SIZE_PX = 16;
 const SAME_AS_LIGHT = '라이트와 같음';
-// 의미 색 이름의 첫 마디(종류)마다 대표 클래스 접두사. 종류는 2026-11-27 게이트 3의 fg·bg·stroke다
-const CLASS_PREFIX_BY_KIND = { fg: 'text-', bg: 'bg-', stroke: 'border-' };
 
 /**
  * 문서의 절. 축(원본의 맨 위 그룹)이 여기 없으면 실패한다 - 축을 더하면 어떤 표로 보일지 정해야 한다.
@@ -164,23 +163,13 @@ function renderComponentTable(tokens) {
 function renderSemanticColorTable(tokens) {
   return table(
     ['클래스(예)', 'CSS 변수', '라이트', '다크', '설명'],
-    tokens.map((token) => {
-      const kind = token.name.split('-')[0];
-
-      if (!(kind in CLASS_PREFIX_BY_KIND)) {
-        throw new Error(
-          `의미 색 ${token.id}의 종류(${kind})에 대표 클래스가 없다. scripts/generate-token-docs.js의 CLASS_PREFIX_BY_KIND에 더한다.`
-        );
-      }
-
-      return [
-        code(`${CLASS_PREFIX_BY_KIND[kind]}${token.name}`),
-        code(token.cssVar),
-        withResolved(token.value, token.resolved),
-        darkCell(token),
-        cell(describe(token)),
-      ];
-    })
+    tokens.map((token) => [
+      code(toSemanticColorClass(token)),
+      code(token.cssVar),
+      withResolved(token.value, token.resolved),
+      darkCell(token),
+      cell(describe(token)),
+    ])
   );
 }
 

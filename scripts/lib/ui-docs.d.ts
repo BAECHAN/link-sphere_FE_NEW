@@ -32,6 +32,8 @@ export function buildUiDocs(input: {
   readme: string;
   /** 패키지 밖에 열린 경로(package.json의 publishConfig.exports) */
   publicPaths: string[];
+  /** 생성된 토큰 목록(packages/ui/src/generated/tokens.gen.ts). 의미 색(color)만 쓴다 */
+  tokens: { id: string; group: string; name: string; cssVar: string; description: string | null }[];
   /** 코드의 서식을 맞춘다 */
   format: (code: string) => Promise<string>;
 }): Promise<Map<string, string>>;

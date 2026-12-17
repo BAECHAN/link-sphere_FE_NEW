@@ -3,6 +3,7 @@
 // 오류를 던진다. 단위 테스트는 src/test/scripts/ui-docs.test.ts, 배경은 docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "AI가 읽을 글".
 import path from 'node:path';
 import ts from 'typescript';
+import { toSemanticColorClass } from './semantic-color-class.js';
 import { STATUS_INFO } from './story-status.js';
 
 const PACKAGE = '@baechan/ui';
@@ -524,6 +525,41 @@ async function toMarkdown({ component, idToPath, publicPaths, format }) {
   return markdown;
 }
 
+// ── 색 이름 ──────────────────────────────────────────────────
+
+/** 첫 문장. 토큰 설명의 나머지는 값을 정한 근거라 쓰는 쪽에는 필요 없다 */
+const readFirstSentence = (text) => /^.+?[.!?](?=\s|$)/.exec(text)?.[0] ?? text;
+
+/** 의미 색의 클래스 이름 목록. 없는 이름을 적어도 오류가 나지 않아 짐작하지 않게 목록을 준다 */
+function renderColors(tokens) {
+  const rows = tokens
+    .filter(({ group }) => group === 'color')
+    .map((token) => [
+      `\`${toSemanticColorClass(token)}\``,
+      `\`${token.cssVar}\``,
+      toCell(readFirstSentence(token.description ?? '')),
+    ]);
+
+  if (rows.length === 0) {
+    throw new Error('의미 색 토큰을 찾지 못했습니다');
+  }
+
+  const table = [['클래스', 'CSS 변수', '쓰는 곳'], ['---', '---', '---'], ...rows]
+    .map((cells) => `| ${cells.join(' | ')} |`)
+    .join('\n');
+
+  return `# 색 이름
+
+아래에 있는 이름만 쓴다. 없는 이름을 적으면 오류 없이 색만 빠진다.
+
+- 이름의 첫 마디가 쓸 자리다. \`fg\`는 글자(\`text-\`), \`bg\`는 바탕(\`bg-\`), \`stroke\`는 선(\`border-\`, \`ring-\`)이다.
+- 밝은 테마와 어두운 테마에서 값이 저절로 바뀐다.
+- 채운 바탕(\`-solid\`) 위에는 짝이 되는 글자색(\`text-fg-on-…-solid\`)을 쓴다.
+
+${table}
+`;
+}
+
 // ── 목차 ─────────────────────────────────────────────────────
 
 const SECTIONS = [
@@ -538,7 +574,7 @@ const readDocTitle = (markdown) => /^# (.+)$/m.exec(markdown)[1];
 function readSummary(markdown) {
   const intro = markdown.replace(/^# .+\n+(?:> .+\n+)?/, '').split('\n')[0];
 
-  return /^.+?[.!?](?=\s|$)/.exec(intro.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'))?.[0] ?? intro;
+  return readFirstSentence(intro.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'));
 }
 
 function renderIndex(files, components) {
@@ -563,14 +599,15 @@ function renderIndex(files, components) {
 
 - 부품마다 자기 경로에서 가져온다. 링크에서 \`.md\`를 뺀 것이 그 경로다(\`atoms/button.md\` → \`${PACKAGE}/atoms/button\`). 한꺼번에 모아 내보내는 진입점(\`${PACKAGE}\`)은 없다.
 - 앱의 맨 위에 \`UiTextsProvider\`가 있어야 한다. 없으면 스스로 글자를 보여 주는 부품이 오류를 낸다.
-- 색·간격은 토큰 클래스(\`bg-bg-neutral-muted\`, \`text-fg-critical\`)로 적는다.
+- 색은 토큰 클래스(\`bg-bg-neutral-muted\`, \`text-fg-critical\`)로 적는다. 이름은 [색 이름](colors.md)에 있는 것만 쓴다. 없는 이름은 오류 없이 색만 빠진다.
 - 예제 코드는 그 자리에 쓰는 만큼만 적었다. 폼 부품(\`elements/form/*\`)은 React Hook Form의 \`FormProvider\` 안에, 툴팁은 \`TooltipProvider\` 안에 있어야 한다.
 - 글 속의 "미리보기"는 그 자리에 있는 예제 코드를 그린 화면이다. 화면은 [Storybook](https://baechan.github.io/link-sphere_FE_NEW/storybook/)에서 본다.
 - 공개 주소의 글은 저장소 최신 기준이라 설치한 버전과 다를 수 있다. 설치한 버전의 글은 \`node_modules/${PACKAGE}/dist/docs/\`에 있다.
 
 ## 시작하기
 
-- [설치와 설정](getting-started.md): 설치, CSS 한 줄, Provider, 가져올 수 있는 경로, Next.js에서 쓰는 법
+- [설치와 설정](getting-started.md): 설치, CSS 한 줄, Provider, 가져올 수 있는 경로, 포인트 색과 글자 바꾸기, Next.js에서 쓰는 법
+- [색 이름](colors.md): 쓸 수 있는 색 클래스와 쓰는 곳
 
 ${sections.join('\n\n')}
 
@@ -581,9 +618,9 @@ ${sections.join('\n\n')}
 }
 
 /**
- * 부품 문서를 모두 글로 바꾼다. 돌려주는 것은 파일 경로 → 내용이다(`llms.txt`, `getting-started.md`, `atoms/button.md` …).
+ * 부품 문서를 모두 글로 바꾼다. 돌려주는 것은 파일 경로 → 내용이다(`llms.txt`, `getting-started.md`, `colors.md`, `atoms/button.md` …).
  */
-export async function buildUiDocs({ components, readme, publicPaths, format }) {
+export async function buildUiDocs({ components, readme, publicPaths, tokens, format }) {
   const idToPath = new Map(
     components.map((component) => [readTitle(component.story), component.path])
   );
@@ -608,6 +645,7 @@ export async function buildUiDocs({ components, readme, publicPaths, format }) {
   return new Map([
     ['llms.txt', renderIndex(docs, components)],
     ['getting-started.md', readme],
+    ['colors.md', renderColors(tokens)],
     ...docs,
   ]);
 }

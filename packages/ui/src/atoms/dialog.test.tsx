@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderWithUiTexts } from '#test/render';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import { Dialog, DialogContent, DialogTitle } from '@baechan/ui/atoms/dialog';
@@ -10,6 +10,16 @@ import { Dialog, DialogContent, DialogTitle } from '@baechan/ui/atoms/dialog';
 // 이 atom으로 올라와 모든 Dialog 기반 모달에 공통 적용된다(확인창(Alert/Confirm)은 2026-09-30부터
 // alert-dialog.tsx가 같은 가드를 갖는다 — alert-dialog.test.tsx 참고)
 // (docs/BOOKMARK.md §5, docs/plans/2026-09-29-dialog-open-click-guard.md 참고).
+
+// react-dialog 1.3.x는 왼쪽 버튼 바깥 닫기를 뒤따르는 click 때 처리한다(deferPointerDownOutside). pointerdown만
+// 보내면 가드와 상관없이 안 닫혀 테스트가 헛통과하므로 실제 순서대로 pointerdown 뒤 click을 보낸다(2026-11-13, #618).
+// react-dismissable-layer 1.2.4부터 사람이 누른 것이 아닌 click(isTrusted가 false)은 한 박자 뒤에 처리하므로
+// 기다린다. 기다리지 않으면 "닫히지 않는다"를 보는 테스트가 헛통과한다(2026-12-17).
+async function clickOutside() {
+  fireEvent.pointerDown(document.body);
+  fireEvent.click(document.body);
+  await act(async () => {});
+}
 
 function ControlledDialog({
   onConfirm,
@@ -82,11 +92,7 @@ describe('DialogContent — 열린 직후 클릭 가드', () => {
     // 붙인다 — 실제 타이머를 한 틱 흘려보내 리스너가 붙을 시간을 준다.
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    // react-dialog 1.3.x는 왼쪽 버튼 바깥 닫기를 뒤따르는 click 때 처리한다(deferPointerDownOutside,
-    // react-dismissable-layer 1.2.1). pointerdown만 보내면 가드와 상관없이 안 닫혀 테스트가 헛통과하므로
-    // 이 파일의 바깥 클릭은 모두 실제 순서대로 pointerdown 뒤 click을 보낸다(2026-11-13, #618).
-    fireEvent.pointerDown(document.body);
-    fireEvent.click(document.body);
+    await clickOutside();
 
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -101,8 +107,7 @@ describe('DialogContent — 열린 직후 클릭 가드', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     vi.advanceTimersByTime(DOUBLE_CLICK_GUARD_MS);
-    fireEvent.pointerDown(document.body);
-    fireEvent.click(document.body);
+    await clickOutside();
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
@@ -152,8 +157,7 @@ describe('DialogContent — 열린 직후 클릭 가드', () => {
     await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    fireEvent.pointerDown(document.body);
-    fireEvent.click(document.body);
+    await clickOutside();
 
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
@@ -197,8 +201,7 @@ describe('DialogContent — dismissOnOutsideClick', () => {
     await waitForOutsideListener();
 
     vi.advanceTimersByTime(DOUBLE_CLICK_GUARD_MS);
-    fireEvent.pointerDown(document.body);
-    fireEvent.click(document.body);
+    await clickOutside();
 
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
@@ -229,8 +232,7 @@ describe('DialogContent — dismissOnOutsideClick', () => {
     await waitForOutsideListener();
 
     vi.advanceTimersByTime(DOUBLE_CLICK_GUARD_MS);
-    fireEvent.pointerDown(document.body);
-    fireEvent.click(document.body);
+    await clickOutside();
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });

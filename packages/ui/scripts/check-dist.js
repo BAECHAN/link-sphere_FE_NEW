@@ -1,7 +1,7 @@
 // 포장본(packages/ui/dist)이 받는 쪽에서 쓸 수 있는 모양인지 본다(`pnpm pack:ui`, CI "공용 UI 포장본 검사와 예제 앱 빌드").
 // 빌드는 성공해도 조용히 틀릴 수 있는 것만 본다. 묶음 전체의 형식은 이어서 도는 publint·attw가 본다.
 // 배경: docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "포장본(dist)"
-import { existsSync, globSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -175,6 +175,70 @@ for (const file of docs) {
       problems.push(`dist/docs/${file}의 링크 ${href}가 열리지 않습니다.`);
     }
   }
+}
+
+// 8. 창·메뉴·고르기 상자가 함께 쓰는 Radix 부품은 한 벌만 설치된다. 열린 창의 순서를 이 부품이 모듈 안에서 기억해서, 두 벌이면 창 안의
+//    메뉴가 열리지 않고 Esc로 닫은 뒤 화면이 눌리지 않는다(2026-12-17 다른 프로젝트에서 재현). 정확한 버전으로 적으면 다른 버전의 Radix를
+//    이미 쓰는 프로젝트에서 부품마다 따로 깔리므로 범위(^)로 적는다. `.npmrc`의 save-exact가 `pnpm add` 때 정확한 버전을 적으니 손으로 고친다
+const SHARED_LAYER = '@radix-ui/react-dismissable-layer';
+const layerDirs = new Set();
+
+/** 패키지 폴더에서 Node가 찾는 순서로 의존성의 폴더를 찾는다. 설치되지 않은 것(선택 의존성)은 null이다 */
+function findPackageDir(name, fromDir) {
+  for (let dir = fromDir; dir !== path.dirname(dir); dir = path.dirname(dir)) {
+    const candidate = path.join(dir, 'node_modules', name);
+
+    if (existsSync(candidate)) {
+      return realpathSync(candidate);
+    }
+  }
+
+  return null;
+}
+
+/** 이 패키지가 SHARED_LAYER를 쓰는지. 만난 SHARED_LAYER의 폴더는 layerDirs에 모은다 */
+function usesSharedLayer(dir, seen = new Map()) {
+  if (seen.has(dir)) {
+    return seen.get(dir);
+  }
+
+  const { name, dependencies = {} } = readPackage(dir);
+
+  seen.set(dir, name === SHARED_LAYER);
+
+  if (name === SHARED_LAYER) {
+    layerDirs.add(dir);
+  }
+
+  for (const dependency of Object.keys(dependencies)) {
+    const dependencyDir = findPackageDir(dependency, dir);
+
+    if (dependencyDir && usesSharedLayer(dependencyDir, seen)) {
+      seen.set(dir, true);
+    }
+  }
+
+  return seen.get(dir);
+}
+
+function readPackage(dir) {
+  return JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8'));
+}
+
+for (const [dependency, range] of Object.entries(readPackage(PACKAGE_DIR).dependencies)) {
+  const dependencyDir = findPackageDir(dependency, PACKAGE_DIR);
+
+  if (dependencyDir && usesSharedLayer(dependencyDir) && !range.startsWith('^')) {
+    problems.push(
+      `dependencies의 ${dependency}가 "${range}"로 적혀 있습니다. 다른 버전의 Radix를 쓰는 프로젝트에서 ${SHARED_LAYER}가 여러 벌 깔리지 않게 "^"를 붙입니다.`
+    );
+  }
+}
+
+if (layerDirs.size !== 1) {
+  problems.push(
+    `${SHARED_LAYER}가 한 벌이어야 하는데 ${layerDirs.size}벌입니다(${[...layerDirs].map((dir) => readPackage(dir).version).join(', ')}). 이것을 쓰는 Radix 부품을 같은 때 나온 버전으로 함께 올립니다.`
+  );
 }
 
 if (sources.length === 0) {

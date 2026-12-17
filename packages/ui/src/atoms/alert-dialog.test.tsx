@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderWithUiTexts } from '#test/render';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import { KO_UI_TEXTS } from '@baechan/ui/texts/ko-ui-texts';
@@ -106,6 +106,8 @@ describe('AlertDialogContent', () => {
     vi.advanceTimersByTime(DOUBLE_CLICK_GUARD_MS);
     fireEvent.pointerDown(document.body);
     fireEvent.click(document.body);
+    // 코드로 만든 click은 한 박자 뒤에 처리된다(dialog.test.tsx의 clickOutside 참고)
+    await act(async () => {});
 
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
