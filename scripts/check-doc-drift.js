@@ -1,5 +1,5 @@
-// N개(기본 5) PR이 새로 병합될 때마다 삭제된 export/파일 경로가 문서·코드에 그대로
-// 남아있는지 grep으로 기계적으로 검사해 GitHub 이슈에 보고한다.
+// N개(기본 5) PR이 새로 병합될 때마다 코드에서 없어진 이름이 문서에, 삭제된 파일 경로가 문서·코드에
+// 그대로 남아있는지 기계적으로 검사해 GitHub 이슈에 보고한다.
 // .github/workflows/doc-drift-check.yml이 main에 push될 때마다 이 스크립트를 실행한다.
 //
 // 원래는 claude.ai 루틴(클라우드 LLM 에이전트, 6시간 폴링)으로 만들었으나, 이 검사
@@ -30,15 +30,21 @@
 // 보게 만드는 게 핵심이다). MERGE_COMMIT_RE도 "Merge pull request #N from ..."
 // 형태(과거 병합 커밋 병합 방식, #171-173 등)를 못 세던 것을 함께 고쳤다.
 //
-// 한계: 이 스크립트는 "삭제된 export/파일 경로가 여전히 참조되는가"만 기계적으로
+// 2026-12-17, 알림이 거의 거짓이던 것을 고쳤다(docs/CI-CHECK-GATE.md §9.10). 다른 파일로 옮긴 이름까지 "삭제됨"으로
+// 알렸고, 고치지 않는 기록(docs/plans·DECISIONS.md)을 가리켰다. 지금은 코드 어디에도 없는 이름만 보고(판정은
+// scripts/lib/doc-names.js), 그 기록은 찾지 않는다. 파일과 짝지어 적은 이름은 check-docs.js가 PR에서 막는다.
+//
+// 한계: 이 스크립트는 "없어진 이름·파일 경로가 여전히 참조되는가"만 기계적으로
 // 본다. 산문 서술·다이어그램이 의미적으로만 낡은 경우(예: 2026-09-14
 // FE-ARCHITECTURE.md 사례 — 파일은 존재하고 줄 번호도 파일 범위 안인데 서술 내용이
 // 낡았던 것)는 못 잡는다. 그런 종류는 사람이 요청하는 전체 subagent 감사의 몫이라,
 // 매 보고에 이 한계를 명시한다.
 import { execFileSync } from 'child_process';
-import { mkdtempSync, writeFileSync } from 'fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+
+import { findRemovedNames, isLivingDoc } from './lib/doc-names.js';
 
 const THRESHOLD = Number(process.env.DOC_DRIFT_THRESHOLD || 5);
 const REPO = process.env.GITHUB_REPOSITORY;
@@ -51,10 +57,15 @@ const LEGACY_STATE_RE =
   /<!--\s*doc-drift-state:\s*last_checked_sha=([0-9a-f]+),\s*merges_since_audit=(\d+)\s*-->/;
 const LAST_AUDIT_MARKER = '<!-- last-audit -->';
 const MERGE_COMMIT_RE = /\(#\d+\)\s*$|^Merge pull request #\d+ /;
-const WATCHED_PATHS = ['src/entities/', 'src/shared/config/texts.ts'];
+const WATCHED_PATHS = ['src/', 'packages/ui/src/'];
+// 이름이 "코드에 아직 있는가"를 볼 때 읽는 파일. 생성 스펙도 읽어 BE 타입 이름을 없어진 것으로 보지 않는다.
+const CODE_FILE_RE = /\.(tsx?|m?js|cjs|css|json|ya?ml|html|sh)$/;
+// 잠금 파일은 크기만 크고, 공개용 코드 지도는 옛 이름을 담고 있을 수 있다.
+const NOT_CODE_RE = /^(docs|pages-site)\/|^pnpm-lock\.yaml$/;
+const MAX_BUFFER = 64 * 1024 * 1024;
 
 function run(cmd, args) {
-  return execFileSync(cmd, args, { encoding: 'utf8' }).trim();
+  return execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: MAX_BUFFER }).trim();
 }
 
 function gh(args) {
@@ -236,24 +247,29 @@ function countMergedPRs(fromSha, toSha) {
   return { count: subjects.length, subjects };
 }
 
-// diff에서 삭제된 export 식별자를 뽑는다. 완벽한 파서가 아니라 "export const/type/
-// interface/function/class NAME" 패턴에 한정된 휴리스틱이다 — 이 정도로도 실제
-// dangling import·타입 참조는 대부분 잡힌다.
-const EXPORT_RE = /^-\s*export\s+(?:const|type|interface|function|class)\s+([A-Za-z0-9_]+)/;
-
+// 범위 안에서 지운 이름 중 지금 코드 어디에도 없는 것. 파일 이름으로만 남은 것(예: `PostCard.tsx`)도 있는 것으로 본다.
 function findDeletedIdentifiers(fromSha, toSha) {
-  const diff = git(['diff', `${fromSha}..${toSha}`, '--', ...WATCHED_PATHS]);
-  const identifiers = new Set();
+  const diff = git(['diff', '--no-renames', `${fromSha}..${toSha}`, '--', ...WATCHED_PATHS]);
+  const files = git(['ls-files'])
+    .split('\n')
+    .filter((file) => CODE_FILE_RE.test(file) && !NOT_CODE_RE.test(file));
+  const code = [...files, ...files.map((file) => readFileSync(file, 'utf8'))].join('\n');
 
-  for (const line of diff.split('\n')) {
-    const match = line.match(EXPORT_RE);
+  return findRemovedNames({ diff, code });
+}
 
-    if (match) {
-      identifiers.add(match[1]);
-    }
-  }
+// 문서에서 그 이름을 단어 그대로 적은 줄을 `파일:줄:내용`으로 돌려준다. 고치지 않는 기록은 뺀다.
+function findInLivingDocs(name) {
+  const word = new RegExp(`(?<![\\w$])${name.replaceAll('$', '\\$')}(?![\\w$])`);
 
-  return [...identifiers];
+  return git(['ls-files', '*.md'])
+    .split('\n')
+    .filter(isLivingDoc)
+    .flatMap((file) =>
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .flatMap((line, index) => (word.test(line) ? [`${file}:${index + 1}:${line}`] : []))
+    );
 }
 
 function findDeletedFiles(fromSha, toSha) {
@@ -279,7 +295,12 @@ function grepRepoWide(term) {
       '.claude',
     ]);
 
-    return output.split('\n').filter(Boolean);
+    // 코드의 주석과 지금 코드에 맞아야 하는 문서만 본다. 계획·결정 로그는 당시 경로를 그대로 두는 기록이다.
+    return output.split('\n').filter((hit) => {
+      const file = hit.slice(0, hit.indexOf(':'));
+
+      return file !== '' && (!file.endsWith('.md') || isLivingDoc(file));
+    });
   } catch (error) {
     // grep은 매치가 없으면 exit code 1로 실패 취급한다 — 이건 진짜 에러가 아니다.
     if (error.status === 1) {
@@ -363,14 +384,14 @@ function runLightweightAudit(issue, state, headSha, totalMerges, subjects) {
   let danglingGroups = 0;
 
   for (const identifier of deletedIdentifiers) {
-    const hits = grepRepoWide(identifier);
+    const hits = findInLivingDocs(identifier);
 
     if (hits.length === 0) {
       continue;
     }
 
     danglingGroups += 1;
-    danglingLines.push(`- \`${identifier}\`(삭제된 export) — ${hits.length}건 참조 남음:`);
+    danglingLines.push(`- \`${identifier}\`(코드에서 없어진 이름) — ${hits.length}건 참조 남음:`);
     hits.slice(0, 10).forEach((hit) => danglingLines.push(`  - ${hit}`));
   }
 
