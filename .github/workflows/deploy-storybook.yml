@@ -24,6 +24,8 @@ on:
       - '.storybook/**'
       # 속성 표에 무엇을 실을지 정하는 설정(.storybook/main.ts가 읽는다)
       - 'scripts/lib/story-docs.js'
+      # 상태 배지의 이름과 설명(.storybook/ComponentStatus.tsx와 AI가 읽을 글이 읽는다)
+      - 'scripts/lib/story-status.js'
       # 부품 문서를 AI가 읽을 글(/ui/)로 바꾸는 스크립트
       - 'scripts/generate-ui-docs.js'
       - 'scripts/lib/ui-docs.js'

@@ -241,8 +241,8 @@ jobs:
         run: node scripts/check-story-status.js
 
       - name: 공용 UI 부품 문서 확인
-        # 공용 UI 패키지의 부품마다 문서(<부품>.mdx)가 있고 틀을 지켰는지, 부품이 정한 속성마다 설명이 있는지 본다.
-        # 틀은 docs/FE-ARCHITECTURE.md §18 "부품 문서".
+        # 공용 UI 패키지의 부품마다 문서(<부품>.mdx)가 있고 틀을 지켰는지, 부품이 정한 속성마다 설명이 있는지,
+        # 폐기 예정 표시가 상태 태그와 코드(@deprecated)에 함께 있는지 본다. 틀은 docs/FE-ARCHITECTURE.md §18 "부품 문서".
         run: node scripts/check-story-docs.js
 
       - name: 공용 UI 포장본 검사와 예제 앱 빌드 (packages/ui, examples/next)
@@ -259,7 +259,8 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = 'pull_request' ]; then
             mapfile -t changed < <(git diff --name-only HEAD^1 HEAD -- packages examples pnpm-lock.yaml pnpm-workspace.yaml \
-              scripts/generate-ui-docs.js scripts/lib/ui-docs.js scripts/lib/read-ui-components.js scripts/lib/story-docs.js)
+              scripts/generate-ui-docs.js scripts/lib/ui-docs.js scripts/lib/read-ui-components.js scripts/lib/story-docs.js \
+              scripts/lib/story-status.js)
 
             if [ ${#changed[@]} -eq 0 ]; then
               echo "패키지·예제 앱·설치 설정·글을 만드는 스크립트가 바뀌지 않아 건너뛴다."

@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-17 (§18 "부품 문서"의 쓸 수 있는 태그와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-17 (§18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -1693,8 +1693,8 @@ features·widgets에는 지금 스토리가 없다 — 하나뿐이던 `Widgets/
   계획과 업계 사례는 [`docs/plans/2026-11-18-storybook-story-name-lint.md`](plans/2026-11-18-storybook-story-name-lint.md)에 있다.
 
 **상태 태그**: 공용 UI 패키지(`packages/ui`)의 스토리는 meta의 `tags`에 상태를 하나 적는다
-(`tags: ['ready']`). CI가 Storybook을 빌드한 뒤 `scripts/check-story-status.js`로
-스토리마다 정확히 하나인지 본다. 앱 쪽 스토리에는 적지 않는다. 상태의 뜻과 보이는 자리는
+(`tags: ['ready']`). 새 부품은 `experimental`로 시작한다([`DESIGN-SYSTEM-OPERATIONS.md`](./DESIGN-SYSTEM-OPERATIONS.md)). CI가 Storybook을
+빌드한 뒤 `scripts/check-story-status.js`로 스토리마다 정확히 하나인지 본다. 앱 쪽 스토리에는 적지 않는다. 상태의 뜻과 보이는 자리는
 [`DESIGN-SYSTEM-PRINCIPLES.md`](./DESIGN-SYSTEM-PRINCIPLES.md#4-상태-단계) §4에 있다.
 
 **부품 문서**: 공용 UI 패키지의 부품은 스토리 옆에 `<Component>.mdx`를 둔다(2026-12-16, 디자인 시스템 4단계). 당근(SEED)과 같은
@@ -1718,7 +1718,8 @@ features·widgets에는 지금 스토리가 없다 — 하나뿐이던 `Widgets/
 - "접근성" 절에 키보드 동작을 새로 적으면 그것을 확인하는 테스트도 함께 둔다. 스토리의 `play`, 단위 테스트, `e2e` 중 어디에 둘지는 [`TESTING.md`](./TESTING.md) "부품의
   동작은 어디서 확인하는가"에서 정한다.
 - CI가 `scripts/check-story-docs.js`로 문서가 있는지, 절이 순서대로 있는지, 문서가 쓰는 이름을 `import`했는지, 부품이 정한
-  속성마다 설명이 있는지 본다. `import`가 빠져도 Storybook 빌드는 통과하고 문서를 열 때만 오류 화면이 나온다. 글 내용이
+  속성마다 설명이 있는지, 폐기 예정 표시가 상태 태그와 코드(`@deprecated`)에 함께 있는지 본다. `import`가 빠져도
+  Storybook 빌드는 통과하고 문서를 열 때만 오류 화면이 나온다. 글 내용이
   맞는지는 보지 못한다.
 - 이 문서는 AI가 읽을 글로도 바뀌어 npm 패키지와 공개 주소에 실린다([원칙 문서 §1.5](./DESIGN-SYSTEM-PRINCIPLES.md#ai가-읽을-글)). 그래서 쓸 수
   있는 태그는 `<Meta>`·`<ComponentStatus>`·`<Canvas of={…}>`·`<ArgTypes of={…}>`뿐이고, 미리보기에 쓰는 스토리의 `render`는 화면을 바로

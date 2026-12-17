@@ -134,6 +134,56 @@ describe('공용 UI 부품 문서', () => {
   });
 });
 
+describe('폐기 예정 표시', () => {
+  const checkStatus = (status: string | null, deprecated: Record<string, string | undefined>) =>
+    checkStoryDocs({
+      components: [
+        {
+          path: 'atoms/button',
+          mdx: DOC,
+          status,
+          exports: Object.entries(deprecated).map(([name, text]) => ({
+            name,
+            deprecated: text,
+            props: [],
+          })),
+        },
+      ],
+    }).problems;
+
+  it('상태 태그가 deprecated이고 내보낸 부품마다 대신 쓸 것이 적혀 있으면 통과한다', () => {
+    expect(
+      checkStatus('deprecated', { Button: 'ActionButton을 써요.', ButtonIcon: '지워요.' })
+    ).toEqual([]);
+  });
+
+  it('태그만 바꾸면 @deprecated가 빠진 부품을 알린다', () => {
+    expect(
+      checkStatus('deprecated', { Button: 'ActionButton을 써요.', ButtonIcon: undefined })
+    ).toEqual([
+      'atoms/button: 상태가 deprecated인데 ButtonIcon에 "@deprecated <대신 쓸 것>" 주석이 없습니다',
+    ]);
+  });
+
+  it('@deprecated에 대신 쓸 것이 비어 있으면 알린다', () => {
+    expect(checkStatus('deprecated', { Button: '' })).toEqual([
+      'atoms/button: 상태가 deprecated인데 Button에 "@deprecated <대신 쓸 것>" 주석이 없습니다',
+    ]);
+  });
+
+  it('코드에서 부품을 하나도 읽지 못하면 알린다', () => {
+    expect(checkStatus('deprecated', {})).toEqual([
+      'atoms/button: 코드에서 부품을 읽지 못했습니다(속성이 없는 부품에는 설명 주석이 있어야 합니다)',
+    ]);
+  });
+
+  it.each(['ready', 'experimental', null])('코드에만 @deprecated를 적으면 알린다(%s)', (status) => {
+    expect(checkStatus(status, { Button: 'ActionButton을 써요.', ButtonIcon: undefined })).toEqual([
+      "atoms/button: Button에 @deprecated가 있는데 스토리의 상태 태그가 'deprecated'가 아닙니다",
+    ]);
+  });
+});
+
 describe('속성 표에 싣는 속성', () => {
   const isListed = (...fileNames: string[]) =>
     DOCGEN_OPTIONS.propFilter({

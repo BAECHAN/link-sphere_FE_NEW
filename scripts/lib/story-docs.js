@@ -101,13 +101,40 @@ function findMissingImports(mdx) {
   return [...new Set(used)].filter((name) => !imported.has(name));
 }
 
+/** 폐기 예정은 상태 태그와 코드의 `@deprecated`에 함께 적는다. 태그는 문서에, 주석은 편집기와 배포된 타입 선언에 보인다 */
+function findDeprecationProblems({ status, exports }) {
+  // 속성도 설명 글도 없는 부품은 읽는 도구가 건너뛴다(react-docgen-typescript 2.4.0 lib/parser.js:280). 그대로 두면 통과로 보인다
+  if (exports.length === 0) {
+    return ['코드에서 부품을 읽지 못했습니다(속성이 없는 부품에는 설명 주석이 있어야 합니다)'];
+  }
+
+  if (status === 'deprecated') {
+    return exports
+      .filter(({ deprecated }) => !deprecated)
+      .map(
+        ({ name }) => `상태가 deprecated인데 ${name}에 "@deprecated <대신 쓸 것>" 주석이 없습니다`
+      );
+  }
+
+  return exports
+    .filter(({ deprecated }) => deprecated !== undefined)
+    .map(
+      ({ name }) => `${name}에 @deprecated가 있는데 스토리의 상태 태그가 'deprecated'가 아닙니다`
+    );
+}
+
 /**
- * 부품마다 문서가 있고 틀을 지켰는지, 문서가 쓰는 이름을 import했는지, 부품이 스스로 정한 속성에 설명이 있는지 본다.
+ * 부품마다 문서가 있고 틀을 지켰는지, 문서가 쓰는 이름을 import했는지, 부품이 스스로 정한 속성에 설명이 있는지, 폐기 예정 표시가
+ * 태그와 코드에 함께 있는지 본다.
  */
 export function checkStoryDocs({ components }) {
   const problems = [];
 
-  for (const { path, mdx, exports } of components) {
+  for (const { path, mdx, status, exports } of components) {
+    problems.push(
+      ...findDeprecationProblems({ status, exports }).map((problem) => `${path}: ${problem}`)
+    );
+
     if (mdx === null) {
       problems.push(`${path}: 옆에 부품 문서(.mdx)가 없습니다`);
       continue;

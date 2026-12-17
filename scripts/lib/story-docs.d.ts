@@ -5,7 +5,14 @@ interface DocumentedComponent {
   /** packages/ui/src 아래 경로에서 확장자를 뺀 것(atoms/button) */
   path: string;
   mdx: string | null;
-  exports: { name: string; props: { name: string; description: string }[] }[];
+  /** 스토리 meta의 상태 태그 */
+  status?: string | null;
+  exports: {
+    name: string;
+    /** 부품에 적은 `@deprecated` 뒤의 글 */
+    deprecated?: string;
+    props: { name: string; description: string }[];
+  }[];
 }
 
 export const DOC_SECTIONS: string[];

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 // vitest는 src/만 테스트하므로 scripts/의 판정 규칙을 여기서 검증한다(선례: pr-body.test.ts)
 // eslint-disable-next-line custom-import/no-relative-import-except-styles -- @/ 별칭은 src/만 가리켜 scripts/를 가리킬 수 없다
-import { checkStoryStatus } from '../../../scripts/lib/story-status.js';
+import { checkStoryStatus, readStatus } from '../../../scripts/lib/story-status.js';
 
 const PACKAGE_STORY = './packages/ui/src/atoms/button.stories.tsx';
 
@@ -42,5 +42,16 @@ describe('패키지 스토리의 상태 태그', () => {
       checked: 0,
       problems: [],
     });
+  });
+});
+
+describe('스토리 파일에서 상태 읽기', () => {
+  it.each(['experimental', 'ready', 'deprecated'])('meta의 태그에서 %s를 읽는다', (status) => {
+    expect(readStatus(`const meta = {\n  tags: ['!autodocs', '${status}'],\n};`)).toBe(status);
+  });
+
+  it('상태가 없으면 null이고, 속성 값으로 넘긴 tags는 부품의 상태로 읽지 않는다', () => {
+    expect(readStatus("const meta = {\n  tags: ['autodocs'],\n};")).toBeNull();
+    expect(readStatus("const Default = {\n  args: {\n    tags: ['ready'],\n  },\n};")).toBeNull();
   });
 });

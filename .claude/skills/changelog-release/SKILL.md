@@ -105,10 +105,13 @@ paths: CHANGELOG.md, .changeset/**
 | `patch` | 버그 수정, 잘못된 모양을 바로잡는 것(대비 미달 등), 의존성 올림, 그 밖에 쓰는 쪽이 고칠 것이 없는 변경                                          |
 | 빈 파일 | 설치해 쓰는 사람에게 닿지 않는 변경. `pnpm changeset add --empty`로 만든다                                                                      |
 
+- 부품의 상태에 따라 달라지는 것(순서는 `docs/DESIGN-SYSTEM-OPERATIONS.md`): `Experimental` 부품은 이름·모양을 바꾸거나 없애도 `minor`다.
+  `Ready`로 올리는 것과 폐기 예정으로 알리는 것도 `minor`, 폐기 예정이던 것을 지우는 것은 `major`다.
 - 이 약속은 1.0.0부터다(2026-12-16, 이유와 버린 대안은 `docs/DECISIONS.md` "공용 UI 1.0.0"). CI는 파일이 있는지만 보고 정도가 맞는지는
   보지 못한다. `major`는 병합하면 주 버전이 오르므로 PR 본문에 무엇이 깨지는지 적는다.
 
-- 스토리·부품 문서(MDX)·테스트만 고친 PR에는 필요 없다(`.changeset/config.json`의 `changedFilePatterns`).
+- 스토리·부품 문서(MDX)·테스트만 고친 PR에는 필요 없다(`.changeset/config.json`의 `changedFilePatterns`). 상태 태그를 `ready`로 올린
+  PR만 예외다. 버전 약속이 달라지므로 손으로 넣는다(CI는 빠져도 알려 주지 않는다).
 - 확인은 커밋한 뒤 `pnpm check:changeset`. CI "공용 UI changeset 확인"이 같은 명령을 돌린다.
 - 버전을 올릴 때는 워크트리에서 `pnpm changeset version`을 돌린다. 쌓인 파일이 `packages/ui/CHANGELOG.md`로 합쳐지며 지워지고
   `packages/ui/package.json`의 `version`이 오른다. 둘 다 손으로 고치지 않는다. 그 변경을 담은 PR을 병합하면
