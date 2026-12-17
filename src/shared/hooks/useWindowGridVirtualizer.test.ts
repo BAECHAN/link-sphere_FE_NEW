@@ -13,11 +13,13 @@ describe('resolveColumnCount', () => {
 
   it('정확히 3열이 들어맞는 폭이면 3을 반환한다', () => {
     const width = 3 * minColumnWidth + 2 * gap;
+
     expect(resolveColumnCount(width, minColumnWidth, gap, maxColumns)).toBe(3);
   });
 
   it('경계보다 1px 좁으면 2를 반환한다', () => {
     const width = 3 * minColumnWidth + 2 * gap - 1;
+
     expect(resolveColumnCount(width, minColumnWidth, gap, maxColumns)).toBe(2);
   });
 
@@ -132,6 +134,7 @@ describe('shouldAdjustScrollOnItemResize — virtual-core 기본 판정과의 �
       emitOffset(scenario.offset, false);
     } else {
       const from = scenario.direction === 'forward' ? scenario.offset - 10 : scenario.offset + 10;
+
       emitOffset(from, true);
       emitOffset(scenario.offset, true);
     }

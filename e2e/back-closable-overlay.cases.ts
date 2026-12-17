@@ -207,6 +207,7 @@ export function describeBackClosableOverlays() {
       test('연 채 뒤로가기를 누르면 페이지는 그대로이고 오버레이만 닫힌다', async ({ page }) => {
         const url = page.url();
         const before = await readHistoryEntry(page, key);
+
         await overlayCase.open(page);
         await expect(overlayCase.overlay(page)).toBeVisible();
 
@@ -221,6 +222,7 @@ export function describeBackClosableOverlays() {
         // 칸이 남으면 다음 뒤로가기 한 번이 이미 닫힌 오버레이에 쓰이고, 두 칸이 빠지면 페이지를 떠난다
         const url = page.url();
         const before = await readHistoryEntry(page, key);
+
         await overlayCase.open(page);
         await expect(overlayCase.overlay(page)).toBeVisible();
 
@@ -235,6 +237,7 @@ export function describeBackClosableOverlays() {
         // 같은 칸으로 돌아온 것이라, 닫기를 "이 칸에는 이미 뒤로를 보냈다"로 막으면 여기서 닫히지 않는다
         const url = page.url();
         const before = await readHistoryEntry(page, key);
+
         await overlayCase.open(page);
         await overlayCase.closeOnScreen(page);
         await expect.poll(() => readHistoryEntry(page, key)).toEqual(before);

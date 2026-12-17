@@ -30,9 +30,11 @@ export class CommonUtil {
     if (!str) {
       return true;
     }
+
     if (str.length === 0) {
       return true;
     }
+
     return str.trim().length === 0;
   }
 
@@ -52,9 +54,11 @@ export class CommonUtil {
     if (value === null || value === undefined) {
       return null;
     }
+
     if (typeof value === 'string' && this.isEmpty(value)) {
       return null;
     }
+
     return value;
   }
 
@@ -129,9 +133,11 @@ export class CommonUtil {
     if (arr1 === arr2) {
       return true;
     }
+
     if (!arr1 || !arr2) {
       return false;
     }
+
     if (arr1.length !== arr2.length) {
       return false;
     }
@@ -162,6 +168,7 @@ export class CommonUtil {
     if (value1 === null || value2 === null) {
       return value1 === value2;
     }
+
     if (value1 === undefined || value2 === undefined) {
       return value1 === value2;
     }
@@ -249,6 +256,7 @@ export class CommonUtil {
     if (!arr || arr.length === 0) {
       return undefined;
     }
+
     return arr[arr.length - 1];
   }
 
@@ -281,6 +289,7 @@ export class CommonUtil {
 
     for (const item of arr) {
       const hash = hasher(item);
+
       if (!seen.has(hash)) {
         seen.add(hash);
         result.push(item);
@@ -411,10 +420,12 @@ export class CommonUtil {
     for (const unit of units) {
       if (remaining >= unit.value) {
         const count = Math.floor(remaining / unit.value);
+
         remaining = remaining % unit.value;
 
         if (count > 0) {
           result += commaizeNumber(count) + unit.label;
+
           if (remaining > 0) {
             result += ' ';
           }
@@ -540,6 +551,7 @@ export class CommonUtil {
   static appendFileEncodedToFormData(formData: FormData, file: File, key: string): void {
     const blob = file.slice(0, file.size, file.type);
     const encodedFile = new File([blob], encodeURIComponent(file.name), { type: file.type });
+
     formData.append(key, encodedFile);
   }
 
@@ -563,11 +575,13 @@ export class CommonUtil {
     defaults: Partial<T>
   ): T {
     const sanitized = { ...params } as Record<string, unknown>;
+
     Object.keys(defaults).forEach((key) => {
       if (sanitized[key] === '') {
         sanitized[key] = defaults[key];
       }
     });
+
     return sanitized as T;
   }
 }

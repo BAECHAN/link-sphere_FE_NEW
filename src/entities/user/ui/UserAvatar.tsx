@@ -79,6 +79,7 @@ export function UserAvatar({
             // Free 플랜에 없는 기능이라(지금은 동작한다, 2026-10-28 확인) 막혀도 사진은 보이게 한다
             if (!isTransformFailed && transformedSrc !== image) {
               setIsTransformFailed(true);
+
               return;
             }
 

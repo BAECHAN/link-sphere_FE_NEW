@@ -51,11 +51,13 @@ describe('useFolderActions — 고정', () => {
     const folder = { ...mockBookmarkFolder, pinnedAt };
     const respond = ({ request }: { request: Request }) => {
       requestedMethod = request.method;
+
       return HttpResponse.json(
         { status: 200, message: 'ok', data: { id: folder.id, pinnedAt: null }, timestamp: '' },
         { status: 200 }
       );
     };
+
     server.use(
       http.put(url(API_ENDPOINTS.bookmark.folderPin(folder.id)), respond),
       http.delete(url(API_ENDPOINTS.bookmark.folderPin(folder.id)), respond)
@@ -75,9 +77,11 @@ describe('useFolderActions — 고정', () => {
   // ⋮ 메뉴에서 고른 순간이 아니라 메뉴가 다 닫힌 뒤에 보낸다(docs/BOOKMARK.md §5)
   it('메뉴에서 고르기만 하고 메뉴가 아직 안 닫혔으면 요청을 보내지 않는다', async () => {
     const onPin = vi.fn();
+
     server.use(
       http.put(url(API_ENDPOINTS.bookmark.folderPin(mockBookmarkFolder.id)), () => {
         onPin();
+
         return HttpResponse.json({}, { status: 200 });
       })
     );
@@ -95,9 +99,11 @@ describe('useFolderActions — 고정', () => {
 
   it('고정을 고르지 않고 메뉴만 닫으면 요청을 보내지 않고, 한 번 고르면 한 번만 보낸다', async () => {
     const onPin = vi.fn();
+
     server.use(
       http.put(url(API_ENDPOINTS.bookmark.folderPin(mockBookmarkFolder.id)), () => {
         onPin();
+
         return HttpResponse.json(
           {
             status: 200,
@@ -134,9 +140,11 @@ describe('useFolderActions — 고정', () => {
 describe('useFolderActions — 이름 변경', () => {
   it('15자를 넘기면 요청 없이 편집을 열어 둔 채 이유를 보여 준다', async () => {
     let requested = false;
+
     server.use(
       http.patch(url(API_ENDPOINTS.bookmark.folder(mockBookmarkFolder.id)), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 200 });
       })
     );
@@ -170,9 +178,11 @@ describe('useFolderActions — 이름 변경', () => {
 
   it('이름을 바꿔 제출하면 PATCH가 나가고 편집 모드가 닫힌다', async () => {
     let requestedBody: unknown;
+
     server.use(
       http.patch(url(API_ENDPOINTS.bookmark.folder(mockBookmarkFolder.id)), async ({ request }) => {
         requestedBody = await request.json();
+
         return HttpResponse.json(
           {
             status: 200,
@@ -200,9 +210,11 @@ describe('useFolderActions — 이름 변경', () => {
 
   it('공백만 입력하면 요청 없이 원래 이름으로 되돌린다', async () => {
     let requested = false;
+
     server.use(
       http.patch(url(API_ENDPOINTS.bookmark.folder(mockBookmarkFolder.id)), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 200 });
       })
     );
@@ -223,9 +235,11 @@ describe('useFolderActions — 이름 변경', () => {
 
   it('이름이 그대로면 요청을 보내지 않는다', async () => {
     let requested = false;
+
     server.use(
       http.patch(url(API_ENDPOINTS.bookmark.folder(mockBookmarkFolder.id)), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 200 });
       })
     );
@@ -244,9 +258,11 @@ describe('useFolderActions — 이름 변경', () => {
 
   it('IME 조합 중 엔터는 무시한다', async () => {
     let requested = false;
+
     server.use(
       http.patch(url(API_ENDPOINTS.bookmark.folder(mockBookmarkFolder.id)), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 200 });
       })
     );
@@ -372,6 +388,7 @@ describe('useFolderActions — 삭제', () => {
     act(() => result.current.handleDelete());
 
     const dialogs = useAlertDialogStore.getState().dialogs;
+
     expect(dialogs).toHaveLength(1);
     expect(dialogs[0]?.type).toBe('confirm');
     expect(dialogs[0]?.title).toBe(
@@ -381,9 +398,11 @@ describe('useFolderActions — 삭제', () => {
 
   it('확인을 누르면 onBeforeDelete가 DELETE 요청보다 먼저 실행된다', async () => {
     const order: string[] = [];
+
     server.use(
       http.delete(url(API_ENDPOINTS.bookmark.folder(mockBookmarkFolder.id)), () => {
         order.push('request');
+
         return HttpResponse.json({}, { status: 204 });
       })
     );
@@ -397,6 +416,7 @@ describe('useFolderActions — 삭제', () => {
 
     act(() => result.current.handleDelete());
     const confirmed = useAlertDialogStore.getState().dialogs[0]?.onConfirm;
+
     await act(async () => confirmed?.());
 
     expect(order).toEqual(['onBeforeDelete', 'request']);
@@ -404,9 +424,11 @@ describe('useFolderActions — 삭제', () => {
 
   it('onBeforeDelete를 넘기지 않아도 삭제가 동작한다', async () => {
     let requested = false;
+
     server.use(
       http.delete(url(API_ENDPOINTS.bookmark.folder(mockBookmarkFolder.id)), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 204 });
       })
     );
@@ -416,6 +438,7 @@ describe('useFolderActions — 삭제', () => {
 
     act(() => result.current.handleDelete());
     const confirmed = useAlertDialogStore.getState().dialogs[0]?.onConfirm;
+
     await act(async () => confirmed?.());
 
     expect(requested).toBe(true);
@@ -437,6 +460,7 @@ describe('useFolderActions — 삭제', () => {
 
     act(() => result.current.handleDelete());
     const confirmed = useAlertDialogStore.getState().dialogs[0]?.onConfirm;
+
     await act(async () => confirmed?.());
 
     await waitFor(() =>
@@ -457,6 +481,7 @@ describe('useFolderActions — 삭제', () => {
 
     act(() => result.current.handleDelete());
     const confirmed = useAlertDialogStore.getState().dialogs[0]?.onConfirm;
+
     await act(async () => confirmed?.());
 
     await waitFor(() =>
@@ -478,6 +503,7 @@ describe('useFolderActions — 삭제', () => {
 
     act(() => result.current.handleDelete());
     const confirmed = useAlertDialogStore.getState().dialogs[0]?.onConfirm;
+
     await act(async () => confirmed?.());
 
     await waitFor(() =>
@@ -507,6 +533,7 @@ describe('useFolderActions — 삭제', () => {
 
     act(() => result.current.handleDelete());
     const confirmed = useAlertDialogStore.getState().dialogs[0]?.onConfirm;
+
     await act(async () => confirmed?.());
 
     await waitFor(() =>

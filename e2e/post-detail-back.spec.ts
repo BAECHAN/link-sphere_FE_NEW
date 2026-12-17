@@ -27,6 +27,7 @@ test.describe('데스크톱 — 상세 돌아가기 버튼 (비sticky)', () => {
     await page.goto(`/post/${mockPost.id}`);
 
     const backButton = page.getByRole('button', { name: TEXTS.post.detail.backToList });
+
     await expect(backButton).toBeVisible();
     await expect(backButton).toBeInViewport();
 

@@ -68,6 +68,7 @@ const DialogOverlay = React.forwardRef<
     {...props}
   />
 ));
+
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
@@ -140,18 +141,22 @@ const DialogContentPanel = React.forwardRef<
           // navigate(-1)까지 실행) 클릭 한 번이 히스토리를 두 단계 소모하게 된다.
           if (isBackForwardMouseButton(e.detail.originalEvent.button)) {
             e.preventDefault();
+
             return;
           }
 
           if (isOpenClickGuarded()) {
             e.preventDefault();
+
             return;
           }
 
           if (!dismissOnOutsideClick) {
             e.preventDefault();
+
             return;
           }
+
           onPointerDownOutside?.(e);
         }}
         onEscapeKeyDown={(e) => {
@@ -160,8 +165,10 @@ const DialogContentPanel = React.forwardRef<
           // navigate(-1)이 두 번 나가 배경 페이지까지 뒤로 이동해버린다.
           if (e.isComposing) {
             e.preventDefault();
+
             return;
           }
+
           onEscapeKeyDown?.(e);
         }}
         onCloseAutoFocus={(e) => {
@@ -178,8 +185,10 @@ const DialogContentPanel = React.forwardRef<
           if (isOpenClickGuarded()) {
             e.preventDefault();
             e.stopPropagation();
+
             return;
           }
+
           onClickCapture?.(e);
         }}
         className={cn(
@@ -206,6 +215,7 @@ const DialogContentPanel = React.forwardRef<
     );
   }
 );
+
 DialogContentPanel.displayName = 'DialogContentPanel';
 
 const DialogContent = React.forwardRef<
@@ -217,6 +227,7 @@ const DialogContent = React.forwardRef<
     <DialogContentPanel ref={ref} className={cn(DIALOG_CONTENT_MOTION, className)} {...props} />
   </DialogPortal>
 ));
+
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -228,6 +239,7 @@ const DialogHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
     />
   )
 );
+
 DialogHeader.displayName = 'DialogHeader';
 
 const DialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -239,6 +251,7 @@ const DialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
     />
   )
 );
+
 DialogFooter.displayName = 'DialogFooter';
 
 const DialogTitle = React.forwardRef<
@@ -251,6 +264,7 @@ const DialogTitle = React.forwardRef<
     {...props}
   />
 ));
+
 DialogTitle.displayName = DialogPrimitive.Title.displayName;
 
 const DialogDescription = React.forwardRef<
@@ -263,6 +277,7 @@ const DialogDescription = React.forwardRef<
     {...props}
   />
 ));
+
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 
 export {

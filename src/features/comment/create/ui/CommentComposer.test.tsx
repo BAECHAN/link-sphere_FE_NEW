@@ -127,6 +127,7 @@ describe('CommentComposer — 모바일 검색 오버레이와의 겹침', () =>
     renderCommentComposer();
 
     const trigger = screen.getByRole('button', { name: TEXTS.ariaLabels.commentBarExpand });
+
     expect(trigger.closest('div')).not.toHaveClass('hidden');
     expect(document.documentElement.style.getPropertyValue('--toast-offset-bottom')).not.toBe('');
   });
@@ -134,6 +135,7 @@ describe('CommentComposer — 모바일 검색 오버레이와의 겹침', () =>
   it('검색이 열리면 접힘 상태의 바가 숨겨지고 토스트 오프셋이 제거된다', async () => {
     stubViewport('narrow');
     const user = userEvent.setup();
+
     renderCommentComposer();
 
     // hidden(display:none)이 걸리면 getByRole은 기본적으로 접근성 트리에서 제외된
@@ -149,6 +151,7 @@ describe('CommentComposer — 모바일 검색 오버레이와의 겹침', () =>
   it('펼친 상태에서 검색이 열리면 시트도 숨겨진다', async () => {
     stubViewport('narrow');
     const user = userEvent.setup();
+
     renderCommentComposer();
 
     await user.click(screen.getByRole('button', { name: TEXTS.ariaLabels.commentBarExpand }));
@@ -162,6 +165,7 @@ describe('CommentComposer — 모바일 검색 오버레이와의 겹침', () =>
   it('검색을 열었다 닫아도 작성 중이던 내용이 사라지지 않는다', async () => {
     stubViewport('narrow');
     const user = userEvent.setup();
+
     renderCommentComposer();
 
     await user.click(screen.getByRole('button', { name: TEXTS.ariaLabels.commentBarExpand }));
@@ -184,6 +188,7 @@ describe('CommentComposer — 폭이 경계를 넘을 때', () => {
   it('넓은 화면에서 쓰던 글은 좁아져도 같은 입력칸에 남고 포커스도 그대로다', async () => {
     const viewport = stubViewport('wide');
     const user = userEvent.setup();
+
     renderCommentComposer();
 
     const input = getInput();
@@ -207,6 +212,7 @@ describe('CommentComposer — 폭이 경계를 넘을 때', () => {
   it('좁은 화면 시트에서 쓰던 글은 넓어져도 같은 입력칸에 남는다', async () => {
     const viewport = stubViewport('narrow');
     const user = userEvent.setup();
+
     renderCommentComposer();
 
     await user.click(screen.getByRole('button', { name: TEXTS.ariaLabels.commentBarExpand }));
@@ -224,6 +230,7 @@ describe('CommentComposer — 폭이 경계를 넘을 때', () => {
   it('쓰던 글이 있는 동안에는 폭이 바뀌어도 이탈 확인 등록이 끊기지 않는다', async () => {
     const viewport = stubViewport('wide');
     const user = userEvent.setup();
+
     renderCommentComposer();
 
     await user.type(getInput(), '쓰던 댓글');
@@ -245,6 +252,7 @@ describe('CommentComposer — 폭이 경계를 넘을 때', () => {
 
   it('쓰던 글이 없으면 좁아질 때 접힌 바만 보인다', () => {
     const viewport = stubViewport('wide');
+
     renderCommentComposer();
 
     viewport.resizeTo('narrow');
@@ -256,6 +264,7 @@ describe('CommentComposer — 폭이 경계를 넘을 때', () => {
   it('빈 시트를 펼쳐 둔 채 넓혔다가 다시 좁히면 접힌 바로 돌아온다', async () => {
     const viewport = stubViewport('narrow');
     const user = userEvent.setup();
+
     renderCommentComposer();
 
     await user.click(screen.getByRole('button', { name: TEXTS.ariaLabels.commentBarExpand }));
@@ -271,6 +280,7 @@ describe('CommentComposer — 좁은 화면의 바와 시트', () => {
   it('접힌 바를 누르면 시트가 펼쳐지고 입력칸에 포커스가 간다', async () => {
     stubViewport('narrow');
     const user = userEvent.setup();
+
     renderCommentComposer();
 
     await user.click(screen.getByRole('button', { name: TEXTS.ariaLabels.commentBarExpand }));
@@ -282,6 +292,7 @@ describe('CommentComposer — 좁은 화면의 바와 시트', () => {
   it('취소하면 쓰던 글을 버리고 접힌다', async () => {
     const viewport = stubViewport('narrow');
     const user = userEvent.setup();
+
     renderCommentComposer();
 
     await user.click(screen.getByRole('button', { name: TEXTS.ariaLabels.commentBarExpand }));
@@ -430,6 +441,7 @@ describe('CommentComposer — 바깥에서 주는 포커스(#comments)', () => {
   it('넓은 화면에서는 입력칸에 포커스를 준다', () => {
     stubViewport('wide');
     const ref = createRef<CommentFormHandle>();
+
     renderCommentComposer(ref);
 
     act(() => ref.current?.focus());
@@ -440,6 +452,7 @@ describe('CommentComposer — 바깥에서 주는 포커스(#comments)', () => {
   it('좁은 화면에서 접혀 있으면 줄 곳이 없다 - 바는 접힌 채로 둔다', () => {
     stubViewport('narrow');
     const ref = createRef<CommentFormHandle>();
+
     renderCommentComposer(ref);
 
     expect(ref.current).toBeNull();
@@ -452,6 +465,7 @@ describe('CommentComposer — 바깥에서 주는 포커스(#comments)', () => {
     stubViewport('narrow');
     const user = userEvent.setup();
     const ref = createRef<CommentFormHandle>();
+
     renderCommentComposer(ref);
 
     await user.click(screen.getByRole('button', { name: TEXTS.ariaLabels.commentBarExpand }));

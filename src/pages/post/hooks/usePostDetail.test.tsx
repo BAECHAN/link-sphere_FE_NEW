@@ -43,6 +43,7 @@ function trackViewRequests() {
   server.use(
     http.post('/post/{id}/view', ({ params }) => {
       viewedIds.push(String(params.id));
+
       return MockEnvelopeUtil.json({ viewCount: 0 });
     })
   );

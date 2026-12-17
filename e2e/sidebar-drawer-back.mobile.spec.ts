@@ -49,6 +49,7 @@ async function scrollToTargetCard(page: Page) {
     .poll(
       async () => {
         await page.evaluate(() => window.scrollBy(0, window.innerHeight));
+
         return target.count();
       },
       { timeout: 30_000, intervals: [300] }
@@ -73,6 +74,7 @@ async function expectTargetCardAt(page: Page, y: number) {
   await expect
     .poll(async () => {
       const box = await target.boundingBox();
+
       return box ? Math.abs(box.y - y) : Number.POSITIVE_INFINITY;
     })
     .toBeLessThan(POSITION_TOLERANCE_PX);

@@ -27,6 +27,7 @@ vi.mock('@/shared/api/fcm.api', () => ({
 // jsdom에는 Notification이 없다 - 테스트마다 권한 상태를 정해 넣는다.
 function stubNotification(permission: NotificationPermission, requested = permission) {
   const requestPermission = vi.fn().mockResolvedValue(requested);
+
   vi.stubGlobal('Notification', { permission, requestPermission });
 
   return requestPermission;

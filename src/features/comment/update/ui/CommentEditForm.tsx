@@ -112,9 +112,11 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
               e.preventDefault();
+
               if (!canSubmit) {
                 highlightEmptyForm();
               }
+
               onSubmit(e as unknown as React.FormEvent);
             }
           }}

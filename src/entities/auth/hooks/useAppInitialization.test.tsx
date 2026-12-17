@@ -42,9 +42,11 @@ describe('useAppInitialization', () => {
 
   it('세션 흔적이 없으면 refresh를 호출하지 않고도 isAuthResolved가 true가 된다', async () => {
     let requested = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.auth.refresh), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 200 });
       })
     );
@@ -58,9 +60,11 @@ describe('useAppInitialization', () => {
   it('세션 흔적이 있으면 refresh를 호출한다', async () => {
     LocalStorageUtil.setItem(STORAGE_KEYS.AUTH.HAS_SESSION, true);
     let requested = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.auth.refresh), () => {
         requested = true;
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: { accessToken: 'restored-token' }, timestamp: '' },
           { status: 200 }
@@ -94,6 +98,7 @@ describe('useAppInitialization', () => {
   it('지난번 로그인이 끝나 있었으면(refresh 401 거절) 닫을 때까지 남는 만료 안내를 띄운다', async () => {
     LocalStorageUtil.setItem(STORAGE_KEYS.AUTH.HAS_SESSION, true);
     const toastInfo = vi.spyOn(toast, 'info');
+
     server.use(
       http.post(url(API_ENDPOINTS.auth.refresh), () =>
         HttpResponse.json(
@@ -115,6 +120,7 @@ describe('useAppInitialization', () => {
   it('복원이 네트워크·서버 문제로 실패하면 만료 안내를 띄우지 않는다', async () => {
     LocalStorageUtil.setItem(STORAGE_KEYS.AUTH.HAS_SESSION, true);
     const toastInfo = vi.spyOn(toast, 'info');
+
     server.use(http.post(url(API_ENDPOINTS.auth.refresh), () => HttpResponse.error()));
 
     renderHook(() => useAppInitialization(), { wrapper: createWrapper(queryClient) });
@@ -127,9 +133,11 @@ describe('useAppInitialization', () => {
   it('재렌더돼도 refresh는 1회만 나간다 (hasInitialized ref)', async () => {
     LocalStorageUtil.setItem(STORAGE_KEYS.AUTH.HAS_SESSION, true);
     let requestCount = 0;
+
     server.use(
       http.post(url(API_ENDPOINTS.auth.refresh), () => {
         requestCount += 1;
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: { accessToken: 'restored-token' }, timestamp: '' },
           { status: 200 }
@@ -140,6 +148,7 @@ describe('useAppInitialization', () => {
     const { rerender } = renderHook(() => useAppInitialization(), {
       wrapper: createWrapper(queryClient),
     });
+
     rerender();
     rerender();
 

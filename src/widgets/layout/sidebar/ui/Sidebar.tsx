@@ -121,6 +121,7 @@ function SidebarHeader({
   // 모바일 드로어의 X는 항상 "닫기"라 토글이 아니므로 일반 Button으로 둔다.
   const ToggleOrCloseButton = showCloseIcon ? Button : ToggleButton;
   const { replace, closeIfCurrentScreen } = useDrawerLink(ROUTES_PATHS.POST.ROOT, showCloseIcon);
+
   return (
     <div
       className={cn('h-16 flex items-center shrink-0', expanded ? 'px-3 gap-3' : 'justify-center')}
@@ -171,7 +172,9 @@ export function Sidebar() {
         toggle();
       }
     };
+
     window.addEventListener('keydown', handleKeyDown);
+
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [toggle]);
 
@@ -226,7 +229,9 @@ export function Sidebar() {
         close();
       }
     };
+
     window.addEventListener('keydown', handleKeyDown);
+
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [close]);
 

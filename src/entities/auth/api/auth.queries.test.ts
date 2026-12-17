@@ -29,6 +29,7 @@ const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
 
 const mockToastError = vi.fn();
 const mockToastSuccess = vi.fn();
+
 vi.mock('@baechan/ui/lib/toast/toast', () => ({
   toast: {
     error: (...args: unknown[]) => {
@@ -110,6 +111,7 @@ describe('useLoginMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     const state = queryClient.getQueryState(commentKeys.myRoot);
+
     expect(state?.status).toBe('pending');
     expect(state?.error).toBeNull();
     expect(state?.data).toBeUndefined();
@@ -132,6 +134,7 @@ describe('useLoginMutation', () => {
 
   it('정상 데이터가 있는 쿼리는 로그인 후에도 캐시를 그대로 둔다', async () => {
     const seeded = [{ id: 'post-1' }];
+
     queryClient.setQueryData(postKeys.list(), seeded);
 
     const { result } = renderHook(() => useLoginMutation(), { wrapper: LoginWrapper });
@@ -148,6 +151,7 @@ describe('useLoginMutation', () => {
 
   it('데이터를 들고 있는데 재요청만 실패한 쿼리는 건드리지 않는다 (제자리 로그인 깜빡임 방지)', async () => {
     const seeded = [{ id: 'post-1' }];
+
     queryClient.setQueryData(postKeys.list(), seeded);
     // 이미 데이터가 있는 쿼리의 배경 재요청만 실패한 상태를 재현한다 - data는 유지된 채
     // status만 error가 된다.
@@ -191,6 +195,7 @@ describe('useLoginMutation', () => {
       }),
       { wrapper: LoginWrapper }
     );
+
     expect(queryFn).toHaveBeenCalledTimes(1);
 
     act(() => {

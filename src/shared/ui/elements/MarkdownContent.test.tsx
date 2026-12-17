@@ -13,6 +13,7 @@ describe('MarkdownContent', () => {
     const { getByRole } = renderWithProviders(<MarkdownContent content={STORAGE_URL} />);
 
     const img = getByRole('img', { name: TEXTS.ariaLabels.attachmentImage });
+
     expect(img.getAttribute('src')).toContain('/storage/v1/render/image/public/');
     expect(img.parentElement?.className).toContain('aspect-square');
   });
@@ -30,6 +31,7 @@ describe('MarkdownContent', () => {
 
   it('변환이 실패한 뒤 본문의 이미지 주소가 바뀌면 새 주소는 다시 변환 주소부터 받는다', () => {
     const { getByRole, rerender } = renderWithProviders(<MarkdownContent content={STORAGE_URL} />);
+
     fireEvent.error(getByRole('img', { name: TEXTS.ariaLabels.attachmentImage }));
 
     rerender(<MarkdownContent content={STORAGE_URL.replace('a.png', 'b.png')} />);
@@ -44,6 +46,7 @@ describe('MarkdownContent', () => {
     const { getByRole } = renderWithProviders(<MarkdownContent content={blobUrl} />);
 
     const img = getByRole('img', { name: TEXTS.ariaLabels.attachmentImage });
+
     expect(img).toHaveAttribute('src', blobUrl);
     expect(img.parentElement?.className).not.toContain('aspect-square');
     expect(img.className).toContain('max-h-60');
@@ -54,6 +57,7 @@ describe('MarkdownContent', () => {
     const { getByRole } = renderWithProviders(<MarkdownContent content={externalUrl} />);
 
     const img = getByRole('img', { name: TEXTS.ariaLabels.attachmentImage });
+
     expect(img).toHaveAttribute('src', externalUrl);
     expect(img.parentElement?.className).not.toContain('aspect-square');
     expect(img.className).toContain('max-h-60');
@@ -64,6 +68,7 @@ describe('MarkdownContent', () => {
     const { getByRole } = renderWithProviders(<MarkdownContent content={svgUrl} />);
 
     const img = getByRole('img', { name: TEXTS.ariaLabels.attachmentImage });
+
     expect(img).toHaveAttribute('src', svgUrl);
   });
 
@@ -145,6 +150,7 @@ describe('MarkdownContent', () => {
       );
 
       const link = getByRole('link', { name: OUR_POST_URL });
+
       expect(link).toHaveAttribute('href', `/post/${POST_ID}#comment-1`);
       expect(link).not.toHaveAttribute('target');
 
@@ -160,6 +166,7 @@ describe('MarkdownContent', () => {
       );
 
       const link = getByRole('link', { name: EXTERNAL_URL });
+
       expect(link).toHaveAttribute('href', EXTERNAL_URL);
       expect(link).toHaveAttribute('target', '_blank');
     });

@@ -38,6 +38,7 @@ export const Disabled: Story = {
 
 function ControlledSearchInput() {
   const [value, setValue] = useState('');
+
   return (
     <SearchInput
       value={value}

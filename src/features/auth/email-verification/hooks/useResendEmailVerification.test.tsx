@@ -21,9 +21,11 @@ function Wrapper({ children }: { children: ReactNode }) {
 describe('useResendEmailVerification', () => {
   it('클릭하면 주어진 이메일로 재발송을 요청한다', async () => {
     let requestBody: unknown;
+
     server.use(
       http.post(url(API_ENDPOINTS.auth.emailVerificationRequest), async ({ request }) => {
         requestBody = await request.json();
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: null, timestamp: '' },
           { status: 200 }
@@ -44,6 +46,7 @@ describe('useResendEmailVerification', () => {
 
   it('응답이 끊겨 다시 보내도, 그 뒤 다시 눌러도 같은 키이고, 성공한 뒤 다시 누르면 새 키라 메일이 새로 간다', async () => {
     const received: (string | null)[] = [];
+
     server.use(
       http.post(url(API_ENDPOINTS.auth.emailVerificationRequest), ({ request }) => {
         received.push(request.headers.get(IDEMPOTENCY_KEY_HEADER));

@@ -27,6 +27,7 @@ test.describe('모바일 헤더 검색 — X 버튼', () => {
     await page.getByRole('button', { name: TEXTS.nav.openSearch }).click();
 
     const input = page.locator('#mobile-search-input');
+
     await expect(input).toHaveValue('react');
 
     await page.getByRole('button', { name: TEXTS.ariaLabels.inputClear }).click();

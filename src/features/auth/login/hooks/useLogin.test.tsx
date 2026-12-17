@@ -178,6 +178,7 @@ describe('useLogin', () => {
     it('입력 중이 아니면 새 이메일로 채우고 입력으로 보지 않는다', async () => {
       const onInputDirtyChange = vi.fn();
       const { result } = renderLogin({ onInputDirtyChange });
+
       // 화면에서는 입력창이 register로 연결돼 있다
       result.current.login.form.register('email');
 
@@ -194,6 +195,7 @@ describe('useLogin', () => {
 
     it('입력 중이면 입력한 값을 덮어쓰지 않는다', async () => {
       const { result } = renderLogin();
+
       result.current.login.form.register('email');
 
       act(() => {
@@ -218,6 +220,7 @@ describe('useLogin', () => {
   describe('제출', () => {
     it('이메일과 비밀번호만 서버로 보낸다', async () => {
       let body: unknown;
+
       server.use(
         http.post('/auth/login', async ({ request }) => {
           body = await request.json();
@@ -293,6 +296,7 @@ describe('useLogin', () => {
       const { result } = renderLogin();
 
       let thrown: unknown;
+
       await act(async () => {
         try {
           await result.current.login.onSubmit({
@@ -314,6 +318,7 @@ describe('useLogin', () => {
       const gate = new Promise<void>((resolve) => {
         release = resolve;
       });
+
       server.use(
         http.post('/auth/login', async () => {
           await gate;
@@ -326,6 +331,7 @@ describe('useLogin', () => {
       expect(result.current.login.isPending).toBe(false);
 
       let submitting: Promise<void> = Promise.resolve();
+
       act(() => {
         submitting = result.current.login.onSubmit({
           email: 'user@example.com',

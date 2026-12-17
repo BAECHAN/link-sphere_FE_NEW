@@ -45,6 +45,7 @@ export function useRecentBookmarkFolders(
       if (shouldSkipSnapshot(isFetching, snapshottedForSessionRef.current, sessionKey)) {
         return;
       }
+
       snapshottedForSessionRef.current = sessionKey;
       setRecentFolderIds(
         BookmarkFolderUtil.pickRecentFolders(folderList).map((folder) => folder.id)

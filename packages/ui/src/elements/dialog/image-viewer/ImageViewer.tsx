@@ -63,6 +63,7 @@ export function ImageViewer({
   function handleImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
     const { naturalWidth, naturalHeight, src } = e.currentTarget;
     const ratio = naturalWidth / naturalHeight;
+
     setLoadedRatio({
       src: image?.src ?? src,
       ratio: Math.min(Math.max(ratio, MIN_ASPECT_RATIO), MAX_ASPECT_RATIO),
@@ -74,6 +75,7 @@ export function ImageViewer({
       if (!open || !hasMultiple) {
         return;
       }
+
       function handleKeyDown(e: KeyboardEvent) {
         if (e.key === 'ArrowRight') {
           onNext();
@@ -82,6 +84,7 @@ export function ImageViewer({
         }
       }
       window.addEventListener('keydown', handleKeyDown);
+
       return () => window.removeEventListener('keydown', handleKeyDown);
     },
     [open, hasMultiple, onNext, onPrev]
@@ -109,10 +112,13 @@ export function ImageViewer({
   useEffect(
     function fixStaleCursorAfterClose() {
       const wasOpen = wasOpenRef.current;
+
       wasOpenRef.current = open;
+
       if (!isJustClosedTransition(wasOpen, open)) {
         return;
       }
+
       // Chromium 한정 버그: ESC처럼 마우스가 실제로 움직이지 않고 닫히면,
       // document.elementFromPoint()는 정확한 대상(원래 썸네일)을 돌려주는데
       // 브라우저 내부 :hover/커서 캐시만 갱신되지 않아 이전 커서 상태가 그대로
@@ -127,6 +133,7 @@ export function ImageViewer({
         void document.body.offsetHeight;
         document.body.style.cursor = '';
       }, DURATION_MS.d6);
+
       return () => window.clearTimeout(timeoutId);
     },
     [open]

@@ -31,19 +31,23 @@ class StorageUtil {
     try {
       const storage = getStorage(type);
       const item = storage.getItem(key);
+
       if (item === null) {
         return null;
       }
+
       // JSON.parse 시도, 실패하면 원본 문자열 반환 (하위 호환성)
       try {
         return JSON.parse(item) as T;
       } catch (parseError) {
         // 이미 문자열로 저장된 경우 원본 반환 (하위 호환성)
         console.error(`Error parsing ${type} key "${key}":`, parseError);
+
         return item as T;
       }
     } catch (error) {
       console.error(`Error reading ${type} key "${key}":`, error);
+
       return null;
     }
   }
@@ -59,6 +63,7 @@ class StorageUtil {
   static setItem<T>(type: StorageType, key: string, value: T): void {
     try {
       const storage = getStorage(type);
+
       storage.setItem(key, JSON.stringify(value));
     } catch (error) {
       console.error(`Error setting ${type} key "${key}":`, error);
@@ -74,6 +79,7 @@ class StorageUtil {
   static removeItem(type: StorageType, key: string): void {
     try {
       const storage = getStorage(type);
+
       storage.removeItem(key);
     } catch (error) {
       console.error(`Error removing ${type} key "${key}":`, error);
@@ -88,6 +94,7 @@ class StorageUtil {
   static clear(type: StorageType): void {
     try {
       const storage = getStorage(type);
+
       storage.clear();
     } catch (error) {
       console.error(`Error clearing ${type}:`, error);

@@ -5,6 +5,7 @@ import { http, HttpResponse, delay } from 'msw';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 
 const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { createElement, type ReactNode } from 'react';
@@ -28,6 +29,7 @@ vi.mock('@/shared/lib/firebase/fcm', () => ({
 }));
 
 const mockToastError = vi.fn();
+
 vi.mock('@baechan/ui/lib/toast/toast', () => ({
   toast: {
     error: (...args: unknown[]) => {
@@ -202,6 +204,7 @@ describe('useUpdateAccountMutation', () => {
       ),
       http.patch(url(API_ENDPOINTS.auth.updateAccount), async ({ request }) => {
         const body = (await request.json()) as { nickname?: string; image?: string };
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: { ...mockAccount, ...body }, timestamp: '' },
           { status: 200 }
@@ -255,6 +258,7 @@ describe('useUpdateAccountMutation', () => {
 
   it('이미지 용량 초과처럼 우리가 직접 던진 UserFacingError는 구체적인 메시지를 그대로 보여준다', async () => {
     const file = new File(['img'], 'huge.png', { type: 'image/png' });
+
     Object.defineProperty(file, 'size', { value: 31 * 1024 * 1024 });
 
     const { result } = renderHook(() => useUpdateAccountMutation(), { wrapper: Wrapper });

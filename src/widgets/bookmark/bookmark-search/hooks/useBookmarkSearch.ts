@@ -27,6 +27,7 @@ export const useBookmarkSearch = () => {
 
   const applySearch = (value: string) => {
     const trimmed = value.trim();
+
     updateSearchParams(
       (draft) => {
         if (trimmed) {

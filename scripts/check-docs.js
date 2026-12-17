@@ -259,6 +259,7 @@ function checkReadmeDocsSync() {
 
   if (!docsSectionMatch) {
     reportError('README.md', 1, '"## 문서" 섹션을 찾을 수 없음');
+
     return;
   }
 

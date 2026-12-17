@@ -40,6 +40,7 @@ describe('useRequestPasswordReset', () => {
 
   it('첫 제출이 성공한 뒤 [다시 보내기]는 새 키라 메일이 새로 간다', async () => {
     const received: (string | null)[] = [];
+
     server.use(
       http.post(url(API_ENDPOINTS.auth.passwordResetRequest), ({ request }) => {
         received.push(request.headers.get(IDEMPOTENCY_KEY_HEADER));

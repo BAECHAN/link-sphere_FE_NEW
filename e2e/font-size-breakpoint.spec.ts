@@ -13,6 +13,7 @@ test.use({ viewport: { width: 800, height: 900 } });
 test.describe('브라우저 기본 글꼴을 키운 사용자 — 폭 판정이 CSS 배치를 따른다', () => {
   test.beforeEach(async ({ page }) => {
     const cdp = await page.context().newCDPSession(page);
+
     await cdp.send('Page.enable');
     await cdp.send('Page.setFontSizes', { fontSizes: { standard: 20 } });
 
@@ -37,6 +38,7 @@ test.describe('브라우저 기본 글꼴을 키운 사용자 — 폭 판정이 
     const toastOffset = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--toast-offset-bottom')
     );
+
     expect(toastOffset.trim()).not.toBe('24px');
   });
 });

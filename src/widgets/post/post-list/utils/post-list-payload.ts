@@ -32,9 +32,11 @@ function buildCombinedFilter(
   const filters = (currentFilter ? currentFilter.split(',') : []).filter(
     (f) => f !== HIDE_BOTS_FILTER
   );
+
   if (hideBots) {
     filters.push(HIDE_BOTS_FILTER);
   }
+
   return filters.length > 0 ? filters.join(',') : undefined;
 }
 

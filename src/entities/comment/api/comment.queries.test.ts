@@ -87,6 +87,7 @@ describe('useCreateCommentMutation', () => {
       })
     );
     const existing: Comment = { ...mockComment, id: 'comment-existing', content: '기존 댓글' };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [existing]);
 
     const { result } = renderHook(() => useCreateCommentMutation(POST_ID), { wrapper: Wrapper });
@@ -97,6 +98,7 @@ describe('useCreateCommentMutation', () => {
 
     await waitFor(() => {
       const optimistic = queryClient.getQueryData<Comment[]>(commentKeys.list(POST_ID)) ?? [];
+
       expect(optimistic).toHaveLength(2);
       expect(optimistic[0]?.id.startsWith('temp-')).toBe(true);
       expect(optimistic[0]?.content).toBe('새 댓글');
@@ -105,6 +107,7 @@ describe('useCreateCommentMutation', () => {
 
   it('서버 응답이 오면 임시 댓글을 실제 댓글로 id 기준 치환한다 (재조회 없이)', async () => {
     const existing: Comment = { ...mockComment, id: 'comment-existing', content: '기존 댓글' };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [existing]);
 
     const { result } = renderHook(() => useCreateCommentMutation(POST_ID), { wrapper: Wrapper });
@@ -116,6 +119,7 @@ describe('useCreateCommentMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     const settled = queryClient.getQueryData<Comment[]>(commentKeys.list(POST_ID)) ?? [];
+
     expect(settled).toHaveLength(2);
     // 임시 id는 남지 않고, 서버가 돌려준 실제 댓글로 교체된다 (mockComment는 id: comment-uuid-1).
     expect(settled.some((c) => c.id.startsWith('temp-'))).toBe(false);
@@ -136,11 +140,13 @@ describe('useCreateCommentMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     const settled = queryClient.getQueryData<Comment[]>(commentKeys.list(POST_ID)) ?? [];
+
     expect(settled.map((comment) => comment.id)).toEqual([mockComment.id]);
   });
 
   it('응답을 못 받은 뒤 같은 내용을 다시 보내면 같은 키이고, 내용이 다르면 새 키다', async () => {
     const received: (string | null)[] = [];
+
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), ({ request }) => {
         received.push(request.headers.get(IDEMPOTENCY_KEY_HEADER));
@@ -171,6 +177,7 @@ describe('useCreateCommentMutation', () => {
   // 이미지는 다시 올릴 때마다 URL이 바뀌므로 파일 속성이 같아야 같은 시도다
   it('같은 본문이라도 첨부 파일이 다르면 새 키다', async () => {
     const received: (string | null)[] = [];
+
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), ({ request }) => {
         received.push(request.headers.get(IDEMPOTENCY_KEY_HEADER));
@@ -211,6 +218,7 @@ describe('useCreateCommentMutation', () => {
       )
     );
     const existing: Comment = { ...mockComment, id: 'comment-existing', content: '기존 댓글' };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [existing]);
 
     const { result } = renderHook(() => useCreateCommentMutation(POST_ID), { wrapper: Wrapper });
@@ -232,6 +240,7 @@ describe('useCreateCommentMutation', () => {
       )
     );
     const existing: Comment = { ...mockComment, id: 'comment-existing', content: '기존 댓글' };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [existing]);
 
     const { result } = renderHook(() => useCreateCommentMutation(POST_ID), { wrapper: Wrapper });
@@ -247,6 +256,7 @@ describe('useCreateCommentMutation', () => {
 
   it('응답 없이 끝나면(504) 저장됐을 수 있으니 댓글 목록을 서버에서 다시 불러온다', async () => {
     const saved: Comment = { ...mockComment, id: 'comment-saved', content: '사실은 저장된 댓글' };
+
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), () =>
         HttpResponse.json({}, { status: 504 })
@@ -272,12 +282,14 @@ describe('useCreateCommentMutation', () => {
 
   it('결과가 확실한 실패(500)면 목록을 다시 불러오지 않는다', async () => {
     let refetched = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), () =>
         HttpResponse.json({}, { status: 500 })
       ),
       http.get(url(API_ENDPOINTS.post.postComment(POST_ID)), () => {
         refetched = true;
+
         return HttpResponse.json({ status: 200, message: 'ok', data: [], timestamp: '' });
       })
     );
@@ -303,6 +315,7 @@ describe('useCreateReplyMutation', () => {
       })
     );
     const parent: Comment = { ...mockComment, id: 'parent-comment', replies: [] };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [parent]);
 
     const { result } = renderHook(() => useCreateReplyMutation(POST_ID), { wrapper: Wrapper });
@@ -317,6 +330,7 @@ describe('useCreateReplyMutation', () => {
 
     await waitFor(() => {
       const optimistic = (queryClient.getQueryData<Comment[]>(commentKeys.list(POST_ID)) ?? [])[0];
+
       expect(optimistic?.replies).toHaveLength(1);
       expect(optimistic?.replies[0]?.id.startsWith('temp-')).toBe(true);
     });
@@ -324,6 +338,7 @@ describe('useCreateReplyMutation', () => {
 
   it('서버 응답이 오면 부모의 replies에서 임시 답글을 실제 답글로 치환한다', async () => {
     const parent: Comment = { ...mockComment, id: 'parent-comment', replies: [] };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [parent]);
 
     const { result } = renderHook(() => useCreateReplyMutation(POST_ID), { wrapper: Wrapper });
@@ -339,6 +354,7 @@ describe('useCreateReplyMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     const settled = (queryClient.getQueryData<Comment[]>(commentKeys.list(POST_ID)) ?? [])[0];
+
     expect(settled?.replies).toHaveLength(1);
     expect(settled?.replies[0]?.id).toBe('reply-uuid-1');
   });
@@ -346,6 +362,7 @@ describe('useCreateReplyMutation', () => {
   it('돌려받은 답글이 이미 목록에 있으면 임시 답글만 걷어낸다', async () => {
     const reply: Comment = { ...mockComment, id: 'reply-uuid-1', content: '새 답글' };
     const parent: Comment = { ...mockComment, id: 'parent-comment', replies: [reply] };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [parent]);
 
     const { result } = renderHook(() => useCreateReplyMutation(POST_ID), { wrapper: Wrapper });
@@ -357,11 +374,13 @@ describe('useCreateReplyMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     const settled = (queryClient.getQueryData<Comment[]>(commentKeys.list(POST_ID)) ?? [])[0];
+
     expect(settled?.replies.map((item) => item.id)).toEqual(['reply-uuid-1']);
   });
 
   it('응답을 못 받은 뒤 같은 답글을 다시 보내면 같은 키를 쓴다', async () => {
     const received: (string | null)[] = [];
+
     server.use(
       http.post(url(API_ENDPOINTS.post.commentReply('parent-comment')), ({ request }) => {
         received.push(request.headers.get(IDEMPOTENCY_KEY_HEADER));
@@ -392,6 +411,7 @@ describe('등록 결과에 따라 올린 이미지를 다시 쓸지', () => {
   const image = new File(['aaa'], 'a.png', { type: 'image/png' });
   const respondWith = (status: number, code?: string) => {
     const respond = () => HttpResponse.json({ status, code }, { status });
+
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), respond),
       http.post(url(API_ENDPOINTS.post.commentReply('parent-comment')), respond)
@@ -497,6 +517,7 @@ describe('등록이 끝날 때 임시 이미지 주소 해제', () => {
 
   it('답글: 확대 창이 임시 이미지를 보고 있으면 다른 이미지로 바뀔 때까지 해제하지 않는다', async () => {
     const parent: Comment = { ...mockComment, id: 'parent-comment', replies: [] };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [parent]);
     useImageViewerStore.getState().setImages([{ src: 'blob:temp-1', alt: '1' }]);
     const { result } = renderHook(() => useCreateReplyMutation(POST_ID), { wrapper: Wrapper });
@@ -529,6 +550,7 @@ describe('useUpdateCommentMutation', () => {
       isLiked: true,
       replies: [reply],
     };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [target]);
 
     server.use(
@@ -561,6 +583,7 @@ describe('useUpdateCommentMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     const settled = (queryClient.getQueryData<Comment[]>(commentKeys.list(POST_ID)) ?? [])[0];
+
     expect(settled?.content).toBe('수정 후');
     expect(settled?.likeCount).toBe(3);
     expect(settled?.isLiked).toBe(true);
@@ -575,6 +598,7 @@ describe('useUpdateCommentMutation', () => {
       id: 'parent-comment',
       replies: [editedReply, siblingReply],
     };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [parent]);
 
     server.use(
@@ -600,12 +624,14 @@ describe('useUpdateCommentMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     const settled = (queryClient.getQueryData<Comment[]>(commentKeys.list(POST_ID)) ?? [])[0];
+
     expect(settled?.replies.find((r) => r.id === 'reply-1')?.content).toBe('답글 수정 후');
     expect(settled?.replies.find((r) => r.id === 'reply-2')).toEqual(siblingReply);
   });
 
   it('수정 성공 후에도 댓글 목록 쿼리를 invalidate한다 (정합성 백스톱)', async () => {
     const target: Comment = { ...mockComment, id: 'comment-existing', content: '수정 전' };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [target]);
 
     server.use(
@@ -700,6 +726,7 @@ describe('useDeleteCommentMutation', () => {
   it('이미 없는 답글이면 부모 안에서만 뺀다', async () => {
     respondDelete(404, SERVER_ERROR_CODE.COMMENT_NOT_FOUND);
     const parent = { ...mockComment, id: 'parent-comment', replies: [mockComment] };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [parent]);
     const { result } = renderHook(() => useDeleteCommentMutation(POST_ID), { wrapper: Wrapper });
 
@@ -844,6 +871,7 @@ describe('useDeleteCommentMutation', () => {
     // 누른 계정의 동작이 바뀐 계정으로 실행되면 안 된다(mutation-auth-epoch.ts)
     it('다시 보내기 전에 계정이 바뀌었으면 보내지 않는다', async () => {
       const calls = { count: 0 };
+
       server.use(
         http.delete(url(API_ENDPOINTS.post.comment(COMMENT_ID)), () => {
           calls.count += 1;
@@ -1022,6 +1050,7 @@ describe('seedEmptyComments', () => {
 
   it('다시 받기가 실패하면 에러 화면 대신 빈 목록을 유지하고 토스트를 띄운다', async () => {
     const { queryClient: toastQueryClient, errorToasts } = createQueryClientWithErrorToasts();
+
     queryClient = toastQueryClient;
     server.use(
       http.get(url(API_ENDPOINTS.post.postComment(POST_ID)), () =>
@@ -1176,6 +1205,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
   // 다시 받은 목록에는 아직 응답이 안 온 임시 댓글이 없다 - 그 목록으로 바꾸면 임시 댓글이 사라지고 응답이 와도 넣을 자리가 없다
   it('목록에 임시 댓글이 있는 동안에는 다시 받지 않고, 실제 댓글로 바뀌면 이어 간다', () => {
     const tempComment: Comment = { ...mockComment, id: 'temp-1f0c' };
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [tempComment, pendingLink]);
     renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
 
@@ -1196,6 +1226,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
     const responded = new Promise<void>((resolve) => {
       respond = resolve;
     });
+
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), async () => {
         await responded;
@@ -1234,6 +1265,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
     const writing = new Promise<void>((resolve) => {
       finishWrite = resolve;
     });
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
     const { result } = renderHook(
       () => ({
@@ -1285,6 +1317,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
   // 누른 동작이 아니라 화면이 스스로 한 요청이다 - 글을 보고만 있던 사람에게도 뜨므로 알리지 않는다(사용자 결정 2026-11-30)
   it('크롤링 중인 카드를 채우려던 다시 받기가 실패해도 오류 토스트를 띄우지 않는다', async () => {
     const errorToasts = switchToErrorToastClient();
+
     isListFailing = true;
     queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
     renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
@@ -1299,6 +1332,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
 
   it('카드가 채워진 뒤의 조회 실패는 지금처럼 알린다', async () => {
     const errorToasts = switchToErrorToastClient();
+
     serverComments = [crawledLink];
     queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
     renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });

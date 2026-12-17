@@ -47,11 +47,13 @@ function sampleExitMidway(page: Page): Promise<ExitSample> {
       const check = () => {
         if (panel.dataset.state === 'closed' && overlay.dataset.state === 'closed') {
           resolve();
+
           return;
         }
 
         requestAnimationFrame(check);
       };
+
       check();
     });
 

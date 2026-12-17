@@ -49,6 +49,7 @@ export function useLeaveOnMemberChange() {
       }
 
       const lastMemberId = lastMemberIdRef.current;
+
       lastMemberIdRef.current = memberId;
 
       if (!lastMemberId || lastMemberId === memberId) {

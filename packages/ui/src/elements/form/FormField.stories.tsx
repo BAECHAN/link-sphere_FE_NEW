@@ -47,6 +47,7 @@ function FormProviderDecorator(Story: React.ComponentType) {
   const methods = useForm({
     defaultValues: { folder: '' },
   });
+
   return (
     <FormProvider {...methods}>
       <div className="w-80">
@@ -110,7 +111,9 @@ function WithErrorStory({ hideErrorMessage }: { hideErrorMessage?: boolean }) {
   const methods = useForm({
     defaultValues: { folder: '' },
   });
+
   methods.setError('folder', { type: 'required', message: '폴더를 골라 주세요.' });
+
   return (
     <FormProvider {...methods}>
       <form className="w-80">

@@ -64,6 +64,7 @@ export function Navbar() {
     updateNavbarHeight();
 
     const observer = new ResizeObserver(updateNavbarHeight);
+
     observer.observe(node);
 
     return () => observer.disconnect();

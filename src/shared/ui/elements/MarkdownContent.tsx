@@ -105,7 +105,9 @@ export function MarkdownContent({
   if (!content) {
     return null;
   }
+
   const imageUrls = extractImageUrls(content);
+
   return (
     <div className={cn('leading-relaxed break-all', className)}>
       {parseMarkdown(content, { isMobile, inAppPostLinks }, imageUrls)}
@@ -140,6 +142,7 @@ function renderInlineLinks(
       src: url,
       alt: TEXTS.ariaLabels.attachmentImageAt(index + 1),
     }));
+
     useImageViewerStore.getState().setImages(images, imageIndexOf(part));
     NavigationService.navigate(`${window.location.pathname}${window.location.search}`, {
       state: createBackClosableOverlayState('imageViewerOpen'),
@@ -151,6 +154,7 @@ function renderInlineLinks(
     if (!part) {
       return;
     }
+
     if (/^(blob:https?:\/\/[^\s]+|https?:\/\/[^\s]+)$/.test(part)) {
       if (isImageUrl(part)) {
         // AttachmentImage가 width만 넘겨 height=width(=800), resize=cover가 되므로 Supabase
@@ -219,6 +223,7 @@ function parseMarkdown(
   if (!text) {
     return [];
   }
+
   const elements: React.ReactNode[] = [];
 
   splitCodeBlocks(text).forEach((segment, segIndex) => {
@@ -236,6 +241,7 @@ function parseMarkdown(
           <code>{code}</code>
         </pre>
       );
+
       return;
     }
 

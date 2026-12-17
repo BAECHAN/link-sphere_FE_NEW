@@ -30,6 +30,7 @@ async function openLoginDialog(page: Page) {
   // 비로그인으로 좋아요를 누르면 로그인 모달이 뜬다(guest-guard.spec.ts)
   await page.getByRole('button', { name: LIKE_NAME }).first().click();
   const dialog = page.getByRole('dialog', { name: TEXTS.auth.guard.title });
+
   await expect(dialog).toBeVisible();
 
   return dialog;
@@ -66,6 +67,7 @@ for (const c of CASES) {
 
     test('게시글 카드 hover 들림의 트랜지션 대상', async ({ page }) => {
       const card = firstPostCard(page);
+
       await expect(card).toBeVisible();
       const transitionProperty = await card.evaluate(
         (el) => getComputedStyle(el).transitionProperty
@@ -110,9 +112,11 @@ for (const c of CASES) {
       // 로딩 타이밍에 기대지 않도록 animate-spin 요소를 직접 넣어 잰다
       const spinDuration = await page.evaluate(() => {
         const el = document.createElement('div');
+
         el.className = 'animate-spin';
         document.body.append(el);
         const duration = getComputedStyle(el).animationDuration;
+
         el.remove();
 
         return duration;

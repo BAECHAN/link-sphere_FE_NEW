@@ -29,6 +29,7 @@ export const Default: Story = {};
 function CountingToggleButton() {
   const [isOn, setIsOn] = useState(false);
   const [count, setCount] = useState(0);
+
   return (
     <div className="flex items-center gap-3">
       <ToggleButton

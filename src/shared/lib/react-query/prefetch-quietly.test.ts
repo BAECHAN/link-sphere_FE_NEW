@@ -14,6 +14,7 @@ const KEY = ['prefetch-quietly'];
 describe('prefetchQueryQuietly', () => {
   it('이미 데이터가 있던 쿼리는 다시 받다 실패해도 지우지 않고 데이터를 둔다', async () => {
     const { queryClient, errorToasts } = createQueryClientWithErrorToasts();
+
     queryClient.setQueryData(KEY, 'cached');
 
     await prefetchQueryQuietly(queryClient, {

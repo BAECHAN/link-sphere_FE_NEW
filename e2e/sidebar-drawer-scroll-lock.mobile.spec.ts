@@ -20,9 +20,11 @@ test.describe('모바일 — 사이드바 드로어가 열린 동안 배경 스�
     await page.getByRole('button', { name: TEXTS.nav.openMenu }).click();
 
     const backdrop = page.locator('div.fixed.inset-0.z-scrim');
+
     await expect(backdrop).toBeVisible();
 
     const bodyOverflow = await page.evaluate(() => getComputedStyle(document.body).overflow);
+
     expect(bodyOverflow).toBe('hidden');
 
     // 드로어 패널(w-64=256px)은 화면 왼쪽에 있다 — 그보다 오른쪽(x=350)을 탭해
@@ -34,6 +36,7 @@ test.describe('모바일 — 사이드바 드로어가 열린 동안 배경 스�
     const bodyOverflowAfterClose = await page.evaluate(
       () => getComputedStyle(document.body).overflow
     );
+
     expect(bodyOverflowAfterClose).not.toBe('hidden');
   });
 });

@@ -14,6 +14,7 @@ vi.mock('@/entities/account/hooks/useAccount', () => ({
 
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();
+
   return { ...actual, useNavigate: () => navigateSpy };
 });
 
@@ -151,6 +152,7 @@ describe('useLeaveOnMemberChange', () => {
       { auth: 'signedIn', member: 'member-a' },
       { auth: 'signedOut' }
     );
+
     useUnsavedChangesStore.getState().markDirty(DIRTY_KEY);
 
     act(() => {

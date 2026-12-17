@@ -70,6 +70,7 @@ export const useFolderActions = ({ folder, onBeforeDelete }: UseFolderActionsPar
       cancelText: TEXTS.buttons.cancel,
       onConfirm: async () => {
         onBeforeDelete?.();
+
         try {
           await deleteFolder();
         } catch (error) {

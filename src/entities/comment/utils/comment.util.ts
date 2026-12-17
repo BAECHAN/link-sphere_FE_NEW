@@ -149,6 +149,7 @@ export class CommentUtil {
     }
 
     const error = new ImageUploadError(rejected.reason);
+
     error.position = existingCount + count > 1 ? existingCount + rejected.index + 1 : undefined;
 
     return CommentUtil.resolveSubmitError(error, mode);
@@ -186,6 +187,7 @@ export class CommentUtil {
       'x'.repeat(ESTIMATED_IMAGE_URL_BYTES)
     );
     const images = [...existingImageUrls, ...placeholders];
+
     return getUtf8ByteLength(JSON.stringify({ content, images }));
   }
 

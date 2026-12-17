@@ -31,6 +31,7 @@ describe('VerifyEmailStatus', () => {
     server.use(
       http.get(url(API_ENDPOINTS.auth.account), async () => {
         await delay('infinite');
+
         return HttpResponse.json({});
       })
     );
@@ -70,6 +71,7 @@ describe('VerifyEmailStatus', () => {
       ),
       http.get(url(API_ENDPOINTS.auth.account), async () => {
         await delay('infinite');
+
         return HttpResponse.json({});
       })
     );
@@ -88,6 +90,7 @@ describe('VerifyEmailStatus', () => {
       http.post(url(API_ENDPOINTS.auth.emailVerificationConfirm), () => HttpResponse.error()),
       http.get(url(API_ENDPOINTS.auth.account), async () => {
         await delay('infinite');
+
         return HttpResponse.json({});
       })
     );

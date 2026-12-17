@@ -83,6 +83,7 @@ function CommentListContent({ postId, postAuthorId, commentCount }: CommentListP
 
       if (isCommentSection) {
         commentFormRef.current?.focus();
+
         return;
       }
 
@@ -97,6 +98,7 @@ function CommentListContent({ postId, postAuthorId, commentCount }: CommentListP
         'transition-[background-color,box-shadow]',
         'ease-enter',
       ];
+
       target.classList.add(
         ...highlightClasses,
         'duration-d4',

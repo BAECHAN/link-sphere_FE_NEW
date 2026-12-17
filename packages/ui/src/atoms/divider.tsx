@@ -15,6 +15,7 @@ const Divider = forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<'div'>
     />
   )
 );
+
 Divider.displayName = 'Divider';
 
 export { Divider };

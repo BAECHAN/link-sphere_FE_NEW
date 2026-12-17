@@ -44,9 +44,11 @@ baseTest.describe('로그인 모달 위의 토스트', () => {
       await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
 
       const loginDialog = page.getByRole('dialog', { name: TEXTS.auth.guard.title });
+
       await expect(loginDialog).toBeVisible();
 
       const email = loginDialog.getByLabel(`${TEXTS.labels.email}*`, { exact: true });
+
       await email.fill('test@example.com');
       await loginDialog
         .getByLabel(`${TEXTS.labels.password}*`, { exact: true })
@@ -56,6 +58,7 @@ baseTest.describe('로그인 모달 위의 토스트', () => {
       await loginDialog.getByRole('button', { name: TEXTS.auth.login.signIn, exact: true }).click();
 
       const failureToast = toastWithText(page, TEXTS.messages.error.loginFailedPasswordMismatch);
+
       await expect(failureToast).toBeVisible();
 
       await closeToast(failureToast);
@@ -98,6 +101,7 @@ authTest.describe('로그인 상태 — 모달·확인창·메뉴 위의 토스�
     const confirmDialog = page.getByRole('alertdialog', {
       name: TEXTS.post.card.visibilityConfirmTitle,
     });
+
     await expect(confirmDialog).toBeVisible();
 
     return confirmDialog;
@@ -109,6 +113,7 @@ authTest.describe('로그인 상태 — 모달·확인창·메뉴 위의 토스�
     await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
 
     const confirmDialog = await openVisibilityConfirm(page);
+
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await confirmDialog
       .getByRole('button', { name: TEXTS.post.card.visibilityConfirmButtonToPrivate })
@@ -116,6 +121,7 @@ authTest.describe('로그인 상태 — 모달·확인창·메뉴 위의 토스�
     await expect(confirmDialog).toBeHidden();
 
     const stickyToast = toastWithText(page, TEXTS.messages.error.postVisibilityUpdateFailed);
+
     await expect(stickyToast).toBeVisible();
 
     return stickyToast;
@@ -126,6 +132,7 @@ authTest.describe('로그인 상태 — 모달·확인창·메뉴 위의 토스�
 
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
     // 가드 시간이 지나야 바깥 클릭이 모달을 닫는다 - 그 뒤에 눌러야 "닫히지 않는다"가 의미를 갖는다
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
@@ -152,6 +159,7 @@ authTest.describe('로그인 상태 — 모달·확인창·메뉴 위의 토스�
 
       await page.getByRole('button', { name: TEXTS.ariaLabels.accountMenu }).click();
       const logOutItem = page.getByRole('menuitem', { name: TEXTS.nav.logOut });
+
       await expect(logOutItem).toBeVisible();
 
       await closeToast(stickyToast);
@@ -191,6 +199,7 @@ authTest.describe('로그인 만료 안내 — 로그인 모달이 열린 동안
       await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
 
       const expiredToast = toastWithText(page, TEXTS.messages.info.sessionExpired);
+
       await expect(expiredToast).toBeVisible();
 
       await page
@@ -198,6 +207,7 @@ authTest.describe('로그인 만료 안내 — 로그인 모달이 열린 동안
         .getByRole('button', { name: TEXTS.buttons.login, exact: true })
         .click();
       const loginDialog = page.getByRole('dialog', { name: TEXTS.auth.guard.title });
+
       await expect(loginDialog).toBeVisible();
       await expect(expiredToast).toHaveCount(0);
 

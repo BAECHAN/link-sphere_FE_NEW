@@ -197,6 +197,7 @@ export const CommentFormView = forwardRef(function CommentFormView(
 
               if (e.nativeEvent.isComposing) {
                 submitAfterCompositionRef.current = true;
+
                 return;
               }
 

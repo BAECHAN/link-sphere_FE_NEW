@@ -67,6 +67,7 @@ describe('CommentEditForm', () => {
     );
 
     const textarea = screen.getByPlaceholderText(TEXTS.comment.form.editPlaceholder);
+
     await user.type(textarea, ' (수정)');
     await user.click(screen.getByRole('button', { name: /저장/ }));
 
@@ -84,6 +85,7 @@ describe('CommentEditForm', () => {
   it('새로 넣은 이미지와 있던 이미지를 빼도 초점이 이어지고, 마지막까지 빼면 첨부 버튼으로 간다', async () => {
     // jsdom에는 createObjectURL이 없다(useUpdateAccount.test.tsx와 같은 스텁)
     let order = 0;
+
     URL.createObjectURL = vi.fn(() => `blob:preview-${++order}`);
     URL.revokeObjectURL = vi.fn();
     const { remove } = mockUploadApi();
@@ -121,9 +123,11 @@ describe('CommentEditForm', () => {
   // Windows·안드로이드 키보드에는 ⌘가 없다 - 사이드바(Sidebar.tsx)처럼 ⌘와 Ctrl을 둘 다 받는다
   it('Ctrl+Enter로도 저장한다', async () => {
     const onPatch = vi.fn();
+
     server.use(
       http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), () => {
         onPatch();
+
         return HttpResponse.json({ status: 200, message: 'ok', data: mockComment, timestamp: '' });
       })
     );
@@ -132,6 +136,7 @@ describe('CommentEditForm', () => {
     renderEditForm();
 
     const textarea = screen.getByPlaceholderText(TEXTS.comment.form.editPlaceholder);
+
     await user.type(textarea, ' (수정)');
     await user.keyboard('{Control>}{Enter}{/Control}');
 
@@ -162,6 +167,7 @@ describe('CommentEditForm', () => {
         />
       </TooltipProvider>
     );
+
     await waitFor(() => expect(queryClient.getQueryData(accountKeys.root)).toEqual(mockAccount));
 
     fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {

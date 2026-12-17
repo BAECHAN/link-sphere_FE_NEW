@@ -17,6 +17,7 @@ vi.mock('@baechan/ui/lib/toast/toast', () => ({
 // AuthUtil.clearAll이 쓰는 두 모듈 - auth.util.test.ts와 같은 이유로 이 파일 안에서만 모킹한다.
 vi.mock('@/shared/lib/react-query/config/queryClient', async () => {
   const { QueryClient } = await import('@tanstack/react-query');
+
   return { queryClient: new QueryClient() };
 });
 vi.mock('@/shared/lib/router/navigation', () => ({
@@ -40,9 +41,11 @@ function Wrapper({ children }: { children: ReactNode }) {
 describe('useDeleteAccount', () => {
   it('제출하면 확인 다이얼로그를 거쳐 입력한 비밀번호로 탈퇴를 요청한다', async () => {
     let requestBody: unknown;
+
     server.use(
       http.post(url(API_ENDPOINTS.auth.deleteAccount), async ({ request }) => {
         requestBody = await request.json();
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: null, timestamp: new Date().toISOString() },
           { status: 200 }

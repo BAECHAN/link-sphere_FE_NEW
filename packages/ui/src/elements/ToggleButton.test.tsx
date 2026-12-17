@@ -14,6 +14,7 @@ describe('ToggleButton', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const user = userEvent.setup();
     const handleClick = vi.fn();
+
     render(<ToggleButton onClick={handleClick}>토글</ToggleButton>);
 
     await user.dblClick(screen.getByRole('button', { name: '토글' }));
@@ -24,6 +25,7 @@ describe('ToggleButton', () => {
   it('충분한 시간(400ms) 뒤 다시 누르면 다시 호출한다', async () => {
     const user = userEvent.setup();
     const handleClick = vi.fn();
+
     render(<ToggleButton onClick={handleClick}>토글</ToggleButton>);
     const button = screen.getByRole('button', { name: '토글' });
 

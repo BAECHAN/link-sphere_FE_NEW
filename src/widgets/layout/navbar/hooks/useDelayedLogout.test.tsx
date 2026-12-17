@@ -15,6 +15,7 @@ vi.mock('@/entities/auth/hooks/useAuth', () => ({
 
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();
+
   return { ...actual, useNavigate: () => navigateSpy };
 });
 
@@ -68,6 +69,7 @@ describe('useDelayedLogout', () => {
     });
 
     const confirm = getOpenConfirm();
+
     expect(confirm).toMatchObject({
       type: 'confirm',
       title: TEXTS.unsavedChanges.logout.title,

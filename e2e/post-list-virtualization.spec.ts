@@ -60,6 +60,7 @@ test.describe('피드 가상 스크롤 — DOM 절감 증명', () => {
         async () => {
           await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
           const indices = await renderedRowIndices(page);
+
           return indices.at(-1) ?? -1;
         },
         { timeout: 30_000, intervals: [300] }
@@ -92,6 +93,7 @@ test.describe('피드 가상 스크롤 — DOM 절감 증명', () => {
         async () => {
           await page.evaluate(() => window.scrollTo(0, 0));
           const indices = await renderedRowIndices(page);
+
           return indices[0] ?? -1;
         },
         { timeout: 30_000, intervals: [300] }

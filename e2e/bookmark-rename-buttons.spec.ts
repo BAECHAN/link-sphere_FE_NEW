@@ -20,6 +20,7 @@ async function openSidebarRename(page: Page) {
 
   const sidebar = page.getByRole('complementary').filter({ has: page.getByRole('textbox') });
   const input = sidebar.getByRole('textbox');
+
   await expect(input).toBeFocused();
 
   return { sidebar, input };
@@ -28,9 +29,11 @@ async function openSidebarRename(page: Page) {
 async function openTitleRename(page: Page) {
   await page.goto(`/bookmark?folder=${mockBookmarkFolder.id}`);
   const header = page.locator('main header');
+
   await header.getByRole('button', { name: TEXTS.bookmark.folder.rename }).click();
 
   const input = header.getByRole('textbox', { name: TEXTS.bookmark.folder.rename });
+
   await expect(input).toBeFocused();
 
   return { header, input };
@@ -51,6 +54,7 @@ test.describe('북마크 폴더 이름 바꾸기 — 취소·저장 버튼', () 
 
   test('사이드바 취소는 원래 이름으로 돌아가고 저장 요청을 보내지 않는다', async ({ page }) => {
     const { sidebar, input } = await openSidebarRename(page);
+
     await input.fill(NEW_NAME);
 
     await sidebar.getByRole('button', { name: TEXTS.buttons.cancel }).click();
@@ -62,6 +66,7 @@ test.describe('북마크 폴더 이름 바꾸기 — 취소·저장 버튼', () 
 
   test('사이드바 저장은 바꾼 이름을 저장한다', async ({ page }) => {
     const { sidebar, input } = await openSidebarRename(page);
+
     await input.fill(NEW_NAME);
 
     await sidebar
@@ -77,6 +82,7 @@ test.describe('북마크 폴더 이름 바꾸기 — 취소·저장 버튼', () 
     page,
   }) => {
     const { header, input } = await openTitleRename(page);
+
     await input.fill(NEW_NAME);
 
     await header.getByRole('button', { name: TEXTS.buttons.cancel }).click();
@@ -90,6 +96,7 @@ test.describe('북마크 폴더 이름 바꾸기 — 취소·저장 버튼', () 
 
   test('폴더 화면 제목의 저장은 바꾼 이름을 저장한다', async ({ page }) => {
     const { header, input } = await openTitleRename(page);
+
     await input.fill(NEW_NAME);
 
     await header
@@ -113,6 +120,7 @@ test.describe('북마크 폴더 이름 바꾸기 — 취소·저장 버튼', () 
     await expect(save).toBeDisabled();
 
     const tooLong = '가'.repeat(BOOKMARK_FOLDER_NAME_MAX_LENGTH + 1);
+
     await input.fill(tooLong);
     await expect(save).toBeDisabled();
     await expect(

@@ -36,6 +36,7 @@ export function useAuthGuard() {
     (action: () => void, options?: AuthGuardOptions) => {
       if (isAuthenticated) {
         action();
+
         return;
       }
 
@@ -43,6 +44,7 @@ export function useAuthGuard() {
         // 콜백·재개 액션을 비운 뒤 연다 - 재개 액션은 그 뒤에 다시 심는다
         AuthUtil.openSignInDialogInPlace(signedOutInPlaceReason);
         setPendingAction(options?.resumeAfterLogin ? action : undefined);
+
         return;
       }
 

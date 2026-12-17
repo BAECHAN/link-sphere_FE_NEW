@@ -6,6 +6,7 @@ type KeyInit = KeyboardEventInit & { key: string };
 
 function press(init: KeyInit, target: EventTarget = window) {
   const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+
   target.dispatchEvent(event);
 
   return event;
@@ -26,6 +27,7 @@ describe('useKeydown', () => {
   describe('키 매칭', () => {
     it('일치하는 키를 누르면 이벤트와 함께 콜백을 호출하고 기본 동작을 막는다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: '/' }, callback));
 
       const event = press({ key: '/' });
@@ -37,12 +39,14 @@ describe('useKeydown', () => {
 
     it('대소문자를 구분하지 않고 키를 비교한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: 'b' }, callback));
 
       press({ key: 'B' });
       expect(callback).toHaveBeenCalledTimes(1);
 
       const upper = vi.fn();
+
       renderHook(() => useKeydown({ key: 'K' }, upper));
 
       press({ key: 'k' });
@@ -51,6 +55,7 @@ describe('useKeydown', () => {
 
     it('다른 키를 누르면 콜백을 호출하지 않고 기본 동작도 막지 않는다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: 'b' }, callback));
 
       const event = press({ key: 'c' });
@@ -104,6 +109,7 @@ describe('useKeydown', () => {
   describe('보조 키 (Windows/Linux)', () => {
     it('ctrlKey를 요구하면 Ctrl과 함께 눌렀을 때만 호출한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: 'b', ctrlKey: true }, callback));
 
       press({ key: 'b' });
@@ -115,6 +121,7 @@ describe('useKeydown', () => {
 
     it('ctrlKey를 요구하지 않으면 Ctrl을 누른 입력은 무시한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: 'b' }, callback));
 
       press({ key: 'b', ctrlKey: true });
@@ -126,6 +133,7 @@ describe('useKeydown', () => {
 
     it('altKey를 요구하면 Alt와 함께 눌렀을 때만 호출한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: 'b', altKey: true }, callback));
 
       press({ key: 'b' });
@@ -137,6 +145,7 @@ describe('useKeydown', () => {
 
     it('altKey를 요구하지 않으면 Alt를 누른 입력은 무시한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: 'b' }, callback));
 
       press({ key: 'b', altKey: true });
@@ -146,6 +155,7 @@ describe('useKeydown', () => {
 
     it('shiftKey를 요구하면 Shift와 함께 눌렀을 때만 호출한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: 'b', shiftKey: true }, callback));
 
       press({ key: 'b' });
@@ -157,6 +167,7 @@ describe('useKeydown', () => {
 
     it('shiftKey를 요구하지 않으면 Shift를 누른 입력은 무시한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: 'b' }, callback));
 
       press({ key: 'b', shiftKey: true });
@@ -166,6 +177,7 @@ describe('useKeydown', () => {
 
     it('여러 보조 키를 요구하면 모두 눌렀을 때만 호출한다', () => {
       const callback = vi.fn();
+
       renderHook(() =>
         useKeydown({ key: 'b', ctrlKey: true, altKey: true, shiftKey: true }, callback)
       );
@@ -190,6 +202,7 @@ describe('useKeydown', () => {
     it('ctrlKey 조합은 Command(metaKey)로 동작한다', () => {
       mockMac();
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: 'b', ctrlKey: true }, callback));
 
       press({ key: 'b', ctrlKey: true });
@@ -203,6 +216,7 @@ describe('useKeydown', () => {
     it('ctrlKey를 요구하지 않으면 Command를 누른 입력은 무시하고 Ctrl은 무시하지 않는다', () => {
       mockMac();
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: 'b' }, callback));
 
       press({ key: 'b', metaKey: true });
@@ -216,6 +230,7 @@ describe('useKeydown', () => {
   describe('입력 필드 포커스', () => {
     it('input에서 발생한 키 입력은 기본적으로 무시한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: '/' }, callback));
       const input = mount(document.createElement('input'));
 
@@ -227,6 +242,7 @@ describe('useKeydown', () => {
 
     it('textarea에서 발생한 키 입력은 기본적으로 무시한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: '/' }, callback));
       const textarea = mount(document.createElement('textarea'));
 
@@ -237,8 +253,10 @@ describe('useKeydown', () => {
 
     it('contenteditable="true"인 요소에서 발생한 키 입력은 무시한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: '/' }, callback));
       const editable = document.createElement('div');
+
       editable.setAttribute('contenteditable', 'true');
       mount(editable);
 
@@ -249,8 +267,10 @@ describe('useKeydown', () => {
 
     it('contenteditable이 true가 아닌 요소에서는 단축키가 동작한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: '/' }, callback));
       const div = document.createElement('div');
+
       div.setAttribute('contenteditable', 'false');
       mount(div);
 
@@ -261,6 +281,7 @@ describe('useKeydown', () => {
 
     it('일반 요소에서 발생한 키 입력에는 단축키가 동작한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: '/' }, callback));
       const button = mount(document.createElement('button'));
 
@@ -271,8 +292,10 @@ describe('useKeydown', () => {
 
     it('이벤트 대상이 아니어도 입력 필드에 포커스가 있으면 무시한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: '/' }, callback));
       const input = mount(document.createElement('input'));
+
       input.focus();
 
       press({ key: '/' });
@@ -282,8 +305,10 @@ describe('useKeydown', () => {
 
     it('입력 필드가 아닌 요소에 포커스가 있으면 단축키가 동작한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: '/' }, callback));
       const button = mount(document.createElement('button'));
+
       button.focus();
 
       press({ key: '/' });
@@ -293,8 +318,10 @@ describe('useKeydown', () => {
 
     it('ignoreInputFocus가 false이면 입력 필드에서도 단축키가 동작한다', () => {
       const callback = vi.fn();
+
       renderHook(() => useKeydown({ key: '/' }, callback, { ignoreInputFocus: false }));
       const input = mount(document.createElement('input'));
+
       input.focus();
 
       press({ key: '/' }, input);
@@ -308,8 +335,10 @@ describe('useKeydown', () => {
       const callback = vi.fn();
       const container = mount(document.createElement('div'));
       const outside = mount(document.createElement('button'));
+
       outside.focus();
       const targetRef = { current: container };
+
       renderHook(() => useKeydown({ key: 'b' }, callback, { targetRef }));
 
       press({ key: 'b' });
@@ -321,8 +350,10 @@ describe('useKeydown', () => {
       const callback = vi.fn();
       const container = mount(document.createElement('div'));
       const inside = mount(document.createElement('button'), container);
+
       inside.focus();
       const targetRef = { current: container };
+
       renderHook(() => useKeydown({ key: 'b' }, callback, { targetRef }));
 
       press({ key: 'b' });
@@ -334,8 +365,10 @@ describe('useKeydown', () => {
       const callback = vi.fn();
       const container = mount(document.createElement('div'));
       const input = mount(document.createElement('input'), container);
+
       input.focus();
       const targetRef = { current: container };
+
       renderHook(() => useKeydown({ key: 'b' }, callback, { targetRef }));
 
       press({ key: 'b' });
@@ -346,8 +379,10 @@ describe('useKeydown', () => {
     it('ref가 아직 비어 있으면 포커스 위치와 무관하게 동작한다', () => {
       const callback = vi.fn();
       const outside = mount(document.createElement('button'));
+
       outside.focus();
       const targetRef = { current: null };
+
       renderHook(() => useKeydown({ key: 'b' }, callback, { targetRef }));
 
       press({ key: 'b' });

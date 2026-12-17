@@ -28,6 +28,7 @@ export const ChunkLoadErrorRetried: Story = {
   },
   beforeEach: () => {
     const reloadKey = chunkReloadKey(window.location.pathname);
+
     sessionStorage.setItem(reloadKey, '1');
 
     return () => sessionStorage.removeItem(reloadKey);

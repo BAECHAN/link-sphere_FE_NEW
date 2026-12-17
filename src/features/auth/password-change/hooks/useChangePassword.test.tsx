@@ -21,9 +21,11 @@ function Wrapper({ children }: { children: ReactNode }) {
 describe('useChangePassword', () => {
   it('제출하면 현재/새 비밀번호만 보내고(confirmPassword 제외) 성공 시 폼을 리셋한다', async () => {
     let requestBody: unknown;
+
     server.use(
       http.patch(url(API_ENDPOINTS.auth.changePassword), async ({ request }) => {
         requestBody = await request.json();
+
         return HttpResponse.json(
           {
             status: 200,

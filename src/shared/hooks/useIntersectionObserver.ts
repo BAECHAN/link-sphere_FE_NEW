@@ -53,6 +53,7 @@ export function useIntersectionObserver({
     );
 
     const element = ref.current;
+
     if (element) {
       observer.observe(element);
     }

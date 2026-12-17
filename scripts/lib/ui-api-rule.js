@@ -131,6 +131,7 @@ export const classNameLastRule = {
 
         if (node.callee.name !== 'cn') {
           identifierCalls.push(node);
+
           return;
         }
 

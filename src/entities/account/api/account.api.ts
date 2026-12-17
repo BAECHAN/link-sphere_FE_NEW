@@ -11,6 +11,7 @@ const AVATAR_UPLOAD_OPTIONS = [512, { skipGifResize: false }] as const;
 export const accountApi = {
   fetchAccount: async (): Promise<Account> => {
     const response = await specClient.get<'/auth/account', Account>('/auth/account');
+
     return response;
   },
 
@@ -28,6 +29,7 @@ export const accountApi = {
     const response = await specClient.patch<'/auth/account', Account>('/auth/account', {
       body: { nickname: payload.nickname, image },
     });
+
     return response;
   },
 
@@ -41,6 +43,7 @@ export const accountApi = {
     const response = await specClient.get('/auth/account/nickname-availability', {
       query: { nickname },
     });
+
     return response.available;
   },
 

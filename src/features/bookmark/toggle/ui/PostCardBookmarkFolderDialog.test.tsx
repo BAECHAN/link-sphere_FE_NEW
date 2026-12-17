@@ -31,6 +31,7 @@ const navigateSpy = vi.fn();
 
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();
+
   return { ...actual, useNavigate: () => navigateSpy };
 });
 
@@ -43,6 +44,7 @@ vi.mock('@/shared/hooks/useIsMobile', () => ({ useIsMobile: () => false }));
 const { mockIsOpenClickGuarded } = vi.hoisted(() => ({
   mockIsOpenClickGuarded: vi.fn(() => false),
 }));
+
 vi.mock('@baechan/ui/lib/hooks/useOpenClickGuard', () => ({
   useOpenClickGuard: () => mockIsOpenClickGuarded,
 }));
@@ -87,6 +89,7 @@ function renderDialog(
       {...props}
     />
   );
+
   return { ...result, onOpenChange };
 }
 
@@ -126,9 +129,11 @@ describe('PostCardBookmarkFolderDialog', () => {
     const listArrived = new Promise<void>((resolve) => {
       resolveList = resolve;
     });
+
     server.use(
       http.get(url(API_ENDPOINTS.bookmark.folders), async () => {
         await listArrived;
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: folderListResponse, timestamp: '' },
           { status: 200 }
@@ -158,6 +163,7 @@ describe('PostCardBookmarkFolderDialog', () => {
 
     const devRow = screen.getByText('개발').closest('button');
     const laterRow = screen.getByText('나중에 읽기').closest('button');
+
     expect(devRow?.querySelector('svg.lucide-check')).toBeTruthy();
     expect(laterRow?.querySelector('svg.lucide-check')).toBeTruthy();
   });
@@ -165,9 +171,11 @@ describe('PostCardBookmarkFolderDialog', () => {
   it('열린 직후 400ms 안의 탭은 요청 없이 무시된다(더블클릭 관통 방지)', async () => {
     const user = userEvent.setup();
     let called = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_B)), () => {
         called = true;
+
         return HttpResponse.json(
           {
             status: 200,
@@ -198,9 +206,11 @@ describe('PostCardBookmarkFolderDialog', () => {
   it('비소속 폴더를 탭하면 추가 요청을 보내고 모달을 닫는다', async () => {
     const user = userEvent.setup();
     let called = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_B)), () => {
         called = true;
+
         return HttpResponse.json(
           {
             status: 200,
@@ -224,9 +234,11 @@ describe('PostCardBookmarkFolderDialog', () => {
   it('다른 폴더도 있는 소속 폴더를 탭하면 그 폴더에서만 제거 요청을 보낸다', async () => {
     const user = userEvent.setup();
     let called = false;
+
     server.use(
       http.delete(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_A)), () => {
         called = true;
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: bookmarkFoldersResponse([FOLDER_B]), timestamp: '' },
           { status: 200 }
@@ -247,13 +259,16 @@ describe('PostCardBookmarkFolderDialog', () => {
     const user = userEvent.setup();
     let unbookmarkCalled = false;
     let removeFolderQuery: string | null = null;
+
     server.use(
       http.delete(url(API_ENDPOINTS.post.postBookmark(POST_ID)), () => {
         unbookmarkCalled = true;
+
         return postBookmarkResponse(false);
       }),
       http.delete(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_A)), ({ request }) => {
         removeFolderQuery = new URL(request.url).searchParams.get('removeBookmarkIfEmpty');
+
         return HttpResponse.json(
           {
             status: 200,
@@ -276,16 +291,20 @@ describe('PostCardBookmarkFolderDialog', () => {
     expect(unbookmarkCalled).toBe(false);
 
     const [message, options] = vi.mocked(toast.success).mock.calls[0]!;
+
     expect(message).toBe('개발 폴더에서 제거했어요.');
     expect(options?.description).toBe('마지막 폴더라서 북마크도 함께 제거했어요.');
     const action = options?.action as unknown as { label: string; onClick: () => void };
+
     expect(action.label).toBe('되돌리기');
 
     // 되돌리기를 누르면 같은 폴더로 다시 추가하는 요청이 나간다
     let restoreCalled = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_A)), () => {
         restoreCalled = true;
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: bookmarkFoldersResponse([FOLDER_A]), timestamp: '' },
           { status: 200 }
@@ -301,6 +320,7 @@ describe('PostCardBookmarkFolderDialog', () => {
   // 지키므로, 실제 결과인 "그 폴더에서만 빠짐"을 알린다(설명·되돌리기 없음)
   it('마지막 폴더를 탭했는데 서버엔 다른 소속이 남아 있으면 일반 폴더 제거 토스트만 띄운다', async () => {
     const user = userEvent.setup();
+
     server.use(
       http.delete(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_A)), () =>
         HttpResponse.json(
@@ -322,17 +342,21 @@ describe('PostCardBookmarkFolderDialog', () => {
     const user = userEvent.setup();
     const bookmarkRequests: string[] = [];
     let clearCalled = false;
+
     server.use(
       http.delete(url(API_ENDPOINTS.post.postBookmark(POST_ID)), () => {
         bookmarkRequests.push('DELETE');
+
         return postBookmarkResponse(false);
       }),
       http.put(url(API_ENDPOINTS.post.postBookmark(POST_ID)), () => {
         bookmarkRequests.push('PUT');
+
         return postBookmarkResponse(true);
       }),
       http.delete(url(API_ENDPOINTS.bookmark.postFolders(POST_ID)), () => {
         clearCalled = true;
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: bookmarkFoldersResponse([]), timestamp: '' },
           { status: 200 }
@@ -350,8 +374,10 @@ describe('PostCardBookmarkFolderDialog', () => {
     expect(clearCalled).toBe(false);
 
     const [message, options] = vi.mocked(toast.success).mock.calls[0]!;
+
     expect(message).toBe('북마크를 제거했어요.');
     const action = options?.action as unknown as { label: string; onClick: () => void };
+
     expect(action.label).toBe('되돌리기');
 
     // 되돌리기를 누르면 저장(PUT)이 나가 미분류로 복원된다
@@ -363,9 +389,11 @@ describe('PostCardBookmarkFolderDialog', () => {
   it('미북마크 상태에서 미분류를 탭하면 여전히 미분류로 저장된다 (생성)', async () => {
     const user = userEvent.setup();
     let bookmarkCalled = false;
+
     server.use(
       http.put(url(API_ENDPOINTS.post.postBookmark(POST_ID)), () => {
         bookmarkCalled = true;
+
         return postBookmarkResponse(true);
       })
     );
@@ -378,8 +406,10 @@ describe('PostCardBookmarkFolderDialog', () => {
     await waitFor(() => expect(bookmarkCalled).toBe(true));
 
     const [message, options] = vi.mocked(toast.success).mock.calls[0]!;
+
     expect(message).toBe('미분류에 저장했어요.');
     const action = options?.action as unknown as { label: string; onClick: () => void };
+
     expect(action.label).toBe('보기');
     action.onClick();
     expect(navigateSpy).toHaveBeenCalledWith(`${ROUTES_PATHS.BOOKMARK}?folder=uncategorized`);
@@ -389,6 +419,7 @@ describe('PostCardBookmarkFolderDialog', () => {
   // 유지하므로(PUT은 폴더를 건드리지 않음) "미분류에 저장했어요"는 사실이 아니다
   it('미분류를 탭했는데 서버엔 이미 다른 폴더 소속이 있으면 그 사실을 알리고, 보기는 북마크 전체로 보낸다', async () => {
     const user = userEvent.setup();
+
     server.use(
       http.put(url(API_ENDPOINTS.post.postBookmark(POST_ID)), () =>
         HttpResponse.json(
@@ -405,8 +436,10 @@ describe('PostCardBookmarkFolderDialog', () => {
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
 
     const [message, options] = vi.mocked(toast.success).mock.calls[0]!;
+
     expect(message).toBe('이미 다른 폴더에 저장돼 있어요.');
     const action = options?.action as unknown as { onClick: () => void };
+
     action.onClick();
     expect(navigateSpy).toHaveBeenCalledWith(`${ROUTES_PATHS.BOOKMARK}?folder=all`);
   });
@@ -414,9 +447,11 @@ describe('PostCardBookmarkFolderDialog', () => {
   it('소속 폴더가 있는 상태에서 미분류를 탭하면 여전히 전체 해제된다', async () => {
     const user = userEvent.setup();
     let clearCalled = false;
+
     server.use(
       http.delete(url(API_ENDPOINTS.bookmark.postFolders(POST_ID)), () => {
         clearCalled = true;
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: bookmarkFoldersResponse([]), timestamp: '' },
           { status: 200 }
@@ -431,11 +466,13 @@ describe('PostCardBookmarkFolderDialog', () => {
     await waitFor(() => expect(clearCalled).toBe(true));
 
     const [message] = vi.mocked(toast.success).mock.calls[0]!;
+
     expect(message).toBe('모든 폴더에서 제거했어요.');
   });
 
   it('체크된 미분류 삭제가 실패하면 에러 토스트만 뜨고 모달이 닫히지 않는다', async () => {
     const user = userEvent.setup();
+
     server.use(
       http.delete(url(API_ENDPOINTS.post.postBookmark(POST_ID)), () =>
         HttpResponse.json(
@@ -456,6 +493,7 @@ describe('PostCardBookmarkFolderDialog', () => {
 
   it('체크된 미분류 삭제의 응답을 끝내 못 받으면 실패라고 단정하지 않고 모달이 닫히지 않는다', async () => {
     const user = userEvent.setup();
+
     server.use(
       http.delete(url(API_ENDPOINTS.post.postBookmark(POST_ID)), () => HttpResponse.error())
     );
@@ -523,6 +561,7 @@ describe('PostCardBookmarkFolderDialog', () => {
     '$name의 응답을 끝내 못 받으면 실패라고 단정하지 않고 모달이 닫히지 않는다',
     async ({ props, target, cut }) => {
       const user = userEvent.setup();
+
       server.use(cut());
       const { onOpenChange } = renderDialog(props);
 
@@ -587,6 +626,7 @@ describe('PostCardBookmarkFolderDialog', () => {
     '$name의 응답을 끝내 못 받으면 실패라고 단정하지 않고, 닫을 때까지 남긴다',
     async ({ folderIds, target, remove, cutRestore }) => {
       const user = userEvent.setup();
+
       server.use(remove(), cutRestore());
       renderDialog({ bookmarkFolderIds: folderIds });
 
@@ -644,9 +684,11 @@ describe('PostCardBookmarkFolderDialog', () => {
   it('북마크 제거 행을 누르면 해제(DELETE) 요청을 보낸다', async () => {
     const user = userEvent.setup();
     let unbookmarkCalled = false;
+
     server.use(
       http.delete(url(API_ENDPOINTS.post.postBookmark(POST_ID)), () => {
         unbookmarkCalled = true;
+
         return postBookmarkResponse(false);
       })
     );
@@ -682,6 +724,7 @@ describe('PostCardBookmarkFolderDialog', () => {
     it('다시 시도를 누르면 목록을 다시 받아 보여 준다', async () => {
       const user = userEvent.setup();
       let requests = 0;
+
       server.use(
         http.get(url(API_ENDPOINTS.bookmark.folders), () => {
           requests += 1;
@@ -806,9 +849,11 @@ describe('PostCardBookmarkFolderDialog', () => {
     it('상단 구획의 폴더를 탭해도 본 목록과 동일하게 추가 요청을 보낸다', async () => {
       const user = userEvent.setup();
       let called = false;
+
       server.use(
         http.post(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, RECENT_A)), () => {
           called = true;
+
           return HttpResponse.json(
             {
               status: 200,
@@ -909,6 +954,7 @@ describe('PostCardBookmarkFolderDialog', () => {
             return folder;
           }),
         };
+
         act(() => {
           queryClient.setQueryData(bookmarkFolderKeys.list, changed);
         });
@@ -975,6 +1021,7 @@ describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', (
 
   it('검색하면 최근 구획·내 폴더 제목·미분류 없이 맞는 폴더만 한 번씩 보인다', async () => {
     const user = userEvent.setup();
+
     renderDialog();
 
     await waitFor(() =>
@@ -997,6 +1044,7 @@ describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', (
 
   it('미분류도 이름이 맞으면 보인다', async () => {
     const user = userEvent.setup();
+
     renderDialog();
 
     await waitFor(() => expect(searchBox()).toBeInTheDocument());
@@ -1042,9 +1090,11 @@ describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', (
     const user = userEvent.setup();
     let createdName: string | undefined;
     let savedToNewFolder = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.folders), async ({ request }) => {
         createdName = ((await request.json()) as { name: string }).name;
+
         return HttpResponse.json(
           {
             status: 201,
@@ -1057,6 +1107,7 @@ describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', (
       }),
       http.post(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, NEW_FOLDER_ID)), () => {
         savedToNewFolder = true;
+
         return HttpResponse.json(
           {
             status: 200,
@@ -1086,6 +1137,7 @@ describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', (
   it('검색어가 폴더 이름 상한을 넘으면 만들기 대신 이유를 보인다', async () => {
     const user = userEvent.setup();
     const longQuery = '가'.repeat(16);
+
     renderDialog();
 
     await waitFor(() => expect(searchBox()).toBeInTheDocument());
@@ -1111,6 +1163,7 @@ describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', (
       onOpenChange: vi.fn(),
       renderFolderSelect,
     };
+
     rerender(<PostCardBookmarkFolderDialog {...props} open={false} />);
     rerender(<PostCardBookmarkFolderDialog {...props} open />);
 

@@ -122,6 +122,7 @@ function writeOutputs(outputs) {
 
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `${lines.join('\n')}\n`);
+
     return;
   }
 
@@ -154,6 +155,7 @@ function evaluate(issueFile, commentsFile) {
   // 실행을 기다리는 사이 라벨이 떼어진 이슈는 건드리지 않는다
   if (!hasLabel && !labelRemoved) {
     writeOutputs(nothing);
+
     return;
   }
 

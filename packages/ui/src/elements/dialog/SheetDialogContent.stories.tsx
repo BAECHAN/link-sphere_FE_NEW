@@ -29,6 +29,7 @@ type Story = StoryObj<typeof meta>;
 const openByTrigger: Story['play'] = async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole('button'));
   const dialog = await within(document.body).findByRole('dialog');
+
   await waitFor(() => expect(dialog).toHaveStyle({ opacity: '1' }));
 };
 

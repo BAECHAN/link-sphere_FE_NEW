@@ -19,17 +19,22 @@ function byMinWidthDesc<T extends { minWidthRem: number }>(list: readonly T[]): 
 
 function parseGap(className: string) {
   const gaps: { minWidthRem: number; gap: number }[] = [];
+
   for (const token of className.split(' ')) {
     const match = /^(?:([a-z0-9]+):)?gap-(\d+)$/.exec(token);
+
     if (!match) {
       continue;
     }
+
     const [, breakpoint, scale] = match;
+
     gaps.push({
       minWidthRem: breakpoint ? (BREAKPOINT_REM[breakpoint] ?? 0) : 0,
       gap: Number(scale) * SPACING_UNIT_PX,
     });
   }
+
   return gaps;
 }
 

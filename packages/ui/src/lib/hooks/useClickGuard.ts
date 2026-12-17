@@ -37,6 +37,7 @@ export function useClickGuard(thresholdMs: number = DOUBLE_CLICK_GUARD_MS) {
     }
 
     lastCallRef.current = now;
+
     return true;
   }, [thresholdMs]);
 }

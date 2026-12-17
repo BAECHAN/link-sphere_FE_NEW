@@ -43,6 +43,7 @@ function mockMyCommentPages(status: number) {
   server.use(
     http.get(`${API_BASE_URL}${API_ENDPOINTS.post.myComments}`, async ({ request }) => {
       const page = new URL(request.url).searchParams.get('cursor') ? 1 : 0;
+
       requests.push(page);
       // 실제 네트워크처럼 왕복 시간을 둔다(waitRenderingEachStep 주석 참고)
       await delay(30);
@@ -86,6 +87,7 @@ function mockMyCommentPages(status: number) {
     },
     holdFirstPage: () => {
       let release = () => {};
+
       firstPageGate = new Promise<void>((resolve) => {
         release = resolve;
       });
@@ -155,6 +157,7 @@ describe('useMyCommentList — 다음 페이지 실패', () => {
     renderMyCommentList();
 
     const retryButton = await screen.findByRole('button', { name: 'retry' });
+
     pages.recoverNextPage();
     await user.click(retryButton);
 
@@ -170,6 +173,7 @@ describe('useMyCommentList — 다음 페이지 실패', () => {
     await screen.findByRole('button', { name: 'retry' });
     pages.recoverNextPage();
     const releaseFirstPage = pages.holdFirstPage();
+
     act(() => {
       void queryClient.refetchQueries();
     });

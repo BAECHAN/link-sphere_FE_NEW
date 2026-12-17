@@ -23,12 +23,14 @@ export const useImageViewerStore = create<ImageViewerStore>()(
       setImage: (image) => set({ images: [image], currentIndex: 0 }),
       next: () => {
         const { images, currentIndex } = get();
+
         if (currentIndex < images.length - 1) {
           set({ currentIndex: currentIndex + 1 });
         }
       },
       prev: () => {
         const { currentIndex } = get();
+
         if (currentIndex > 0) {
           set({ currentIndex: currentIndex - 1 });
         }
@@ -52,6 +54,7 @@ export function revokeObjectUrlsWhenUnused(urls: string[]) {
 
   if (!holdsAnyOf(useImageViewerStore.getState().images, urls)) {
     revokeAll();
+
     return;
   }
 

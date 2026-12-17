@@ -24,6 +24,7 @@ test.describe('태블릿 세로 폭 — 터치 기기의 키보드 단축키 힌
     expect(await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches)).toBe(true);
 
     const searchInput = page.locator('#header-search-input');
+
     await expect(searchInput).toBeVisible();
     await expect(page.locator('form:has(#header-search-input) kbd')).toBeHidden();
 

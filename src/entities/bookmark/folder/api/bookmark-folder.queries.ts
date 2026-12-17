@@ -115,6 +115,7 @@ export const useBookmarkFolderPostsInfiniteQuery = (
       const posts = data.pages
         .flatMap((page) => page.content)
         .filter((post) => isFirstOccurrence(post.id, seen));
+
       return {
         pages: data.pages,
         pageParams: data.pageParams,
@@ -209,6 +210,7 @@ export const useUpdateBookmarkFolderMutation = (folderId: string) => {
       const previous = queryClient.getQueryData<BookmarkFolderListResponse>(
         bookmarkFolderKeys.list
       );
+
       if (previous) {
         queryClient.setQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list, {
           ...previous,
@@ -217,6 +219,7 @@ export const useUpdateBookmarkFolderMutation = (folderId: string) => {
           ),
         });
       }
+
       return { previous };
     },
     onError: (error, _payload, context) => {
@@ -408,32 +411,38 @@ export function resolveCurrentBookmarkState(
   folderIds: string[];
 } {
   const cachedDetail = queryClient.getQueryData<Post>(postKeys.detail(postId));
+
   if (cachedDetail) {
     return {
       isBookmarked: cachedDetail.userInteractions.isBookmarked,
       folderIds: cachedDetail.userInteractions.bookmarkFolderIds,
     };
   }
+
   const cachedListPost = queryClient
     .getQueriesData<InfiniteData<PostListResponse>>({ queryKey: postKeys.listRoot })
     .flatMap(([, data]) => data?.pages.flatMap((page) => page.content) ?? [])
     .find((post) => post.id === postId);
+
   if (cachedListPost) {
     return {
       isBookmarked: cachedListPost.userInteractions.isBookmarked,
       folderIds: cachedListPost.userInteractions.bookmarkFolderIds,
     };
   }
+
   const cachedFolderPost = queryClient
     .getQueriesData<InfiniteData<PostListResponse>>({ queryKey: bookmarkFolderKeys.postsRoot })
     .flatMap(([, data]) => data?.pages.flatMap((page) => page.content) ?? [])
     .find((post) => post.id === postId);
+
   if (cachedFolderPost) {
     return {
       isBookmarked: cachedFolderPost.userInteractions.isBookmarked,
       folderIds: cachedFolderPost.userInteractions.bookmarkFolderIds,
     };
   }
+
   return { isBookmarked: false, folderIds: [] };
 }
 
@@ -466,6 +475,7 @@ function patchPostBookmarkCaches(
   });
 
   const previousPost = queryClient.getQueryData<Post>(postKeys.detail(postId));
+
   if (previousPost) {
     queryClient.setQueryData<Post>(postKeys.detail(postId), applyPatch(previousPost));
   }
@@ -476,6 +486,7 @@ function patchPostBookmarkCaches(
       if (!oldData) {
         return oldData;
       }
+
       return {
         ...oldData,
         pages: oldData.pages.map((page) => ({
@@ -501,12 +512,15 @@ function removePostFromFolderPostsCache(
       if (!oldData) {
         return oldData;
       }
+
       const contains = oldData.pages.some((page) =>
         page.content.some((post) => post.id === postId)
       );
+
       if (!contains) {
         return oldData;
       }
+
       return {
         ...oldData,
         pages: oldData.pages.map((page) => ({
@@ -539,9 +553,11 @@ function rollbackBookmarkFolderMutation(
   if (context?.previousPost) {
     queryClient.setQueryData(postKeys.detail(postId), context.previousPost);
   }
+
   if (context?.previousFolderList) {
     queryClient.setQueryData(bookmarkFolderKeys.list, context.previousFolderList);
   }
+
   bookmarkFolderInvalidateQueries.postsRoot(queryClient);
   postInvalidateQueries.list(queryClient);
 }
@@ -733,6 +749,7 @@ export const useClearBookmarkFoldersMutation = (postId: string) => {
 
       if (previousFolderList && prevIds.length > 0) {
         const prevIdSet = new Set(prevIds);
+
         queryClient.setQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list, {
           ...previousFolderList,
           uncategorizedCount: previousFolderList.uncategorizedCount + 1,

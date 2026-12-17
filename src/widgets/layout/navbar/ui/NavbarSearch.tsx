@@ -90,6 +90,7 @@ export const NavbarSearch = ({
 
     // 다른 페이지(/bookmark 등)의 파라미터는 그 페이지 것이라 옮기지 않는다.
     const params = trimmed ? `?q=${encodeURIComponent(trimmed)}` : '';
+
     navigate(`${ROUTES_PATHS.POST.ROOT}${params}`);
   };
 
@@ -105,6 +106,7 @@ export const NavbarSearch = ({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+
     setSearchInput(value);
     setActiveRow(null);
 
@@ -112,6 +114,7 @@ export const NavbarSearch = ({
       if (recentSearches.length > 0) {
         setIsOpen(true);
       }
+
       return;
     }
 
@@ -122,6 +125,7 @@ export const NavbarSearch = ({
     if (recentSearches.length === 0) {
       return;
     }
+
     setIsOpen(true);
     setActiveRow(null);
   };
@@ -141,8 +145,10 @@ export const NavbarSearch = ({
     onRemoveRecentSearch(term);
 
     const newLength = recentSearches.length - 1;
+
     if (newLength === 0) {
       setActiveRow(null);
+
       return;
     }
 
@@ -155,6 +161,7 @@ export const NavbarSearch = ({
     if (isListOpen) {
       setIsOpen(false);
       setActiveRow(null);
+
       return;
     }
 
@@ -176,6 +183,7 @@ export const NavbarSearch = ({
     if (e.key === 'Escape') {
       e.preventDefault();
       handleEscapeKey();
+
       return;
     }
 
@@ -212,6 +220,7 @@ export const NavbarSearch = ({
         // 검색어 재선택이 가장 흔한 동작이라 한 번에 닿아야 한다(의도적으로 유지).
         setActiveRow(0);
         setActiveCol(0);
+
         return;
       }
 
@@ -223,6 +232,7 @@ export const NavbarSearch = ({
       // isAboveFirstItem()이 false이므로 activeRow는 null이 아니다 - 함수 호출을 거치면서
       // TS의 제어 흐름 분석이 이를 못 따라가 non-null assertion으로 보강한다.
       setActiveRow(activeRow! + 1);
+
       return;
     }
 
@@ -232,6 +242,7 @@ export const NavbarSearch = ({
       if (activeRow === clearRow) {
         // "모두 지우기"보다 위엔 입력창뿐이다 - 그리드를 나간다.
         setActiveRow(null);
+
         return;
       }
 
@@ -239,12 +250,14 @@ export const NavbarSearch = ({
         // 입력창 또는 첫 검색어 - 한 단계 위는 "모두 지우기"(항상 보이는 헤더)다.
         setActiveRow(clearRow);
         setActiveCol(0);
+
         return;
       }
 
       // isInputOrFirstRow()이 false이므로 activeRow는 null이 아니다 - 함수 호출을 거치면서
       // TS의 제어 흐름 분석이 이를 못 따라가 non-null assertion으로 보강한다.
       setActiveRow(activeRow! - 1);
+
       return;
     }
 
@@ -262,6 +275,7 @@ export const NavbarSearch = ({
       }
 
       setActiveCol(1);
+
       return;
     }
 
@@ -273,6 +287,7 @@ export const NavbarSearch = ({
       }
 
       setActiveCol(0);
+
       return;
     }
 
@@ -281,16 +296,19 @@ export const NavbarSearch = ({
 
       if (activeRow === clearRow) {
         handleClearAll();
+
         return;
       }
 
       const term = recentSearches[activeRow];
+
       if (!term) {
         return;
       }
 
       if (activeCol === 0) {
         submitQuery(term);
+
         return;
       }
 

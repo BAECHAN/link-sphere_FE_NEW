@@ -30,6 +30,7 @@ export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => 
   // docs/BOOKMARK.md §5 "폴더 이름 검색")
   const folderSearch = useFolderNameSearch(folderList);
   const visibleFolderList = folderSearch.filteredFolderList;
+
   // 그려진 행(걸러진 목록)의 순서를 넘긴다 — 컨테이너의 직계 자식이 곧 이 행들이다
   useFollowFocusOnReorder(folderListRef, visibleFolderList?.map((folder) => folder.id) ?? []);
   const hasNoSearchResult = folderSearch.isSearching && visibleFolderList?.length === 0;
@@ -105,9 +106,11 @@ export const useInlineCreateFolderInput = (onClose: () => void) => {
     if (e.nativeEvent.isComposing) {
       return;
     }
+
     if (e.key === 'Enter') {
       submit();
     }
+
     if (e.key === 'Escape') {
       handleCancel();
     }

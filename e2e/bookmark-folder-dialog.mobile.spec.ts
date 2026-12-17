@@ -36,6 +36,7 @@ test.describe('모바일(터치) — 북마크 폴더 창과 뒤로가기', () =
 
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
 
     await page.goBack();
@@ -54,10 +55,12 @@ test.describe('모바일(터치) — 북마크 폴더 창과 뒤로가기', () =
     await mockPostListPaged(page, { total: 6 });
     await page.goto('/post');
     const grid = page.locator('[style*="grid-template-columns"]').first();
+
     await expect(grid).toHaveAttribute('style', /repeat\(1,/);
 
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).first().click();
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
 
     await page.setViewportSize({ width: 851, height: 393 });
@@ -75,6 +78,7 @@ test.describe('모바일(터치) — 북마크 폴더 창과 뒤로가기', () =
 
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).first().click();
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
 
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
@@ -101,6 +105,7 @@ test.describe('모바일(터치) — 북마크 폴더 창과 뒤로가기', () =
 
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).first().click();
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
 
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);

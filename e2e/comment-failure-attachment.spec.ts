@@ -41,9 +41,11 @@ test('댓글 등록 실패 뒤 첨부가 검증에 걸리면 안내를 남기고
   await page.getByRole('button', { name: TEXTS.comment.form.submitComment }).click();
 
   const failure = page.getByText(TEXTS.messages.error.commentSubmit.createFailed);
+
   await expect(failure).toBeVisible();
 
   const fileInput = page.locator('input[type="file"]').first();
+
   await fileInput.setInputFiles({ name: 'scan.bmp', mimeType: 'image/bmp', buffer: PNG_1X1 });
   await expect(page.getByText(TEXTS.validation.imageFileOnly)).toBeVisible();
   await expect(failure).toBeVisible();

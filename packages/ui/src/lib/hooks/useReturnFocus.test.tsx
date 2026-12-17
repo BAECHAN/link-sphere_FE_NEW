@@ -96,6 +96,7 @@ describe.each(WINDOWS)('$name을 닫은 뒤의 초점', ({ role, Window }) => {
 
   it('연 버튼으로 돌아간다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(
       <Harness>
         {(open) => (
@@ -114,6 +115,7 @@ describe.each(WINDOWS)('$name을 닫은 뒤의 초점', ({ role, Window }) => {
 
   it('스크롤은 건드리지 않고 초점만 돌려준다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(
       <Harness>
         {(open) => (
@@ -135,6 +137,7 @@ describe.each(WINDOWS)('$name을 닫은 뒤의 초점', ({ role, Window }) => {
 
   it('메뉴 항목으로 열었으면 항목은 사라졌으니 메뉴를 연 버튼으로 돌아간다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(
       <Harness>
         {(open) => (
@@ -160,6 +163,7 @@ describe.each(WINDOWS)('$name을 닫은 뒤의 초점', ({ role, Window }) => {
 
   it('하위 메뉴 항목으로 열었으면 맨 처음 메뉴를 연 버튼으로 돌아간다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(
       <Harness>
         {(open) => (
@@ -191,6 +195,7 @@ describe.each(WINDOWS)('$name을 닫은 뒤의 초점', ({ role, Window }) => {
 
   it('창이 닫히며 다른 곳이 초점을 가져갔으면 뺏지 않는다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(
       <Harness>
         {(open) => (
@@ -219,6 +224,7 @@ describe.each(WINDOWS)('$name을 닫은 뒤의 초점', ({ role, Window }) => {
 
   it('쓰는 쪽이 onCloseAutoFocus에서 직접 정하면 그쪽을 따른다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(
       <Harness
         onCloseAutoFocus={(event) => {
@@ -245,6 +251,7 @@ describe.each(WINDOWS)('$name을 닫은 뒤의 초점', ({ role, Window }) => {
 
   it('연 버튼이 사라졌으면 초점을 옮기지 않고 오류도 나지 않는다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(
       <Harness>
         {(open, isOpen) =>
@@ -267,6 +274,7 @@ describe.each(WINDOWS)('$name을 닫은 뒤의 초점', ({ role, Window }) => {
 describe('DialogTrigger로 연 창', () => {
   it('열기 직전의 초점을 모르면 지금처럼 트리거로 돌아간다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(
       <Dialog>
         <DialogTrigger>trigger</DialogTrigger>

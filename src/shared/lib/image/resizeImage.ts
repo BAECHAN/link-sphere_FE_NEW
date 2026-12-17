@@ -60,20 +60,25 @@ async function createResizedWebpFile(
   const targetHeight = Math.round(bitmap.height * scale);
 
   const canvas = document.createElement('canvas');
+
   canvas.width = targetWidth;
   canvas.height = targetHeight;
   const ctx = canvas.getContext('2d');
+
   if (!ctx) {
     return null;
   }
+
   ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
 
   const blob = await canvasToWebpBlob(canvas);
+
   if (!blob) {
     return null;
   }
 
   const baseName = fileName.replace(/\.[^.]+$/, '') || 'image';
+
   return new File([blob], `${baseName}.webp`, { type: 'image/webp' });
 }
 
@@ -90,9 +95,11 @@ export function getImageFileSizeError(
   if (file.size > MAX_ORIGINAL_FILE_SIZE_BYTES) {
     return TEXTS.validation.imageTooLarge(MAX_ORIGINAL_FILE_SIZE_MB);
   }
+
   if (shouldSkipResize(file, skipGifResize) && file.size > MAX_UNRESIZABLE_FILE_SIZE_BYTES) {
     return TEXTS.validation.imageTooLarge(MAX_UNRESIZABLE_FILE_SIZE_MB);
   }
+
   return null;
 }
 
@@ -111,6 +118,7 @@ export async function resizeImageFile(
   { skipGifResize = true }: ResizeOptions = {}
 ): Promise<File> {
   const sizeError = getImageFileSizeError(file, { skipGifResize });
+
   if (sizeError) {
     throw new UserFacingError(sizeError);
   }
@@ -123,10 +131,12 @@ export async function resizeImageFile(
     if (typeof createImageBitmap !== 'function') {
       return file;
     }
+
     const bitmap = await createImageBitmap(file);
 
     try {
       const resized = await createResizedWebpFile(bitmap, maxDimension, file.name);
+
       return resized ?? file;
     } finally {
       bitmap.close();

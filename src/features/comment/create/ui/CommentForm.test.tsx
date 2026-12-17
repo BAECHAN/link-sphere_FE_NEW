@@ -76,6 +76,7 @@ describe('CommentForm', () => {
     renderCommentForm();
 
     const textarea = screen.getByPlaceholderText(TEXTS.comment.form.commentPlaceholder);
+
     expect(textarea).toHaveAttribute('aria-invalid', 'false');
 
     await user.click(textarea);
@@ -93,6 +94,7 @@ describe('CommentForm', () => {
       await renderLoggedInCommentForm();
 
       const textarea = screen.getByPlaceholderText(TEXTS.comment.form.commentPlaceholder);
+
       await user.type(textarea, '가나다');
 
       // 조합 중에 입력란을 비우면 브라우저가 뒤이어 확정하는 마지막 글자가 빈 입력란에 다시 들어간다
@@ -115,6 +117,7 @@ describe('CommentForm', () => {
       await renderLoggedInCommentForm();
 
       const textarea = screen.getByPlaceholderText(TEXTS.comment.form.commentPlaceholder);
+
       await user.type(textarea, '가나다');
 
       fireEvent.keyDown(textarea, { key: 'Enter', metaKey: true });
@@ -130,6 +133,7 @@ describe('CommentForm', () => {
       await renderLoggedInCommentForm();
 
       const textarea = screen.getByPlaceholderText(TEXTS.comment.form.commentPlaceholder);
+
       await user.type(textarea, '가나다');
 
       fireEvent.keyDown(textarea, { key: 'Enter', metaKey: true, isComposing: true });
@@ -148,6 +152,7 @@ describe('CommentForm', () => {
       await renderLoggedInCommentForm();
 
       const textarea = screen.getByPlaceholderText(TEXTS.comment.form.commentPlaceholder);
+
       await user.type(textarea, '가나다');
 
       fireEvent.compositionEnd(textarea, { data: '다' });
@@ -162,6 +167,7 @@ describe('CommentForm', () => {
   it('이미지를 하나씩 빼면 남은 빼기 버튼으로, 마지막까지 빼면 첨부 버튼으로 초점이 간다', async () => {
     // jsdom에는 createObjectURL이 없다(useUpdateAccount.test.tsx와 같은 스텁)
     let order = 0;
+
     URL.createObjectURL = vi.fn(() => `blob:preview-${++order}`);
     URL.revokeObjectURL = vi.fn();
     const user = userEvent.setup();
@@ -180,6 +186,7 @@ describe('CommentForm', () => {
     const lastRemove = screen.getByRole('button', {
       name: TEXTS.comment.form.removeImageAt(1),
     });
+
     expect(lastRemove).toHaveFocus();
 
     await user.click(lastRemove);
@@ -195,6 +202,7 @@ describe('CommentForm', () => {
     renderCommentForm();
 
     const textarea = screen.getByPlaceholderText(TEXTS.comment.form.commentPlaceholder);
+
     expect(textarea).toHaveAccessibleDescription(
       `0 / 2,000${TEXTS.comment.form.contentCountSuffix}`
     );
@@ -262,6 +270,7 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
 
   it('다른 글의 링크를 기억하고 있으면 포커스 전에는 없고 포커스하면 보인다', async () => {
     const user = userEvent.setup();
+
     rememberLink();
 
     renderCommentForm();
@@ -276,6 +285,7 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
   it('지금 보고 있는 글의 링크면 포커스해도 제안이 없다', async () => {
     const user = userEvent.setup();
     const sameTitle = '지금 글 제목';
+
     rememberLink({
       postId: POST_ID,
       url: `${window.location.origin}/post/${POST_ID}`,
@@ -290,6 +300,7 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
 
   it('제목이 빈 글은 제목 없는 문구로 제안한다', async () => {
     const user = userEvent.setup();
+
     rememberLink({ ...OTHER_POST_LINK, title: '' });
 
     renderCommentForm();
@@ -300,10 +311,12 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
 
   it('글자를 입력하면 제안이 사라지고, 모두 지워도 돌아오지 않는다', async () => {
     const user = userEvent.setup();
+
     rememberLink();
 
     renderCommentForm();
     const textarea = getTextarea();
+
     await user.click(textarea);
     await user.keyboard('a');
 
@@ -317,10 +330,12 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
 
   it('입력칸을 벗어났다 다시 포커스하면 제안이 돌아온다', async () => {
     const user = userEvent.setup();
+
     rememberLink();
 
     renderCommentForm();
     const textarea = getTextarea();
+
     await user.click(textarea);
     await user.keyboard('a{Backspace}');
 
@@ -334,6 +349,7 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
 
   it('입력칸 밖으로 포커스가 나가면 제안이 사라진다', async () => {
     const user = userEvent.setup();
+
     rememberLink();
 
     renderCommentForm();
@@ -346,6 +362,7 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
 
   it('맨 위 폼을 누른 뒤 답글 폼을 누르면 답글 폼에만 제안이 보인다', async () => {
     const user = userEvent.setup();
+
     rememberLink();
 
     renderWithProviders(
@@ -371,10 +388,12 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
 
   it('제안을 마우스로 누르고 있는 동안 입력칸이 포커스를 잃지 않고 제안도 남는다', async () => {
     const user = userEvent.setup();
+
     rememberLink();
 
     renderCommentForm();
     const textarea = getTextarea();
+
     await user.click(textarea);
 
     const suggestion = querySuggestion();
@@ -389,6 +408,7 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
 
   it('입력칸에서 Tab을 누르면 제안으로 간다', async () => {
     const user = userEvent.setup();
+
     rememberLink();
 
     renderCommentForm();
@@ -400,6 +420,7 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
 
   it('Tab으로 제안에 간 뒤 다시 Tab으로 나가면 제안이 사라진다', async () => {
     const user = userEvent.setup();
+
     rememberLink();
 
     renderCommentForm();
@@ -415,6 +436,7 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
 
   it('제안을 누르면 주소와 공백 한 칸이 들어가고, 포커스가 입력칸으로 돌아오고, 기억과 제안이 사라진다', async () => {
     const user = userEvent.setup();
+
     rememberLink();
 
     renderCommentForm();
@@ -422,6 +444,7 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
     const submitButton = screen.getByRole('button', {
       name: new RegExp(TEXTS.comment.form.submitComment),
     });
+
     await user.click(textarea);
 
     expect(submitButton).toBeDisabled();
@@ -437,10 +460,12 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
 
   it('제안이 보여도 Enter는 줄바꿈으로 남는다', async () => {
     const user = userEvent.setup();
+
     rememberLink();
 
     renderCommentForm();
     const textarea = getTextarea();
+
     await user.click(textarea);
 
     expect(querySuggestion()).toBeInTheDocument();
@@ -454,11 +479,13 @@ describe('CommentForm - 복사한 글 링크 넣기 제안', () => {
   it('제안을 쓰지 않고 직접 써서 등록하면, 입력칸이 비어도 제안이 바로 돌아오지 않는다', async () => {
     const user = userEvent.setup();
     const requests = captureCreateRequests();
+
     rememberLink();
 
     await renderLoggedInCommentForm();
 
     const textarea = getTextarea();
+
     await user.click(textarea);
     await user.keyboard('직접 쓴 댓글');
     await user.keyboard('{Control>}{Enter}{/Control}');
@@ -494,12 +521,14 @@ describe('CommentForm - 취소하면 미리 올린 사진을 서버에서 지운
   it('닫히는 답글 폼', async () => {
     const { remove } = mockUploadApi();
     const onCancel = vi.fn();
+
     useAuthStore.getState().setAuth('test-access-token');
     const { container, queryClient } = renderWithProviders(
       <TooltipProvider>
         <CommentForm postId={POST_ID} parentId="comment-1" onCancel={onCancel} />
       </TooltipProvider>
     );
+
     await waitFor(() => expect(queryClient.getQueryData(accountKeys.root)).toEqual(mockAccount));
 
     attach(container);

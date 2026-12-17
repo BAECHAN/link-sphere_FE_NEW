@@ -214,6 +214,7 @@ describe('useBackClosableOverlayOpen', () => {
     // transition에는 들어가므로(useNavigate가 읽는 RouteContext가 위치마다 새 값이다), 그 transition이 끝나지
     // 않는 화면에서 커밋 수를 센다
     const onOpenerCommit = vi.fn();
+
     renderWithDataRouter(<ScreenWithSuspendingPage onOpenerCommit={onOpenerCommit} />);
 
     await click('open from card');

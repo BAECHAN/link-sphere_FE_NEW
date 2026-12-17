@@ -26,6 +26,7 @@ function respondCreated() {
   server.use(
     http.post(url(API_ENDPOINTS.bookmark.folders), async ({ request }) => {
       const { name } = (await request.json()) as { name: string };
+
       postedNames.push(name);
 
       return HttpResponse.json(

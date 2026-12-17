@@ -78,6 +78,7 @@ export const ActiveVariants: Story = {
 
 function ToggleableChip() {
   const [isActive, setIsActive] = useState(false);
+
   return (
     <FilterChip
       label="북마크한"

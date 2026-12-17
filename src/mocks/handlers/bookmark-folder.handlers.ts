@@ -19,12 +19,14 @@ export const bookmarkFolderHandlers = [
       id: params.folderId,
       pinnedAt: '2026-10-26T12:00:00',
     };
+
     return MockEnvelopeUtil.json(data);
   }),
 
   // DELETE /bookmark/folders/{folderId}/pin (고정 해제)
   http.delete('/bookmark/folders/{folderId}/pin', ({ params }) => {
     const data: BookmarkFolderPinResponse = { id: params.folderId, pinnedAt: null };
+
     return MockEnvelopeUtil.json(data);
   }),
 
@@ -35,6 +37,7 @@ export const bookmarkFolderHandlers = [
       isBookmarked: true,
       folderIds: [params.folderId],
     };
+
     return MockEnvelopeUtil.json(data);
   }),
 
@@ -47,6 +50,7 @@ export const bookmarkFolderHandlers = [
       isBookmarked: !removeBookmarkIfEmpty,
       folderIds: [],
     };
+
     return MockEnvelopeUtil.json(data);
   }),
 
@@ -57,6 +61,7 @@ export const bookmarkFolderHandlers = [
       isBookmarked: true,
       folderIds: [],
     };
+
     return MockEnvelopeUtil.json(data);
   }),
 ];

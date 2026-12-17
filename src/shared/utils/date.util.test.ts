@@ -20,6 +20,7 @@ describe('DateUtil', () => {
   describe('formatDefault', () => {
     it('날짜를 YYYY-MM-DD 형식으로 반환한다', () => {
       const result = DateUtil.formatDefault(new Date('2025-03-15T00:00:00.000Z'));
+
       expect(result).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     });
 
@@ -30,6 +31,7 @@ describe('DateUtil', () => {
     it('undefined에 대해 빈 문자열을 반환하지 않는다 (현재 시각 반환)', () => {
       // undefined는 현재 시각으로 처리됨
       const result = DateUtil.formatDefault(undefined);
+
       expect(result).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     });
   });
@@ -47,21 +49,25 @@ describe('DateUtil', () => {
 
     it('1분 미만이면 "방금 전"을 반환한다', () => {
       const thirtySecondsAgo = new Date('2025-03-01T11:59:30.000Z');
+
       expect(DateUtil.formatRelativeShort(thirtySecondsAgo)).toBe('방금 전');
     });
 
     it('60분 미만이면 "X분 전"을 반환한다', () => {
       const thirtyMinutesAgo = new Date('2025-03-01T11:30:00.000Z');
+
       expect(DateUtil.formatRelativeShort(thirtyMinutesAgo)).toBe('30분 전');
     });
 
     it('24시간 미만이면 "X시간 전"을 반환한다', () => {
       const twoHoursAgo = new Date('2025-03-01T10:00:00.000Z');
+
       expect(DateUtil.formatRelativeShort(twoHoursAgo)).toBe('2시간 전');
     });
 
     it('7일 미만이면 "X일 전"을 반환한다', () => {
       const threeDaysAgo = new Date('2025-02-26T12:00:00.000Z');
+
       expect(DateUtil.formatRelativeShort(threeDaysAgo)).toBe('3일 전');
     });
 
@@ -124,6 +130,7 @@ describe('DateUtil', () => {
     it('날짜를 "YYYY년 M월 D일" 형식으로 반환한다', () => {
       // 2025-06-15T00:00:00Z → 서울 기준 2025-06-15T09:00:00+09:00
       const result = DateUtil.formatKorean(new Date('2025-06-15T00:00:00.000Z'));
+
       expect(result).toContain('2025년');
       expect(result).toContain('월');
       expect(result).toContain('일');
@@ -135,6 +142,7 @@ describe('DateUtil', () => {
       const start = new Date('2025-01-01T00:00:00.000Z');
       const end = new Date('2025-01-31T00:00:00.000Z');
       const result = DateUtil.formatDateRange(start, end);
+
       expect(result).toContain(' ~ ');
     });
 

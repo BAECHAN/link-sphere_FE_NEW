@@ -90,6 +90,7 @@ describe('ImageAttachmentPreviews', () => {
 
     it('같은 자리로 당겨 온 이미지의 빼기 버튼으로 간다', async () => {
       const user = userEvent.setup();
+
       renderWithUiTexts(<StatefulPreviews />);
 
       await user.click(removeButton(2));
@@ -100,6 +101,7 @@ describe('ImageAttachmentPreviews', () => {
 
     it('마지막 이미지를 뺐으면 그 앞 이미지의 빼기 버튼으로 간다', async () => {
       const user = userEvent.setup();
+
       renderWithUiTexts(<StatefulPreviews />);
 
       await user.click(removeButton(3));
@@ -109,6 +111,7 @@ describe('ImageAttachmentPreviews', () => {
 
     it('쓰는 쪽이 초점을 다른 곳으로 옮겼으면 뺏지 않는다', async () => {
       const user = userEvent.setup();
+
       renderWithUiTexts(
         <StatefulPreviews
           onRemoved={() => screen.getByRole('textbox', { name: 'other' }).focus()}

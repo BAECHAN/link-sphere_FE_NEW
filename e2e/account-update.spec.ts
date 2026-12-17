@@ -40,11 +40,14 @@ test.describe('프로필 수정(계정 설정 화면 섹션) 실패 경로', () 
         new URL(res.url()).pathname === '/api/auth/account/nickname-availability' &&
         res.status() === 200
     );
+
     await nickname.fill(NEW_NICKNAME);
     await availability;
 
     const save = page.getByRole('button', { name: TEXTS.mypage.save });
+
     await expect(save).toBeEnabled();
+
     return { nickname, save };
   }
 
@@ -59,13 +62,16 @@ test.describe('프로필 수정(계정 설정 화면 섹션) 실패 경로', () 
     const gate = new Promise<void>((resolve) => {
       release = resolve;
     });
+
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.auth.account),
       async (route) => {
         if (route.request().method() !== 'PATCH') {
           return route.fallback();
         }
+
         await gate;
+
         return route.fulfill({
           status: 409,
           json: {
@@ -79,6 +85,7 @@ test.describe('프로필 수정(계정 설정 화면 섹션) 실패 경로', () 
     );
 
     const { nickname, save } = await openAccountSettingsAndFillNickname(page);
+
     await save.click();
 
     // useUpdateAccount.ts의 onSubmit은 이제 응답을 기다린다 - 그동안 입력칸·버튼이
@@ -86,6 +93,7 @@ test.describe('프로필 수정(계정 설정 화면 섹션) 실패 경로', () 
     // 라벨이 바뀌면 접근성 이름도 바뀌므로 pending 버튼은 새 이름으로 다시 찾는다.
     await expect(nickname).toBeDisabled();
     const savingButton = page.getByRole('button', { name: TEXTS.common.saving });
+
     await expect(savingButton).toBeVisible();
     await expect(savingButton).toBeDisabled();
 
@@ -137,6 +145,7 @@ test.describe('프로필 수정(계정 설정 화면 섹션) 실패 경로', () 
     await mockAccountUpdateConflict(page);
 
     const { nickname, save } = await openAccountSettingsAndFillNickname(page);
+
     await save.click();
 
     await expect(page.getByText(TEXTS.messages.error.nicknameDuplicate)).toBeVisible();
@@ -149,7 +158,9 @@ test.describe('프로필 수정(계정 설정 화면 섹션) 실패 경로', () 
         if (route.request().method() !== 'PATCH') {
           return route.fallback();
         }
+
         const body = (await route.request().postDataJSON()) as { nickname: string };
+
         return route.fulfill({
           json: {
             status: 200,
@@ -167,6 +178,7 @@ test.describe('프로필 수정(계정 설정 화면 섹션) 실패 경로', () 
         new URL(res.url()).pathname === '/api/auth/account/nickname-availability' &&
         res.status() === 200
     );
+
     await nickname.fill(retryNickname);
     await availability;
     await save.click();

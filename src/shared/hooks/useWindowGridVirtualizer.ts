@@ -67,6 +67,7 @@ export function chunkIntoRows<T>(items: readonly T[], columnCount: number): T[][
   }
 
   const rows: T[][] = [];
+
   for (let i = 0; i < items.length; i += columnCount) {
     rows.push(items.slice(i, i + columnCount));
   }
@@ -87,6 +88,7 @@ export function resolveColumnCount(
   maxColumns: number
 ): number {
   const count = Math.floor((containerWidth + gap) / (minColumnWidth + gap));
+
   return Math.min(Math.max(count, 1), maxColumns);
 }
 
@@ -96,6 +98,7 @@ function minWidthQuery(minWidthRem: number) {
 
 function resolveByViewport<T extends { minWidthRem: number }>(breakpoints: readonly T[]): T {
   const sorted = [...breakpoints].sort((a, b) => b.minWidthRem - a.minWidthRem);
+
   // 항상 minWidthRem: 0인 항목이 하나 포함돼 있어(post-card-grid.const.ts 등 호출부 계약) 마지막
   // 원소가 비어있을 일은 없다
   return (
@@ -204,6 +207,7 @@ function useScrollMargin() {
 
   const remeasureScrollMargin = useCallback(() => {
     const node = containerNodeRef.current;
+
     if (node) {
       setScrollMargin(node.offsetTop);
     }
@@ -219,6 +223,7 @@ function useScrollMargin() {
 
   useEffect(() => {
     window.addEventListener('resize', remeasureScrollMargin);
+
     return () => window.removeEventListener('resize', remeasureScrollMargin);
   }, [remeasureScrollMargin]);
 
@@ -281,6 +286,7 @@ export function useWindowGridVirtualizer<T>({
   const getItemKey = useCallback(
     (index: number): string | number => {
       const firstItem = rows[index]?.[0];
+
       return firstItem ? `${columnCount}:${getItemId(firstItem)}` : index;
     },
     [rows, columnCount, getItemId]
@@ -304,6 +310,7 @@ export function useWindowGridVirtualizer<T>({
 
       if (width > 0 && resolveColumnCount(width, minColumnWidth, gap, maxColumns) !== columnCount) {
         const index = instance.indexFromElement(element);
+
         return (
           instance.itemSizeCache.get(instance.options.getItemKey(index)) ??
           instance.options.estimateSize(index)
@@ -361,6 +368,7 @@ export function useWindowGridVirtualizer<T>({
 
     function update() {
       const width = containerNode!.getBoundingClientRect().width;
+
       // Suspense로 목록이 display:none 등으로 숨겨진 순간에는 0이 잡힌다 - 그 값으로
       // 1열로 재청크되는 걸 막는다.
       if (width <= 0) {
@@ -375,6 +383,7 @@ export function useWindowGridVirtualizer<T>({
         const navbarHeight = readNavbarHeight();
         const viewTop = (virtualizerRef.current.scrollOffset ?? 0) + navbarHeight;
         const topRow = virtualizerRef.current.getVirtualItemForOffset(viewTop);
+
         // 보이는 영역 꼭대기가 목록 시작보다 위(필터 영역 등)면 앵커를 잡지 않는다. virtual-core
         // 3.17.11의 getVirtualItemForOffset은 첫 행 start(scrollMargin 포함)보다 작은 offset에도 첫
         // 행을 돌려줘(dist/esm/index.js findNearestBinarySearch), 맨 위에서 열 수만 바뀌어도 첫 행을
@@ -395,6 +404,7 @@ export function useWindowGridVirtualizer<T>({
     update();
 
     const observer = new ResizeObserver(update);
+
     observer.observe(containerNode);
 
     return () => observer.disconnect();
@@ -406,6 +416,7 @@ export function useWindowGridVirtualizer<T>({
     }
 
     const targetRowIndex = Math.floor(anchorItemIndexRef.current / columnCount);
+
     anchorItemIndexRef.current = null;
     virtualizerRef.current.scrollToIndex(targetRowIndex, { align: 'start' });
   }, [columnCount]);

@@ -16,6 +16,7 @@ import { AuthUtil } from '@/shared/utils/auth.util';
  */
 function prefetchLastAvatar(): void {
   const cached = LocalStorageUtil.getItem<string>(STORAGE_KEYS.AUTH.LAST_AVATAR);
+
   if (cached) {
     new Image().src = getTransformedImageUrl(cached, { width: 64 });
   }
@@ -39,6 +40,7 @@ export const useAppInitialization = () => {
     if (hasInitialized.current) {
       return;
     }
+
     hasInitialized.current = true;
 
     // 인증 복원을 기다리지 않고 먼저 출발시킨다 (병렬 워밍)

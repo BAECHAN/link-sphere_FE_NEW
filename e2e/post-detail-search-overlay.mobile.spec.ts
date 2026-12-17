@@ -26,10 +26,12 @@ test.describe('모바일 — 검색 오버레이가 열린 동안 댓글 작성�
     await expect(page.getByRole('heading', { name: mockPost.title })).toBeVisible();
 
     const trigger = page.getByRole('button', { name: TEXTS.ariaLabels.commentBarExpand });
+
     await expect(trigger).toBeVisible();
     await trigger.click();
 
     const textarea = page.getByPlaceholder(TEXTS.comment.form.commentPlaceholder);
+
     await textarea.fill('작성중');
 
     await page.getByRole('button', { name: TEXTS.nav.openSearch }).click();
@@ -42,10 +44,12 @@ test.describe('모바일 — 검색 오버레이가 열린 동안 댓글 작성�
 
     // 탭바는 Navbar.tsx:228이 명시한 의도대로 검색 중에도 계속 눌려야 한다(z-nav > z-panel).
     const bottomTabBar = page.locator('nav.fixed.bottom-0');
+
     await expect(bottomTabBar).toBeVisible();
 
     // 배경(main) 전체가 inert로 잠겨 탭 포커스·클릭이 배경으로 새지 않는지 직접 확인한다.
     const mainIsInert = await page.locator('main').evaluate((el) => (el as HTMLElement).inert);
+
     expect(mainIsInert).toBe(true);
 
     // 뒤로가기(back 버튼)로 검색을 닫는다 — 입력 상태가 비어 있어 back/trailing X 둘 다
@@ -60,6 +64,7 @@ test.describe('모바일 — 검색 오버레이가 열린 동안 댓글 작성�
     const mainIsInertAfterClose = await page
       .locator('main')
       .evaluate((el) => (el as HTMLElement).inert);
+
     expect(mainIsInertAfterClose).toBe(false);
   });
 });

@@ -92,9 +92,11 @@ describe('FormInput', () => {
     const { container } = renderWithUiTexts(<Harness required />);
 
     const mark = container.querySelector('[aria-hidden="true"]');
+
     expect(mark).toHaveTextContent('*');
 
     const input = screen.getByRole('textbox', { name: 'URL' });
+
     expect(input).toBeRequired();
   });
 
@@ -114,6 +116,7 @@ describe('FormInput', () => {
   it('폼이 값을 watch하지 않으면 입력해도 FormInput이 다시 커밋되지 않는다', async () => {
     const user = userEvent.setup();
     const onRender = vi.fn();
+
     renderWithUiTexts(<ProfiledHarness onRender={onRender} />);
     const commitsAfterMount = onRender.mock.calls.length;
 
@@ -124,6 +127,7 @@ describe('FormInput', () => {
 
   it('reset·setValue로 바꾼 값이 입력칸에 보인다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(<SubmitHarness />);
     const input = screen.getByRole('textbox', { name: 'URL' });
 
@@ -136,6 +140,7 @@ describe('FormInput', () => {
 
   it('검증에 실패한 채 제출하면 그 입력칸에 포커스가 간다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(<SubmitHarness />);
 
     await user.click(screen.getByRole('button', { name: 'submit' }));
@@ -149,6 +154,7 @@ describe('FormInput', () => {
     // (값만 바꾸는 setValue였다면 true가 남는다)
     it('입력하면 지우기 버튼이 보이고, 누르면 칸이 비워져 dirty가 다시 계산되며 버튼이 사라진다', async () => {
       const user = userEvent.setup();
+
       renderWithUiTexts(<SubmitHarness enableClear />);
       const input = screen.getByRole('textbox', { name: 'URL' });
 
@@ -171,6 +177,7 @@ describe('FormInput', () => {
     it('여러 글자를 입력해도 빈칸에서 값이 생길 때 한 번만 다시 커밋된다', async () => {
       const user = userEvent.setup();
       const onRender = vi.fn();
+
       renderWithUiTexts(<ProfiledHarness onRender={onRender} enableClear />);
       const commitsAfterMount = onRender.mock.calls.length;
 
@@ -182,6 +189,7 @@ describe('FormInput', () => {
     // onSubmit 폼은 제출 전에 검증하지 않는다 - setValue의 shouldValidate처럼 바로 검증하면 여기서 에러가 뜬다
     it('제출하기 전에 지우기 버튼으로 비우면, 글자를 지울 때처럼 에러를 띄우지 않는다', async () => {
       const user = userEvent.setup();
+
       renderWithUiTexts(<SubmitHarness enableClear />);
       const input = screen.getByRole('textbox', { name: 'URL' });
 
@@ -194,6 +202,7 @@ describe('FormInput', () => {
 
     it('제출한 뒤 필수 칸을 지우기 버튼으로 비우면, 글자를 지울 때처럼 바로 다시 검증된다', async () => {
       const user = userEvent.setup();
+
       renderWithUiTexts(<SubmitHarness enableClear />);
 
       await user.type(screen.getByRole('textbox', { name: 'URL' }), 'abc');
@@ -211,17 +220,20 @@ describe('FormInput', () => {
       renderWithUiTexts(<MessageHarness description="guide" />);
 
       const input = screen.getByRole('textbox', { name: 'URL' });
+
       expect(input).toHaveAccessibleDescription('guide');
       expect(input).toBeValid();
     });
 
     it('검증에 걸리면 입력칸이 오류로 알려지고 오류 글이 설명으로 이어진다', async () => {
       const user = userEvent.setup();
+
       renderWithUiTexts(<MessageHarness description="guide" />);
 
       await user.click(screen.getByRole('button', { name: 'submit' }));
 
       const input = screen.getByRole('textbox', { name: 'URL' });
+
       expect(await screen.findByText('required')).toBeInTheDocument();
       expect(input).toBeInvalid();
       expect(input).toHaveAccessibleDescription('required');
@@ -229,6 +241,7 @@ describe('FormInput', () => {
 
     it('고쳐서 오류가 사라지면 오류 알림도 사라지고 안내 글로 돌아온다', async () => {
       const user = userEvent.setup();
+
       renderWithUiTexts(<MessageHarness description="guide" />);
       const input = screen.getByRole('textbox', { name: 'URL' });
 

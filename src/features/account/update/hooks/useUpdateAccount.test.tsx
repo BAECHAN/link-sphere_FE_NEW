@@ -82,6 +82,7 @@ describe('useUpdateAccount', () => {
     });
 
     const file = new File(['img'], 'huge.png', { type: 'image/png' });
+
     Object.defineProperty(file, 'size', { value: 31 * 1024 * 1024 });
     const previousPreview = result.current.avatarPreview;
 
@@ -124,6 +125,7 @@ describe('useUpdateAccount', () => {
     await waitFor(() => expect(result.current.account?.nickname).toBe('testuser'));
 
     const file = new File(['img'], 'avatar.png', { type: 'image/png' });
+
     act(() => {
       result.current.handleAvatarChange(file);
       result.current.form.setValue('nickname', 'newNick');
@@ -181,6 +183,7 @@ describe('useUpdateAccount', () => {
     server.use(
       http.patch(url(API_ENDPOINTS.auth.updateAccount), async ({ request }) => {
         patchCalled(await request.json());
+
         return HttpResponse.json(
           {
             status: 200,
@@ -220,6 +223,7 @@ describe('useUpdateAccount', () => {
     server.use(
       http.post(url(API_ENDPOINTS.upload.image), () => {
         createUploadCalled();
+
         return HttpResponse.json(
           {
             status: 201,
@@ -232,6 +236,7 @@ describe('useUpdateAccount', () => {
       }),
       http.put('https://fake-storage.test/upload', () => {
         uploadCalled();
+
         return new HttpResponse(null, { status: 200 });
       }),
       http.post(url(API_ENDPOINTS.upload.imageComplete('upload-1')), () =>
@@ -244,6 +249,7 @@ describe('useUpdateAccount', () => {
       ),
       http.patch(url(API_ENDPOINTS.auth.updateAccount), async ({ request }) => {
         patchCalled(await request.json());
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: mockAccount, timestamp: '' },
           { status: 200 }
@@ -258,6 +264,7 @@ describe('useUpdateAccount', () => {
     await waitFor(() => expect(result.current.account?.nickname).toBe('testuser'));
 
     const file = new File(['img'], 'avatar.png', { type: 'image/png' });
+
     act(() => {
       result.current.handleAvatarChange(file);
       result.current.form.setValue('nickname', 'newNick');
@@ -302,6 +309,7 @@ describe('useUpdateAccount', () => {
     await waitFor(() => expect(result.current.account?.nickname).toBe('testuser'));
 
     const file = new File(['img'], 'avatar.png', { type: 'image/png' });
+
     act(() => {
       result.current.handleAvatarChange(file);
       result.current.form.setValue('nickname', 'taken', { shouldDirty: true });
@@ -324,6 +332,7 @@ describe('useUpdateAccount', () => {
 
   it('저장이 실패해 되돌린 뒤 "확인 중"에 멈추지 않고 다시 확인해 바로 재시도할 수 있다', async () => {
     const checkCalled = vi.fn();
+
     server.use(
       // 낙관적으로 쓴 닉네임이 한 번 그려진 뒤 실패해야 실제 흐름과 같다
       http.patch(url(API_ENDPOINTS.auth.updateAccount), async () => {
@@ -336,6 +345,7 @@ describe('useUpdateAccount', () => {
       }),
       http.get(url(API_ENDPOINTS.auth.nicknameAvailability), ({ request }) => {
         checkCalled(new URL(request.url).searchParams.get('nickname'));
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: { available: true }, timestamp: '' },
           { status: 200 }
@@ -387,9 +397,11 @@ describe('useUpdateAccount', () => {
     // 저장 버튼의 disabled 조건은 form.formState.errors.nickname을 직접 보므로, 이 에러가 뜨는
     // 순간 (디바운스·서버 조회를 기다릴 필요 없이) 버튼이 비활성 상태가 된다.
     const checkCalled = vi.fn();
+
     server.use(
       http.get(url(API_ENDPOINTS.auth.nicknameAvailability), ({ request }) => {
         checkCalled(new URL(request.url).searchParams.get('nickname'));
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: { available: true }, timestamp: '' },
           { status: 200 }
@@ -483,9 +495,11 @@ describe('useUpdateAccount', () => {
 
   it('닉네임을 바꿨다가 원래 값으로 되돌리면 재조회 없이 idle 상태로 돌아간다', async () => {
     const checkCalled = vi.fn();
+
     server.use(
       http.get(url(API_ENDPOINTS.auth.nicknameAvailability), ({ request }) => {
         checkCalled(new URL(request.url).searchParams.get('nickname'));
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: { available: true }, timestamp: '' },
           { status: 200 }
@@ -612,9 +626,11 @@ describe('useUpdateAccount', () => {
     it('저장하기 전에 올리고, 저장할 때 같은 주소를 쓴다', async () => {
       const { create, remove } = mockUploadApi();
       const patched: unknown[] = [];
+
       server.use(
         http.patch(url(API_ENDPOINTS.auth.updateAccount), async ({ request }) => {
           patched.push(await request.json());
+
           return HttpResponse.json({
             status: 200,
             message: 'ok',
@@ -675,6 +691,7 @@ describe('useUpdateAccount', () => {
       await waitFor(() => expect(result.current.isPending).toBe(false), UPLOAD_SETTLE);
 
       const shown = new Set(errorSpy.mock.calls.map((call) => JSON.stringify(call)));
+
       expect(errorSpy).toHaveBeenCalled();
       expect(shown.size).toBe(1);
     });
@@ -691,6 +708,7 @@ describe('useUpdateAccount', () => {
 
     it('저장됐는지 모르는 사진은 다른 사진을 골라도 지우지 않는다', async () => {
       const { remove, complete } = mockUploadApi();
+
       server.use(
         http.patch(url(API_ENDPOINTS.auth.updateAccount), () =>
           HttpResponse.json({}, { status: 504 })

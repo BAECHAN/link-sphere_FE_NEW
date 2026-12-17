@@ -13,15 +13,18 @@ const NEW_SRC = '/assets/js/index-new.js';
  * 콜백이 비동기 fetch 체인 끝에서 store를 갱신하므로, 핸들러 호출 후 한 틱을 더 흘려보낸다. */
 function mockDeployedIndexHtml(entrySrc: string) {
   const handlerCalled = vi.fn();
+
   server.use(
     http.get('*/index.html', () => {
       handlerCalled();
+
       return new HttpResponse(
         `<html><head><script type="module" src="${entrySrc}"></script></head></html>`,
         { headers: { 'Content-Type': 'text/html' } }
       );
     })
   );
+
   return handlerCalled;
 }
 
@@ -65,6 +68,7 @@ describe('useAppVersionCheck', () => {
   it('DEV 모드면 focus 리스너 자체를 등록하지 않는다', async () => {
     vi.stubEnv('DEV', true);
     const handlerCalled = mockDeployedIndexHtml(NEW_SRC);
+
     renderHook(() => useAppVersionCheck());
 
     advancePastThrottle();
@@ -77,6 +81,7 @@ describe('useAppVersionCheck', () => {
 
   it('마운트 직후 첫 focus는 쓰로틀에 걸려 fetch하지 않는다', async () => {
     const handlerCalled = mockDeployedIndexHtml(NEW_SRC);
+
     renderHook(() => useAppVersionCheck());
 
     dispatchFocus();
@@ -87,6 +92,7 @@ describe('useAppVersionCheck', () => {
 
   it('배포된 해시가 같으면 플래그를 세우지 않는다', async () => {
     const handlerCalled = mockDeployedIndexHtml(CURRENT_SRC);
+
     renderHook(() => useAppVersionCheck());
 
     advancePastThrottle();
@@ -114,6 +120,7 @@ describe('useAppVersionCheck', () => {
 
   it('쓰로틀 시간 내 연속 focus는 fetch를 한 번만 보낸다', async () => {
     const handlerCalled = mockDeployedIndexHtml(NEW_SRC);
+
     renderHook(() => useAppVersionCheck());
 
     advancePastThrottle();
@@ -141,6 +148,7 @@ describe('useAppVersionCheck', () => {
 
   it('bfcache에서 되살아나면(pageshow persisted) 확인하고, 일반 로드(persisted false)는 무시한다', async () => {
     const handlerCalled = mockDeployedIndexHtml(NEW_SRC);
+
     renderHook(() => useAppVersionCheck());
 
     advancePastThrottle();
@@ -157,6 +165,7 @@ describe('useAppVersionCheck', () => {
 
   it('탭이 숨겨질 때(hidden)는 확인하지 않는다', async () => {
     const handlerCalled = mockDeployedIndexHtml(NEW_SRC);
+
     renderHook(() => useAppVersionCheck());
 
     advancePastThrottle();
@@ -168,6 +177,7 @@ describe('useAppVersionCheck', () => {
 
   it('복귀 때 focus와 visibilitychange가 연달아 와도 fetch는 한 번만 보낸다', async () => {
     const handlerCalled = mockDeployedIndexHtml(NEW_SRC);
+
     renderHook(() => useAppVersionCheck());
 
     advancePastThrottle();
@@ -183,6 +193,7 @@ describe('useAppVersionCheck', () => {
   it('같은 값으로 이미 감지된 적 있으면 다시 플래그를 세우지 않는다 (리로드 루프 가드)', async () => {
     sessionStorage.setItem(STORAGE_KEYS.VERSION.LAST_DETECTED, JSON.stringify(NEW_SRC));
     const handlerCalled = mockDeployedIndexHtml(NEW_SRC);
+
     renderHook(() => useAppVersionCheck());
 
     advancePastThrottle();
@@ -195,9 +206,11 @@ describe('useAppVersionCheck', () => {
 
   it('index.html fetch가 실패해도 조용히 종료한다', async () => {
     const handlerCalled = vi.fn();
+
     server.use(
       http.get('*/index.html', () => {
         handlerCalled();
+
         return HttpResponse.error();
       })
     );

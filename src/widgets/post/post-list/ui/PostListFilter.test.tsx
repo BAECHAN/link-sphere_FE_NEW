@@ -19,12 +19,14 @@ const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
 // 검증하기 위한 테스트 전용 프로브.
 function LocationSearchProbe() {
   const location = useLocation();
+
   return <div data-testid="location-search">{location.search}</div>;
 }
 
 // 뒤로가기(외부 URL 변경)를 재현하는 테스트 전용 버튼
 function BackButton() {
   const navigate = useNavigate();
+
   return (
     <button type="button" onClick={() => navigate(-1)}>
       test-back
@@ -70,6 +72,7 @@ beforeEach(() => {
 describe('PostListFilter — 조건 N개 적용 중 카운트', () => {
   it('옛 공유 링크의 레거시 필터(?filter=excludeBots)는 카운트에 안 잡히고, 초기화를 눌러도 URL이 그대로다', async () => {
     const user = userEvent.setup();
+
     renderSearch('/?filter=excludeBots');
 
     const resetButton = await screen.findByRole('button', { name: TEXTS.buttons.reset });
@@ -94,6 +97,7 @@ describe('PostListFilter — 조건 N개 적용 중 카운트', () => {
   it('"좋아요한" 칩은 카운트에 잡히고, 초기화하면 URL에서 빠진다', async () => {
     signIn();
     const user = userEvent.setup();
+
     renderSearch('/');
 
     await user.click(screen.getByRole('button', { name: TEXTS.buttons.likedOnly }));
@@ -112,6 +116,7 @@ describe('PostListFilter — 조건 N개 적용 중 카운트', () => {
 
   it('봇 글 숨기기는 localStorage 개인 설정이라 켜도 카운트가 오르지 않는다', async () => {
     const user = userEvent.setup();
+
     renderSearch('/');
 
     expect(screen.queryByText(/조건 \d+개 적용 중/)).not.toBeInTheDocument();
@@ -128,6 +133,7 @@ describe('PostListFilter — 칩 켜짐 상태 전달', () => {
   it('범위 칩을 켜면 눌림 상태가 된다', async () => {
     signIn();
     const user = userEvent.setup();
+
     renderSearch('/');
 
     await user.click(screen.getByRole('button', { name: TEXTS.buttons.likedOnly, pressed: false }));
@@ -140,6 +146,7 @@ describe('PostListFilter — 칩 켜짐 상태 전달', () => {
   // 로그인해야 뜻이 있는 조건이라, 로그아웃 상태에서는 켜지 않고 로그인 창을 띄운다(usePostListFilter.test.tsx)
   it('로그아웃 상태에서 범위 칩을 눌러도 눌림 상태가 되지 않고 주소가 그대로다', async () => {
     const user = userEvent.setup();
+
     renderSearch('/');
 
     await user.click(screen.getByRole('button', { name: TEXTS.buttons.likedOnly, pressed: false }));
@@ -153,6 +160,7 @@ describe('PostListFilter — 칩 켜짐 상태 전달', () => {
 
   it('켜진 범위 칩을 끄면 눌림 상태가 풀린다', async () => {
     const user = userEvent.setup();
+
     renderSearch('/?filter=isLiked');
 
     await user.click(screen.getByRole('button', { name: TEXTS.buttons.likedOnly, pressed: true }));
@@ -164,6 +172,7 @@ describe('PostListFilter — 칩 켜짐 상태 전달', () => {
 
   it('카테고리 칩도 눌림 상태를 전달한다', async () => {
     const user = userEvent.setup();
+
     renderSearch('/');
 
     await user.click(await screen.findByRole('button', { name: '@백엔드', pressed: false }));
@@ -177,9 +186,11 @@ describe('PostListFilter — 칩 켜짐 상태 전달', () => {
 describe('PostListFilter — 외부 변경 동기화', () => {
   it('뒤로가기로 URL의 범위 필터가 바뀌면 칩도 따라간다', async () => {
     const user = userEvent.setup();
+
     renderSearch('/?filter=isBookmarked', '/');
 
     const chip = screen.getByRole('button', { name: TEXTS.buttons.bookmarkOnly });
+
     expect(chip).not.toHaveClass('bg-bg-warning-solid');
 
     await user.click(screen.getByRole('button', { name: 'test-back' }));
@@ -189,9 +200,11 @@ describe('PostListFilter — 외부 변경 동기화', () => {
 
   it('뒤로가기로 URL의 @카테고리가 바뀌면 카테고리 칩도 따라간다', async () => {
     const user = userEvent.setup();
+
     renderSearch('/?q=%40%EB%B0%B1%EC%97%94%EB%93%9C', '/');
 
     const chip = await screen.findByRole('button', { name: '@백엔드' });
+
     expect(chip).not.toHaveClass('bg-bg-brand-solid');
 
     await user.click(screen.getByRole('button', { name: 'test-back' }));
@@ -203,6 +216,7 @@ describe('PostListFilter — 외부 변경 동기화', () => {
     renderSearch('/');
 
     const toggle = screen.getByLabelText(TEXTS.buttons.hideBots);
+
     expect(toggle).not.toBeChecked();
 
     act(() => {

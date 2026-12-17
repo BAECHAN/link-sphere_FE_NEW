@@ -54,6 +54,7 @@ export const bookmarkFolderApi = {
     payload: PostListRequest & { sort?: BookmarkFolderSort; search?: string }
   ): Promise<PostListResponse> => {
     const { cursor, size, sort, search } = payload;
+
     return await specClient.get('/bookmark/folders/{folderKey}/posts', {
       path: { folderKey },
       query: { size, ...(cursor && { cursor }), ...(sort && { sort }), ...(search && { search }) },

@@ -48,6 +48,7 @@ function logCategoryRequests(page: Page, log: RequestLog): void {
 async function recordScopeFilterShifts(page: Page): Promise<void> {
   await page.addInitScript((scopeFilterLabel) => {
     const target = window as unknown as { __scopeFilterShift: number };
+
     target.__scopeFilterShift = 0;
 
     new PerformanceObserver((list) => {

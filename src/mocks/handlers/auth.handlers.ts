@@ -27,6 +27,7 @@ export const authHandlers = [
   // GET /auth/email-availability - 'taken@example.com'만 중복으로 취급 (가입 화면 전용)
   http.get('/auth/email-availability', ({ query }) => {
     const email = query.get('email');
+
     return MockEnvelopeUtil.json({ available: email !== 'taken@example.com' });
   }),
 

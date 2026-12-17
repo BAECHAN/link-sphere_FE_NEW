@@ -75,6 +75,7 @@ describe('Sidebar — 모바일 드로어 숨김과 포커스', () => {
 
   it('Esc를 누르면 닫힌다', async () => {
     const user = userEvent.setup();
+
     renderWithDataRouter(<Sidebar />, {
       wrapperOptions: {
         initialEntries: ['/post', { pathname: '/post', state: { sidebarOpen: true } }],
@@ -146,6 +147,7 @@ describe('Sidebar — 모바일 드로어 링크로 떠나기', () => {
 
   it('보호된 메뉴로 이동한 뒤 뒤로 오면 메뉴가 닫혀 있다', async () => {
     const user = userEvent.setup();
+
     renderDrawerOpenAt('/post');
 
     await user.click(getLink(getDrawer(), TEXTS.nav.bookmark));
@@ -159,6 +161,7 @@ describe('Sidebar — 모바일 드로어 링크로 떠나기', () => {
 
   it('일반 메뉴로 이동한 뒤 뒤로 오면 메뉴가 닫혀 있다', async () => {
     const user = userEvent.setup();
+
     renderDrawerOpenAt('/bookmark');
 
     await user.click(getLink(getDrawer(), TEXTS.nav.feed));
@@ -172,6 +175,7 @@ describe('Sidebar — 모바일 드로어 링크로 떠나기', () => {
 
   it('로고로 이동한 뒤 뒤로 오면 메뉴가 닫혀 있다', async () => {
     const user = userEvent.setup();
+
     renderDrawerOpenAt('/bookmark');
 
     await user.click(getLink(getDrawer(), TEXTS.nav.brand));
@@ -190,6 +194,7 @@ describe('Sidebar — 모바일 드로어 링크로 떠나기', () => {
     '지금 화면을 가리키는 %s는 메뉴만 닫아 다음 뒤로가기가 이전 화면으로 간다',
     async (_name, label) => {
       const user = userEvent.setup();
+
       renderDrawerOpenAt('/post', ['/bookmark', '/post']);
 
       await user.click(getLink(getDrawer(), label));
@@ -206,6 +211,7 @@ describe('Sidebar — 모바일 드로어 링크로 떠나기', () => {
 
   it('데스크톱 사이드바의 링크는 교체하지 않고 쌓는다', async () => {
     const user = userEvent.setup();
+
     renderDrawerOpenAt('/post');
 
     await user.click(getLink(getDesktopAside(), TEXTS.nav.bookmark));
@@ -232,6 +238,7 @@ describe('Sidebar — 데스크톱 햄버거 더블클릭', () => {
 
   it('이름이 펼침 상태의 반대 동작을 읽는다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Sidebar />, { wrapperOptions: { initialEntries: ['/post'] } });
 
     await user.click(getDesktopToggle());
@@ -248,6 +255,7 @@ describe('Sidebar — 데스크톱 햄버거 더블클릭', () => {
     // 가드가 재는 실제 시계를 멈춰 두 클릭 사이를 0ms로 고정한다(Navbar.test.tsx의 같은 테스트와 같은 이유)
     vi.useFakeTimers({ toFake: ['Date'] });
     const user = userEvent.setup();
+
     renderWithProviders(<Sidebar />, { wrapperOptions: { initialEntries: ['/post'] } });
     const toggle = getDesktopToggle();
 
@@ -260,6 +268,7 @@ describe('Sidebar — 데스크톱 햄버거 더블클릭', () => {
 
   it('충분한 시간(400ms) 뒤 다시 누르면 접힌다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Sidebar />, { wrapperOptions: { initialEntries: ['/post'] } });
     const toggle = getDesktopToggle();
 
@@ -307,6 +316,7 @@ describe('Sidebar — 폭이 64rem을 넘나들면 그 폭의 기본값으로 �
   it('넓어지면 접어 둔 사이드바를 펼친다', () => {
     useSidebarStore.setState({ isOpen: false });
     const media = stubWideMediaQuery();
+
     renderWithProviders(<Sidebar />, { wrapperOptions: { initialEntries: ['/post'] } });
 
     media.change(true);
@@ -317,6 +327,7 @@ describe('Sidebar — 폭이 64rem을 넘나들면 그 폭의 기본값으로 �
   it('좁아지면 펼친 사이드바를 레일로 접는다(가로로 연 태블릿을 세로로 돌린 경우)', () => {
     useSidebarStore.setState({ isOpen: true });
     const media = stubWideMediaQuery();
+
     renderWithProviders(<Sidebar />, { wrapperOptions: { initialEntries: ['/post'] } });
 
     media.change(false);

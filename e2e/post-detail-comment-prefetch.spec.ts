@@ -103,6 +103,7 @@ test.describe('상세 댓글 요청 시점', () => {
     // 설명 문단은 제목 링크의 ::after 아래에 깔려 있어 hover()의 actionability 검사를 통과하지 못한다 -
     // 그 자리로 마우스만 옮겨 실제로 링크가 이벤트를 받는지 본다
     const box = await page.getByText(mockPost.description!).boundingBox();
+
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
 
     await expect.poll(() => log.postRequests).toBe(1);
@@ -149,6 +150,7 @@ test.describe('상세 댓글 요청 시점', () => {
       const commentsReleased = new Promise<void>((resolve) => {
         releaseComments = resolve;
       });
+
       await page.route(
         (url) => /^\/api\/post\/[^/]+\/comment$/.test(url.pathname),
         async (route) => {
@@ -160,6 +162,7 @@ test.describe('상세 댓글 요청 시점', () => {
 
       await page.goto('/post');
       const title = page.getByRole('link', { name: mockPost.title });
+
       await title.hover();
       await expect.poll(() => log.postResponseAt).toBeDefined();
       await title.click();

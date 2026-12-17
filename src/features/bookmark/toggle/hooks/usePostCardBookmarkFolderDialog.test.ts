@@ -22,6 +22,7 @@ const navigateSpy = vi.fn();
 
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();
+
   return { ...actual, useNavigate: () => navigateSpy };
 });
 
@@ -193,9 +194,11 @@ describe('usePostCardBookmarkFolderDialog', () => {
   describe('handleSelectUncategorized (미분류 탭)', () => {
     it('미북마크 상태면 미분류로 저장하고 안내 후 모달을 닫는다', async () => {
       let putCalled = false;
+
       server.use(
         putBookmark(() => {
           putCalled = true;
+
           return envelope(foldersResponse(true, []));
         })
       );
@@ -235,9 +238,11 @@ describe('usePostCardBookmarkFolderDialog', () => {
 
     it('폴더 소속이 있으면 전체 해제하고 보기는 미분류로 보낸다', async () => {
       let clearCalled = false;
+
       server.use(
         clearFolders(() => {
           clearCalled = true;
+
           return envelope(foldersResponse(true, []));
         })
       );
@@ -259,13 +264,16 @@ describe('usePostCardBookmarkFolderDialog', () => {
 
     it('이미 미분류인 상태에서 탭하면 북마크를 완전 삭제하고 되돌리기를 제공한다', async () => {
       const requests: string[] = [];
+
       server.use(
         deleteBookmark(() => {
           requests.push('DELETE');
+
           return envelope(foldersResponse(false, []));
         }),
         putBookmark(() => {
           requests.push('PUT');
+
           return envelope(foldersResponse(true, []));
         })
       );
@@ -280,6 +288,7 @@ describe('usePostCardBookmarkFolderDialog', () => {
 
       expect(requests).toEqual(['DELETE']);
       const { message, action } = lastSuccessToast();
+
       expect(message).toBe(TEXTS.messages.success.bookmarkRemoved);
       expect(action?.label).toBe(TEXTS.bookmark.folder.undoAction);
       expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -308,9 +317,11 @@ describe('usePostCardBookmarkFolderDialog', () => {
 
     it('북마크 한도로 거절되면 한도 안내 1개에 북마크함으로 가는 버튼을 달고 다시 보내지 않는다', async () => {
       let requestCount = 0;
+
       server.use(
         putBookmark(() => {
           requestCount += 1;
+
           return bookmarkLimitExceeded();
         })
       );
@@ -373,9 +384,11 @@ describe('usePostCardBookmarkFolderDialog', () => {
   describe('handleSelectFolder (폴더 탭)', () => {
     it('비소속 폴더를 탭하면 추가하고, 보기는 그 폴더로 보낸다', async () => {
       let addCalled = false;
+
       server.use(
         postFolder(FOLDER_B, () => {
           addCalled = true;
+
           return envelope(foldersResponse(true, [FOLDER_A, FOLDER_B]));
         })
       );
@@ -396,9 +409,11 @@ describe('usePostCardBookmarkFolderDialog', () => {
 
     it('다른 폴더도 있는 소속 폴더를 탭하면 그 폴더에서만 빼고, 되돌리기 없이 안내만 한다', async () => {
       let removeCalled = false;
+
       server.use(
         deleteFolder(FOLDER_A, () => {
           removeCalled = true;
+
           return envelope(foldersResponse(true, [FOLDER_B]));
         })
       );
@@ -412,6 +427,7 @@ describe('usePostCardBookmarkFolderDialog', () => {
 
       expect(removeCalled).toBe(true);
       const { message, options, argCount } = lastSuccessToast();
+
       expect(message).toBe(TEXTS.messages.success.bookmarkRemovedFromFolder('개발'));
       expect(options).toBeUndefined();
       expect(argCount).toBe(1);
@@ -421,6 +437,7 @@ describe('usePostCardBookmarkFolderDialog', () => {
 
     it('마지막 폴더를 탭해 북마크까지 지워졌으면 설명과 되돌리기를 제공하고, 되돌리기는 같은 폴더를 다시 추가한다', async () => {
       let restoreCalled = false;
+
       server.use(deleteFolder(FOLDER_A, () => envelope(foldersResponse(false, []))));
       const { result, onOpenChange } = renderDialogHook({ bookmarkFolderIds: [FOLDER_A] });
 
@@ -429,6 +446,7 @@ describe('usePostCardBookmarkFolderDialog', () => {
       });
 
       const { message, options, action } = lastSuccessToast();
+
       expect(message).toBe(TEXTS.messages.success.bookmarkRemovedFromFolder('개발'));
       expect(options?.description).toBe(
         TEXTS.messages.success.bookmarkRemovedWithLastFolderDescription
@@ -441,6 +459,7 @@ describe('usePostCardBookmarkFolderDialog', () => {
       server.use(
         postFolder(FOLDER_A, () => {
           restoreCalled = true;
+
           return envelope(foldersResponse(true, [FOLDER_A]));
         })
       );
@@ -458,6 +477,7 @@ describe('usePostCardBookmarkFolderDialog', () => {
       });
 
       const { message, options, argCount } = lastSuccessToast();
+
       expect(message).toBe(TEXTS.messages.success.bookmarkRemovedFromFolder('개발'));
       expect(options).toBeUndefined();
       expect(argCount).toBe(1);
@@ -512,10 +532,12 @@ describe('usePostCardBookmarkFolderDialog', () => {
       });
 
       let restoreCalled = false;
+
       useAuthStore.getState().expireSession('/');
       server.use(
         postFolder(FOLDER_A, () => {
           restoreCalled = true;
+
           return notLoggedIn();
         })
       );
@@ -545,9 +567,11 @@ describe('usePostCardBookmarkFolderDialog', () => {
 
     it('비소속 폴더 추가가 북마크 한도로 거절되면 한도 안내 1개에 북마크함으로 가는 버튼을 달고 다시 보내지 않는다', async () => {
       let requestCount = 0;
+
       server.use(
         postFolder(FOLDER_B, () => {
           requestCount += 1;
+
           return bookmarkLimitExceeded();
         })
       );
@@ -632,13 +656,16 @@ describe('usePostCardBookmarkFolderDialog', () => {
   describe('handleRemove (북마크 제거)', () => {
     it('소속이 없던 북마크를 지우면 되돌리기를 제공하고, 되돌리기는 저장(PUT)을 보낸다', async () => {
       const requests: string[] = [];
+
       server.use(
         deleteBookmark(() => {
           requests.push('DELETE');
+
           return envelope(foldersResponse(false, []));
         }),
         putBookmark(() => {
           requests.push('PUT');
+
           return envelope(foldersResponse(true, []));
         })
       );
@@ -649,6 +676,7 @@ describe('usePostCardBookmarkFolderDialog', () => {
       });
 
       const { message, options, action } = lastSuccessToast();
+
       expect(message).toBe(TEXTS.messages.success.bookmarkRemoved);
       expect(action?.label).toBe(TEXTS.bookmark.folder.undoAction);
       expect(options?.duration).toBe(UNDO_TOAST_DURATION_MS);
@@ -662,6 +690,7 @@ describe('usePostCardBookmarkFolderDialog', () => {
 
     it('소속 폴더가 하나였으면 되돌리기가 그 폴더를 다시 추가한다', async () => {
       let restoreCalled = false;
+
       server.use(deleteBookmark(() => envelope(foldersResponse(false, []))));
       const { result } = renderDialogHook({ bookmarkFolderIds: [FOLDER_A] });
 
@@ -670,11 +699,13 @@ describe('usePostCardBookmarkFolderDialog', () => {
       });
 
       const { action } = lastSuccessToast();
+
       expect(action?.label).toBe(TEXTS.bookmark.folder.undoAction);
 
       server.use(
         postFolder(FOLDER_A, () => {
           restoreCalled = true;
+
           return envelope(foldersResponse(true, [FOLDER_A]));
         })
       );
@@ -694,6 +725,7 @@ describe('usePostCardBookmarkFolderDialog', () => {
       });
 
       const { message, options, argCount } = lastSuccessToast();
+
       expect(message).toBe(TEXTS.messages.success.bookmarkRemoved);
       expect(options).toBeUndefined();
       expect(argCount).toBe(1);

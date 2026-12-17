@@ -14,6 +14,7 @@ function sortKeysDeep(value) {
       .sort()
       .reduce((sorted, key) => {
         sorted[key] = sortKeysDeep(value[key]);
+
         return sorted;
       }, {});
   }

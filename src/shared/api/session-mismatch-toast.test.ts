@@ -24,7 +24,9 @@ const COMMENT_PATH = API_ENDPOINTS.post.postComment('test-post-uuid');
 
 const makeCommentFormData = () => {
   const fd = new FormData();
+
   fd.append('content', '테스트 댓글');
+
   return fd;
 };
 

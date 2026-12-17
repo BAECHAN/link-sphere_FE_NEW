@@ -34,6 +34,7 @@ test.describe('모바일 — 북마크 폴더 drill-down', () => {
       (req) =>
         new URL(req.url()).pathname === `/api/bookmark/folders/${mockBookmarkFolder.id}/posts`
     );
+
     await page.getByRole('button', { name: mockBookmarkFolder.name }).click();
     await folderPostsRequest;
 

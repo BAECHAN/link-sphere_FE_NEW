@@ -78,6 +78,7 @@ export function useCreatePost() {
   });
 
   const { clearNow } = useUnsavedChanges('post-create', form.formState.isDirty);
+
   usePendingSubmit('post-create', isCreating, TEXTS.unsavedChanges.pending.postCreate);
   const hasLeftPage = useHasLeftPage();
   const guard = useAuthGuard();
@@ -163,6 +164,7 @@ export function useCreatePost() {
     // 다른 실패 안내와 같은 자리(버튼 위 FormAlert)에 남긴다.
     if (account?.emailVerified === false) {
       setSubmitError({ kind: 'form', message: TEXTS.messages.error.emailVerificationRequired });
+
       return;
     }
 
@@ -215,10 +217,12 @@ export function useCreatePost() {
               NavigationService.navigate(ROUTES_PATHS.POST.SUBMIT, { state: restoredState }),
           },
         });
+
         return;
       }
 
       showSubmitError(form, setSubmitError, resolution);
+
       return;
     }
 

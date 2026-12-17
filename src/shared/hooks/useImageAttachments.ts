@@ -81,6 +81,7 @@ export function useImageAttachments({
       if (!isFileDrag(e)) {
         return;
       }
+
       pageDragCounterRef.current += 1;
       setIsPageDragActive(true);
     }
@@ -88,7 +89,9 @@ export function useImageAttachments({
       if (!isFileDrag(e)) {
         return;
       }
+
       pageDragCounterRef.current -= 1;
+
       if (pageDragCounterRef.current <= 0) {
         pageDragCounterRef.current = 0;
         setIsPageDragActive(false);
@@ -109,6 +112,7 @@ export function useImageAttachments({
     window.addEventListener('dragleave', handleWindowDragLeave);
     window.addEventListener('dragover', handleWindowDragOver);
     window.addEventListener('drop', handleWindowDrop);
+
     return () => {
       window.removeEventListener('dragenter', handleWindowDragEnter);
       window.removeEventListener('dragleave', handleWindowDragLeave);
@@ -133,10 +137,12 @@ export function useImageAttachments({
     function imagesToPreviewUrlsEffect() {
       if (images.length === 0) {
         setImagePreviewUrls([]);
+
         return;
       }
 
       const urls = images.map((file) => URL.createObjectURL(file));
+
       setImagePreviewUrls(urls);
 
       return () => {
@@ -150,6 +156,7 @@ export function useImageAttachments({
     (fileArray: File[], remainingSlots: number): void => {
       const accepted: File[] = [];
       const errors = new Set<string>();
+
       for (const file of fileArray) {
         // image/*가 아니라 허용 목록으로 본다 - bmp·tiff처럼 브라우저는 이미지로 보지만 BE·버킷이 받지
         // 않는 형식을 여기서 막아야 제출 뒤 "서버 오류"로 뭉개지지 않는다(config/image-format.ts).
@@ -157,19 +164,25 @@ export function useImageAttachments({
           errors.add(TEXTS.validation.imageFileOnly);
           continue;
         }
+
         const sizeError = getImageFileSizeError(file);
+
         if (sizeError) {
           errors.add(sizeError);
           continue;
         }
+
         accepted.push(file);
       }
+
       errors.forEach((message) => toast.error(message));
 
       const toAdd = accepted.slice(0, remainingSlots);
+
       if (accepted.length > remainingSlots) {
         toast.error(TEXTS.validation.imageCountExceeded(maxCount));
       }
+
       if (toAdd.length === 0) {
         return;
       }
@@ -183,6 +196,7 @@ export function useImageAttachments({
   const addFiles = useCallback(
     (files: File[] | FileList) => {
       const fileArray = Array.from(files);
+
       if (fileArray.length === 0) {
         return;
       }
@@ -191,8 +205,10 @@ export function useImageAttachments({
       // 개발 모드에서 순수성 검증을 위해 두 번 호출하므로, updater 안에 toast를 두면
       // 실제로 두 번 뜬다.
       const remainingSlots = maxCount - reservedCount - images.length;
+
       if (remainingSlots <= 0) {
         toast.error(TEXTS.validation.imageCountExceeded(maxCount));
+
         return;
       }
 
@@ -204,14 +220,17 @@ export function useImageAttachments({
   const handlePaste = useCallback(
     (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
       const items = e.clipboardData?.items;
+
       if (!items) {
         return;
       }
 
       const imageFiles: File[] = [];
+
       for (const item of Array.from(items)) {
         if (item.type.startsWith('image/')) {
           const file = item.getAsFile();
+
           if (file) {
             imageFiles.push(file);
           }
@@ -258,6 +277,7 @@ export function useImageAttachments({
   const handleDragLeave = useCallback((e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
     dragCounterRef.current -= 1;
+
     if (dragCounterRef.current <= 0) {
       dragCounterRef.current = 0;
       setIsDraggingOverLocal(false);

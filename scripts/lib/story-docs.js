@@ -26,6 +26,7 @@ function splitByHeading(mdx) {
   lines.forEach((line, index) => {
     if (line.trimStart().startsWith('```')) {
       inCode = !inCode;
+
       return;
     }
 

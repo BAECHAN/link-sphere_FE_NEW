@@ -6,6 +6,7 @@ function FormProviderDecorator(Story: React.ComponentType) {
   const methods = useForm({
     defaultValues: { username: '', email: '' },
   });
+
   return (
     <FormProvider {...methods}>
       <form className="w-80 space-y-4">
@@ -67,7 +68,9 @@ function WithErrorStory() {
   const methods = useForm({
     defaultValues: { fieldWithError: '' },
   });
+
   methods.setError('fieldWithError', { type: 'required', message: '이름을 적어 주세요.' });
+
   return (
     <FormProvider {...methods}>
       <form className="w-80">

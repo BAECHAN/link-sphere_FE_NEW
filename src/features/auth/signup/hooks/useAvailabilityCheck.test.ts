@@ -145,6 +145,7 @@ describe('useAvailabilityCheck', () => {
     expect(checkFn).toHaveBeenCalledTimes(1);
 
     const another = vi.fn().mockResolvedValue(false);
+
     rerender({ value: ' a@b.com ', checkFn: another });
     await settle();
 
@@ -251,6 +252,7 @@ describe('useAvailabilityCheck', () => {
     expect(result.current.status).toBe('idle');
 
     const d = deferred();
+
     checkFn.mockReturnValueOnce(d.promise);
     rerender({ value: 'a@b.com', checkFn });
     await settle();

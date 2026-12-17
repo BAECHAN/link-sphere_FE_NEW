@@ -183,6 +183,7 @@ interface DataRouterHandles {
 function createDataRouterWrapper(wrapperOptions: DataRouterWrapperOptions) {
   const { initialEntries = ['/'], queryClient = createTestQueryClient() } = wrapperOptions;
   const router = createMemoryRouter([{ path: '*', element: <RouteContent /> }], { initialEntries });
+
   RouterEvents.setSource(router);
 
   function Wrapper({ children }: { children: ReactNode }) {

@@ -62,6 +62,7 @@ async function registerFcmToken(
 ): Promise<void> {
   if (!VAPID_KEY) {
     console.warn('[FCM] VITE_FIREBASE_VAPID_KEY is not set');
+
     return;
   }
 
@@ -78,8 +79,10 @@ async function registerFcmToken(
     }
 
     const permission = await resolvePermission();
+
     if (permission !== 'granted') {
       console.info('[FCM] Notification permission denied');
+
       return;
     }
 
@@ -95,6 +98,7 @@ async function registerFcmToken(
 
     if (!token) {
       console.warn('[FCM] Failed to get FCM token');
+
       return;
     }
 
@@ -138,6 +142,7 @@ async function registerTokenToServer(token: string): Promise<void> {
   // 건너뛰었지만, 그러면 세션이 바뀌어도(비밀번호 변경 등) familyId가 갱신되지 않아
   // 옛 계열에 묶인 채로 다음 발송 때 끊겨버린다.
   const accessToken = getAccessTokenFromStore();
+
   if (!accessToken) {
     return;
   }

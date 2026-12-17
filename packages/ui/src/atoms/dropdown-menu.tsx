@@ -149,6 +149,7 @@ const DropdownMenu = ({
 
       if (baseline === undefined) {
         scrollBaselines.set(target, position);
+
         return;
       }
 
@@ -173,7 +174,9 @@ const DropdownMenu = ({
 
   function consumeClosedByScroll() {
     const closedByScroll = closedByScrollRef.current;
+
     closedByScrollRef.current = false;
+
     return closedByScroll;
   }
 
@@ -211,6 +214,7 @@ const DropdownMenuTrigger = forwardRef<
     />
   );
 });
+
 DropdownMenuTrigger.displayName = DropdownMenuPrimitive.Trigger.displayName;
 
 const DropdownMenuGroup = DropdownMenuPrimitive.Group;
@@ -256,6 +260,7 @@ const DropdownMenuSubTrigger = forwardRef<
     <ChevronRight className="size-4 ml-auto" />
   </DropdownMenuPrimitive.SubTrigger>
 ));
+
 DropdownMenuSubTrigger.displayName = DropdownMenuPrimitive.SubTrigger.displayName;
 
 const DropdownMenuSubContent = forwardRef<
@@ -274,6 +279,7 @@ const DropdownMenuSubContent = forwardRef<
     {...props}
   />
 ));
+
 DropdownMenuSubContent.displayName = DropdownMenuPrimitive.SubContent.displayName;
 
 interface DropdownMenuContentProps extends React.ComponentPropsWithoutRef<
@@ -364,6 +370,7 @@ const DropdownMenuContent = forwardRef<
     </>
   );
 });
+
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
 const DropdownMenuItem = forwardRef<
@@ -399,6 +406,7 @@ const DropdownMenuItem = forwardRef<
     {...props}
   />
 ));
+
 DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
 
 interface DropdownMenuCheckboxItemProps extends React.ComponentPropsWithoutRef<
@@ -433,6 +441,7 @@ const DropdownMenuCheckboxItem = forwardRef<
     {children}
   </DropdownMenuPrimitive.CheckboxItem>
 ));
+
 DropdownMenuCheckboxItem.displayName = DropdownMenuPrimitive.CheckboxItem.displayName;
 
 interface DropdownMenuRadioItemProps extends React.ComponentPropsWithoutRef<
@@ -464,6 +473,7 @@ const DropdownMenuRadioItem = forwardRef<
     {children}
   </DropdownMenuPrimitive.RadioItem>
 ));
+
 DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
 
 const DropdownMenuLabel = forwardRef<
@@ -481,6 +491,7 @@ const DropdownMenuLabel = forwardRef<
     {...props}
   />
 ));
+
 DropdownMenuLabel.displayName = DropdownMenuPrimitive.Label.displayName;
 
 const DropdownMenuSeparator = forwardRef<
@@ -494,6 +505,7 @@ const DropdownMenuSeparator = forwardRef<
     {...props}
   />
 ));
+
 DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
 
 const DropdownMenuShortcut = forwardRef<
@@ -510,6 +522,7 @@ const DropdownMenuShortcut = forwardRef<
     {...props}
   />
 ));
+
 DropdownMenuShortcut.displayName = 'DropdownMenuShortcut';
 
 export {

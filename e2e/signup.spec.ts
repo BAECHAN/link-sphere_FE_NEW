@@ -27,8 +27,10 @@ test.describe('회원가입', () => {
       (req) =>
         new URL(req.url()).pathname === '/api/auth/email-availability' && req.method() === 'GET'
     );
+
     await page.getByLabel(`${TEXTS.labels.email}*`, { exact: true }).fill('new@example.com');
     const emailReq = await emailAvailabilityRequest;
+
     expect(new URL(emailReq.url()).searchParams.get('email')).toBe('new@example.com');
 
     // 500ms 디바운스 + 300ms 지연 게이트가 끝난 뒤의 최종 상태만 확인한다(중간 "확인
@@ -91,6 +93,7 @@ test.describe('회원가입', () => {
     }
 
     const passwordInput = page.getByLabel(`${TEXTS.labels.password}*`, { exact: true });
+
     await passwordInput.fill('abc1');
     await expect(item(requirements.letter)).toHaveAttribute('data-state', 'met');
     await expect(item(requirements.digit)).toHaveAttribute('data-state', 'met');

@@ -56,12 +56,14 @@ test.describe('모바일 — 북마크 폴더 이름 줄바꿈', () => {
     await page.goto('/bookmark');
 
     const cardName = page.getByText(LONG_NAME, { exact: true });
+
     await expect(cardName).toBeVisible();
     expect(await isFullyVisible(cardName)).toBe(true);
 
     await cardName.click();
 
     const title = page.getByRole('heading', { level: 1, name: LONG_NAME });
+
     await expect(title).toBeVisible();
     expect(await isFullyVisible(title)).toBe(true);
   });
@@ -72,6 +74,7 @@ test.describe('모바일 — 북마크 폴더 이름 줄바꿈', () => {
     await page.goto('/bookmark');
 
     const threeLineName = page.getByText(THREE_LINE_NAME, { exact: true });
+
     await expect(threeLineName).toBeVisible();
     expect(await visibleLineCount(threeLineName)).toBe(2);
     expect(await isFullyVisible(threeLineName)).toBe(false);

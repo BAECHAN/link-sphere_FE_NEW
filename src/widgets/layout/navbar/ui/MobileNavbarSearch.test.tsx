@@ -9,6 +9,7 @@ import { MobileNavbarSearch } from '@/widgets/layout/navbar/ui/MobileNavbarSearc
 // 검증하기 위한 테스트 전용 프로브.
 function LocationSearchProbe() {
   const location = useLocation();
+
   return <div data-testid="location-search">{location.search}</div>;
 }
 
@@ -25,6 +26,7 @@ function renderMobileSearch(
     </>,
     { wrapperOptions: { initialEntries: [initialEntry] } }
   );
+
   return { ...utils, onClose, onSubmit };
 }
 
@@ -40,6 +42,7 @@ describe('MobileNavbarSearch — 검색어 유지', () => {
     const { onClose } = renderMobileSearch('/post?q=리액트');
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(screen.getByLabelText(TEXTS.ariaLabels.inputClear));
 
     expect(input).toHaveValue('');
@@ -49,6 +52,7 @@ describe('MobileNavbarSearch — 검색어 유지', () => {
 
   it('X를 누르면 포커스가 input으로 돌아온다', async () => {
     const user = userEvent.setup();
+
     renderMobileSearch('/post?q=리액트');
 
     await user.click(screen.getByLabelText(TEXTS.ariaLabels.inputClear));
@@ -64,6 +68,7 @@ describe('MobileNavbarSearch — 검색어 유지', () => {
     // (MobileNavbarSearch.tsx: searchInput ? inputClear : close). DOM 순서상 트레일링
     // 아이콘이 뒤로가기 버튼 다음에 렌더되므로 두 번째 요소를 클릭한다.
     const closeButtons = screen.getAllByLabelText(TEXTS.ariaLabels.close);
+
     expect(closeButtons).toHaveLength(2);
     await user.click(closeButtons[1]!);
 

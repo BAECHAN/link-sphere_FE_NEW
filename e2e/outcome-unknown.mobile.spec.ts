@@ -66,6 +66,7 @@ test.describe('모바일 — 응답을 못 받은 쓰기 요청', () => {
     await page.getByRole('menuitem', { name: TEXTS.post.card.edit }).click();
 
     const titleInput = page.getByLabel(TEXTS.post.form.update.titleLabel);
+
     await expect(titleInput).toHaveValue(mockPost.title);
     await titleInput.fill(NEW_TITLE);
     await page.getByRole('button', { name: TEXTS.post.form.update.update }).click();
@@ -184,6 +185,7 @@ test.describe('모바일 — 응답을 못 받은 쓰기 요청', () => {
     await page.getByRole('button', { name: TEXTS.bookmark.folder.new }).click();
 
     const input = page.getByPlaceholder(TEXTS.bookmark.folder.namePlaceholder);
+
     await input.fill(NEW_FOLDER_NAME);
     await input.press('Enter');
 
@@ -223,10 +225,12 @@ test.describe('모바일 — 응답을 못 받은 쓰기 요청', () => {
         new URL(res.url()).pathname === '/api/auth/account/nickname-availability' &&
         res.status() === 200
     );
+
     await nickname.fill(NEW_NICKNAME);
     await availability;
 
     const save = page.getByRole('button', { name: TEXTS.mypage.save });
+
     await expect(save).toBeEnabled();
 
     const fetchCountBeforeSave = accountFetchCount;

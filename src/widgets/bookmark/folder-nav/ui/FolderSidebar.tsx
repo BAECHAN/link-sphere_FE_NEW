@@ -456,6 +456,7 @@ function CreateFolderInput() {
   if (creating) {
     return <InlineCreateFolderInput onClose={stopCreating} />;
   }
+
   return (
     <Button
       type="button"

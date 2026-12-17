@@ -43,6 +43,7 @@ describe('FolderSidebar — 폴더 목록을 받지 못했을 때', () => {
   it('다시 시도를 누르면 목록을 다시 받아 보여 준다', async () => {
     const user = userEvent.setup();
     let requests = 0;
+
     server.use(
       http.get(url(API_ENDPOINTS.bookmark.folders), () => {
         requests += 1;
@@ -127,6 +128,7 @@ describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 �
 
   it('"내 폴더" 목록만 거르고 전체·미분류·새 폴더 만들기는 그대로 둔다', async () => {
     const user = userEvent.setup();
+
     renderFolderSidebar();
 
     await waitFor(() => expect(searchBox()).toBeInTheDocument());
@@ -142,6 +144,7 @@ describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 �
 
   it('ESC를 누르면 검색어를 지우고 목록을 다시 다 보인다', async () => {
     const user = userEvent.setup();
+
     renderFolderSidebar();
 
     await waitFor(() => expect(searchBox()).toBeInTheDocument());
@@ -156,6 +159,7 @@ describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 �
   it('검색 중 고정으로 순서가 바뀌면 포커스가 든 행으로 스크롤한다', async () => {
     const user = userEvent.setup();
     const scrolled: Element[] = [];
+
     vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
       scrolled.push(this);
     });
@@ -164,6 +168,7 @@ describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 �
     await waitFor(() => expect(searchBox()).toBeInTheDocument());
     await user.type(searchBox(), '여행');
     const overseasRow = screen.getByRole('button', { name: /^해외여행/ });
+
     overseasRow.focus();
     scrolled.length = 0;
 
@@ -191,9 +196,11 @@ describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 �
   it('맞는 폴더가 없으면 그 이름으로 만들고 검색을 푼다', async () => {
     const user = userEvent.setup();
     let createdName: string | undefined;
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.folders), async ({ request }) => {
         createdName = ((await request.json()) as { name: string }).name;
+
         return HttpResponse.json(
           {
             status: 201,

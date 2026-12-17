@@ -14,6 +14,7 @@ describe('LinkThumbnail', () => {
     const { getByRole } = render(<LinkThumbnail src="https://example.com/thumb.png" alt="제목" />);
 
     const img = getByRole('img', { name: '제목' });
+
     expect(img).toHaveAttribute('src', 'https://example.com/thumb.png');
     expect(img).toHaveAttribute('referrerpolicy', 'no-referrer');
   });
@@ -30,6 +31,7 @@ describe('LinkThumbnail', () => {
     );
 
     const img = getByRole('img', { name: '제목' });
+
     expect(img).toHaveAttribute('loading', 'eager');
     expect(img).toHaveAttribute('fetchpriority', 'high');
   });
@@ -53,6 +55,7 @@ describe('LinkThumbnail', () => {
     const { getByRole, rerender } = render(
       <LinkThumbnail src="https://example.com/broken.png" alt="제목" />
     );
+
     fireEvent.error(getByRole('img', { name: '제목' }));
 
     rerender(<LinkThumbnail src="https://example.com/new.png" alt="제목" />);
@@ -67,10 +70,12 @@ describe('LinkThumbnail', () => {
     // 가상 스크롤로 카드가 언마운트·재마운트되는 상황의 단위 테스트 대역 - 로컬 hasError는
     // 언마운트되며 사라지지만, 실패 횟수는 세션 캐시(failedImageCache)에 남아있어야 한다.
     const first = render(<LinkThumbnail src="https://example.com/twice.png" alt="제목" />);
+
     fireEvent.error(first.getByRole('img', { name: '제목' }));
     first.unmount();
 
     const second = render(<LinkThumbnail src="https://example.com/twice.png" alt="제목" />);
+
     fireEvent.error(second.getByRole('img', { name: '제목' }));
     second.unmount();
 
@@ -82,6 +87,7 @@ describe('LinkThumbnail', () => {
 
   it('한 번만 실패한 src는 재마운트 시 다시 시도한다', () => {
     const first = render(<LinkThumbnail src="https://example.com/once.png" alt="제목" />);
+
     fireEvent.error(first.getByRole('img', { name: '제목' }));
     first.unmount();
 
@@ -92,10 +98,12 @@ describe('LinkThumbnail', () => {
 
   it('실패하지 않은 다른 src는 이전 실패의 영향 없이 img를 렌더한다', () => {
     const first = render(<LinkThumbnail src="https://example.com/twice.png" alt="제목" />);
+
     fireEvent.error(first.getByRole('img', { name: '제목' }));
     first.unmount();
 
     const second = render(<LinkThumbnail src="https://example.com/twice.png" alt="제목" />);
+
     fireEvent.error(second.getByRole('img', { name: '제목' }));
     second.unmount();
 
@@ -106,10 +114,12 @@ describe('LinkThumbnail', () => {
 
   it('http src의 실패는 https로 치환된 키로 기록된다', () => {
     const first = render(<LinkThumbnail src="http://example.com/insecure.png" alt="제목" />);
+
     fireEvent.error(first.getByRole('img', { name: '제목' }));
     first.unmount();
 
     const second = render(<LinkThumbnail src="http://example.com/insecure.png" alt="제목" />);
+
     fireEvent.error(second.getByRole('img', { name: '제목' }));
     second.unmount();
 
@@ -183,6 +193,7 @@ describe('LinkThumbnail', () => {
     fireEvent.error(getByRole('img', { name: '제목' }));
 
     const fallback = getByRole('img', { name: '제목' });
+
     expect(fallback.tagName).not.toBe('IMG');
     expect(fallback.querySelector('svg')).toBeInTheDocument();
   });

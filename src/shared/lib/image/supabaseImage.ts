@@ -25,12 +25,15 @@ export function isTransformableImageUrl(url: string | null | undefined): boolean
   if (!url) {
     return false;
   }
+
   if (UPLOADED_IMAGE_PATTERN.test(url)) {
     return true;
   }
+
   if (!url.includes(OBJECT_PUBLIC_PATH)) {
     return false;
   }
+
   return !/\.svg(\?.*)?$/i.test(url);
 }
 
@@ -50,6 +53,7 @@ export function getTransformedImageUrl(
   if (!url) {
     return '';
   }
+
   if (!isTransformableImageUrl(url)) {
     return url;
   }
@@ -69,5 +73,6 @@ export function getTransformedImageUrl(
     quality: String(quality),
   });
   const separator = transformed.includes('?') ? '&' : '?';
+
   return `${transformed}${separator}${params.toString()}`;
 }

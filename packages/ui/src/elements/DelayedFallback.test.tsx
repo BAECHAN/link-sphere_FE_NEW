@@ -20,10 +20,12 @@ function createResource<T>() {
       if (status === 'pending') {
         throw promise;
       }
+
       return result;
     },
     resolve(value: T) {
       resolveFn(value);
+
       return promise;
     },
   };
@@ -31,6 +33,7 @@ function createResource<T>() {
 
 function SuspendingChild({ resource }: { resource: ReturnType<typeof createResource<string>> }) {
   const value = resource.read();
+
   return <div data-testid="resolved-child">{value}</div>;
 }
 

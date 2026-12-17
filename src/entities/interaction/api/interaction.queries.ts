@@ -130,6 +130,7 @@ export const useLikePostMutation = (postId: Post['id']) => {
       if (context?.previousPost) {
         queryClient.setQueryData(postKeys.detail(postId), context.previousPost);
       }
+
       context?.previousLists?.forEach(([key, data]) => {
         queryClient.setQueryData(key, data);
       });
@@ -239,12 +240,15 @@ export const useBookmarkPostMutation = (postId: Post['id']) => {
             if (!oldData) {
               return oldData;
             }
+
             const contains = oldData.pages.some((page) =>
               page.content.some((post) => post.id === postId)
             );
+
             if (!contains) {
               return oldData;
             }
+
             return {
               ...oldData,
               pages: oldData.pages.map((page) => ({
@@ -261,6 +265,7 @@ export const useBookmarkPostMutation = (postId: Post['id']) => {
         if (!nextBookmarked) {
           // 해제 — 소속돼있던 폴더 전부(여러 개일 수 있음), 소속 0개였다면 uncategorizedCount
           const prevIdSet = new Set(prevFolderIds);
+
           queryClient.setQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list, {
             ...previousFolderList,
             uncategorizedCount: Math.max(
@@ -303,9 +308,11 @@ export const useBookmarkPostMutation = (postId: Post['id']) => {
       if (context?.previousPost) {
         queryClient.setQueryData(postKeys.detail(postId), context.previousPost);
       }
+
       if (context?.previousFolderList) {
         queryClient.setQueryData(bookmarkFolderKeys.list, context.previousFolderList);
       }
+
       context?.previousLists?.forEach(([key, data]) => {
         queryClient.setQueryData(key, data);
       });
@@ -355,12 +362,14 @@ export const useLikeCommentMutation = (commentId: Comment['id'], postId: Post['i
                 likeCount: comment.likeCount + (nextLiked ? 1 : -1),
               };
             }
+
             if (comment.replies && comment.replies.length > 0) {
               return {
                 ...comment,
                 replies: updateCommentsRecursively(comment.replies),
               };
             }
+
             return comment;
           });
         };

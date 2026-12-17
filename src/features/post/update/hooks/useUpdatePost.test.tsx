@@ -311,9 +311,11 @@ describe('useUpdatePost', () => {
     // useCreatePost.test.tsx의 같은 케이스와 같은 상황
     const dialogSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
     let requestCount = 0;
+
     server.use(
       http.patch(url(`${API_ENDPOINTS.post.base}/:id`), () => {
         requestCount += 1;
+
         return HttpResponse.json({ status: 200, message: 'ok', data: null });
       })
     );
@@ -348,6 +350,7 @@ describe('useUpdatePost', () => {
   it('저장하는 사이 로그인이 만료되면 고친 값을 남기고 저장하지 못했다는 안내를 띄운다', async () => {
     // 만료 정리(AuthUtil.applySessionExpired)가 여는 로그인 창의 이동은 여기서 막는다
     const dialogSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
+
     server.use(
       http.patch(url(`${API_ENDPOINTS.post.base}/:id`), () =>
         HttpResponse.json(
@@ -393,9 +396,11 @@ describe('useUpdatePost', () => {
   it('URL을 원래 값 그대로 두면 미리보기를 묻지 않고, 바꾸면 그때 묻는다', async () => {
     queryClient.setQueryData(accountKeys.root, mockAccount);
     const requestedUrls: string[] = [];
+
     server.use(
       http.get(url(API_ENDPOINTS.post.linkPreview), ({ request }) => {
         requestedUrls.push(new URL(request.url).searchParams.get('url') ?? '');
+
         return HttpResponse.json({
           status: 200,
           message: 'ok',

@@ -17,6 +17,7 @@ import { NavigationType, type Location } from 'react-router-dom';
 // resetLogoutGuard 주석 참고, client.test.ts에서 실측).
 vi.mock('@/shared/lib/react-query/config/queryClient', async () => {
   const { QueryClient } = await import('@tanstack/react-query');
+
   return {
     // setQueryData로 캐시를 심고 나중에 getQueryData/queryFn 호출 횟수로 검증하므로
     // gcTime: Infinity가 필요하다(createTestQueryClient 주석과 같은 이유).
@@ -76,6 +77,7 @@ describe('AuthUtil.clearAll — 화면이 곧 사라지는 로그아웃(보호 �
 
     function SuspenseProbe() {
       const { data } = useSuspenseQuery({ queryKey: ['suspense-probe'], queryFn });
+
       return createElement('div', null, data);
     }
 
@@ -115,6 +117,7 @@ describe('AuthUtil.clearAll — 화면이 곧 사라지는 로그아웃(보호 �
     const stuck = queryClient
       .getMutationCache()
       .build(queryClient, { mutationFn: () => new Promise(() => {}), scope: { id: 'probe' } });
+
     void stuck.execute(undefined);
     await waitFor(() => expect(queryClient.isMutating()).toBe(1));
 
@@ -128,6 +131,7 @@ describe('AuthUtil.clearAll — 화면이 곧 사라지는 로그아웃(보호 �
     const next = queryClient
       .getMutationCache()
       .build(queryClient, { mutationFn, scope: { id: 'probe' } });
+
     await next.execute(undefined);
     expect(mutationFn).toHaveBeenCalledTimes(1);
   });
@@ -234,6 +238,7 @@ describe('AuthUtil.applySessionExpired — 로그인 만료를 그 자리에서 
     const { result } = renderHook(() => useQuery({ queryKey: ['probe'], queryFn }), {
       wrapper: Wrapper,
     });
+
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     AuthUtil.applySessionExpired();
@@ -272,10 +277,12 @@ describe('AuthUtil.applySessionExpired — 로그인 만료를 그 자리에서 
     expect(NavigationService.navigate).not.toHaveBeenCalled();
     expect(toastInfo).toHaveBeenCalledTimes(1);
     const [message, options] = toastInfo.mock.calls[0]!;
+
     expect(message).toBe(TEXTS.messages.info.sessionExpired);
     expect(options).toMatchObject({ id: 'session-expired', duration: Infinity });
 
     const action = options?.action as { label: string; onClick: () => void };
+
     expect(action.label).toBe(TEXTS.buttons.login);
     action.onClick();
 
@@ -328,10 +335,12 @@ describe('AuthUtil.notifySessionExpiredOnStart — 앱을 열 때 지난 로그�
 
     expect(toastInfo).toHaveBeenCalledTimes(1);
     const [message, options] = toastInfo.mock.calls[0]!;
+
     expect(message).toBe(TEXTS.messages.info.sessionExpired);
     expect(options).toMatchObject({ id: 'session-expired', duration: Infinity });
 
     const action = options?.action as { label: string; onClick: () => void };
+
     expect(action.label).toBe(TEXTS.buttons.login);
     action.onClick();
 
@@ -348,6 +357,7 @@ describe('AuthUtil.notifySessionExpiredOnStart — 앱을 열 때 지난 로그�
     // 로그인 창이 열린 동안에는 안내를 띄우지 않으므로(2026-11-17) 먼저 띄운 뒤에 창이 열린 상태로 바꾼다
     AuthUtil.notifySessionExpiredOnStart();
     const action = toastInfo.mock.calls[0]![1]?.action as { label: string; onClick: () => void };
+
     vi.spyOn(RouterEvents, 'getLocation').mockReturnValue({
       state: { loginDialogOpen: true },
     } as Location);
@@ -389,6 +399,7 @@ describe('만료 안내 — 로그인 창이 열린 동안 숨기고, 로그인 
 
     // 라우터가 위치를 바꾸는 것을 흉내 낸다 - 로그인 창은 history state(loginDialogOpen)로 열린다
     let notify: (state: { location: Location; historyAction: NavigationType }) => void = () => {};
+
     RouterEvents.setSource({
       state: { location: { pathname: '/post', state: null } as Location },
       subscribe: (subscriber) => {
@@ -425,6 +436,7 @@ describe('만료 안내 — 로그인 창이 열린 동안 숨기고, 로그인 
 
     expect(toastInfo).toHaveBeenCalledTimes(2);
     const [message, options] = toastInfo.mock.calls[1]!;
+
     expect(message).toBe(TEXTS.messages.info.sessionExpired);
     expect(options).toMatchObject({ id: 'session-expired', duration: Infinity });
     expect((options?.action as { label: string }).label).toBe(TEXTS.buttons.login);
@@ -544,6 +556,7 @@ describe('AuthUtil.reflectSignOutFromElsewhere — 다른 탭의 로그아웃을
     const { result } = renderHook(() => useQuery({ queryKey: ['probe'], queryFn }), {
       wrapper: Wrapper,
     });
+
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     AuthUtil.reflectSignOutFromElsewhere();

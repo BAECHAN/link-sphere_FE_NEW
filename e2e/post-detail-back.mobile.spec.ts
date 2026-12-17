@@ -33,6 +33,7 @@ test.describe('모바일 — 상세 돌아가기 버튼 없음', () => {
     // 이 조합을 쓰는 컴포넌트는 이거 하나뿐)로 직접 좁힌다.
     const bottomTabBar = page.locator('nav.fixed.bottom-0');
     const feedTab = bottomTabBar.getByRole('link', { name: TEXTS.nav.feed });
+
     await expect(feedTab).toBeVisible();
     await feedTab.click();
     await expect(page).toHaveURL(/\/post$/);

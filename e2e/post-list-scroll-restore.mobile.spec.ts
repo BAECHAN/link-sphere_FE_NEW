@@ -21,6 +21,7 @@ async function scrollToTargetCard(page: Page): Promise<Locator> {
     .poll(
       async () => {
         await page.evaluate(() => window.scrollBy(0, window.innerHeight));
+
         return target.count();
       },
       { timeout: 30_000, intervals: [300] }
@@ -66,6 +67,7 @@ test.describe('피드 가상 스크롤(모바일 1열) — 뒤로가기 시 스�
     await expect
       .poll(async () => {
         const box = await restoredTarget.boundingBox();
+
         return box ? Math.abs(box.y - beforeBox.y) : Number.POSITIVE_INFINITY;
       })
       .toBeLessThanOrEqual(POSITION_TOLERANCE_PX);

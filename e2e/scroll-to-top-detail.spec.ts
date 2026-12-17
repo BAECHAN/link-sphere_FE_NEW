@@ -61,6 +61,7 @@ test.describe('글 상세 맨 위로 버튼 — 데스크톱', () => {
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const button = page.getByRole('button', { name: TEXTS.ariaLabels.backToTop });
+
     await expect(button).toBeVisible();
     await button.focus();
     await page.keyboard.press('Enter');

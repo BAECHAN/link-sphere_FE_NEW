@@ -28,14 +28,17 @@ const shouldBlockNavigation: BlockerFunction = ({ currentLocation, nextLocation 
   if (!isAuthenticated && !signedOutInPlace && !isGuestOnlyPage(currentLocation.pathname)) {
     return false;
   }
+
   // Alert/Confirm은 히스토리에 묶여있지 않아(T0) 뒤로가기가 그대로 페이지를 이동시켜버린다 -
   // 북마크 페이지처럼 쿼리 파라미터만 바뀌는 이동도 잡아야 해서 pathname 비교보다 먼저 본다.
   if (getOpenAlertDialogId()) {
     return true;
   }
+
   if (currentLocation.pathname === nextLocation.pathname) {
     return false;
   }
+
   return hasUnsavedChanges();
 };
 
@@ -43,6 +46,7 @@ function handleBeforeUnload(e: BeforeUnloadEvent) {
   if (!hasUnsavedChanges()) {
     return;
   }
+
   e.preventDefault();
   e.returnValue = '';
 }
@@ -86,9 +90,11 @@ export function useUnsavedChangesGuard() {
       // 열려있는 Alert/Confirm 때문에 막힌 경우 - 그 대화상자를 취소 처리하고 이동은
       // 없었던 일로 한다. "저장하지 않은 변경사항" 확인창을 새로 띄우지 않는다.
       const openAlertDialogId = getOpenAlertDialogId();
+
       if (openAlertDialogId) {
         cancelAlertDialog(openAlertDialogId);
         blockerRef.current.reset?.();
+
         return;
       }
 
@@ -157,6 +163,7 @@ export function useUnsavedChangesGuard() {
 
   useEffect(function warnBeforeUnload() {
     window.addEventListener('beforeunload', handleBeforeUnload);
+
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, []);
 }

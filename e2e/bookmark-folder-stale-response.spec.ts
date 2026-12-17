@@ -88,9 +88,11 @@ test.describe('북마크 폴더 창 — 응답 전에 뒤로가기로 닫은 뒤
     const bookmarkButton = page.getByRole('button', {
       name: new RegExp(`^(${TEXTS.ariaLabels.bookmarkSave}|${TEXTS.ariaLabels.bookmarkChange})$`),
     });
+
     await bookmarkButton.click();
 
     const dialog = page.getByRole('dialog');
+
     await expect(dialog.getByRole('button', { name: mockBookmarkFolder.name })).toBeVisible();
     // 모달이 뜬 직후의 클릭은 더블클릭 관통으로 보고 무시한다(useOpenClickGuard) - e2e/bookmark.spec.ts와 같은 예외
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
@@ -101,6 +103,7 @@ test.describe('북마크 폴더 창 — 응답 전에 뒤로가기로 닫은 뒤
         ENDPOINTS.bookmark.postFolder(mockPost.id, mockBookmarkFolder.id)
       )
     );
+
     await dialog.getByRole('button', { name: mockBookmarkFolder.name }).click();
     await page.goBack();
     await expect(dialog).toHaveCount(0);

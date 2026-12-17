@@ -78,6 +78,7 @@ test.describe('태블릿 세로 폭 — 터치 타깃과 hover 메뉴', () => {
     const menuButton = page
       .locator('aside')
       .getByRole('button', { name: TEXTS.ariaLabels.folderMenu });
+
     await expect(menuButton).toBeVisible();
     // toBeVisible은 opacity를 보지 않는다
     await expect(menuButton).toHaveCSS('opacity', '1');
@@ -87,10 +88,12 @@ test.describe('태블릿 세로 폭 — 터치 타깃과 hover 메뉴', () => {
     await page.goto(`/post/${mockPost.id}`);
 
     const replyButton = page.getByRole('button', { name: TEXTS.comment.item.reply });
+
     await expect(replyButton).toBeVisible();
 
     // 행동 버튼들은 한 줄(div)의 형제다. 수정·삭제는 이름 줄 ⋮ 메뉴에 있다(docs/COMMENT.md §5 "내 댓글 메뉴")
     const actionButtons = replyButton.locator('..').getByRole('button');
+
     await expect(actionButtons).toHaveCount(2);
     await expectTouchTargets(actionButtons);
     await expectIconTouchTargets(page.getByRole('button', { name: TEXTS.ariaLabels.commentMenu }));
@@ -100,10 +103,12 @@ test.describe('태블릿 세로 폭 — 터치 타깃과 hover 메뉴', () => {
     await page.goto('/post/submit');
 
     const folderField = page.getByRole('button', { name: TEXTS.post.form.create.bookmarkNone });
+
     await expectTouchTargets(folderField);
 
     await folderField.click();
     const dialog = page.getByRole('dialog');
+
     await expect(dialog).toBeVisible();
     await expectTouchTargets(dialog.getByRole('button', { name: mockBookmarkFolder.name }));
   });
@@ -114,6 +119,7 @@ test.describe('태블릿 세로 폭 — 터치 타깃과 hover 메뉴', () => {
     // 800은 md 이상이라 사이드바(FolderSidebar, <aside>) 배치다 — 전체·미분류·폴더 행·⋮·새 폴더 만들기.
     // 앱 사이드바(Sidebar.tsx)도 <aside>라 본문(main) 안의 것만 고른다
     const folderSidebar = page.locator('main aside');
+
     await expectTouchTargets(folderSidebar.getByRole('button'));
     await expectIconTouchTargets(
       folderSidebar.getByRole('button', { name: TEXTS.ariaLabels.folderMenu })
@@ -140,6 +146,7 @@ test.describe('태블릿 세로 폭 — 터치 타깃과 hover 메뉴', () => {
     await aside.getByRole('button', { name: TEXTS.buttons.cancel }).click();
 
     const main = page.locator('main');
+
     await main.getByRole('button', { name: TEXTS.bookmark.folder.rename }).click();
     await expectTouchTargets(formButtons(main, TEXTS.bookmark.folder.renameSubmit));
   });
@@ -160,6 +167,7 @@ test.describe('폰 세로 폭 — 북마크 페이지 버튼', () => {
   test('폴더 카드 ⋮와 카드의 새 폴더·이름 바꾸기 버튼이 44px 이상이다', async ({ page }) => {
     await page.goto('/bookmark');
     const menuButton = page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu });
+
     await expectIconTouchTargets(menuButton);
 
     await page.getByRole('button', { name: TEXTS.bookmark.folder.new }).click();

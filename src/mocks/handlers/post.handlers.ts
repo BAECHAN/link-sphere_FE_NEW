@@ -21,6 +21,7 @@ export const postHandlers = [
   // GET /link-preview (작성 중 링크 미리보기)
   http.get('/link-preview', ({ query }) => {
     const target = query.get('url') ?? '';
+
     return MockEnvelopeUtil.json({
       url: target,
       title: 'Quick Start – React',

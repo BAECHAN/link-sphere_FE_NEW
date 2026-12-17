@@ -43,6 +43,7 @@ export const mutationRetryRule = {
 
         if (!retry) {
           context.report({ node: mutationFn, messageId: 'missingRetry' });
+
           return;
         }
 
@@ -51,6 +52,7 @@ export const mutationRetryRule = {
 
         if (!isOff && !isResend) {
           context.report({ node: retry, messageId: 'invalidRetry' });
+
           return;
         }
 
@@ -62,6 +64,7 @@ export const mutationRetryRule = {
 
         if (fn.type !== 'ArrowFunctionExpression' && fn.type !== 'FunctionExpression') {
           context.report({ node: mutationFn, messageId: 'notInlineFunction' });
+
           return;
         }
 

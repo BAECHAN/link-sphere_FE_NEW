@@ -33,6 +33,7 @@ test.describe('등록 폼 — 북마크 폴더 선택 모달 뒤로가기', () =
 
     await page.getByRole('button', { name: TEXTS.post.form.create.bookmarkNone }).click();
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
 
     // 가드(DOUBLE_CLICK_GUARD_MS)는 클릭 자체를 삼키므로 관측 가능한 이벤트로 대체할 수 없다
@@ -53,6 +54,7 @@ test.describe('등록 폼 — 북마크 폴더 선택 모달 뒤로가기', () =
     page,
   }) => {
     const folderRequests: string[] = [];
+
     page.on('request', (req) => {
       if (new URL(req.url()).pathname === FOLDERS_PATH) {
         folderRequests.push(req.url());
@@ -61,11 +63,13 @@ test.describe('등록 폼 — 북마크 폴더 선택 모달 뒤로가기', () =
 
     await page.goto('/post/submit');
     const trigger = page.getByRole('button', { name: TEXTS.post.form.create.bookmarkNone });
+
     await expect(trigger).toBeVisible();
     // 진입 시 미리 불러오기는 기각된 안이다(북마크를 안 쓰고 등록만 해도 매번 요청이 나간다)
     expect(folderRequests).toHaveLength(0);
 
     const prefetch = page.waitForResponse((res) => new URL(res.url()).pathname === FOLDERS_PATH);
+
     await trigger.hover();
     await prefetch;
 

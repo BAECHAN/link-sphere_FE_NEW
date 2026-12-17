@@ -25,15 +25,19 @@ export const useUnsavedChangesStore = create<UnsavedChangesState>()((set, get) =
     if (get().dirtyKeys.has(key)) {
       return;
     }
+
     set((state) => ({ dirtyKeys: new Set(state.dirtyKeys).add(key) }));
   },
   markClean: (key) => {
     if (!get().dirtyKeys.has(key)) {
       return;
     }
+
     set((state) => {
       const next = new Set(state.dirtyKeys);
+
       next.delete(key);
+
       return { dirtyKeys: next };
     });
   },
@@ -41,15 +45,19 @@ export const useUnsavedChangesStore = create<UnsavedChangesState>()((set, get) =
     if (get().pendingSubmits.get(key) === texts) {
       return;
     }
+
     set((state) => ({ pendingSubmits: new Map(state.pendingSubmits).set(key, texts) }));
   },
   markSettled: (key) => {
     if (!get().pendingSubmits.has(key)) {
       return;
     }
+
     set((state) => {
       const next = new Map(state.pendingSubmits);
+
       next.delete(key);
+
       return { pendingSubmits: next };
     });
   },

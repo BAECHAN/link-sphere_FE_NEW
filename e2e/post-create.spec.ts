@@ -46,8 +46,10 @@ test.describe('게시글 등록', () => {
         if (route.request().method() === 'POST') {
           // 응답을 지연시켜, 응답 전에는 폼에 머물며 진행 라벨을 보여주는지 확인할 틈을 만든다.
           await new Promise((resolve) => setTimeout(resolve, 800));
+
           return route.fulfill({ json: wrapResponse(NEW_POST) });
         }
+
         return route.fulfill({ json: wrapResponse(mockPostListResponse) });
       }
     );
@@ -58,11 +60,13 @@ test.describe('게시글 등록', () => {
 
     await page.getByLabel(/^URL/).fill(NEW_URL);
     const submitButton = page.getByRole('button', { name: TEXTS.post.form.create.submit });
+
     await expect(submitButton).toBeEnabled();
 
     const created = page.waitForResponse(
       (res) => new URL(res.url()).pathname === '/api/post' && res.request().method() === 'POST'
     );
+
     await submitButton.click();
 
     // 응답 전: 폼에 머물고 버튼이 진행 라벨로 바뀐다(useCreatePost.ts - 응답 대기).
@@ -70,6 +74,7 @@ test.describe('게시글 등록', () => {
     await expect(page).toHaveURL(/\/post\/submit$/);
 
     const createdRequestBody = (await created).request().postDataJSON();
+
     expect(createdRequestBody.url).toBe(NEW_URL);
 
     // 응답 후: /post로 이동하고, clearNow()가 blocker를 풀어 이탈 확인창이 뜨지 않는다 - 제목으로
@@ -88,6 +93,7 @@ test.describe('게시글 등록', () => {
             json: { status: 500, code: 'INTERNAL_SERVER_ERROR', message: 'boom' },
           });
         }
+
         return route.fulfill({ json: wrapResponse(mockPostListResponse) });
       }
     );
@@ -118,6 +124,7 @@ test.describe('게시글 등록', () => {
 
           return route.abort('failed');
         }
+
         return route.fulfill({ json: wrapResponse(mockPostListResponse) });
       }
     );
@@ -205,11 +212,13 @@ test.describe('게시글 등록', () => {
         if (route.request().method() === 'POST') {
           // 떠난 뒤에 실패하도록 테스트가 풀 때까지 응답을 붙잡는다
           await released;
+
           return route.fulfill({
             status: 500,
             json: { status: 500, code: 'INTERNAL_SERVER_ERROR', message: 'boom' },
           });
         }
+
         return route.fulfill({ json: wrapResponse(mockPostListResponse) });
       }
     );
@@ -234,6 +243,7 @@ test.describe('게시글 등록', () => {
 
     // 원인을 특정하지 못한 실패(500)라 설명은 할 일만 적는다(PostUtil.resolveSubmitError의 unclassified)
     const { leftPageFailure } = TEXTS.messages.error;
+
     await expect(page.getByText(leftPageFailure.postCreateTitle)).toBeVisible();
     await expect(page.getByText(leftPageFailure.retryLater)).toBeVisible();
 
@@ -263,6 +273,7 @@ test.describe('게시글 등록', () => {
             json: { status: 400, code: 'URL_UNRESOLVABLE', message: 'Cannot resolve host' },
           });
         }
+
         return route.fulfill({ json: wrapResponse(mockPostListResponse) });
       }
     );
@@ -289,6 +300,7 @@ test.describe('게시글 등록', () => {
             json: { status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'Too many requests' },
           });
         }
+
         return route.fulfill({ json: wrapResponse(mockPostListResponse) });
       }
     );
@@ -310,6 +322,7 @@ test.describe('게시글 등록', () => {
       async (route) => {
         // 응답을 지연시켜 같은 자리에 먼저 깔리는 로딩 상태를 확인할 틈을 만든다.
         await new Promise((resolve) => setTimeout(resolve, 800));
+
         return route.fulfill({
           json: wrapResponse({
             url: NEW_URL,
@@ -325,6 +338,7 @@ test.describe('게시글 등록', () => {
     await page.getByLabel(/^URL/).fill(NEW_URL);
 
     const card = page.getByLabel(TEXTS.post.form.preview.ariaLabel);
+
     await expect(card).toContainText(TEXTS.post.form.preview.loading);
     await expect(card).toContainText('크롤링한 제목');
     await expect(card).toContainText('크롤링한 설명');

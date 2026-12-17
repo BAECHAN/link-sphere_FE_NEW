@@ -21,6 +21,7 @@ const Spinner = forwardRef<SVGSVGElement, React.ComponentPropsWithoutRef<'svg'>>
     );
   }
 );
+
 Spinner.displayName = 'Spinner';
 
 export { Spinner };

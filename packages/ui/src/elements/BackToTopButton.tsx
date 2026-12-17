@@ -34,6 +34,7 @@ export function BackToTopButton() {
     };
 
     window.addEventListener('scroll', toggleVisibility);
+
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
@@ -50,6 +51,7 @@ export function BackToTopButton() {
 
     // 다시 보이게 되면 cleanup이 이 타이머를 취소해 사라지지 않는다
     const hideTimeout = setTimeout(() => setShouldRender(false), TRANSITION_MS);
+
     return () => clearTimeout(hideTimeout);
   }, [isVisible]);
 

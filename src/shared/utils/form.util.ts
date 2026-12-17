@@ -15,12 +15,14 @@ export class FormUtil {
 
     Object.keys(dirtyFields).forEach((key) => {
       const k = key as keyof T;
+
       // dirtyFields[k]가 true이거나 객체(nested form)일 수 있음
       // 여기서는 1 depth만 고려하거나, 값이 존재하면 dirty로 간주
       if (dirtyFields[k]) {
         dirtyValues[k] = values[k];
       }
     });
+
     return dirtyValues;
   }
 
@@ -39,6 +41,7 @@ export class FormUtil {
     for (const key in result) {
       if (Object.prototype.hasOwnProperty.call(result, key)) {
         const value = result[key];
+
         if (typeof value === 'string') {
           result[key] = CommonUtil.emptyStringToNull(value) as T[typeof key];
         }

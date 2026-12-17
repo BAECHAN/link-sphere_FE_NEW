@@ -66,6 +66,7 @@ test.describe('URL이 바뀌면 가상 스크롤 목록도 맨 위부터 보여�
     // 헤더(sticky)의 검색창은 스크롤한 상태에서도 화면 안에 있다 — NavbarSearch의 인풋은
     // aria-label 없이 id만 있다(post-list.spec.ts와 같은 선택자).
     const searchInput = page.locator('#header-search-input');
+
     await searchInput.fill('react');
     await searchInput.press('Enter');
 

@@ -36,6 +36,7 @@ export function PostList({ renderPost, grid }: PostListProps) {
   const { resetKeys, onReset } = usePostListErrorReset();
   const isApplying = usePostListApplying();
   const { needsLogin, handleSignIn } = usePostListLoginGate();
+
   // 에러 경계 밖에서 불러야 목록이 에러를 던진 채로 떠나도 정리가 돈다
   useRemoveErroredPostListsOnLeave();
 
@@ -189,6 +190,7 @@ function PostListContent({ renderPost, grid }: PostListProps) {
       <div ref={containerRef} style={{ position: 'relative', height: virtualizer.getTotalSize() }}>
         {virtualizer.getVirtualItems().map((virtualRow) => {
           const rowPosts = rows[virtualRow.index];
+
           if (!rowPosts) {
             return null;
           }

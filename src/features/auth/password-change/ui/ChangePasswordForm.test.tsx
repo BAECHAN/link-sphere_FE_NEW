@@ -12,6 +12,7 @@ const itemState = (label: string) => screen.getByText(label).closest('li')?.data
 describe('ChangePasswordForm', () => {
   it('새 비밀번호 칸에만 조건 체크리스트가 붙고, 입력하는 대로 충족으로 바뀐다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<ChangePasswordForm />);
 
     expect(screen.getAllByRole('list')).toHaveLength(1);
@@ -25,6 +26,7 @@ describe('ChangePasswordForm', () => {
 
   it('확인 칸이 새 비밀번호와 같아지면 일치 문구가 뜬다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<ChangePasswordForm />);
 
     await user.type(screen.getByLabelText(`${TEXTS.labels.newPassword}*`), 'Abcdef1!');

@@ -8,14 +8,17 @@ function collectStrings(obj: unknown, prefix = ''): [string, string][] {
   if (typeof obj === 'string') {
     return [[prefix, obj]];
   }
+
   if (typeof obj === 'function') {
     return [[prefix, String((obj as (arg: unknown) => string)('테스트'))]];
   }
+
   if (obj && typeof obj === 'object') {
     return Object.entries(obj as Record<string, unknown>).flatMap(([key, value]) =>
       collectStrings(value, prefix ? `${prefix}.${key}` : key)
     );
   }
+
   return [];
 }
 

@@ -72,6 +72,7 @@ describe('FormInputPassword', () => {
   it('폼이 값을 watch하지 않으면 입력해도 다시 커밋되지 않는다', async () => {
     const user = userEvent.setup();
     const onRender = vi.fn();
+
     renderWithUiTexts(<ProfiledHarness onRender={onRender} />);
     const commitsAfterMount = onRender.mock.calls.length;
 
@@ -82,6 +83,7 @@ describe('FormInputPassword', () => {
 
   it('deps로 이은 필드는 제출 후 이 칸이 바뀌면 함께 다시 검증된다(확인 칸 에러가 남지 않는다)', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(<Harness />);
 
     await user.type(screen.getByLabelText('pw'), 'abc');
@@ -98,6 +100,7 @@ describe('FormInputPassword', () => {
 
   it('deps가 없으면 위 칸을 고쳐도 확인 칸 에러가 남는다(deps가 막는 기존 동작)', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(<Harness withDeps={false} />);
 
     await user.type(screen.getByLabelText('pw'), 'abc');
@@ -111,6 +114,7 @@ describe('FormInputPassword', () => {
 
   it('hideErrorMessage면 에러 문구는 그리지 않지만 에러 테두리와 belowInput은 그대로다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(<Harness hideConfirmError />);
 
     await user.type(screen.getByLabelText('pw'), 'abc');
@@ -124,11 +128,13 @@ describe('FormInputPassword', () => {
 
   it('검증에 걸리면 입력칸이 오류로 알려지고 오류 글이 설명으로 이어진다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(<Harness />);
 
     await user.click(screen.getByRole('button', { name: 'submit' }));
 
     const input = screen.getByLabelText('pw');
+
     expect(await screen.findByText('required')).toBeInTheDocument();
     expect(input).toBeInvalid();
     expect(input).toHaveAccessibleDescription('required');
@@ -136,12 +142,14 @@ describe('FormInputPassword', () => {
 
   it('hideErrorMessage면 오류로 알리되, 그리지 않은 오류 글을 설명으로 가리키지 않는다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(<Harness hideConfirmError />);
 
     await user.type(screen.getByLabelText('pw'), 'abc');
     await user.click(screen.getByRole('button', { name: 'submit' }));
 
     const input = screen.getByLabelText('confirm');
+
     await waitFor(() => expect(input).toBeInvalid());
     expect(input).not.toHaveAttribute('aria-describedby');
   });
@@ -152,6 +160,7 @@ describe('FormInputPassword', () => {
     );
 
     const input = screen.getByLabelText('confirm');
+
     expect(input).toBeInvalid();
     expect(input).toHaveAccessibleDescription('below');
   });
@@ -159,6 +168,7 @@ describe('FormInputPassword', () => {
   it('onBlur를 넘겨도 RHF touched 처리가 유지되고 넘긴 핸들러도 불린다', async () => {
     const user = userEvent.setup();
     const onConfirmBlur = vi.fn();
+
     renderWithUiTexts(<Harness onConfirmBlur={onConfirmBlur} />);
 
     await user.click(screen.getByLabelText('confirm'));

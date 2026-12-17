@@ -3,6 +3,7 @@ import { useIntersectionObserver } from '@/shared/hooks/useIntersectionObserver'
 
 function Sentinel({ onIntersect }: { onIntersect: () => void }) {
   const ref = useIntersectionObserver({ onIntersect });
+
   return <div ref={ref} />;
 }
 
@@ -22,6 +23,7 @@ describe('useIntersectionObserver', () => {
 
   it('보이면 onIntersect를 부른다', () => {
     const onIntersect = vi.fn();
+
     render(<Sentinel onIntersect={onIntersect} />);
 
     reportIntersecting();

@@ -22,6 +22,7 @@ async function scrollToTargetCard(page: Page): Promise<Locator> {
     .poll(
       async () => {
         await page.evaluate(() => window.scrollBy(0, window.innerHeight));
+
         return target.count();
       },
       { timeout: 30_000, intervals: [300] }
@@ -39,6 +40,7 @@ async function expectSamePosition(target: Locator, before: { y: number }) {
   await expect
     .poll(async () => {
       const box = await target.boundingBox();
+
       return box ? Math.abs(box.y - before.y) : Number.POSITIVE_INFINITY;
     })
     .toBeLessThanOrEqual(POSITION_TOLERANCE_PX);
@@ -67,12 +69,14 @@ test.describe('피드 가상 스크롤 — 뒤로가기 시 스크롤 위치 복
 
     await target.click();
     const backToListButton = page.getByRole('button', { name: TEXTS.post.detail.backToList });
+
     await expect(backToListButton).toBeVisible();
 
     await backToListButton.click();
     await expect(page).toHaveURL(/\/post$/);
 
     const restoredTarget = page.getByRole('link', { name: pagedPostTitle(TARGET_POST_INDEX) });
+
     await expectSamePosition(restoredTarget, { y: beforeBox.y });
   });
 
@@ -98,6 +102,7 @@ test.describe('피드 가상 스크롤 — 뒤로가기 시 스크롤 위치 복
     await expect(page).toHaveURL(/\/post$/);
 
     const restoredTarget = page.getByRole('link', { name: pagedPostTitle(TARGET_POST_INDEX) });
+
     await expectSamePosition(restoredTarget, { y: beforeBox.y });
   });
 });

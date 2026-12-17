@@ -83,9 +83,11 @@ describe('useSignUp', () => {
 
   it('닉네임 형식이 잘못되면(zod 검증) 가용성 조회 없이 idle로 남는다', async () => {
     const checkCalled = vi.fn();
+
     server.use(
       http.get(url(API_ENDPOINTS.auth.nicknameAvailability), ({ request }) => {
         checkCalled(new URL(request.url).searchParams.get('nickname'));
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: { available: true }, timestamp: '' },
           { status: 200 }

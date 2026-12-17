@@ -114,6 +114,7 @@ describe('GlobalPostBookmarkFolderDialog', () => {
 
     await openCard(1);
     const dialog = screen.getByRole('dialog');
+
     rerender(<Screen cards={[cardA]} />);
 
     expect(screen.getByRole('dialog')).toBe(dialog);

@@ -66,6 +66,7 @@ describe('CommentList 해시 이동', () => {
   it('심어 둔 빈 목록으로 먼저 그려졌으면 댓글이 도착한 뒤 그 댓글로 스크롤한다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse();
+
     seedEmptyComments(queryClient, POST_ID);
 
     renderCommentList(queryClient);
@@ -84,6 +85,7 @@ describe('CommentList 해시 이동', () => {
 
   it('이미 스크롤한 뒤에는 댓글 수가 바뀌어도 다시 끌어오지 않는다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
+
     queryClient.setQueryData(commentKeys.list(POST_ID), [mockComment]);
 
     renderCommentList(queryClient);
@@ -104,6 +106,7 @@ describe('CommentList 해시 이동', () => {
   it('심어 둔 빈 목록이면 폼으로 먼저 스크롤하고, 댓글이 도착하면 문서가 길어졌으니 한 번 더 맞춘다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse();
+
     seedEmptyComments(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY);
@@ -120,6 +123,7 @@ describe('CommentList 해시 이동', () => {
   it('다시 받아도 정말 빈 글이면 다시 맞추지 않고, 그 뒤 첫 댓글이 달려도 끌어오지 않는다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse([]);
+
     seedEmptyComments(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY);
@@ -143,6 +147,7 @@ describe('CommentList 해시 이동', () => {
   it('뼈대로 기다리는 중이어도 제목 숫자와 도착한 댓글 수가 같을 때 그 댓글로 스크롤한다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse();
+
     seedEmptyComments(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_ENTRY, 1);
@@ -162,6 +167,7 @@ describe('CommentList 해시 이동', () => {
   it('뼈대로 자리를 잡았으면 폼으로 한 번만 스크롤하고, 댓글이 도착해도 다시 끌어오지 않는다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse();
+
     seedEmptyComments(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY, 1);
@@ -179,6 +185,7 @@ describe('CommentList 심어 둔 빈 목록을 다시 받는 동안', () => {
   it('상세 숫자가 0보다 크면 제목에 그 숫자를 보여 주고 빈 안내 대신 숨긴 뼈대로 자리를 잡았다가, 0.5초 뒤 드러낸다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse();
+
     seedEmptyComments(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY, 3);
@@ -189,6 +196,7 @@ describe('CommentList 심어 둔 빈 목록을 다시 받는 동안', () => {
     expect(screen.queryByText(TEXTS.comment.list.empty)).not.toBeInTheDocument();
 
     const skeleton = findSkeleton();
+
     expect(skeleton).toHaveClass('invisible');
     expect(skeleton?.children).toHaveLength(3);
 
@@ -205,6 +213,7 @@ describe('CommentList 심어 둔 빈 목록을 다시 받는 동안', () => {
 
   it('댓글이 아주 많아도 뼈대는 10개까지만 그린다', () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
+
     holdCommentResponse();
     seedEmptyComments(queryClient, POST_ID);
 
@@ -215,6 +224,7 @@ describe('CommentList 심어 둔 빈 목록을 다시 받는 동안', () => {
 
   it('상세 숫자가 0이면 뼈대 없이 빈 안내를 바로 보여 준다', () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
+
     holdCommentResponse([]);
     seedEmptyComments(queryClient, POST_ID);
 
@@ -227,6 +237,7 @@ describe('CommentList 심어 둔 빈 목록을 다시 받는 동안', () => {
   it('상세 숫자가 옛값이고 받아 보니 빈 목록이면 빈 안내와 0으로 바뀐다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse([]);
+
     seedEmptyComments(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY, 3);
@@ -242,6 +253,7 @@ describe('CommentList 심어 둔 빈 목록을 다시 받는 동안', () => {
 
   it('다시 받기가 실패하면 뼈대에 멈추지 않고 빈 안내로 돌아간다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
+
     server.use(
       http.get(`${API_BASE_URL}${API_ENDPOINTS.post.postComment(POST_ID)}`, () =>
         HttpResponse.json(
@@ -294,6 +306,7 @@ describe('CommentList 우리 글 링크', () => {
     ]);
 
     const card = await screen.findByRole('link', { name: /링크된 우리 글/ });
+
     expect(card).toHaveAttribute('href', `/post/${LINKED_POST_ID}`);
     expect(card).not.toHaveAttribute('target');
 
@@ -306,6 +319,7 @@ describe('CommentList 우리 글 링크', () => {
     renderWithComments([linkingComment('comment-uuid-2', OUR_POST_URL, '링크된 우리 글')]);
 
     const bodyLink = await screen.findByRole('link', { name: OUR_POST_URL });
+
     expect(bodyLink).toHaveAttribute('href', `/post/${LINKED_POST_ID}`);
     expect(bodyLink).not.toHaveAttribute('target');
   });
@@ -314,12 +328,14 @@ describe('CommentList 우리 글 링크', () => {
     renderWithComments([linkingComment('comment-uuid-2', EXTERNAL_URL, '외부 글')]);
 
     const card = await screen.findByRole('link', { name: /외부 글/ });
+
     expect(card).toHaveAttribute('href', EXTERNAL_URL);
     expect(card).toHaveAttribute('target', '_blank');
   });
 
   it('지금 글의 #댓글 주소를 누르면 페이지를 떠나지 않고 그 댓글로 스크롤한다', async () => {
     const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView);
+
     scrollIntoView.mockClear();
     const hashUrl = `${window.location.origin}/post/${LINKED_POST_ID}#comment-${mockComment.id}`;
     const { router } = renderWithComments(
@@ -386,6 +402,7 @@ describe('CommentList 크롤링 중인 링크 카드', () => {
 
   it('크롤링 중이면 썸네일 자리를 미리 잡고, 채워진 값이 오면 그 자리에 썸네일을 그린다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
+
     mockCommentList(() => [pendingLink]);
 
     renderCommentList(queryClient, `/post/${POST_ID}`);
@@ -397,12 +414,14 @@ describe('CommentList 크롤링 중인 링크 카드', () => {
     });
 
     const card = await screen.findByRole('link', { name: /크롤링한 제목/ });
+
     expect(findPlaceholder(card)).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: '크롤링한 제목' })).toHaveAttribute('src', OG_IMAGE);
   });
 
   it('크롤링이 끝났는데 썸네일이 없으면 자리를 잡지 않는다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
+
     mockCommentList(() => [
       { ...crawledLink, linkMetadata: { ...crawledLink.linkMetadata!, ogImage: null } },
     ]);
@@ -416,11 +435,13 @@ describe('CommentList 크롤링 중인 링크 카드', () => {
   it('다시 받기가 실패한 뒤에는 자리를 잡지 않는다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
     let isFailing = false;
+
     mockCommentList(() => (isFailing ? 'fail' : [pendingLink]));
 
     renderCommentList(queryClient, `/post/${POST_ID}`);
 
     const card = await findCard();
+
     expect(findPlaceholder(card)).toBeInTheDocument();
 
     isFailing = true;

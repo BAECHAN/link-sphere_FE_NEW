@@ -21,6 +21,7 @@ const { urlChangedNotice, titleClearedNotice } = TEXTS.post.form.update;
 
 async function renderForm() {
   const queryClient = createTestQueryClient({ staleTime: Infinity });
+
   queryClient.setQueryData(postKeys.detail(mockPost.id), mockPost);
   // renderWithProviders에는 TooltipProvider가 없다 - 저장 버튼의 TooltipWrapper가 요구한다(CommentEditForm.test.tsx와 같은 이유)
   renderWithProviders(
@@ -109,6 +110,7 @@ describe('UpdatePostForm 공유 문구 나누기', () => {
 
   it('수정 요청에 나눈 URL과 앞 글자 제목이 한 글자도 빠지지 않고 실린다', async () => {
     let body: Record<string, unknown> | undefined;
+
     server.use(
       http.patch(`${API_BASE_URL}${API_ENDPOINTS.post.base}/:id`, async ({ request }) => {
         body = (await request.json()) as Record<string, unknown>;
@@ -128,6 +130,7 @@ describe('UpdatePostForm 공유 문구 나누기', () => {
       expect(titleInput).toHaveValue('[네이버지도] 알배기 (망원) 독막로3길 35 2층')
     );
     const saveButton = screen.getByRole('button', { name: TEXTS.post.form.update.update });
+
     await waitFor(() => expect(saveButton).toBeEnabled());
     await user.click(saveButton);
 

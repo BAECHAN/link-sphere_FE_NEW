@@ -7,6 +7,7 @@ import { useFollowFocusOnReorder } from '@/widgets/bookmark/folder-nav/hooks/use
 export const useMobileFolderList = () => {
   const sections = useFolderSections();
   const folderListRef = useRef<HTMLDivElement>(null);
+
   useFollowFocusOnReorder(folderListRef, sections.folderList?.map((folder) => folder.id) ?? []);
 
   return { ...sections, folderListRef };
@@ -30,9 +31,11 @@ export const useCreateFolderCard = () => {
     if (e.nativeEvent.isComposing) {
       return;
     }
+
     if (e.key === 'Enter') {
       submit();
     }
+
     if (e.key === 'Escape') {
       handleCancel();
     }

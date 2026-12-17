@@ -40,6 +40,7 @@ test.describe('로그인 상태 — 북마크 폴더 모달 열림·닫힘', () 
 
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
 
     // 오버레이(화면 좌상단) 클릭 — 가드 시간 안이라 무시돼야 한다. 가드는 클릭을 삼킬
@@ -64,6 +65,7 @@ test.describe('로그인 상태 — 북마크 폴더 모달 열림·닫힘', () 
 
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
     await expect(
       folderDialog.getByRole('heading', { name: TEXTS.bookmark.folder.selectorTitle })
@@ -89,6 +91,7 @@ test.describe('로그인 상태 — 북마크 폴더 모달 열림·닫힘', () 
 
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
 
@@ -109,6 +112,7 @@ test.describe('로그인 상태 — 북마크 폴더 모달 열림·닫힘', () 
     const isBookmarkedListRequest = (url: URL) =>
       isApiPath(url, ENDPOINTS.post.base) && url.searchParams.get('filter') === 'isBookmarked';
     let releaseList = () => {};
+
     await page.route(isBookmarkedListRequest, async (route) => {
       await new Promise<void>((resolve) => {
         releaseList = resolve;
@@ -117,9 +121,11 @@ test.describe('로그인 상태 — 북마크 폴더 모달 열림·닫힘', () 
     });
     await page.goto('/post');
     const card = page.getByRole('link', { name: mockPost.title });
+
     await expect(card).toBeVisible();
 
     const listRequest = page.waitForRequest((req) => isBookmarkedListRequest(new URL(req.url())));
+
     await page
       .getByRole('group', { name: TEXTS.ariaLabels.postScopeFilters })
       .getByRole('button', { name: TEXTS.buttons.bookmarkOnly })
@@ -131,6 +137,7 @@ test.describe('로그인 상태 — 북마크 폴더 모달 열림·닫힘', () 
     await page.keyboard.press('Enter');
 
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
     // 아직 새 목록을 기다리는 중이고(덮개), 로딩 골격이 이전 카드를 가리지 않았다. 창이 열린 동안 배경은
     // aria-hidden이라 역할로 찾을 때 숨은 요소까지 본다 - 화면에 보이는지는 toBeVisible이 따로 확인한다
@@ -154,6 +161,7 @@ test.describe('로그인 상태 — 북마크 폴더 모달 열림·닫힘', () 
     page,
   }) => {
     const folderRequests: string[] = [];
+
     page.on('request', (req) => {
       if (new URL(req.url()).pathname === FOLDERS_PATH) {
         folderRequests.push(req.url());
@@ -164,6 +172,7 @@ test.describe('로그인 상태 — 북마크 폴더 모달 열림·닫힘', () 
     await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
 
     const prefetch = page.waitForResponse((res) => new URL(res.url()).pathname === FOLDERS_PATH);
+
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).hover();
     await prefetch;
 
@@ -212,6 +221,7 @@ test.describe('로그인 상태 — 좁은 화면의 폴더 저장 토스트', (
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
 
     const dialog = page.getByRole('dialog');
+
     await expect(dialog.getByRole('button', { name: LONG_NAME_FOLDER.name })).toBeVisible();
     // 모달이 뜬 직후의 클릭은 더블클릭 관통으로 보고 무시한다(useOpenClickGuard)
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
@@ -220,6 +230,7 @@ test.describe('로그인 상태 — 좁은 화면의 폴더 저장 토스트', (
     const savedToast = page
       .locator('[data-sonner-toast]')
       .filter({ hasText: TEXTS.messages.success.bookmarkSavedTo(LONG_NAME_FOLDER.name) });
+
     await expect(savedToast).toBeVisible();
 
     return savedToast.evaluate((toastElement) => {
@@ -292,6 +303,7 @@ test.describe('로그인 상태 — 북마크 저장 한도 안내', () => {
     await page.goto('/post');
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
     // 가드(DOUBLE_CLICK_GUARD_MS)는 클릭 자체를 삼키므로 관측 가능한 이벤트로 대체할 수 없다
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
@@ -304,6 +316,7 @@ test.describe('로그인 상태 — 북마크 저장 한도 안내', () => {
     const viewBookmarks = page.getByRole('button', {
       name: TEXTS.bookmark.folder.viewBookmarksAction,
     });
+
     // 토스트가 다 내려온 뒤의 화면을 남긴다(test-results, 커밋되지 않는다)
     await expect(viewBookmarks).toBeInViewport({ ratio: 1 });
     // 두 문장 문구라 버튼은 문구 아래 줄에 있고(문구 옆 세로 가운데에 끼지 않는다), 닫기 버튼도 있다
@@ -314,6 +327,7 @@ test.describe('로그인 상태 — 북마크 저장 한도 안내', () => {
       titleBottom: toastElement.querySelector('[data-title]')!.getBoundingClientRect().bottom,
       buttonTop: toastElement.querySelector('[data-button]')!.getBoundingClientRect().top,
     }));
+
     expect(layout.buttonTop).toBeGreaterThanOrEqual(layout.titleBottom);
     await expect(limitToast.getByRole('button', { name: TEXTS.ariaLabels.close })).toBeVisible();
     // 확인용 화면(test-results, 커밋되지 않는다) - 토스트가 내려오는 애니메이션이 끝난 뒤에 남긴다
@@ -333,6 +347,7 @@ test.describe('로그인 상태 — 북마크 저장 한도 안내', () => {
       (key) => Boolean(window.history.state?.usr?.[key]),
       POST_BOOKMARK_FOLDER_DIALOG_KEY
     );
+
     expect(isDialogEntry).toBe(false);
   });
 
@@ -347,6 +362,7 @@ test.describe('로그인 상태 — 북마크 저장 한도 안내', () => {
         bookmarkFolderIds: [mockBookmarkFolder.id],
       },
     };
+
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.post.base),
       (route) =>
@@ -371,6 +387,7 @@ test.describe('로그인 상태 — 북마크 저장 한도 안내', () => {
     await page.goto('/post');
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkChange }).click();
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await folderDialog.getByRole('button', { name: mockBookmarkFolder.name }).click();
@@ -381,6 +398,7 @@ test.describe('로그인 상태 — 북마크 저장 한도 안내', () => {
     const notice = page
       .getByRole('listitem')
       .filter({ hasText: TEXTS.messages.error.bookmarkLimitExceeded });
+
     await expect(notice).toHaveCount(1);
     await expect(
       notice.getByRole('button', { name: TEXTS.bookmark.folder.viewBookmarksAction })
@@ -408,6 +426,7 @@ test.describe('로그인 상태 — 폴더 이름 검색', () => {
       name,
       sortOrder: index,
     }));
+
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
       (route) => route.fulfill({ json: wrapResponse({ folders, uncategorizedCount: 0 }) })
@@ -419,6 +438,7 @@ test.describe('로그인 상태 — 폴더 이름 검색', () => {
     await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog.getByText('음악 모음')).toBeVisible();
     // 열림 애니메이션 중에 재면 위치가 소수점 아래로 어긋난다 - 끝난 뒤 잰다
     await folderDialog.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));

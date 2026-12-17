@@ -79,6 +79,7 @@ export const scopeMutationAuthEpochRule = {
 
         if (fn.type !== 'ArrowFunctionExpression' && fn.type !== 'FunctionExpression') {
           context.report({ node: mutationFn, messageId: 'notInlineFunction' });
+
           return;
         }
 

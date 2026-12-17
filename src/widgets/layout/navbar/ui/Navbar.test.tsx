@@ -43,6 +43,7 @@ afterEach(() => {
 describe('Navbar — 테마 토글', () => {
   it('토글하면 선택이 localStorage에 저장돼 새로고침 후에도 살아남는다', async () => {
     const user = userEvent.setup();
+
     renderNavbar();
 
     await user.click(screen.getByRole('button', { name: TEXTS.nav.switchToDark }));
@@ -54,6 +55,7 @@ describe('Navbar — 테마 토글', () => {
 
   it('토글 후 useTheme() 값과 <html> 클래스가 같은 테마를 가리킨다', async () => {
     const user = userEvent.setup();
+
     renderNavbar();
 
     await user.click(screen.getByRole('button', { name: TEXTS.nav.switchToDark }));
@@ -64,6 +66,7 @@ describe('Navbar — 테마 토글', () => {
 
   it('이름이 지금 테마의 반대 동작을 읽는다', async () => {
     const user = userEvent.setup();
+
     renderNavbar();
 
     await user.click(screen.getByRole('button', { name: TEXTS.nav.switchToDark }));
@@ -78,6 +81,7 @@ describe('Navbar — 테마 토글', () => {
     // alert-dialog.test.tsx와 같은 방식)
     vi.useFakeTimers({ toFake: ['Date'] });
     const user = userEvent.setup();
+
     renderNavbar();
     const toggle = screen.getByRole('button', { name: TEXTS.nav.switchToDark });
 
@@ -92,6 +96,7 @@ describe('Navbar — 테마 토글', () => {
 
   it('충분한 시간(400ms) 뒤 다시 누르면 라이트로 돌아간다', async () => {
     const user = userEvent.setup();
+
     renderNavbar();
     const toggle = screen.getByRole('button', { name: TEXTS.nav.switchToDark });
 
@@ -119,6 +124,7 @@ describe('Navbar — 테마 토글', () => {
     }));
 
     const user = userEvent.setup();
+
     renderNavbar();
 
     await user.click(screen.getByRole('button', { name: TEXTS.nav.switchToLight }));
@@ -130,13 +136,16 @@ describe('Navbar — 테마 토글', () => {
 describe('Navbar — 데스크톱 최근검색 배선', () => {
   it('데스크톱 헤더에서 제출하면 최근검색이 localStorage에 저장된다', async () => {
     const user = userEvent.setup();
+
     renderNavbar();
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.type(input, '리액트');
     await user.keyboard('{Enter}');
 
     const stored = window.localStorage.getItem(STORAGE_KEYS.SEARCH.RECENT);
+
     expect(stored && JSON.parse(stored)).toEqual(['리액트']);
   });
 });

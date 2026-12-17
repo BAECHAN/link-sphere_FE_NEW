@@ -45,6 +45,7 @@ function setupRoutes(page: Page, before: Comment[], after: Comment[], commentCou
       (url) => /^\/api\/comment\/[^/]+$/.test(url.pathname),
       (route) => {
         deleted = true;
+
         return route.fulfill({ status: 204 });
       }
     ),
@@ -54,6 +55,7 @@ function setupRoutes(page: Page, before: Comment[], after: Comment[], commentCou
 // 삭제는 내 댓글의 이름 줄 ⋮ 메뉴 안에 있다(CommentItem.tsx). 내 댓글이 하나뿐인 스펙이라 메뉴도 하나다
 async function openOwnCommentMenuAndDelete(page: Page) {
   const menuButton = page.getByRole('button', { name: TEXTS.ariaLabels.commentMenu });
+
   await expect(menuButton).toHaveCount(1);
   await menuButton.click();
   await page.getByRole('menuitem', { name: TEXTS.buttons.delete }).click();
@@ -79,6 +81,7 @@ test.describe('댓글 삭제', () => {
     // 트리거 버튼과 confirm 확인 버튼이 둘 다 role=button + 텍스트 '삭제'라 alertdialog로
     // 스코프해야 한다. confirm에 title이 없어 접근명은 sr-only 제목(alertDialogFallbackTitle)이다(GlobalAlertDialogs.tsx).
     const confirmDialog = page.getByRole('alertdialog');
+
     await expect(confirmDialog).toBeVisible();
     // 모든 확인창은 열리자마자 취소 버튼에 포커스가 가 있어야 한다 - Enter를 눌러도 삭제되지
     // 않는다(docs/FE-ARCHITECTURE.md §10, docs/DECISIONS.md 2026-11-19).
@@ -91,6 +94,7 @@ test.describe('댓글 삭제', () => {
     const detailRefetch = page.waitForResponse(
       (res) => /^\/api\/post\/[^/]+$/.test(new URL(res.url()).pathname) && res.status() === 200
     );
+
     await confirmDialog.getByRole('button', { name: TEXTS.buttons.delete }).click();
 
     await expect(page.getByText(TEXTS.comment.list.empty)).toBeVisible();
@@ -99,14 +103,17 @@ test.describe('댓글 삭제', () => {
     await expect(page.getByText(TEXTS.messages.success.commentDeleted)).toBeVisible();
 
     const detailBody = await (await detailRefetch).json();
+
     expect(detailBody.data.stats.commentCount).toBe(0);
 
     const listRefetch = page.waitForResponse(
       (res) => new URL(res.url()).pathname === '/api/post' && res.status() === 200
     );
+
     await page.getByRole('button', { name: TEXTS.post.detail.backToList }).click();
     await expect(page).toHaveURL(/\/post$/);
     const listBody = await (await listRefetch).json();
+
     expect(listBody.data.content[0].stats.commentCount).toBe(0);
   });
 
@@ -123,6 +130,7 @@ test.describe('댓글 삭제', () => {
     const after: Comment[] = [
       { ...mockComment, isDeleted: true, content: '삭제된 댓글입니다.', replies: [reply] },
     ];
+
     // BE는 답글이 있으면 하드 삭제 대신 soft delete(톰스톤)로 처리한다 — countComments가
     // 톰스톤도 세므로(CommentList.tsx) 2(부모+답글)는 삭제 전후로 그대로다.
     await setupRoutes(page, before, after, 2);
@@ -133,6 +141,7 @@ test.describe('댓글 삭제', () => {
     await openOwnCommentMenuAndDelete(page);
 
     const confirmDialog = page.getByRole('alertdialog');
+
     await expect(confirmDialog).toBeVisible();
 
     // alert-dialog.tsx의 열린 직후 클릭 가드(DOUBLE_CLICK_GUARD_MS) — 클릭 자체를 삼키므로
@@ -143,6 +152,7 @@ test.describe('댓글 삭제', () => {
       (res) =>
         /^\/api\/post\/[^/]+\/comment$/.test(new URL(res.url()).pathname) && res.status() === 200
     );
+
     await confirmDialog.getByRole('button', { name: TEXTS.buttons.delete }).click();
     await commentRefetch;
 
@@ -191,6 +201,7 @@ test.describe('댓글 삭제', () => {
     await openOwnCommentMenuAndDelete(page);
 
     const confirmDialog = page.getByRole('alertdialog');
+
     await expect(confirmDialog).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await confirmDialog.getByRole('button', { name: TEXTS.buttons.delete }).click();
@@ -238,6 +249,7 @@ test.describe('댓글 삭제', () => {
     await openOwnCommentMenuAndDelete(page);
 
     const confirmDialog = page.getByRole('alertdialog');
+
     await expect(confirmDialog).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await confirmDialog.getByRole('button', { name: TEXTS.buttons.delete }).click();
@@ -272,6 +284,7 @@ test.describe('댓글 삭제', () => {
     await openOwnCommentMenuAndDelete(page);
 
     const confirmDialog = page.getByRole('alertdialog');
+
     await expect(confirmDialog).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await confirmDialog.getByRole('button', { name: TEXTS.buttons.delete }).click();

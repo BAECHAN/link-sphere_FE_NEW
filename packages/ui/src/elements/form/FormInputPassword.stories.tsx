@@ -7,6 +7,7 @@ function FormProviderDecorator(Story: React.ComponentType) {
   const methods = useForm({
     defaultValues: { password: '' },
   });
+
   return (
     <FormProvider {...methods}>
       <div className="w-80 space-y-4">
@@ -50,7 +51,9 @@ function WithErrorStory() {
   const methods = useForm({
     defaultValues: { passwordWithError: '' },
   });
+
   methods.setError('passwordWithError', { type: 'required', message: '비밀번호를 적어 주세요.' });
+
   return (
     <FormProvider {...methods}>
       <form className="w-80">

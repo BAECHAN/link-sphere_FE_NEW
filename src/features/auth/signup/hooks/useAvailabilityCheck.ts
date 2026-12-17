@@ -47,15 +47,19 @@ export function useAvailabilityCheck({ value, schema, checkFn }: UseAvailability
   useEffect(() => {
     if (!isCheckable) {
       checkedRef.current = null;
+
       return;
     }
+
     if (trimmed === checkedRef.current) {
       return;
     }
 
     let cancelled = false;
+
     void (async () => {
       let available: boolean;
+
       try {
         available = await checkFn(trimmed);
       } catch {
@@ -65,8 +69,10 @@ export function useAvailabilityCheck({ value, schema, checkFn }: UseAvailability
         if (!cancelled) {
           setResult({ value: trimmed, status: 'idle' });
         }
+
         return;
       }
+
       if (cancelled) {
         // 검사 도중 값이 또 바뀌어 새 effect가 떴다 - 낡은 응답이므로 버린다
         return;

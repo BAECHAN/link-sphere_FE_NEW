@@ -31,6 +31,7 @@ vi.mock('@/shared/hooks/useIsMobile', () => ({ useIsMobile: () => false }));
 const { mockIsOpenClickGuarded } = vi.hoisted(() => ({
   mockIsOpenClickGuarded: vi.fn(() => false),
 }));
+
 vi.mock('@baechan/ui/lib/hooks/useOpenClickGuard', () => ({
   useOpenClickGuard: () => mockIsOpenClickGuarded,
 }));
@@ -103,9 +104,11 @@ beforeEach(() => {
 describe('PostCreateBookmarkFolderField', () => {
   it('폴더를 미리 고르지 않았으면 창을 열기 전에는 폴더 목록을 요청하지 않는다', async () => {
     let requestCount = 0;
+
     server.use(
       http.get(url(API_ENDPOINTS.bookmark.folders), () => {
         requestCount += 1;
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: folderListResponse, timestamp: '' },
           { status: 200 }
@@ -136,6 +139,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
   it('폴더가 있으면 "내 폴더" 구획 헤더가 뜬다', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -145,6 +149,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
   it('열린 직후 400ms 안의 탭은 무시된다(더블클릭 관통 방지)', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -166,6 +171,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
   it('폴더를 탭하면 선택되고 폼 값이 즉시 반영된다 (제출 전 지연 선택)', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -178,6 +184,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
   it('선택된 마지막 폴더를 다시 탭하면 북마크 안 함으로 돌아간다', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -193,6 +200,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
   it('미분류 행을 탭하면 북마크가 켜지고 폴더는 비어 있다', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -205,6 +213,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
   it('체크된 미분류를 다시 탭하면 북마크 안 함으로 돌아간다', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -220,6 +229,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
   it('"북마크 안 함" 행을 누르면 선택이 전부 해제되고 모달이 닫힌다', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -236,6 +246,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
   it('"북마크 안 함" 행은 아무것도 선택하지 않은 상태에서도 항상 보인다', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -246,6 +257,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
   it('확인 버튼을 누르면 모달이 닫힌다', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -258,6 +270,7 @@ describe('PostCreateBookmarkFolderField', () => {
   it('새 폴더를 만들면 그 폴더가 선택된 상태로 폼에 반영된다', async () => {
     const user = userEvent.setup();
     const NEW_FOLDER_ID = 'folder-uuid-new';
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.folders), () =>
         HttpResponse.json(
@@ -292,6 +305,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
   it('새 폴더 입력 중 모달을 닫았다가 다시 열면 입력창이 접혀 있고 입력값도 비어 있다', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -312,6 +326,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
   it('새 폴더 입력 중 취소를 누르면 입력만 접히고 모달은 열려 있다', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -331,6 +346,7 @@ describe('PostCreateBookmarkFolderField', () => {
   // BookmarkFolderSelectDialog의 onEscapeKeyDown 레벨 수정으로 고쳤다 — 이 테스트가 그 회귀를 잡는다.
   it('새 폴더 입력 중 ESC는 입력만 취소하고 모달은 닫지 않는다', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -347,6 +363,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
   it('생성 폼이 닫혀 있을 때 ESC는 그대로 모달을 닫는다', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -361,6 +378,7 @@ describe('PostCreateBookmarkFolderField', () => {
   // (useBookmarkFolderSelect)이 렌더마다 부르는 orderPinnedFirst 호출 횟수로 본문이 다시 그려졌는지 본다.
   it('새 폴더 이름을 입력하는 동안 폴더 목록은 다시 그리지 않는다', async () => {
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
@@ -424,6 +442,7 @@ describe('PostCreateBookmarkFolderField', () => {
       ],
       uncategorizedCount: 1,
     };
+
     server.use(
       http.get(url(API_ENDPOINTS.bookmark.folders), () =>
         HttpResponse.json(
@@ -433,6 +452,7 @@ describe('PostCreateBookmarkFolderField', () => {
       )
     );
     const user = userEvent.setup();
+
     renderField();
 
     await user.click(screen.getByRole('button', { name: '북마크 안 함' }));

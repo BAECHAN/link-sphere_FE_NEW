@@ -25,12 +25,15 @@ export class ErrorUtil {
     if (error instanceof ApiError && error.status >= 500) {
       return true;
     }
+
     if (error instanceof NetworkError) {
       return true;
     }
+
     if (error instanceof TypeError && error.message === 'Failed to fetch') {
       return true;
     }
+
     return false;
   }
 
@@ -179,6 +182,7 @@ export class ErrorUtil {
     if (!(error instanceof Error)) {
       return false;
     }
+
     return (
       error.message.includes('Failed to fetch dynamically imported module') ||
       error.message.includes('Importing a module script failed') ||
@@ -196,9 +200,11 @@ export class ErrorUtil {
     if (error instanceof ApiError) {
       return TEXTS.messages.error.serverError;
     }
+
     if (error instanceof UserFacingError) {
       return error.message;
     }
+
     return TEXTS.errors.unexpected.description;
   }
 }

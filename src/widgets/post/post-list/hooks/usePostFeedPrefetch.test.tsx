@@ -58,6 +58,7 @@ function mockPostList(requests: ListRequest[], hideBotsDelayMs = 0) {
   server.use(
     http.get(url(API_ENDPOINTS.post.base), async ({ request }) => {
       const params = new URL(request.url).searchParams;
+
       requests.push({
         search: params.get('search'),
         category: params.get('category'),
@@ -156,6 +157,7 @@ describe('usePostFeedPrefetch — 목록 화면과 같은 키', () => {
     async ({ search, hideBots, expected }) => {
       useHideBotsStore.setState({ hideBots });
       const requests: ListRequest[] = [];
+
       mockPostList(requests);
       const queryClient = createTestQueryClient({ gcTime: PROD_GC_TIME_MS });
 
@@ -169,6 +171,7 @@ describe('usePostFeedPrefetch — 목록 화면과 같은 키', () => {
 
   it('페이지 청크가 아직 오지 않아도 목록을 요청한다', async () => {
     const requests: ListRequest[] = [];
+
     mockPostList(requests);
     // 끝내 도착하지 않는 lazy 페이지 청크
     const PendingPage = lazy(() => new Promise<{ default: ComponentType }>(() => {}));
@@ -191,6 +194,7 @@ describe('usePostFeedPrefetch — 목록 화면과 같은 키', () => {
 describe('usePostFeedPrefetch — 조건을 바꾼 뒤', () => {
   it('라벨을 고르면 새 조건을 한 번만 요청한다', async () => {
     const requests: ListRequest[] = [];
+
     mockPostList(requests);
     const user = userEvent.setup();
 
@@ -211,6 +215,7 @@ describe('usePostFeedPrefetch — 조건을 바꾼 뒤', () => {
   // 이전 결과를 보이는 채로 두고 같은 요청을 이어받아야 한다(docs/SEARCH.md §10의 봇 숨기기 전환)
   it('봇 글 숨기기를 켜면 이전 목록을 보이는 채로 두고, 새 조건은 한 번만 요청한다', async () => {
     const requests: ListRequest[] = [];
+
     mockPostList(requests, 1500);
     const user = userEvent.setup();
 

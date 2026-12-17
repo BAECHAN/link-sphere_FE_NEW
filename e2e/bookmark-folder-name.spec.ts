@@ -54,6 +54,7 @@ test.describe('북마크 폴더 이름 — 줄바꿈 표시와 길이 제한', (
       (route) => {
         if (route.request().method() === 'POST') {
           createRequestCount += 1;
+
           return route.fulfill({ status: 201, json: wrapResponse({ id: 'created' }) });
         }
 
@@ -68,10 +69,12 @@ test.describe('북마크 폴더 이름 — 줄바꿈 표시와 길이 제한', (
     await page.goto(`/bookmark?folder=${LONG_FOLDER.id}`);
 
     const sidebarName = page.getByRole('complementary').getByText(LONG_NAME, { exact: true });
+
     await expect(sidebarName).toBeVisible();
     expect(await isFullyVisible(sidebarName)).toBe(true);
 
     const title = page.getByRole('heading', { level: 1, name: LONG_NAME });
+
     await expect(title).toBeVisible();
     expect(await isFullyVisible(title)).toBe(true);
   });
@@ -82,11 +85,13 @@ test.describe('북마크 폴더 이름 — 줄바꿈 표시와 길이 제한', (
     await page.goto(`/bookmark?folder=${THREE_LINE_FOLDER.id}`);
 
     const sidebarName = page.getByRole('complementary').getByText(THREE_LINE_NAME, { exact: true });
+
     await expect(sidebarName).toBeVisible();
     expect(await visibleLineCount(sidebarName)).toBe(2);
     expect(await isFullyVisible(sidebarName)).toBe(false);
 
     const title = page.getByRole('heading', { level: 1, name: THREE_LINE_NAME });
+
     await expect(title).toBeVisible();
     expect(await isFullyVisible(title)).toBe(true);
   });
@@ -155,6 +160,7 @@ test.describe('북마크 폴더 이름 — 줄바꿈 표시와 길이 제한', (
     await page.getByRole('button', { name: TEXTS.bookmark.folder.create }).click();
 
     const input = page.getByPlaceholder(TEXTS.bookmark.folder.namePlaceholder);
+
     await input.fill(CREATED_NAME);
     await input.press('Enter');
 
@@ -175,6 +181,7 @@ test.describe('북마크 폴더 이름 — 줄바꿈 표시와 길이 제한', (
     await page.getByRole('button', { name: TEXTS.bookmark.folder.create }).click();
 
     const input = page.getByPlaceholder(TEXTS.bookmark.folder.namePlaceholder);
+
     await expect(input).toHaveAccessibleDescription(countText(0));
     await expect(page.getByText(countText(0), { exact: true })).toBeVisible();
 
@@ -192,6 +199,7 @@ test.describe('북마크 폴더 이름 — 줄바꿈 표시와 길이 제한', (
     await page.getByRole('button', { name: TEXTS.bookmark.folder.rename }).click();
 
     const input = page.getByRole('textbox', { name: TEXTS.bookmark.folder.rename });
+
     await expect(input).toHaveAccessibleDescription(
       `${[...LONG_NAME].length} / ${BOOKMARK_FOLDER_NAME_MAX_LENGTH}${TEXTS.bookmark.folder.nameCountSuffix}`
     );

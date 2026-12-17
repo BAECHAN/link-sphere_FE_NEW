@@ -41,7 +41,9 @@ function apiError(overrides: Partial<ApiErrorResponse>, retryAfterSeconds?: numb
     timestamp: '2026-10-05T00:00:00.000Z',
     ...overrides,
   });
+
   error.retryAfterSeconds = retryAfterSeconds;
+
   return error;
 }
 
@@ -55,7 +57,9 @@ const pngFile = () => new File(['x'], 'photo.png', { type: 'image/png' });
 /** 시계를 끝까지 돌리며 결과를 받는다 */
 async function settle(promise: Promise<string>): Promise<unknown> {
   const settled = promise.catch((e: unknown) => e);
+
   await vi.runAllTimersAsync();
+
   return await settled;
 }
 
@@ -98,6 +102,7 @@ describe('uploadImageAndGetUrl', () => {
   it('줄이기는 동시에 두 장까지만 하고, 한 장이 실패해도 나머지는 이어서 한다', async () => {
     let active = 0;
     let maxActive = 0;
+
     vi.mocked(resizeImageFile).mockImplementation(async (file) => {
       active += 1;
       maxActive = Math.max(maxActive, active);
@@ -111,9 +116,11 @@ describe('uploadImageAndGetUrl', () => {
       return file;
     });
     const files = [new File(['x'], 'broken.png', { type: 'image/png' }), pngFile(), pngFile()];
+
     files.push(pngFile(), pngFile());
 
     const results = Promise.allSettled(files.map((file) => uploadImageAndGetUrl(file)));
+
     await vi.runAllTimersAsync();
 
     expect(maxActive).toBe(2);
@@ -130,6 +137,7 @@ describe('uploadImageAndGetUrl', () => {
     it('통과한 파일은 다시 올리지 않고, 실패한 파일은 다시 올린다', async () => {
       const passed = pngFile();
       const failed = pngFile();
+
       await settle(uploadImageAndGetUrl(passed));
       vi.mocked(uploadApi.completeImageUpload).mockRejectedValueOnce(
         apiError({ code: SERVER_ERROR_CODE.INVALID_IMAGE })
@@ -146,6 +154,7 @@ describe('uploadImageAndGetUrl', () => {
 
     it('잊으라고 한 파일은 통과했어도 다시 올린다', async () => {
       const file = pngFile();
+
       await settle(uploadImageAndGetUrl(file));
 
       forgetUploadedImages([file]);
@@ -157,6 +166,7 @@ describe('uploadImageAndGetUrl', () => {
     // BE는 올린 지 24시간이 지나도록 아무도 쓰지 않은 이미지를 지운다
     it('올린 지 오래된 파일은 서버가 지웠을 수 있어 다시 올린다', async () => {
       const file = pngFile();
+
       await settle(uploadImageAndGetUrl(file));
       vi.advanceTimersByTime(24 * 60 * 60 * 1000);
 
@@ -239,6 +249,7 @@ describe('uploadImageAndGetUrl', () => {
 
     it('스토리지 PUT이 던진 ImageUploadError는 그대로 둔다', async () => {
       const cause = new ImageUploadError('storageUnavailable');
+
       vi.mocked(uploadApi.putImage).mockRejectedValue(cause);
 
       expect(await settle(uploadImageAndGetUrl(pngFile()))).toBe(cause);
@@ -246,6 +257,7 @@ describe('uploadImageAndGetUrl', () => {
 
     it('로그인 만료처럼 단계와 무관하게 뜻이 같은 ApiError는 그대로 둔다', async () => {
       const cause = apiError({ status: 401, code: SERVER_ERROR_CODE.NOT_LOGGED_IN });
+
       vi.mocked(uploadApi.createImageUpload).mockRejectedValue(cause);
 
       expect(await settle(uploadImageAndGetUrl(pngFile()))).toBe(cause);
@@ -255,6 +267,7 @@ describe('uploadImageAndGetUrl', () => {
   describe('미리 올리기', () => {
     it('올리는 중에 본 요청이 와도 한 번만 올리고 같은 주소를 준다', async () => {
       const file = pngFile();
+
       startImageUpload(file);
 
       expect(await settle(uploadImageAndGetUrl(file))).toBe(ready.publicUrl);
@@ -263,6 +276,7 @@ describe('uploadImageAndGetUrl', () => {
 
     it('잠깐의 실패였으면 본 요청이 다시 올린다', async () => {
       const file = pngFile();
+
       vi.mocked(uploadApi.createImageUpload).mockRejectedValueOnce(new NetworkError());
       startImageUpload(file);
       await vi.runAllTimersAsync();
@@ -295,6 +309,7 @@ describe('uploadImageAndGetUrl', () => {
     ])('거절(%s)되면 이유가 상태로 남는다', async (code, state) => {
       vi.mocked(uploadApi.completeImageUpload).mockRejectedValue(apiError({ code }));
       const file = pngFile();
+
       startImageUpload(file);
       await vi.runAllTimersAsync();
 
@@ -308,6 +323,7 @@ describe('uploadImageAndGetUrl', () => {
     ])('시간이 지나면 풀리는 실패(%s)는 거절로 보이지 않는다', async (_label, cause) => {
       vi.mocked(uploadApi.createImageUpload).mockRejectedValue(cause);
       const file = pngFile();
+
       startImageUpload(file);
       await vi.runAllTimersAsync();
 
@@ -341,6 +357,7 @@ describe('uploadImageAndGetUrl', () => {
       vi.mocked(uploadApi.completeImageUpload).mockResolvedValue(processing);
       const file = pngFile();
       const result = uploadImageAndGetUrl(file).catch((e: unknown) => e);
+
       await vi.advanceTimersByTimeAsync(1_500);
       expect(uploadApi.completeImageUpload).toHaveBeenCalledTimes(1);
 
@@ -354,11 +371,13 @@ describe('uploadImageAndGetUrl', () => {
 
     it.each(changes)('%s: 이미지를 줄이던 중', async (_label, change, expected) => {
       let finishResize: (file: File) => void = () => undefined;
+
       vi.mocked(resizeImageFile).mockImplementation(
         () => new Promise((resolve) => (finishResize = resolve))
       );
       const file = pngFile();
       const result = uploadImageAndGetUrl(file).catch((e: unknown) => e);
+
       await vi.advanceTimersByTimeAsync(0);
 
       change();
@@ -371,6 +390,7 @@ describe('uploadImageAndGetUrl', () => {
 
     it('로그아웃한 뒤에는 뺀 이미지를 지우라고 요청하지 않는다', async () => {
       const file = pngFile();
+
       await settle(uploadImageAndGetUrl(file));
       useAuthStore.getState().clearAuth();
 
@@ -384,6 +404,7 @@ describe('uploadImageAndGetUrl', () => {
   describe('버리기', () => {
     it('올린 이미지를 서버에서 지우고, 다시 쓰면 새로 올린다', async () => {
       const file = pngFile();
+
       await settle(uploadImageAndGetUrl(file));
 
       discardUploadedImages([file]);
@@ -398,10 +419,12 @@ describe('uploadImageAndGetUrl', () => {
     // 검사 중인 이미지는 서버가 지우지 않고 성공으로 답한다
     it('올리는 중이면 검사가 끝난 뒤에 지운다', async () => {
       let finishCheck: (result: typeof ready) => void = () => undefined;
+
       vi.mocked(uploadApi.completeImageUpload).mockImplementation(
         () => new Promise((resolve) => (finishCheck = resolve as typeof finishCheck))
       );
       const file = pngFile();
+
       startImageUpload(file);
       discardUploadedImages([file]);
       await vi.advanceTimersByTimeAsync(5_000);
@@ -419,6 +442,7 @@ describe('uploadImageAndGetUrl', () => {
       const untouched = pngFile();
       const failed = pngFile();
       const forgotten = pngFile();
+
       await settle(uploadImageAndGetUrl(forgotten));
       forgetUploadedImages([forgotten]);
       vi.mocked(uploadApi.completeImageUpload).mockRejectedValue(
@@ -435,6 +459,7 @@ describe('uploadImageAndGetUrl', () => {
     it('지우지 못해도 오류를 남기지 않는다', async () => {
       vi.mocked(uploadApi.deleteImageUpload).mockRejectedValue(new NetworkError());
       const file = pngFile();
+
       await settle(uploadImageAndGetUrl(file));
 
       discardUploadedImages([file]);

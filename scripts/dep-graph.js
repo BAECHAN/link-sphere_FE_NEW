@@ -74,6 +74,7 @@ function buildGraph(modules) {
     const imported = module.dependencies
       .map((dependency) => dependency.resolved)
       .filter(isGraphModule);
+
     graph.set(module.source, new Set(imported));
   }
 
@@ -208,6 +209,7 @@ function toHtml({ title, summary, mermaidText, fitWidth = true }) {
   const legend = Object.entries(LAYER_STYLES)
     .map(([layer, style]) => {
       const [fill, stroke] = style.split(',').map((declaration) => declaration.split(':')[1]);
+
       return `<span style="background:${fill};border:1px solid ${stroke}">${layer}</span>`;
     })
     .join('');
@@ -254,6 +256,7 @@ function matchTargets(graph, pattern) {
   if (targets.length === 0) {
     console.error(`'${pattern}'에 맞는 모듈이 없다 (${EXCLUDED_DESCRIPTION}는 제외)`);
     process.exitCode = 1;
+
     return null;
   }
 
@@ -307,6 +310,7 @@ function runReaches(pattern, { asText }) {
       '대상에 import로 닿는 파일',
       [...reached].filter((source) => !targets.includes(source))
     );
+
     return;
   }
 
@@ -345,6 +349,7 @@ function runFocus(pattern, { asText }) {
     printModuleList('대상', targets);
     printModuleList('대상을 import하는 파일', importers);
     printModuleList('대상이 import하는 파일', imported);
+
     return;
   }
 
@@ -493,10 +498,12 @@ function runAffected(baseRevision) {
     console.log(
       `${heading}\n\n그림 대상인 src·packages/ui 파일 변경이 없다(${EXCLUDED_DESCRIPTION}는 제외).`
     );
+
     return;
   }
 
   const reached = collectReachingModules(graph, changed);
+
   console.log(`${heading}\n\n${toAffectedMarkdown(graph, changed, reached)}`);
 }
 
@@ -506,21 +513,25 @@ function main() {
 
   if (mode === '--reaches' && value) {
     runReaches(value, { asText });
+
     return;
   }
 
   if (mode === '--focus' && value) {
     runFocus(value, { asText });
+
     return;
   }
 
   if (mode === '--archi') {
     runArchi();
+
     return;
   }
 
   if (mode === '--affected' && value) {
     runAffected(value);
+
     return;
   }
 

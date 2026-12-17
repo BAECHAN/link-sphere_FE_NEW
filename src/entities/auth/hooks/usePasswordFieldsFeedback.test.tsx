@@ -71,6 +71,7 @@ describe('usePasswordFieldsFeedback', () => {
 
   it('입력 중엔 충족만 초록이 되고, 칸을 벗어난 뒤에야 못 채운 조건이 빨강이 된다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Harness />);
 
     await user.type(passwordInput(), 'ab1');
@@ -84,6 +85,7 @@ describe('usePasswordFieldsFeedback', () => {
 
   it('빈 비밀번호 칸을 지나가기만 하면 빨강이 되지 않는다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Harness />);
 
     await user.click(passwordInput());
@@ -94,6 +96,7 @@ describe('usePasswordFieldsFeedback', () => {
 
   it('한글은 칸을 벗어나기 전이라도 바로 알리고, 특수문자로 치지 않는다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Harness />);
 
     await user.type(passwordInput(), 'ab1한');
@@ -105,6 +108,7 @@ describe('usePasswordFieldsFeedback', () => {
 
   it('확인 칸은 짧은 동안 조용하다가 글자 수가 같아지면 판정하고, 불일치 뒤엔 고치는 동안 매 글자 판정한다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Harness />);
 
     await user.type(passwordInput(), PW);
@@ -126,6 +130,7 @@ describe('usePasswordFieldsFeedback', () => {
 
   it('확인 칸을 짧은 채로 벗어나면 불일치를 알린다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Harness />);
 
     await user.type(passwordInput(), PW);
@@ -137,6 +142,7 @@ describe('usePasswordFieldsFeedback', () => {
 
   it('빈 확인 칸을 지나간 뒤 다시 와서 첫 글자를 쳐도 바로 불일치가 뜨지 않는다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Harness />);
 
     await user.type(passwordInput(), PW);
@@ -149,6 +155,7 @@ describe('usePasswordFieldsFeedback', () => {
 
   it('제출 전: 확인 칸 밖에서 비밀번호를 고쳐 두 값이 같아지면 바로 일치로 바뀐다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Harness />);
 
     await user.type(passwordInput(), PW);
@@ -164,6 +171,7 @@ describe('usePasswordFieldsFeedback', () => {
 
   it('제출 후: 비밀번호만 고쳐도 확인 칸 문구와 RHF 에러가 함께 풀린다(L.L. Bean 사례 방지)', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Harness />);
 
     await user.type(passwordInput(), PW);
@@ -182,6 +190,7 @@ describe('usePasswordFieldsFeedback', () => {
 
   it('빈 채로 제출하면 두 칸 모두 입력 안내가 뜨고 네 조건이 모두 빨강이며, 문구는 한 번씩만 그린다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Harness />);
 
     await user.click(screen.getByRole('button', { name: 'submit' }));
@@ -192,12 +201,14 @@ describe('usePasswordFieldsFeedback', () => {
     const shown = screen
       .getAllByText(TEXTS.validation.passwordRequired)
       .filter((el) => el.dataset.testid !== 'rhf-confirm-error');
+
     expect(shown).toHaveLength(2);
     expect(screen.queryByText(TEXTS.validation.passwordRegex)).not.toBeInTheDocument();
   });
 
   it('form.reset 뒤엔 처음 상태로 돌아간다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Harness />);
 
     await user.type(passwordInput(), 'ab1');
@@ -212,9 +223,11 @@ describe('usePasswordFieldsFeedback', () => {
 
   it('입력칸이 체크리스트와 문구 줄을 aria-describedby로 가리키고, 항목엔 스크린리더용 상태가 붙는다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<Harness />);
 
     const describedBy = passwordInput().getAttribute('aria-describedby')?.split(' ') ?? [];
+
     expect(describedBy).toHaveLength(2);
     expect(document.getElementById(describedBy[1] ?? '')?.tagName).toBe('UL');
     expect(confirmInput()).toHaveAttribute('aria-describedby');
@@ -223,8 +236,10 @@ describe('usePasswordFieldsFeedback', () => {
     const minLengthItem = screen
       .getByText(TEXTS.auth.password.requirements.minLength)
       .closest('li');
+
     expect(minLengthItem).toHaveTextContent(TEXTS.ariaLabels.passwordRequirementMet);
     const digitItem = screen.getByText(TEXTS.auth.password.requirements.digit).closest('li');
+
     expect(digitItem).toHaveTextContent(TEXTS.ariaLabels.passwordRequirementUnmet);
   });
 });

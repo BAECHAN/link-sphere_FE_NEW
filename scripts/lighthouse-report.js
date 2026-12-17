@@ -72,6 +72,7 @@ function failingBestPracticeAudits(runs) {
     .filter((ref) => {
       const failedRuns = runs.filter((lhr) => {
         const audit = lhr.audits[ref.id];
+
         return audit && audit.scoreDisplayMode !== 'notApplicable' && audit.score !== 1;
       });
 

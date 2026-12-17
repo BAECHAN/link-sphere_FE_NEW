@@ -117,6 +117,7 @@ export class AuthUtil {
     if (isProtectedPath(window.location.pathname)) {
       this.clearQueriesWithoutRefetch();
       NavigationService.navigate(ROUTES_PATHS.POST.ROOT, { replace: true });
+
       return;
     }
 
@@ -135,6 +136,7 @@ export class AuthUtil {
   static reflectSignOutFromElsewhere(): void {
     if (!hasUnsavedChanges()) {
       this.applySignOutFromElsewhere();
+
       return;
     }
 
@@ -178,6 +180,7 @@ export class AuthUtil {
 
     if (shouldOpenSignInDialog) {
       this.openSignInDialogInPlace('expired');
+
       return;
     }
 
@@ -258,6 +261,7 @@ export class AuthUtil {
         this.syncSessionExpiredToastWithSignInDialog(notice)
       ),
     };
+
     sessionExpiredNotice = notice;
 
     this.syncSessionExpiredToastWithSignInDialog(notice);
@@ -335,6 +339,7 @@ export class AuthUtil {
   static openSignInDialogInPlace(reason: SignedOutInPlaceReason): void {
     // 이전에 열렸던 창의 "로그인 후 할 일"이 이번 로그인으로 실행되지 않게 비운다(선례: useAuthEpochSync)
     const { setOnSuccess, setPendingAction } = useLoginDialogStore.getState();
+
     setOnSuccess(undefined);
     setPendingAction(undefined);
 

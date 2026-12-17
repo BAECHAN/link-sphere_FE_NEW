@@ -142,6 +142,7 @@ describe('usePostCard - 수정 진행 표시', () => {
 
   it('이 글의 수정이 오래 걸리면 지연 뒤에 true가 되고, 끝나면 false로 돌아온다', async () => {
     const gate = createGate();
+
     server.use(
       http.patch('/post/{id}', async ({ params }) => {
         await gate.promise;
@@ -167,6 +168,7 @@ describe('usePostCard - 수정 진행 표시', () => {
 
   it('다른 글의 수정이 진행 중이어도 이 카드는 수정 중으로 표시하지 않는다', async () => {
     const gate = createGate();
+
     server.use(
       http.patch('/post/{id}', async ({ params }) => {
         await gate.promise;
@@ -209,6 +211,7 @@ describe('usePostCard - 삭제', () => {
 
   it('목록에서 삭제를 확정하면 글을 지우고 메뉴를 닫되 화면은 옮기지 않는다', async () => {
     const deletedIds: string[] = [];
+
     server.use(
       http.delete('/post/{id}', ({ params }) => {
         deletedIds.push(params.id);
@@ -271,6 +274,7 @@ describe('usePostCard - 공개 설정 전환', () => {
     });
 
     const dialog = lastDialog();
+
     expect(event.preventDefault).toHaveBeenCalled();
     expect(dialog.title).toBe(TEXTS.post.card.visibilityConfirmTitle);
     expect(dialog.message).toBe(
@@ -289,6 +293,7 @@ describe('usePostCard - 공개 설정 전환', () => {
     });
 
     const dialog = lastDialog();
+
     expect(dialog.message).toBe(
       TEXTS.post.card.visibilityConfirmMessage(TEXTS.post.card.visibilityToPublic)
     );
@@ -303,6 +308,7 @@ describe('usePostCard - 공개 설정 전환', () => {
     async ({ isPrivate, expected }) => {
       const gate = createGate();
       const bodies: unknown[] = [];
+
       server.use(
         http.patch('/post/{id}/visibility', async ({ request, params }) => {
           bodies.push(await request.clone().json());
@@ -375,6 +381,7 @@ describe('usePostCard - 링크 복사', () => {
 
   it('데스크톱에서는 공유 기능이 있어도 클립보드를 쓴다', async () => {
     const share = vi.fn().mockResolvedValue(undefined);
+
     setShare(share);
     const { result } = setup();
 
@@ -394,6 +401,7 @@ describe('usePostCard - 링크 복사', () => {
     async (ua) => {
       setUserAgent(ua);
       const share = vi.fn().mockResolvedValue(undefined);
+
       setShare(share);
       const { result } = setup();
 
@@ -423,6 +431,7 @@ describe('usePostCard - 링크 복사', () => {
   it('사용자가 공유 시트를 닫은 것은 실패로 알리지 않는다', async () => {
     setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)');
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
     setShare(
       vi.fn().mockRejectedValue(Object.assign(new Error('cancelled'), { name: 'AbortError' }))
     );
@@ -440,6 +449,7 @@ describe('usePostCard - 링크 복사', () => {
     setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)');
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     const failure = Object.assign(new Error('denied'), { name: 'NotAllowedError' });
+
     setShare(vi.fn().mockRejectedValue(failure));
     const { result } = setup();
 
@@ -770,6 +780,7 @@ describe('usePostCard - 카테고리 선택', () => {
     });
 
     const params = new URLSearchParams(result.current.location.search);
+
     expect(result.current.location.pathname).toBe('/post');
     expect(params.get('q')).toBe('@Frontend');
     expect(params.get('filter')).toBe('mine');
@@ -793,6 +804,7 @@ describe('usePostCard - 카테고리 선택', () => {
     });
 
     const params = new URLSearchParams(result.current.location.search);
+
     expect(result.current.location.pathname).toBe('/post');
     expect(params.get('q')).toBe('@C# 개발');
     expect(params.has('folder')).toBe(false);

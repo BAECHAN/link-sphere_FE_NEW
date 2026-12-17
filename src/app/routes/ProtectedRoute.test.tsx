@@ -43,6 +43,7 @@ function makeToken(expSecondsFromNow: number): string {
   const exp = Math.floor(Date.now() / 1000) + expSecondsFromNow;
   const header = btoa(JSON.stringify({ alg: 'none' }));
   const body = btoa(JSON.stringify({ exp }));
+
   return `${header}.${body}.sig`;
 }
 
@@ -50,6 +51,7 @@ function makeToken(expSecondsFromNow: number): string {
 function PostRootProbe() {
   const location = useLocation();
   const state = location.state as { loginDialogOpen?: boolean } | null;
+
   return (
     <div>
       <div data-testid="post-root">post-root</div>
@@ -60,6 +62,7 @@ function PostRootProbe() {
 
 function renderProtectedRoute(initialEntries: string[] = ['/bookmark']) {
   const queryClient = createTestQueryClient();
+
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={initialEntries}>
@@ -77,6 +80,7 @@ function renderProtectedRoute(initialEntries: string[] = ['/bookmark']) {
       </MemoryRouter>
     </QueryClientProvider>
   );
+
   return queryClient;
 }
 
@@ -187,9 +191,11 @@ describe('ProtectedRoute', () => {
     // 부작용까지 생겼던 것도 계기). 이 테스트는 그 제거 이후에도 이 결론이 유지되는지
     // 지키는 회귀 가드다.
     let requested = 0;
+
     server.use(
       http.post(url(API_ENDPOINTS.auth.refresh), () => {
         requested += 1;
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: { accessToken: 'refreshed-token' }, timestamp: '' },
           { status: 200 }
@@ -197,6 +203,7 @@ describe('ProtectedRoute', () => {
       })
     );
     const expiredToken = makeToken(-10);
+
     useAuthStore.getState().setAuth(expiredToken);
     useAuthStore.getState().setAuthResolved(true);
 
@@ -288,6 +295,7 @@ function renderSignedOutInPlaceRoute({
     ],
     { initialEntries: ['/bookmark'] }
   );
+
   // RouterProvider.tsx처럼 라우터 구독으로 표시를 내린다 - 이 구독은 새 위치가 커밋되기 전에 불린다
   RouterEvents.setSource(router);
   RouterEvents.onNavigate((location) => AuthUtil.leaveSignedOutInPlace(location.pathname));
@@ -367,6 +375,7 @@ describe('ProtectedRoute - 로그인이 풀린 채 그 화면에 둠', () => {
 
   it('쓰는 중이 아니면 로그인 없이 창을 닫았을 때 피드로 보낸다', async () => {
     const router = renderSignedOutInPlaceRoute({ isWriting: false });
+
     await expireInPlace(router);
 
     await closeSignInDialog(router);
@@ -382,6 +391,7 @@ describe('ProtectedRoute - 로그인이 풀린 채 그 화면에 둠', () => {
       isWriting: false,
       pageSuspendsOnSignInDialogEntry: true,
     });
+
     await expireInPlace(router);
 
     // 라우터는 창 칸에 가 있지만 페이지는 아직 이전 위치로 그려져 있다
@@ -395,6 +405,7 @@ describe('ProtectedRoute - 로그인이 풀린 채 그 화면에 둠', () => {
 
   it('쓰는 중이면 이탈 확인창이 막고, 취소를 고르면 로그아웃 상태로 그 자리에 남는다 - 다시 묻거나 창을 다시 열지 않는다', async () => {
     const router = renderSignedOutInPlaceRoute({ isWriting: true });
+
     await expireInPlace(router);
 
     await closeSignInDialog(router);
@@ -422,6 +433,7 @@ describe('ProtectedRoute - 로그인이 풀린 채 그 화면에 둠', () => {
 
   it('쓰는 중에 확인창에서 나가기를 고르면 피드로 간다', async () => {
     const router = renderSignedOutInPlaceRoute({ isWriting: true });
+
     await expireInPlace(router);
 
     await closeSignInDialog(router);
@@ -434,6 +446,7 @@ describe('ProtectedRoute - 로그인이 풀린 채 그 화면에 둠', () => {
 
   it('로그인 없이 다른 화면으로 가면 고른 화면에 도착한다 - 이전 화면이 떠나기 직전에 피드로 바꾸지 않는다', async () => {
     const router = renderSignedOutInPlaceRoute({ isWriting: false });
+
     await expireInPlace(router);
 
     fireEvent.click(screen.getByRole('link', { name: 'other-public' }));
@@ -445,6 +458,7 @@ describe('ProtectedRoute - 로그인이 풀린 채 그 화면에 둠', () => {
 
   it('쓰는 중에 다른 화면으로 가려다 나가기를 고르면 고른 화면에 도착한다', async () => {
     const router = renderSignedOutInPlaceRoute({ isWriting: true });
+
     await expireInPlace(router);
 
     fireEvent.click(screen.getByRole('link', { name: 'other-public' }));
@@ -457,6 +471,7 @@ describe('ProtectedRoute - 로그인이 풀린 채 그 화면에 둠', () => {
 
   it('창에서 다시 로그인하면 피드로 보내지 않고 그 화면에서 이어서 쓴다', async () => {
     const router = renderSignedOutInPlaceRoute({ isWriting: true });
+
     await expireInPlace(router);
 
     // 로그인 성공 - useLoginDialog가 setAuth를 본 뒤 창을 닫는다

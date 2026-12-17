@@ -122,6 +122,7 @@ async function measureRun(listed) {
   if (e2e) {
     const mainStep = e2e.steps.find((step) => step.name === MAIN_STEP);
     const repeatStep = e2e.steps.find((step) => step.name === REPEAT_STEP);
+
     Object.assign(row, {
       mainConclusion: mainStep?.conclusion ?? null,
       repeatConclusion: repeatStep?.conclusion ?? null,
@@ -147,6 +148,7 @@ async function measureAll(listedRuns) {
       rows.push(await measureRun(queue.shift()));
     }
   });
+
   await Promise.all(workers);
 
   return rows.sort((a, b) => a.createdAt.localeCompare(b.createdAt));

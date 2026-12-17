@@ -26,6 +26,7 @@ test('댓글이 0개인 글을 탭하면 댓글 응답을 기다리지 않고 �
   const commentsReleased = new Promise<void>((resolve) => {
     releaseComments = resolve;
   });
+
   await page.route(
     (url) => /^\/api\/post\/[^/]+\/comment$/.test(url.pathname),
     async (route) => {

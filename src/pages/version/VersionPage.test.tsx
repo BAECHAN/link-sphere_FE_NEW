@@ -78,6 +78,7 @@ describe('VersionPage', () => {
     });
 
     const compareLink = screen.getByText(TEXTS.version.viewChanges);
+
     expect(compareLink).toHaveAttribute(
       'href',
       `https://github.com/BAECHAN/link-sphere_FE_NEW/compare/${BUILD_INFO.sha}...deadbeef1234567890`

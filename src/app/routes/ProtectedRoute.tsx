@@ -79,6 +79,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   // 렌더 중에 읽으므로 ref가 아니라 state로 들고, 렌더 중에 맞춘다
   // (https://react.dev/reference/eslint-plugin-react-hooks/lints/refs)
   const [hasBeenAuthenticated, setHasBeenAuthenticated] = useState(isAuthenticated);
+
   if (isAuthenticated && !hasBeenAuthenticated) {
     setHasBeenAuthenticated(true);
   }
@@ -86,11 +87,13 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   // 비로그인 접근 시도일 때만: 로그인 페이지로 튕기지 않고 공개 피드를 배경으로
   // 두고 로그인 모달을 띄운다. 로그인 성공 시 원래 페이지로 복귀.
   const intendedPath = location.pathname + location.search;
+
   useEffect(
     function setLoginCallbackWhenUnauthenticated() {
       if (!isAuthResolved || isAuthenticated || hasBeenAuthenticated || isSignedOutInPlace) {
         return;
       }
+
       setLoginOnSuccess(() => navigate(intendedPath, { replace: true }));
     },
     [
@@ -116,6 +119,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
       if (isAuthenticated || !isSignedOutInPlace) {
         signInDialogShownRef.current = false;
         leftForFeedRef.current = false;
+
         return;
       }
 
@@ -125,6 +129,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
       if (signInDialogOnScreen === 'open') {
         signInDialogShownRef.current = true;
+
         return;
       }
 

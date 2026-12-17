@@ -301,6 +301,7 @@ describe('useCreatePost - 저장 중 이탈', () => {
 
   it('"취소"로 머문 뒤 등록이 성공하면 피드로 가고 새 글이 목록 맨 앞에 있다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
+
     queryClient.setQueryData(postKeys.list(), {
       pages: [{ content: [mockPost], nextCursor: null }],
       pageParams: [null],
@@ -319,6 +320,7 @@ describe('useCreatePost - 저장 중 이탈', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe(ROUTES_PATHS.POST.ROOT));
     const cached = queryClient.getQueryData<{ pages: { content: Post[] }[] }>(postKeys.list());
+
     expect(cached?.pages[0]?.content.map((post) => post.id)).toEqual([newPost.id, mockPost.id]);
   });
 

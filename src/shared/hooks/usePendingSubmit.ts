@@ -26,6 +26,7 @@ export function usePendingSubmit(key: string, isPending: boolean, texts: LeaveCo
       } else {
         markSettled(key);
       }
+
       return () => markSettled(key);
     },
     [key, isPending, texts, markPending, markSettled]

@@ -37,11 +37,13 @@ async function startQueuedPair(client: QueryClient) {
   );
   const queued = build((_variables, context) => {
     assertMutationAuthEpochUnchanged(context);
+
     return send();
   });
 
   const firstResult = first.execute(undefined);
   const queuedResult = queued.execute(undefined);
+
   await vi.waitFor(() => expect(finishFirst).toBeTypeOf('function'));
 
   return { firstResult, queuedResult, queued, send, finishFirst };
@@ -56,6 +58,7 @@ describe('mutation 인증 세대 확인 (줄 서 있던 mutation)', () => {
     AuthEpochUtil.markLogin();
     const { firstResult, queuedResult, queued, send, finishFirst } =
       await startQueuedPair(createClient());
+
     expect(queued.state.isPaused).toBe(true);
 
     // 다른 탭에서 다른 계정으로 로그인했다

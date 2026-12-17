@@ -17,6 +17,7 @@ export function useGoBack(fallbackPath: string) {
     if (location.key === 'default') {
       // replace: 폼 엔트리를 fallback으로 대체 → 이후 뒤로가기가 폼으로 돌아가지 않음
       navigate(fallbackPath, { replace: true });
+
       return;
     }
 

@@ -15,6 +15,7 @@ export function useRecentSearches() {
 
   const addRecentSearch = (query: string) => {
     const trimmed = query.trim();
+
     if (!trimmed) {
       return;
     }

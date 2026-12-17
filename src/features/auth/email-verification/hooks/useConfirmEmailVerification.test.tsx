@@ -42,9 +42,11 @@ describe('useConfirmEmailVerification', () => {
 
   it('StrictMode(개발 모드)에서도 요청은 한 번만 나가고 결과가 화면 상태에 반영된다', async () => {
     let requestCount = 0;
+
     server.use(
       http.post(url(API_ENDPOINTS.auth.emailVerificationConfirm), () => {
         requestCount += 1;
+
         return HttpResponse.json({ status: 200, message: 'ok', data: null, timestamp: '' });
       })
     );

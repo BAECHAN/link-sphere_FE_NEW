@@ -47,19 +47,23 @@ export function usePullToRefresh({
 
       const handleTouchStart = (e: TouchEvent) => {
         const touch = e.touches[0];
+
         startYRef.current = touch && window.scrollY <= 0 ? touch.clientY : null;
       };
 
       const handleTouchMove = (e: TouchEvent) => {
         const touch = e.touches[0];
+
         if (startYRef.current === null || !touch) {
           return;
         }
 
         const deltaY = touch.clientY - startYRef.current;
+
         if (deltaY <= 0) {
           setIsPulling(false);
           updatePull(0);
+
           return;
         }
 

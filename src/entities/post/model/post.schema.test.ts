@@ -10,6 +10,7 @@ describe('createPostSchema', () => {
       bookmark: false,
       folderIds: [],
     });
+
     expect(result.success).toBe(true);
   });
 
@@ -18,6 +19,7 @@ describe('createPostSchema', () => {
       url: 'not-a-url',
       isPrivate: false,
     });
+
     expect(result.success).toBe(false);
 
     if (!result.success) {
@@ -39,6 +41,7 @@ describe('createPostSchema', () => {
       bookmark: false,
       folderIds: [],
     });
+
     expect(result.success).toBe(false);
 
     if (!result.success) {
@@ -55,12 +58,14 @@ describe('createPostSchema', () => {
         bookmark: false,
         folderIds: [],
       });
+
       expect(result.success).toBe(true);
     }
   );
 
   it('isPrivate가 없으면 파싱에 실패한다', () => {
     const result = createPostSchema.safeParse({ url: 'https://example.com' });
+
     expect(result.success).toBe(false);
   });
 
@@ -72,6 +77,7 @@ describe('createPostSchema', () => {
       bookmark: false,
       folderIds: [],
     });
+
     expect(result.success).toBe(true);
   });
 
@@ -80,6 +86,7 @@ describe('createPostSchema', () => {
       url: 'https://example.com',
       isPrivate: false,
     });
+
     expect(result.success).toBe(false);
   });
 
@@ -90,6 +97,7 @@ describe('createPostSchema', () => {
       bookmark: true,
       folderIds: ['folder-uuid-1', 'folder-uuid-2'],
     });
+
     expect(result.success).toBe(true);
   });
 });
@@ -101,6 +109,7 @@ describe('updatePostSchema', () => {
       title: 'Updated Title',
       isPrivate: false,
     });
+
     expect(result.success).toBe(true);
   });
 
@@ -110,6 +119,7 @@ describe('updatePostSchema', () => {
       title: '',
       isPrivate: false,
     });
+
     expect(result.success).toBe(true);
   });
 
@@ -119,6 +129,7 @@ describe('updatePostSchema', () => {
       title: 'Updated Title',
       isPrivate: false,
     });
+
     expect(result.success).toBe(false);
   });
 
@@ -128,6 +139,7 @@ describe('updatePostSchema', () => {
       title: 'Updated Title',
       isPrivate: false,
     });
+
     expect(result.success).toBe(false);
 
     if (!result.success) {

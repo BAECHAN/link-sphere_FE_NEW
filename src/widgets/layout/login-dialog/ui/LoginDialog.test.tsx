@@ -55,6 +55,7 @@ describe('LoginDialog', () => {
     const pendingAction = vi.fn(() => {
       expect(isOnLoginDialogEntry(router)).toBe(false);
     });
+
     useLoginDialogStore.getState().setPendingAction(pendingAction);
     const { router } = renderOpenDialog();
 
@@ -68,6 +69,7 @@ describe('LoginDialog', () => {
 
   it('취소(ESC)로 닫히면 pendingAction을 실행하지 않고 버린다', async () => {
     const pendingAction = vi.fn();
+
     useLoginDialogStore.getState().setPendingAction(pendingAction);
     const user = userEvent.setup();
     const { router } = renderOpenDialog();
@@ -82,6 +84,7 @@ describe('LoginDialog', () => {
   it('onSuccess가 있으면 그 분기만 타고 pendingAction은 건드리지 않는다', () => {
     const onSuccess = vi.fn();
     const pendingAction = vi.fn();
+
     useLoginDialogStore.getState().setOnSuccess(onSuccess);
     useLoginDialogStore.getState().setPendingAction(pendingAction);
     renderOpenDialog();

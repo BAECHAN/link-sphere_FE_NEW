@@ -70,6 +70,7 @@ describe('PostDetailPage - 삭제·비공개 포스트(404)', () => {
   it('목록으로 링크를 누르면 포스트 목록으로 이동한다', async () => {
     mockPostDetailNotFound();
     const user = userEvent.setup();
+
     renderPostDetail();
 
     await user.click(await screen.findByRole('link', { name: TEXTS.post.detail.backToList }));
@@ -83,6 +84,7 @@ describe('PostDetailPage - 탭 제목', () => {
   it('글 제목을 탭 제목으로 쓰고, 상세를 떠나면 원래 제목으로 되돌린다', async () => {
     document.title = 'Link Sphere';
     const user = userEvent.setup();
+
     // renderWithProviders에는 TooltipProvider가 없다 - 카드의 TooltipWrapper가 요구해 직접 감싼다
     renderWithProviders(
       <TooltipProvider>
@@ -122,6 +124,7 @@ describe('PostDetailPage - 탭 제목', () => {
       )
     );
     const user = userEvent.setup();
+
     renderWithProviders(
       <TooltipProvider>
         <Routes>
@@ -198,6 +201,7 @@ describe('PostDetailPage - 조회 실패 뒤 다른 글로 이동', () => {
       })
     );
     const user = userEvent.setup();
+
     renderWithProviders(
       <TooltipProvider>
         <Routes>
@@ -249,6 +253,7 @@ describe('PostDetailPage - 조회 실패 뒤 다른 글로 이동', () => {
       })
     );
     const user = userEvent.setup();
+
     renderWithProviders(
       <TooltipProvider>
         <Routes>

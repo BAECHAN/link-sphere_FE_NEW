@@ -10,6 +10,7 @@ const Card = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
     <div ref={ref} className={cn('flex flex-col', CARD_RECIPE.root.base, className)} {...props} />
   )
 );
+
 Card.displayName = 'Card';
 
 const CardHeader = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -26,6 +27,7 @@ const CardHeader = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
     />
   )
 );
+
 CardHeader.displayName = 'CardHeader';
 
 const CardTitle = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -38,6 +40,7 @@ const CardTitle = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement
     />
   )
 );
+
 CardTitle.displayName = 'CardTitle';
 
 const CardDescription = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -50,6 +53,7 @@ const CardDescription = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivE
     />
   )
 );
+
 CardDescription.displayName = 'CardDescription';
 
 const CardAction = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -62,6 +66,7 @@ const CardAction = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
     />
   )
 );
+
 CardAction.displayName = 'CardAction';
 
 const CardContent = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -74,6 +79,7 @@ const CardContent = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEleme
     />
   )
 );
+
 CardContent.displayName = 'CardContent';
 
 const CardFooter = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -86,6 +92,7 @@ const CardFooter = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
     />
   )
 );
+
 CardFooter.displayName = 'CardFooter';
 
 export { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };

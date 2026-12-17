@@ -47,11 +47,13 @@ export function loadVirtualSnapshot(
 ): VirtualSnapshot | null {
   try {
     const raw = sessionStorage.getItem(virtualListSnapshotKey(listId, locationKey));
+
     if (!raw) {
       return null;
     }
 
     const parsed = JSON.parse(raw) as VirtualSnapshot;
+
     if (parsed.count !== count) {
       return null;
     }
@@ -71,6 +73,7 @@ function trackAndPruneIndex(key: string): void {
 
   while (next.length > MAX_SNAPSHOTS) {
     const oldest = next.shift();
+
     if (oldest) {
       sessionStorage.removeItem(oldest);
     }

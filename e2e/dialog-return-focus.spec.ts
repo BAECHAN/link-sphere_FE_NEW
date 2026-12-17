@@ -74,6 +74,7 @@ test.describe('창을 닫은 뒤의 초점 — 로그인 상태', () => {
   }) => {
     await openDetail(page);
     const textarea = page.getByPlaceholder(TEXTS.comment.form.commentPlaceholder);
+
     await textarea.click();
     await page.keyboard.type('before');
 
@@ -94,6 +95,7 @@ test.describe('창을 닫은 뒤의 초점 — 로그인 상태', () => {
 
     await openWithKeyboard(page, menuButton);
     const deleteItem = page.getByRole('menuitem', { name: TEXTS.buttons.delete });
+
     await expect(deleteItem).toBeVisible();
     await openWithKeyboard(page, deleteItem);
     await closeWithEscape(page, page.getByRole('alertdialog'));
@@ -121,6 +123,7 @@ test.describe('창을 닫은 뒤의 초점 — 로그인 상태', () => {
     const viewer = page.getByRole('dialog');
     const next = viewer.getByRole('button', { name: TEXTS.ariaLabels.imageViewerNext });
     const prev = viewer.getByRole('button', { name: TEXTS.ariaLabels.imageViewerPrev });
+
     await expect(next).toBeFocused();
 
     // 열린 직후의 클릭은 무시되므로(dialog.tsx) 넘어갈 때까지 다시 누른다

@@ -18,6 +18,7 @@ Object.defineProperty(window, 'location', {
 // 잡는다 - 화면에 그려 두고 읽는다
 function TestComponent() {
   const shouldReload = useNewVersionReload();
+
   return <div data-testid="should-reload">{String(shouldReload)}</div>;
 }
 
@@ -29,7 +30,9 @@ const routes: RouteObject[] = [{ path: '*', element: <TestComponent /> }];
 
 function renderAtPath(initialPath: string) {
   const router = createMemoryRouter(routes, { initialEntries: [initialPath] });
+
   render(<RouterProvider router={router} />);
+
   return router;
 }
 

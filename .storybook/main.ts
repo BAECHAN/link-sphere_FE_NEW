@@ -43,6 +43,7 @@ const config: StorybookConfig = {
         '@': path.resolve(__dirname, '../src'),
       };
     }
+
     return config;
   },
 };

@@ -22,6 +22,7 @@ const navigateSpy = vi.fn();
 
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();
+
   return { ...actual, useNavigate: () => navigateSpy };
 });
 
@@ -62,6 +63,7 @@ describe('useCreatePost', () => {
   it('실패 뒤 그대로 다시 누르면 같은 키이고, 입력을 고치면 새 키다', async () => {
     sessionStorage.clear();
     const received: (string | null)[] = [];
+
     server.use(
       http.post(url(API_ENDPOINTS.post.base), ({ request }) => {
         received.push(request.headers.get(IDEMPOTENCY_KEY_HEADER));
@@ -123,6 +125,7 @@ describe('useCreatePost', () => {
 
   it('URL 칸에 공유 문구를 넣으면 나눈 URL과 제목으로 등록 요청을 보낸다', async () => {
     let body: unknown;
+
     server.use(
       http.post(url(API_ENDPOINTS.post.base), async ({ request }) => {
         body = await request.json();
@@ -193,9 +196,11 @@ describe('useCreatePost', () => {
     // 로그인 창을 닫고 그대로 누른 경우 - 댓글·답글 등록과 같은 창이 다시 뜨고, 입력은 그대로 남는다
     const dialogSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
     let requestCount = 0;
+
     server.use(
       http.post(url(API_ENDPOINTS.post.base), () => {
         requestCount += 1;
+
         return HttpResponse.json({ status: 200, message: 'ok', data: null });
       })
     );
@@ -222,6 +227,7 @@ describe('useCreatePost', () => {
   it('등록하는 사이 로그인이 만료되면 입력을 남기고 저장하지 못했다는 안내를 띄운다', async () => {
     // 만료 정리(AuthUtil.applySessionExpired)가 여는 로그인 창의 이동은 여기서 막는다
     const dialogSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
+
     server.use(
       http.post(url(API_ENDPOINTS.post.base), () =>
         HttpResponse.json(
@@ -289,6 +295,7 @@ describe('useCreatePost', () => {
 
     it('그대로 등록하면 넘겨 온 폴더로 북마크하는 요청을 보낸다', async () => {
       let body: unknown;
+
       server.use(
         http.post(url(API_ENDPOINTS.post.base), async ({ request }) => {
           body = await request.json();
