@@ -1,4 +1,7 @@
 ### 2026-12-17 (FE)
+- 문서 내 파일명과 실제 파일 간의 매칭 검증을 수행하는 CI 자동화 로직 추가 ([#763](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/763))
+
+### 2026-12-17 (FE)
 - 공용 UI 컴포넌트 생명주기 관리 프로세스 도입 및 폐기(Deprecation) 검증 로직 구현
 로그:
 - docs(ui): 공용 UI 부품을 들이고 없애는 순서를 정하고 폐기 표시를 검사함 ([#762](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/762))
