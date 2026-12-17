@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-17
+
+2026-11-16부터 2026-12-16까지 병합된 변경이다. 그 전 변경은 v0.21.0에 있다. 두 버전으로 나눈 이유도 거기에 적었다.
+
 ### Added
 
 - `bookmark` 폴더가 9개 이상이면 저장 창·사이드바에서 폴더 이름으로 검색
@@ -4472,7 +4476,8 @@ BE API 의존: 댓글 생성/답글/수정 요청 바디가 `multipart/form-data
   `PostResponse.userInteractions.bookmarkFolderId` 필요
 - 드래그앤드랍 · 다중 선택 · 폴더 공유는 차후 별도 작업
 
-[Unreleased]: https://github.com/BAECHAN/link-sphere_FE_NEW/compare/v0.21.0...HEAD
+[Unreleased]: https://github.com/BAECHAN/link-sphere_FE_NEW/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/BAECHAN/link-sphere_FE_NEW/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/BAECHAN/link-sphere_FE_NEW/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/BAECHAN/link-sphere_FE_NEW/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/BAECHAN/link-sphere_FE_NEW/compare/v0.18.0...v0.19.0
