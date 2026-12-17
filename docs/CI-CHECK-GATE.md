@@ -7,7 +7,7 @@
 > **읽고 나면**: `pnpm check`가 실제로 어느 시점에 도는지, ignore 패턴을 추가하거나
 > PR 게이트에 스텝을 더할 때 어디를 고치면 되는지 안다.
 >
-> **마지막 검토**: 2026-12-17 (§6 표의 "공용 UI 부품 문서 확인" 줄, §7 표의 "문서-코드 참조 검사 규칙 추가·수정" 줄, §9.10만. 2026-12-16에는 §6·§7 표의 "공용 UI changeset 확인"·"공용 UI 부품 문서 확인" 줄, §6 e2e job의 Storybook 테스트와 화면 접근성 검사만. 그 전 검토는 2026-12-07)
+> **마지막 검토**: 2026-12-17 (§6 표의 "공용 UI 부품 문서 확인" 줄, §7 표의 "문서-코드 참조 검사 규칙 추가·수정"·"빌드 환경 변수 추가·필수 여부 변경" 줄, §9.10만. 2026-12-16에는 §6·§7 표의 "공용 UI changeset 확인"·"공용 UI 부품 문서 확인" 줄, §6 e2e job의 Storybook 테스트와 화면 접근성 검사만. 그 전 검토는 2026-12-07)
 
 ## 1. 쉬운 설명
 
@@ -158,6 +158,7 @@ ignore 패턴(`'dist/**/*'`, 루트 상대 경로)에 안 걸려서 그대로 �
 | ignore 패턴 추가·수정              | `eslint.config.js`의 전역 `ignores` 블록(ESLint), `.prettierignore`(Prettier — 별도 파일, ESLint와 문법 공유 안 함)                                                                                                                                                                                                   |
 | PR 게이트에 검사 스텝 추가         | `.github/workflows/ci.yml` — 새 `uses:`는 태그가 아니라 커밋 SHA로 고정하고 버전은 같은 줄 주석으로 단다(`docs/DEPLOY.md` "액션 버전 관리", 갱신은 `.github/dependabot.yml`)                                                                                                                                          |
 | 배포 게이트에 검사 스텝 추가       | `.github/workflows/deploy.yml`의 "Type check, lint & format check" 스텝                                                                                                                                                                                                                                               |
+| 빌드 환경 변수 추가·필수 여부 변경 | `src/vite-env.d.ts`(`?`가 없으면 필수), `deploy.yml` Build 스텝의 `env`. 값은 배포 때 `scripts/check-build-env.js`가 본다(`docs/DEPLOY.md` "빌드에 넣는 환경 변수")                                                                                                                                                   |
 | Node 버전 변경                     | `.nvmrc` — `ci.yml`·`deploy.yml` 등 워크플로가 모두 `node-version-file`로 그 값을 읽는다. 24 미만으로 낮출 때는 `package.json`의 `engines.node`(`>=24`, `.npmrc`의 `engine-strict=true`로 강제)도 함께 고친다                                                                                                         |
 | `--max-warnings` 임계값 변경       | `package.json`의 `lint`·`lint:fix` 스크립트와 `lint-staged` 설정                                                                                                                                                                                                                                                      |
 | 커밋·push 전 검사 내용 바꾸기      | `.husky/scripts/pre-commit`·`.husky/scripts/pre-push` — `.husky/pre-commit`·`pre-push`는 지금 워크트리의 스크립트로 넘기는 중계라 고치지 않는다(§9.7)                                                                                                                                                                 |

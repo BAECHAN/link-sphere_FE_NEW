@@ -1,5 +1,12 @@
 /// <reference types="vite/client" />
 
+// 아래에 선언하지 않은 import.meta.env 이름을 쓰면 타입 오류가 난다(https://vite.dev/guide/env-and-mode)
+interface ViteTypeOptions {
+  strictImportMetaEnv: unknown;
+}
+
+// `?`가 없으면 운영 배포에 꼭 필요한 값이다 - 비어 있으면 배포가 멈춘다(scripts/check-build-env.js). 없어도 되는 값에만
+// `?`를 붙인다. VITE_API_BASE_URL은 운영에서 일부러 넣지 않는다(api.ts가 '/api'를 쓴다)
 interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string;
   readonly VITE_FIREBASE_API_KEY: string;

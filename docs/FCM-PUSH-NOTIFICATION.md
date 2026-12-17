@@ -7,7 +7,7 @@
 > **읽고 나면**: 토큰 등록/해제부터 알림 클릭 시 딥링크까지 전체 경로를 이해하고,
 > 새 알림 타입을 추가하거나 배포 관련 문제를 진단할 수 있다.
 >
-> **마지막 검토**: 2026-10-27
+> **마지막 검토**: 2026-12-17 (§5 "배포 설정"의 FE 환경변수만. 그 전 검토는 2026-10-27)
 
 댓글·답글 작성 시 포스트 작성자 또는 원댓글 작성자에게 FCM(Firebase Cloud
 Messaging) 푸시 알림을 전송하는 기능의 전체 구현 내역과 운영 중 마주친 삽질
@@ -556,7 +556,8 @@ DO UPDATE`로 upsert한다 - 같은 토큰이 이미 있으면(기기 재사용�
 | `VITE_FIREBASE_APP_ID`              | Firebase App ID                                                                         |
 | `VITE_FIREBASE_VAPID_KEY`           | Web Push VAPID 키(§12 용어 사전) — Firebase Console > Cloud Messaging > Web Push 인증서 |
 
-GitHub Actions에서는 `secrets.*`로 주입한다(`.github/workflows/deploy.yml` 참고).
+GitHub Actions에서는 `secrets.*`로 주입한다(`.github/workflows/deploy.yml` 참고). 하나라도 비면 배포가 빌드 전에 멈춘다
+([DEPLOY.md](./DEPLOY.md) "빌드에 넣는 환경 변수").
 
 **BE 환경변수/설정** — `application.yml`의 `firebase.service-account-key-path:
 classpath:firebase-service-account.json`. 키 파일은 Firebase Console > 프로젝트
