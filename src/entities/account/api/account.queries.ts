@@ -185,7 +185,7 @@ export const useDeleteAccountMutation = () => {
       }
 
       if (error instanceof ApiError && error.code === SERVER_ERROR_CODE.INVALID_CREDENTIALS) {
-        toast.error(TEXTS.messages.error.currentPasswordMismatch);
+        toast.error(ErrorUtil.resolvePasswordMismatchMessage(error, { signedIn: true }));
       } else if (error instanceof ApiError && error.code === SERVER_ERROR_CODE.ACCESS_DENIED) {
         // 데모 계정처럼 탈퇴 권한이 없는 역할(BE MemberRole)
         toast.error(TEXTS.messages.error.accessDenied);

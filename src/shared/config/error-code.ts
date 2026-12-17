@@ -11,6 +11,10 @@ export const SERVER_ERROR_CODE = {
   SESSION_MISMATCH: 'SESSION_MISMATCH',
   // 비밀번호 변경·회원 탈퇴 시 현재 비밀번호 재확인 실패(BE InvalidCredentialsException)
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  // 비밀번호를 연속 5번 틀려 잠김(429) - 시간이 지나도 풀리지 않고 비밀번호를 새로 정해야 풀린다. Retry-After가 없다
+  PASSWORD_LOCKED: 'PASSWORD_LOCKED',
+  // 새로 정하는 비밀번호가 추측하기 쉬움(가입·변경·재설정, 400)
+  WEAK_PASSWORD: 'WEAK_PASSWORD',
   // 비밀번호재설정·이메일인증 토큰 전용(위 INVALID_REFRESH_TOKEN과 별개 - BE
   // InvalidActionTokenException 참고)
   INVALID_ACTION_TOKEN: 'INVALID_ACTION_TOKEN',

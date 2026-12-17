@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { installCatchAll } from './mocks/catch-all';
-import { mockLoginSuccess, mockLoginFailure, mockLoginRateLimited } from './mocks/auth.mock';
+import {
+  mockLoginSuccess,
+  mockLoginFailure,
+  mockLoginLocked,
+  mockLoginRateLimited,
+} from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockPostList } from './mocks/post.mock';
@@ -65,7 +70,28 @@ test.describe('로그인 폼 제출', () => {
     await expect(page).toHaveURL(/\/auth\/login$/);
   });
 
-  test('비밀번호를 여러 번 틀려 막히면 막힌 이유와 남은 시간을 알린다', async ({ page }) => {
+  test('비밀번호가 틀릴 때마다 몇 번째인지 알리고, 잠기면 비밀번호 찾기로 갈 수 있다', async ({
+    page,
+  }) => {
+    await mockLoginFailure(page, 'wrong password', { failedAttempts: 4, maxAttempts: 5 });
+
+    await page.goto('/auth/login');
+    await page.getByLabel(`${TEXTS.labels.email}*`, { exact: true }).fill('test@example.com');
+    await page.getByLabel(`${TEXTS.labels.password}*`, { exact: true }).fill(VALID_PASSWORD);
+    await page.getByRole('button', { name: TEXTS.auth.login.signIn }).click();
+    await expect(page.getByText(TEXTS.messages.error.loginFailedWithAttempts(4, 5))).toBeVisible();
+
+    await mockLoginLocked(page, 5);
+    await page.getByRole('button', { name: TEXTS.auth.login.signIn }).click();
+    await expect(page.getByText(TEXTS.messages.error.loginLocked(5))).toBeVisible();
+
+    await page.getByRole('link', { name: TEXTS.auth.login.forgotPassword }).click();
+    await expect(page).toHaveURL(/\/auth\/forgot-password$/);
+  });
+
+  test('같은 네트워크에서 로그인 시도가 많아 막히면 이유와 남은 시간을 알린다', async ({
+    page,
+  }) => {
     await mockLoginRateLimited(page, 600);
 
     await page.goto('/auth/login');

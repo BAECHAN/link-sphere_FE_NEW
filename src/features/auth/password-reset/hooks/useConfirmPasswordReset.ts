@@ -40,6 +40,8 @@ export function useConfirmPasswordReset() {
       // 만료·사용된 링크는 다시 눌러도 같은 거절만 받는다 - 폼 대신 새 링크를 요청하는 카드로 바꾼다
       if (error instanceof ApiError && error.code === SERVER_ERROR_CODE.INVALID_ACTION_TOKEN) {
         setRejectedToken(data.token);
+      } else if (error instanceof ApiError && error.code === SERVER_ERROR_CODE.WEAK_PASSWORD) {
+        passwordFeedback.markWeakPassword();
       }
     }
   };

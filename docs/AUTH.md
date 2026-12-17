@@ -3,7 +3,7 @@
 > 독립 기능 문서(서사형)입니다.
 > 대상 독자: 이 레포의 인증 코드를 처음 보거나, 인증 관련 화면/코드에서 이상한 동작을 발견해 원인을 추적해야 하는 개발자(AI 에이전트 포함).
 > 읽고 나면: 로그인부터 로그아웃까지 상태가 어디에 저장되고 언제 사라지는지, 만료된 토큰이 왜 서로 다른 두 곳에서 두 번 처리되는지, 그중 어느 쪽이 실제 보안 경계인지, 그리고 로그인한 사람도 글을 못 쓸 때가 있는 이유를 설명할 수 있게 됩니다. 비밀번호를 새로 만드는 폼이 입력 중에 언제 무엇을 보여주는지와 비밀번호 칸에서 붙여넣기를 막지 않는 이유(§8-G), 로그인이 만료되거나 다른 탭에서 로그아웃해도 쓰던 화면에 남는 방식(§8-I)도 여기서 다룹니다.
-> **마지막 검토**: 2026-12-17 (§8-K "비밀번호를 여러 번 틀려 막혔을 때"와 §11 항목 7만 더하고 고침. 그 전 검토는 2026-11-24)
+> **마지막 검토**: 2026-12-17 (§8-G의 정책 문단과 줄 번호, §8-K "비밀번호를 여러 번 틀려 잠겼을 때", §8-L "쉬운 비밀번호 막기", §11 항목 7만 고치고 더함. 그 전 검토는 2026-11-24)
 
 ---
 
@@ -854,9 +854,9 @@ FE가 하는 일은 거절 안내뿐입니다. 세 mutation이 `manualErrorHandl
   가능"과 같은 톤), 불일치는 늦게 — 확인 칸 글자 수가 비밀번호만큼 되거나 칸을 벗어나야
   빨강이 됩니다.
 
-비밀번호 정책 자체(조합 규칙·8~64자·출력 가능 ASCII만)는 바뀌지 않았습니다 —
-`auth.schema.ts:9-13`와 BE `member/MemberDTO.kt`(가입 `SignupRequest`)·`auth/AuthDTO.kt`(변경·재설정
-요청) 그대로입니다. 조합 규칙 정규식·메시지 본체는 2026-11-02(BE #152)부터 BE `member/PasswordPattern.kt`에 있고, 두 DTO는
+조합 규칙·8~64자·출력 가능 ASCII만이라는 정책은 이때 바뀌지 않았습니다 — `auth.schema.ts`의 `passwordValidationSchema`와 BE
+`member/MemberDTO.kt`(가입 `SignupRequest`)·`auth/AuthDTO.kt`(변경·재설정 요청) 그대로입니다. 2026-12-17에 쉬운 비밀번호를 막는
+규칙이 더해졌습니다(§8-L). 조합 규칙 정규식·메시지 본체는 2026-11-02(BE #152)부터 BE `member/PasswordPattern.kt`에 있고, 두 DTO는
 그 상수를 참조합니다.
 
 **구조**: 폼은 그대로 `mode: 'onSubmit'` + zodResolver입니다. RHF 에러는 제출 차단·첫 에러
@@ -864,13 +864,13 @@ FE가 하는 일은 거절 안내뿐입니다. 세 mutation이 `manualErrorHandl
 그립니다. 같은 에러가 두 번 뜨지 않도록 `FormInputPassword`의 `hideErrorMessage`로 FormField의
 에러 문구는 숨깁니다.
 
-| 역할            | 위치                                                                                                                                                                           |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 판정(순수 함수) | `src/entities/auth/utils/auth.util.ts`의 `PasswordUtil` — `checkRequirements`(`:25`), `findViolation`(`:35`), `resolveRequirementStates`(`:60`), `resolveConfirmStatus`(`:87`) |
-| 상태·연결(훅)   | `src/entities/auth/hooks/usePasswordFieldsFeedback.ts` — 확인 칸 포커스·latch(렌더 중 `setIsConfirmLatched` 조정), 비밀번호 칸의 `deps`(`passwordInputProps`)                  |
-| 표시            | `src/entities/auth/ui/PasswordRequirementList.tsx`, `src/entities/auth/ui/PasswordConfirmMessage.tsx`                                                                          |
-| shared 확장     | `packages/ui/src/elements/form/FormInputPassword.tsx`의 `register` `deps` 옵션, `packages/ui/src/elements/form/FormField.tsx:40`(`hideErrorMessage`)                           |
-| 길이 상수       | `src/entities/auth/config/auth.contract.ts`(BE와 같은 값, `auth.contract.test.ts`가 스펙과 대조)                                                                               |
+| 역할            | 위치                                                                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 판정(순수 함수) | `src/entities/auth/utils/auth.util.ts`의 `PasswordUtil` — `checkRequirements`(`:56`), `findViolation`(`:66`), `isWeak`(`:83`), `resolveRequirementStates`(`:109`), `resolveConfirmStatus`(`:136`) |
+| 상태·연결(훅)   | `src/entities/auth/hooks/usePasswordFieldsFeedback.ts` — 확인 칸 포커스·latch(렌더 중 `setIsConfirmLatched` 조정), 비밀번호 칸의 `deps`(`passwordInputProps`)                                     |
+| 표시            | `src/entities/auth/ui/PasswordRequirementList.tsx`, `src/entities/auth/ui/PasswordConfirmMessage.tsx`                                                                                             |
+| shared 확장     | `packages/ui/src/elements/form/FormInputPassword.tsx`의 `register` `deps` 옵션, `packages/ui/src/elements/form/FormField.tsx:40`(`hideErrorMessage`)                                              |
+| 길이 상수       | `src/entities/auth/config/auth.contract.ts`(BE와 같은 값, `auth.contract.test.ts`가 스펙과 대조)                                                                                                  |
 
 **확인 칸 판정**(`PasswordUtil.resolveConfirmStatus`, `auth.util.test.ts`의 표와 1:1):
 
@@ -1293,21 +1293,41 @@ flowchart TD
 
 입력 중인 프로필 폼은 재조회로 덮이지 않습니다 — 폼은 `hydratedRef`로 한 번만 채웁니다(`useUpdateAccount.ts`). 저장이 실패해 낙관적으로 쓴 닉네임이 되돌려지면 그 값을 다시 중복 확인합니다. 2026-11-05 전에는 이미 확인한 값으로 보고 요청하지 않아 "확인 중..."에 멈췄고 저장 버튼이 잠겨, 값을 고치기 전에는 다시 누를 수 없었습니다(응답 없음·500 모두).
 
-### 8-K. 비밀번호를 여러 번 틀려 막혔을 때
+### 8-K. 비밀번호를 여러 번 틀려 잠겼을 때
 
-로그인·비밀번호 변경·탈퇴는 비밀번호를 여러 번 틀리면 BE가 429로 막고, 남은 시간을 `Retry-After`(초)로 알려 줍니다. 화면은 `ErrorUtil.resolvePasswordLimitMessage(error)`로 막힌 이유와 남은 시간을 토스트로 안내합니다. 2026-12-17 전에는 로그인이 "로그인에 실패했어요."만 보여줘 비밀번호가 틀린 것인지 막힌 것인지 알 수 없었습니다.
+로그인·비밀번호 변경·탈퇴는 비밀번호를 **연속 5번** 틀리면 BE가 잠급니다. 시간이 지나도 풀리지 않고, 비밀번호 찾기 메일로 본인을 확인하고 새로 정해야 풀립니다. 화면은 틀릴 때마다 몇 번째인지 알려 잠기기 전에 조심할 수 있게 합니다(2026-12-17 사용자 결정, [계획](plans/2026-12-17-password-lockout-domestic.md)).
 
-| BE가 준 남은 시간     | 안내                                                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------ |
-| 1시간 미만            | "비밀번호 시도가 많아 잠시 막혔어요. 약 N분 뒤 다시 시도해주세요."                                           |
-| 1시간 이상(로그인)    | "비밀번호 시도가 많아 막혔어요. 약 N시간 뒤 다시 시도하거나 비밀번호 찾기로 새로 정해주세요."                |
-| 1시간 이상(변경·탈퇴) | "비밀번호 시도가 많아 막혔어요. 약 N시간 뒤 다시 시도하거나, 로그아웃한 뒤 비밀번호 찾기로 새로 정해주세요." |
-| 값이 없음             | 공용 "요청이 많아요" 문구(`TEXTS.messages.error.rateLimited`)                                                |
+| BE 응답                                                              | 로그인 안내                                                                       | 변경·탈퇴 안내                                                                         |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 401 + `failedAttempts: 2`·`maxAttempts: 5`                           | "아이디 또는 비밀번호가 일치하지 않아요. 5회 실패 시 로그인이 잠겨요. (2/5)"      | "현재 비밀번호가 일치하지 않아요. 5회 실패 시 비밀번호 변경과 탈퇴가 잠겨요. (2/5)"    |
+| 401, 횟수 없음(잠기지 않는 데모 계정)                                | "아이디 또는 비밀번호가 일치하지 않아요."                                         | "현재 비밀번호가 일치하지 않아요."                                                     |
+| 429 `PASSWORD_LOCKED`                                                | "비밀번호를 5회 틀려 로그인이 잠겼어요. 비밀번호 찾기로 새로 정하면 바로 풀려요." | "비밀번호를 5회 틀려 잠겼어요. 로그아웃한 뒤 비밀번호 찾기로 새로 정하면 바로 풀려요." |
+| 429 `RATE_LIMIT_EXCEEDED` + `Retry-After`(같은 네트워크의 시도 많음) | "비밀번호 시도가 많아 잠시 막혔어요. 약 N분 뒤 다시 시도해주세요."(분으로 올림)   | 해당 없음(IP로 세는 것은 로그인뿐)                                                     |
 
-- 남은 시간은 분으로 올림한 값으로 나눕니다(59분 1초부터는 "약 1시간"). 안내한 때에 맞춰 눌렀는데 아직 막혀 있으면 안 되기 때문입니다.
-- 1시간 이상은 하루 상한에 닿은 때입니다. 비밀번호 찾기로 새로 정하면 BE가 그 계정의 기록을 지워 바로 들어올 수 있어 그 길을 함께 알립니다.
-- 비밀번호 변경·탈퇴는 로그인한 채 쓰는데, 비밀번호 찾기 화면은 로그인한 사람을 돌려보냅니다(`AppRoutes.tsx`의 `GuestGuard`). 그래서 이 두 화면은 `signedIn`을 넘겨 "로그아웃한 뒤"가 든 문구를 씁니다.
-- 막는 횟수와 근거는 BE [`docs/TRAFFIC-MANAGEMENT.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/TRAFFIC-MANAGEMENT.md) 7-1이 정본입니다. 화면은 횟수를 모르고 `Retry-After`만 읽습니다.
+- 문구는 `ErrorUtil.resolvePasswordMismatchMessage`(401)와 `ErrorUtil.resolvePasswordLimitMessage`(429)가 고릅니다. 횟수와 상한은 응답 값을 그대로 쓰므로 BE가 5를 바꿔도 화면을 고칠 필요가 없습니다.
+- 로그인과 변경·탈퇴는 따로 셉니다. 변경·탈퇴 화면은 `signedIn`을 넘깁니다. 비밀번호 찾기 화면이 로그인한 사람을 돌려보내서(`AppRoutes.tsx`의 `GuestGuard`) "로그아웃한 뒤"가 든 문구를 써야 합니다.
+- 없는 이메일도 BE가 똑같이 세고 똑같이 답합니다. 안내만 보고 가입된 이메일인지 알 수 없습니다.
+- 첫 번째부터 횟수를 보이는 것이 더 낫다고 직접 잰 연구는 찾지 못했습니다. 잠기면 메일을 확인해야 하니 미리 알리자는 사용자 선택입니다.
+- 2026-12-17 하루 동안은 15분 5번·하루 100번 제한과 "약 N시간 뒤" 문구였습니다(#757). 저절로 풀리는 것이 국내 안내서와 어긋나 바꿨습니다.
+- 잠그는 규칙과 근거는 BE [`docs/TRAFFIC-MANAGEMENT.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/TRAFFIC-MANAGEMENT.md) 7-1이 정본입니다.
+
+### 8-L. 쉬운 비밀번호 막기
+
+가입·재설정·변경에서 **새로 정하는** 비밀번호가 추측하기 쉬우면 막습니다(2026-12-17). 이미 쓰고 있는 비밀번호는 쉬워도 그대로 로그인됩니다.
+
+| 막는 것                                               | 예                        | 국내 안내서가 든 것                                     |
+| ----------------------------------------------------- | ------------------------- | ------------------------------------------------------- |
+| 같은 글자 3개 이상 연속                               | `aaa97x5!`                | 반복 문자(KISA)                                         |
+| 3글자 이상 덩어리가 바로 반복                         | `135135a!`                | 반복 문자(KISA)                                         |
+| 숫자·알파벳·키보드 줄에서 이어지는 4글자(거꾸로 포함) | `blue1234!`, `Qwer97!!`   | 연속 숫자·키보드 연속(KISA, ISMS-P)                     |
+| 이메일 앞부분(4글자 이상)을 포함                      | `hong@…`의 `Hong97!!`     | 아이디와 비슷한 것(KISA, ISMS-P)                        |
+| 흔한 단어에 숫자·특수문자만 붙임                      | `password1!`, `P@ssw0rd!` | 사전 단어, 앞뒤에만 붙인 숫자, 비슷한 글자로 바꿈(KISA) |
+
+- 근거는 [KISA 패스워드 선택 및 이용 안내서](https://www.kisa.or.kr/2060305/form?postSeq=2)(2019), [ISMS-P 인증기준 안내서](https://isms-p.or.kr/ntcn/rcsrm/selectGnrlRcsrmList.do)(2023.11, 인쇄 쪽 94), 개인정보의 안전성 확보조치 기준 [안내서](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS217&mCode=G010030000&nttId=12611)(2026.11, PDF 153쪽)입니다. 3글자·4글자 같은 경계와 단어 목록은 **우리가 정한 값**입니다.
+- 판정은 `PasswordUtil.isWeak`, 단어와 글자 줄은 `src/entities/auth/config/auth.const.ts`에 있습니다. BE `PasswordStrengthPolicy`가 같은 규칙으로 최종 판단합니다. 한쪽을 바꾸면 다른 쪽과 두 테스트의 예시 표를 함께 고칩니다.
+- 네 조건을 다 채운 순간 체크리스트 위에 "추측하기 쉬운 비밀번호예요. 연속된 글자, 이메일, 흔한 단어는 피해주세요."가 뜹니다. 채우는 중에는 아직 끝나지 않은 입력이라 알리지 않습니다.
+- 이메일이 들어간 비밀번호는 가입(같은 폼의 이메일 칸)과 변경(로그인한 계정의 이메일) 화면이 입력 중에 알립니다. 재설정 화면은 메일 링크만 들고 있어 누구의 이메일인지 모르므로, 서버가 400 `WEAK_PASSWORD`로 거절한 뒤에 알립니다. 폼 훅이 `passwordFeedback.markWeakPassword()`로 칸에 같은 문구를 띄우고, 값을 고치면 사라집니다.
+- 유출된 비밀번호 목록과의 대조는 하지 않습니다(§11 항목 7).
 
 ---
 
@@ -1728,11 +1748,11 @@ false` 케이스(요청 미전송, 안내 토스트)를 검증하지만, `useCre
    region처럼 읽는다는 보고가 있음 — 2026-09-30 조사의 Adrian Roselli 글, 재인용), 비어 있을 때
    `sr-only`인 live 문구 줄이 제대로 읽히는지는 VoiceOver 등으로 실측이 필요합니다. 과하면 항목
    문구를 입력이 멈춘 뒤에만 바꾸는 디바운스를 검토합니다.
-7. **비밀번호 정책은 NIST SP 800-63B-4와 다릅니다.** 최신판([링크](https://pages.nist.gov/800-63-4/sp800-63b.html), 2025)은 조합 규칙을 금지하고 비밀번호 단일 인증 시 최소 15자를 요구하지만, 이 앱은
-   2026-09-28에 조합 규칙 유지·8~64자로 확정했습니다([계획](plans/2026-09-28-auth-hardening.md)).
-   §8-G는 표시 방식만 바꿨고 정책은 건드리지 않았습니다 — 재검토는 별도 결정입니다.
-   **2026-12-16 사용자 결정**: 비밀번호 시도 제한(§8-K)을 표준에 맞춘 다음 작업으로 이 정책을 다시 정합니다. 정할 것은
-   최소 길이, 문자 섞기 강제 폐지, 흔한 비밀번호 막기입니다.
+7. **유출된 비밀번호 목록과 대조하지 않습니다.** 개인정보의 안전성 확보조치 기준 안내서(2026.11)는 쉬운 비밀번호와 함께 유출된
+   비밀번호를 제한하는 것을 예로 듭니다. 쉬운 것은 막지만(§8-L) 유출된 것은 외부 서비스에 물어봐야 해서 넣지 않았습니다
+   (2026-12-17 [계획](plans/2026-12-17-password-lockout-domestic.md)). 최소 길이와 문자 조합은 국내 예시(2종류를 섞어 8자)보다
+   엄격한 지금 규칙(3종류를 섞어 8자)을 유지합니다(같은 날 사용자 결정). 2026-12-16에 적었던 "NIST에 맞춰 최소 길이와 문자 섞기를
+   다시 정한다"는 국내 기준을 먼저 보기로 하면서 하지 않기로 했습니다.
 8. **탭 사이의 refresh는 FE에서 조율하지 않습니다.** `isRefreshing`은 탭마다 따로인 메모리
    값이고, 액세스 토큰도 탭마다 메모리에만 있습니다(`auth.store.ts`, persist 없음). 그래서:
    - 두 탭이 **같은 순간** refresh하면(새 탭 여러 개를 연달아 열기·탭 복원 — 새 탭은 열릴
@@ -1888,6 +1908,7 @@ false` 케이스(요청 미전송, 안내 토스트)를 검증하지만, `useCre
 - [`docs/plans/2026-09-28-auth-hardening.md`](plans/2026-09-28-auth-hardening.md) — JWT 폐지·이메일 인증 게이팅 범위(로그인/읽기 제외, 쓰기만) 등 "확정된 결정들"의 조사 근거 전문
 - [`docs/TESTING.md`](TESTING.md) — `client.test.ts`가 왜 존재하고 어떤 스타일로 401 시나리오를 검증하는지
 - [`docs/plans/2026-09-30-password-live-feedback.md`](plans/2026-09-30-password-live-feedback.md) — 비밀번호 입력 피드백(§8-G)의 계획 스냅샷: 판단 표, 확인 칸 판정 흐름, 영향 범위
+- [`docs/plans/2026-12-17-password-lockout-domestic.md`](plans/2026-12-17-password-lockout-domestic.md) — 연속 5번 잠금(§8-K)과 쉬운 비밀번호 막기(§8-L)의 계획: 국내 기준 대조표, 기각한 대안
 - [`docs/DECISIONS.md`](DECISIONS.md) 2026-10-28 "쓰던 글 보관(Phase 2) 대신 로그인이 풀려도 쓰던 화면에 둔다" — §8-I의 대안 비교와 대가
 - [`docs/plans/2026-10-28-session-expiry-draft-preservation.md`](plans/2026-10-28-session-expiry-draft-preservation.md) — 로그인 만료 전체 계획(Phase 1 요청 끝내기, Phase 3 만료 UX, Phase 4 앱을 열 때 만료 안내). Phase 2는 폐기
 - [`docs/plans/2026-10-28-keep-writing-in-place.md`](plans/2026-10-28-keep-writing-in-place.md) — Phase 2를 폐기하고 다른 탭 로그아웃·회원 변경·직접 로그아웃까지 넓힌 계획

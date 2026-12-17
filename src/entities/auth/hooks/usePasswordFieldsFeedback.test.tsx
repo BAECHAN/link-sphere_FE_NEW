@@ -15,7 +15,7 @@ import { PasswordRequirementList } from '@/entities/auth/ui/PasswordRequirementL
 import { PasswordConfirmMessage } from '@/entities/auth/ui/PasswordConfirmMessage';
 
 const DEFAULT_VALUES: PasswordResetConfirm = { token: 'tok', newPassword: '', confirmPassword: '' };
-const PW = 'Abcdef1!';
+const PW = 'Maplex1!';
 
 // 실제 폼(ConfirmPasswordResetForm.tsx)과 같은 연결 - 스키마도 실제 것을 쓴다
 function Harness() {
@@ -46,6 +46,9 @@ function Harness() {
         />
         <p data-testid="rhf-confirm-error">{form.formState.errors.confirmPassword?.message}</p>
         <button type="submit">submit</button>
+        <button type="button" onClick={feedback.markWeakPassword}>
+          server rejects
+        </button>
         <button type="button" onClick={() => form.reset(DEFAULT_VALUES)}>
           reset
         </button>
@@ -106,13 +109,51 @@ describe('usePasswordFieldsFeedback', () => {
     expect(passwordInput()).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('조건을 다 채운 쉬운 비밀번호는 바로 알리고, 고치면 사라진다', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(<Harness />);
+
+    // 조건을 채우는 중에는 아직 알리지 않는다
+    await user.type(passwordInput(), 'password1');
+    expect(screen.queryByText(TEXTS.validation.passwordWeak)).not.toBeInTheDocument();
+
+    await user.type(passwordInput(), '!');
+    expect(screen.getByText(TEXTS.validation.passwordWeak)).toBeInTheDocument();
+    expect(allItemStates()).toEqual(['met', 'met', 'met', 'met']);
+    expect(passwordInput()).toHaveAttribute('aria-invalid', 'true');
+
+    await user.type(passwordInput(), 'Maple');
+    expect(screen.queryByText(TEXTS.validation.passwordWeak)).not.toBeInTheDocument();
+    expect(passwordInput()).toHaveAttribute('aria-invalid', 'false');
+  });
+
+  it('서버가 쉬운 비밀번호라고 거절하면 칸에 알리고, 고치면 사라진다', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(<Harness />);
+
+    await user.type(passwordInput(), PW);
+    await user.type(confirmInput(), PW);
+    await user.click(screen.getByRole('button', { name: 'submit' }));
+    expect(screen.queryByText(TEXTS.validation.passwordWeak)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'server rejects' }));
+    expect(screen.getByText(TEXTS.validation.passwordWeak)).toBeInTheDocument();
+    expect(passwordInput()).toHaveAttribute('aria-invalid', 'true');
+
+    await user.type(passwordInput(), '9');
+    expect(screen.queryByText(TEXTS.validation.passwordWeak)).not.toBeInTheDocument();
+    expect(passwordInput()).toHaveAttribute('aria-invalid', 'false');
+  });
+
   it('확인 칸은 짧은 동안 조용하다가 글자 수가 같아지면 판정하고, 불일치 뒤엔 고치는 동안 매 글자 판정한다', async () => {
     const user = userEvent.setup();
 
     renderWithProviders(<Harness />);
 
     await user.type(passwordInput(), PW);
-    await user.type(confirmInput(), 'Abcdef1');
+    await user.type(confirmInput(), 'Maplex1');
     expect(screen.queryByText(TEXTS.validation.passwordMismatch)).not.toBeInTheDocument();
 
     await user.type(confirmInput(), '?');
@@ -134,7 +175,7 @@ describe('usePasswordFieldsFeedback', () => {
     renderWithProviders(<Harness />);
 
     await user.type(passwordInput(), PW);
-    await user.type(confirmInput(), 'Abc');
+    await user.type(confirmInput(), 'Map');
     await user.tab();
 
     expect(screen.getByText(TEXTS.validation.passwordMismatch)).toBeInTheDocument();
@@ -159,11 +200,11 @@ describe('usePasswordFieldsFeedback', () => {
     renderWithProviders(<Harness />);
 
     await user.type(passwordInput(), PW);
-    await user.type(confirmInput(), 'Abcdef1?');
+    await user.type(confirmInput(), 'Maplex1?');
     expect(screen.getByText(TEXTS.validation.passwordMismatch)).toBeInTheDocument();
 
     await user.clear(passwordInput());
-    await user.type(passwordInput(), 'Abcdef1?');
+    await user.type(passwordInput(), 'Maplex1?');
 
     expect(screen.getByText(TEXTS.auth.password.confirmMatch)).toBeInTheDocument();
     expect(screen.queryByText(TEXTS.validation.passwordMismatch)).not.toBeInTheDocument();
@@ -175,14 +216,14 @@ describe('usePasswordFieldsFeedback', () => {
     renderWithProviders(<Harness />);
 
     await user.type(passwordInput(), PW);
-    await user.type(confirmInput(), 'Abcdef1?');
+    await user.type(confirmInput(), 'Maplex1?');
     await user.click(screen.getByRole('button', { name: 'submit' }));
     expect(screen.getByTestId('rhf-confirm-error')).toHaveTextContent(
       TEXTS.validation.passwordMismatch
     );
 
     await user.clear(passwordInput());
-    await user.type(passwordInput(), 'Abcdef1?');
+    await user.type(passwordInput(), 'Maplex1?');
 
     expect(screen.getByText(TEXTS.auth.password.confirmMatch)).toBeInTheDocument();
     expect(screen.getByTestId('rhf-confirm-error')).toBeEmptyDOMElement();

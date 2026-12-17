@@ -87,7 +87,7 @@ export const useLoginMutation = () => {
         if (error.status === 401) {
           // 서버 원문 메시지(error.data.message)는 노출하지 않는다 - error.util.ts의
           // "날것의 error.message를 노출하지 않는다" 정책과 동일한 규칙(보안·UX).
-          toast.error(TEXTS.messages.error.loginFailedPasswordMismatch);
+          toast.error(ErrorUtil.resolvePasswordMismatchMessage(error));
         } else {
           toast.error(
             ErrorUtil.resolvePasswordLimitMessage(error) ?? TEXTS.messages.error.loginFailed
@@ -208,6 +208,8 @@ export const useConfirmPasswordResetMutation = () => {
     onError: (error) => {
       if (error instanceof ApiError && error.code === SERVER_ERROR_CODE.INVALID_ACTION_TOKEN) {
         toast.error(TEXTS.messages.error.passwordResetTokenInvalid);
+      } else if (error instanceof ApiError && error.code === SERVER_ERROR_CODE.WEAK_PASSWORD) {
+        toast.error(TEXTS.validation.passwordWeak);
       } else {
         toast.error(
           ErrorUtil.resolveFailureMessage(
@@ -249,7 +251,9 @@ export const useChangePasswordMutation = () => {
 
       if (error instanceof ApiError && error.code === SERVER_ERROR_CODE.INVALID_CREDENTIALS) {
         // useLoginMutation의 401 처리와 같은 이유로 서버 원문 메시지는 노출하지 않는다.
-        toast.error(TEXTS.messages.error.currentPasswordMismatch);
+        toast.error(ErrorUtil.resolvePasswordMismatchMessage(error, { signedIn: true }));
+      } else if (error instanceof ApiError && error.code === SERVER_ERROR_CODE.WEAK_PASSWORD) {
+        toast.error(TEXTS.validation.passwordWeak);
       } else if (error instanceof ApiError && error.code === SERVER_ERROR_CODE.ACCESS_DENIED) {
         // 데모 계정처럼 계정 설정 권한이 없는 역할(BE MemberRole) - manualErrorHandling이라
         // 전역 핸들러의 같은 문구가 뜨지 않아 여기서 띄운다.

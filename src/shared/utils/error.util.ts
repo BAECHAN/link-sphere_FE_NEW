@@ -9,7 +9,6 @@ import { TEXTS } from '@/shared/config/texts';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 
 const SECONDS_PER_MINUTE = 60;
-const MINUTES_PER_HOUR = 60;
 
 /**
  * 전역 에러 폴백(GlobalErrorFallback, RouteErrorBoundary, AsyncBoundary)이 공유하는
@@ -52,8 +51,29 @@ export class ErrorUtil {
   }
 
   /**
-   * 비밀번호를 여러 번 틀려 막힌 실패(로그인·비밀번호 변경·탈퇴의 429)의 안내를 고른다. 요청 한도가 아니면 null - 호출부가 자기
-   * 실패 문구를 쓴다. 안내한 때보다 일찍 누르면 또 막히므로 올림한다.
+   * 비밀번호가 틀린 실패의 안내를 고른다 - 잠기기 전에 알 수 있게 몇 번째인지 함께 알린다. 잠기지 않는 데모 계정은 BE가
+   * 횟수를 주지 않는다. 로그인한 채 쓰는 화면(비밀번호 변경·탈퇴)은 signedIn을 넘긴다 - 로그인과 따로 센다
+   */
+  static resolvePasswordMismatchMessage(
+    error: ApiError,
+    { signedIn = false }: { signedIn?: boolean } = {}
+  ): string {
+    const texts = TEXTS.messages.error;
+    const { failedAttempts, maxAttempts } = error.data;
+
+    if (!failedAttempts || !maxAttempts) {
+      return signedIn ? texts.currentPasswordMismatch : texts.loginFailedPasswordMismatch;
+    }
+
+    return signedIn
+      ? texts.currentPasswordMismatchWithAttempts(failedAttempts, maxAttempts)
+      : texts.loginFailedWithAttempts(failedAttempts, maxAttempts);
+  }
+
+  /**
+   * 비밀번호 시도가 막힌 실패(로그인·비밀번호 변경·탈퇴의 429)의 안내를 고른다. 연속으로 틀려 잠겼으면 푸는 방법을,
+   * 같은 네트워크에서 시도가 많아 막혔으면 남은 시간을 알린다(일찍 누르면 또 막히므로 올림한다). 429가 아니면 null -
+   * 호출부가 자기 실패 문구를 쓴다.
    * 로그인한 채 쓰는 화면(비밀번호 변경·탈퇴)은 signedIn을 넘긴다 - 비밀번호 찾기는 로그아웃해야 열린다
    */
   static resolvePasswordLimitMessage(
@@ -65,22 +85,15 @@ export class ErrorUtil {
     }
 
     const texts = TEXTS.messages.error;
+    const { maxAttempts } = error.data;
 
-    if (!error.retryAfterSeconds) {
-      return texts.rateLimited;
+    if (error.code === SERVER_ERROR_CODE.PASSWORD_LOCKED && maxAttempts) {
+      return signedIn ? texts.currentPasswordLocked(maxAttempts) : texts.loginLocked(maxAttempts);
     }
 
-    const minutes = Math.ceil(error.retryAfterSeconds / SECONDS_PER_MINUTE);
-
-    if (minutes < MINUTES_PER_HOUR) {
-      return texts.passwordLimitedForMinutes(minutes);
-    }
-
-    const hours = Math.ceil(minutes / MINUTES_PER_HOUR);
-
-    return signedIn
-      ? texts.passwordLimitedForHoursSignedIn(hours)
-      : texts.passwordLimitedForHours(hours);
+    return error.retryAfterSeconds
+      ? texts.passwordLimitedForMinutes(Math.ceil(error.retryAfterSeconds / SECONDS_PER_MINUTE))
+      : texts.rateLimited;
   }
 
   /**

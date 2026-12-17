@@ -37,6 +37,52 @@ describe('PasswordUtil.findViolation', () => {
   });
 });
 
+// BE PasswordStrengthPolicyTest와 같은 예시다 - 기준을 바꾸면 두 표를 함께 고친다(docs/AUTH.md §8-L)
+describe('PasswordUtil.isWeak', () => {
+  it.each([
+    ['같은 글자 3개', 'aaa97x5!'],
+    ['같은 글자 3개(대소문자 섞음)', 'aAa97x5!'],
+    ['이어지는 숫자', 'blue1234!'],
+    ['거꾸로 이어지는 숫자', 'blue9876!'],
+    ['9 다음 0', 'blue7890!'],
+    ['이어지는 알파벳', 'bcde97!!'],
+    ['이어지는 키보드 줄', 'Qwer97!!'],
+    ['거꾸로 이어지는 키보드 줄', 'fdsa97!!'],
+    ['덩어리 반복', '135135a!'],
+    ['글자가 섞인 덩어리 반복', 'x7!x7!ab'],
+    ['흔한 단어 뒤에 숫자·특수문자', 'password1!'],
+    ['흔한 단어 앞뒤에 숫자·특수문자', '77!Admin!9'],
+    ['비슷한 글자로 바꾼 흔한 단어', 'P@ssw0rd!'],
+    ['첫 글자를 비슷한 글자로 바꾼 흔한 단어', '@dmin97!'],
+    ['한글을 영문 자판으로 친 흔한 단어', 'tkfkdgo97!'],
+    ['서비스 이름', 'LinkSphere7!'],
+  ])('%s(%s)이면 쉬운 비밀번호다', (_, value) => {
+    expect(PasswordUtil.isWeak(value)).toBe(true);
+  });
+
+  it.each([
+    ['같은 글자 2개', 'aabb97x!'],
+    ['이어지는 숫자 3개', 'blue123!'],
+    ['2글자 반복', 'x7x7ab!9'],
+    ['흔한 단어에 다른 글자를 더함', 'newPassword1!'],
+    ['단어 둘', 'TestPass1!'],
+    ['단어 셋', 'maple7!River'],
+  ])('%s(%s)은 막지 않는다', (_, value) => {
+    expect(PasswordUtil.isWeak(value)).toBe(false);
+  });
+
+  it.each([
+    ['이메일 앞부분이 들어 있다', 'Hong97!!', 'hong@example.com', true],
+    ['이메일 앞부분이 4글자보다 짧다', 'kim97x!!', 'kim@example.com', false],
+    ['이메일 앞부분이 들어 있지 않다', 'maple7!River', 'hong@example.com', false],
+    // 이메일을 아직 안 쓴 가입 폼 - 빈 앞부분은 모든 글자에 들어 있다
+    ['이메일이 비어 있다', 'maple7!River', '', false],
+    ['이메일에 @가 없다', 'maple7!River', 'maple', true],
+  ])('%s: %s + %s → %s', (_, value, email, expected) => {
+    expect(PasswordUtil.isWeak(value, email)).toBe(expected);
+  });
+});
+
 /**
  * 체크리스트 판정(PasswordUtil)과 zod 스키마(passwordValidationSchema)는 따로 쓰였다 - 스키마는
  * 확정된 정책 코드라 그대로 두고(docs/plans/2026-09-30-password-live-feedback.md), 둘의 전체
@@ -172,6 +218,13 @@ describe('SignUpUtil.resolveSubmitError', () => {
     expect(SignUpUtil.resolveSubmitError(apiError(409, 'DUPLICATE_MEMBER'))).toEqual({
       reason: 'duplicateEmail',
       message: TEXTS.messages.error.accountCreateFailedDuplicateAccount,
+    });
+  });
+
+  it('서버가 쉬운 비밀번호라고 거절하면 그 이유를 알린다', () => {
+    expect(SignUpUtil.resolveSubmitError(apiError(400, SERVER_ERROR_CODE.WEAK_PASSWORD))).toEqual({
+      reason: 'weakPassword',
+      message: TEXTS.validation.passwordWeak,
     });
   });
 

@@ -8,6 +8,9 @@ interface PasswordFieldNames<T extends FieldValues> {
   confirm: Path<T>;
 }
 
+/** 서버가 쉬운 비밀번호라고 거절한 칸 오류 - 값을 고치면 RHF가 다시 검증하며 지운다 */
+const SERVER_WEAK_ERROR_TYPE = 'serverWeak';
+
 const VIOLATION_MESSAGE: Record<PasswordViolation, string> = {
   nonAscii: TEXTS.validation.passwordAsciiOnly,
   tooLong: TEXTS.validation.passwordMaxLength,
@@ -24,10 +27,13 @@ const VIOLATION_MESSAGE: Record<PasswordViolation, string> = {
  *
  * 반환값은 FormInputPassword 두 개와 PasswordRequirementList·PasswordConfirmMessage에 그대로
  * 펼쳐 넘긴다(SignUpForm.tsx 참고).
+ *
+ * 이메일을 알면(가입은 같은 폼의 칸, 변경은 로그인한 계정) email로 넘긴다 - 이메일이 들어간 비밀번호를 입력 중에 알린다.
  */
 export function usePasswordFieldsFeedback<T extends FieldValues>(
   form: UseFormReturn<T>,
-  fields: PasswordFieldNames<T>
+  fields: PasswordFieldNames<T>,
+  email = ''
 ) {
   const idPrefix = useId();
   const listId = `${idPrefix}-requirements`;
@@ -41,7 +47,7 @@ export function usePasswordFieldsFeedback<T extends FieldValues>(
 
   const password = String(useWatch({ control: form.control, name: fields.password }) ?? '');
   const confirm = String(useWatch({ control: form.control, name: fields.confirm }) ?? '');
-  const { isTouched } = form.getFieldState(fields.password, form.formState);
+  const { isTouched, error: passwordError } = form.getFieldState(fields.password, form.formState);
   const { isSubmitted } = form.formState;
 
   const requirementStates = PasswordUtil.resolveRequirementStates(password, {
@@ -49,6 +55,10 @@ export function usePasswordFieldsFeedback<T extends FieldValues>(
     isSubmitted,
   });
   const violation = PasswordUtil.findViolation(password);
+  // 조건을 채우는 중에는 알리지 않는다 - "pass"까지 친 순간처럼 아직 끝나지 않은 입력을 지적하게 된다
+  const isWeak =
+    (PasswordUtil.isValid(password) && PasswordUtil.isWeak(password, email)) ||
+    passwordError?.type === SERVER_WEAK_ERROR_TYPE;
   const confirmStatus = PasswordUtil.resolveConfirmStatus({
     password,
     confirm,
@@ -69,14 +79,24 @@ export function usePasswordFieldsFeedback<T extends FieldValues>(
 
   const passwordMessage = violation
     ? VIOLATION_MESSAGE[violation]
-    : isSubmitted && password === ''
-      ? TEXTS.validation.passwordRequired
-      : undefined;
+    : isWeak
+      ? TEXTS.validation.passwordWeak
+      : isSubmitted && password === ''
+        ? TEXTS.validation.passwordRequired
+        : undefined;
   const isPasswordInvalid =
-    violation !== null || Object.values(requirementStates).includes('unmet');
+    violation !== null || isWeak || Object.values(requirementStates).includes('unmet');
   const isConfirmInvalid = confirmStatus === 'mismatch' || confirmStatus === 'required';
 
+  const markWeakPassword = () => {
+    form.setError(fields.password, {
+      type: SERVER_WEAK_ERROR_TYPE,
+      message: TEXTS.validation.passwordWeak,
+    });
+  };
+
   return {
+    markWeakPassword,
     passwordInputProps: {
       deps: [fields.confirm],
       hideErrorMessage: true,

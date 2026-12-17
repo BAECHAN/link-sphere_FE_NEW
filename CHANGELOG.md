@@ -21,11 +21,19 @@
 
 ### Security
 
-- `auth` 비밀번호를 여러 번 틀려 막히면 막힌 이유와 남은 시간을 알림
+- `auth` 비밀번호를 연속 5번 틀리면 잠기고, 틀릴 때마다 몇 번째인지 알림
   <details><summary>배경·구현</summary>
 
-  로그인이 막혀도 "로그인에 실패했어요."만 나와, 비밀번호가 틀린 것인지 잠시 막힌 것인지 알 수 없었다. 이제 로그인·비밀번호 변경·탈퇴에서 막히면 "약 10분 뒤 다시 시도해주세요."처럼 남은 시간을 알리고, 1시간 넘게 막혔으면 비밀번호 찾기로 새로 정하는 길도 함께 알린다(로그인한 채 쓰는 변경·탈퇴에서는 로그아웃한 뒤라고 알린다). 남은 시간은 BE가 429에 싣는 `Retry-After`를 올림해 쓴다. 비밀번호 변경·탈퇴의 제한은 BE [#267](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/267)에서 생겼다.
-  (`shared/utils/error.util.ts`, `shared/config/texts.ts`, `entities/auth/api/auth.queries.ts`, `entities/account/api/account.queries.ts`, `e2e/login.spec.ts`, `docs/AUTH.md`, [PR #757](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/757))
+  로그인이 막혀도 "로그인에 실패했어요."만 나와, 비밀번호가 틀린 것인지 막힌 것인지 알 수 없었다. 이제 로그인·비밀번호 변경·탈퇴에서 틀리면 "5회 실패 시 로그인이 잠겨요. (2/5)"처럼 첫 번째부터 횟수를 알린다. 5번째에는 잠기고, 비밀번호 찾기로 새로 정하면 바로 풀린다고 안내한다(로그인한 채 쓰는 변경·탈퇴에서는 로그아웃한 뒤라고 알린다). 시간이 지나도 풀리지 않는다. 다시 들어오게 할 때 본인인지 확인하라는 국내 안내서를 따랐다. 같은 네트워크에서 로그인 시도가 많아 막히면 "약 10분 뒤 다시 시도해주세요."처럼 남은 시간을 알린다. 잠그는 것은 BE가 하고, 횟수는 사용자가 정했다. 계획은 [`docs/plans/2026-12-17-password-lockout-domestic.md`](docs/plans/2026-12-17-password-lockout-domestic.md).
+  (`shared/utils/error.util.ts`, `shared/config/texts.ts`, `shared/types/common.type.ts`, `entities/auth/api/auth.queries.ts`, `entities/account/api/account.queries.ts`, `e2e/login.spec.ts`, `docs/AUTH.md`, [PR #757](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/757), [PR #760](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/760))
+
+  </details>
+
+- `auth` 새로 정하는 비밀번호가 추측하기 쉬우면 막고 이유를 알림
+  <details><summary>배경·구현</summary>
+
+  `password1!`처럼 조건만 채운 쉬운 비밀번호로 가입할 수 있었다. 이제 가입·비밀번호 재설정·변경에서 같은 글자 반복, 이어지는 숫자나 키보드 줄, 이메일 앞부분, 흔한 단어에 숫자만 붙인 비밀번호를 막는다. 네 조건을 다 채운 순간 조건 목록 위에 "추측하기 쉬운 비밀번호예요."가 뜬다. 지금 쓰는 비밀번호는 쉬워도 그대로 로그인된다. 국내 안내서(KISA 2019, ISMS-P 2023.11)가 피하라고 든 것을 따랐고, 글자 수 경계와 단어 목록은 직접 정했다. BE도 같은 규칙으로 다시 확인한다.
+  (`entities/auth/utils/auth.util.ts`, `entities/auth/config/auth.const.ts`, `entities/auth/model/auth.schema.ts`, `entities/auth/hooks/usePasswordFieldsFeedback.ts`, `features/auth/signup/hooks/useSignUp.ts`, `features/auth/password-reset/hooks/useConfirmPasswordReset.ts`, `features/auth/password-change/hooks/useChangePassword.ts`, `e2e/signup.spec.ts`, `docs/AUTH.md`, [PR #760](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/760))
 
   </details>
 

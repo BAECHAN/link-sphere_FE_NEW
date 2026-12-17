@@ -104,6 +104,40 @@ test.describe('회원가입', () => {
     await expect(page.getByText(TEXTS.validation.passwordAsciiOnly)).toBeVisible();
   });
 
+  test('쉬운 비밀번호는 조건을 다 채운 순간 알리고, 제출해도 요청을 보내지 않는다', async ({
+    page,
+  }) => {
+    await mockEmailAvailability(page, true);
+    await mockNicknameAvailability(page, true);
+    let signUpRequests = 0;
+
+    page.on('request', (req) => {
+      if (new URL(req.url()).pathname === '/api/auth/signup') {
+        signUpRequests += 1;
+      }
+    });
+
+    await page.goto('/auth/sign-up');
+    await page.getByLabel(`${TEXTS.labels.nickname}*`, { exact: true }).fill('newuser');
+    await page.getByLabel(`${TEXTS.labels.email}*`, { exact: true }).fill('maple@example.com');
+    await expect(page.getByText(TEXTS.auth.signup.emailAvailable)).toBeVisible();
+
+    const passwordInput = page.getByLabel(`${TEXTS.labels.password}*`, { exact: true });
+
+    // 흔한 단어, 이메일 앞부분
+    for (const weak of ['password1!', 'Maple77!']) {
+      await passwordInput.fill(weak);
+      await page.getByLabel(TEXTS.labels.confirmPassword).fill(weak);
+      await expect(page.getByText(TEXTS.validation.passwordWeak)).toBeVisible();
+      await page.getByRole('button', { name: TEXTS.auth.signup.signUp }).click();
+      await expect(passwordInput).toBeFocused();
+    }
+
+    await passwordInput.fill(VALID_PASSWORD);
+    await expect(page.getByText(TEXTS.validation.passwordWeak)).toHaveCount(0);
+    expect(signUpRequests).toBe(0);
+  });
+
   test('확인 칸에 불일치가 뜬 뒤 위 비밀번호를 고쳐 같아지면 바로 일치로 바뀐다(제출 전·후 모두)', async ({
     page,
   }) => {
