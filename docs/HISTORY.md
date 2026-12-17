@@ -1,4 +1,7 @@
 ### 2026-12-17 (FE)
+- AI 연동을 위한 부품 문서 데이터 공용 UI 패키지 통합 ([#761](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/761))
+
+### 2026-12-17 (FE)
 - ESLint 설정을 통한 빈 줄 자동 서식 지정 및 규칙 검사 자동화 ([#758](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/758))
 
 ### 2026-12-17 (FE)
