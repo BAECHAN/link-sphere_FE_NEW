@@ -215,7 +215,7 @@ export const TOKEN_GROUPS = [
   {
     id: 'form-alert',
     description:
-      'FormAlert(packages/ui/src/elements/FormAlert.tsx)의 부품 토큰. 폼 제출이 특정 입력칸과 무관하게 실패했을 때 제출 버튼 위에 남기는 안내 상자다. 부위는 상자(root)와 앞 아이콘(icon)이다. 당근 SEED에서 가까운 것은 callout 명세이고, 위험 톤은 바탕 bg.critical-weak에 글자·아이콘을 fg.critical-contrast로 둔다. 우리 의미 색에는 그 두 이름이 없어, 바탕은 위험 채움 색을 옅게(8%) 깔고 테두리는 위험 선을 옅게(35%) 두르고 아이콘만 위험 글자색으로 칠한다. 글자는 본문 글자다. 옅은 빨간 바탕 위 빨간 글자는 대비가 4.5:1에 못 미쳤다(docs/DECISIONS.md 2026-10-03). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 가로 배치, 아이콘 위 여백은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'FormAlert(packages/ui/src/elements/FormAlert.tsx)의 부품 토큰. 폼 제출이 특정 입력칸과 무관하게 실패했을 때 제출 버튼 위에 남기는 안내 상자다. 부위는 상자(root)와 앞 아이콘(icon)이다. 당근 SEED에서 가까운 것은 callout 명세이고, 위험 톤은 바탕 bg.critical-weak에 글자·아이콘을 fg.critical-contrast로 둔다. 이 부품의 토큰을 만들 때 우리 의미 색에는 그 두 이름이 없어(글자색 이름은 2026-12-17에 더했다), 바탕은 위험 채움 색을 옅게(8%) 깔고 테두리는 위험 선을 옅게(35%) 두르고 아이콘만 위험 글자색으로 칠한다. 글자는 본문 글자다. 옅은 빨간 바탕 위 빨간 글자는 대비가 4.5:1에 못 미쳤다(docs/DECISIONS.md 2026-10-03). 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 가로 배치, 아이콘 위 여백은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'skeleton',
@@ -505,6 +505,19 @@ export const TOKENS = [
     darkDescription: null,
   },
   {
+    id: 'palette.red.700',
+    group: 'palette',
+    name: 'red-700',
+    part: null,
+    cssVar: '--bui-color-palette-red-700',
+    value: 'oklch(0.505 0.213 27.518)',
+    resolved: 'oklch(0.505 0.213 27.518)',
+    darkValue: null,
+    darkResolved: 'oklch(0.505 0.213 27.518)',
+    description: 'Tailwind red-700과 같은 값.',
+    darkDescription: null,
+  },
+  {
     id: 'palette.blue.400',
     group: 'palette',
     name: 'blue-400',
@@ -649,6 +662,20 @@ export const TOKENS = [
     darkValue: 'var(--bui-color-palette-red-400)',
     darkResolved: 'oklch(0.704 0.191 22.216)',
     description: '오류와 위험을 알리는 글자색.',
+    darkDescription: null,
+  },
+  {
+    id: 'color.fg.critical-contrast',
+    group: 'color',
+    name: 'fg-critical-contrast',
+    part: null,
+    cssVar: '--bui-color-fg-critical-contrast',
+    value: 'var(--bui-color-palette-red-700)',
+    resolved: 'oklch(0.505 0.213 27.518)',
+    darkValue: 'var(--bui-color-palette-red-400)',
+    darkResolved: 'oklch(0.704 0.191 22.216)',
+    description:
+      '고르거나 마우스를 올려 바탕이 칠해진 곳의 위험 글자색. 라이트에서 fg.critical은 이런 바탕 위에서 대비 4.5에 못 미친다.',
     darkDescription: null,
   },
   {
@@ -4529,11 +4556,12 @@ export const TOKENS = [
     name: 'item-variant-destructive-foreground-focus',
     part: null,
     cssVar: '--bui-dropdown-menu-item-variant-destructive-foreground-focus',
-    value: 'var(--bui-color-fg-critical)',
-    resolved: 'oklch(0.577 0.245 27.325)',
+    value: 'var(--bui-color-fg-critical-contrast)',
+    resolved: 'oklch(0.505 0.213 27.518)',
     darkValue: null,
     darkResolved: 'oklch(0.704 0.191 22.216)',
-    description: null,
+    description:
+      '당근과 다른 점: 당근은 고른 위험 항목의 글자도 fg.critical이다. 우리 값은 고른 바탕 위에서 대비가 4.0이라(기준 4.5) 더 진한 빨강을 쓴다.',
     darkDescription: null,
   },
   {

@@ -16,7 +16,7 @@ export const DROPDOWN_MENU_RECIPE = {
     variant: {
       default: 'focus:bg-bg-transparent-pressed focus:text-fg-neutral',
       destructive:
-        'text-fg-critical focus:bg-bg-critical-solid/10 dark:focus:bg-bg-critical-solid/20 focus:text-fg-critical *:[svg]:!text-fg-critical',
+        'text-fg-critical focus:bg-bg-critical-solid/10 dark:focus:bg-bg-critical-solid/20 focus:text-fg-critical-contrast *:[svg]:!text-fg-critical',
     },
   },
   'indicator-item': {

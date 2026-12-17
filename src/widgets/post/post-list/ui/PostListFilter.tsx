@@ -103,7 +103,7 @@ export function PostListFilter() {
             variant="ghost"
             size="sm"
             onClick={handleClearSearch}
-            className="h-8 px-2 text-xs text-fg-neutral-muted hover:text-fg-critical gap-1"
+            className="h-8 px-2 text-xs text-fg-neutral-muted hover:text-fg-critical-contrast gap-1"
           >
             <RotateCcw className="h-3 w-3" />
             {TEXTS.buttons.reset}

@@ -18,7 +18,7 @@ import {
   DropdownMenuRadioGroup,
 } from '@baechan/ui/atoms/dropdown-menu';
 import { Button } from '@baechan/ui/atoms/button';
-import { Copy, Folder, Link, MoreVertical, Pencil, Share2, Trash2 } from 'lucide-react';
+import { Copy, Folder, Link as LinkIcon, MoreVertical, Pencil, Share2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 const meta = {
@@ -139,7 +139,7 @@ export const SubMenu: Story = {
           <DropdownMenuPortal>
             <DropdownMenuSubContent>
               <DropdownMenuItem>
-                <Link />
+                <LinkIcon />
                 주소 복사
               </DropdownMenuItem>
               <DropdownMenuItem>

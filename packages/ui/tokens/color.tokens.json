@@ -32,6 +32,11 @@
         "$value": "{palette.red.600}",
         "$description": "오류와 위험을 알리는 글자색."
       },
+      "critical-contrast": {
+        "$type": "color",
+        "$value": "{palette.red.700}",
+        "$description": "고르거나 마우스를 올려 바탕이 칠해진 곳의 위험 글자색. 라이트에서 fg.critical은 이런 바탕 위에서 대비 4.5에 못 미친다."
+      },
       "on-critical-solid": {
         "$type": "color",
         "$value": "{palette.white}",

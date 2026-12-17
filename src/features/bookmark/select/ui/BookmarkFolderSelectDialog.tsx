@@ -309,7 +309,7 @@ export function BookmarkFolderSelectDialog({
                     variant="none"
                     onClick={dangerAction.onClick}
                     disabled={isAnyPending}
-                    className="h-auto w-full justify-start gap-2 rounded-none px-4 py-2.5 text-sm text-fg-critical hover:bg-bg-critical-solid/10 border-t"
+                    className="h-auto w-full justify-start gap-2 rounded-none px-4 py-2.5 text-sm text-fg-critical hover:bg-bg-critical-solid/10 hover:text-fg-critical-contrast border-t"
                   >
                     <BookmarkX className="h-4 w-4" />
                     {dangerAction.label}

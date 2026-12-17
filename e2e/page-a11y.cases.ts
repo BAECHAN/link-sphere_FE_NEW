@@ -50,7 +50,8 @@ const summarizedPost: Post = {
   ...mockPost,
   aiSummary: 'This is a test summary',
   aiStatus: 'COMPLETED',
-  stats: { viewCount: 3, likeCount: 2, commentCount: 4, bookmarkCount: 1 },
+  // 좋아요 수는 두 자리로 둔다 - axe는 글자가 하나뿐이면 대비를 판정하지 않는다
+  stats: { viewCount: 3, likeCount: 12, commentCount: 4, bookmarkCount: 1 },
   userInteractions: { isLiked: true, isBookmarked: true, bookmarkFolderIds: [] },
 };
 const privatePost: Post = {
@@ -73,7 +74,7 @@ const comments: Comment[] = [
   {
     ...mockComment,
     content: 'See [the guide](https://example.com/guide) and `code`',
-    likeCount: 2,
+    likeCount: 12,
     isLiked: true,
     replies: [
       {
@@ -266,6 +267,17 @@ const STATE_CASES: PageA11yCase[] = [
   },
   { name: '글 목록 - 글 메뉴', scope: OPEN_MENU, open: openPostMenu },
   {
+    name: '글 목록 - 글 메뉴에서 고른 삭제',
+    scope: OPEN_MENU,
+    open: async (page) => {
+      await openPostMenu(page);
+      const deleteItem = page.getByRole('menuitem', { name: TEXTS.buttons.delete });
+
+      await deleteItem.focus();
+      await expect(deleteItem).toBeFocused();
+    },
+  },
+  {
     name: '글 목록 - 삭제 확인창',
     open: async (page) => {
       await openPostMenu(page);
@@ -281,6 +293,49 @@ const STATE_CASES: PageA11yCase[] = [
       await expect(
         page.getByRole('dialog').getByText(mockBookmarkFolder.name, { exact: true }).first()
       ).toBeVisible();
+    },
+  },
+  // 마우스를 올리면 색이 바뀌는 빨간 글자. 폰은 마우스가 없어 컴퓨터에서만 잰다
+  {
+    name: '글 목록 - 마우스를 올린 초기화',
+    only: 'desktop',
+    open: async (page) => {
+      await goToFeed(page);
+      await page.getByRole('button', { name: TEXTS.buttons.reset }).hover();
+    },
+  },
+  {
+    name: '글 목록 - 마우스를 올린 좋아요',
+    only: 'desktop',
+    open: async (page) => {
+      await goToFeed(page);
+      await page
+        .getByRole('button', { name: TEXTS.ariaLabels.unlikeWithCount(12) })
+        .first()
+        .hover();
+    },
+  },
+  {
+    name: '글 상세 - 마우스를 올린 댓글 좋아요',
+    only: 'desktop',
+    open: async (page) => {
+      await goToDetail(page);
+      await page
+        .getByRole('button', { name: TEXTS.ariaLabels.unlikeWithCount(12) })
+        .last()
+        .hover();
+    },
+  },
+  {
+    name: '글 목록 - 폴더 고르기 창에서 마우스를 올린 북마크 제거',
+    only: 'desktop',
+    open: async (page) => {
+      await goToFeed(page);
+      await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkChange }).first().click();
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: TEXTS.bookmark.folder.removeBookmark })
+        .hover();
     },
   },
   {

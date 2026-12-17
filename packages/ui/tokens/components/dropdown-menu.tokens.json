@@ -130,7 +130,8 @@
           },
           "foreground-focus": {
             "$type": "color",
-            "$value": "{color.fg.critical}"
+            "$value": "{color.fg.critical-contrast}",
+            "$description": "당근과 다른 점: 당근은 고른 위험 항목의 글자도 fg.critical이다. 우리 값은 고른 바탕 위에서 대비가 4.0이라(기준 4.5) 더 진한 빨강을 쓴다."
           },
           "icon-color-forced": {
             "$type": "color",

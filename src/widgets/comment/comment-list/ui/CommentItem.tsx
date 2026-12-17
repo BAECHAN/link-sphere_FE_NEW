@@ -174,7 +174,7 @@ function CommentItemBase({
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => onDelete(comment.id)}
-                className="text-fg-critical focus:text-fg-critical"
+                className="text-fg-critical focus:text-fg-critical-contrast"
               >
                 <Trash className="mr-2 h-4 w-4" />
                 {TEXTS.buttons.delete}

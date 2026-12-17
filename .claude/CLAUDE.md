@@ -157,6 +157,10 @@
 - **Never** `if`문을 인라인으로 작성 (`if (x) return;`) → 항상 중괄호 블록으로 감싼다 (`if (x) {\n  return;\n}`). 한 줄짜리 본문도 예외 없음 (ESLint `curly: ['error', 'all']` 규칙으로 강제 중)
 - **Never** 문장을 다닥다닥 붙여 논리 그룹을 뭉개지 않는다 → 가드절(`if (...) { return; }`) 뒤, 그리고 `if`/`try` 같은 제어 블록 **앞뒤**에 **빈 줄 1줄**을 넣어 논리 단위를 분리한다 (Prettier가 아닌 컨벤션 — 아래 예시 참고)
 - **Never** 클릭 가능한 요소에 `cursor-pointer`를 개별로 붙인다 → 토큰 CSS(`packages/ui/src/styles/tokens.css`)의 `@layer base` 규칙이 `button`/ARIA role 전체를 전역으로 처리한다(`design-tokens` skill의 "인터랙션 커서" 참고). `div`/`span`에 `onClick`만 다는 것도 금지 — `Button`/`<button>`을 쓰거나, 불가피하면 `role="button"`을 함께 지정한다 (ESLint `custom-a11y/clickable-needs-interactive-element`가 차단)
+- **Never** 접근성 린트(`jsx-a11y/*`, `eslint-plugin-jsx-a11y` 권장 묶음)를 끄거나 억제 목록에 넣지 않는다 → 걸리면 코드를 고치고, 정당한
+  예외만 그 줄에 `eslint-disable-next-line <규칙> -- <이유>`를 단다(예: `RecentSearchDropdown.tsx`). 묶음에서 꺼 둔 것은 일부러 정한
+  자동 초점이 있는 `no-autofocus` 하나다. 받은 속성을 HTML 요소 하나에 그대로
+  넘기는 공용 부품을 새로 만들면 `eslint.config.js`의 `settings['jsx-a11y'].components`에 잇는다 — 빠뜨리면 조용히 검사에서 빠진다
 - **Never** `main`에 push한 뒤 워크플로 결과를 확인하지 않고 "배포됨"이라 보고 → `gh run list --branch main --workflow
 "Frontend Deploy (S3 + CloudFront)"`(또는 `gh run watch <id>`)로 그 커밋 SHA가 success인지 확인한 뒤에 보고한다. 후속 커밋이
   `docs/`나 `CHANGELOG.md`처럼 `deploy.yml`의 경로 필터에 안 걸리는 파일만 건드렸다면 워크플로가 돌지 않으므로

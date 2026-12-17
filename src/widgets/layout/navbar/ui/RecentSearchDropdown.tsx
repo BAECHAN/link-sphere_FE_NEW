@@ -51,6 +51,7 @@ export function RecentSearchDropdown({
   const clearRow = recentSearches.length;
 
   return (
+    // eslint-disable-next-line jsx-a11y/interactive-supports-focus -- 초점은 늘 검색칸에 있고 고른 셀은 aria-activedescendant로 알린다
     <div
       id={RECENT_SEARCH_GRID_ID}
       role="grid"

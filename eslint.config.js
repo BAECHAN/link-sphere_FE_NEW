@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import { defaultConditionNames } from 'eslint-import-resolver-typescript';
 import tseslint from 'typescript-eslint';
 import importPlugin from 'eslint-plugin-import';
+import jsxA11yPlugin from 'eslint-plugin-jsx-a11y';
 import unicornPlugin from 'eslint-plugin-unicorn';
 import prettierConfig from 'eslint-config-prettier';
 import prettierPlugin from 'eslint-plugin-prettier';
@@ -1008,6 +1009,49 @@ export default [
     },
     rules: {
       'custom-a11y/clickable-needs-interactive-element': 'error',
+    },
+  },
+  // 접근성 규칙 묶음(eslint-plugin-jsx-a11y 권장). axe는 테스트가 여는 화면만 보지만 이 규칙은 열지 않는 화면의 코드도 본다.
+  // 규칙은 HTML 요소 이름만 알아보므로 우리 부품을 그 부품이 그리는 요소에 잇는다 - 받은 속성을 그 요소에 그대로 넘기는
+  // 부품과 alt를 이미지에 넘기는 부품만 적는다(방법은 토스와 같다: https://frontend-fundamentals.com/a11y/eslint/design-system.html)
+  {
+    files: ['src/**/*.tsx', 'packages/ui/src/**/*.tsx', 'examples/next/app/**/*.tsx'],
+    plugins: { 'jsx-a11y': jsxA11yPlugin },
+    settings: {
+      'jsx-a11y': {
+        // Checkbox·Switch·SelectTrigger는 잇지 않는다 - 실제 역할이 checkbox·switch·combobox인데 button으로 이으면 그 역할에
+        // 맞는 aria-invalid를 잘못이라고 한다. Link는 아래 링크 규칙 두 개에서만 잇는다 - 여기에 적으면 역할을 보는 규칙들이
+        // to를 주소로 알아보지 못해(href라는 이름만 본다) 멀쩡한 링크를 막는다
+        components: {
+          Button: 'button',
+          ActionButton: 'button',
+          ActionChip: 'button',
+          EditButton: 'button',
+          FilterChip: 'button',
+          ToggleButton: 'button',
+          Input: 'input',
+          PasswordInput: 'input',
+          SearchInput: 'input',
+          Textarea: 'textarea',
+          Label: 'label',
+          AvatarImage: 'img',
+          LinkThumbnail: 'img',
+        },
+      },
+    },
+    rules: {
+      ...jsxA11yPlugin.flatConfigs.recommended.rules,
+      'jsx-a11y/anchor-has-content': ['error', { components: ['Link', 'NavLink'] }],
+      'jsx-a11y/anchor-is-valid': [
+        'error',
+        {
+          components: ['Link', 'NavLink'],
+          specialLink: ['to'],
+          aspects: ['noHref', 'invalidHref', 'preferButton'],
+        },
+      ],
+      // 글쓰기 화면의 URL 칸처럼 일부러 정한 자동 초점이 있다(docs/plans/2026-10-16-submit-url-autofocus.md)
+      'jsx-a11y/no-autofocus': 'off',
     },
   },
   // 파일 명명 규칙 (unicorn/filename-case)
