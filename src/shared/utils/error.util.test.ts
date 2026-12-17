@@ -47,6 +47,43 @@ describe('ErrorUtil.resolveFailureMessage', () => {
   });
 });
 
+describe('ErrorUtil.resolvePasswordLimitMessage', () => {
+  function makeLimitError(retryAfterSeconds?: number): ApiError {
+    const error = makeApiError(429);
+    error.retryAfterSeconds = retryAfterSeconds;
+
+    return error;
+  }
+
+  // 승인된 문구(BE docs/plans/2026-12-16-password-attempt-limits.md Phase 4)를 글자 그대로 본다
+  it.each([
+    [1, '비밀번호 시도가 많아 잠시 막혔어요. 약 1분 뒤 다시 시도해주세요.'],
+    [601, '비밀번호 시도가 많아 잠시 막혔어요. 약 11분 뒤 다시 시도해주세요.'],
+    [3540, '비밀번호 시도가 많아 잠시 막혔어요. 약 59분 뒤 다시 시도해주세요.'],
+    [
+      3541,
+      '비밀번호 시도가 많아 막혔어요. 약 1시간 뒤 다시 시도하거나 비밀번호 찾기로 새로 정해주세요.',
+    ],
+    [
+      3601,
+      '비밀번호 시도가 많아 막혔어요. 약 2시간 뒤 다시 시도하거나 비밀번호 찾기로 새로 정해주세요.',
+    ],
+  ])('남은 시간 %s초는 올림해 "%s"로 안내한다', (seconds, message) => {
+    expect(ErrorUtil.resolvePasswordLimitMessage(makeLimitError(seconds))).toBe(message);
+  });
+
+  it('남은 시간을 모르면 공용 요청 한도 문구를 쓴다', () => {
+    expect(ErrorUtil.resolvePasswordLimitMessage(makeLimitError())).toBe(
+      TEXTS.messages.error.rateLimited
+    );
+  });
+
+  it('요청 한도(429)가 아니면 null - 호출부가 자기 실패 문구를 고른다', () => {
+    expect(ErrorUtil.resolvePasswordLimitMessage(makeApiError(500))).toBeNull();
+    expect(ErrorUtil.resolvePasswordLimitMessage(new NetworkError())).toBeNull();
+  });
+});
+
 describe('ErrorUtil.isServerError', () => {
   it('500대 ApiError는 true다', () => {
     expect(ErrorUtil.isServerError(makeApiError(500))).toBe(true);

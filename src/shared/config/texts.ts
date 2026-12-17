@@ -604,6 +604,14 @@ export const TEXTS = {
       unauthorizedRefreshToken: '리프레시 토큰이 유효하지 않아요.',
       loginFailed: '로그인에 실패했어요.',
       loginFailedPasswordMismatch: '아이디 또는 비밀번호가 일치하지 않아요.',
+      // 비밀번호를 여러 번 틀려 막힌 경우(로그인·비밀번호 변경·탈퇴의 429, ErrorUtil.resolvePasswordLimitMessage)
+      passwordLimitedForMinutes: (minutes: number) =>
+        `비밀번호 시도가 많아 잠시 막혔어요. 약 ${minutes}분 뒤 다시 시도해주세요.`,
+      passwordLimitedForHours: (hours: number) =>
+        `비밀번호 시도가 많아 막혔어요. 약 ${hours}시간 뒤 다시 시도하거나 비밀번호 찾기로 새로 정해주세요.`,
+      // 로그인한 채 쓰는 화면용 - 비밀번호 찾기는 로그인한 사람을 돌려보낸다(AppRoutes.tsx GuestGuard)
+      passwordLimitedForHoursSignedIn: (hours: number) =>
+        `비밀번호 시도가 많아 막혔어요. 약 ${hours}시간 뒤 다시 시도하거나, 로그아웃한 뒤 비밀번호 찾기로 새로 정해주세요.`,
       logoutError: '로그아웃 처리 중 오류가 발생했어요.',
       tokenRefreshFailed: '토큰 갱신 실패', // 콘솔 로그 전용 - 톤 규칙 대상 아님
       authRestoreFailed: '인증 복원에 실패했어요.',

@@ -9,6 +9,7 @@ import { TEXTS } from '@/shared/config/texts';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 
 const SECONDS_PER_MINUTE = 60;
+const MINUTES_PER_HOUR = 60;
 
 /**
  * 전역 에러 폴백(GlobalErrorFallback, RouteErrorBoundary, AsyncBoundary)이 공유하는
@@ -45,6 +46,38 @@ export class ErrorUtil {
     unknownMessage: string = TEXTS.messages.error.outcomeUnknown
   ): string {
     return ErrorUtil.isOutcomeUnknown(error) ? unknownMessage : failedMessage;
+  }
+
+  /**
+   * 비밀번호를 여러 번 틀려 막힌 실패(로그인·비밀번호 변경·탈퇴의 429)의 안내를 고른다. 요청 한도가 아니면 null - 호출부가 자기
+   * 실패 문구를 쓴다. 안내한 때보다 일찍 누르면 또 막히므로 올림한다.
+   * 로그인한 채 쓰는 화면(비밀번호 변경·탈퇴)은 signedIn을 넘긴다 - 비밀번호 찾기는 로그아웃해야 열린다
+   */
+  static resolvePasswordLimitMessage(
+    error: unknown,
+    { signedIn = false }: { signedIn?: boolean } = {}
+  ): string | null {
+    if (!(error instanceof ApiError) || error.status !== 429) {
+      return null;
+    }
+
+    const texts = TEXTS.messages.error;
+
+    if (!error.retryAfterSeconds) {
+      return texts.rateLimited;
+    }
+
+    const minutes = Math.ceil(error.retryAfterSeconds / SECONDS_PER_MINUTE);
+
+    if (minutes < MINUTES_PER_HOUR) {
+      return texts.passwordLimitedForMinutes(minutes);
+    }
+
+    const hours = Math.ceil(minutes / MINUTES_PER_HOUR);
+
+    return signedIn
+      ? texts.passwordLimitedForHoursSignedIn(hours)
+      : texts.passwordLimitedForHours(hours);
   }
 
   /**
