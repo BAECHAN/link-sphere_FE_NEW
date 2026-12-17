@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@baechan/ui/atoms/button';
 import { Mail, Loader2 } from 'lucide-react';
+import { expect } from 'storybook/test';
 
 const meta = {
   title: 'Shared/UI/Atoms/Button',
@@ -132,4 +133,26 @@ export const AsLink: Story = {
       <a href="https://seed-design.io">당근 디자인 시스템</a>
     </Button>
   ),
+};
+
+// 감싼 영역의 글자색을 물려받으면 막힌 버튼처럼 흐려 보인다(2026-12-17 다른 프로젝트에서 써 보며 찾음)
+export const InMutedText: Story = {
+  render: () => (
+    <div className="flex items-center gap-2 text-sm text-fg-neutral-muted">
+      12개를 골랐어요
+      <Button variant="outline">모두 해제</Button>
+      <Button variant="ghost">더 보기</Button>
+      <span className="text-fg-neutral">본문</span>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const { color } = getComputedStyle(canvas.getByText('본문'));
+
+    await expect(getComputedStyle(canvas.getByRole('button', { name: '모두 해제' })).color).toBe(
+      color
+    );
+    await expect(getComputedStyle(canvas.getByRole('button', { name: '더 보기' })).color).toBe(
+      color
+    );
+  },
 };

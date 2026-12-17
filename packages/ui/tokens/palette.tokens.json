@@ -66,6 +66,11 @@
       }
     },
     "red": {
+      "50": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.955, 0.025, 20] },
+        "$description": "Tailwind red-50(0.971 0.013 17.38)과 다른 값. 옅은 채움의 라이트 바탕. 2026-12-17 배지 미리보기로 사용자 승인."
+      },
       "400": {
         "$type": "color",
         "$value": { "colorSpace": "oklch", "components": [0.704, 0.191, 22.216] },
@@ -80,9 +85,24 @@
         "$type": "color",
         "$value": { "colorSpace": "oklch", "components": [0.505, 0.213, 27.518] },
         "$description": "Tailwind red-700과 같은 값."
+      },
+      "950": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.3, 0.06, 22] },
+        "$description": "Tailwind red-950(0.258 0.092 26.042)과 다른 값. 옅은 채움의 다크 바탕. 2026-12-17 배지 미리보기로 사용자 승인."
       }
     },
     "blue": {
+      "50": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.955, 0.025, 255] },
+        "$description": "Tailwind blue-50(0.97 0.014 254.604)과 다른 값. 옅은 채움의 라이트 바탕. 2026-12-17 배지 미리보기로 사용자 승인."
+      },
+      "300": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.83, 0.09, 255] },
+        "$description": "Tailwind blue-300(0.809 0.105 251.813)과 다른 값. 옅은 채움 위와 테두리 배지의 다크 글자. 2026-12-17 배지 미리보기로 사용자 승인."
+      },
       "400": {
         "$type": "color",
         "$value": { "colorSpace": "oklch", "components": [0.707, 0.165, 254] },
@@ -92,16 +112,56 @@
         "$type": "color",
         "$value": { "colorSpace": "oklch", "components": [0.575, 0.233, 262] },
         "$description": "Tailwind blue-600(0.546)과 다른 값. 2026-09-16 a11y 게이트 실측에서 원래 값(L 0.585)이 WCAG AA(4.5:1)에 못 미쳐, 명도(L)만 0.575로 낮춰 4.60:1로 넘겼다(다크에서 가리키는 blue.400은 7:1 이상이라 그대로 뒀다). 1%p만 낮춰 눈으로는 거의 같다. Artifact 미리보기로 사용자 승인."
+      },
+      "800": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.43, 0.17, 262] },
+        "$description": "Tailwind blue-800(0.424 0.199 265.638)과 다른 값. 옅은 채움 위와 테두리 배지의 라이트 글자. 2026-12-17 배지 미리보기로 사용자 승인."
+      },
+      "950": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.3, 0.06, 262] },
+        "$description": "Tailwind blue-950(0.282 0.091 267.935)과 다른 값. 옅은 채움의 다크 바탕. 2026-12-17 배지 미리보기로 사용자 승인."
       }
     },
     "yellow": {
+      "100": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.965, 0.055, 92] },
+        "$description": "Tailwind yellow-100(0.973 0.071 103.193)과 다른 값. 옅은 채움의 라이트 바탕. 2026-12-17 배지 미리보기로 사용자 승인."
+      },
+      "400": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.87, 0.11, 90] },
+        "$description": "Tailwind yellow-400(0.852 0.199 91.936)과 다른 값. 옅은 채움 위와 테두리 배지의 다크 글자. 2026-12-17 배지 미리보기로 사용자 승인."
+      },
       "500": {
         "$type": "color",
         "$value": { "colorSpace": "oklch", "components": [0.769, 0.188, 85] },
         "$description": "Tailwind yellow-500(0.795 0.184 86.047)과 다른 값."
+      },
+      "900": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.43, 0.09, 75] },
+        "$description": "Tailwind yellow-900(0.421 0.095 57.708)과 다른 값. 옅은 채움 위와 테두리 배지의 라이트 글자. 2026-12-17 배지 미리보기로 사용자 승인."
+      },
+      "950": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.31, 0.045, 80] },
+        "$description": "Tailwind yellow-950(0.286 0.066 53.813)과 다른 값. 옅은 채움의 다크 바탕. 2026-12-17 배지 미리보기로 사용자 승인."
       }
     },
     "green": {
+      "100": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.962, 0.04, 155] },
+        "$description": "Tailwind green-100(0.962 0.044 156.743)과 다른 값. 옅은 채움의 라이트 바탕. 2026-12-17 배지 미리보기로 사용자 승인."
+      },
+      "300": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.85, 0.12, 155] },
+        "$description": "Tailwind green-300(0.871 0.15 154.449)과 다른 값. 옅은 채움 위와 테두리 배지의 다크 글자. 2026-12-17 배지 미리보기로 사용자 승인."
+      },
       "500": {
         "$type": "color",
         "$value": { "colorSpace": "oklch", "components": [0.749, 0.155, 152] },
@@ -111,6 +171,16 @@
         "$type": "color",
         "$value": { "colorSpace": "oklch", "components": [0.543, 0.194, 142] },
         "$description": "Tailwind green-700(0.527 0.154 150.069)과 다른 값. blue.600과 같은 이유로 원래 값(L 0.627)의 명도(L)를 0.543으로 낮췄다. 원래 3.29:1로 가장 크게 못 미쳐 눈에 띄게 진해졌다(#2ba321에서 #008900). Artifact 미리보기로 사용자 승인(2026-09-16)."
+      },
+      "900": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.42, 0.12, 150] },
+        "$description": "Tailwind green-900(0.393 0.095 152.535)과 다른 값. 옅은 채움 위와 테두리 배지의 라이트 글자. 2026-12-17 배지 미리보기로 사용자 승인."
+      },
+      "950": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.3, 0.045, 155] },
+        "$description": "Tailwind green-950(0.266 0.065 152.934)과 다른 값. 옅은 채움의 다크 바탕. 2026-12-17 배지 미리보기로 사용자 승인."
       }
     }
   }

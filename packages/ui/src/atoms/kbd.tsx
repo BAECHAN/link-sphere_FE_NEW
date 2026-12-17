@@ -14,7 +14,7 @@ const Kbd = forwardRef<HTMLElement, React.ComponentPropsWithoutRef<'kbd'>>(
         'pointer-events-none inline-flex w-fit select-none items-center justify-center font-sans',
         KBD_RECIPE.base,
         "[&_svg:not([class*='size-'])]:size-3",
-        '[[data-slot=tooltip-content]_&]:bg-bg-layer-basement/20 [[data-slot=tooltip-content]_&]:text-fg-on-brand-solid dark:[[data-slot=tooltip-content]_&]:bg-bg-layer-basement/10',
+        '[[data-slot=tooltip-content]_&]:bg-bg-layer-basement/20 [[data-slot=tooltip-content]_&]:text-fg-on-neutral-solid dark:[[data-slot=tooltip-content]_&]:bg-bg-layer-basement/10',
         className
       )}
       {...props}

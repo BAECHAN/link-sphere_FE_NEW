@@ -4,5 +4,5 @@
 
 /** tooltip 부품 토큰을 Tailwind 클래스로 굳힌 것. 부품의 cva가 읽는다 */
 export const TOOLTIP_RECIPE = {
-  base: 'bg-bg-brand-solid text-fg-on-brand-solid rounded-md px-3 py-1.5',
+  base: 'bg-bg-neutral-solid text-fg-on-neutral-solid rounded-md px-3 py-1.5',
 } as const;

@@ -30,7 +30,7 @@ export function LikeCommentButton({
       size="sm"
       onClick={() => guard(() => likeMutation.mutate(!isLiked))}
       className={cn(
-        'flex items-center gap-1 min-h-11 px-2 md:pointer-fine:h-auto md:pointer-fine:min-h-0 hover:text-fg-critical-contrast transition-colors',
+        'flex items-center gap-1 min-h-11 px-2 text-inherit md:pointer-fine:h-auto md:pointer-fine:min-h-0 hover:text-fg-critical-contrast transition-colors',
         isLiked && 'text-fg-critical font-medium'
       )}
       aria-label={

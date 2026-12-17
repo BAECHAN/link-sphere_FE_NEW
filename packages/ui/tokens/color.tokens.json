@@ -12,6 +12,11 @@
         "$value": "{palette.gray.550}",
         "$description": "보조 글자색(설명, 날짜, 아이콘). muted 배경 위에서 WCAG AA(4.5:1)를 넘기려고 gray.500 대신 gray.550을 가리킨다. 값을 정한 근거는 palette.gray.550의 설명에 있다."
       },
+      "on-neutral-solid": {
+        "$type": "color",
+        "$value": "{palette.gray.50}",
+        "$description": "bg.neutral-solid 위의 글자색."
+      },
       "placeholder": {
         "$type": "color",
         "$value": "{palette.gray.550}",
@@ -35,7 +40,7 @@
       "critical-contrast": {
         "$type": "color",
         "$value": "{palette.red.700}",
-        "$description": "고르거나 마우스를 올려 바탕이 칠해진 곳의 위험 글자색. 라이트에서 fg.critical은 이런 바탕 위에서 대비 4.5에 못 미친다."
+        "$description": "바탕이 칠해진 곳의 위험 글자색(고르거나 마우스를 올린 메뉴 항목, bg.critical-weak 위). 라이트에서 fg.critical은 이런 바탕 위에서 대비 4.5에 못 미친다. 테두리 배지의 글자에도 쓴다."
       },
       "on-critical-solid": {
         "$type": "color",
@@ -47,6 +52,11 @@
         "$value": "{palette.blue.600}",
         "$description": "정보를 알리는 글자색."
       },
+      "informative-contrast": {
+        "$type": "color",
+        "$value": "{palette.blue.800}",
+        "$description": "bg.informative-weak 위의 글자색(대비 4.5 이상). 테두리 배지의 글자에도 쓴다."
+      },
       "on-informative-solid": {
         "$type": "color",
         "$value": "{palette.white}",
@@ -57,6 +67,11 @@
         "$value": "{palette.green.700}",
         "$description": "성공과 완료를 알리는 글자색."
       },
+      "positive-contrast": {
+        "$type": "color",
+        "$value": "{palette.green.900}",
+        "$description": "bg.positive-weak 위의 글자색(대비 4.5 이상). 테두리 배지의 글자에도 쓴다."
+      },
       "on-positive-solid": {
         "$type": "color",
         "$value": "{palette.white}",
@@ -66,6 +81,11 @@
         "$type": "color",
         "$value": "{palette.yellow.500}",
         "$description": "주의를 알리는 글자색."
+      },
+      "warning-contrast": {
+        "$type": "color",
+        "$value": "{palette.yellow.900}",
+        "$description": "bg.warning-weak 위의 글자색(대비 4.5 이상). 테두리 배지의 글자에도 쓴다. fg.warning은 흰 바탕 위에서 읽히지 않아 글에는 이 색을 쓴다."
       },
       "on-warning-solid": {
         "$type": "color",
@@ -109,6 +129,11 @@
         "$value": "{palette.gray.200}",
         "$description": "입력칸 꼴 부품의 채움(꺼진 스위치의 트랙, 다크의 입력칸·선택·체크박스 바탕). 옛 shadcn 이름 input을 배경으로 쓰던 자리를 같은 값으로 옮겼다(2026-11-28 게이트 5 ③가). 이름은 당근 SEED의 bg.neutral-weak-alpha(옅은 반투명 회색 채움)를 따랐다. 당근은 두 모드 모두 반투명 회색이지만, 우리는 옛 값을 그대로 둬 라이트는 불투명 gray.200, 다크는 흰색 15%다. 쓰는 곳은 투명도 수식자를 붙여 쓰기도 한다."
       },
+      "neutral-solid": {
+        "$type": "color",
+        "$value": "{palette.gray.900}",
+        "$description": "가장 진한 무채색 채움(말풍선). 지금은 bg.brand-solid와 같은 값이지만, 포인트 색을 바꿔도 따라가지 않게 따로 둔다. 당근 SEED의 bg.neutral-solid와 같은 자리다."
+      },
       "transparent": {
         "$type": "color",
         "$value": "{palette.transparent}",
@@ -129,20 +154,40 @@
         "$value": "{palette.red.600}",
         "$description": "위험 채움(삭제 버튼, 알림 점)."
       },
+      "critical-weak": {
+        "$type": "color",
+        "$value": "{palette.red.50}",
+        "$description": "옅은 위험 채움(배지). 글자는 fg.critical-contrast를 쓴다."
+      },
       "informative-solid": {
         "$type": "color",
         "$value": "{palette.blue.600}",
         "$description": "정보 채움. 옅은 배경은 투명도 수식자를 붙여 쓴다."
+      },
+      "informative-weak": {
+        "$type": "color",
+        "$value": "{palette.blue.50}",
+        "$description": "옅은 정보 채움(배지). 글자는 fg.informative-contrast를 쓴다."
       },
       "positive-solid": {
         "$type": "color",
         "$value": "{palette.green.700}",
         "$description": "성공 채움."
       },
+      "positive-weak": {
+        "$type": "color",
+        "$value": "{palette.green.100}",
+        "$description": "옅은 성공 채움(배지). 글자는 fg.positive-contrast를 쓴다."
+      },
       "warning-solid": {
         "$type": "color",
         "$value": "{palette.yellow.500}",
         "$description": "주의 채움."
+      },
+      "warning-weak": {
+        "$type": "color",
+        "$value": "{palette.yellow.100}",
+        "$description": "옅은 주의 채움(배지). 글자는 fg.warning-contrast를 쓴다."
       },
       "overlay": {
         "$type": "color",
@@ -170,6 +215,11 @@
         "$type": "color",
         "$value": "{palette.blue.600}",
         "$description": "정보 선."
+      },
+      "positive-solid": {
+        "$type": "color",
+        "$value": "{palette.green.700}",
+        "$description": "성공 선."
       },
       "warning-solid": {
         "$type": "color",

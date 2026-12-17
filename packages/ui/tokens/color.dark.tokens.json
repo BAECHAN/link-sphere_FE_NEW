@@ -3,6 +3,7 @@
     "fg": {
       "neutral": { "$type": "color", "$value": "{palette.gray.50}" },
       "neutral-muted": { "$type": "color", "$value": "{palette.gray.400}" },
+      "on-neutral-solid": { "$type": "color", "$value": "{palette.gray.900}" },
       "placeholder": { "$type": "color", "$value": "{palette.gray.400}" },
       "brand": { "$type": "color", "$value": "{palette.gray.200}" },
       "on-brand-solid": { "$type": "color", "$value": "{palette.gray.900}" },
@@ -10,9 +11,12 @@
       "critical-contrast": { "$type": "color", "$value": "{palette.red.400}" },
       "on-critical-solid": { "$type": "color", "$value": "{palette.gray.950}" },
       "informative": { "$type": "color", "$value": "{palette.blue.400}" },
+      "informative-contrast": { "$type": "color", "$value": "{palette.blue.300}" },
       "on-informative-solid": { "$type": "color", "$value": "{palette.gray.950}" },
       "positive": { "$type": "color", "$value": "{palette.green.500}" },
-      "on-positive-solid": { "$type": "color", "$value": "{palette.gray.950}" }
+      "positive-contrast": { "$type": "color", "$value": "{palette.green.300}" },
+      "on-positive-solid": { "$type": "color", "$value": "{palette.gray.950}" },
+      "warning-contrast": { "$type": "color", "$value": "{palette.yellow.400}" }
     },
     "bg": {
       "layer-basement": { "$type": "color", "$value": "{palette.gray.950}" },
@@ -21,17 +25,23 @@
       "neutral-muted": { "$type": "color", "$value": "{palette.gray.800}" },
       "neutral-weak": { "$type": "color", "$value": "{palette.gray.800}" },
       "neutral-weak-alpha": { "$type": "color", "$value": "{palette.white-alpha.15}" },
+      "neutral-solid": { "$type": "color", "$value": "{palette.gray.200}" },
       "transparent-pressed": { "$type": "color", "$value": "{palette.gray.800}" },
       "brand-solid": { "$type": "color", "$value": "{palette.gray.200}" },
       "critical-solid": { "$type": "color", "$value": "{palette.red.400}" },
+      "critical-weak": { "$type": "color", "$value": "{palette.red.950}" },
       "informative-solid": { "$type": "color", "$value": "{palette.blue.400}" },
-      "positive-solid": { "$type": "color", "$value": "{palette.green.500}" }
+      "informative-weak": { "$type": "color", "$value": "{palette.blue.950}" },
+      "positive-solid": { "$type": "color", "$value": "{palette.green.500}" },
+      "positive-weak": { "$type": "color", "$value": "{palette.green.950}" },
+      "warning-weak": { "$type": "color", "$value": "{palette.yellow.950}" }
     },
     "stroke": {
       "neutral-weak": { "$type": "color", "$value": "{palette.white-alpha.10}" },
       "brand-solid": { "$type": "color", "$value": "{palette.gray.200}" },
       "critical-solid": { "$type": "color", "$value": "{palette.red.400}" },
       "informative-solid": { "$type": "color", "$value": "{palette.blue.400}" },
+      "positive-solid": { "$type": "color", "$value": "{palette.green.500}" },
       "focus-ring": { "$type": "color", "$value": "{palette.gray.500}" }
     }
   }

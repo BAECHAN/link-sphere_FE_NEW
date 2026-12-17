@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { test as authTest } from './fixtures/auth.fixture';
+import { closeWithEscape } from './fixtures/close-with-escape';
 import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockPostList, mockPostDetail } from './mocks/post.mock';
@@ -57,11 +58,7 @@ test.describe('비로그인 인증 가드 — 요청 없이 로그인 모달만 
 
     const loginDialog = page.getByRole('dialog', { name: TEXTS.auth.guard.title });
 
-    await expect(loginDialog).toBeVisible();
-    // 창이 ESC를 받을 준비가 된 뒤 누른다(이유는 auth-tab-sync.spec.ts의 closeWithEscape)
-    await expect(loginDialog).toHaveAttribute('style', /pointer-events: auto/);
-    await page.keyboard.press('Escape');
-    await expect(loginDialog).toHaveCount(0);
+    await closeWithEscape(page, loginDialog);
 
     await expect(likeButton).toBeFocused();
   });

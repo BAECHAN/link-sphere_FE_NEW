@@ -41,6 +41,11 @@
       "outline": {
         "background": { "$type": "color", "$value": "{color.bg.layer-basement}" },
         "background-hover": { "$type": "color", "$value": "{color.bg.transparent-pressed}" },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.neutral}",
+          "$description": "정해 두지 않으면 감싼 영역의 글자색을 물려받아, 흐린 글 안에서 막힌 버튼처럼 보인다(2026-12-17). 당근 SEED의 neutralOutline도 fg.neutral이다."
+        },
         "foreground-hover": { "$type": "color", "$value": "{color.fg.neutral}" },
         "border-color": { "$type": "color", "$value": "{color.stroke.neutral-weak}" },
         "border-width": { "$type": "dimension", "$value": { "value": 1, "unit": "px" } },
@@ -57,6 +62,11 @@
       },
       "ghost": {
         "background-hover": { "$type": "color", "$value": "{color.bg.transparent-pressed}" },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.neutral}",
+          "$description": "outline과 같은 이유로 정해 둔다."
+        },
         "foreground-hover": { "$type": "color", "$value": "{color.fg.neutral}" }
       },
       "link": {
