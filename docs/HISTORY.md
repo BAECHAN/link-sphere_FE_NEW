@@ -1,3 +1,8 @@
+### 2026-12-17 (FE)
+- 공용 UI 컴포넌트 생명주기 관리 프로세스 도입 및 폐기(Deprecation) 검증 로직 구현
+로그:
+- docs(ui): 공용 UI 부품을 들이고 없애는 순서를 정하고 폐기 표시를 검사함 ([#762](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/762))
+
 ### 2026-12-17 (BE)
 - 비밀번호 보안 정책 강화: 취약한 비밀번호 설정 제한 로직 도입 ([#271](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/271))
 
