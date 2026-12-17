@@ -1,4 +1,7 @@
 ### 2026-12-17 (FE)
+- ESLint 설정을 통한 빈 줄 자동 서식 지정 및 규칙 검사 자동화 ([#758](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/758))
+
+### 2026-12-17 (FE)
 - UI 접근성 개선 및 린트 설정 강화
   - 마우스 호버 시 텍스트 대비 이슈 해결 및 접근성 린트 규칙 적용 ([#759](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/759))
 
