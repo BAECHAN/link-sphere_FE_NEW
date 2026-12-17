@@ -19,7 +19,7 @@ export async function mockAccountQuery(page: Page): Promise<void> {
 }
 
 /**
- * GET /auth/account/nickname-availability — useUpdateAccount.ts:92,118-121의 500ms
+ * GET /auth/account/nickname-availability — useUpdateAccount.ts:93,122-125의 500ms
  * 디바운스가 끝난 뒤에만 나가는 중복 검사 요청. isApiPath가 정확 일치라 '/auth/account'
  * 목과 pathname이 겹치지 않는다(실측 확인).
  */
@@ -47,6 +47,7 @@ export async function mockAccountUpdateConflict(page: Page): Promise<void> {
       if (route.request().method() !== 'PATCH') {
         return route.fallback();
       }
+
       return route.fulfill({
         status: 409,
         json: {

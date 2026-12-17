@@ -272,7 +272,7 @@ GitHub 이슈·라벨과 Actions 워크플로는 안다고 가정한다.
 | `passed`     | 모든 단계가 통과로 답해졌다 | 댓글 이벤트면 닫는다  | 그대로 둔다   |
 
 판정에서 할 일을 정하는 곳은 같은 파일의 `decideActions`(`:449`)다. 실행을 기다리는 사이 라벨이 떼어진 이슈는
-`skipped`로 끝내고 아무것도 하지 않는다(`scripts/check-manual-issue.js:155`).
+`skipped`로 끝내고 아무것도 하지 않는다(`scripts/check-manual-issue.js:156`).
 
 ## 7. 운영 파라미터
 

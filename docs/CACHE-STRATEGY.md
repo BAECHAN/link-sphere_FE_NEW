@@ -118,7 +118,7 @@ S3에 올린 정적 파일을 CloudFront로 서빙한다는 사실.
   쓰고, MDN의 Cache Busting 예시도 `/assets/*`에 `max-age=31536000, immutable`을 둔다
   ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)).
 - **이 레포**: Vite가 JS를 `assets/js/[name]-[hash].js`로, 폰트·이미지·CSS도 해시를 붙여
-  내보낸다([vite.config.ts:90-100](../vite.config.ts#L90-L100)). 배포의 "Upload to S3" 스텝이
+  내보낸다([vite.config.ts:90-101](../vite.config.ts#L90-L101)). 배포의 "Upload to S3" 스텝이
   `public, max-age=31536000, immutable`로 올린다.
 - **판정**: 표준과 같다.
 
@@ -256,7 +256,7 @@ Threads 글의 네 군데에는 없지만 §5.3의 반대편이다 — HTML이 �
   메모리째 돌아올 수 있다. 그래서 명시적 로그인·로그아웃마다 바뀌는 **인증 세대** 값을 두고, 탭 복귀·bfcache
   복원(`pageshow` persisted) 때 이 탭이 알던 값과 다르면 그 자리에서 로그아웃 처리·세션 복원을 한다
   ([AUTH.md](./AUTH.md) §8-H). 새 배포 감지도 `pageshow`(persisted) 때 다시 확인한다(§5.5).
-- **이미 있던 보완**: 전체 재로드 뒤에도 목록 위치를 복원한다([useWindowGridVirtualizer.ts:419](../src/shared/hooks/useWindowGridVirtualizer.ts#L419)의 `pagehide` 스냅샷).
+- **이미 있던 보완**: 전체 재로드 뒤에도 목록 위치를 복원한다([useWindowGridVirtualizer.ts:434](../src/shared/hooks/useWindowGridVirtualizer.ts#L434)의 `pagehide` 스냅샷).
 - **측정하지 않은 것**: Safari·Firefox의 bfcache 동작, 모바일 실기기.
 
 ## 6. 상태 모델
@@ -334,7 +334,7 @@ aws cloudfront get-cache-policy --id <정책 ID> \
 
 | 단계                  | 위치                                                                                                                                                                                            |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 해시 파일명           | [vite.config.ts:90-100](../vite.config.ts#L90-L100)                                                                                                                                             |
+| 해시 파일명           | [vite.config.ts:90-101](../vite.config.ts#L90-L101)                                                                                                                                             |
 | 업로드 순서·헤더      | [deploy.yml:82-133](../.github/workflows/deploy.yml#L82-L133)("Upload to S3")                                                                                                                   |
 | 무효화·배포 반영 검증 | [deploy.yml:135](../.github/workflows/deploy.yml#L135), [:142](../.github/workflows/deploy.yml#L142)                                                                                            |
 | 옛 자산 정리          | [deploy.yml:200](../.github/workflows/deploy.yml#L200), [prune-old-assets.js](../scripts/prune-old-assets.js), [prune-assets.js](../scripts/lib/prune-assets.js)                                |

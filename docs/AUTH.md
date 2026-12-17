@@ -106,7 +106,7 @@ flowchart TD
 
 **게이트 C가 클릭 말고도 서는 자리(2026-11-23)**: 피드의 범위 칩(북마크한·좋아요한·내가 작성한·나만 볼 수 있는)은 로그아웃 상태에서 켜려고 누르면 요청 없이 로그인 창을 띄웁니다. 그런데 칩을 켠 채 로그아웃하거나 그 주소로 바로 들어오면 클릭이 없어도 같은 요청이 나갑니다. 그래서 주소에 그 필터가 남은 로그아웃 상태에서는 목록과 미리 받기를 그리지 않고 로그인 안내를 둡니다(`usePostListLoginGate.ts`의 `needsLogin`). 판단 근거는 다른 게이트 C와 같이 클라이언트 상태뿐이고 보안 효과는 없습니다. 동작과 근거는 [`SEARCH.md`](SEARCH.md) §5에 있습니다.
 
-### 라우트 그룹 구성 (`src/app/routes/AppRoutes.tsx`의 `appRoutes`, `:280-410`)
+### 라우트 그룹 구성 (`src/app/routes/AppRoutes.tsx`의 `appRoutes`, `:281-411`)
 
 ```
 RootLayout
@@ -120,7 +120,7 @@ RootLayout
 
 `GuestGuard`(`routes/AppRoutes.tsx`의 `GuestGuard` 함수, `:99-112`)는 반대 방향 가드입니다 — 로그인 상태로 `/auth/login`에 오면 이전 경로(`location.state.from.pathname`) 또는 `HOME`으로 돌려보냅니다.
 
-`/auth/verify-email`은 어느 가드에도 속하지 않고 `routes/AppRoutes.tsx:377-381`에서 `AuthLayout`만 직접 씌워 별도 라우트로 둡니다 — 로그인·비로그인 양쪽 모두 접근 가능해야 하기 때문입니다(로그인 상태면 인증 완료만 안내, 비로그인이면 로그인 유도).
+`/auth/verify-email`은 어느 가드에도 속하지 않고 `routes/AppRoutes.tsx:378-382`에서 `AuthLayout`만 직접 씌워 별도 라우트로 둡니다 — 로그인·비로그인 양쪽 모두 접근 가능해야 하기 때문입니다(로그인 상태면 인증 완료만 안내, 비로그인이면 로그인 유도).
 
 그래서 이 화면(`VerifyEmailStatus.tsx`)은 로그인 여부를 스스로 판단합니다. 기준은 게이트 A와 같은 `useAuthStore.isAuthenticated`이고, 계정 프로필(`useAccount()`의 `account`)은 쓰지 않습니다. 프로필은 로그인한 뒤 `/auth/account`로 따로 받아 오므로, 조회 전이나 조회 실패 때 로그인 사용자가 비로그인으로 보여 "로그인하러 가기" 버튼이 뜹니다(2026-11-03 수정 전 동작). 게이트 밖이라 복원 전에도 렌더되므로, `isAuthResolved`가 될 때까지는 확인 요청이 먼저 끝나도 "확인 중" 화면을 유지하고 버튼을 정하지 않습니다.
 
@@ -529,27 +529,27 @@ sequenceDiagram
 | 팔찌와 쿠폰이 한 세트       | BE `member_sessions` 한 행에 access·refresh가 함께 | BE `TableMemberSession.kt`                                 |
 | 가족                        | 회전 계열(`family_id`, 로그인 한 번)               | BE `TableMemberSession.kt`                                 |
 | 매표소에 가기, 쿠폰 찢기    | `POST /auth/refresh`, 회전(이전 행 폐기)           | BE `MemberSessionService.rotate`                           |
-| "매표소 가는 중" 팻말       | `isRefreshing`                                     | `src/shared/api/client.ts:126`                             |
-| 줄 서서 기다리기            | `refreshSubscribers` 대기열                        | `src/shared/api/client.ts:127`                             |
-| 팔찌 사진                   | `sentToken`(그 요청이 보낸 토큰)                   | `src/shared/api/client.ts:412`(넘기는 곳)                  |
-| 사진과 손목 비교            | `currentToken !== sentToken`                       | `src/shared/api/client.ts:248`                             |
+| "매표소 가는 중" 팻말       | `isRefreshing`                                     | `src/shared/api/client.ts:132`                             |
+| 줄 서서 기다리기            | `refreshSubscribers` 대기열                        | `src/shared/api/client.ts:133`                             |
+| 팔찌 사진                   | `sentToken`(그 요청이 보낸 토큰)                   | `src/shared/api/client.ts:428`(넘기는 곳)                  |
+| 사진과 손목 비교            | `currentToken !== sentToken`                       | `src/shared/api/client.ts:256`                             |
 | 찢은 지 10초 안이면 하나 더 | 회전 유예 `REUSE_LEEWAY`                           | BE `MemberSessionService.isReuseWithinLeeway`              |
 | 퇴장 시 가족 팔찌 전부 회수 | 로그아웃 계열 폐기                                 | BE `MemberSessionService.revokeByRefreshToken`             |
 
 ### 8-C. 부트스트랩 (새로고침·최초 로드)
 
 ```ts
-// useAppInitialization.ts:31-75 요지
-if (hasInitialized.current) return; // :39 1회만 실행
-prefetchLastAvatar(); // :45 아바타 선반입 (병렬)
+// useAppInitialization.ts:32-77 요지
+if (hasInitialized.current) return; // :40 1회만 실행
+prefetchLastAvatar(); // :47 아바타 선반입 (병렬)
 if (!accessToken && hasStoredSession()) {
-  // :51 플래그 있을 때만
-  const result = await restoreAuthWithResult(); // :52 'restored' | 'expired' | 'failed'
-  if (result === 'restored') handleAuthRestoreSuccess(); // :54
-  if (result === 'expired') AuthUtil.notifySessionExpiredOnStart(); // :59 아래 "앱을 열 때 만료 안내"
+  // :53 플래그 있을 때만
+  const result = await restoreAuthWithResult(); // :54 'restored' | 'expired' | 'failed'
+  if (result === 'restored') handleAuthRestoreSuccess(); // :56
+  if (result === 'expired') AuthUtil.notifySessionExpiredOnStart(); // :61 아래 "앱을 열 때 만료 안내"
 }
 // ... finally
-setAuthResolved(true); // :66 성공/실패/미시도 무관 항상
+setAuthResolved(true); // :68 성공/실패/미시도 무관 항상
 ```
 
 비로그인 방문자(플래그 없음)는 네트워크 요청 0회로 즉시 끝납니다. `setAuthResolved(true)`가 `finally`에 있는 게 핵심입니다 — 이게 없으면 게이트 A가 영원히 스피너에 머뭅니다. 공개 그룹의 `AppShellLayout`도 has-session 플래그가 있으면 `isAuthResolved`가 될 때까지 스피너를 띄우므로(복원 전에 공개 목록 요청이 비로그인으로 먼저 나가 본인 비공개 글이 빠지는 레이스 방지) 같은 영향을 받습니다. 이메일 인증 확인 화면(`VerifyEmailStatus.tsx`)도 `isAuthResolved` 전에는 "확인 중"에 머뭅니다(§5 "라우트 그룹 구성").
@@ -560,7 +560,7 @@ setAuthResolved(true); // :66 성공/실패/미시도 무관 항상
 
 **앱을 열 때 만료 안내**(2026-10-29): 지난번에 로그인했는데(플래그 있음) 그 사이 세션이 끝나 refresh가 401로
 거절되면(`MISSING_REFRESH_TOKEN`·`INVALID_REFRESH_TOKEN`), 이 탭을 로그아웃하는 것은 다른 실패와 같지만 왜 풀렸는지
-알 수 없으므로 안내를 띄웁니다. 만료인지는 `restoreAuthWithResult`(`useAuth.ts:73-98`)가 `ErrorUtil.isRefreshRejected`로
+알 수 없으므로 안내를 띄웁니다. 만료인지는 `restoreAuthWithResult`(`useAuth.ts:73-101`)가 `ErrorUtil.isRefreshRejected`로
 가릅니다 — 갱신 중 refresh 실패(§8-B)와 같은 기준이라, 5xx·오프라인(`'failed'`)에는 안내를 띄우지 않습니다. 탭 여러 개가
 동시에 열리며 refresh를 함께 불러도 BE가 회전 유예(10초, `MemberSessionService.REUSE_LEEWAY`)로 받아 주므로 잘못된
 만료 안내가 뜨지 않습니다.
@@ -573,8 +573,8 @@ setAuthResolved(true); // :66 성공/실패/미시도 무관 항상
 
 [로그인]이 만료 문구 창(설명 "다시 로그인하면 하던 작업을 이어서 할 수 있어요.")이 아니라 기본 창을 여는 이유는, 막 연
 앱에는 이어서 할 작업이 없기 때문입니다. 위 표의 두 결정(공개 화면에서만, 기본 창)은 2026-10-29 사용자가 정했습니다.
-구현은 `AuthUtil.notifySessionExpiredOnStart`(`auth.util.ts:193-202`)이고, 토스트는 `applySessionExpired`와 같은
-`showSessionExpiredToast`(`:249-264`)로 띄웁니다. 로그인 창이 열린 동안에는 숨깁니다(§8-I "로그인 창이 열린 동안").
+구현은 `AuthUtil.notifySessionExpiredOnStart`(`auth.util.ts:196-205`)이고, 토스트는 `applySessionExpired`와 같은
+`showSessionExpiredToast`(`:252-268`)로 띄웁니다. 로그인 창이 열린 동안에는 숨깁니다(§8-I "로그인 창이 열린 동안").
 
 `useAuth.ts`의 `restoreAuthWithResult`는 refresh 성공 시 FCM 토큰도 함께 재등록합니다
 (`void reregisterFcmTokenIfGranted();`) — 이 기기의 로그인 세션이 부팅 시점에 복원되면, 새
@@ -593,7 +593,7 @@ setAuthResolved(true); // :66 성공/실패/미시도 무관 항상
 | `pendingAction` | navigate하지 **않는** 재개 액션                                   | `useAuthGuard` (opt-in일 때만)                  | 먼저 `close()`로 직접 닫고, 그 닫힘이 반영된 뒤에 실행                       |
 
 ```ts
-// useAuthGuard.ts:37-55 요지 (액션형: 좋아요·북마크·댓글·글/댓글 저장)
+// useAuthGuard.ts:37-57 요지 (액션형: 좋아요·북마크·댓글·글/댓글 저장)
 if (isAuthenticated) {
   action();
   return;
@@ -608,7 +608,7 @@ setLoginOnSuccess(undefined); // navigate형 채널은 쓰지 않는다
 setPendingAction(options?.resumeAfterLogin ? action : undefined); // opt-in한 액션만 재개
 openLoginDialog();
 
-// useProtectedNavigate.ts:20-38 요지 (이동형: 링크 클릭)
+// useProtectedNavigate.ts:20-41 요지 (이동형: 링크 클릭)
 if (isAuthenticated) {
   navigate(to, options);
   return;
@@ -625,7 +625,7 @@ openLoginDialog();
 
 `pendingAction`을 실행 "직후"가 아니라 "닫힌 뒤"로 미루는 이유는
 `src/widgets/layout/login-dialog/hooks/useLoginDialog.ts`의 `runPendingActionAfterDialogCloses`
-effect(`:58-74`, #228로 `features/auth/login`에서 이 경로로 이동)가 담당합니다 —
+effect(`:58-78`, #228로 `features/auth/login`에서 이 경로로 이동)가 담당합니다 —
 `close()`(`navigate(-1)`)가 반영되기
 전에 실행하면 로그인 모달이 아직 떠 있는 채로 다음 모달이 위에 겹칩니다. `resumeAfterLogin`은
 서버에 쓰는 액션에는 켜지 않습니다 — 좋아요처럼 **토글**인 액션은 재개 시 로그인 후
@@ -1222,7 +1222,7 @@ _"결제 과정이 같은 정보와 같은 단계로 복원된다"_ (번역, 생
 띄웁니다(2026-11-17 사용자 결정). 창이 떠 있으면 토스트의 [로그인]은 같은 일을 하는 버튼이고, 창 안에서는 키보드로 토스트에
 갈 수 없습니다. 닫을 때 되살리는 것은 "닫을 때까지 남는다"를 지키기 위해서입니다. `AuthUtil`이 띄워 둔 안내를 모듈 변수
 (`sessionExpiredNotice`)로 기억하고 `RouterEvents.onNavigate`로 위치 state의 `loginDialogOpen`을 봅니다
-(`syncSessionExpiredToastWithSignInDialog`, `auth.util.ts:267-300`). 로그인 창이 열린 채 만료되면 바로 띄우지 않고 닫힐 때
+(`syncSessionExpiredToastWithSignInDialog`, `auth.util.ts:271-304`). 로그인 창이 열린 채 만료되면 바로 띄우지 않고 닫힐 때
 띄웁니다. 다시 로그인하거나 사용자가 X·밀기로 닫으면 기억을 비워 다시 띄우지 않습니다 — sonner는 `toast.dismiss`로 닫아도
 `onDismiss`를 부르므로(sonner 2.0.8 `dist/index.mjs:681-685`) 우리가 숨긴 것인지는 `isHidden`으로 가립니다. 토스트 일반이
 모달 위에서 눌리게 한 것은 [`FE-ARCHITECTURE.md`](FE-ARCHITECTURE.md) §14 "모달 위의 토스트"에 있습니다.
@@ -1264,7 +1264,7 @@ flowchart TD
 
 | 하고 싶은 것                          | 건드릴 파일                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 새 보호 페이지 추가                   | `route-paths.ts`에 경로 추가 → `route-paths.ts:39-48` `isProtectedPath`에 prefix 추가 → `routes/AppRoutes.tsx`의 Protected Content Group에 라우트 등록                                                                                                                                                                                                                                                                                                                       |
+| 새 보호 페이지 추가                   | `route-paths.ts`에 경로 추가 → `route-paths.ts:39-49` `isProtectedPath`에 prefix 추가 → `routes/AppRoutes.tsx`의 Protected Content Group에 라우트 등록                                                                                                                                                                                                                                                                                                                       |
 | 로그인 필요한 새 액션(버튼) 추가      | `useAuthGuard()`로 액션을 감싸기(§8-D 패턴)                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 로그인 필요한 새 이동(링크) 추가      | `useProtectedNavigate()` 사용, 또는 `nav-items.ts`에 `requiresAuth: true` 항목 추가                                                                                                                                                                                                                                                                                                                                                                                          |
 | 새 401 에러 코드 처리 추가            | `error-code.ts`에 상수 추가 → `client.ts`의 `request()` 401 분기(`response.status === 401`) 또는 `error-toast.ts`의 `resolveErrorToast()`에 분기 추가(그 코드가 재시도 가능한지/즉시 로그아웃인지 먼저 결정)                                                                                                                                                                                                                                                                 |
@@ -1313,30 +1313,30 @@ flowchart TD
 
 ## 9. 검증 결과
 
-`src/shared/api/client.test.ts`(1249줄, 최상위 `describe` 2개)가 게이트 B와 OAC 대응 헤더
+`src/shared/api/client.test.ts`(1378줄, 최상위 `describe` 3개)가 게이트 B와 OAC 대응 헤더
 로직을 검증합니다.
 
-**`describe('ApiClient — 인증 오류 처리')`**(`:71-1102`, 16 Case)가 게이트 B를 케이스별로
+**`describe('ApiClient — 인증 오류 처리')`**(`:73-1194`, 16 Case)가 게이트 B를 케이스별로
 검증합니다:
 
 | Case             | 시나리오                                                      | 확인하는 것                                                                                                                                               |
 | ---------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 (`:105-138`)   | 액세스 만료, 리프레시 유효                                    | 재시도 1회 성공, 토스트·이동 없음(`:136` `navigate` 미호출 단언)                                                                                          |
-| 1-1 (`:143-182`) | 동시에 두 요청이 401 `TOKEN_EXPIRED`                          | refresh는 1번만 호출(리더-팔로워 큐잉), 두 요청 모두 재시도 성공                                                                                          |
-| 1-2 (`:188-221`) | refresh 성공 후 재시도한 요청도 다시 `TOKEN_EXPIRED`          | refresh를 다시 호출하지 않고 인증을 정리한 뒤 `SessionExpiredError`로 끝남, 로그인 페이지로 보내지 않음(§11 항목 1 재시도 상한)                           |
-| 1-3 (`:229-315`) | refresh가 끝난 뒤 늦게 도착한 401 `TOKEN_EXPIRED`             | refresh는 1번만, 늦은 요청은 갱신된 토큰으로 바로 재시도, 두 요청 모두 성공·이동 없음(§8-B)                                                               |
-| 2 (`:320-392`)   | 액세스·리프레시 둘 다 만료(refresh 401, it 3개)               | 인증 정리 + `SessionExpiredError`. 공개 화면은 그대로 두고 만료 토스트, 보호 화면은 그 주소 그대로 로그인 창, 공개 화면이어도 쓰는 중이면 로그인 창(§8-I) |
-| 2-3 (`:398-441`) | refresh가 401이 아닌 이유로 실패(5xx·오프라인, it 2개)        | 로그인을 그대로 두고 리더·대기 요청 모두 그 에러(`ApiError`·`NetworkError`)로 끝남(§8-B)                                                                  |
-| 2-1 (`:447-475`) | 동시에 두 요청이 401 + refresh 실패                           | refresh 1번, 리더·대기 요청 모두 `SessionExpiredError`, 만료 안내 1번(§11 항목 3)                                                                         |
-| 2-2 (`:482-519`) | 만료로 정리한 뒤 늦게 도착한 401 `TOKEN_EXPIRED`              | refresh를 다시 부르지 않고 `SessionExpiredError`, 정리·안내는 1번뿐(§8-B)                                                                                 |
-| 3 (`:524-540`)   | 토큰 없이 요청(`NOT_LOGGED_IN`)                               | 인증 정리 + 로그인 리다이렉트                                                                                                                             |
-| 4 (`:545-558`)   | 토큰을 실었는데 무효(`INVALID_TOKEN`)                         | 로그인 만료로 보고 그 자리에 둔 채 `SessionExpiredError`(§8-I)                                                                                            |
-| 4-1 (`:564-580`) | 로그인이 풀린 채 그 화면에 머무는 중 `NOT_LOGGED_IN`          | 로그인 페이지로 보내지 않고 `SessionExpiredError`로 조용히 끝남(§8-I)                                                                                     |
-| 5 (`:585-635`)   | 403 WAF 차단 vs 앱이 낸 정상 `ACCESS_DENIED`                  | `EDGE_BLOCKED`로 오분류 안 됨(it 2개)                                                                                                                     |
-| 6 (`:637-647`)   | 응답을 못 받음(오프라인·연결 끊김)                            | `fetch` reject를 `NetworkError`로 바꿔 던짐                                                                                                               |
-| 7 (`:654-832`)   | 요청을 보낸 뒤 인증 세대가 바뀜(it 7개)                       | refresh·재시도·로그인 이동 없이 `SessionChangedError`, 대기 요청도 함께, 방금 한 로그인 유지(§8-B)                                                        |
-| 8 (`:839-992`)   | refresh 쿠키 주인이 다른 회원(409 `SESSION_MISMATCH`, it 5개) | refresh에 원 요청 토큰, 이 탭만 로그아웃·세션 플래그 유지·안내 1번, 늦게 온 같은 토큰 401도 재실행 없음(§8-B)                                             |
-| 9 (`:1000-1101`) | localStorage에 못 쓰는 탭에서 같은 탭 계정 전환(it 3개)       | 늦은 401·`NOT_LOGGED_IN`·refresh 대기 모두 `SessionChangedError`, 새 계정 재시도·로그인 삭제·토큰 덮기 없음(§8-B)                                         |
+| 1 (`:107-172`)   | 액세스 만료, 리프레시 유효                                    | 재시도 1회 성공, 토스트·이동 없음(`:170` `navigate` 미호출 단언)                                                                                          |
+| 1-1 (`:177-218`) | 동시에 두 요청이 401 `TOKEN_EXPIRED`                          | refresh는 1번만 호출(리더-팔로워 큐잉), 두 요청 모두 재시도 성공                                                                                          |
+| 1-2 (`:224-258`) | refresh 성공 후 재시도한 요청도 다시 `TOKEN_EXPIRED`          | refresh를 다시 호출하지 않고 인증을 정리한 뒤 `SessionExpiredError`로 끝남, 로그인 페이지로 보내지 않음(§11 항목 1 재시도 상한)                           |
+| 1-3 (`:266-355`) | refresh가 끝난 뒤 늦게 도착한 401 `TOKEN_EXPIRED`             | refresh는 1번만, 늦은 요청은 갱신된 토큰으로 바로 재시도, 두 요청 모두 성공·이동 없음(§8-B)                                                               |
+| 2 (`:360-450`)   | 액세스·리프레시 둘 다 만료(refresh 401, it 3개)               | 인증 정리 + `SessionExpiredError`. 공개 화면은 그대로 두고 만료 토스트, 보호 화면은 그 주소 그대로 로그인 창, 공개 화면이어도 쓰는 중이면 로그인 창(§8-I) |
+| 2-3 (`:456-499`) | refresh가 401이 아닌 이유로 실패(5xx·오프라인, it 2개)        | 로그인을 그대로 두고 리더·대기 요청 모두 그 에러(`ApiError`·`NetworkError`)로 끝남(§8-B)                                                                  |
+| 2-1 (`:505-534`) | 동시에 두 요청이 401 + refresh 실패                           | refresh 1번, 리더·대기 요청 모두 `SessionExpiredError`, 만료 안내 1번(§11 항목 3)                                                                         |
+| 2-2 (`:541-580`) | 만료로 정리한 뒤 늦게 도착한 401 `TOKEN_EXPIRED`              | refresh를 다시 부르지 않고 `SessionExpiredError`, 정리·안내는 1번뿐(§8-B)                                                                                 |
+| 3 (`:585-601`)   | 토큰 없이 요청(`NOT_LOGGED_IN`)                               | 인증 정리 + 로그인 리다이렉트                                                                                                                             |
+| 4 (`:606-619`)   | 토큰을 실었는데 무효(`INVALID_TOKEN`)                         | 로그인 만료로 보고 그 자리에 둔 채 `SessionExpiredError`(§8-I)                                                                                            |
+| 4-1 (`:625-641`) | 로그인이 풀린 채 그 화면에 머무는 중 `NOT_LOGGED_IN`          | 로그인 페이지로 보내지 않고 `SessionExpiredError`로 조용히 끝남(§8-I)                                                                                     |
+| 5 (`:646-697`)   | 403 WAF 차단 vs 앱이 낸 정상 `ACCESS_DENIED`                  | `EDGE_BLOCKED`로 오분류 안 됨(it 2개)                                                                                                                     |
+| 6 (`:699-709`)   | 응답을 못 받음(오프라인·연결 끊김)                            | `fetch` reject를 `NetworkError`로 바꿔 던짐                                                                                                               |
+| 7 (`:716-910`)   | 요청을 보낸 뒤 인증 세대가 바뀜(it 7개)                       | refresh·재시도·로그인 이동 없이 `SessionChangedError`, 대기 요청도 함께, 방금 한 로그인 유지(§8-B)                                                        |
+| 8 (`:917-1076`)  | refresh 쿠키 주인이 다른 회원(409 `SESSION_MISMATCH`, it 5개) | refresh에 원 요청 토큰, 이 탭만 로그아웃·세션 플래그 유지·안내 1번, 늦게 온 같은 토큰 401도 재실행 없음(§8-B)                                             |
+| 9 (`:1084-1193`) | localStorage에 못 쓰는 탭에서 같은 탭 계정 전환(it 3개)       | 늦은 401·`NOT_LOGGED_IN`·refresh 대기 모두 `SessionChangedError`, 새 계정 재시도·로그인 삭제·토큰 덮기 없음(§8-B)                                         |
 
 Case 8은 `apiClient`를 직접 불러 전역 에러 핸들러를 거치지 않습니다. 그래서 **SESSION_MISMATCH 로그아웃과 전역
 에러 토스트가 겹치지 않는지**는 `src/shared/api/session-mismatch-toast.test.ts`가 따로 검증합니다 — 전역 핸들러가 붙은
@@ -1352,7 +1352,7 @@ Case 9의 줄 선 mutation 쪽(같은 탭 계정 전환 뒤 차례가 온 mutati
 닫힌 뒤 늦게 도착한 실패(Case 2-2 경로) 모두 에러 토스트가 0번인지 봅니다. `error-toast.ts`의 만료 분기를 빼면
 실패합니다.
 
-**`describe('ApiClient — 요청 헤더 (CloudFront OAC 대응)')`**(`:1110-1249`, 6 Case) —
+**`describe('ApiClient — 요청 헤더 (CloudFront OAC 대응)')`**(`:1202-1353`, 6 Case) —
 2026-09-29 OAC 전환(FE Phase 6, `docs/plans/2026-09-29-oac-lockdown.md`)으로 추가됨,
 401 처리와는 무관한 별개 관심사라 최상위 `describe`를 분리했습니다:
 
@@ -1375,8 +1375,8 @@ Case 9의 줄 선 mutation 쪽(같은 탭 계정 전환 뒤 차례가 온 mutati
 
 | 테스트                                                                                                                                                                                                                                              | 확인하는 것                                                                                                                                                                                                                                                                                                                                |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/app/routes/ProtectedRoute.test.tsx`의 `describe('ProtectedRoute - 로그인이 풀린 채 그 화면에 둠')`(`:326-475`, it 9개)                                                                                                                         | 피드로 보내지 않고 화면 유지·복귀 콜백 없음(만료·다른 탭 로그아웃 모두), 쓰는 중이 아니면 창을 닫을 때 피드로(창이 뜬 직후 페이지를 다시 그리기 전에 닫아도), 쓰는 중이면 이탈 확인창 → "취소"면 그 자리에 남고 다시 묻지 않음, "나가기"면 피드, 다시 로그인하면 이어 씀                                                                   |
-| `src/shared/utils/auth.util.test.ts`의 `applySessionExpired`(`:189-308`)·`reflectSignOutFromElsewhere`(`:490-616`)·`useAuthStore.leaveSignedOutInPlace`(`:618-636`)·`AuthUtil.leaveSignedOutInPlace`(`:638-677`)·`applySessionMismatch`(`:679-715`) | 화면 종류·저장 중·쓰는 중에 따른 로그인 창/토스트 분기, 캐시 처리, 표시를 내리는 조건, 공개 화면에서 쓰는 중 `SESSION_MISMATCH`면 등록을 비우고 `/post`(쓰는 중이 아니면 그 자리)                                                                                                                                                          |
+| `src/app/routes/ProtectedRoute.test.tsx`의 `describe('ProtectedRoute - 로그인이 풀린 채 그 화면에 둠')`(`:334-490`, it 9개)                                                                                                                         | 피드로 보내지 않고 화면 유지·복귀 콜백 없음(만료·다른 탭 로그아웃 모두), 쓰는 중이 아니면 창을 닫을 때 피드로(창이 뜬 직후 페이지를 다시 그리기 전에 닫아도), 쓰는 중이면 이탈 확인창 → "취소"면 그 자리에 남고 다시 묻지 않음, "나가기"면 피드, 다시 로그인하면 이어 씀                                                                   |
+| `src/shared/utils/auth.util.test.ts`의 `applySessionExpired`(`:193-315`)·`reflectSignOutFromElsewhere`(`:502-629`)·`useAuthStore.leaveSignedOutInPlace`(`:631-649`)·`AuthUtil.leaveSignedOutInPlace`(`:651-690`)·`applySessionMismatch`(`:692-728`) | 화면 종류·저장 중·쓰는 중에 따른 로그인 창/토스트 분기, 캐시 처리, 표시를 내리는 조건, 공개 화면에서 쓰는 중 `SESSION_MISMATCH`면 등록을 비우고 `/post`(쓰는 중이 아니면 그 자리)                                                                                                                                                          |
 | `src/app/hooks/useLeaveOnMemberChange.test.tsx`                                                                                                                                                                                                     | 그 자리에 둔 채 쓰던 중 다른 회원으로 로그인하면 등록을 비우고 `/post`(공개·보호 화면 모두), 보호 화면이면 쓰는 중이 아니어도 `/post`. 같은 회원·비로그인에서 처음 로그인·공개 화면에서 쓰는 중이 아닐 때·평소 로그아웃 뒤 비로그인으로 새로 쓴 글은 그대로                                                                                |
 | `src/widgets/layout/navbar/hooks/useDelayedLogout.test.tsx`                                                                                                                                                                                         | 쓰지 않을 때는 묻지 않음, 쓰는 중이면 확인창 → "취소"면 아무것도 안 함, 확인하면 등록을 비우고 로그아웃(공개 화면은 직접 `/post`, 보호 화면은 로그아웃이 보냄)                                                                                                                                                                             |
 | `src/shared/hooks/useUnsavedChangesGuard.test.tsx`의 "로그인이 풀린 상태" `describe`                                                                                                                                                                | 로그아웃 상태여도 `signedOutInPlace` 동안에는 이탈을 막음                                                                                                                                                                                                                                                                                  |
@@ -1395,8 +1395,8 @@ Case 9의 줄 선 mutation 쪽(같은 탭 계정 전환 뒤 차례가 온 mutati
 | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/entities/auth/hooks/useAuth.test.tsx`의 `describe('restoreAuthWithResult')`       | refresh 성공 `'restored'`, 401 거절 `'expired'`, 5xx·네트워크 실패와 응답에 토큰 없음 `'failed'`. 실패면 어느 쪽이든 로그아웃             |
 | `src/entities/auth/hooks/useAppInitialization.test.tsx`                                | 플래그 + 401 거절이면 만료 안내 토스트, 네트워크 실패면 띄우지 않음                                                                       |
-| `src/shared/utils/auth.util.test.ts`의 `notifySessionExpiredOnStart`(`:310-376`)       | 공개 화면이면 토스트와 기본 로그인 창 버튼(이미 열려 있으면 엔트리를 더 쌓지 않음), 보호 화면·로그인·가입 화면이면 띄우지 않음            |
-| `src/shared/utils/auth.util.test.ts`의 "만료 안내 — 로그인 창이 열린 동안"(`:378-488`) | 로그인 창이 열리면 토스트를 닫고 로그인 없이 닫으면 다시 띄움, 다시 로그인했거나 X로 닫았으면 안 띄움, 창이 열린 채 만료되면 닫힐 때 띄움 |
+| `src/shared/utils/auth.util.test.ts`의 `notifySessionExpiredOnStart`(`:317-386`)       | 공개 화면이면 토스트와 기본 로그인 창 버튼(이미 열려 있으면 엔트리를 더 쌓지 않음), 보호 화면·로그인·가입 화면이면 띄우지 않음            |
+| `src/shared/utils/auth.util.test.ts`의 "만료 안내 — 로그인 창이 열린 동안"(`:388-500`) | 로그인 창이 열리면 토스트를 닫고 로그인 없이 닫으면 다시 띄움, 다시 로그인했거나 X로 닫았으면 안 띄움, 창이 열린 채 만료되면 닫힐 때 띄움 |
 | `e2e/toast-over-modal.spec.ts`                                                         | 모달·확인창·드롭다운 메뉴 위에서 토스트의 X가 눌리고 모달·메뉴가 닫히지 않음, 만료 안내가 로그인 모달 동안 숨었다가 돌아옴                |
 | `src/shared/utils/error.util.test.ts`의 `describe('ErrorUtil.isRefreshRejected')`      | 401만 만료, 5xx·429·`NetworkError`는 아님                                                                                                 |
 | `e2e/session-expired.spec.ts`의 "앱을 열 때 로그인 만료"(2개)                          | 공개 화면은 토스트 → [로그인]이 기본 로그인 창 → 로그인하면 토스트가 닫힘, 보호 화면은 토스트 없이 `/post` + 기본 로그인 창               |
@@ -1414,7 +1414,7 @@ Case 9의 줄 선 mutation 쪽(같은 탭 계정 전환 뒤 차례가 온 mutati
 | 같은 파일의 "로그인하면 에러 캐시를 리셋한 뒤에 반영 횟수를 올린다…"                                             | 이 탭 로그인 성공 때 에러 캐시를 리셋한 **뒤에** 반영 횟수를 올림                                                                                                                                                                    |
 | `e2e/post-detail-not-found.spec.ts`의 "비로그인으로는 볼 수 없는 글의 안내가 떠 있을 때 그 자리에서 로그인하면…" | 404 안내가 풀리고 토큰을 실은 요청이 한 번 더 나가 글이 보임, `noindex` 메타가 내려감                                                                                                                                                |
 
-게이트 D는 두 호출부의 테스트 커버리지가 다릅니다. `useCreateComment.test.tsx:189,212`가
+게이트 D는 두 호출부의 테스트 커버리지가 다릅니다. `useCreateComment.test.tsx:193,216`가
 `emailVerified: false` 케이스(안내 토스트, `createComment` 미호출)를 검증하지만,
 `useCreatePost.test.tsx`(#308부터 존재)에는 이 케이스가 없어 같은 게이팅 로직(`useCreatePost.ts`의 `onSubmit`)은
 테스트되지 않습니다 — §11 항목 5 참고.
@@ -1432,7 +1432,7 @@ Case 9의 줄 선 mutation 쪽(같은 탭 계정 전환 뒤 차례가 온 mutati
 관찰을 "버그"로 결론 내리기 전에 두 가지를 확인하지 않았습니다:
 
 1. **다른 레이어에 이미 방어가 있는지.** `client.ts`의 반응형 인터셉터(§8-B)가 실제 API 요청 시점에 이미 완전히 처리하고 있었습니다. 만료 토큰으로 보호 페이지에 들어가도, 그 화면이 데이터를 그리려면 반드시 API를 호출하고, 그 요청이 401을 받으면 인터셉터가 조용히 refresh하고 재시도합니다. 사용자는 왕복 1회가 늘어나는 것 외에 아무것도 못 느낍니다.
-2. **그 방어가 이미 테스트로 고정돼 있는지.** `client.test.ts` Case 1(`:79-112`, 오진 이전부터 있던 기존 테스트)이 정확히 이 시나리오("액세스 토큰 만료 + 보호된 요청" → 재시도 성공, 이동 없음)를 검증하고 있었습니다.
+2. **그 방어가 이미 테스트로 고정돼 있는지.** `client.test.ts` Case 1(`:107-172`, 오진 이전부터 있던 기존 테스트)이 정확히 이 시나리오("액세스 토큰 만료 + 보호된 요청" → 재시도 성공, 이동 없음)를 검증하고 있었습니다.
 
 ### 어떻게 정정했나
 
@@ -1629,8 +1629,8 @@ sequenceDiagram
     것을 확인하지는 못했습니다.
   - 택하지 않은 것: 닫힐 때까지 ESC를 되풀이(`toPass`)하면, 첫 ESC가 처리됐는데 닫힘 확인이 늦을 때 두 번째 ESC가 그다음에
     뜬 이탈 확인창을 닫습니다. 앱 쪽 수정은 틈이 Radix 안에 있고 사람에게는 드러나지 않아 하지 않았습니다.
-- **같은 위험이 남은 곳**: Radix 창이 보이자마자 ESC를 누르는 곳이 `e2e/comment-icon-scroll.spec.ts:231`,
-  `e2e/post-detail-back-label.spec.ts:45`, `e2e/reduced-motion.spec.ts:63`에 있습니다. `e2e/dropdown-menu-scroll.spec.ts:96`은
+- **같은 위험이 남은 곳**: Radix 창이 보이자마자 ESC를 누르는 곳이 `e2e/comment-icon-scroll.spec.ts:254`,
+  `e2e/post-detail-back-label.spec.ts:45`, `e2e/reduced-motion.spec.ts:64`에 있습니다. `e2e/dropdown-menu-scroll.spec.ts:97`은
   메뉴 포커스만 기다리고, 그 주석의 "포커스가 있으면 리스너도 붙어 있다"는 맞지만 위와 같이 `index`는 아직일 수 있습니다.
   2026-09-20~11-01 CI 집계에서 이 네 곳이 ESC 단계에서 실패한 적은 없어 이번에는 고치지 않았습니다.
 - **재발 방지**: 이 두 테스트는 병합 전 CI에서 한 번만 돌아 흔들림이 드러나지 않았습니다. PR이 직접 바꾼 e2e 스펙을 재시도
@@ -1718,7 +1718,7 @@ sequenceDiagram
    도중 도착, 성공 경로), Case 1-3(refresh가 끝난 뒤 늦게 도착), Case 2-1(refresh 실패
    경로)이 각각 고정합니다(§9 표).
 5. **게이트 D(§8-F)의 클라이언트 사전 체크는 `useCreateComment`에만 테스트가 있고
-   `useCreatePost`엔 없습니다.** `useCreateComment.test.tsx:182-226`이 `emailVerified:
+   `useCreatePost`엔 없습니다.** `useCreateComment.test.tsx:186-232`이 `emailVerified:
 false` 케이스(요청 미전송, 안내 토스트)를 검증하지만, `useCreatePost.test.tsx`(#308부터
    존재, 등록 성공·실패·URL 칸 에러 3케이스)에는 `emailVerified: false` 케이스가 없어 동일한 게이팅 로직
    (`useCreatePost.ts`의 `onSubmit`)은 어느 쪽으로도 고정돼 있지 않습니다.

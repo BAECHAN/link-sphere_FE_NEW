@@ -54,8 +54,10 @@ test.describe('댓글 작성 → 목록 카운트 반영', () => {
       (route) => {
         if (route.request().method() === 'POST') {
           commentCreated = true;
+
           return route.fulfill({ status: 201, json: wrapResponse(mockComment) });
         }
+
         return route.fulfill({ json: wrapResponse(commentCreated ? [mockComment] : []) });
       }
     );
@@ -73,23 +75,27 @@ test.describe('댓글 작성 → 목록 카운트 반영', () => {
     const detailRefetch = page.waitForResponse(
       (res) => /^\/api\/post\/[^/]+$/.test(new URL(res.url()).pathname) && res.status() === 200
     );
+
     await page.getByRole('button', { name: TEXTS.comment.form.submitComment }).click();
 
     // useCreateCommentMutation의 onSuccess가 입력한 임시 댓글을 서버 응답(mockComment)으로
-    // 치환한다(comment.queries.ts:108-113) — 실측 확인, 화면엔 mockComment.content가
+    // 치환한다(comment.queries.ts:108-115) — 실측 확인, 화면엔 mockComment.content가
     // 최종적으로 남는다.
     await expect(page.getByText(mockComment.content)).toBeVisible();
 
     const detailResBody = await (await detailRefetch).json();
+
     expect(detailResBody.data.stats.commentCount).toBe(1);
 
     const listRefetch = page.waitForResponse(
       (res) => new URL(res.url()).pathname === '/api/post' && res.status() === 200
     );
+
     await page.getByRole('button', { name: TEXTS.post.detail.backToList }).click();
     await expect(page).toHaveURL(/\/post$/);
 
     const listResBody = await (await listRefetch).json();
+
     expect(listResBody.data.content[0].stats.commentCount).toBe(1);
   });
 

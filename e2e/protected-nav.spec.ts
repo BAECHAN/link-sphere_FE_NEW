@@ -9,7 +9,7 @@ import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
-// useProtectedNavigate(entities/auth/hooks/useProtectedNavigate.ts:20-38) — 좋아요·북마크·
+// useProtectedNavigate(entities/auth/hooks/useProtectedNavigate.ts:20-41) — 좋아요·북마크·
 // 댓글을 막는 useAuthGuard(guest-guard.spec.ts)와는 다른 메커니즘이다. 저건 "액션 자체를
 // 실행하지 않는다"이고 이건 "이동을 막고 로그인 성공 후 원래 목적지로 보낸다"라서 라우팅
 // 가드가 실제로 성립하는지는 이 스펙에서만 검증된다. 이 fixture는 의도적으로 auth.fixture를
@@ -29,6 +29,7 @@ test.describe('보호 라우트 네비게이션 가드', () => {
 
   test('비로그인으로 Bookmark를 클릭하면 이동은 막히고 로그인 모달만 뜬다', async ({ page }) => {
     let folderListRequestCount = 0;
+
     page.on('request', (req) => {
       if (new URL(req.url()).pathname === '/api/bookmark/folders') {
         folderListRequestCount += 1;
@@ -39,6 +40,7 @@ test.describe('보호 라우트 네비게이션 가드', () => {
     // 사이드바(데스크톱)·모바일 드로어·BottomTabBar 세 곳이 같은 라벨을 렌더한다 — Desktop
     // Chrome 뷰포트에서 뒤 둘은 display:none이라 제외되는 전제를 테스트 스스로 검증한다.
     const bookmarkLink = page.getByRole('link', { name: TEXTS.nav.bookmark });
+
     await expect(bookmarkLink).toHaveCount(1);
     await bookmarkLink.click();
 
@@ -55,6 +57,7 @@ test.describe('보호 라우트 네비게이션 가드', () => {
     await page.getByRole('link', { name: TEXTS.nav.bookmark }).click();
 
     const dialog = page.getByRole('dialog', { name: TEXTS.auth.guard.title });
+
     // getByLabel은 label 엘리먼트의 실제 텍스트로 매칭한다 - RequiredMark(*)가 aria-hidden이라
     // 접근성 트리 이름 계산에서는 빠지지만, label의 raw textContent에는 그대로 남아 getByLabel엔
     // 잡힌다(실측 확인, count()로 직접 검증). 그래서 '이메일'/'비밀번호' exact match는 0건이 되고,
@@ -73,9 +76,10 @@ test.describe('보호 라우트 네비게이션 가드', () => {
         /^\/api\/bookmark\/folders\/[^/]+\/posts$/.test(new URL(res.url()).pathname) &&
         res.status() === 200
     );
+
     await dialog.getByRole('button', { name: TEXTS.auth.login.signIn }).click();
 
-    // useProtectedNavigate.ts:28 — replace 이동이라야 히스토리가 [/post, /bookmark] 2칸이다.
+    // useProtectedNavigate.ts:29 — replace 이동이라야 히스토리가 [/post, /bookmark] 2칸이다.
     // push였다면 로그인모달 엔트리가 그 사이에 orphan으로 남아 뒤로가기 1회로 모달이 재등장한다.
     await expect(page).toHaveURL(/\/bookmark$/);
     await folderPosts;

@@ -143,7 +143,7 @@ run을 사람이 다시 돌리기 전의 **첫 실행**(run attempt 1)만 센 �
 | 고친 흔들림 기록하기             | 원인·재현·수정은 그 기능 문서의 시행착오 절에 쓰고, 이 문서 §9.1 표에 한 줄을 더한다                                                                                                                                                                                                                   |
 | 반복 횟수 바꾸기                 | `.github/workflows/ci.yml:222`의 `--repeat-each`. 실행당 12%로 흔들리는 테스트라면 원래 1회와 합쳐 10번이면 약 75%, 20번이면 약 93% 확률로 한 번 이상 실패해 드러난다(각 실행이 독립이라고 보고 1 − 0.88^(N+1)로 계산). 대신 그 스펙 실행 시간이 N배로 는다                                            |
 | 반복 단계를 잠시 끄기            | `.github/workflows/ci.yml`의 "바뀐 e2e 스펙 반복 실행" 단계를 지우거나 `if`를 `false`로                                                                                                                                                                                                                |
-| Radix 창을 ESC로 닫는 e2e 쓰기   | 창이 보이자마자 누르지 말고 `pointer-events: auto`를 기다린다 — `e2e/auth-tab-sync.spec.ts:343`의 `closeWithEscape`. 근거는 [`AUTH.md`](./AUTH.md) §10 "로그아웃 안내 창이 ESC를 놓쳤다". 다른 스펙에서도 필요해지면 공용 헬퍼로 옮긴다                                                                |
+| Radix 창을 ESC로 닫는 e2e 쓰기   | 창이 보이자마자 누르지 말고 `pointer-events: auto`를 기다린다 — `e2e/auth-tab-sync.spec.ts:360`의 `closeWithEscape`. 근거는 [`AUTH.md`](./AUTH.md) §10 "로그아웃 안내 창이 ESC를 놓쳤다". 다른 스펙에서도 필요해지면 공용 헬퍼로 옮긴다                                                                |
 
 ## 8. 검증 결과
 
@@ -163,7 +163,7 @@ run을 사람이 다시 돌리기 전의 **첫 실행**(run attempt 1)만 센 �
 | ----- | ---- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
 | 09-30 | #268 | `post-delete`·`post-visibility`                        | URL은 바뀌었는데 화면은 아직 목록(상세 청크 대기) — 목록 카드를 눌렀다                                  | 테스트  | [`TESTING.md`](./TESTING.md) "자주 발생하는 문제" 13                 |
 | 10-13 | #343 | `signup-unsaved-changes` "가입 실패 뒤 뒤로가기"       | 가입 요청 실패가 화면에 반영되기 전에 뒤로가기를 눌렀다                                                 | 테스트  | #343 커밋 본문(실패 토스트·버튼 재활성화 대기)                       |
-| 10-13 | #343 | `dropdown-menu-scroll` "Esc로 닫으면 트리거로 포커스"  | Radix 메뉴가 보여도 ESC 리스너가 아직 없음(1.64 전체 실행에서만 재현)                                   | 테스트  | `e2e/dropdown-menu-scroll.spec.ts:92-96` 주석                        |
+| 10-13 | #343 | `dropdown-menu-scroll` "Esc로 닫으면 트리거로 포커스"  | Radix 메뉴가 보여도 ESC 리스너가 아직 없음(1.64 전체 실행에서만 재현)                                   | 테스트  | `e2e/dropdown-menu-scroll.spec.ts:93-97` 주석                        |
 | 10-13 | #354 | `signup-unsaved-changes`·`dialog-outside-click`        | 이탈 가드·바깥 클릭 막기를 `useEffect`로 켜 화면보다 늦음                                               | 앱      | [`UNSAVED-CHANGES-GUARD.md`](./UNSAVED-CHANGES-GUARD.md) §10         |
 | 10-29 | #454 | `signup` 확인 칸                                       | react-hook-form의 두 번째 포커스 타이머가 `fill` 사이에 끼어듦                                          | 테스트  | [`AUTH.md`](./AUTH.md) §10 "제출 뒤 위 칸 fill이 확인 칸에 들어갔다" |
 | 11-01 | #472 | `auth-tab-sync` 두 건                                  | Radix 창이 보여도 아직 ESC를 받지 않음                                                                  | 테스트  | [`AUTH.md`](./AUTH.md) §10 "로그아웃 안내 창이 ESC를 놓쳤다"         |
