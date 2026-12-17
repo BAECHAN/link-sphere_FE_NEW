@@ -1,3 +1,6 @@
+### 2026-12-17 (BE)
+- 보안 강화: 비밀번호 5회 오류 시 계정 잠금 처리 및 이메일 인증을 통한 잠금 해제 기능 구현 ([#270](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/270))
+
 ### 2026-12-17 (FE)
 - 인증 보안 강화: 비밀번호 실패 횟수 제한 및 계정 잠금 안내 기능 구현, 보안 취약점 방지를 위한 비밀번호 유효성 검증 로직 추가 ([#760](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/760))
 
