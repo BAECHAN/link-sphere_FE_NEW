@@ -114,7 +114,7 @@ pnpm storybook
 | `pnpm format`               | Prettier 포맷팅                                                              |
 | `pnpm check`                | 타입 + 린트 + 포맷 + 의존성 규칙 일괄 검사                                   |
 | `pnpm check:fix`            | 린트·포맷 자동 수정 후 타입 검사                                             |
-| `pnpm check:docs`           | 문서가 가리키는 파일 경로·줄 번호가 실제와 맞는지 검사                       |
+| `pnpm check:docs`           | 문서가 가리키는 파일 경로·줄 번호·코드 이름이 실제와 맞는지 검사             |
 | `pnpm check:deps`           | 의존성 규칙 검사 (entities `@x` 경유, `package.json`에 없는 패키지 등)       |
 | `pnpm check:changeset`      | 공용 UI 패키지를 고쳤는데 변경 기록(changeset)이 없는지 검사                 |
 | `pnpm graph <정규식>`       | 그 모듈에 import로 닿는 모든 파일을 레이어별 색 그림(HTML)으로 열기          |

@@ -303,8 +303,8 @@ git merge --abort   # 확인 끝나면 되돌리기 (커밋 안 남음)
 2. `pnpm test` — 관련 테스트 실행 (테스트 파일이 존재하는 경우)
 3. `pnpm lint`·`pnpm check:deps` — ESLint 레이어 경계, entities `@x` 경유·features·widgets의 같은 레이어
    슬라이스 import·미선언 패키지·production 코드의 devDependency 위반 확인 (import 변경 시)
-4. `pnpm check:docs` — README/docs/CLAUDE.md/skill·커맨드가 가리키는 경로·줄 번호가 실제와
-   맞는지, `<details>` 짝이 맞는지 확인 (`README.md`, `docs/*.md`, `.claude/CLAUDE.md`,
+4. `pnpm check:docs` — README/docs/CLAUDE.md/skill·커맨드가 가리키는 경로·줄 번호와 파일과 짝지어
+   적은 이름("`파일`의 `이름`")이 실제와 맞는지, `<details>` 짝이 맞는지 확인 (`README.md`, `docs/*.md`, `.claude/CLAUDE.md`,
    `.claude/skills/**`, `.claude/commands/**`, `.claude/rules/**`, `CHANGELOG.md`를 수정한 경우 — push 때
    `pre-push` 훅도 같은 검사를 돈다)
 

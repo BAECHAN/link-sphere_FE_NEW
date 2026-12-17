@@ -7,13 +7,19 @@
 // 코드를 생성하는 채로 방치돼 있었다), `src/` 접두사 없이 쓴 경로 서술(`entities/bookmark/
 // folder/ui/...` 같은 형태)을 놓치던 것 두 가지를 보강했다.
 //
+// 2026-12-17, "`파일`의 `이름`"처럼 파일과 짝지어 적은 코드 이름이 그 파일에 있는지도 본다
+// (판정과 예외 목록은 scripts/lib/doc-names.js).
+//
 // 정직한 한계: 이 스크립트는 "그 경로가 존재하는가"·"그 줄 번호가 파일 범위
-// 안인가"만 본다. "그 줄에 실제로 그 내용이 있는가"는 검사하지 못한다 — 그래서
-// 자주 바뀌는 파일(예: eslint.config.js)은 애초에 줄 번호로 인용하지 않는 쪽이
-// 정공법이다(문서 안에서 그렇게 하고 있다).
+// 안인가"·"짝지어 적은 이름이 그 파일에 있는가"만 본다. "그 줄에 실제로 그 내용이
+// 있는가"와 "동작 설명이 맞는가"는 검사하지 못한다 — 그래서 자주 바뀌는 파일(예:
+// eslint.config.js)은 애초에 줄 번호로 인용하지 않는 쪽이 정공법이다(문서 안에서 그렇게 하고 있다).
+import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+
+import { checkDocNames, DOC_NAME_EXCEPTIONS, isLivingDoc } from './lib/doc-names.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -302,6 +308,57 @@ function checkLastReviewedFreshness(file, content) {
   }
 }
 
+// 문서에 파일과 짝지어 적은 이름이 그 파일에 있는지 본다. 당시 이름을 그대로 두는 기록(DECISIONS.md 등)은 뺀다.
+function checkNamesInFiles() {
+  // 아직 커밋하지 않은 새 파일도 보고, 지웠지만 커밋하지 않은 파일은 뺀다
+  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  })
+    .split('\n')
+    .filter((file) => file !== '' && fs.existsSync(path.join(ROOT, file)));
+  const contents = new Map();
+
+  const readFile = (file) => {
+    if (!contents.has(file)) {
+      contents.set(file, fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    }
+
+    return contents.get(file);
+  };
+
+  const { stale, unusedExceptions } = checkDocNames({
+    docs: TARGET_FILES.filter(isLivingDoc).map((file) => ({
+      path: file,
+      markdown: readFile(file),
+    })),
+    files,
+    readFile,
+    exceptions: DOC_NAME_EXCEPTIONS,
+  });
+
+  for (const { doc, line, file, name, foundIn } of stale) {
+    const hint =
+      foundIn.length > 0 ? `지금은 ${foundIn.join(', ')}에 있음` : '앱 코드 어디에도 없음';
+
+    reportError(doc, line, `${file}에 없는 이름: ${name} (${hint})`);
+  }
+
+  if (stale.length > 0) {
+    console.error(
+      '  → 문서를 지금 코드에 맞게 고친다. 지운 경위를 적은 글이나 외부 저장소 설명이면 scripts/lib/doc-names.js의 DOC_NAME_EXCEPTIONS에 이유와 함께 적는다.'
+    );
+  }
+
+  for (const { doc, file, name } of unusedExceptions) {
+    reportError(
+      'scripts/lib/doc-names.js',
+      1,
+      `쓰이지 않는 예외: ${doc}의 "${file}의 ${name}" — DOC_NAME_EXCEPTIONS에서 지운다`
+    );
+  }
+}
+
 function main() {
   for (const relPath of TARGET_FILES) {
     const absPath = path.join(ROOT, relPath);
@@ -323,13 +380,16 @@ function main() {
   }
 
   checkReadmeDocsSync();
+  checkNamesInFiles();
 
   if (warningCount > 0) {
     console.warn(`\n${warningCount}개 경고 (통과에는 영향 없음)`);
   }
 
   if (errorCount > 0) {
-    console.error(`\n${errorCount}개 오류 — 문서가 가리키는 경로/줄 번호를 실제와 맞춰주세요.`);
+    console.error(
+      `\n${errorCount}개 오류 — 문서가 가리키는 경로·줄 번호·이름을 실제와 맞춰주세요.`
+    );
     process.exit(1);
   }
 

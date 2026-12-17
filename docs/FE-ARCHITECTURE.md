@@ -1747,7 +1747,7 @@ pnpm format         # Prettier 포맷
 pnpm format:check   # Prettier 검사만
 pnpm check          # type-check + lint + format:check + check:deps 일괄
 pnpm check:fix      # lint:fix + format + type-check
-pnpm check:docs     # README/docs/CLAUDE.md가 가리키는 경로·줄 번호 검증 (scripts/check-docs.js)
+pnpm check:docs     # README/docs/CLAUDE.md가 가리키는 경로·줄 번호·코드 이름 검증 (scripts/check-docs.js)
 pnpm check:deps     # 의존성 규칙 검사 — entities @x·미선언 패키지 등 (.dependency-cruiser.cjs, scripts/check-deps.js)
 pnpm check:cloudfront  # CloudFront 설정을 커밋된 스냅샷과 비교 (AWS 자격증명 필요, --write로 갱신, docs/DEPLOY.md)
 pnpm validate       # .env 존재 확인(check:env) + check
