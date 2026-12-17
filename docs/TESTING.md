@@ -1285,7 +1285,8 @@ PR에서는 그 뒤에 **PR이 직접 추가·수정한 스펙만 재시도 없�
 checkout은 `fetch-depth: 2`다. Playwright의 `--only-changed`는 쓰지 않는다 — 바뀐 파일을 import하는 스펙까지
 고르는데(설치본 1.64.0 `lib/common/index.js`의 `collectAffectedTestFiles`), 거의 모든 스펙이 `texts.ts`를 import해
 문구 하나만 바뀌어도 전체를 10번 반복하게 된다. 그래서 앱 코드만 바뀌어 기존 테스트가 흔들리게 된 경우는 이 단계가
-못 잡고, 병합 뒤 `failOnFlakyTests`가 드러낸다.
+못 잡고, 병합 뒤 `failOnFlakyTests`가 드러낸다. 빈 줄만 바뀐 스펙은 테스트 내용이 그대로라 반복하지 않는다(2026-12-17,
+#758이 스펙 78개에 빈 줄을 넣어 3,030번을 돌게 된 것을 보고 뺐다).
 
 흔들림을 로컬에서 재현할 때는 그 페이지의 CPU를 느리게 하고(`newCDPSession` →
 `Emulation.setCPUThrottlingRate`) `--repeat-each=20 --retries=0`으로 반복한다. 재현용 감속 코드는 커밋하지 않는다.
