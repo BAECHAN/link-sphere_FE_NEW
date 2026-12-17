@@ -7,7 +7,7 @@ import { wrapResponse } from './wrap-response';
 
 /**
  * POST /auth/refresh — has-session 플래그가 있을 때만 앱 부트스트랩이 호출한다
- * (useAppInitialization.ts:50-51). accessToken은 zustand 메모리 전용이라 이 응답 하나로
+ * (useAppInitialization.ts:52-53). accessToken은 zustand 메모리 전용이라 이 응답 하나로
  * 로그인 상태가 완성된다(auth.store.ts:41-64) — 실제 httpOnly 쿠키는 필요 없다.
  */
 export async function mockAuthRefresh(page: Page): Promise<void> {
@@ -26,9 +26,9 @@ export async function mockLoginSuccess(page: Page): Promise<void> {
 }
 
 /**
- * POST /auth/login (실패, 401) — client.ts:196-210이 code가 TOKEN_EXPIRED/NOT_LOGGED_IN/
+ * POST /auth/login (실패, 401) — client.ts:421-470이 code가 TOKEN_EXPIRED/NOT_LOGGED_IN/
  * INVALID_TOKEN일 때만 특수 처리(refresh 시도 또는 clearAll)하므로, 그 외의 code라야
- * "토스트만 뜨고 화면 유지"하는 일반 401 경로(client.ts:213-215)를 탄다. 응답 shape는
+ * "토스트만 뜨고 화면 유지"하는 일반 401 경로(client.ts:474)를 탄다. 응답 shape는
  * 성공 응답(wrapResponse)과 다른 ApiErrorResponse(status/code/message/timestamp,
  * common.type.ts:88-93)다.
  */
@@ -66,7 +66,7 @@ export async function mockLoginRateLimited(page: Page, retryAfterSeconds: number
   );
 }
 
-/** POST /auth/signup (성공) — useCreateAccountMutation.onSuccess가 /auth/login으로 이동시킨다(auth.queries.ts:100). */
+/** POST /auth/signup (성공) — useCreateAccountMutation.onSuccess가 /auth/login으로 이동시킨다(auth.queries.ts:101). */
 export async function mockSignUpSuccess(page: Page): Promise<void> {
   await page.route(
     (url) => isApiPath(url, ENDPOINTS.auth.signup),

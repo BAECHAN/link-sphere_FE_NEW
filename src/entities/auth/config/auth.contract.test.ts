@@ -40,6 +40,7 @@ describe('passwordValidationSchema ≡ 스펙 규칙', () => {
 
   const build = (length: number, classes: (keyof typeof CLASS_CHARS)[]) => {
     const pool = classes.map((c) => CLASS_CHARS[c]).join('');
+
     return Array.from({ length }, (_, i) => pool[i % pool.length]).join('');
   };
 
@@ -56,6 +57,7 @@ describe('passwordValidationSchema ≡ 스펙 규칙', () => {
 
   it('표본에 통과·실패가 둘 다 충분히 섞여 있다(비교가 한쪽으로 쏠리지 않았는지)', () => {
     const passed = cases.filter(passesSpec);
+
     expect(passed.length).toBeGreaterThan(5);
     expect(cases.length - passed.length).toBeGreaterThan(5);
   });

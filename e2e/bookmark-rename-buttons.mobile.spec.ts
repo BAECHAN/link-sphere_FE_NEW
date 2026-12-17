@@ -16,6 +16,7 @@ async function openCardRename(page: Page) {
   await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
 
   const input = page.getByRole('textbox');
+
   await expect(input).toHaveValue(mockBookmarkFolder.name);
 
   return input;
@@ -26,6 +27,7 @@ async function openTitleRename(page: Page) {
   await page.getByRole('button', { name: TEXTS.bookmark.folder.rename }).tap();
 
   const input = page.getByRole('textbox', { name: TEXTS.bookmark.folder.rename });
+
   await expect(input).toBeFocused();
 
   return input;
@@ -49,6 +51,7 @@ test.describe('모바일 — 북마크 폴더 이름 바꾸기 취소·저장 �
     page,
   }) => {
     const input = await openCardRename(page);
+
     await input.fill(NEW_NAME);
 
     await page.getByRole('button', { name: TEXTS.buttons.cancel }).tap();
@@ -60,6 +63,7 @@ test.describe('모바일 — 북마크 폴더 이름 바꾸기 취소·저장 �
 
   test('폴더 카드의 저장을 누르면 바꾼 이름을 저장한다', async ({ page }) => {
     const input = await openCardRename(page);
+
     await input.fill(NEW_NAME);
 
     await page.getByRole('button', { name: TEXTS.bookmark.folder.renameSubmit, exact: true }).tap();
@@ -73,6 +77,7 @@ test.describe('모바일 — 북마크 폴더 이름 바꾸기 취소·저장 �
     page,
   }) => {
     const input = await openTitleRename(page);
+
     await input.fill(NEW_NAME);
 
     await page.getByRole('button', { name: TEXTS.buttons.cancel }).tap();
@@ -86,6 +91,7 @@ test.describe('모바일 — 북마크 폴더 이름 바꾸기 취소·저장 �
 
   test('폴더 화면 제목의 ✓를 누르면 바꾼 이름을 저장한다', async ({ page }) => {
     const input = await openTitleRename(page);
+
     await input.fill(NEW_NAME);
 
     await page.getByRole('button', { name: TEXTS.bookmark.folder.renameSubmit, exact: true }).tap();
@@ -98,11 +104,13 @@ test.describe('모바일 — 북마크 폴더 이름 바꾸기 취소·저장 �
     await page.goto(`/bookmark?folder=${mockBookmarkFolder.id}`);
     const back = page.getByRole('button', { name: TEXTS.ariaLabels.backToFolderList });
     const sort = page.locator('main header').getByRole('combobox');
+
     await expect(back).toBeVisible();
     await expect(sort).toBeVisible();
 
     await page.getByRole('button', { name: TEXTS.bookmark.folder.rename }).tap();
     const input = page.getByRole('textbox', { name: TEXTS.bookmark.folder.rename });
+
     await expect(input).toBeVisible();
     // 같은 줄의 44px ✕ ✓에 자리를 내줘 입력 칸이 좁아지지 않게 한다(2026-11-04 사용자 선택,
     // docs/BOOKMARK.md §5 "터치 기기 버튼 44px")

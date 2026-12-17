@@ -25,6 +25,7 @@ export function useDelayedLogout() {
     await new Promise((resolve) => setTimeout(resolve, 700));
     // 로그아웃 전에 읽는다 - 보호 화면이면 로그아웃이 피드로 보내는데, 그 이동은 바로 주소에 반영되지 않는다
     const shouldNavigate = leaveForFeed && !isProtectedPath(window.location.pathname);
+
     logout();
     setIsLoggingOut(false);
 
@@ -36,6 +37,7 @@ export function useDelayedLogout() {
   const handleLogout = async () => {
     if (!hasUnsavedChanges()) {
       await logoutAfterDelay({ leaveForFeed: false });
+
       return;
     }
 

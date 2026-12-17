@@ -136,6 +136,7 @@ function buildReport(reportPath, targetsPath) {
 
   if (!fs.existsSync(reportPath)) {
     const list = targets.map((file) => `- \`${file}\``).join('\n');
+
     return `${HEADING}\n\n뮤테이션 테스트가 끝나지 않아 보고서가 없다(실패 또는 시간 초과). job 로그를 확인한다.\n\n대상:\n\n${list}`;
   }
 
@@ -143,10 +144,12 @@ function buildReport(reportPath, targetsPath) {
   const entries = Object.entries(files).sort(([a], [b]) => a.localeCompare(b));
   const rows = entries.map(([file, { mutants }]) => {
     const counts = countStatuses(mutants);
+
     return `| \`${file}\` | ${mutants.length} | ${counts.Killed + counts.Timeout} | ${counts.Survived} | ${counts.NoCoverage} | ${formatCoveredScore(counts)} |`;
   });
   // 상수만 있는 파일(texts.ts 등)은 뮤턴트가 0개라 Stryker 보고서에 아예 없다 — 표에서 빠지지 않게 따로 적는다.
   const withoutMutants = targets.filter((file) => !(file in files));
+
   rows.push(...withoutMutants.map((file) => `| \`${file}\` | 0 | - | - | - | - |`));
   const details = entries
     .map(([file, result]) => toFileDetails(file, result))
@@ -171,6 +174,7 @@ function buildReport(reportPath, targetsPath) {
 
   sections[3] =
     '파일별 목록은 PR 댓글 길이 한도를 넘어 뺐다. 아래 로컬 재현 명령이나 job 로그로 본다.';
+
   return sections.join('\n\n');
 }
 
@@ -189,6 +193,7 @@ function main() {
 
   if (mode === '--report' && args[0] && args[1]) {
     console.log(buildReport(args[0], args[1]));
+
     return;
   }
 

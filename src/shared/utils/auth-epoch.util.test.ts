@@ -29,6 +29,7 @@ describe('AuthEpochUtil', () => {
   it('로그인할 때마다 다른 값이다 - 같은 계정으로 다시 로그인해도 다른 탭이 알아챈다', () => {
     AuthEpochUtil.markLogin();
     const first = readStored();
+
     AuthEpochUtil.markLogin();
 
     expect(readStored()).not.toBe(first);
@@ -68,6 +69,7 @@ describe('AuthEpochUtil', () => {
     it('다른 탭이 쓴 값은 acknowledge해도 토큰 세대를 바꾸지 않는다 - 새 토큰을 넣을 때(bindToken)만 맞춘다', () => {
       AuthEpochUtil.markLogin();
       const before = AuthEpochUtil.ofToken();
+
       writeFromOtherTab('in:other-tab');
 
       AuthEpochUtil.acknowledge();
@@ -99,6 +101,7 @@ describe('AuthEpochUtil', () => {
     it('저장이 실패해도 이 탭의 로그인·로그아웃은 hasChangedSince가 알아챈다 - isStale은 그대로 false', () => {
       AuthEpochUtil.markLogin();
       const before = AuthEpochUtil.ofToken();
+
       vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
         throw new Error('QuotaExceededError');
       });

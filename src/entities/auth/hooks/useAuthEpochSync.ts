@@ -26,6 +26,7 @@ async function adoptSessionFromCookie(
 ) {
   // 이 탭에 열려 있던 로그인 모달의 "로그인 후 할 일"이 다른 탭의 로그인으로 실행되지 않게 한다
   const { setOnSuccess, setPendingAction } = useLoginDialogStore.getState();
+
   setOnSuccess(undefined);
   setPendingAction(undefined);
 
@@ -34,6 +35,7 @@ async function adoptSessionFromCookie(
 
     if (!authData?.accessToken) {
       onFailure();
+
       return;
     }
 
@@ -82,11 +84,13 @@ function reconcileAuthEpoch(queryClient: QueryClient, fromOtherTab: boolean) {
         void adoptSessionFromCookie(queryClient, clearLocalAuth, () =>
           toast.info(TEXTS.messages.info.switchedToOtherAccount)
         );
+
         return;
       }
 
       AuthUtil.applySignOutFromElsewhere();
     });
+
     return;
   }
 

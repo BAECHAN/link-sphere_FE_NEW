@@ -36,6 +36,7 @@ test.describe('헤더 검색 — X 버튼을 누른 뒤 입력', () => {
     await page.goto('/post?q=react');
 
     const input = page.getByPlaceholder(TEXTS.placeholders.postSearch).first();
+
     await expect(input).toHaveValue('react');
     await expect(page.getByRole('link', { name: mockPost.title }).first()).toBeVisible();
 

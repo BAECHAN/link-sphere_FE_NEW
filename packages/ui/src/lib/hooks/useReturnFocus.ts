@@ -13,6 +13,7 @@ function collectReturnTargets(): HTMLElement[] {
     targets.push(element);
 
     const openerId = element.closest('[role="menu"]')?.getAttribute('aria-labelledby');
+
     element = openerId ? document.getElementById(openerId) : null;
   }
 

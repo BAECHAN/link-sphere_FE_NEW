@@ -7,6 +7,7 @@ function FormProviderDecorator(Story: React.ComponentType) {
   const methods = useForm({
     defaultValues: { agree: false },
   });
+
   return (
     <FormProvider {...methods}>
       <div className="w-80 space-y-4">
@@ -51,7 +52,9 @@ export const Disabled: Story = {
 
 function WithErrorStory() {
   const methods = useForm({ defaultValues: { terms: false } });
+
   methods.setError('terms', { type: 'required', message: '약관에 동의해 주세요.' });
+
   return (
     <FormProvider {...methods}>
       <form className="w-80">

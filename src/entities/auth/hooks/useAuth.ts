@@ -79,6 +79,7 @@ export const useAuth = (): UseAuthReturn => {
 
       if (!authData || !authData.accessToken) {
         clearAuth();
+
         return 'failed';
       }
 
@@ -88,10 +89,12 @@ export const useAuth = (): UseAuthReturn => {
       // 비활성으로 간주돼 지워진다(fcm.ts 참고). 사용자가 아무것도 누르지 않은 때라 권한은 묻지 않고,
       // 이미 허용한 기기만 재등록한다.
       void reregisterFcmTokenIfGranted();
+
       return 'restored';
     } catch (error) {
       console.error('Auth restore failed', error);
       clearAuth();
+
       return ErrorUtil.isRefreshRejected(error) ? 'expired' : 'failed';
     }
   }, [accessToken, isAuthenticated, setAuth, clearAuth]);

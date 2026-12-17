@@ -44,6 +44,7 @@ const Switch = forwardRef<React.ElementRef<typeof SwitchPrimitive.Root>, SwitchP
     </SwitchPrimitive.Root>
   )
 );
+
 Switch.displayName = SwitchPrimitive.Root.displayName;
 
 export { Switch };

@@ -14,6 +14,7 @@ const Skeleton = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>
     />
   )
 );
+
 Skeleton.displayName = 'Skeleton';
 
 export { Skeleton };

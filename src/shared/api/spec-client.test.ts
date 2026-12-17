@@ -53,6 +53,7 @@ export const typeCases = async () => {
   const account: NarrowedAccount = await specClient.get('/auth/account');
 
   const deleted = await specClient.delete('/post/{id}', { path: { id: 'p1' } });
+
   // @ts-expect-error -- Unit 응답(data 없음)은 void
   void deleted.status;
 
@@ -67,6 +68,7 @@ export const typeCases = async () => {
 describe('specClient', () => {
   it('경로 변수를 인코딩해 치환하고 봉투를 벗긴 data를 돌려준다', async () => {
     let pathname = '';
+
     server.use(
       http.get('/post/{id}', ({ request, params }) => {
         pathname = new URL(request.url).pathname;
@@ -83,6 +85,7 @@ describe('specClient', () => {
 
   it('query를 쿼리스트링으로 붙이고 undefined 값은 뺀다', async () => {
     let search = '';
+
     server.use(
       http.get('/post', ({ request }) => {
         search = new URL(request.url).search;
@@ -98,6 +101,7 @@ describe('specClient', () => {
 
   it('본문이 없는 PUT은 본문 없이 보낸다', async () => {
     let body: string | null = null;
+
     server.use(
       http.put('/post/{postId}/like', async ({ request }) => {
         body = await request.text();
@@ -115,6 +119,7 @@ describe('specClient', () => {
   // 본문 있는 DELETE는 CloudFront OAC 서명에서 403이라 BE가 만들지 않는다(BE ControllerSignatureRulesTest, 2026-11-02)
   it('DELETE는 본문을 싣지 않고, Unit 응답은 빈 data를 그대로 넘긴다', async () => {
     let body: string | null = null;
+
     server.use(
       http.delete('/post/{id}', async ({ request }) => {
         body = await request.text();

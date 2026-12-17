@@ -48,6 +48,7 @@ test.describe('목록 조회 실패', () => {
           json: wrapResponse({
             content: Array.from({ length: POST_PAGE_SIZE }, (_, offset) => {
               const index = pageParam * POST_PAGE_SIZE + offset;
+
               return { ...mockPost, id: `e2e-post-${index}`, title: `E2E Post ${index}` };
             }),
             nextCursor: pageParam >= 1 ? null : 'cursor-1',

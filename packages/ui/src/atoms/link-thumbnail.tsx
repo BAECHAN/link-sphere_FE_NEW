@@ -97,6 +97,7 @@ const LinkThumbnail = forwardRef<HTMLDivElement, LinkThumbnailProps>(
     );
   }
 );
+
 LinkThumbnail.displayName = 'LinkThumbnail';
 
 export { LinkThumbnail };

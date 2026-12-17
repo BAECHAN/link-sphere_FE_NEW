@@ -8,7 +8,7 @@ import { mockPostList } from './mocks/post.mock';
 import { TEXTS } from '@/shared/config/texts';
 import { STORAGE_KEYS } from '@/shared/config/storage-keys';
 
-// usePostList.ts:77-83 — URL의 filter(범위 칩 4개)에서 excludeBots는 무조건 제거한 뒤,
+// usePostList.ts:79-85 — URL의 filter(범위 칩 4개)에서 excludeBots는 무조건 제거한 뒤,
 // localStorage 기반 useHideBotsStore가 true면 다시 붙인다. 이 합성 로직 자체를 검증하는
 // 유닛은 없다 — search-parser.test.ts는 순수 파싱만, PostListFilter.test.tsx는 PostList를
 // 렌더하지 않아 usePostList가 아예 안 돈다(카운트 표시만 봄).
@@ -44,11 +44,13 @@ test.describe('검색 필터 cross-layer — URL·localStorage·API 파라미터
 
   test('봇 글 숨기기 스위치는 URL을 건드리지 않고 API 파라미터만 바꾼다', async ({ page }) => {
     const initial = nextPostListRequest(page);
+
     await page.goto('/post');
     expect(filterOf(await initial)).toBeNull();
 
     const afterToggle = nextPostListRequest(page);
     const hideBotsSwitch = page.getByLabel(TEXTS.buttons.hideBots);
+
     await hideBotsSwitch.click();
 
     expect(filterOf(await afterToggle)).toBe('excludeBots');
@@ -59,6 +61,7 @@ test.describe('검색 필터 cross-layer — URL·localStorage·API 파라미터
 
   test('레거시 공유 링크의 ?filter=excludeBots는 스토어가 OFF면 무시된다', async ({ page }) => {
     const initial = nextPostListRequest(page);
+
     await page.goto('/post?filter=excludeBots');
 
     // URL엔 있지만 스토어(localStorage)가 OFF라 요청엔 실리지 않는다.
@@ -79,10 +82,12 @@ authTest.describe('검색 필터 cross-layer — 범위 칩(로그인 상태)', 
 
   authTest('기본 상태엔 filter가 없고, 범위 칩을 켜면 그 값만 실린다', async ({ page }) => {
     const initial = nextPostListRequest(page);
+
     await page.goto('/post');
     expect(filterOf(await initial)).toBeNull();
 
     const afterClick = nextPostListRequest(page);
+
     await page
       .getByRole('group', { name: TEXTS.ariaLabels.postScopeFilters })
       .getByRole('button', { name: TEXTS.buttons.bookmarkOnly })
@@ -96,12 +101,14 @@ authTest.describe('검색 필터 cross-layer — 범위 칩(로그인 상태)', 
     await seedHideBots(page);
 
     const initial = nextPostListRequest(page);
+
     await page.goto('/post?filter=isBookmarked');
 
-    // 합성 순서: URL 필터가 먼저, excludeBots는 끝에 push된다(usePostList.ts:77-83).
+    // 합성 순서: URL 필터가 먼저, excludeBots는 끝에 push된다(usePostList.ts:79-85).
     expect(filterOf(await initial)).toBe('isBookmarked,excludeBots');
 
     const afterReset = nextPostListRequest(page);
+
     await page.getByRole('button', { name: TEXTS.buttons.reset }).click();
 
     // 초기화는 URL 필터만 지운다 — hideBots는 개인 설정이라 살아남는다.

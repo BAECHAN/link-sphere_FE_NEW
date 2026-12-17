@@ -63,9 +63,11 @@ export const useAlertDialogStore = create<AlertDialogStore>()(
       // GlobalAlertDialogs.tsx의 취소 버튼과 동일한 동작을 컴포넌트 바깥(라우터 blocker)에서도 실행할 수 있게 노출한다.
       cancelAlertDialog: (id) => {
         const dialog = get().dialogs.find((a) => a.id === id);
+
         if (dialog?.type === 'confirm') {
           dialog.onCancel?.();
         }
+
         get().close(id);
         // 닫힘 애니메이션(alert-dialog.tsx의 duration-d4)보다 길게 기다린 뒤 목록에서 뺀다(GlobalAlertDialogs.tsx와 같은 값)
         setTimeout(() => get().remove(id), DURATION_MS.d6);

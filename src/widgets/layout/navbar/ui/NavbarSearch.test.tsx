@@ -10,6 +10,7 @@ import { NavbarSearch } from '@/widgets/layout/navbar/ui/NavbarSearch';
 // 됐는지 검증하기 위한 테스트 전용 프로브. PostListFilter.test.tsx의 패턴을 따른다.
 function LocationProbe() {
   const location = useLocation();
+
   return (
     <>
       <div data-testid="location-pathname">{location.pathname}</div>
@@ -21,6 +22,7 @@ function LocationProbe() {
 // 뒤로가기(외부 URL 변경)를 재현하는 테스트 전용 버튼
 function BackButton() {
   const navigate = useNavigate();
+
   return (
     <button type="button" onClick={() => navigate(-1)}>
       test-back
@@ -78,9 +80,11 @@ describe('NavbarSearch — 검색어 유지', () => {
 
   it('검색어를 입력해 제출해도 input이 비워지지 않고 유지된다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post');
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.type(input, '리액트');
     await user.keyboard('{Enter}');
 
@@ -92,9 +96,11 @@ describe('NavbarSearch — 검색어 유지', () => {
 
   it('앞뒤 공백은 제출 시 trim되어 URL에 반영된다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post');
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.type(input, '  리액트  ');
     await user.keyboard('{Enter}');
 
@@ -112,9 +118,11 @@ describe('NavbarSearch — 검색어 유지', () => {
 
   it('X를 누르면 input이 비워지고 URL의 q도 삭제되어 검색이 해제된다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post?q=리액트');
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(screen.getByLabelText(TEXTS.ariaLabels.inputClear));
 
     expect(input).toHaveValue('');
@@ -123,6 +131,7 @@ describe('NavbarSearch — 검색어 유지', () => {
 
   it('X를 누르면 포커스가 input으로 돌아온다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post?q=리액트');
 
     await user.click(screen.getByLabelText(TEXTS.ariaLabels.inputClear));
@@ -132,9 +141,11 @@ describe('NavbarSearch — 검색어 유지', () => {
 
   it('북마크 페이지에서는 헤더 X를 눌러도 그 페이지의 q가 유지된다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/bookmark?q=폴더검색어');
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.type(input, '다른검색어');
     await user.click(screen.getByLabelText(TEXTS.ariaLabels.inputClear));
 
@@ -143,9 +154,11 @@ describe('NavbarSearch — 검색어 유지', () => {
 
   it('X로 검색을 해제하고 글자를 친 뒤에도 뒤로가기로 바뀐 q를 따라간다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch(['/post?q=이전', '/post?q=지금']);
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(screen.getByLabelText(TEXTS.ariaLabels.inputClear));
     await user.type(input, '새');
     await user.click(screen.getByRole('button', { name: 'test-back' }));
@@ -155,9 +168,11 @@ describe('NavbarSearch — 검색어 유지', () => {
 
   it('q가 없을 때 X를 눌러도 뒤로가기로 바뀐 q를 따라간다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch(['/post?q=이전', '/post']);
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.type(input, '임시');
     await user.click(screen.getByLabelText(TEXTS.ariaLabels.inputClear));
     await user.click(screen.getByRole('button', { name: 'test-back' }));
@@ -167,9 +182,11 @@ describe('NavbarSearch — 검색어 유지', () => {
 
   it('X로 해제한 뒤 다시 검색했다가 뒤로가기로 q가 없어지면 입력창도 비워진다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post?q=지금');
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(screen.getByLabelText(TEXTS.ariaLabels.inputClear));
     await user.type(input, '새{Enter}');
     await user.type(input, '추가');
@@ -185,42 +202,51 @@ describe('NavbarSearch — 검색어 유지', () => {
 describe('NavbarSearch — filter 파라미터 보존', () => {
   it('/post?filter=bookmarked에서 제출하면 filter와 q가 둘 다 남는다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post?filter=bookmarked');
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.type(input, '리액트');
     await user.keyboard('{Enter}');
 
     const search = screen.getByTestId('location-search').textContent ?? '';
+
     expect(search).toContain('filter=bookmarked');
     expect(search).toContain('q=');
   });
 
   it('/post?q=A&filter=bookmarked에서 빈 값으로 제출하면 q만 사라지고 filter는 남는다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post?q=A&filter=bookmarked');
 
     // X 버튼 클릭은 포커스를 입력창 밖으로 옮겨(기존 동작, 결정 8) 이어지는 Enter가
     // form을 못 거친다 - user.clear()로 포커스를 유지한 채 값만 비운다.
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.clear(input);
     await user.keyboard('{Enter}');
 
     const search = screen.getByTestId('location-search').textContent ?? '';
+
     expect(search).toContain('filter=bookmarked');
     expect(search).not.toContain('q=');
   });
 
   it('/bookmark?folder=3에서 제출하면 /post?q=...로만 이동한다(folder 미유출)', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/bookmark?folder=3');
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.type(input, '리액트');
     await user.keyboard('{Enter}');
 
     expect(screen.getByTestId('location-pathname')).toHaveTextContent('/post');
     const search = screen.getByTestId('location-search').textContent ?? '';
+
     expect(search).not.toContain('folder');
   });
 });
@@ -231,6 +257,7 @@ describe('NavbarSearch — 최근검색 기록', () => {
     const { onAddRecentSearch } = renderNavbarSearch('/post');
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.type(input, '  리액트  ');
     await user.keyboard('{Enter}');
 
@@ -250,6 +277,7 @@ describe('NavbarSearch — 최근검색 기록', () => {
 describe('NavbarSearch — 최근검색 드롭다운', () => {
   it('최근검색이 있으면 포커스 시 목록이 보인다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post', { recentSearches: ['리액트', '타입스크립트'] });
 
     await user.click(screen.getByPlaceholderText(TEXTS.placeholders.postSearch));
@@ -260,6 +288,7 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('최근검색 0개면 포커스해도 아무것도 안 뜬다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post', { recentSearches: [] });
 
     await user.click(screen.getByPlaceholderText(TEXTS.placeholders.postSearch));
@@ -269,9 +298,11 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('입력을 시작하면 닫히고, 다 지우면 다시 열린다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post', { recentSearches: ['리액트'] });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     expect(screen.getByRole('grid')).toBeInTheDocument();
 
@@ -284,9 +315,11 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('ESC 1단계 — 열려 있을 때 ESC는 닫기만 하고 입력값을 보존한다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post?q=리액트', { recentSearches: ['리액트'] });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     expect(screen.getByRole('grid')).toBeInTheDocument();
 
@@ -298,9 +331,11 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('ESC 2단계 — 닫힌 상태에서 ESC는 입력만 비우고 드롭다운이 다시 열리지 않는다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post?q=리액트', { recentSearches: ['리액트'] });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('grid')).not.toBeInTheDocument();
@@ -314,6 +349,7 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('행을 클릭하면 즉시 검색되고 드롭다운이 닫힌다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post', { recentSearches: ['리액트', '타입스크립트'] });
 
     await user.click(screen.getByPlaceholderText(TEXTS.placeholders.postSearch));
@@ -327,9 +363,11 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('검색 중인 검색어를 지운 뒤 같은 검색어를 다시 클릭하면 입력창이 그 검색어로 채워진다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch(['/post', '/post?q=리액트'], { recentSearches: ['리액트'] });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.clear(input);
     await user.click(screen.getByText('리액트'));
@@ -340,9 +378,11 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('같은 검색어를 다시 골라도 방문 기록이 쌓이지 않는다(뒤로가기 한 번에 이전 주소)', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch(['/post', '/post?q=리액트'], { recentSearches: ['리액트'] });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.clear(input);
     await user.click(screen.getByText('리액트'));
@@ -353,9 +393,11 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('닫힌 상태에서 ↓를 누르면 열리고 첫 검색어가 활성화된다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post', { recentSearches: ['리액트', '타입스크립트'] });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('grid')).not.toBeInTheDocument();
@@ -373,9 +415,11 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('최근검색 0개면 닫힌 상태에서 ↓를 눌러도 열리지 않는다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post', { recentSearches: [] });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.keyboard('{ArrowDown}');
 
@@ -385,6 +429,7 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('바깥을 클릭하면 닫힌다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post', { recentSearches: ['리액트'] });
 
     await user.click(screen.getByPlaceholderText(TEXTS.placeholders.postSearch));
@@ -411,9 +456,11 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('↓로 첫 행을 활성화하고 Enter로 검색한다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post', { recentSearches: ['리액트', '타입스크립트'] });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.keyboard('{ArrowDown}');
 
@@ -431,6 +478,7 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
     });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.keyboard('{ArrowUp}');
 
@@ -443,9 +491,11 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('첫 행에서 ↑를 누르면 "모두 지우기" 행으로 이동한다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post', { recentSearches: ['리액트', '타입스크립트'] });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.keyboard('{ArrowDown}{ArrowUp}');
 
@@ -454,9 +504,11 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('"모두 지우기"에서 ↑를 누르면 입력창으로 나간다(순환하지 않음)', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post', { recentSearches: ['리액트', '타입스크립트'] });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.keyboard('{ArrowUp}{ArrowUp}');
 
@@ -465,9 +517,11 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('마지막 검색어에서 ↓를 눌러도 더 내려가지 않는다(순환하지 않음)', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post', { recentSearches: ['리액트', '타입스크립트'] });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
 
@@ -476,6 +530,7 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('화살표로 이동하면 활성 셀이 스크롤 컨테이너 안으로 스크롤된다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post', { recentSearches: ['리액트', '타입스크립트'] });
 
     // setup.ts:66이 전역 스텁한 scrollIntoView는 테스트 사이에 초기화되지 않으므로,
@@ -483,6 +538,7 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
     vi.mocked(Element.prototype.scrollIntoView).mockClear();
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.keyboard('{ArrowDown}');
 
@@ -493,9 +549,11 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
   it('IME 조합 중 Escape는 무시된다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch('/post?q=리액트', { recentSearches: ['리액트'] });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
 
     fireEvent.keyDown(input, { key: 'Escape', isComposing: true });
@@ -537,11 +595,13 @@ function StatefulNavbarSearch({
 describe('NavbarSearch — 최근검색을 마지막까지 지웠을 때', () => {
   it('마우스로 마지막 검색어를 지우면 닫힌 상태(aria-expanded=false)가 된다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<StatefulNavbarSearch initialRecentSearches={['리액트']} />, {
       wrapperOptions: { initialEntries: ['/post'] },
     });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.click(screen.getByLabelText(TEXTS.recentSearch.removeItem));
 
@@ -552,11 +612,13 @@ describe('NavbarSearch — 최근검색을 마지막까지 지웠을 때', () =>
 
   it('키보드로 마지막 검색어를 지워도 닫힌 상태가 된다', async () => {
     const user = userEvent.setup();
+
     renderWithProviders(<StatefulNavbarSearch initialRecentSearches={['리액트']} />, {
       wrapperOptions: { initialEntries: ['/post'] },
     });
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.keyboard('{ArrowDown}{ArrowRight}{Enter}');
 
@@ -568,6 +630,7 @@ describe('NavbarSearch — 최근검색을 마지막까지 지웠을 때', () =>
   it('마지막 검색어를 지운 뒤 ↓+Enter는 입력값으로 검색한다(제출이 막히지 않음)', async () => {
     const user = userEvent.setup();
     const onAddRecentSearch = vi.fn();
+
     renderWithProviders(
       <StatefulNavbarSearch
         initialRecentSearches={['리액트']}
@@ -577,6 +640,7 @@ describe('NavbarSearch — 최근검색을 마지막까지 지웠을 때', () =>
     );
 
     const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
     await user.click(input);
     await user.click(screen.getByLabelText(TEXTS.recentSearch.removeItem));
     await user.keyboard('{ArrowDown}{Enter}');
@@ -599,6 +663,7 @@ describe('NavbarSearch — 모바일 키보드 힌트', () => {
 describe('NavbarSearch — URL 동기화', () => {
   it('뒤로가기로 URL의 q가 바뀌면 입력값도 따라간다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch(['/post?q=이전', '/post?q=지금']);
 
     const input = screen.getByDisplayValue('지금');
@@ -610,6 +675,7 @@ describe('NavbarSearch — URL 동기화', () => {
 
   it('게시글 목록에서 다른 페이지로 가면 입력값이 비워진다', async () => {
     const user = userEvent.setup();
+
     renderNavbarSearch(['/bookmark?q=북마크', '/post?q=지금']);
 
     const input = screen.getByDisplayValue('지금');

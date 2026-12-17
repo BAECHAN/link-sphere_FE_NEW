@@ -21,6 +21,7 @@ const Kbd = forwardRef<HTMLElement, React.ComponentPropsWithoutRef<'kbd'>>(
     />
   )
 );
+
 Kbd.displayName = 'Kbd';
 
 const KbdGroup = forwardRef<HTMLElement, React.ComponentPropsWithoutRef<'kbd'>>(
@@ -33,6 +34,7 @@ const KbdGroup = forwardRef<HTMLElement, React.ComponentPropsWithoutRef<'kbd'>>(
     />
   )
 );
+
 KbdGroup.displayName = 'KbdGroup';
 
 export { Kbd, KbdGroup };

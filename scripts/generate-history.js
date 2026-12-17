@@ -54,6 +54,7 @@ async function main() {
               encoding: 'utf8',
               stdio: 'pipe',
             }).trim();
+
             gitLogCommand = `git log ${prevTag}..HEAD --pretty=format:"- %s"`;
           } catch {
             // 이전 태그가 없으면 전체 커밋 내역 중 일부
@@ -72,6 +73,7 @@ async function main() {
       logs = execSync(gitLogCommand, { encoding: 'utf8', stdio: 'pipe' }).trim();
     } catch (error) {
       console.error('Git log 가져오기 실패:', error.message);
+
       return console.log('새로운 커밋이 없습니다.');
     }
   }
@@ -94,25 +96,31 @@ async function main() {
 
   // 쿼터 소진(429)·과부하(503)로 실패해도 배포와 무관한 부가 작업이므로 갱신만 건너뛴다
   let aiResponse;
+
   try {
     const result = await model.generateContent(prompt);
+
     aiResponse = result.response.text();
   } catch (error) {
     console.error('Gemini 요약 실패, HISTORY.md 갱신을 건너뜁니다:', error.message);
+
     return;
   }
 
   // Gemini가 프롬프트 지시를 무시하고 서두("제공해주신 커밋 로그를 바탕으로...")를 붙이는 경우가
   // 있어, 프롬프트만으로는 막히지 않는다. 첫 "### " 헤더 이전의 텍스트를 잘라내 후처리로 방어한다.
   const headerIndex = aiResponse.indexOf('### ');
+
   if (headerIndex > 0) {
     aiResponse = aiResponse.slice(headerIndex);
   }
+
   aiResponse = aiResponse.trim();
 
   // squash merge 커밋 제목의 "(#61)" 꼬리표가 Gemini 요약에 그대로 실려 온다.
   // 평문이라 클릭이 안 되므로 PR 링크로 바꾼다. 출처 레포(FE/BE)에 따라 대상이 다르다.
   const repoSlug = REPO_SLUGS[sourceLabel] ?? REPO_SLUGS.FE;
+
   aiResponse = aiResponse.replace(
     /\(#(\d+)\)/g,
     (_, prNumber) => `([#${prNumber}](https://github.com/${repoSlug}/pull/${prNumber}))`

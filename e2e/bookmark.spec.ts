@@ -50,6 +50,7 @@ function setupStatefulBookmarkRoutes(page: Page) {
       (route) => {
         state.isBookmarked = true;
         state.folderIds = [mockBookmarkFolder.id];
+
         return route.fulfill({
           json: wrapResponse({
             postId: mockPost.id,
@@ -102,6 +103,7 @@ test.describe('로그인 상태 — 게시글을 북마크 폴더에 저장', ()
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
 
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
 
     // handleBookmarkFolderChangeSuccess가 postInvalidateQueries.list()도 호출해 목록을
@@ -152,6 +154,7 @@ test.describe('북마크 화면에서 링크 공유', () => {
     // 북마크 칸 트리거가 폴더 이름을 보여 준다(usePostCreateBookmarkFolderField의 triggerText). 폼 안에서 찾는다 - 주소가
     // 바뀐 직후엔 북마크 화면 사이드바의 같은 이름 폴더 버튼이 아직 남아 있어 그쪽이 잡힌다
     const submitForm = page.locator('form');
+
     await expect(submitForm.getByRole('button', { name: mockBookmarkFolder.name })).toBeVisible();
 
     // 새로고침하면 폴더 목록 캐시가 비지만, 골라 둔 폴더가 있으면 목록을 받아 이름을 다시 찾는다

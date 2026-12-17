@@ -76,10 +76,13 @@ describe('useLinkPreview', () => {
 
   it('입력이 이어지는 동안은 묻지 않고, 0.5초 멈춘 뒤 마지막 값으로 한 번만 묻는다', async () => {
     const requestedUrls: string[] = [];
+
     server.use(
       http.get(url(API_ENDPOINTS.post.linkPreview), ({ request }) => {
         const target = new URL(request.url).searchParams.get('url') ?? '';
+
         requestedUrls.push(target);
+
         return HttpResponse.json({ status: 200, message: 'ok', data: { url: target, title: 't' } });
       })
     );

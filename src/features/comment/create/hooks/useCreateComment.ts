@@ -132,6 +132,7 @@ export function useCreateComment({
   function clearingFailure<Args extends unknown[], Result>(handler: (...args: Args) => Result) {
     return (...args: Args): Result => {
       setFailureMessage(null);
+
       return handler(...args);
     };
   }
@@ -209,6 +210,7 @@ export function useCreateComment({
       setImages((prev) => (prev.length > 0 ? prev : submittedImages));
       // 위 reset이 입력 변경 구독(clearFailureOnEdit)을 거쳐 안내를 지우므로 그 뒤에 남긴다
       setFailureMessage(message);
+
       return;
     }
 
@@ -227,6 +229,7 @@ export function useCreateComment({
         // 같은 방식).
         if (account.emailVerified === false) {
           toast.error(TEXTS.messages.error.emailVerificationRequired);
+
           return;
         }
 
@@ -236,12 +239,14 @@ export function useCreateComment({
 
         if (submitError) {
           toast.error(submitError);
+
           return;
         }
 
         // 거절된 이미지는 다시 올려도 거절된다 - 이유는 이미 버튼 위에 있다(아래 failureMessage)
         if (rejectedImageMessage) {
           setFailureMessage(null);
+
           return;
         }
 

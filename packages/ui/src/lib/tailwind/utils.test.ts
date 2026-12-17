@@ -119,6 +119,7 @@ describe('cn()의 역할 간격 토큰 병합', () => {
 // 클래스 이름은 목록에서 읽어 만든다. 글자 그대로 적으면 Tailwind가 이 파일에서 찾아 쓰지 않는 규칙을 만든다
 const semanticColors = TOKENS.filter((token) => token.group === 'color').map((token) => token.name);
 const UTILITY_BY_KIND = { fg: 'text', bg: 'bg', stroke: 'border' } as const;
+
 type SemanticKind = keyof typeof UTILITY_BY_KIND;
 const kindOf = (name: string) => name.split('-')[0] as SemanticKind;
 const ofKind = (kind: SemanticKind) => semanticColors.filter((name) => kindOf(name) === kind);

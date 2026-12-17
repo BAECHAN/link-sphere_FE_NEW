@@ -33,6 +33,7 @@ authTest.describe('확인창(Confirm) — 바깥 클릭으로 닫히지 않는�
 
   authTest('게시글 삭제 확인창은 바깥을 눌러도 그대로 있고 ESC로 취소된다', async ({ page }) => {
     let deleteRequestCount = 0;
+
     page.on('request', (req) => {
       if (req.method() === 'DELETE') {
         deleteRequestCount += 1;
@@ -44,6 +45,7 @@ authTest.describe('확인창(Confirm) — 바깥 클릭으로 닫히지 않는�
     await page.getByRole('menuitem', { name: TEXTS.buttons.delete }).click();
 
     const confirmDialog = page.getByRole('alertdialog');
+
     await expect(confirmDialog).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
 
@@ -70,6 +72,7 @@ baseTest.describe('로그인 모달 — 입력이 있을 때만 바깥 클릭으
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
 
     const loginDialog = page.getByRole('dialog', { name: TEXTS.auth.guard.title });
+
     await expect(loginDialog).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
 

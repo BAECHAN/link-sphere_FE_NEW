@@ -24,7 +24,9 @@ const AFTER_LOGOUT_GRACE_MS = 3000;
 
 const makeCommentFormData = () => {
   const fd = new FormData();
+
   fd.append('content', '테스트 댓글');
+
   return fd;
 };
 
@@ -66,6 +68,7 @@ describe('로그인 만료와 전역 에러 토스트', () => {
       http.post(mswUrl(COMMENT_PATH), () => make401(SERVER_ERROR_CODE.TOKEN_EXPIRED)),
       http.patch(mswUrl(API_ENDPOINTS.auth.account), async () => {
         await lateReleased;
+
         return make401(SERVER_ERROR_CODE.TOKEN_EXPIRED);
       }),
       http.post(mswUrl(API_ENDPOINTS.auth.refresh), () => make401('INVALID_REFRESH_TOKEN'))

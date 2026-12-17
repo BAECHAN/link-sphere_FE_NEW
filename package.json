@@ -101,6 +101,7 @@
     "@storybook/react-vite": "^10.6.9",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
+    "@stylistic/eslint-plugin": "6.1.0",
     "@tailwindcss/postcss": "^4",
     "@tanstack/react-query-devtools": "^5.108.4",
     "@testing-library/jest-dom": "6.9.1",

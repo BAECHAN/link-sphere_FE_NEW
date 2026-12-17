@@ -47,6 +47,7 @@ export function useUpdateAccount() {
   // 하이드레이션한다 - 매 account 변경마다 reset하면 다른 탭에서 프로필을 바꾼 뒤 돌아왔을
   // 때 사용자가 지금 입력 중인 값(아직 저장 안 한 닉네임 등)을 조용히 덮어쓰게 된다.
   const hydratedRef = useRef(account !== undefined);
+
   useEffect(
     function hydrateFormOnce() {
       if (account && !hydratedRef.current) {
@@ -102,6 +103,7 @@ export function useUpdateAccount() {
     // 실패했어요"로만 보였다. 댓글 첨부(useImageAttachments.ts)와 같은 허용 목록을 쓴다.
     if (!isAllowedImageType(file.type)) {
       toast.error(TEXTS.validation.imageFileOnly);
+
       return;
     }
 
@@ -109,8 +111,10 @@ export function useUpdateAccount() {
     // 댓글 이미지 첨부에서 쓰는 것과 동일한 fail-fast 패턴. resizeImageFile과 같은 기준을
     // 쓰므로(skipGifResize: false - 아바타는 항상 작게 표시됨) 실제 업로드 단계와 판정이 어긋나지 않는다.
     const sizeError = getImageFileSizeError(file, { skipGifResize: false });
+
     if (sizeError) {
       toast.error(sizeError);
+
       return;
     }
 
@@ -171,15 +175,19 @@ export function useUpdateAccount() {
         // 결과를 버렸으니 확인한 값도 지운다. 낙관적으로 쓴 닉네임이 저장 실패로 되돌려지면 이 값이 다시 "확인할
         // 닉네임"이 되는데, 지우지 않으면 이미 확인한 값으로 보고 요청하지 않아 '확인 중'에 멈춘다(저장 버튼도 잠긴다)
         checkedNicknameRef.current = null;
+
         return;
       }
+
       if (!isCheckable || nickname === checkedNicknameRef.current) {
         return;
       }
 
       let cancelled = false;
+
       void (async () => {
         let available: boolean;
+
         try {
           available = await accountApi.checkNicknameAvailability(nickname);
         } catch {
@@ -190,14 +198,17 @@ export function useUpdateAccount() {
           if (!cancelled) {
             setNicknameResult({ value: nickname, status: 'idle' });
           }
+
           return;
         }
+
         if (cancelled) {
           // 검사 도중 값이 또 바뀌어 새 effect가 떴다 - 낡은 응답이므로 버린다
           return;
         }
 
         checkedNicknameRef.current = nickname;
+
         if (available) {
           setNicknameResult({ value: nickname, status: 'available' });
           form.clearErrors('nickname');

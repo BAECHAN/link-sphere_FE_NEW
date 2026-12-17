@@ -33,6 +33,7 @@ async function openPost(page: Page): Promise<unknown[]> {
     (route) => {
       if (route.request().method() === 'POST') {
         registered.push(route.request().postDataJSON());
+
         return route.fulfill({ json: wrapResponse({ ...mockComment, content: CONTENT }) });
       }
 
@@ -79,6 +80,7 @@ test('고른 사진은 글을 쓰는 동안 올라가, 등록한 뒤에는 올�
   await expect(page.getByRole('status')).toHaveCount(0);
 
   const uploadedBeforeSubmit = uploads.length;
+
   await submitButton(page).click();
 
   await expect
@@ -121,10 +123,12 @@ test('올리는 중에 로그아웃하면 올리기를 멈추고 로그인 페�
   await mockImageUpload(page);
   await openPost(page);
   const checks: ('로그인' | '로그아웃')[] = [];
+
   await page.route(
     (url) => url.pathname.endsWith('/complete'),
     (route) => {
       const hasToken = !!route.request().headers()['x-access-token'];
+
       checks.push(hasToken ? '로그인' : '로그아웃');
 
       return hasToken
@@ -141,6 +145,7 @@ test('올리는 중에 로그아웃하면 올리기를 멈추고 로그인 페�
   await page.getByRole('button', { name: TEXTS.ariaLabels.accountMenu }).click();
   await page.getByRole('menuitem', { name: TEXTS.nav.logOut }).click();
   const confirm = page.getByRole('alertdialog', { name: TEXTS.unsavedChanges.logout.title });
+
   await expect(confirm).toBeVisible();
   // 확인창은 열린 직후 클릭을 무시한다(useOpenClickGuard)
   await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);

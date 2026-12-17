@@ -73,10 +73,12 @@ test.describe('내 댓글 카드', () => {
   test('카드에 마우스를 올리면 누르기 전에 원글과 댓글을 미리 받는다', async ({ page }) => {
     await mockMyCommentsPage(page);
     const prefetched: string[] = [];
+
     await page.route(
       (url) => /^\/api\/post\/[^/]+$/.test(url.pathname),
       (route) => {
         prefetched.push(new URL(route.request().url()).pathname);
+
         return route.fulfill({ json: wrapResponse(mockPost) });
       }
     );
@@ -84,6 +86,7 @@ test.describe('내 댓글 카드', () => {
       (url) => /^\/api\/post\/[^/]+\/comment$/.test(url.pathname),
       (route) => {
         prefetched.push(new URL(route.request().url()).pathname);
+
         return route.fulfill({ json: wrapResponse([]) });
       }
     );

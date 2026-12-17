@@ -32,9 +32,11 @@ afterEach(() => {
 describe('useCreateFolderForm', () => {
   it('15자를 넘기면 입력 아래에 띄울 이유를 돌려주고 요청을 보내지 않는다', async () => {
     let requested = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.folders), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 201 });
       })
     );
@@ -72,9 +74,11 @@ describe('useCreateFolderForm', () => {
 
   it('이름을 넣고 제출하면 POST가 나가고 입력이 비워지며 onCreated가 호출된다', async () => {
     let requestedBody: unknown;
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.folders), async ({ request }) => {
         requestedBody = await request.json();
+
         return HttpResponse.json(
           { status: 201, message: 'ok', data: { id: 'new-folder' }, timestamp: '' },
           { status: 201 }
@@ -97,9 +101,11 @@ describe('useCreateFolderForm', () => {
 
   it('빈 문자열이면 요청도 onCreated도 없다', async () => {
     let requested = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.folders), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 201 });
       })
     );
@@ -116,9 +122,11 @@ describe('useCreateFolderForm', () => {
 
   it('공백만이면 요청도 onCreated도 없다', async () => {
     let requested = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.folders), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 201 });
       })
     );
@@ -134,10 +142,12 @@ describe('useCreateFolderForm', () => {
 
   it('연속 제출해도 POST는 1회만 나간다 (submittingRef 가드)', async () => {
     let requestCount = 0;
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.folders), async () => {
         requestCount += 1;
         await new Promise((resolve) => setTimeout(resolve, 20));
+
         return HttpResponse.json(
           { status: 201, message: 'ok', data: { id: 'new-folder' }, timestamp: '' },
           { status: 201 }
@@ -152,6 +162,7 @@ describe('useCreateFolderForm', () => {
     await act(async () => {
       const first = result.current.submit();
       const second = result.current.submit();
+
       await Promise.all([first, second]);
     });
 

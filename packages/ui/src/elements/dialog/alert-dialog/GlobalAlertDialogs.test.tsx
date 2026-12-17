@@ -87,6 +87,7 @@ describe('GlobalAlertDialogs 기본 규칙', () => {
   async function renderOpenConfirm(cancelText?: string) {
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
+
     renderWithUiTexts(<GlobalAlertDialogs />);
 
     act(() => {

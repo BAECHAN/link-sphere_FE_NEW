@@ -22,6 +22,7 @@ test.describe('북마크 폴더 삭제', () => {
     await mockBookmarkFolderPosts(page);
 
     let deleted = false;
+
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
       (route) =>
@@ -39,9 +40,11 @@ test.describe('북마크 폴더 삭제', () => {
         if (route.request().method() !== 'DELETE') {
           return route.fallback();
         }
+
         // 삭제가 in-flight인 동안 URL을 관측해야 onBeforeDelete를 증명할 수 있다.
         await new Promise((resolve) => setTimeout(resolve, 800));
         deleted = true;
+
         return route.fulfill({ status: 204 });
       }
     );
@@ -64,6 +67,7 @@ test.describe('북마크 폴더 삭제', () => {
     ).toBeVisible();
 
     let folderPostsCount = 0;
+
     page.on('request', (req) => {
       if (new URL(req.url()).pathname === `/api/bookmark/folders/${mockBookmarkFolder.id}/posts`) {
         folderPostsCount += 1;
@@ -80,6 +84,7 @@ test.describe('북마크 폴더 삭제', () => {
     const confirmDialog = page.getByRole('alertdialog', {
       name: TEXTS.bookmark.folder.deleteConfirmTitle(mockBookmarkFolder.name),
     });
+
     await expect(confirmDialog).toBeVisible();
     // 모든 확인창은 열리자마자 취소 버튼에 포커스가 가 있어야 한다 - Enter를 눌러도 삭제되지
     // 않는다(docs/FE-ARCHITECTURE.md §10, docs/DECISIONS.md 2026-11-19).
@@ -99,6 +104,7 @@ test.describe('북마크 폴더 삭제', () => {
         /^\/api\/bookmark\/folders\/[^/]+$/.test(new URL(res.url()).pathname) &&
         res.request().method() === 'DELETE'
     );
+
     await confirmDialog.getByRole('button', { name: TEXTS.buttons.delete }).click();
 
     // DELETE는 나갔지만 응답은 아직 800ms 뒤다 — 이 시점에 이미 전체로 옮겨져 있다면
@@ -123,6 +129,7 @@ test.describe('북마크 폴더 삭제', () => {
     page,
   }) => {
     let goneFromServer = false;
+
     // 위 beforeEach의 목보다 나중에 등록해 먼저 탄다(LIFO)
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
@@ -165,6 +172,7 @@ test.describe('북마크 폴더 삭제', () => {
     const confirmDialog = page.getByRole('alertdialog', {
       name: TEXTS.bookmark.folder.deleteConfirmTitle(mockBookmarkFolder.name),
     });
+
     await expect(confirmDialog).toBeVisible();
     // alert-dialog.tsx의 열린 직후 클릭 가드 — 위 테스트와 같은 이유
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);

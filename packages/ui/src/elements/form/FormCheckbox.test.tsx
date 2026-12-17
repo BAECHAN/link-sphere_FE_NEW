@@ -40,6 +40,7 @@ describe('FormCheckbox', () => {
 
   it('검증에 걸리면 오류 글로 바꿔 잇고 초점을 준다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(<Harness description="guide" />);
 
     await user.click(screen.getByRole('button', { name: 'submit' }));

@@ -70,6 +70,7 @@ export const useBookmarkPostList = (
     if (lastVirtualRowIndex === undefined) {
       return;
     }
+
     if (lastVirtualRowIndex >= rows.length - PREFETCH_ROW_LOOKAHEAD && canFetchNextPage) {
       fetchNextPage();
     }

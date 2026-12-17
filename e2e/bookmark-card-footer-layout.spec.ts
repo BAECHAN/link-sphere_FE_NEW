@@ -45,12 +45,15 @@ async function mockWorstCaseBookmarkPosts(page: Page, total: number): Promise<vo
 async function expectNoFooterWrap(page: Page): Promise<void> {
   const wrapped = await page.evaluate(() => {
     const footers = Array.from(document.querySelectorAll('[data-slot="card-footer"]'));
+
     return footers
       .map((footer) => {
         const centers = Array.from(footer.children).map((child) => {
           const el = child as HTMLElement;
+
           return el.offsetTop + el.offsetHeight / 2;
         });
+
         return Math.max(...centers) - Math.min(...centers);
       })
       .filter((spread) => spread > 1);

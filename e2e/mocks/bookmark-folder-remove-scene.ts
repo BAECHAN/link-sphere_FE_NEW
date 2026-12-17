@@ -22,6 +22,7 @@ const otherFolder: BookmarkFolder = {
   sortOrder: 1,
   bookmarkCount: 1,
 };
+
 export const removeScenePost: Post = {
   ...mockPost,
   userInteractions: {
@@ -106,6 +107,7 @@ export async function openSheetOnFolderPage(page: Page) {
   await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkChange }).click();
 
   const dialog = page.getByRole('dialog');
+
   await expect(dialog.getByRole('button', { name: removeSceneFolder.name })).toBeVisible();
   // 모달이 뜬 직후 DOUBLE_CLICK_GUARD_MS 동안의 클릭은 더블클릭 관통으로 보고 무시한다(useOpenClickGuard) -
   // 관측할 이벤트가 없어 시간으로 기다린다(e2e/bookmark.spec.ts와 같은 예외)
@@ -122,6 +124,7 @@ export async function openSheetOnFolderPage(page: Page) {
 export async function recordDialogLifecycle(page: Page) {
   await page.evaluate(() => {
     const log: string[] = [];
+
     (window as unknown as { __dialogLog: string[] }).__dialogLog = log;
 
     const containsDialog = (node: Node) =>

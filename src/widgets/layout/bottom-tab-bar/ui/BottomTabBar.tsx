@@ -16,6 +16,7 @@ export function BottomTabBar() {
       <div className="flex h-16">
         {NAV_ITEMS.map(({ to, icon: Icon, label, isActive, requiresAuth }) => {
           const active = isActive(pathname);
+
           return (
             <Link
               key={to}

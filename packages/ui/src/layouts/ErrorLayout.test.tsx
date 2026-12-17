@@ -16,6 +16,7 @@ describe('ErrorLayout 홈 동작', () => {
   it('homeAction으로 넘긴 버튼의 동작이 그대로 실행된다', async () => {
     const onHomeClick = vi.fn();
     const user = userEvent.setup();
+
     renderWithUiTexts(
       <ErrorLayout
         title="500"

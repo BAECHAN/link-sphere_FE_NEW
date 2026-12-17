@@ -18,12 +18,15 @@ const DEPLOYED_ENTRY_SRC = '/assets/js/index-deployed.js';
 /** MSW 핸들러가 실제로 호출됐는지 알아야 "요청을 보내지 않았다"를 안전하게 검증할 수 있다. */
 function mockVersionJson(body: typeof VALID_BUILD_INFO) {
   const handlerCalled = vi.fn();
+
   server.use(
     http.get('*/version.json', () => {
       handlerCalled();
+
       return HttpResponse.json(body);
     })
   );
+
   return handlerCalled;
 }
 

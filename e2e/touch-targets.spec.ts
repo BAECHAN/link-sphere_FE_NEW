@@ -32,13 +32,16 @@ test.describe('데스크톱 마우스 — 터치 타깃을 넓히지 않는다',
     expect(await page.evaluate(() => window.matchMedia('(pointer: fine)').matches)).toBe(true);
 
     const replyButton = page.getByRole('button', { name: TEXTS.comment.item.reply });
+
     await expect(replyButton).toBeVisible();
 
     // 수정·삭제는 이름 줄 ⋮ 메뉴에 있다(docs/COMMENT.md §5 "내 댓글 메뉴") - ⋮도 같은 밀도로 돌아오는지 본다
     const actionButtons = replyButton.locator('..').getByRole('button');
+
     await expect(actionButtons).toHaveCount(2);
 
     const commentMenu = page.getByRole('button', { name: TEXTS.ariaLabels.commentMenu });
+
     await expect(commentMenu).toHaveCount(1);
 
     for (const button of [...(await actionButtons.all()), commentMenu]) {
@@ -55,6 +58,7 @@ test.describe('데스크톱 마우스 — 터치 타깃을 넓히지 않는다',
       .getByRole('button')
       .or(page.locator('main').getByRole('button', { name: TEXTS.bookmark.folder.rename }))
       .or(page.getByRole('combobox', { name: TEXTS.ariaLabels.bookmarkSortSelect }));
+
     await expect(targets.first()).toBeVisible();
 
     for (const target of await targets.all()) {

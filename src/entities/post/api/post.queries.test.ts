@@ -81,6 +81,7 @@ describe('useUpdatePostMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     const cached = queryClient.getQueryData<Post>(postKeys.detail(POST_ID));
+
     expect(cached?.url).toBe(updatedPost.url);
     expect(cached?.title).toBe(updatedPost.title);
   });
@@ -275,6 +276,7 @@ describe('useUpdatePostVisibilityMutation', () => {
     server.use(
       http.patch(url(`${API_ENDPOINTS.post.base}/${POST_ID}/visibility`), async () => {
         await delay(10);
+
         return HttpResponse.json({
           status: 200,
           message: 'ok',
@@ -328,6 +330,7 @@ describe('useCreatePostMutation', () => {
 
   it('등록 요청에 Idempotency-Key를 싣고, 성공하면 다음 등록은 새 키를 쓴다', async () => {
     const received: (string | null)[] = [];
+
     server.use(
       http.post(url(API_ENDPOINTS.post.base), ({ request }) => {
         received.push(request.headers.get(IDEMPOTENCY_KEY_HEADER));
@@ -370,11 +373,13 @@ describe('useCreatePostMutation', () => {
     const cached = queryClient.getQueryData<{
       pages: { content: Post[] }[];
     }>(postKeys.list());
+
     expect(cached?.pages[0]?.content.map((post) => post.id)).toEqual([newPost.id, mockPost.id]);
   });
 
   it('필터가 걸린 목록 캐시는 건드리지 않는다', async () => {
     const filteredKey = postKeys.list({ search: 'keyword' });
+
     queryClient.setQueryData(filteredKey, {
       pages: [{ content: [mockPost], nextCursor: null }],
       pageParams: [null],
@@ -389,6 +394,7 @@ describe('useCreatePostMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     const cached = queryClient.getQueryData<{ pages: { content: Post[] }[] }>(filteredKey);
+
     expect(cached?.pages[0]?.content.map((post) => post.id)).toEqual([mockPost.id]);
   });
 });
@@ -429,6 +435,7 @@ describe('useDeletePostMutation', () => {
       ...mockPost,
       userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [FOLDER_A] },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
 
@@ -441,6 +448,7 @@ describe('useDeletePostMutation', () => {
     // invalidate로 서버 값이 오기 전, onMutate 낙관적 반영만으로 이미 감소해 있어야 한다
     await waitFor(() => {
       const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
       expect(folders?.folders.find((f) => f.id === FOLDER_A)?.bookmarkCount).toBe(1);
     });
 
@@ -452,6 +460,7 @@ describe('useDeletePostMutation', () => {
       ...mockPost,
       userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [] },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
 
@@ -463,6 +472,7 @@ describe('useDeletePostMutation', () => {
 
     await waitFor(() => {
       const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
       expect(folders?.uncategorizedCount).toBe(0);
     });
 
@@ -485,6 +495,7 @@ describe('useDeletePostMutation', () => {
       ],
       pageParams: [null],
     };
+
     queryClient.setQueryData(folderPostsKey, folderPostsCache);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
 
@@ -496,10 +507,12 @@ describe('useDeletePostMutation', () => {
 
     await waitFor(() => {
       const cachedFolderPosts = queryClient.getQueryData<typeof folderPostsCache>(folderPostsKey);
+
       expect(cachedFolderPosts?.pages[0]?.content).toEqual([]);
     });
 
     const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
     expect(folders?.folders.find((f) => f.id === FOLDER_A)?.bookmarkCount).toBe(1);
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -519,6 +532,7 @@ describe('useDeletePostMutation', () => {
       ...mockPost,
       userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [FOLDER_A] },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
 
@@ -531,6 +545,7 @@ describe('useDeletePostMutation', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
 
     const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
     expect(folders?.folders.find((f) => f.id === FOLDER_A)?.bookmarkCount).toBe(2);
   });
 
@@ -693,6 +708,7 @@ describe('useDeletePostMutation', () => {
 
       it('첫 요청이 지운 경우(다시 보내니 404) 이미 삭제 안내만 띄우고 되살리지 않는다', async () => {
         const calls = respondInOrder([CUT, GONE]);
+
         seedList();
         const toasts = spyToasts();
 
@@ -707,6 +723,7 @@ describe('useDeletePostMutation', () => {
 
       it('첫 요청이 서버에 못 간 경우(다시 보내니 204) 성공 안내만 띄운다', async () => {
         const calls = respondInOrder([CUT, DELETED]);
+
         seedList();
         const toasts = spyToasts();
 
@@ -720,6 +737,7 @@ describe('useDeletePostMutation', () => {
 
       it('504도 같다 - CloudFront가 기다림을 끊은 것이라 서버는 지웠을 수 있다', async () => {
         const calls = respondInOrder([() => HttpResponse.json({}, { status: 504 }), GONE]);
+
         seedList();
         const toasts = spyToasts();
 
@@ -732,6 +750,7 @@ describe('useDeletePostMutation', () => {
 
       it('두 번 다 응답이 없으면 되살리고 확인하지 못했다고 안내한 뒤 목록을 다시 받는다', async () => {
         const calls = respondInOrder([CUT]);
+
         seedList();
         const toasts = spyToasts();
 
@@ -754,6 +773,7 @@ describe('useDeletePostMutation', () => {
               { status: 500 }
             ),
         ]);
+
         seedList();
 
         await deleteAndSettle();
@@ -764,6 +784,7 @@ describe('useDeletePostMutation', () => {
       // 누른 계정의 동작이 바뀐 계정으로 실행되면 안 된다(mutation-auth-epoch.ts)
       it('다시 보내기 전에 계정이 바뀌었으면 보내지 않는다', async () => {
         const calls = { count: 0 };
+
         server.use(
           http.delete(url(`${API_ENDPOINTS.post.base}/${POST_ID}`), () => {
             calls.count += 1;

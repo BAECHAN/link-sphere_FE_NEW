@@ -42,20 +42,24 @@ test.describe('북마크 폴더 행 hover 유지 — 드롭다운이 열려 있�
 
     // 배경색 토큰 값은 테마에 따라 달라질 수 있으므로 절대값 대신 "hover 전 대비 변화"만 본다.
     const baseColor = await row.evaluate((el) => getComputedStyle(el).backgroundColor);
+
     await row.hover();
     await expect(async () => {
       const hovered = await row.evaluate((el) => getComputedStyle(el).backgroundColor);
+
       expect(hovered).not.toBe(baseColor);
     }).toPass();
 
     await menuButton.click();
     const menuItem = page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename });
+
     await expect(menuItem).toBeVisible();
     await menuItem.hover();
 
     // 커서가 행 DOM 밖(Portal)에 있어도 hover-or-open이 aria-expanded=true를 보고
     // hover:bg-bg-transparent-pressed를 유지해야 한다 — base(hover 전) 배경과 달라야 한다.
     const hoveredColor = await row.evaluate((el) => getComputedStyle(el).backgroundColor);
+
     expect(hoveredColor).not.toBe(baseColor);
   });
 
@@ -65,9 +69,11 @@ test.describe('북마크 폴더 행 hover 유지 — 드롭다운이 열려 있�
     await page.goto('/bookmark');
 
     const folderButton = page.getByRole('button', { name: mockBookmarkFolder.name });
+
     await expect(folderButton).toBeVisible();
 
     const menuButton = page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu });
+
     await expect(menuButton).toHaveCSS('opacity', '0');
 
     // 행 안에서 폴더 이름 버튼 다음 Tab 순서가 ⋮다

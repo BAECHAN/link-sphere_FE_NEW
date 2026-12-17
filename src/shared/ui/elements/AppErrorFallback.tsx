@@ -37,8 +37,10 @@ export function AppErrorFallback({ error }: AppErrorFallbackProps) {
     function handleCrashRecovery() {
       if (isChunkLoadError) {
         ChunkReloadUtil.reloadOnce();
+
         return;
       }
+
       if (isServerError) {
         window.location.replace(ROUTES_PATHS.SERVER_ERROR);
       }

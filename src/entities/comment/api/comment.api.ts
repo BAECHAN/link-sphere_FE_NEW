@@ -33,6 +33,7 @@ export const commentApi = {
 
   getMyComments: async (payload: PaginationRequest): Promise<MyCommentListResponse> => {
     const { cursor, size } = payload;
+
     return await specClient.get('/comment/my', { query: { size, ...(cursor && { cursor }) } });
   },
 
@@ -42,6 +43,7 @@ export const commentApi = {
     idempotencyKey: string
   ): Promise<Comment> => {
     const images = await uploadCommentImages(payload.images);
+
     return await specClient.post(
       '/post/{postId}/comment',
       {
@@ -58,6 +60,7 @@ export const commentApi = {
     idempotencyKey: string
   ): Promise<Comment> => {
     const images = await uploadCommentImages(payload.images);
+
     return await specClient.post(
       '/comment/{commentId}/reply',
       {
@@ -78,6 +81,7 @@ export const commentApi = {
   ): Promise<Comment> => {
     const uploaded = await uploadCommentImages(payload.images, payload.existingImages?.length);
     const images = [...(payload.existingImages ?? []), ...uploaded];
+
     return await specClient.patch('/comment/{commentId}', {
       path: { commentId },
       body: { content: payload.content, images },

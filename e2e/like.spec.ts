@@ -31,6 +31,7 @@ test.describe('좋아요 — 상세↔목록 캐시 전파', () => {
     // 반영돼 있다면, 그건 서버가 새로 알려줘서가 아니라 onMutate가 postKeys.listRoot를
     // 직접 패치했기 때문임을 증명한다(interaction.queries.ts의 patchPostEverywhere).
     let postListRequestCount = 0;
+
     page.on('request', (req) => {
       if (new URL(req.url()).pathname === '/api/post') {
         postListRequestCount += 1;
@@ -46,11 +47,13 @@ test.describe('좋아요 — 상세↔목록 캐시 전파', () => {
     await expect(page.getByRole('button', { name: TEXTS.post.detail.backToList })).toBeVisible();
 
     const likeButton = page.getByRole('button', { name: LIKE_NAME });
+
     await likeButton.click();
 
     // 낙관적 갱신 — 클릭 즉시 이름이 취소 동작으로 바뀌고 카운트가 1이 된다
     // (interaction.queries.ts의 useLikePostMutation onMutate, 서버 응답을 기다리지 않는다).
     const likedButton = page.getByRole('button', { name: UNLIKE_NAME });
+
     await expect(likedButton).toBeVisible();
     await expect(likedButton).toContainText('1');
 
@@ -75,6 +78,7 @@ test.describe('좋아요 — 상세↔목록 캐시 전파', () => {
     await page.getByRole('button', { name: LIKE_NAME }).click();
 
     const revertedDetailButton = page.getByRole('button', { name: LIKE_NAME });
+
     await expect(revertedDetailButton).toBeVisible();
     await expect(revertedDetailButton).toContainText('0');
 
@@ -82,6 +86,7 @@ test.describe('좋아요 — 상세↔목록 캐시 전파', () => {
     await expect(page).toHaveURL(/\/post$/);
 
     const revertedListButton = page.getByRole('button', { name: LIKE_NAME });
+
     await expect(revertedListButton).toBeVisible();
     await expect(revertedListButton).toContainText('0');
   });

@@ -17,6 +17,7 @@ const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 // FCM 기능만 비활성화되도록 감싼다 — 호출부(fcm.ts, useFcmForegroundMessage.ts)는
 // 이미 messaging이 null이면 그대로 return하는 방어 로직을 갖고 있다.
 let messaging: Messaging | null = null;
+
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   try {
     messaging = getMessaging(app);

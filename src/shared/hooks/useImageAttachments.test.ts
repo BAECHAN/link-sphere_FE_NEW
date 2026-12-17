@@ -12,7 +12,9 @@ import { imageFile, mockUploadApi, UPLOAD_SETTLE } from '@/test/image-upload';
 /** File.size는 읽기 전용이라 실제 큰 버퍼를 만들지 않고 원하는 크기로 흉내낸다 */
 function fakeFile(name: string, sizeInBytes = 1024): File {
   const file = new File([], name, { type: 'image/png' });
+
   Object.defineProperty(file, 'size', { value: sizeInBytes });
+
   return file;
 }
 
@@ -235,6 +237,7 @@ describe('useImageAttachments', () => {
   /** window dragenter/dragleave는 실제 파일 드래그와 텍스트 드래그를 dataTransfer.types로 구분한다 */
   function dispatchWindowFileDragEvent(type: 'dragenter' | 'dragleave' | 'drop') {
     const event = new Event(type, { bubbles: true, cancelable: true });
+
     Object.defineProperty(event, 'dataTransfer', { value: { types: ['Files'] } });
     window.dispatchEvent(event);
   }

@@ -165,6 +165,7 @@ export function usePostCardBookmarkFolderDialog({
 
     if (isAlreadyUncategorized) {
       await handleRemove();
+
       return;
     }
 
@@ -234,6 +235,7 @@ export function usePostCardBookmarkFolderDialog({
           viewSavedOptions(folder.id)
         );
       }
+
       closeIfStillOn(requestEntry);
     } catch (error) {
       if (ErrorUtil.isSessionExpired(error)) {
@@ -268,6 +270,7 @@ export function usePostCardBookmarkFolderDialog({
 
     try {
       await removeBookmark();
+
       if (prevFolderIds.length <= 1) {
         toast.success(TEXTS.messages.success.bookmarkRemoved, {
           ...undoOptions(() => restoreBookmark(prevFolderIds)),
@@ -275,6 +278,7 @@ export function usePostCardBookmarkFolderDialog({
       } else {
         toast.success(TEXTS.messages.success.bookmarkRemoved);
       }
+
       closeIfStillOn(requestEntry);
     } catch (error) {
       if (ErrorUtil.isSessionExpired(error)) {

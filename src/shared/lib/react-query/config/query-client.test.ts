@@ -38,6 +38,7 @@ describe('queryClient 전역 조회 에러 토스트', () => {
 
     expect(toastError).toHaveBeenCalledTimes(2);
     const [firstId, secondId] = toastIds(toastError);
+
     expect(firstId).toEqual(expect.any(String));
     expect(secondId).toBe(firstId);
   });
@@ -47,6 +48,7 @@ describe('queryClient 전역 조회 에러 토스트', () => {
     await fetchFailing('b', 500, { errorMessage: TEXTS.messages.error.fetchPosts });
 
     const [serverErrorId, customId] = toastIds(toastError);
+
     expect(customId).toEqual(expect.any(String));
     expect(customId).not.toBe(serverErrorId);
   });

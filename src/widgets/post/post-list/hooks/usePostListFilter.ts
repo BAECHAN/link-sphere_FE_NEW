@@ -81,6 +81,7 @@ export const usePostListFilter = () => {
     // 그 칩을 켠다. 끄는 데는 로그인이 필요 없다(칩을 켠 채 로그아웃한 뒤에도 끌 수 있어야 한다)
     if (isTurningOn && !isAuthenticated) {
       guard(() => turnFilterOnAfterLogin(targetFilter), { resumeAfterLogin: true });
+
       return;
     }
 
@@ -170,6 +171,7 @@ export const usePostListFilter = () => {
     if (appliedCount === 0) {
       return;
     }
+
     clearSearch();
   };
 

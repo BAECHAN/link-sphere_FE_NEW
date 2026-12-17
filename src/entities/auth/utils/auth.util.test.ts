@@ -59,6 +59,7 @@ describe('PasswordUtil.isValid ≡ passwordValidationSchema', () => {
 
   const build = (length: number, classes: (keyof typeof CLASS_CHARS)[]) => {
     const pool = classes.map((c) => CLASS_CHARS[c]).join('');
+
     return Array.from({ length }, (_, i) => pool[i % pool.length]).join('');
   };
 
@@ -67,6 +68,7 @@ describe('PasswordUtil.isValid ≡ passwordValidationSchema', () => {
       EXTRAS.map((extra) => {
         const base = build(length, classes);
         const middle = Math.floor(base.length / 2);
+
         return base.slice(0, middle) + extra + base.slice(middle);
       })
     )
@@ -74,6 +76,7 @@ describe('PasswordUtil.isValid ≡ passwordValidationSchema', () => {
 
   it('만든 입력에 통과·실패가 둘 다 충분히 섞여 있다(비교가 한쪽으로 쏠리지 않았는지)', () => {
     const passed = cases.filter((value) => passwordValidationSchema.safeParse(value).success);
+
     expect(cases.length).toBe(LENGTHS.length * CLASS_SUBSETS.length * EXTRAS.length);
     expect(passed.length).toBeGreaterThan(10);
     expect(cases.length - passed.length).toBeGreaterThan(10);
@@ -107,11 +110,13 @@ describe('PasswordUtil.resolveRequirementStates', () => {
 
   it('빈 칸을 지나가기만 했으면 아직 지적하지 않는다', () => {
     const states = PasswordUtil.resolveRequirementStates('', { ...idle, isTouched: true });
+
     expect(Object.values(states)).toEqual(['pending', 'pending', 'pending', 'pending']);
   });
 
   it('빈 채로 제출하면 네 조건 모두 빨강이다', () => {
     const states = PasswordUtil.resolveRequirementStates('', { ...idle, isSubmitted: true });
+
     expect(Object.values(states)).toEqual(['unmet', 'unmet', 'unmet', 'unmet']);
   });
 });

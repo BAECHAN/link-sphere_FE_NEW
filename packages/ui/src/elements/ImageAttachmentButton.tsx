@@ -50,6 +50,7 @@ export const ImageAttachmentButton = forwardRef<HTMLButtonElement, ImageAttachme
             if (e.target.files) {
               onAttach(e.target.files);
             }
+
             e.target.value = '';
           }}
         />

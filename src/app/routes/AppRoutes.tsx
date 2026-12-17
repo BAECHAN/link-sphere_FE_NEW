@@ -265,6 +265,7 @@ function PostFeedRoute() {
  */
 function PostDetailRoute() {
   const { id } = useParams<{ id: string }>();
+
   usePrefetchPostDetail(id || '');
   usePrefetchComments(id || '');
   useRemoveErroredPostDetailOnLeave(id || '');

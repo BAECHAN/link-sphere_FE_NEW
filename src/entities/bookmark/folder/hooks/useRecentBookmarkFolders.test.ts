@@ -75,11 +75,14 @@ describe('useRecentBookmarkFolders', () => {
       if (f.id === 'f1') {
         return { ...f, lastUsedAt: '2099-01-01' };
       }
+
       if (f.id === 'f6') {
         return { ...f, bookmarkCount: 5 };
       }
+
       return f;
     });
+
     rerender({ folders: updated, isFetching: false });
 
     expect(result.current.recentFolderList.map((f) => f.id)).toEqual(['f6', 'f5', 'f4']);
@@ -102,6 +105,7 @@ describe('useRecentBookmarkFolders', () => {
 
     // 방금 새 폴더 f7에 저장해 f7이 최신이 된 응답이 도착.
     const fresh = [...stale, makeFolder({ id: 'f7', lastUsedAt: '2099-01-01' })];
+
     rerender({ folders: fresh, isFetching: false });
 
     expect(result.current.recentFolderList.map((f) => f.id)).toEqual(['f7', 'f6', 'f5']);
@@ -125,6 +129,7 @@ describe('useRecentBookmarkFolders', () => {
     expect(result.current.recentFolderList.map((f) => f.id)).toEqual(['f6', 'f5', 'f4']);
 
     const updated = initial.map((f) => (f.id === 'f1' ? { ...f, lastUsedAt: '2099-01-01' } : f));
+
     // 세션이 바뀌면(모달 닫혔다 다시 열림) 새 데이터로 다시 스냅샷을 찍어야 한다.
     rerender({ folders: updated, isFetching: false, sessionKey: false });
 
@@ -143,6 +148,7 @@ describe('useRecentBookmarkFolders', () => {
 
     // f5 폴더가 삭제됨 — 목록에서 사라짐, isFetching은 계속 false(낙관적 반영 가정)
     const updated = initial.filter((f) => f.id !== 'f5');
+
     rerender({ folders: updated, isFetching: false });
 
     expect(result.current.recentFolderList.map((f) => f.id)).toEqual(['f6', 'f4']);

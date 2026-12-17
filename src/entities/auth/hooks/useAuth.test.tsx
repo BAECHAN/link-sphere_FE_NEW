@@ -64,9 +64,11 @@ describe('useAuth', () => {
     it('이미 토큰이 있고 인증 상태면 네트워크 요청 없이 restored다', async () => {
       useAuthStore.getState().setAuth('existing-token');
       let requested = false;
+
       server.use(
         http.post(url(API_ENDPOINTS.auth.refresh), () => {
           requested = true;
+
           return HttpResponse.json({}, { status: 200 });
         })
       );
@@ -109,6 +111,7 @@ describe('useAuth', () => {
       );
 
       const { result } = renderHook(() => useAuth(), { wrapper: createWrapper(queryClient) });
+
       await act(async () => result.current.restoreAuthWithResult());
 
       expect(reregisterFcmTokenIfGranted).toHaveBeenCalledTimes(1);

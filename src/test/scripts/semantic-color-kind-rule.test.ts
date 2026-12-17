@@ -20,6 +20,7 @@ const withVariant = (variant: string, className: string) => [variant, className]
 
 // 요구: 글자 유틸리티는 fg, 배경 유틸리티는 bg, 선 유틸리티는 stroke 색을 받는다(2026-11-27 게이트 3)
 const LABEL = { fg: '글자(fg)', bg: '배경(bg)', stroke: '선(stroke)' } as const;
+
 type Kind = keyof typeof LABEL;
 
 function wrongKind(utility: string, color: string, expected: Kind, actual: Kind) {

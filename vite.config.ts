@@ -97,9 +97,11 @@ export default defineConfig(({ mode }) => {
             if (/\.(woff2?|eot|ttf|otf)$/.test(assetInfo.name || '')) {
               return `assets/fonts/[name]-[hash][extname]`;
             }
+
             if (/\.(gif|jpe?g|png|svg|webp|avif)$/.test(assetInfo.name || '')) {
               return `assets/images/[name]-[hash][extname]`;
             }
+
             return `assets/[name]-[hash][extname]`;
           },
           manualChunks: (id) => {
@@ -109,14 +111,17 @@ export default defineConfig(({ mode }) => {
               if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
                 return 'react-vendor';
               }
+
               // React Router
               if (/[\\/]node_modules[\\/]react-router/.test(id)) {
                 return 'router-vendor';
               }
+
               // React Query
               if (/[\\/]node_modules[\\/]@tanstack[\\/]react-query/.test(id)) {
                 return 'query-vendor';
               }
+
               // zod를 react-hook-form과 따로 둔 청크. 2026-09-26 빌드에서 zod가 비로그인 /post
               // 방문자에게도 modulepreload돼, 한 청크로 묶여 있던 폼 라이브러리까지 함께 받던
               // 것을 갈랐다(docs/plans/2026-09-25-lighthouse-perf.md). 정정(2026-10-28): 당시
@@ -127,14 +132,17 @@ export default defineConfig(({ mode }) => {
               if (/[\\/]node_modules[\\/]zod[\\/]/.test(id)) {
                 return 'zod-vendor';
               }
+
               // Form 관련 라이브러리
               if (/[\\/]node_modules[\\/](react-hook-form|@hookform)[\\/]/.test(id)) {
                 return 'form-vendor';
               }
+
               // 유틸리티
               if (/[\\/]node_modules[\\/](dayjs|zustand)[\\/]/.test(id)) {
                 return 'util-vendor';
               }
+
               // Firebase(FCM) - 로그인 상태에서만 동적 import되므로(fcm.ts,
               // useFcmForegroundMessage.ts) 항상 정적으로 쓰이는 나머지 vendor와
               // 같은 청크에 묶이면 비로그인 방문자도 통째로 받게 된다. 별도 청크로
@@ -143,10 +151,12 @@ export default defineConfig(({ mode }) => {
               if (/[\\/]node_modules[\\/]@?firebase/.test(id)) {
                 return 'firebase-vendor';
               }
+
               // idb는 firebase만 쓴다 - 아래 vendor에 두면 비로그인 방문자도 받는다.
               if (/[\\/]node_modules[\\/]idb[\\/]/.test(id)) {
                 return 'firebase-vendor';
               }
+
               // 진입 청크의 앱 모듈이 쓰지 않는 패키지 - 이름을 붙이지 않고 Rollup에 맡겨, 쓰는 페이지·컴포넌트
               // 청크와 함께 받게 한다. vendor에 두면 첫 로딩에 실린다(2026-11-16 직접 측정, 첫 로딩 JS brotli
               // -15.9KB, docs/PERFORMANCE.md "vendor 청크 정리와 압축기").
@@ -157,6 +167,7 @@ export default defineConfig(({ mode }) => {
               ) {
                 return undefined;
               }
+
               // 나머지 node_modules는 별도 청크로
               return 'vendor';
             }
@@ -166,6 +177,7 @@ export default defineConfig(({ mode }) => {
           moduleSideEffects: (id) => {
             // CSS 파일은 side effect가 있음
             if (id.includes('.css')) return true;
+
             // 우리 src만 부작용 없음으로 본다 - export를 하나도 안 쓰는 모듈을 통째로 빼서, 안 쓰는 다시 내보내기가
             // 무거운 의존성을 첫 로딩에 끌어오지 않게 한다. 이 규칙이 없으면 auth.keys.ts가 entities/account/@x/auth.ts를
             // 거쳐 account.schema.ts의 zod를 첫 로딩에 끌어온다(2026-11-13 직접 측정 gzip +13,190바이트, ci.yml zod 검사 실패).

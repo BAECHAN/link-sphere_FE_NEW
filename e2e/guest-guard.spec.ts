@@ -30,6 +30,7 @@ test.describe('비로그인 인증 가드 — 요청 없이 로그인 모달만 
 
   test('좋아요 버튼 클릭 → 로그인 모달, POST /like 요청 없음', async ({ page }) => {
     let likeRequestCount = 0;
+
     page.on('request', (req) => {
       if (/^\/api\/post\/[^/]+\/like$/.test(new URL(req.url()).pathname)) {
         likeRequestCount += 1;
@@ -50,10 +51,12 @@ test.describe('비로그인 인증 가드 — 요청 없이 로그인 모달만 
     const likeButton = page.getByRole('button', {
       name: TEXTS.ariaLabels.likeWithCount(mockPost.stats.likeCount),
     });
+
     await likeButton.focus();
     await page.keyboard.press('Enter');
 
     const loginDialog = page.getByRole('dialog', { name: TEXTS.auth.guard.title });
+
     await expect(loginDialog).toBeVisible();
     // 창이 ESC를 받을 준비가 된 뒤 누른다(이유는 auth-tab-sync.spec.ts의 closeWithEscape)
     await expect(loginDialog).toHaveAttribute('style', /pointer-events: auto/);
@@ -65,6 +68,7 @@ test.describe('비로그인 인증 가드 — 요청 없이 로그인 모달만 
 
   test('북마크 버튼 클릭 → 로그인 모달, 폴더 선택 모달은 안 뜸', async ({ page }) => {
     let folderListRequestCount = 0;
+
     page.on('request', (req) => {
       if (new URL(req.url()).pathname === '/api/bookmark/folders') {
         folderListRequestCount += 1;
@@ -77,6 +81,7 @@ test.describe('비로그인 인증 가드 — 요청 없이 로그인 모달만 
     // useAuthGuard는 클릭 시점엔 setOpen(true)를 실행하지 않고 pendingAction으로
     // 보류한다(로그인 성공 후 자동 재개 흐름은 아래 테스트) — 로그인 모달 하나만 떠야 한다.
     const dialogs = page.getByRole('dialog');
+
     await expect(dialogs).toHaveCount(1);
     await expect(page.getByRole('dialog', { name: TEXTS.auth.guard.title })).toBeVisible();
     expect(folderListRequestCount).toBe(0);
@@ -93,6 +98,7 @@ test.describe('비로그인 인증 가드 — 요청 없이 로그인 모달만 
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
 
     const loginDialog = page.getByRole('dialog', { name: TEXTS.auth.guard.title });
+
     await expect(loginDialog).toBeVisible();
 
     // dialog.tsx의 열린 직후 클릭 가드(DOUBLE_CLICK_GUARD_MS) — 아래 "로그인" 클릭이 가드
@@ -114,6 +120,7 @@ test.describe('비로그인 인증 가드 — 요청 없이 로그인 모달만 
     await expect(loginDialog).not.toBeVisible();
 
     const folderDialog = page.getByRole('dialog');
+
     await expect(folderDialog).toBeVisible();
     await expect(folderDialog.getByRole('button', { name: mockBookmarkFolder.name })).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(1);
@@ -124,6 +131,7 @@ test.describe('비로그인 인증 가드 — 요청 없이 로그인 모달만 
     await mockComments(page, []);
 
     let commentPostRequestCount = 0;
+
     page.on('request', (req) => {
       if (
         /^\/api\/post\/[^/]+\/comment$/.test(new URL(req.url()).pathname) &&

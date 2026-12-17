@@ -54,6 +54,7 @@ test.describe('북마크 사이드바 — 맨 아래까지 내려도 "전체" �
       const allRow = page
         .getByRole('main', { name: TEXTS.ariaLabels.mainContent })
         .getByRole('button', { name: TEXTS.bookmark.folder.all, exact: true });
+
       await expect(allRow).toBeVisible();
       await expect(page.getByText('Bookmarked post 0')).toBeVisible();
 
@@ -64,12 +65,14 @@ test.describe('북마크 사이드바 — 맨 아래까지 내려도 "전체" �
           window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
         );
         const box = await allRow.boundingBox();
+
         expect(box).not.toBeNull();
 
         const isOnTop = await allRow.evaluate(
           (el, point) => el.contains(document.elementFromPoint(point.x, point.y)),
           { x: box!.x + box!.width / 2, y: box!.y + 1 }
         );
+
         expect(isOnTop).toBe(true);
       }).toPass({ timeout: 3000 });
     });

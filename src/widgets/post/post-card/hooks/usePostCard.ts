@@ -71,6 +71,7 @@ export function usePostCard(post: Post, isDetail = false) {
     onDelete(post.id, {
       onSuccess: () => {
         setIsMenuOpen(false);
+
         if (isDetail) {
           navigate(ROUTES_PATHS.POST.ROOT);
         }
@@ -80,6 +81,7 @@ export function usePostCard(post: Post, isDetail = false) {
 
   const handleToggleVisibility = (e: React.MouseEvent) => {
     e.preventDefault();
+
     if (!isOwner) {
       return;
     }
@@ -127,6 +129,7 @@ export function usePostCard(post: Post, isDetail = false) {
   const handleCopyLink = async () => {
     const url = `${window.location.origin}/post/${post.id}`;
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
     try {
       if (isMobile && navigator.share) {
         await navigator.share({ url });
@@ -142,6 +145,7 @@ export function usePostCard(post: Post, isDetail = false) {
       if (isShareCancelledByUser(error)) {
         return;
       }
+
       console.error('Copy failed', error);
       toast.error(TEXTS.messages.error.linkCopyFailed);
     }
@@ -150,6 +154,7 @@ export function usePostCard(post: Post, isDetail = false) {
   const handleCopyOriginalUrl = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
     try {
       await navigator.clipboard.writeText(post.url);
       toast.success(TEXTS.messages.success.originalLinkCopied);

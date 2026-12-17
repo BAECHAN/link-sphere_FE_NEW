@@ -7,6 +7,7 @@ import { RouterEvents } from '@/shared/lib/router/router-events';
 // 한다(docs/BACK-NAVIGATION.md "위험")
 function createInjectedRouter(initialEntries: string[] = ['/post']) {
   const router = createMemoryRouter([{ path: '*', element: null }], { initialEntries });
+
   RouterEvents.setSource(router);
 
   return router;
@@ -31,6 +32,7 @@ describe('RouterEvents', () => {
     // 오버레이를 그리는 쪽이 페이지 전체보다 먼저 다시 그려진다. loader가 없는 라우트라 가능하다
     const router = createInjectedRouter();
     const statesSeen: unknown[] = [];
+
     RouterEvents.onNavigate(() => {
       statesSeen.push(RouterEvents.getLocation()?.state);
     });
@@ -43,6 +45,7 @@ describe('RouterEvents', () => {
   it('replace도 구독자에게 닿는다', async () => {
     const router = createInjectedRouter();
     const onNavigate = vi.fn();
+
     RouterEvents.onNavigate(onNavigate);
 
     await router.navigate('/post?category=dev', { replace: true });
@@ -53,8 +56,10 @@ describe('RouterEvents', () => {
 
   it('뒤로 가면(pop) 구독자에게 닿고, 읽은 위치는 돌아간 칸이다', async () => {
     const router = createInjectedRouter();
+
     await router.navigate('/post', { state: { sheetOpen: true } });
     const onNavigate = vi.fn();
+
     RouterEvents.onNavigate(onNavigate);
 
     await router.navigate(-1);
@@ -66,6 +71,7 @@ describe('RouterEvents', () => {
   it('onPop은 뒤로·앞으로 가기에만 불린다', async () => {
     const router = createInjectedRouter();
     const onPop = vi.fn();
+
     RouterEvents.onPop(onPop);
 
     await router.navigate('/post/1');
@@ -82,8 +88,10 @@ describe('RouterEvents', () => {
   it('라우터가 구독자를 불러도 위치가 그대로면 알리지 않는다', () => {
     const router = createInjectedRouter();
     const onRouterStateChange = vi.fn();
+
     router.subscribe(onRouterStateChange);
     const onNavigate = vi.fn();
+
     RouterEvents.onNavigate(onNavigate);
 
     router.revalidate();

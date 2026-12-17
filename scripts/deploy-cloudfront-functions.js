@@ -35,6 +35,7 @@ function aws(args) {
 /** 그 단계의 코드를 받는다. get-function은 코드를 파일로 쓰고 메타데이터 JSON을 stdout에 낸다 */
 function readFunctionCode(name, stage, tempDir) {
   const outFile = path.join(tempDir, `${name}.${stage}.js`);
+
   execFileSync('aws', ['cloudfront', 'get-function', '--name', name, '--stage', stage, outFile], {
     stdio: ['ignore', 'ignore', 'inherit'],
   });

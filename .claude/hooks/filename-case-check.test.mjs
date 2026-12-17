@@ -51,12 +51,14 @@ after(() => {
 
 test('decideFilenameCheck: FE 메인·워크트리의 src/ 아래 .ts/.tsx만 검사한다', () => {
   const wt = decideFilenameCheck({ filePath: 'src/shared/utils/badName.ts', cwd: worktree });
+
   assert.equal(wt.root, worktree);
 
   const mainTarget = decideFilenameCheck({
     filePath: path.join(main, 'src/shared/utils/badName.ts'),
     cwd: '/tmp',
   });
+
   assert.equal(mainTarget.root, main);
 
   for (const filePath of [
@@ -105,6 +107,7 @@ test('훅 진입점: 워크트리의 위반 파일이면 exit 2, 아니면 exit 
     });
 
   const bad = runHook(path.join(worktree, 'src/shared/utils/badName.ts'));
+
   assert.equal(bad.status, 2);
   assert.match(bad.stderr, /파일명 규칙을 어깁니다/);
   assert.match(bad.stderr, /kebab case/);

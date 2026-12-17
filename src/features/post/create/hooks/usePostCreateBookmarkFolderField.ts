@@ -41,6 +41,7 @@ export function usePostCreateBookmarkFolderField() {
   const setOpen = (next: boolean) => {
     if (next) {
       openOverlay();
+
       return;
     }
 
@@ -75,14 +76,17 @@ export function usePostCreateBookmarkFolderField() {
 
     if (isAlreadyUncategorized) {
       applySelection(false, []);
+
       return;
     }
+
     applySelection(true, []);
   };
 
   const handleSelectFolder = (folder: BookmarkFolder) => {
     if (folderIds.includes(folder.id)) {
       const next = folderIds.filter((id) => id !== folder.id);
+
       // 마지막 폴더에서 빠지면 미분류로 남기지 않고 북마크 안 함으로 되돌린다
       // (2026-09-11 변경 — PostCardBookmarkFolderDialog의 완전 삭제 규칙과 동일).
       // 제출 전 폼 값만 바뀌는 지연 선택이라 API 호출이 없고, 미분류 행을 다시 탭하면
@@ -100,6 +104,7 @@ export function usePostCreateBookmarkFolderField() {
     if (bookmark || folderIds.length > 0) {
       applySelection(false, []);
     }
+
     setOpen(false);
   };
 

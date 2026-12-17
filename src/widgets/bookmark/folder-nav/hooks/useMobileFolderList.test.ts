@@ -37,9 +37,11 @@ afterEach(() => {
 describe('useCreateFolderCard', () => {
   it('엔터로 제출한다', async () => {
     let requested = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.folders), () => {
         requested = true;
+
         return HttpResponse.json(
           { status: 201, message: 'ok', data: { id: 'new' }, timestamp: '' },
           { status: 201 }
@@ -56,9 +58,11 @@ describe('useCreateFolderCard', () => {
 
   it('IME 조합 중 엔터는 무시한다', () => {
     let requested = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.folders), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 201 });
       })
     );

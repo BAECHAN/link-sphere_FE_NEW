@@ -73,6 +73,7 @@ test.describe('회원가입 폼 이탈 확인', () => {
 
         if (outcome === 'success') {
           await route.fulfill({ json: wrapResponse(mockAccount) });
+
           return;
         }
 
@@ -81,6 +82,7 @@ test.describe('회원가입 폼 이탈 확인', () => {
             status: 409,
             json: { status: 409, code: 'DUPLICATE_MEMBER', message: '이미 가입된 이메일이에요.' },
           });
+
           return;
         }
 
@@ -325,6 +327,7 @@ test.describe('회원가입 폼 이탈 확인', () => {
 
     // 원인을 특정하지 못한 실패(500)라 설명은 할 일만 적는다(useSignUp.ts showSignUpFailedAfterLeaving)
     const { leftPageFailure } = TEXTS.messages.error;
+
     await expect(page.getByText(leftPageFailure.signUpTitle)).toBeVisible();
     await expect(page.getByText(leftPageFailure.retryLater)).toBeVisible();
 

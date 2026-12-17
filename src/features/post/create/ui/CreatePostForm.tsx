@@ -75,6 +75,7 @@ export function CreatePostForm({ renderFolderSelect }: CreatePostFormProps) {
       function syncOffset() {
         if (desktop.matches || isMobileSearchOpen) {
           document.documentElement.style.removeProperty('--toast-offset-bottom');
+
           return;
         }
 
@@ -87,6 +88,7 @@ export function CreatePostForm({ renderFolderSelect }: CreatePostFormProps) {
       syncOffset();
 
       const observer = new ResizeObserver(syncOffset);
+
       observer.observe(node);
       desktop.addEventListener('change', syncOffset);
 

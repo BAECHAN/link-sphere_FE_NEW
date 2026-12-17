@@ -86,6 +86,7 @@ export function BookmarkPostList({
       <div ref={containerRef} style={{ position: 'relative', height: virtualizer.getTotalSize() }}>
         {virtualizer.getVirtualItems().map((virtualRow) => {
           const rowPosts = rows[virtualRow.index];
+
           if (!rowPosts) {
             return null;
           }

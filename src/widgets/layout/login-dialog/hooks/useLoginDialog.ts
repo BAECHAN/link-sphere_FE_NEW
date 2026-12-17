@@ -61,14 +61,18 @@ export function useLoginDialog() {
   // 재실행 시점엔 onSuccess가 이미 비워진 뒤라 else 분기(close)로 잘못 빠지므로, 이 열림 주기당
   // 딱 한 번만 분기를 태우도록 막는다.
   const handledSuccessRef = useRef(false);
+
   useEffect(
     function closeDialogOnLoginSuccess() {
       if (!isOpen) {
         handledSuccessRef.current = false;
+
         return;
       }
+
       if (isAuthenticated && !handledSuccessRef.current) {
         handledSuccessRef.current = true;
+
         if (onSuccess) {
           onSuccess();
           setOnSuccess(undefined);
@@ -92,19 +96,25 @@ export function useLoginDialog() {
   // 전부 "isOpen이 false가 된다"는 이 지점으로 수렴하므로, 성공이 아닌 닫힘에서는
   // 액션을 실행하지 않고 버린다.
   const openedRef = useRef(false);
+
   useEffect(
     function runPendingActionAfterDialogCloses() {
       if (isOpen) {
         openedRef.current = true;
+
         return;
       }
+
       if (!openedRef.current || !pendingAction) {
         return;
       }
+
       openedRef.current = false;
+
       if (isAuthenticated) {
         pendingAction();
       }
+
       setPendingAction(undefined);
     },
     [isOpen, isAuthenticated, pendingAction, setPendingAction]

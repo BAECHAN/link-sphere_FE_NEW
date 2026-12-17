@@ -418,6 +418,7 @@ const expectToast = (message: string | undefined) => {
 
   if (message === undefined) {
     expect(errorToast).not.toHaveBeenCalled();
+
     return;
   }
 
@@ -449,6 +450,7 @@ describe('키를 실어 보내는 등록 요청', () => {
     async (mutationCase) => {
       const keys: (string | null)[] = [];
       let attempt = 0;
+
       server.use(
         http[mutationCase.method](`${API_BASE_URL}${mutationCase.path}`, ({ request }) => {
           keys.push(request.headers.get('Idempotency-Key'));
@@ -477,6 +479,7 @@ describe('응답을 못 받으면 한 번 더 보내는 요청', () => {
       '$first 뒤 다시 보내 성공하면 성공으로 끝나고 실패 안내가 없다',
       async ({ firstResponse }) => {
         const onSuccess = vi.fn();
+
         queryClient = new QueryClient({
           mutationCache: new MutationCache({ onSuccess }),
           defaultOptions: { mutations: { retryDelay: 0 } },
@@ -494,6 +497,7 @@ describe('응답을 못 받으면 한 번 더 보내는 요청', () => {
 
     it('두 번 다 응답이 없으면 더 보내지 않고 확인하지 못했다고 안내한 뒤 화면을 다시 받는다', async () => {
       const calls = respondInOrder(mutationCase, [CUT]);
+
       seedReloads(mutationCase);
 
       const outcome = await mutationCase.run();
@@ -506,6 +510,7 @@ describe('응답을 못 받으면 한 번 더 보내는 요청', () => {
 
     it('서버가 실패라고 답하면(500) 다시 보내지 않고 실패 안내를 그대로 둔다', async () => {
       const calls = respondInOrder(mutationCase, [SERVER_ERROR]);
+
       seedReloads(mutationCase);
 
       const outcome = await mutationCase.run();
@@ -525,6 +530,7 @@ describe('응답을 못 받으면 한 번 더 보내는 요청', () => {
         defaultOptions: { mutations: { retryDelay: 0 } },
       });
       const calls = { count: 0 };
+
       server.use(
         http[mutationCase.method](`${API_BASE_URL}${mutationCase.path}`, () => {
           calls.count += 1;
@@ -549,6 +555,7 @@ describe('다시 보내지 않는 요청', () => {
       { failure: '504', response: GATEWAY_TIMEOUT },
     ])('$failure면 1번만 보내고 안내한 뒤 화면을 다시 받는다', async ({ response }) => {
       const calls = respondInOrder(mutationCase, [response]);
+
       seedReloads(mutationCase);
 
       const outcome = await mutationCase.run();
@@ -561,6 +568,7 @@ describe('다시 보내지 않는 요청', () => {
 
     it('서버가 실패라고 답하면(500) 실패 안내를 그대로 두고 화면을 다시 받지 않는다', async () => {
       const calls = respondInOrder(mutationCase, [SERVER_ERROR]);
+
       seedReloads(mutationCase);
 
       const outcome = await mutationCase.run();

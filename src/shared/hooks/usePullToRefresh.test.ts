@@ -19,6 +19,7 @@ function stubPointer(pointer: 'coarse' | 'fine') {
 
 function fireTouch(type: 'touchstart' | 'touchmove' | 'touchend', clientY: number) {
   const event = new Event(type, { cancelable: true, bubbles: true }) as TouchEvent;
+
   Object.defineProperty(event, 'touches', {
     value: [{ clientY }],
     configurable: true,
@@ -43,6 +44,7 @@ describe('usePullToRefresh', () => {
 
   it('최상단에서 임계값을 넘겨 당기면 onRefresh를 호출한다', () => {
     const onRefresh = vi.fn();
+
     // resistance 1 → deltaY 그대로가 pullDistance, threshold 70
     renderHook(() => usePullToRefresh({ onRefresh, threshold: 70, resistance: 1 }));
 
@@ -57,6 +59,7 @@ describe('usePullToRefresh', () => {
 
   it('임계값에 못 미치면 onRefresh를 호출하지 않는다', () => {
     const onRefresh = vi.fn();
+
     renderHook(() => usePullToRefresh({ onRefresh, threshold: 70, resistance: 1 }));
 
     act(() => {
@@ -70,6 +73,7 @@ describe('usePullToRefresh', () => {
 
   it('최상단이 아니면(스크롤 중) 당겨도 onRefresh를 호출하지 않는다', () => {
     const onRefresh = vi.fn();
+
     setScrollY(200);
     renderHook(() => usePullToRefresh({ onRefresh, threshold: 70, resistance: 1 }));
 
@@ -84,6 +88,7 @@ describe('usePullToRefresh', () => {
 
   it('enabled=false면 당겨도 호출하지 않는다', () => {
     const onRefresh = vi.fn();
+
     renderHook(() => usePullToRefresh({ onRefresh, enabled: false, threshold: 70, resistance: 1 }));
 
     act(() => {
@@ -99,6 +104,7 @@ describe('usePullToRefresh', () => {
   it('터치가 주 입력이 아니면 당겨도 호출하지 않는다', () => {
     stubPointer('fine');
     const onRefresh = vi.fn();
+
     renderHook(() => usePullToRefresh({ onRefresh, threshold: 70, resistance: 1 }));
 
     act(() => {

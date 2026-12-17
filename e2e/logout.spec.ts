@@ -50,6 +50,7 @@ test.describe('로그아웃', () => {
     // 아직 clearAll() 호출 전에 일어난 페이지의 정상 동작(폴더 프리페치 등)일 수 있다.
     const requests: { atMs: number; url: string }[] = [];
     const t0 = Date.now();
+
     page.on('request', (r) => requests.push({ atMs: Date.now() - t0, url: r.url() }));
     const logoutRequest = page.waitForRequest((r) => r.url().includes('/auth/logout'));
 
@@ -67,6 +68,7 @@ test.describe('로그아웃', () => {
     const bookmarkRequestsAfterClearAll = requests.filter(
       (r) => r.atMs >= clearAllAtMs && r.url.includes('/bookmark/folders')
     );
+
     expect(bookmarkRequestsAfterClearAll).toHaveLength(0);
   });
 });
@@ -90,6 +92,7 @@ test.describe('쓰는 중에 로그아웃', () => {
   /** 확인창은 열린 직후 클릭을 무시한다(useOpenClickGuard) - 가드 시간을 흘려보낸 뒤 누른다 */
   async function answerLogoutConfirm(page: Page, name: string) {
     const confirm = page.getByRole('alertdialog', { name: TEXTS.unsavedChanges.logout.title });
+
     await expect(confirm).toBeVisible();
     await expect(confirm.getByText(TEXTS.unsavedChanges.logout.message)).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
@@ -105,6 +108,7 @@ test.describe('쓰는 중에 로그아웃', () => {
 
     await page.goto(`/post/${mockPost.id}`);
     const commentInput = page.getByPlaceholder(TEXTS.comment.form.commentPlaceholder);
+
     await commentInput.fill('로그아웃 전에 쓰던 댓글');
 
     await clickLogout(page);

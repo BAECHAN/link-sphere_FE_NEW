@@ -59,6 +59,7 @@ export function maskSensitive(value, { bucketNames = [], distributionId } = {}) 
  */
 export function normalizeDistributionConfig(distributionConfig) {
   const config = structuredClone(distributionConfig);
+
   config.CallerReference = '<CALLER_REFERENCE>';
 
   for (const origin of config.Origins?.Items ?? []) {
@@ -131,6 +132,7 @@ export function diffSnapshots(expected, actual, path = '') {
 
   if (Array.isArray(expected) && Array.isArray(actual)) {
     const length = Math.max(expected.length, actual.length);
+
     return Array.from({ length }, (_, index) =>
       diffSnapshots(expected[index], actual[index], `${path}[${index}]`)
     ).flat();
@@ -138,6 +140,7 @@ export function diffSnapshots(expected, actual, path = '') {
 
   if (isObject(expected) && isObject(actual)) {
     const keys = [...new Set([...Object.keys(expected), ...Object.keys(actual)])].sort();
+
     return keys.flatMap((key) =>
       diffSnapshots(expected[key], actual[key], path ? `${path}.${key}` : key)
     );
@@ -148,5 +151,6 @@ export function diffSnapshots(expected, actual, path = '') {
   }
 
   const show = (value) => (value === undefined ? '(없음)' : JSON.stringify(value));
+
   return [`${path || '(전체)'}: ${show(expected)} → ${show(actual)}`];
 }

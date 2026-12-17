@@ -50,6 +50,7 @@ describe('ErrorUtil.resolveFailureMessage', () => {
 describe('ErrorUtil.resolvePasswordLimitMessage', () => {
   function makeLimitError(retryAfterSeconds?: number): ApiError {
     const error = makeApiError(429);
+
     error.retryAfterSeconds = retryAfterSeconds;
 
     return error;
@@ -169,6 +170,7 @@ describe('ErrorUtil.resolveImageUploadMessage', () => {
 
   it('순번이 있으면 몇 번째 이미지인지 알린다', () => {
     const error = new ImageUploadError('unsupportedType');
+
     error.position = 2;
 
     expect(ErrorUtil.resolveImageUploadMessage(error, 'register')).toBe(
@@ -223,6 +225,7 @@ describe('ErrorUtil.resolveMessage', () => {
 
   it('UserFacingError는 원문 메시지를 그대로 노출한다', () => {
     const error = new UserFacingError('이미지 용량이 너무 커요.');
+
     expect(ErrorUtil.resolveMessage(error)).toBe('이미지 용량이 너무 커요.');
   });
 

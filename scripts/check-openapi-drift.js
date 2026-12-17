@@ -215,6 +215,7 @@ async function main() {
 
   if (existingIssue) {
     console.log(`드리프트 지속 중 — 이미 열려 있는 이슈 #${existingIssue.number}, 재보고 생략.`);
+
     return;
   }
 

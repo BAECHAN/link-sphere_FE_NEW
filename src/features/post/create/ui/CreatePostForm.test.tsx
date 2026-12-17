@@ -58,6 +58,7 @@ describe('CreatePostForm 공유 문구 나누기', () => {
   it('URL 앞에 글자가 붙은 공유 문구를 붙여 넣으면 URL만 남기고 앞 글자를 제목으로 옮긴다', async () => {
     const user = userEvent.setup();
     const { urlInput, titleInput, submitButton } = renderForm();
+
     watchUrlFormatError();
 
     await user.click(urlInput);
@@ -116,6 +117,7 @@ describe('CreatePostForm 공유 문구 나누기', () => {
 
   it('등록 요청에 나눈 URL과 제목이 한 글자도 빠지지 않고 실린다', async () => {
     let body: Record<string, unknown> | undefined;
+
     server.use(
       http.post(`${API_BASE_URL}${API_ENDPOINTS.post.base}`, async ({ request }) => {
         body = (await request.json()) as Record<string, unknown>;
@@ -146,6 +148,7 @@ describe('CreatePostForm 공유 문구 나누기', () => {
 
   it('제목을 먼저 써 두었으면 그 제목과 나눈 URL로 등록 요청을 보낸다', async () => {
     let body: Record<string, unknown> | undefined;
+
     server.use(
       http.post(`${API_BASE_URL}${API_ENDPOINTS.post.base}`, async ({ request }) => {
         body = (await request.json()) as Record<string, unknown>;
@@ -223,6 +226,7 @@ describe('CreatePostForm 링크를 붙여 넣으면 화면 키보드 닫기', ()
   it('공유 문구를 붙여 넣어도 URL과 제목으로 나눈 채 포커스가 빠지고, 형식 오류 문구는 뜨지 않는다', async () => {
     const user = userEvent.setup();
     const { urlInput, titleInput, submitButton } = renderForm();
+
     watchUrlFormatError();
 
     await user.click(urlInput);

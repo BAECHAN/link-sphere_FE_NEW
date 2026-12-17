@@ -46,6 +46,7 @@ function ControlledAlertDialog({
 function renderAlertDialog() {
   const onConfirm = vi.fn();
   const onOpenChange = vi.fn();
+
   renderWithUiTexts(<ControlledAlertDialog onConfirm={onConfirm} onOpenChange={onOpenChange} />);
 
   return { onConfirm, onOpenChange };
@@ -78,6 +79,7 @@ describe('AlertDialogContent', () => {
 
   it('열린 직후 내부 버튼 클릭은 무시한다', async () => {
     const { onConfirm } = renderAlertDialog();
+
     await waitForOpen();
 
     fireEvent.click(screen.getByRole('button', { name: '삭제' }));
@@ -87,6 +89,7 @@ describe('AlertDialogContent', () => {
 
   it('가드 시간이 지난 뒤의 내부 버튼 클릭은 정상 동작한다', async () => {
     const { onConfirm } = renderAlertDialog();
+
     await waitForOpen();
 
     vi.advanceTimersByTime(DOUBLE_CLICK_GUARD_MS);
@@ -97,6 +100,7 @@ describe('AlertDialogContent', () => {
 
   it('가드 시간이 지난 뒤에도 바깥 클릭으로는 닫히지 않는다', async () => {
     const { onOpenChange } = renderAlertDialog();
+
     await waitForOpen();
 
     vi.advanceTimersByTime(DOUBLE_CLICK_GUARD_MS);
@@ -109,6 +113,7 @@ describe('AlertDialogContent', () => {
 
   it('ESC로는 닫힌다', async () => {
     const { onOpenChange } = renderAlertDialog();
+
     await waitForOpen();
 
     fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' });
@@ -118,6 +123,7 @@ describe('AlertDialogContent', () => {
 
   it('한글 조합 중인 ESC는 무시한다', async () => {
     const { onOpenChange } = renderAlertDialog();
+
     await waitForOpen();
 
     fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape', isComposing: true });
@@ -127,6 +133,7 @@ describe('AlertDialogContent', () => {
 
   it('닫기(X) 버튼은 가드 시간이 지난 뒤 닫는다', async () => {
     const { onOpenChange } = renderAlertDialog();
+
     await waitForOpen();
 
     vi.advanceTimersByTime(DOUBLE_CLICK_GUARD_MS);

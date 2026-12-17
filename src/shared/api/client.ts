@@ -43,15 +43,18 @@ function appendSearchParams(url: string, searchParams?: Record<string, any>): st
   }
 
   const params = new URLSearchParams();
+
   Object.entries(searchParams).forEach(([key, value]) => {
     if (value !== undefined && value !== null) {
       // 쿼리 파라미터도 한글이 들어갈 수 있으니 안전하게 NFC 처리
       const stringValue = String(value).normalize('NFC');
+
       params.append(key, stringValue);
     }
   });
 
   const queryString = params.toString();
+
   return queryString ? `${url}?${queryString}` : url;
 }
 
@@ -71,6 +74,7 @@ function isApiResponseShape(json: unknown): boolean {
  */
 async function hashRequestBody(body: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
+
   return Array.from(new Uint8Array(digest))
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
@@ -79,10 +83,12 @@ async function hashRequestBody(body: string): Promise<string> {
 function parseErrorResponseBody(status: number, text: string): ApiErrorResponse {
   try {
     const parsed = JSON.parse(text) as Record<string, unknown> | null;
+
     // ApiErrorResponse 구조(code 있음)인지 확인
     if (parsed && typeof parsed.code === 'string') {
       return parsed as unknown as ApiErrorResponse;
     }
+
     // 표준 포맷이 아닌 경우 (Spring Security 기본 에러 등)
     return {
       status,
@@ -156,6 +162,7 @@ class ApiClient {
    */
   private expireSession(sentToken: string | undefined): never {
     const expired = new SessionExpiredError();
+
     this.expiredToken = sentToken;
     this.cancelSubscribers(expired);
 
@@ -189,6 +196,7 @@ class ApiClient {
     // SessionAuthenticationFilter는 만료된 토큰을 만나도 예외를 삼키고 필터체인을 통과시킨다.
     // 상세: docs/AUTH.md §11 항목 2
     const authEndpoints = [API_ENDPOINTS.auth.login, API_ENDPOINTS.auth.signup];
+
     return authEndpoints.some((path) => endpoint.includes(path));
   }
 
@@ -262,11 +270,13 @@ class ApiClient {
     // 무한 루프가 될 수 있으므로 1회 재시도 후에는 refresh 실패와 동일하게 처리한다.
     if (retryCount > 0) {
       console.error('Token refresh succeeded but retried request still expired');
+
       return this.expireSession(sentToken);
     }
 
     if (!this.isRefreshing) {
       this.isRefreshing = true;
+
       try {
         // 원 요청이 보낸 토큰을 실어 보낸다 - BE가 refresh 쿠키의 회원과 비교해 다르면 발급하지 않고 409
         // SESSION_MISMATCH로 답한다(다른 탭에서 다른 계정으로 로그인해 공유 쿠키가 바뀐 경우). 지금 스토어 토큰이
@@ -277,6 +287,7 @@ class ApiClient {
           undefined,
           sentToken ? { headers: { 'X-Access-Token': sentToken } } : undefined
         );
+
         if (!authData || !authData.accessToken) {
           throw new Error(
             `${TEXTS.messages.error.tokenRefreshFailed} ${TEXTS.messages.error.unauthorizedAccessToken}`
@@ -289,8 +300,10 @@ class ApiClient {
         }
 
         const { accessToken } = authData;
+
         useAuthStore.getState().setAuth(accessToken);
         this.notifySubscribers();
+
         return this.request<T>(endpoint, options, retryCount + 1, authEpoch);
       } catch (error) {
         // 세대가 바뀌었으면 refresh 성공·실패와 상관없이 리더·대기 요청 모두 끝낸다. 대기 요청은 refresh 전
@@ -298,6 +311,7 @@ class ApiClient {
         // 않는다 - 이동·정리는 로그아웃한 쪽과 useAuthEpochSync가 이미 했다
         if (error instanceof SessionChangedError || AuthEpochUtil.hasChangedSince(authEpoch)) {
           const sessionChanged = new SessionChangedError();
+
           this.cancelSubscribers(sessionChanged);
           throw sessionChanged;
         }
@@ -312,6 +326,7 @@ class ApiClient {
           }
 
           const sessionChanged = new SessionChangedError();
+
           this.cancelSubscribers(sessionChanged);
           throw sessionChanged;
         }
@@ -380,6 +395,7 @@ class ApiClient {
     // 생략한다. 앞으로 FormData 경로가 생기면 별도 해결이 필요하다.
     if (!isFormData && options?.method && options.method !== 'GET') {
       const body = typeof options.body === 'string' ? options.body : '';
+
       headers['x-amz-content-sha256'] = await hashRequestBody(body);
     }
 
@@ -417,6 +433,7 @@ class ApiClient {
               // 앱 초기화 시 자동 호출되는 refresh는 조용히 실패 (toast/navigate 불필요)
               throw new ApiError(errorResponse);
             }
+
             // 보낸 뒤 인증 세대가 바뀌었으면(예: 비로그인으로 보낸 요청이 돌아오기 전에 이 탭에서 로그인)
             // 이 401은 지금 세션과 무관하다 - clearAll로 방금 한 로그인을 지우지 않는다(client.test.ts Case 7-6)
             if (AuthEpochUtil.hasChangedSince(authEpoch)) {
@@ -447,6 +464,7 @@ class ApiClient {
               // 토스트는 React Query 전역 핸들러(queryClient)가 단일 소유
               AuthUtil.clearAll();
             }
+
             throw new ApiError(errorResponse);
           }
         }
@@ -454,6 +472,7 @@ class ApiClient {
         // 2. 403 Forbidden / 404 Not Found 및 기타 에러
         // 사용자 토스트는 React Query 전역 핸들러가 담당
         const error = new ApiError(errorResponse);
+
         // 429면 "약 N분 뒤 다시"를 안내할 수 있게 Retry-After(초)를 함께 넘긴다. API는 같은
         // 출처(CloudFront 한 도메인)라 CORS 노출 헤더 설정 없이도 읽힌다.
         error.retryAfterSeconds = parseRetryAfterSeconds(response.headers.get('Retry-After'));
@@ -470,6 +489,7 @@ class ApiClient {
       }
 
       const text = await response.text();
+
       if (!text) {
         return {} as T;
       }

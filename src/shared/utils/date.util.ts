@@ -31,6 +31,7 @@ export class DateUtil {
     if (date === undefined) {
       return dayjs().tz();
     }
+
     return dayjs(date).tz();
   }
 
@@ -61,6 +62,7 @@ export class DateUtil {
    */
   static formatDefault(date: DateInput): string {
     const d = this.toDayjs(date);
+
     return d.isValid() ? d.format('YYYY-MM-DD') : '';
   }
 
@@ -70,6 +72,7 @@ export class DateUtil {
    */
   static formatKorean(date: DateInput): string {
     const d = this.toDayjs(date);
+
     return d.isValid() ? d.format('YYYY년 M월 D일') : '';
   }
 
@@ -79,6 +82,7 @@ export class DateUtil {
    */
   static formatKoreanWithDay(date: DateInput): string {
     const d = this.toDayjs(date);
+
     return d.isValid() ? d.format('YYYY년 M월 D일 dddd') : '';
   }
 
@@ -88,6 +92,7 @@ export class DateUtil {
    */
   static formatKoreanTime(date: DateInput): string {
     const d = this.toDayjs(date);
+
     if (!d.isValid()) {
       return '';
     }
@@ -100,6 +105,7 @@ export class DateUtil {
     if (minute === 0) {
       return `${period} ${displayHour}시`;
     }
+
     return `${period} ${displayHour}시 ${minute}분`;
   }
 
@@ -109,12 +115,14 @@ export class DateUtil {
    */
   static formatKoreanDateTime(date: DateInput): string {
     const d = this.toDayjs(date);
+
     if (!d.isValid()) {
       return '';
     }
 
     const dateStr = d.format('YYYY년 M월 D일');
     const timeStr = this.formatKoreanTime(date);
+
     return `${dateStr} ${timeStr}`;
   }
 
@@ -124,12 +132,14 @@ export class DateUtil {
    */
   static formatKoreanDateTimeWithDay(date: DateInput): string {
     const d = this.toDayjs(date);
+
     if (!d.isValid()) {
       return '';
     }
 
     const dateStr = d.format('YYYY년 M월 D일 dddd');
     const timeStr = this.formatKoreanTime(date);
+
     return `${dateStr} ${timeStr}`;
   }
 
@@ -139,6 +149,7 @@ export class DateUtil {
    */
   static formatTime(date: DateInput): string {
     const d = this.toDayjs(date);
+
     return d.isValid() ? d.format('HH:mm') : '';
   }
 
@@ -148,12 +159,14 @@ export class DateUtil {
    */
   static formatTimeWithPeriod(date: DateInput): string {
     const d = this.toDayjs(date);
+
     if (!d.isValid()) {
       return '';
     }
 
     const hour = d.hour();
     const period = hour < 12 ? '오전' : '오후';
+
     return `${period} ${d.format('h:mm')}`;
   }
 
@@ -163,6 +176,7 @@ export class DateUtil {
    */
   static formatMonthDay(date: DateInput): string {
     const d = this.toDayjs(date);
+
     return d.isValid() ? d.format('M월 D일') : '';
   }
 
@@ -172,6 +186,7 @@ export class DateUtil {
    */
   static formatYearMonth(date: DateInput): string {
     const d = this.toDayjs(date);
+
     return d.isValid() ? d.format('YYYY년 M월') : '';
   }
 
@@ -181,6 +196,7 @@ export class DateUtil {
    */
   static formatISO(date: DateInput): string {
     const d = this.toDayjs(date);
+
     return d.isValid() ? d.toISOString() : '';
   }
 
@@ -190,6 +206,7 @@ export class DateUtil {
    */
   static formatRelative(date: DateInput): string {
     const d = this.toDayjs(date);
+
     if (!d.isValid()) {
       return '';
     }
@@ -208,6 +225,7 @@ export class DateUtil {
     }
 
     const diffHours = now.diff(d, 'hour');
+
     // 24시간 미만: X시간 전
     if (diffHours < 24) {
       return `${diffHours}시간 전`;
@@ -224,6 +242,7 @@ export class DateUtil {
     }
 
     const diffDays = now.diff(d, 'day');
+
     // 7일 미만: X일 전
     if (diffDays < 7) {
       return `${diffDays}일 전`;
@@ -243,6 +262,7 @@ export class DateUtil {
     // 차이는 시간대와 상관없어 .tz()를 거치지 않는다. 화면의 글자마다 1분에 한 번 불리는데, 변환 두 번이
     // 한 번 부를 때 약 60µs라 글자 201개면 약 12ms였다(2026-11-24 Node 측정, 변환 없이는 0.1ms 미만)
     const dateMs = this.toEpochMs(date);
+
     if (Number.isNaN(dateMs)) {
       return '';
     }
@@ -259,22 +279,26 @@ export class DateUtil {
     }
 
     const diffHours = Math.trunc(elapsedMs / MS_PER_HOUR);
+
     if (diffHours < 24) {
       return `${diffHours}시간 전`;
     }
 
     const diffDays = Math.trunc(elapsedMs / MS_PER_DAY);
+
     if (diffDays < 7) {
       return `${diffDays}일 전`;
     }
 
     if (diffDays < 30) {
       const diffWeeks = Math.floor(diffDays / 7);
+
       return `${diffWeeks}주 전`;
     }
 
     if (diffDays < 365) {
       const diffMonths = Math.floor(diffDays / 30);
+
       return `${diffMonths}개월 전`;
     }
 
@@ -291,6 +315,7 @@ export class DateUtil {
    */
   static formatBoard(date: DateInput): string {
     const d = this.toDayjs(date);
+
     if (!d.isValid()) {
       return '';
     }
@@ -304,6 +329,7 @@ export class DateUtil {
     if (d.isSame(now.subtract(1, 'day'), 'day')) {
       return '어제';
     }
+
     const diffDays = now.diff(d, 'day');
 
     if (diffDays < 7) {
@@ -324,9 +350,11 @@ export class DateUtil {
     if (!start.isValid() && !end.isValid()) {
       return '';
     }
+
     if (!start.isValid()) {
       return this.formatKorean(endDate);
     }
+
     if (!end.isValid()) {
       return this.formatKorean(startDate);
     }

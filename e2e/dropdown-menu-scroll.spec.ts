@@ -32,6 +32,7 @@ test.describe('드롭다운 메뉴 — 스크롤 허용·스크롤 시 닫힘·�
       overflow: getComputedStyle(document.body).overflow,
       scrollLocked: document.body.hasAttribute('data-scroll-locked'),
     }));
+
     expect(bodyLock).toEqual({ overflow: 'visible', scrollLocked: false });
 
     const viewport = page.viewportSize();

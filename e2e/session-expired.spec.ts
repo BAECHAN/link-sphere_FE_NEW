@@ -35,6 +35,7 @@ function fulfillUnauthorized(route: Route, code: string) {
 /** 부트스트랩 refresh만 성공하고 그 뒤 refresh는 BE처럼 401로 거절한다 - refresh 쿠키까지 만료된 상황 */
 async function mockRefreshExpiresAfterBootstrap(page: Page) {
   let refreshCalls = 0;
+
   await page.route(
     (url) => isApiPath(url, ENDPOINTS.auth.refresh),
     (route) => {
@@ -78,6 +79,7 @@ test.describe('로그인 만료', () => {
     await mockPostList(page);
     // 첫 계정 조회만 액세스 토큰 만료로 돌아온다 - 다시 로그인한 뒤 조회는 성공한다
     let accountCalls = 0;
+
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.auth.account),
       (route) => {
@@ -96,6 +98,7 @@ test.describe('로그인 만료', () => {
     const expiredToast = page
       .locator('[data-sonner-toast]')
       .filter({ hasText: TEXTS.messages.info.sessionExpired });
+
     await expect(expiredToast).toBeVisible();
     // 로그인 페이지로 보내지 않는다 - 비로그인으로 다시 불러온 목록이 그대로 보인다
     await expect(page).toHaveURL(/\/post$/);
@@ -115,12 +118,14 @@ test.describe('로그인 만료', () => {
         closeBottom: edge('[data-close-button]').bottom,
       };
     });
+
     expect(layout.buttonTop).toBeGreaterThanOrEqual(layout.titleBottom);
     expect(layout.closeBottom).toBeLessThanOrEqual(layout.buttonTop);
 
     await expiredToast.getByRole('button', { name: TEXTS.buttons.login }).click();
 
     const dialog = page.getByRole('dialog', { name: TEXTS.auth.guard.expired.title });
+
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText(TEXTS.auth.guard.expired.description)).toBeVisible();
 
@@ -137,6 +142,7 @@ test.describe('로그인 만료', () => {
     await mockAccountQuery(page);
     await mockPostDetail(page);
     let commentPosts = 0;
+
     await page.route(
       (url) => COMMENT_PATH.test(url.pathname),
       (route) => {
@@ -158,10 +164,12 @@ test.describe('로그인 만료', () => {
     await expect(page.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
 
     const commentInput = page.getByPlaceholder(TEXTS.comment.form.commentPlaceholder);
+
     await commentInput.fill('만료 중에 쓴 댓글');
     await page.getByRole('button', { name: TEXTS.comment.form.submitComment }).click();
 
     const dialog = page.getByRole('dialog', { name: TEXTS.auth.guard.expired.title });
+
     await expect(dialog).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/post/${mockPost.id}$`));
     await expectNoErrorToast(page);
@@ -181,6 +189,7 @@ test.describe('로그인 만료', () => {
         response.request().method() === 'POST' &&
         response.status() === 201
     );
+
     await page.getByRole('button', { name: TEXTS.comment.form.submitComment }).click();
     await created;
 
@@ -193,6 +202,7 @@ test.describe('로그인 만료', () => {
   }) => {
     await mockAccountQuery(page);
     let postCreates = 0;
+
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.post.base),
       (route) => {
@@ -213,10 +223,12 @@ test.describe('로그인 만료', () => {
     await page.goto('/post/submit');
     // URL 필드는 필수 표시(*)가 붙어 접근 가능한 이름이 "URL*"가 된다 - 앞부분만 고정해서 매칭한다
     const urlInput = page.getByLabel(/^URL/);
+
     await urlInput.fill(NEW_URL);
     await page.getByRole('button', { name: TEXTS.post.form.create.submit }).click();
 
     const dialog = page.getByRole('dialog', { name: TEXTS.auth.guard.expired.title });
+
     await expect(dialog).toBeVisible();
     await expect(page).toHaveURL(/\/post\/submit$/);
     await expectNoErrorToast(page);
@@ -261,6 +273,7 @@ test.describe('앱을 열 때 로그인 만료', () => {
     const expiredToast = page
       .locator('[data-sonner-toast]')
       .filter({ hasText: TEXTS.messages.info.sessionExpired });
+
     await expect(expiredToast).toBeVisible();
     await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
     await expectNoErrorToast(page);
@@ -269,6 +282,7 @@ test.describe('앱을 열 때 로그인 만료', () => {
 
     // 막 연 앱에는 이어서 할 작업이 없다 - 만료 문구 창이 아니라 내비게이션 바 [로그인]과 같은 창이다
     const dialog = page.getByRole('dialog', { name: TEXTS.auth.guard.title });
+
     await expect(dialog).toBeVisible();
 
     await signInFromDialog(page, dialog);

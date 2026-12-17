@@ -84,6 +84,7 @@ describe('BackToTopButton', () => {
     scrollTo(301);
     const button = screen.getByRole('button', { name: KO_UI_TEXTS.backToTopButton.label });
     const focusBody = vi.spyOn(document.body, 'focus');
+
     button.focus();
 
     fireEvent.click(button);

@@ -51,6 +51,7 @@ export const noAppImportInGenericUiRule = {
 
       if (ROUTER_PACKAGE.test(source)) {
         context.report({ node: node.source, messageId: 'router', data: { source } });
+
         return;
       }
 

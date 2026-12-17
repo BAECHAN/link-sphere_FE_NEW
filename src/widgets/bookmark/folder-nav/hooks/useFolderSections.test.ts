@@ -61,6 +61,7 @@ describe('useFolderSections', () => {
     const before = [1, 2, 3, 4].map((n) =>
       makeFolder({ id: `f${n}`, lastUsedAt: `2025-01-0${n}` })
     );
+
     mockFolderListResponse(before);
     const { result } = renderHook(() => useFolderSections(), { wrapper: Wrapper });
 
@@ -70,6 +71,7 @@ describe('useFolderSections', () => {
 
     // f1이 방금 저장돼 가장 최근이 됨 — 새로고침 없이, 같은 마운트에서 갱신돼야 한다.
     const after = before.map((f) => (f.id === 'f1' ? { ...f, lastUsedAt: '2099-01-01' } : f));
+
     mockFolderListResponse(after);
     await act(async () => {
       bookmarkFolderInvalidateQueries.list(queryClient);
@@ -84,6 +86,7 @@ describe('useFolderSections', () => {
     const threeFolders = [1, 2, 3].map((n) =>
       makeFolder({ id: `f${n}`, lastUsedAt: `2025-01-0${n}` })
     );
+
     mockFolderListResponse(threeFolders);
     const { result } = renderHook(() => useFolderSections(), { wrapper: Wrapper });
 
@@ -92,6 +95,7 @@ describe('useFolderSections', () => {
     expect(result.current.recentFolderList).toEqual([]);
 
     const fourFolders = [...threeFolders, makeFolder({ id: 'f4', lastUsedAt: '2025-01-04' })];
+
     mockFolderListResponse(fourFolders);
     await act(async () => {
       bookmarkFolderInvalidateQueries.list(queryClient);
@@ -106,6 +110,7 @@ describe('useFolderSections', () => {
     const fourFolders = [1, 2, 3, 4].map((n) =>
       makeFolder({ id: `f${n}`, lastUsedAt: `2025-01-0${n}` })
     );
+
     mockFolderListResponse(fourFolders);
     const { result } = renderHook(() => useFolderSections(), { wrapper: Wrapper });
 
@@ -115,6 +120,7 @@ describe('useFolderSections', () => {
 
     // f4 폴더가 삭제됨 — 남은 3개가 완전 일치가 되어 구획이 사라져야 한다.
     const threeFolders = fourFolders.filter((f) => f.id !== 'f4');
+
     mockFolderListResponse(threeFolders);
     await act(async () => {
       bookmarkFolderInvalidateQueries.list(queryClient);
@@ -130,6 +136,7 @@ describe('useFolderSections', () => {
     const folders = [1, 2, 3, 4].map((n) =>
       makeFolder({ id: `f${n}`, sortOrder: n, lastUsedAt: `2025-01-0${n}`, pinnedAt: null })
     );
+
     mockFolderListResponse(folders);
     const { result } = renderHook(() => useFolderSections(), { wrapper: Wrapper });
 

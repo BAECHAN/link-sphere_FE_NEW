@@ -65,6 +65,7 @@ function signInInOtherTab({ dispatch = true } = {}) {
 /** spy는 refresh가 실어 보낸 X-Access-Token(없으면 null)으로 불린다 */
 function mockRefresh(accessToken: string | null) {
   const spy = vi.fn();
+
   server.use(
     http.post(url(API_ENDPOINTS.auth.refresh), ({ request }) => {
       spy(request.headers.get('X-Access-Token'));
@@ -82,15 +83,18 @@ function mockRefresh(accessToken: string | null) {
       );
     })
   );
+
   return spy;
 }
 
 /** BE처럼: 토큰을 실어 보내면(이 탭의 옛 계정) 409, 토큰 없이 보내면 쿠키 주인 계정의 새 토큰. 실어 보낸 토큰을 차례로 담는다 */
 function mockRefreshMismatch() {
   const hints: Array<string | null> = [];
+
   server.use(
     http.post(url(API_ENDPOINTS.auth.refresh), ({ request }) => {
       const hint = request.headers.get('X-Access-Token');
+
       hints.push(hint);
 
       if (hint) {
@@ -106,6 +110,7 @@ function mockRefreshMismatch() {
       );
     })
   );
+
   return hints;
 }
 
@@ -193,6 +198,7 @@ describe('useAuthEpochSync', () => {
     window.history.replaceState(null, '', ROUTES_PATHS.BOOKMARK);
     signInThisTab('token-a');
     const refresh = mockRefresh('token-b');
+
     renderHook(() => useAuthEpochSync(), { wrapper: Wrapper });
 
     signInInOtherTab();
@@ -216,10 +222,12 @@ describe('useAuthEpochSync', () => {
     const { result } = renderHook(
       () => {
         useAuthEpochSync();
+
         return useQuery({ queryKey: ['first-load'], queryFn });
       },
       { wrapper: wrapperWith(queryClient) }
     );
+
     expect(queryFn).toHaveBeenCalledTimes(1);
 
     signInInOtherTab();
@@ -231,9 +239,11 @@ describe('useAuthEpochSync', () => {
 
   it('받아들이기에 성공하면 에러 캐시를 리셋한 뒤에 반영 횟수를 올린다 - 떠 있던 에러 화면(AsyncBoundary)을 푸는 신호', async () => {
     const failedKey = ['failed-before-adoption'];
+
     signInThisTab('token-a');
     mockRefresh('token-b');
     const queryClient = createTestQueryClient({ gcTime: Infinity });
+
     await queryClient
       .fetchQuery({ queryKey: failedKey, queryFn: () => Promise.reject(new Error('failed')) })
       .catch(() => {});
@@ -245,6 +255,7 @@ describe('useAuthEpochSync', () => {
         statusWhenMarked = queryClient.getQueryState(failedKey)?.status;
       }
     });
+
     renderHook(() => useAuthEpochSync(), { wrapper: wrapperWith(queryClient) });
 
     signInInOtherTab();
@@ -258,6 +269,7 @@ describe('useAuthEpochSync', () => {
     signInThisTab('token-a');
     const refresh = mockRefresh(null);
     const countBefore = useAuthStore.getState().authSyncedCount;
+
     renderHook(() => useAuthEpochSync(), { wrapper: Wrapper });
 
     signInInOtherTab();
@@ -273,6 +285,7 @@ describe('useAuthEpochSync', () => {
     signInThisTab('token-a');
     const hints = mockRefreshMismatch();
     const toastInfo = vi.spyOn(toast, 'info');
+
     renderHook(() => useAuthEpochSync(), { wrapper: Wrapper });
 
     signInInOtherTab();
@@ -292,6 +305,7 @@ describe('useAuthEpochSync', () => {
     signInThisTab('token-a');
     useUnsavedChangesStore.getState().markDirty(DIRTY_KEY);
     const hints = mockRefreshMismatch();
+
     renderHook(() => useAuthEpochSync(), { wrapper: Wrapper });
 
     signInInOtherTab();
@@ -341,6 +355,7 @@ describe('useAuthEpochSync', () => {
   it('세대가 그대로면 아무것도 하지 않는다', () => {
     signInThisTab();
     const refresh = mockRefresh('token-b');
+
     renderHook(() => useAuthEpochSync(), { wrapper: Wrapper });
 
     restoreFromBfcache();
@@ -353,6 +368,7 @@ describe('useAuthEpochSync', () => {
     useAuthStore.getState().setAuthResolved(true);
     const pendingAction = vi.fn();
     const onSuccess = vi.fn();
+
     useLoginDialogStore.setState({ pendingAction, onSuccess });
     mockRefresh('token-b');
     renderHook(() => useAuthEpochSync(), { wrapper: Wrapper });
@@ -368,6 +384,7 @@ describe('useAuthEpochSync', () => {
 
   it('앱 시작 복원이 진행 중이면 복원을 그쪽에 맡긴다', () => {
     const refresh = mockRefresh('token-b');
+
     renderHook(() => useAuthEpochSync(), { wrapper: Wrapper });
 
     signInInOtherTab();
@@ -378,6 +395,7 @@ describe('useAuthEpochSync', () => {
   it('복원이 실패해도 다른 탭이 쓴 세션 플래그는 지우지 않는다', async () => {
     useAuthStore.getState().setAuthResolved(true);
     const refresh = mockRefresh(null);
+
     renderHook(() => useAuthEpochSync(), { wrapper: Wrapper });
 
     signInInOtherTab();

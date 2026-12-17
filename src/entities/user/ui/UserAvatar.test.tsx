@@ -12,7 +12,9 @@ beforeEach(() => {
   createdImages.length = 0;
   vi.spyOn(window, 'Image').mockImplementation(function ImageMock() {
     const image = new OriginalImage();
+
     createdImages.push(image);
+
     return image;
   });
 });
@@ -45,6 +47,7 @@ describe('UserAvatar', () => {
     const { rerender } = renderWithProviders(
       <UserAvatar image="https://example.com/a.png" nickname="링크" zoomable />
     );
+
     failLastImage();
 
     rerender(<UserAvatar image="https://example.com/b.png" nickname="링크" zoomable />);
@@ -79,9 +82,11 @@ describe('UserAvatar', () => {
       const { rerender } = renderWithProviders(
         <UserAvatar image={STORAGE_URL} nickname="링크" zoomable />
       );
+
       failLastImage();
 
       const nextUrl = STORAGE_URL.replace('a.png', 'b.png');
+
       rerender(<UserAvatar image={nextUrl} nickname="링크" zoomable />);
 
       expect(createdImages.at(-1)?.src).toContain('/storage/v1/render/image/public/comments/b.png');

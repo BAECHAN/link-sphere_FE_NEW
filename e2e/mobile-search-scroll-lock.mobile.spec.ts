@@ -19,12 +19,14 @@ test.describe('모바일 — 검색 오버레이가 열린 동안 배경 스크�
     await page.goto('/post');
 
     const openSearchButton = page.getByRole('button', { name: TEXTS.nav.openSearch });
+
     await expect(openSearchButton).toBeVisible();
     await openSearchButton.click();
 
     await expect(page.getByText(TEXTS.recentSearch.empty)).toBeVisible();
 
     const bodyOverflow = await page.evaluate(() => getComputedStyle(document.body).overflow);
+
     expect(bodyOverflow).toBe('hidden');
 
     // 뒤로가기(back 버튼)로 검색을 닫는다 — 입력이 비어 있어 back/trailing X 둘 다
@@ -37,6 +39,7 @@ test.describe('모바일 — 검색 오버레이가 열린 동안 배경 스크�
     const bodyOverflowAfterClose = await page.evaluate(
       () => getComputedStyle(document.body).overflow
     );
+
     expect(bodyOverflowAfterClose).not.toBe('hidden');
   });
 });

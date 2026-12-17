@@ -29,11 +29,15 @@ export const useCreateFolderForm = ({ onCreated }: UseCreateFolderFormParams) =>
     if (submittingRef.current || isPending) {
       return;
     }
+
     const trimmed = name.trim();
+
     if (!trimmed || nameError) {
       return;
     }
+
     submittingRef.current = true;
+
     try {
       await createFolder({ name: trimmed });
       setName('');

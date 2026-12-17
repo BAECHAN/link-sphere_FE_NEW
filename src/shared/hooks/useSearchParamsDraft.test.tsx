@@ -30,6 +30,7 @@ function createGate(): Gate {
       resolve();
     },
   };
+
   return gate;
 }
 
@@ -39,11 +40,13 @@ function createGateRegistry() {
 
   function getGate(search: string): Gate {
     let gate = bySearch.get(search);
+
     if (!gate) {
       gate = createGate();
       bySearch.set(search, gate);
       inOrder.push(gate);
     }
+
     return gate;
   }
 
@@ -73,6 +76,7 @@ function FilterPanel() {
         onClick={() =>
           updateSearchParams((draft) => {
             const current = draft.get('filter');
+
             draft.set('filter', current ? `${current},B` : 'B');
           })
         }

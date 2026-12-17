@@ -80,6 +80,7 @@ export async function mockBookmarkFolderRename(
       const body = route.request().postDataJSON() as UpdateBookmarkFolderRequest;
       const folderId = new URL(route.request().url()).pathname.split('/').pop();
       const folder = current.find((f) => f.id === folderId);
+
       patchBodies.push(body);
 
       if (folder) {

@@ -95,9 +95,11 @@ let bookmarkRequests: Array<{ method: 'PUT' | 'DELETE'; body: string }>;
 
 function respondBookmark(method: 'PUT' | 'DELETE', respond: () => Response | Promise<Response>) {
   const register = method === 'PUT' ? http.put : http.delete;
+
   server.use(
     register(url(API_ENDPOINTS.post.postBookmark(POST_ID)), async ({ request }) => {
       bookmarkRequests.push({ method, body: await request.text() });
+
       return respond();
     })
   );
@@ -123,6 +125,7 @@ describe('useBookmarkPostMutation', () => {
       },
       stats: { ...mockPost.stats, bookmarkCount: 10 },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList());
 
@@ -134,12 +137,14 @@ describe('useBookmarkPostMutation', () => {
 
     await waitFor(() => {
       const post = queryClient.getQueryData<Post>(postKeys.detail(POST_ID));
+
       expect(post?.userInteractions.isBookmarked).toBe(false);
       expect(post?.userInteractions.bookmarkFolderIds).toEqual([]);
       expect(post?.stats.bookmarkCount).toBe(9);
     });
 
     const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
     expect(folders?.folders.find((f) => f.id === FOLDER_A)?.bookmarkCount).toBe(1);
     expect(folders?.folders.find((f) => f.id === FOLDER_B)?.bookmarkCount).toBe(3);
     expect(folders?.uncategorizedCount).toBe(1); // 소속이 있었으므로 미분류는 불변
@@ -153,6 +158,7 @@ describe('useBookmarkPostMutation', () => {
       userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [] },
       stats: { ...mockPost.stats, bookmarkCount: 5 },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList());
 
@@ -164,6 +170,7 @@ describe('useBookmarkPostMutation', () => {
 
     await waitFor(() => {
       const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
       expect(folders?.uncategorizedCount).toBe(0);
     });
 
@@ -176,6 +183,7 @@ describe('useBookmarkPostMutation', () => {
       userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [] },
       stats: { ...mockPost.stats, bookmarkCount: 5 },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList());
 
@@ -183,6 +191,7 @@ describe('useBookmarkPostMutation', () => {
       pages: [{ content: [seededPost], nextCursor: null }],
       pageParams: [null],
     };
+
     queryClient.setQueryData(bookmarkFolderKeys.posts('uncategorized'), seededFolderPosts);
 
     const { result } = renderHook(() => useBookmarkPostMutation(POST_ID), { wrapper: Wrapper });
@@ -195,6 +204,7 @@ describe('useBookmarkPostMutation', () => {
       const folderPosts = queryClient.getQueryData<InfiniteData<PostListResponse>>(
         bookmarkFolderKeys.posts('uncategorized')
       );
+
       expect(folderPosts?.pages[0]?.content).toHaveLength(0);
     });
 
@@ -207,6 +217,7 @@ describe('useBookmarkPostMutation', () => {
       userInteractions: { isLiked: false, isBookmarked: false, bookmarkFolderIds: [] },
       stats: { ...mockPost.stats, bookmarkCount: 5 },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList());
 
@@ -218,11 +229,13 @@ describe('useBookmarkPostMutation', () => {
 
     await waitFor(() => {
       const post = queryClient.getQueryData<Post>(postKeys.detail(POST_ID));
+
       expect(post?.userInteractions.isBookmarked).toBe(true);
       expect(post?.userInteractions.bookmarkFolderIds).toEqual([]);
       expect(post?.stats.bookmarkCount).toBe(6);
     });
     const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
     expect(folders?.uncategorizedCount).toBe(2);
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -240,6 +253,7 @@ describe('useBookmarkPostMutation', () => {
       },
       stats: { ...mockPost.stats, bookmarkCount: 10 },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList());
     // 메인 피드 목록에도 같은 글이 캐시돼 있는 상태를 재현한다 — onMutate가
@@ -254,6 +268,7 @@ describe('useBookmarkPostMutation', () => {
       ],
       pageParams: [null],
     };
+
     queryClient.setQueryData(postKeys.list(), seededList);
 
     const { result } = renderHook(() => useBookmarkPostMutation(POST_ID), { wrapper: Wrapper });
@@ -265,16 +280,19 @@ describe('useBookmarkPostMutation', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
 
     const post = queryClient.getQueryData<Post>(postKeys.detail(POST_ID));
+
     expect(post?.userInteractions.isBookmarked).toBe(true);
     expect(post?.userInteractions.bookmarkFolderIds).toEqual([FOLDER_A, FOLDER_B]);
     expect(post?.stats.bookmarkCount).toBe(10);
 
     const list = queryClient.getQueryData<InfiniteData<PostListResponse>>(postKeys.list());
     const listedPost = list?.pages[0]?.content.find((p) => p.id === POST_ID);
+
     expect(listedPost?.userInteractions.isBookmarked).toBe(true);
     expect(listedPost?.stats.bookmarkCount).toBe(10);
 
     const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
     expect(folders?.folders.find((f) => f.id === FOLDER_A)?.bookmarkCount).toBe(2);
     expect(folders?.uncategorizedCount).toBe(1);
   });
@@ -288,6 +306,7 @@ describe('useBookmarkPostMutation', () => {
         pages: [{ content: [post], nextCursor: null }],
         pageParams: [null],
       };
+
       queryClient.setQueryData(postKeys.list(), seededList);
     }
 
@@ -297,6 +316,7 @@ describe('useBookmarkPostMutation', () => {
         userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [] },
         stats: { ...mockPost.stats, bookmarkCount: 5 },
       };
+
       seedList(seededPost);
       queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList());
 
@@ -309,6 +329,7 @@ describe('useBookmarkPostMutation', () => {
       await waitFor(() => {
         const list = queryClient.getQueryData<InfiniteData<PostListResponse>>(postKeys.list());
         const listedPost = list?.pages[0]?.content.find((p) => p.id === POST_ID);
+
         expect(listedPost?.userInteractions.isBookmarked).toBe(false);
         expect(listedPost?.stats.bookmarkCount).toBe(4);
       });
@@ -322,6 +343,7 @@ describe('useBookmarkPostMutation', () => {
         userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [FOLDER_A] },
         stats: { ...mockPost.stats, bookmarkCount: 5 },
       };
+
       seedList(seededPost);
       queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList());
 
@@ -334,6 +356,7 @@ describe('useBookmarkPostMutation', () => {
       await waitFor(() => {
         const list = queryClient.getQueryData<InfiniteData<PostListResponse>>(postKeys.list());
         const listedPost = list?.pages[0]?.content.find((p) => p.id === POST_ID);
+
         expect(listedPost?.userInteractions.isBookmarked).toBe(false);
         expect(listedPost?.userInteractions.bookmarkFolderIds).toEqual([]);
       });
@@ -351,6 +374,7 @@ describe('useBookmarkPostMutation', () => {
     const otherInA1: Post = { ...mockPost, id: 'post-uuid-a1' };
     const otherInA2: Post = { ...mockPost, id: 'post-uuid-a2' };
     const otherInB: Post = { ...mockPost, id: 'post-uuid-b' };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList());
 
@@ -370,6 +394,7 @@ describe('useBookmarkPostMutation', () => {
       pages: [{ content: [otherInB], nextCursor: null }],
       pageParams: [null],
     };
+
     queryClient.setQueryData(bookmarkFolderKeys.posts(FOLDER_A), folderAPosts);
     queryClient.setQueryData(bookmarkFolderKeys.posts(FOLDER_B), folderBPosts);
 
@@ -383,12 +408,14 @@ describe('useBookmarkPostMutation', () => {
       const folderA = queryClient.getQueryData<InfiniteData<PostListResponse>>(
         bookmarkFolderKeys.posts(FOLDER_A)
       );
+
       expect(folderA?.pages[1]?.content.map((p) => p.id)).toEqual([otherInA2.id]);
     });
 
     const folderA = queryClient.getQueryData<InfiniteData<PostListResponse>>(
       bookmarkFolderKeys.posts(FOLDER_A)
     );
+
     expect(folderA?.pages[0]?.content.map((p) => p.id)).toEqual([otherInA1.id]);
 
     expect(queryClient.getQueryData(bookmarkFolderKeys.posts(FOLDER_B))).toEqual(folderBPosts);
@@ -406,6 +433,7 @@ describe('useBookmarkPostMutation', () => {
       pages: [{ content: [], nextCursor: null }],
       pageParams: [null],
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList());
     queryClient.setQueryData(bookmarkFolderKeys.posts('uncategorized'), uncategorizedPosts);
@@ -453,10 +481,13 @@ describe('useBookmarkPostMutation', () => {
 
     function gateBookmark(method: 'PUT' | 'DELETE', respond: () => Response) {
       const gate = createResponseGate();
+
       respondBookmark(method, async () => {
         await gate.wait;
+
         return respond();
       });
+
       return gate;
     }
 
@@ -520,12 +551,14 @@ describe('useBookmarkPostMutation', () => {
       seedDetailAndList(seedPost(true, [FOLDER_A]));
       const gate = createResponseGate();
       let removeBookmarkIfEmpty: string | null = null;
+
       server.use(
         http.delete(
           url(API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_A)),
           async ({ request }) => {
             removeBookmarkIfEmpty = new URL(request.url).searchParams.get('removeBookmarkIfEmpty');
             await gate.wait;
+
             return bookmarkResponse(true, [FOLDER_B]);
           }
         )
@@ -557,9 +590,11 @@ describe('useBookmarkPostMutation', () => {
       const firstDelete = createResponseGate();
       const lastDelete = createResponseGate();
       let deleteCount = 0;
+
       respondBookmark('DELETE', async () => {
         deleteCount += 1;
         await (deleteCount === 1 ? firstDelete.wait : lastDelete.wait);
+
         return bookmarkResponse(false);
       });
       const putGate = gateBookmark('PUT', () => bookmarkResponse(true, [FOLDER_B]));
@@ -610,6 +645,7 @@ describe('useBookmarkPostMutation', () => {
       );
       const firstDelete = createResponseGate();
       let deleteCount = 0;
+
       respondBookmark('DELETE', async () => {
         deleteCount += 1;
 
@@ -656,10 +692,12 @@ describe('useBookmarkPostMutation', () => {
       seedDetailAndList(seedPost(true, [FOLDER_A]));
       const addGate = createResponseGate();
       const order: string[] = [];
+
       server.use(
         http.post(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_A)), async () => {
           order.push('ADD');
           await addGate.wait;
+
           return HttpResponse.json({
             status: 200,
             message: '',
@@ -669,9 +707,11 @@ describe('useBookmarkPostMutation', () => {
         })
       );
       const deleteGate = createResponseGate();
+
       respondBookmark('DELETE', async () => {
         order.push('DELETE');
         await deleteGate.wait;
+
         return bookmarkResponse(false);
       });
       const { result } = renderHook(
@@ -733,9 +773,11 @@ describe('useLikePostMutation', () => {
 
   function respondLike(method: 'PUT' | 'DELETE', respond: () => Response | Promise<Response>) {
     const register = method === 'PUT' ? http.put : http.delete;
+
     server.use(
       register(url(API_ENDPOINTS.post.postLike(POST_ID)), async () => {
         likeRequests.push(method);
+
         return respond();
       })
     );
@@ -772,11 +814,13 @@ describe('useLikePostMutation', () => {
       ],
       pageParams: [null],
     };
+
     queryClient.setQueryData(postKeys.list(), seededList);
   }
 
   function findListedPost(postId: Post['id']) {
     const list = queryClient.getQueryData<InfiniteData<PostListResponse>>(postKeys.list());
+
     return list?.pages[0]?.content.find((p) => p.id === postId);
   }
 
@@ -786,9 +830,11 @@ describe('useLikePostMutation', () => {
 
   it('좋아요 PUT은 본문 없이 보낸다(상태가 경로에 다 들어 있어 BE가 본문을 읽지 않는다)', async () => {
     let putBody: string | undefined;
+
     server.use(
       http.put(url(API_ENDPOINTS.post.postLike(POST_ID)), async ({ request }) => {
         putBody = await request.text();
+
         return likeResponse(true, 1);
       })
     );
@@ -805,6 +851,7 @@ describe('useLikePostMutation', () => {
 
   it('서버가 likeCount=15를 반환하면 낙관적 ±1(11)이 15로 교정된다', async () => {
     const seededPost = seedPost(false);
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     seedLikeList([seededPost]);
 
@@ -827,6 +874,7 @@ describe('useLikePostMutation', () => {
   it('서버 에러 시 detail + 목록 스냅샷으로 롤백된다', async () => {
     respondLike('PUT', errorResponse);
     const seededPost = seedPost(false);
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     seedLikeList([seededPost]);
 
@@ -848,6 +896,7 @@ describe('useLikePostMutation', () => {
   it('서버 응답 전에 상세·목록의 그 글만 좋아요 수가 1 늘고 좋아요 상태가 켜진다', async () => {
     respondLike('PUT', async () => {
       await delay('infinite');
+
       return likeResponse(true, 15);
     });
     const seededPost: Post = {
@@ -855,6 +904,7 @@ describe('useLikePostMutation', () => {
       userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [FOLDER_A] },
       stats: { ...mockPost.stats, likeCount: 10 },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     seedLikeList([seededPost, OTHER_POST]);
 
@@ -874,6 +924,7 @@ describe('useLikePostMutation', () => {
     expect(readDetail()?.userInteractions.bookmarkFolderIds).toEqual([FOLDER_A]);
 
     const listedPost = findListedPost(POST_ID);
+
     expect(listedPost?.stats.likeCount).toBe(11);
     expect(listedPost?.userInteractions.isLiked).toBe(true);
     expect(listedPost?.userInteractions.isBookmarked).toBe(true);
@@ -883,9 +934,11 @@ describe('useLikePostMutation', () => {
   it('이미 좋아요한 글은 서버 응답 전에 좋아요 수가 1 줄고 좋아요 상태가 꺼진다', async () => {
     respondLike('DELETE', async () => {
       await delay('infinite');
+
       return likeResponse(false, 9);
     });
     const seededPost = seedPost(true);
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     seedLikeList([seededPost]);
 
@@ -908,6 +961,7 @@ describe('useLikePostMutation', () => {
   it('이미 그 상태로 만들라고 하면 응답 전에도 좋아요 수를 바꾸지 않는다', async () => {
     respondLike('PUT', async () => {
       await delay('infinite');
+
       return likeResponse(true, 10);
     });
     queryClient.setQueryData(postKeys.detail(POST_ID), seedPost(true));
@@ -926,11 +980,14 @@ describe('useLikePostMutation', () => {
 
   it('응답 전에는 +1(11)이 보이고, 응답이 오면 서버 값(15)으로 바뀌며 목록의 다른 글은 그대로다', async () => {
     const gate = createResponseGate();
+
     respondLike('PUT', async () => {
       await gate.wait;
+
       return likeResponse(true, 15);
     });
     const seededPost = seedPost(false);
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     seedLikeList([seededPost, OTHER_POST]);
 
@@ -960,11 +1017,14 @@ describe('useLikePostMutation', () => {
 
   it('실패하면 응답 전에 반영됐던 +1과 좋아요 상태가 상세·목록 모두 원래대로 돌아간다', async () => {
     const gate = createResponseGate();
+
     respondLike('PUT', async () => {
       await gate.wait;
+
       return errorResponse();
     });
     const seededPost = seedPost(false);
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     seedLikeList([seededPost]);
 
@@ -1034,8 +1094,10 @@ describe('useLikePostMutation', () => {
   // 북마크 화면(BookmarkPage)은 폴더 캐시로 카드를 그린다 — 상세·피드만 고치면 거기선 안 바뀌었다
   it('북마크 폴더 목록 캐시의 그 글도 좋아요가 바로 반영되고 서버 값으로 교정된다', async () => {
     const gate = createResponseGate();
+
     respondLike('PUT', async () => {
       await gate.wait;
+
       return likeResponse(true, 15);
     });
     const folderPosts: InfiniteData<PostListResponse> = {
@@ -1047,6 +1109,7 @@ describe('useLikePostMutation', () => {
       ],
       pageParams: [null],
     };
+
     queryClient.setQueryData(bookmarkFolderKeys.posts('all'), folderPosts);
     const findFolderPost = (postId: Post['id']) =>
       queryClient
@@ -1075,16 +1138,20 @@ describe('useLikePostMutation', () => {
   describe('연타 — 같은 글의 요청은 한 줄로 나가고, 마지막 요청이 끝날 때 화면을 확정한다', () => {
     function gateLike(method: 'PUT' | 'DELETE', respond: () => Response) {
       const gate = createResponseGate();
+
       respondLike(method, async () => {
         await gate.wait;
+
         return respond();
       });
+
       return gate;
     }
 
     function renderWithPost(post: Post) {
       queryClient.setQueryData(postKeys.detail(POST_ID), post);
       seedLikeList([post]);
+
       return renderHook(() => useLikePostMutation(POST_ID), { wrapper: Wrapper });
     }
 
@@ -1147,11 +1214,13 @@ describe('useLikePostMutation', () => {
       // 같아져, 잘못 되돌려도 화면이 같아 보여 이 테스트가 아무것도 증명하지 못한다.
       const firstPutGate = createResponseGate();
       let putCount = 0;
+
       respondLike('PUT', async () => {
         putCount += 1;
 
         if (putCount === 1) {
           await firstPutGate.wait;
+
           return errorResponse();
         }
 
@@ -1211,6 +1280,7 @@ describe('useLikePostMutation', () => {
       respondLike('PUT', errorResponse);
       respondLike('DELETE', errorResponse);
       const folderPostsKey = bookmarkFolderKeys.posts('all');
+
       queryClient.setQueryData<InfiniteData<PostListResponse>>(folderPostsKey, {
         pages: [
           {
@@ -1300,6 +1370,7 @@ describe('useLikePostMutation', () => {
 
     it('(f) 다시 보내는 동안에는 화면을 되돌리지 않고, 다시 보낸 요청도 응답이 없으면 그때 한 번만 되돌린다', async () => {
       const onError = vi.fn();
+
       queryClient = new QueryClient({
         mutationCache: new MutationCache({ onError }),
         defaultOptions: {
@@ -1364,6 +1435,7 @@ describe('useLikeCommentMutation', () => {
     const deleteGate = createResponseGate();
     const failure = () =>
       HttpResponse.json({ status: 500, code: 'X', message: '', timestamp: '' }, { status: 500 });
+
     server.use(
       http.put(url(API_ENDPOINTS.post.commentLike(COMMENT_ID)), async () => {
         requests.push('PUT');
@@ -1377,12 +1449,14 @@ describe('useLikeCommentMutation', () => {
       http.delete(url(API_ENDPOINTS.post.commentLike(COMMENT_ID)), async () => {
         requests.push('DELETE');
         await deleteGate.wait;
+
         return new HttpResponse(null, { status: 204 });
       })
     );
     const seededComments = [
       { id: COMMENT_ID, isLiked: false, likeCount: 2, replies: [] },
     ] as unknown as Comment[];
+
     queryClient.setQueryData(commentKeys.list(POST_ID), seededComments);
     const readComment = () => queryClient.getQueryData<Comment[]>(commentKeys.list(POST_ID))?.[0];
 

@@ -36,6 +36,7 @@ const FeaturedIcon = forwardRef<HTMLDivElement, FeaturedIconProps>(
     </div>
   )
 );
+
 FeaturedIcon.displayName = 'FeaturedIcon';
 
 export { FeaturedIcon, featuredIconVariants };

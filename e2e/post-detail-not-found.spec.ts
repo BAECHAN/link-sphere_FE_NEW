@@ -100,11 +100,13 @@ test.describe('게시글 상세 404', () => {
     await mockComments(page, []);
     await mockRecordPostView(page);
     const sentTokens: Array<string | null> = [];
+
     // 내 비공개 글이다 - 토큰을 실은 요청에만 글을 주고, 비로그인 요청은 beforeEach의 404로 넘긴다
     await page.route(
       (url) => /^\/api\/post\/[^/]+$/.test(url.pathname),
       (route) => {
         const token = route.request().headers()['x-access-token'] ?? null;
+
         sentTokens.push(token);
 
         if (token) {
@@ -120,6 +122,7 @@ test.describe('게시글 상세 404', () => {
 
     await page.getByRole('button', { name: TEXTS.nav.logIn }).click();
     const dialog = page.getByRole('dialog');
+
     await dialog.getByLabel(`${TEXTS.labels.email}*`, { exact: true }).fill('test@example.com');
     await dialog.getByLabel(`${TEXTS.labels.password}*`, { exact: true }).fill(VALID_PASSWORD);
     // dialog.tsx의 열린 직후 클릭 가드

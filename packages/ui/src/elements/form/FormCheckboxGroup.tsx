@@ -36,6 +36,7 @@ export const FormCheckboxGroup = ({ name, label, options, disabled }: FormCheckb
   const handleToggle = (value: string, checked: boolean) => {
     const currentValues: string[] = (getValues(name) as string[]) ?? [];
     const updated = checked ? [...currentValues, value] : currentValues.filter((v) => v !== value);
+
     field.onChange(updated);
   };
 

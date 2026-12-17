@@ -15,4 +15,5 @@ import { E2E_SERVER_PORT_RANGE_START, E2E_SERVER_PORT_RANGE_END } from '../dev-s
 import { pickFreePort } from './lib/e2e-port.js';
 
 const port = await pickFreePort(E2E_SERVER_PORT_RANGE_START, E2E_SERVER_PORT_RANGE_END);
+
 process.stdout.write(String(port));

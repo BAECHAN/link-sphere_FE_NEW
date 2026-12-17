@@ -39,6 +39,7 @@ describe('MobileFolderList — 폴더 목록을 받지 못했을 때', () => {
   it('다시 시도를 누르면 목록을 다시 받아 보여 준다', async () => {
     const user = userEvent.setup();
     let requests = 0;
+
     server.use(
       http.get(url(API_ENDPOINTS.bookmark.folders), () => {
         requests += 1;

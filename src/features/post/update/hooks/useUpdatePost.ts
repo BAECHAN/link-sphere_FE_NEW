@@ -127,10 +127,12 @@ export function useUpdatePost(postId: string) {
       // urlValue는 reset()이 반영되기 전 렌더에서 캡처될 수 있어(stale) 비교에 쓰지 않고,
       // effect 실행 시점의 최신 값을 다시 읽어 초기 로드 시 오탐(false positive)을 막는다.
       const isUrlChanged = form.getValues('url') !== initializedUrlRef.current;
+
       if (isUrlChanged && !wasUrlChangedRef.current) {
         form.setValue('title', '', { shouldDirty: true, shouldValidate: true });
         form.setValue('categoryIds', [], { shouldDirty: true });
       }
+
       wasUrlChangedRef.current = isUrlChanged;
     },
     [urlValue, form]
@@ -151,6 +153,7 @@ export function useUpdatePost(postId: string) {
   });
 
   const { clearNow } = useUnsavedChanges(`post-update:${postId}`, form.formState.isDirty);
+
   usePendingSubmit(`post-update:${postId}`, isUpdating, TEXTS.unsavedChanges.pending.postUpdate);
   const hasLeftPage = useHasLeftPage();
   const guard = useAuthGuard();
@@ -264,10 +267,12 @@ export function useUpdatePost(postId: string) {
             },
           }),
         });
+
         return;
       }
 
       showSubmitError(form, setSubmitError, resolution);
+
       return;
     }
 

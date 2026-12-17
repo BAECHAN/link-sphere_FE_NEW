@@ -45,7 +45,9 @@ const REFRESH_HANDLER_URL = mswUrl(API_ENDPOINTS.auth.refresh);
 
 const makeCommentFormData = () => {
   const fd = new FormData();
+
   fd.append('content', '테스트 댓글');
+
   return fd;
 };
 
@@ -141,6 +143,7 @@ describe('ApiClient — 인증 오류 처리', () => {
         // 첫 번째 댓글 POST → 401, 두 번째 → 성공
         http.post(COMMENT_HANDLER_URL, () => {
           commentCallCount++;
+
           return commentCallCount === 1 ? make401('TOKEN_EXPIRED') : makeCommentSuccess();
         }),
         // Refresh → 새 토큰 반환
@@ -180,10 +183,12 @@ describe('ApiClient — 인증 오류 처리', () => {
         // 최초 시도(동시 요청 각각 1회씩, 총 2회)는 401, 그 이후 재시도는 성공
         http.post(COMMENT_HANDLER_URL, () => {
           commentCallCount++;
+
           return commentCallCount <= 2 ? make401('TOKEN_EXPIRED') : makeCommentSuccess();
         }),
         http.post(REFRESH_HANDLER_URL, () => {
           refreshCallCount++;
+
           return HttpResponse.json(
             {
               status: 200,
@@ -225,6 +230,7 @@ describe('ApiClient — 인증 오류 처리', () => {
         http.post(COMMENT_HANDLER_URL, () => make401('TOKEN_EXPIRED')),
         http.post(REFRESH_HANDLER_URL, () => {
           refreshCallCount++;
+
           return HttpResponse.json(
             {
               status: 200,
@@ -286,6 +292,7 @@ describe('ApiClient — 인증 오류 처리', () => {
 
           markCommentRetryArrived();
           await accountRecovering;
+
           return token === validToken ? makeCommentSuccess() : make401('TOKEN_EXPIRED');
         }),
         // 요청 B: 만료 토큰으로 보낸 요청의 401이 refresh가 끝나고 A가 재시도를 보낸 뒤에 도착한다
@@ -294,10 +301,12 @@ describe('ApiClient — 인증 오류 처리', () => {
 
           if (token === EXPIRED_TOKEN) {
             await commentRetryArrived;
+
             return make401('TOKEN_EXPIRED');
           }
 
           markAccountRecovering();
+
           return token === validToken
             ? HttpResponse.json(
                 {
@@ -388,6 +397,7 @@ describe('ApiClient — 인증 오류 처리', () => {
 
     it('보호 화면이면 그 주소 그대로 로그인 창을 연다 - 토스트는 띄우지 않는다', async () => {
       const submitUrl = ROUTES_PATHS.POST.SUBMIT + '?from=feed';
+
       window.history.replaceState(null, '', submitUrl);
       server.use(
         http.post(COMMENT_HANDLER_URL, () => make401('TOKEN_EXPIRED')),
@@ -414,6 +424,7 @@ describe('ApiClient — 인증 오류 처리', () => {
 
     it('공개 화면이어도 쓰는 중이면 토스트 대신 로그인 창을 연다', async () => {
       const DIRTY_KEY = 'comment-create:test-post-uuid';
+
       server.use(
         http.post(COMMENT_HANDLER_URL, () => make401('TOKEN_EXPIRED')),
         http.post(REFRESH_HANDLER_URL, () => make401('INVALID_REFRESH_TOKEN'))
@@ -499,6 +510,7 @@ describe('ApiClient — 인증 오류 처리', () => {
         http.post(COMMENT_HANDLER_URL, () => make401('TOKEN_EXPIRED')),
         http.post(REFRESH_HANDLER_URL, () => {
           refreshCallCount++;
+
           return make401('INVALID_REFRESH_TOKEN');
         })
       );
@@ -541,10 +553,12 @@ describe('ApiClient — 인증 오류 처리', () => {
         http.post(COMMENT_HANDLER_URL, () => make401('TOKEN_EXPIRED')),
         http.get(ACCOUNT_HANDLER_URL, async () => {
           await accountReleased;
+
           return make401('TOKEN_EXPIRED');
         }),
         http.post(REFRESH_HANDLER_URL, () => {
           refreshCallCount++;
+
           return make401('INVALID_REFRESH_TOKEN');
         })
       );
@@ -670,6 +684,7 @@ describe('ApiClient — 인증 오류 처리', () => {
       useAuthStore.getState().setAuth('valid-access-token');
 
       let caught: unknown;
+
       try {
         await apiClient.post(COMMENT_PATH, makeCommentFormData());
       } catch (e) {
@@ -710,14 +725,17 @@ describe('ApiClient — 인증 오류 처리', () => {
     it('7-1: TOKEN_EXPIRED여도 refresh·재시도 없이 SessionChangedError로 끝난다 - 새 계정으로 재실행하지 않는다', async () => {
       let commentCallCount = 0;
       let refreshCallCount = 0;
+
       server.use(
         http.post(COMMENT_HANDLER_URL, () => {
           commentCallCount++;
           otherTabSignsIn();
+
           return make401('TOKEN_EXPIRED');
         }),
         http.post(REFRESH_HANDLER_URL, () => {
           refreshCallCount++;
+
           return refreshOk('token-b');
         })
       );
@@ -735,12 +753,14 @@ describe('ApiClient — 인증 오류 처리', () => {
 
     it('7-2: 이 탭이 이미 새 세션을 받아들여 토큰이 바뀌었어도, 보낸 뒤 세대가 바뀌었으면 재시도하지 않는다', async () => {
       let commentCallCount = 0;
+
       server.use(
         http.post(COMMENT_HANDLER_URL, () => {
           commentCallCount++;
           // 다른 탭의 로그인 → 이 탭이 쿠키로 새 세션을 받아들임(useAuthEpochSync)
           otherTabSignsIn();
           useAuthStore.getState().setAuth('token-b');
+
           return make401('TOKEN_EXPIRED');
         })
       );
@@ -756,14 +776,17 @@ describe('ApiClient — 인증 오류 처리', () => {
     it('7-3: refresh 응답을 기다리는 사이 세대가 바뀌면 받은 토큰을 버리고 리더·대기 요청 모두 SessionChangedError', async () => {
       let commentCallCount = 0;
       let refreshCallCount = 0;
+
       server.use(
         http.post(COMMENT_HANDLER_URL, () => {
           commentCallCount++;
+
           return make401('TOKEN_EXPIRED');
         }),
         http.post(REFRESH_HANDLER_URL, () => {
           refreshCallCount++;
           otherTabSignsIn();
+
           return refreshOk('token-b');
         })
       );
@@ -789,6 +812,7 @@ describe('ApiClient — 인증 오류 처리', () => {
         http.post(COMMENT_HANDLER_URL, () => make401('TOKEN_EXPIRED')),
         http.post(REFRESH_HANDLER_URL, () => {
           LocalStorageUtil.setItem(STORAGE_KEYS.AUTH.EPOCH, 'out:other-tab');
+
           return make401('INVALID_REFRESH_TOKEN');
         })
       );
@@ -807,15 +831,18 @@ describe('ApiClient — 인증 오류 처리', () => {
 
     it('7-5: 같은 탭에서 로그아웃한 순간 진행 중이던 요청이 TOKEN_EXPIRED여도 로그인 화면으로 다시 보내지 않는다', async () => {
       let refreshCallCount = 0;
+
       server.use(
         http.post(COMMENT_HANDLER_URL, () => {
           // 로그아웃: 토큰·세션 플래그 정리 뒤 세대 기록(auth.queries.ts useLogoutMutation)
           useAuthStore.getState().clearAuth();
           AuthEpochUtil.markLogout();
+
           return make401('TOKEN_EXPIRED');
         }),
         http.post(REFRESH_HANDLER_URL, () => {
           refreshCallCount++;
+
           return make401('INVALID_REFRESH_TOKEN');
         })
       );
@@ -836,6 +863,7 @@ describe('ApiClient — 인증 오류 처리', () => {
           // 요청이 서버에 가 있는 동안 이 탭에서 로그인(auth.queries.ts useLoginMutation 순서)
           useAuthStore.getState().setAuth('token-new');
           AuthEpochUtil.markLogin();
+
           return make401('NOT_LOGGED_IN');
         })
       );
@@ -852,13 +880,16 @@ describe('ApiClient — 인증 오류 처리', () => {
       // 시작할 때 저장 세대를 읽었다면 이 요청은 새 세대로 잡혀 refresh(새 계정 쿠키) → 재시도로 새 계정이 실행된다
       let commentCallCount = 0;
       let refreshCallCount = 0;
+
       server.use(
         http.post(COMMENT_HANDLER_URL, () => {
           commentCallCount++;
+
           return make401('TOKEN_EXPIRED');
         }),
         http.post(REFRESH_HANDLER_URL, () => {
           refreshCallCount++;
+
           return refreshOk('token-b');
         })
       );
@@ -898,6 +929,7 @@ describe('ApiClient — 인증 오류 처리', () => {
     const refreshLikeBe = (onRequest?: (hint: string | null) => void) =>
       http.post(REFRESH_HANDLER_URL, ({ request }) => {
         const hint = request.headers.get('X-Access-Token');
+
         onRequest?.(hint);
 
         if (hint) {
@@ -924,6 +956,7 @@ describe('ApiClient — 인증 오류 처리', () => {
 
     it('8-1: 원 요청의 토큰을 실어 갱신하고, 거절되면 이 탭만 로그아웃·안내 1번 - 로그인 화면 이동·세션 플래그 삭제 없음', async () => {
       const hints: Array<string | null> = [];
+
       server.use(
         http.post(COMMENT_HANDLER_URL, () => make401('TOKEN_EXPIRED')),
         refreshLikeBe((hint) => hints.push(hint))
@@ -948,6 +981,7 @@ describe('ApiClient — 인증 오류 처리', () => {
 
     it('8-2: 함께 기다리던 요청도 영원히 남지 않고 SessionChangedError로 끝난다', async () => {
       let refreshCallCount = 0;
+
       server.use(
         http.post(COMMENT_HANDLER_URL, () => make401('TOKEN_EXPIRED')),
         refreshLikeBe(() => {
@@ -992,6 +1026,7 @@ describe('ApiClient — 인증 오류 처리', () => {
         releaseSecond = resolve;
       });
       let commentCallCount = 0;
+
       server.use(
         http.post(COMMENT_HANDLER_URL, async () => {
           commentCallCount++;
@@ -1008,6 +1043,7 @@ describe('ApiClient — 인증 오류 처리', () => {
 
       const first = apiClient.post(COMMENT_PATH, makeCommentFormData());
       const second = apiClient.post(COMMENT_PATH, makeCommentFormData());
+
       await expect(first).rejects.toBeInstanceOf(SessionChangedError);
       expect(useAuthStore.getState().accessToken).toBeNull();
 
@@ -1024,6 +1060,7 @@ describe('ApiClient — 인증 오류 처리', () => {
         http.post(COMMENT_HANDLER_URL, () => make401('TOKEN_EXPIRED')),
         http.post(REFRESH_HANDLER_URL, () => {
           LocalStorageUtil.setItem(STORAGE_KEYS.AUTH.EPOCH, 'in:other-tab');
+
           return make409Mismatch();
         })
       );
@@ -1074,13 +1111,16 @@ describe('ApiClient — 인증 오류 처리', () => {
     it('9-1: 옛 토큰 요청의 TOKEN_EXPIRED가 이 탭에서 다른 계정으로 로그인한 뒤 돌아와도 새 계정 토큰으로 재시도하지 않는다', async () => {
       const sentTokens: Array<string | null> = [];
       let refreshCallCount = 0;
+
       server.use(
         http.post(COMMENT_HANDLER_URL, ({ request }) => {
           const token = request.headers.get('X-Access-Token');
+
           sentTokens.push(token);
 
           if (token === 'token-a') {
             signOutAndSignInAsOtherAccount();
+
             return make401('TOKEN_EXPIRED');
           }
 
@@ -1089,6 +1129,7 @@ describe('ApiClient — 인증 오류 처리', () => {
         }),
         http.post(REFRESH_HANDLER_URL, () => {
           refreshCallCount++;
+
           return refreshOk('token-a2');
         })
       );
@@ -1109,6 +1150,7 @@ describe('ApiClient — 인증 오류 처리', () => {
         http.post(COMMENT_HANDLER_URL, () => {
           useAuthStore.getState().setAuth('token-b');
           AuthEpochUtil.markLogin();
+
           return make401('NOT_LOGGED_IN');
         })
       );
@@ -1123,15 +1165,18 @@ describe('ApiClient — 인증 오류 처리', () => {
 
     it('9-3: refresh를 기다리는 사이 이 탭에서 다른 계정으로 로그인하면 받은 토큰으로 새 로그인을 덮지 않는다', async () => {
       let commentCallCount = 0;
+
       server.use(
         http.post(COMMENT_HANDLER_URL, ({ request }) => {
           commentCallCount++;
+
           return request.headers.get('X-Access-Token') === 'token-a'
             ? make401('TOKEN_EXPIRED')
             : makeCommentSuccess();
         }),
         http.post(REFRESH_HANDLER_URL, () => {
           signOutAndSignInAsOtherAccount();
+
           return refreshOk('token-a2');
         })
       );
@@ -1167,9 +1212,11 @@ describe('ApiClient — 요청 헤더 (CloudFront OAC 대응)', () => {
     useAuthStore.getState().setAuth('valid-access-token');
 
     let capturedHeaders: Headers | undefined;
+
     server.use(
       http.post(COMMENT_HANDLER_URL, ({ request }) => {
         capturedHeaders = request.headers;
+
         return makeCommentSuccess();
       })
     );
@@ -1185,10 +1232,12 @@ describe('ApiClient — 요청 헤더 (CloudFront OAC 대응)', () => {
 
     let capturedHeaders: Headers | undefined;
     let capturedBody = '';
+
     server.use(
       http.post(COMMENT_HANDLER_URL, async ({ request }) => {
         capturedHeaders = request.headers;
         capturedBody = await request.text();
+
         return makeCommentSuccess();
       })
     );
@@ -1209,9 +1258,11 @@ describe('ApiClient — 요청 헤더 (CloudFront OAC 대응)', () => {
     useAuthStore.getState().setAuth('valid-access-token');
 
     let capturedHeaders: Headers | undefined;
+
     server.use(
       http.post(COMMENT_HANDLER_URL, ({ request }) => {
         capturedHeaders = request.headers;
+
         return makeCommentSuccess();
       })
     );
@@ -1226,9 +1277,11 @@ describe('ApiClient — 요청 헤더 (CloudFront OAC 대응)', () => {
     // 없으면 CloudFront가 OAC 서명에 쓸 해시를 몰라 요청이 거절될 수 있다. 빈 문자열의
     // SHA256은 고정값(e3b0c442...)이라 그대로 기대값으로 쓴다.
     let capturedHeaders: Headers | undefined;
+
     server.use(
       http.post(REFRESH_HANDLER_URL, ({ request }) => {
         capturedHeaders = request.headers;
+
         return HttpResponse.json(
           {
             status: 200,
@@ -1254,9 +1307,11 @@ describe('ApiClient — 요청 헤더 (CloudFront OAC 대응)', () => {
     useAuthStore.getState().setAuth('valid-access-token');
 
     let capturedHeaders: Headers | undefined;
+
     server.use(
       http.post(mswUrl(API_ENDPOINTS.auth.login), ({ request }) => {
         capturedHeaders = request.headers;
+
         return HttpResponse.json(
           {
             status: 200,
@@ -1279,9 +1334,11 @@ describe('ApiClient — 요청 헤더 (CloudFront OAC 대응)', () => {
     useAuthStore.getState().setAuth('valid-access-token');
 
     let capturedHeaders: Headers | undefined;
+
     server.use(
       http.post(mswUrl(API_ENDPOINTS.auth.refresh), ({ request }) => {
         capturedHeaders = request.headers;
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: { accessToken: 'next' }, timestamp: '' },
           { status: 200 }
@@ -1305,6 +1362,7 @@ describe('요청 본문의 빈 문자열', () => {
     },
   ])('$label', async ({ options, expected }) => {
     let body: unknown;
+
     server.use(
       http.patch(mswUrl('/post/post-1'), async ({ request }) => {
         body = await request.json();

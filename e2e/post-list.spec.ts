@@ -21,11 +21,12 @@ test.describe('비로그인 방문자 — 게시글 목록 조회 → 검색 →
     await page.goto('/post');
 
     // has-session 플래그가 없어 /auth/refresh 자체가 호출되지 않는다
-    // (useAppInitialization.ts:50) — 스피너 없이 바로 목록이 보인다.
+    // (useAppInitialization.ts:52) — 스피너 없이 바로 목록이 보인다.
     await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
 
     // 검색 — NavbarSearch의 인풋은 aria-label이 없고 id만 있다(NavbarSearch.tsx:35).
     const searchInput = page.locator('#header-search-input');
+
     await searchInput.fill('react');
     await searchInput.press('Enter');
     await expect(page).toHaveURL(/\/post\?q=react/);

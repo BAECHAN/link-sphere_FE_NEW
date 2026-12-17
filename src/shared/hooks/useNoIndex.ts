@@ -14,6 +14,7 @@ export function useNoIndex() {
   // https://react.dev/reference/react/useLayoutEffect
   useLayoutEffect(function addNoIndexMeta() {
     const meta = document.createElement('meta');
+
     meta.name = 'robots';
     meta.content = 'noindex';
     document.head.appendChild(meta);

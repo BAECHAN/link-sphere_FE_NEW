@@ -50,6 +50,7 @@ describe('DialogContent — 열린 직후 클릭 가드', () => {
   it('열린 직후 내부 버튼 클릭은 무시한다', async () => {
     const onConfirm = vi.fn();
     const onOpenChange = vi.fn();
+
     renderWithUiTexts(<ControlledDialog onConfirm={onConfirm} onOpenChange={onOpenChange} />);
     await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
 
@@ -61,6 +62,7 @@ describe('DialogContent — 열린 직후 클릭 가드', () => {
   it('가드 시간이 지난 뒤의 내부 버튼 클릭은 정상 동작한다', async () => {
     const onConfirm = vi.fn();
     const onOpenChange = vi.fn();
+
     renderWithUiTexts(<ControlledDialog onConfirm={onConfirm} onOpenChange={onOpenChange} />);
     await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
 
@@ -73,6 +75,7 @@ describe('DialogContent — 열린 직후 클릭 가드', () => {
   it('열린 직후 바깥 클릭으로는 닫히지 않는다', async () => {
     const onConfirm = vi.fn();
     const onOpenChange = vi.fn();
+
     renderWithUiTexts(<ControlledDialog onConfirm={onConfirm} onOpenChange={onOpenChange} />);
     await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
     // Radix DismissableLayer는 바깥 pointerdown 리스너를 setTimeout(0) 뒤에야 document에
@@ -92,6 +95,7 @@ describe('DialogContent — 열린 직후 클릭 가드', () => {
   it('가드 시간이 지난 뒤의 바깥 클릭은 정상적으로 닫는다', async () => {
     const onConfirm = vi.fn();
     const onOpenChange = vi.fn();
+
     renderWithUiTexts(<ControlledDialog onConfirm={onConfirm} onOpenChange={onOpenChange} />);
     await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -105,6 +109,7 @@ describe('DialogContent — 열린 직후 클릭 가드', () => {
 
   it('Content 자체의 onClick(ImageViewer 형태)도 열린 직후에는 무시한다', async () => {
     const onContentClick = vi.fn();
+
     renderWithUiTexts(
       <Dialog open>
         <DialogContent onClick={onContentClick}>
@@ -168,6 +173,7 @@ describe('DialogContent — dismissOnOutsideClick', () => {
 
   function renderDialog(dismissOnOutsideClick?: boolean) {
     const onOpenChange = vi.fn();
+
     renderWithUiTexts(
       <Dialog open onOpenChange={onOpenChange}>
         <DialogContent dismissOnOutsideClick={dismissOnOutsideClick}>
@@ -187,6 +193,7 @@ describe('DialogContent — dismissOnOutsideClick', () => {
 
   it('false면 가드 시간이 지난 뒤의 바깥 클릭에도 닫히지 않는다', async () => {
     const onOpenChange = renderDialog(false);
+
     await waitForOutsideListener();
 
     vi.advanceTimersByTime(DOUBLE_CLICK_GUARD_MS);
@@ -198,6 +205,7 @@ describe('DialogContent — dismissOnOutsideClick', () => {
 
   it('false여도 ESC로는 닫힌다', async () => {
     const onOpenChange = renderDialog(false);
+
     await waitForOutsideListener();
 
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
@@ -207,6 +215,7 @@ describe('DialogContent — dismissOnOutsideClick', () => {
 
   it('한글 조합 중인 ESC는 무시한다', async () => {
     const onOpenChange = renderDialog();
+
     await waitForOutsideListener();
 
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape', isComposing: true });
@@ -216,6 +225,7 @@ describe('DialogContent — dismissOnOutsideClick', () => {
 
   it('기본값(true)은 가드 시간이 지난 뒤의 바깥 클릭으로 닫힌다', async () => {
     const onOpenChange = renderDialog();
+
     await waitForOutsideListener();
 
     vi.advanceTimersByTime(DOUBLE_CLICK_GUARD_MS);

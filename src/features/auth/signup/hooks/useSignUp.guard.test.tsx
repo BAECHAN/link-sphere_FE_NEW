@@ -462,6 +462,7 @@ describe('useSignUp - 가입 요청 중 이탈', () => {
   it('떠나려 하지 않았으면 가입 성공 뒤 확인창·토스트 없이 완료 화면이 보인다', async () => {
     const successSpy = vi.spyOn(toast, 'success');
     const gate = holdSignupResponse(signupSucceeded);
+
     renderSignUp();
 
     await fillAndSubmit(gate);

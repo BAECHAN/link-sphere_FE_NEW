@@ -61,9 +61,11 @@ let nextLane = 0;
 
 function resizeInTurn(...args: Parameters<typeof resizeImageFile>): Promise<File> {
   const lane = nextLane;
+
   nextLane = (nextLane + 1) % resizeLanes.length;
 
   const resized = (resizeLanes[lane] ?? Promise.resolve()).then(() => resizeImageFile(...args));
+
   // 앞 파일이 실패해도 뒤 파일은 이어서 한다
   resizeLanes[lane] = resized.catch(() => undefined);
 
@@ -161,7 +163,9 @@ async function upload(
 
   try {
     const { uploadId, uploadUrl } = await uploadApi.createImageUpload(resized);
+
     await uploadApi.putImage(uploadUrl, resized);
+
     return { uploadId, url: await waitUntilReady(uploadId, assertSameSession) };
   } catch (error) {
     throw toImageUploadError(error);
@@ -232,6 +236,7 @@ export function startImageUpload(...args: Parameters<typeof uploadImageAndGetUrl
 export function discardUploadedImages(files: File[] = []): void {
   files.forEach((file) => {
     const upload = uploads.get(file);
+
     uploads.delete(file);
 
     upload?.uploaded
@@ -259,11 +264,13 @@ export async function uploadImageAndGetUrl(
   }
 
   const uploaded = upload(file, maxDimension, options);
+
   uploads.set(file, { uploaded, startedAt: dayjs() });
   setImageUploadState(file, 'uploading');
 
   try {
     const { url } = await uploaded;
+
     setImageUploadState(file, 'idle');
 
     return url;

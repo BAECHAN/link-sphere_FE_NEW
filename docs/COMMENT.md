@@ -232,7 +232,7 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
 전송 상한이다. 값이 지금으로 정해진 경위는 §10을 본다.
 
 그래도 WAF에 막히면 403이 HTML로 온다. `client.ts`는 JSON 파싱에 실패한 403을
-`EDGE_BLOCKED`로 분류하고(`src/shared/api/client.ts:98-107`), 댓글 폼은
+`EDGE_BLOCKED`로 분류하고(`src/shared/api/client.ts:104-113`), 댓글 폼은
 `CommentUtil.resolveSubmitError`가 이 코드를 "보안 정책에 막혔다"는 문구로 바꿔 버튼 위에
 남긴다(아래 "실패 안내"). 전역 토스트를 쓰는 다른 화면은 토스트 판정이 같은 문구를
 `meta.errorMessage`보다 먼저 고른다(`src/shared/lib/react-query/config/error-toast.ts`의 `resolveErrorToast` 중
@@ -448,7 +448,7 @@ sequenceDiagram
   URL 썸네일로, 새로 붙인 것은 `File`로 따로 관리한다.
 - 기존 이미지 장수를 `reservedCount`로 넘겨 합계 5장을 지킨다(100줄).
 - 전송 상한 계산에 기존 URL을 실제 길이로 포함한다(39-41줄).
-- PATCH 바디의 `images`는 `[...남은 기존 URL, ...새 업로드 URL]`이다(comment.api.ts 60-61줄).
+- PATCH 바디의 `images`는 `[...남은 기존 URL, ...새 업로드 URL]`이다(comment.api.ts 82-83줄).
 - 성공 시 응답을 통째로 넣지 않고 `content`·`linkMetadata`만 병합한다
   (comment.queries.ts의 `patchCommentRecursively`를 `useUpdateCommentMutation`의 `onSuccess`가 부른다). PATCH 응답은
   `replies`·`likeCount`·`isLiked`를 항상 기본값으로 주기 때문에 통째로 넣으면 답글이
@@ -591,7 +591,7 @@ sequenceDiagram
 ### 내 댓글(`/my/comments`)
 
 - `MyCommentPage`(`src/pages/mycomment/MyCommentPage.tsx`) → `MyCommentList` →
-  `useMyCommentList`. 보호 경로다(`src/shared/config/route-paths.ts:45`).
+  `useMyCommentList`. 보호 경로다(`src/shared/config/route-paths.ts:46`).
 - `useSuspenseMyCommentsInfiniteQuery`(comment.queries.ts)가 10개씩 가져온다. 첫 쪽은 `cursor` 없이, 다음 쪽은 직전 응답의
   `nextCursor`로 받고([BE `docs/PAGINATION.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/PAGINATION.md)), `select`에서 쪽 경계 중복 id를 걸러 낸다.
 - 다음 페이지는 목록 끝 감시 요소가 화면 아래 1200px 안에 들어오면 미리 부른다
@@ -673,12 +673,12 @@ sequenceDiagram
 - **기다림 줄이기(2026-10-14)** — 게시글을 기다리며 멈추는 `PostDetailContent` 안에 `CommentList`가
   있어, 게시글이 와야 댓글을 요청하는 순차 요청이었다. 두 가지로 줄였다.
   - 상세 진입: 상세 라우트(`PostDetailRoute`, `src/app/routes/AppRoutes.tsx:266`)가
-    `usePrefetchComments`(`src/entities/comment/api/comment.queries.ts:204`)를 불러 댓글을
+    `usePrefetchComments`(`src/entities/comment/api/comment.queries.ts:206`)를 불러 댓글을
     게시글과 동시에 요청한다. 처음엔 `PostDetailPage`가 경계 바깥에서 불렀다. 2026-10-26부터는 lazy 페이지
     청크도 기다리지 않도록 라우트로 옮겼다([`PERFORMANCE.md`](./PERFORMANCE.md) "LCP 데이터 요청 시점").
     `CommentList`는 같은 키의 캐시를 읽어 다시 요청하지 않는다
     ([TanStack Query 프리페치 가이드](https://github.com/tanstack/query/blob/main/docs/framework/react/guides/prefetching.md)의 "게시글 + 댓글" 예시와 같은 구조).
-  - 💬 hover·focus: `handlePrefetchDetailWithComments`(`src/widgets/post/post-card/hooks/usePostCard.ts:168`)가
+  - 💬 hover·focus: `handlePrefetchDetailWithComments`(`src/widgets/post/post-card/hooks/usePostCard.ts:173`)가
     게시글과 `prefetchComments`(`src/entities/comment/api/comment.queries.ts`)를 미리 받는다. 제목 링크는 `::after`가
     카드 전체를 덮어 카드 위를 지나가기만 해도 발동하므로, 게시글은 바로 받고 댓글은 카드에 100ms 머물렀을 때만 받는다
     (`COMMENTS_PREFETCH_HOVER_DELAY_MS`, 떠나면 취소). 2026-11-04 전에는 게시글만 받았는데, 상세가 댓글을 기다리느라
@@ -1175,8 +1175,8 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 목록 렌더·해시 이동·진입점 배치 | `src/widgets/comment/comment-list/ui/CommentList.tsx`의 `CommentListContent`·`CommentList`                                                                                                                   |
 | 댓글 한 개(액션·답글 폼·재귀)   | `src/widgets/comment/comment-list/ui/CommentItem.tsx:105-259`                                                                                                                                                |
 | 내 댓글 메뉴(수정·삭제)         | `CommentItem.tsx:164-179`의 `KebabMenu`(§5 "내 댓글 메뉴")                                                                                                                                                   |
-| 링크 카드                       | `CommentItem.tsx:36-94`의 `LinkCard`, `src/features/comment/update/ui/CommentEditForm.tsx:141-162`(수정 폼). 값은 BE가 고른다(§5)                                                                            |
-| 크롤링 중 목록 다시 받기        | `src/entities/comment/api/comment.queries.ts:133-171`의 `resolveLinkPreviewRefetchInterval`·`useSuspenseComments`, `comment.util.ts`의 `hasPendingLinkPreview`·`hasOptimisticComment`(§5 "링크 카드 채우기") |
+| 링크 카드                       | `CommentItem.tsx:36-94`의 `LinkCard`, `src/features/comment/update/ui/CommentEditForm.tsx:143-164`(수정 폼). 값은 BE가 고른다(§5)                                                                            |
+| 크롤링 중 목록 다시 받기        | `src/entities/comment/api/comment.queries.ts:135-173`의 `resolveLinkPreviewRefetchInterval`·`useSuspenseComments`, `comment.util.ts`의 `hasPendingLinkPreview`·`hasOptimisticComment`(§5 "링크 카드 채우기") |
 | 크롤링 중 썸네일 자리           | `CommentItem.tsx:45-53`(`isAwaitingPreview`), 실패 여부는 `useCommentList.ts`의 `isLastFetchFailed`                                                                                                          |
 | 댓글 한 개를 다시 그리지 않기   | `CommentItem.tsx:259`의 `memo`                                                                                                                                                                               |
 | 우리 글 링크를 앱 안에서 열기   | `src/shared/utils/url.util.ts`의 `toInAppPostPath`, `src/shared/ui/elements/MarkdownContent.tsx`의 `InAppPostLink`·`inAppPostLinks`(§5)                                                                      |
@@ -1201,7 +1201,7 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 한글 기준 글자 수·카운터        | `comment.util.ts`의 `countHangulEquivalentChars`, `packages/ui/src/elements/CharacterCount.tsx`의 `CharacterCount`                                                                                           |
 | 고르는 순간 올리기·지우기       | `uploadImageAndGetUrl.ts`의 `startImageUpload`·`discardUploadedImages`, 부르는 곳은 두 폼 훅의 `onFilesAdded`와 `useImageAttachments.ts`의 `clearImage`·`discardAllImages`                                   |
 | 업로드 단계 실패 분류           | `src/shared/lib/upload/uploadImageAndGetUrl.ts`의 `toImageUploadError`, 문구는 `ErrorUtil.resolveImageUploadMessage`                                                                                         |
-| WAF 403 분류·문구               | `src/shared/api/client.ts:98-107`, `src/shared/lib/react-query/config/error-toast.ts`의 `resolveErrorToast`(`EDGE_BLOCKED` 분기)                                                                             |
+| WAF 403 분류·문구               | `src/shared/api/client.ts:104-113`, `src/shared/lib/react-query/config/error-toast.ts`의 `resolveErrorToast`(`EDGE_BLOCKED` 분기)                                                                            |
 | 내 댓글 목록·카드               | `src/widgets/comment/my-comment-list/ui/MyCommentList.tsx:12-59`, `src/widgets/comment/my-comment-list/ui/MyCommentCard.tsx`의 `MyCommentCard`                                                               |
 | 떠날 때 실패 정리               | `comment.keys.ts`의 `commentRemoveQueries`, `src/entities/comment/hooks/useRemoveErrored*OnLeave.ts`                                                                                                         |
 | UI 문구                         | `src/shared/config/texts.ts`의 `TEXTS.comment`                                                                                                                                                               |
@@ -1630,7 +1630,7 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
 
 - **조합 중 `keydown`을 무시한다(기각)** — MDN [keydown event](https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event)가
   _"조합의 일부인 keydown 이벤트를 모두 무시하려면 이렇게 한다"_ (번역)며 보여 주는 방식이고, 이 레포의 입력란 `keydown`
-  핸들러 다섯 곳(`src/features/bookmark/rename/hooks/useRenameBookmarkFolder.ts:81` 등)이 이미 쓴다(대화상자의 Escape 처리 두
+  핸들러 다섯 곳(`src/features/bookmark/rename/hooks/useRenameBookmarkFolder.ts:85` 등)이 이미 쓴다(대화상자의 Escape 처리 두
   곳은 따로 센다). 측정상 `keydown`이 한 번뿐이라, 이렇게 하면 ⌘+Enter를 두 번 눌러야 등록된다.
 - **비우기를 타이머로 늦춘다(기각)** — 확정 글자가 타이머보다 먼저 온다는 보장이 없다. 측정한 1~2ms는 한 환경의 값이다.
 - **조합을 강제로 끝내고 제출한다(기각, 시험하지 않음)** — 칸 ③에서 입력란을 비운 뒤에도 확정 글자가 들어왔다. `keydown`을

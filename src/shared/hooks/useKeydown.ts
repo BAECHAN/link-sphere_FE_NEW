@@ -47,6 +47,7 @@ function isInputFocused(event: KeyboardEvent): boolean {
 
   // document.activeElement가 입력 필드인지 확인
   const activeElement = document.activeElement;
+
   if (activeElement && isInputElement(activeElement)) {
     return true;
   }
@@ -103,6 +104,7 @@ export function useKeydown(
     };
 
     window.addEventListener('keydown', handleKeyDown);
+
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };

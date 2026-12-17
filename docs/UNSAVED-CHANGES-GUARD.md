@@ -272,10 +272,10 @@ X·뒤로가기는 모두 머무르기다. 색·자리·포커스는
 - **어떻게 돌아가나**: 버튼은 폼이 언마운트된 뒤 눌린다. 그래서 컴포넌트 밖 이동인 `NavigationService.navigate`로 그
   폼 경로에 가고, 되살릴 입력은 `location.state`에 싣는다(선례: 가입 화면이 로그인 화면에 이메일을 넘기는
   `useLogin.ts`). 되살릴 값은 `handleSubmit`이 주는 값이 아니라 제출 때 받아 둔 `form.getValues()`다
-  (`useCreatePost.ts:162`). zod가 `categoryIds`를 숫자로 바꿔(`post.schema.ts:21`) 폼 값과 모양이 다르기 때문이다.
+  (`useCreatePost.ts:177`). zod가 `categoryIds`를 숫자로 바꿔(`post.schema.ts:21`) 폼 값과 모양이 다르기 때문이다.
 - **비밀번호는 되살리지 않는다**(사용자 결정): `location.state`는 브라우저 방문 기록(`history.state`)에 저장돼
   새로고침·뒤로가기 뒤에도 남는다. 가입은 닉네임·이메일만 싣는다.
-- **폼이 비어 있을 때만 되살린다**: 같은 경로 이동은 이 가드가 막지 않는다(`useUnsavedChangesGuard.ts:36`). 그래서 새로
+- **폼이 비어 있을 때만 되살린다**: 같은 경로 이동은 이 가드가 막지 않는다(`useUnsavedChangesGuard.ts:38`). 그래서 새로
   입력하던 걸 덮으면 확인 없이 사라진다. 비어 있지 않으면 버튼은 토스트만 닫는다(§11).
 - **되살린 입력은 작성 중(dirty)이다**: `reset(values, { keepDefaultValues: true })`로 기본값은 두고 값만 넣는다.
   그래서 되살린 뒤 다시 떠나려 하면 평소 모달이 뜬다.
@@ -293,7 +293,7 @@ X·뒤로가기는 모두 머무르기다. 색·자리·포커스는
   `fillEmailArrivedOnSamePage`가 새로 실려 온 이메일을 칸에 넣는다(입력 중이면 덮지 않음, §10).
 - **쌓이지 않는다**: 토스트 id가 `left-page-failure:<이탈 가드 키>`다(가입 `auth-signup`, 등록 `post-create`, 수정
   `post-update:<postId>`, 댓글 `comment-create:<postId>:<부모 댓글 id 또는 root>`·`comment-update:<commentId>`). 같은 폼에서 또 실패하면 이전 토스트를 바꾼다. 선례는 로그인 만료 토스트
-  (`showSessionExpiredToast`, `shared/utils/auth.util.ts:229`)로, 닫을 때까지 남고 버튼·닫기 X·고정 id를 쓴다.
+  (`showSessionExpiredToast`, `shared/utils/auth.util.ts:252`)로, 닫을 때까지 남고 버튼·닫기 X·고정 id를 쓴다.
 - **가입 실패 판정 위치**: 머물 때와 떠난 뒤를 나눠야 해서 `useCreateAccountMutation`의 `onError` 토스트를 없앴다.
   판정은 `SignUpUtil.resolveSubmitError`(`entities/auth/utils/auth.util.ts:133`)가 하고, `useSignUp`의 `catch`가
   머물렀으면 지금과 같은 4초 토스트를, 떠났으면 이 토스트를 띄운다(게시글 `PostUtil.resolveSubmitError` + 훅 `catch`
@@ -518,7 +518,7 @@ packages/ui/src/elements/dialog/alert-dialog/
 | 쓰던 글을 버리고 옮기는 새 경로    | 이동 전에 `clearAllUnsavedChanges()`를 부른다(§6, 선례 `useLeaveOnMemberChange.ts`·`useDelayedLogout.ts`·`AuthUtil.signOutForOtherAccount`) — 안 부르면 이 가드가 그 이동을 막는다                                                                                                                                                                             |
 | 떠난 뒤 실패 토스트 문구 변경      | 제목·가입 설명은 `TEXTS.messages.error.leftPageFailure`(`texts.ts:660`), 버튼은 `TEXTS.buttons`의 `signUpAgain`·`createPostAgain`·`updatePostAgain`(`texts.ts:83-86`). 게시글 설명은 `TEXTS.messages.error.postSubmit.*` 그대로다                                                                                                                              |
 | 떠난 뒤 실패 토스트 모양 변경      | 글자 모양은 `NoticeToast.tsx:8-12`의 `CLASS_NAMES`, 버튼·X 자리는 `toast-layout.ts:17-23`(버튼 달린 여러 줄 토스트 모두가 함께 바뀐다). sonner 자체 CSS를 덮으려면 `!`가 필요하다. 스토리 `NoticeToast.stories.tsx`의 `NoticeLeftPageFailure`로 경우 7개를 함께 본다                                                                                           |
-| 새 폼에 떠난 뒤 실패 토스트 붙이기 | 제출 전 `form.getValues()`를 받아 두고, `hasLeftPage()`면 `showNoticeToast`에 `variant: 'error'`, id `left-page-failure:<그 폼의 이탈 가드 키>`와 `NavigationService.navigate(폼 경로, { state })` 버튼을 넘긴다. 되살리기는 `useCreatePost.ts:118`의 `restoreSubmissionAfterLeftPageFailure`, 안내까지 내리기는 `:135`의 `revealRestoredSubmitError`를 본뜬다 |
+| 새 폼에 떠난 뒤 실패 토스트 붙이기 | 제출 전 `form.getValues()`를 받아 두고, `hasLeftPage()`면 `showNoticeToast`에 `variant: 'error'`, id `left-page-failure:<그 폼의 이탈 가드 키>`와 `NavigationService.navigate(폼 경로, { state })` 버튼을 넘긴다. 되살리기는 `useCreatePost.ts:131`의 `restoreSubmissionAfterLeftPageFailure`, 안내까지 내리기는 `:148`의 `revealRestoredSubmitError`를 본뜬다 |
 
 ## 9. 검증 결과
 

@@ -51,11 +51,13 @@ describe('VersionUtil.readEntryScriptSrc', () => {
 
   it('script 태그가 없으면 null이다', () => {
     const html = '<html><head><link rel="icon" href="/favicon.ico" /></head><body></body></html>';
+
     expect(VersionUtil.readEntryScriptSrc(parse(html))).toBeNull();
   });
 
   it('type="module"이 아닌 script만 있으면 null이다', () => {
     const html = '<html><head><script src="/legacy.js"></script></head><body></body></html>';
+
     expect(VersionUtil.readEntryScriptSrc(parse(html))).toBeNull();
   });
 });

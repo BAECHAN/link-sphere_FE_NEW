@@ -51,12 +51,15 @@ async function mockWorstCasePosts(page: Page, total: number): Promise<void> {
 async function expectNoFooterWrap(page: Page): Promise<void> {
   const wrapped = await page.evaluate(() => {
     const footers = Array.from(document.querySelectorAll('[data-slot="card-footer"]'));
+
     return footers
       .map((footer) => {
         const centers = Array.from(footer.children).map((child) => {
           const el = child as HTMLElement;
+
           return el.offsetTop + el.offsetHeight / 2;
         });
+
         return Math.max(...centers) - Math.min(...centers);
       })
       .filter((spread) => spread > 1);
@@ -72,12 +75,15 @@ async function countTopRowColumns(page: Page): Promise<number> {
     const grids = Array.from(
       document.querySelectorAll<HTMLElement>('[style*="grid-template-columns"]')
     );
+
     if (grids.length === 0) {
       return 0;
     }
+
     const topmost = grids.reduce((a, b) =>
       a.getBoundingClientRect().top <= b.getBoundingClientRect().top ? a : b
     );
+
     return getComputedStyle(topmost).gridTemplateColumns.split(' ').filter(Boolean).length;
   });
 }
@@ -169,10 +175,12 @@ test.describe('PostCard 푸터 줄바꿈 방지 - 피드', () => {
     // 같은 이유) - scrollIntoViewIfNeeded는 이미 DOM에 있는 요소에만 쓸 수 있어 먼저 나타날
     // 때까지 반복 스크롤한다.
     const target = page.getByRole('link', { name: footerPostTitle(20) });
+
     await expect
       .poll(
         async () => {
           await page.evaluate(() => window.scrollBy(0, window.innerHeight));
+
           return target.count();
         },
         { timeout: 30_000, intervals: [300] }

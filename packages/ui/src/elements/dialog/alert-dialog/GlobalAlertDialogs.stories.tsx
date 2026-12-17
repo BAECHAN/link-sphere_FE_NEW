@@ -16,6 +16,7 @@ type Story = StoryObj<typeof meta>;
 
 function AlertDemo() {
   const { openAlert } = useAlertDialog();
+
   return (
     <div className="flex flex-col gap-3">
       <GlobalAlertDialogs />
@@ -52,6 +53,7 @@ export const Default: Story = {
 // 검은색·오른쪽이고 호출부가 바꿀 수 없다(docs/FE-ARCHITECTURE.md §10, docs/DECISIONS.md 2026-11-19).
 function ConfirmDemo() {
   const { openConfirm } = useAlertDialog();
+
   return (
     <div className="flex flex-col gap-3">
       <GlobalAlertDialogs />
@@ -90,9 +92,11 @@ export const Confirm: Story = {
 
     // 채움 색은 값을 적지 않고 의미 색 변수(bg.brand-solid)에서 읽는다 - 테마가 바뀌어도 "어느 쪽이 채움인가"만 본다
     const probe = document.createElement('div');
+
     probe.style.backgroundColor = 'var(--bui-color-bg-brand-solid)';
     document.body.append(probe);
     const filledColor = getComputedStyle(probe).backgroundColor;
+
     probe.remove();
 
     await expect(getComputedStyle(confirmButton).backgroundColor).toBe(filledColor);
@@ -103,6 +107,7 @@ export const Confirm: Story = {
 
 function MultipleAlertDialogsDemo() {
   const { openAlert, openConfirm } = useAlertDialog();
+
   return (
     <div className="flex flex-wrap gap-3">
       <GlobalAlertDialogs />

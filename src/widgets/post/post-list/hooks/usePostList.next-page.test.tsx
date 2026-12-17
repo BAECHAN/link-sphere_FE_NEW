@@ -37,6 +37,7 @@ function mockPostListPages(status: number) {
   server.use(
     http.get(url(API_ENDPOINTS.post.base), async ({ request }) => {
       const page = new URL(request.url).searchParams.get('cursor') ? 1 : 0;
+
       requests.push(page);
       // 실제 네트워크처럼 왕복 시간을 둔다 - 없으면 '요청 중'과 '실패'가 한 번의 알림으로 합쳐져 렌더가 그 사이를 못 본다
       await delay(30);
@@ -74,6 +75,7 @@ function mockPostListPages(status: number) {
     },
     holdFirstPage: () => {
       let release = () => {};
+
       firstPageGate = new Promise<void>((resolve) => {
         release = resolve;
       });
@@ -142,6 +144,7 @@ describe('usePostList — 다음 페이지 실패', () => {
     renderPostList();
 
     const retryButton = await screen.findByRole('button', { name: 'retry' });
+
     pages.recoverNextPage();
     await user.click(retryButton);
 
@@ -160,6 +163,7 @@ describe('usePostList — 다음 페이지 실패', () => {
     await screen.findByRole('button', { name: 'retry' });
     pages.recoverNextPage();
     const releaseFirstPage = pages.holdFirstPage();
+
     act(() => {
       void queryClient.refetchQueries();
     });

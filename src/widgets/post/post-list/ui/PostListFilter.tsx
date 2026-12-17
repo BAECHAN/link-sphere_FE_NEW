@@ -31,6 +31,7 @@ export function PostListFilter() {
       >
         {categoryOptionList.map((category) => {
           const isSelected = selectedCategories.has(category.label);
+
           return (
             <FilterChip
               key={category.value}

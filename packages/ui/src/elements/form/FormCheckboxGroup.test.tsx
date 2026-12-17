@@ -48,6 +48,7 @@ describe('FormCheckboxGroup', () => {
 
   it('검증에 걸리면 오류 글이 묶음의 설명이 되고 첫 항목으로 초점이 간다', async () => {
     const user = userEvent.setup();
+
     renderWithUiTexts(<Harness label="topics-label" />);
 
     await user.click(screen.getByRole('button', { name: 'submit' }));

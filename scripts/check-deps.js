@@ -13,6 +13,7 @@ for (const violation of summary.violations) {
   const target = violation.to.startsWith('node_modules/')
     ? (violation.unresolvedTo ?? violation.to)
     : violation.to;
+
   console.error(`✖ ${violation.rule.name}: ${violation.from} → ${target}`);
 }
 

@@ -48,12 +48,14 @@ export const authApi = {
     const response = await specClient.post<'/auth/signup', Account>('/auth/signup', {
       body: { nickname: payload.nickname, email: payload.email, password: payload.password },
     });
+
     return response;
   },
 
   /** 이메일 가용성 사전 조회. 가입 화면(비로그인) 전용 - fail-open 여부는 호출부에서 결정한다. */
   checkEmailAvailability: async (email: string): Promise<boolean> => {
     const response = await specClient.get('/auth/email-availability', { query: { email } });
+
     return response.available;
   },
 
@@ -86,6 +88,7 @@ export const authApi = {
     const response = await specClient.patch('/auth/account/password', {
       body: { currentPassword: payload.currentPassword, newPassword: payload.newPassword },
     });
+
     return response;
   },
 

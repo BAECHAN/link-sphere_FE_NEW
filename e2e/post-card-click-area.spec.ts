@@ -55,6 +55,7 @@ test.describe('PostCard 클릭 영역 — 카드 전체가 상세 진입, 내부
   test('카드 안의 모든 버튼·링크는 stretched link에 가려지지 않는다', async ({ page }) => {
     await page.goto('/post');
     const titleLink = page.getByRole('link', { name: mockPost.title });
+
     await expect(titleLink).toBeVisible();
 
     // 각 인터랙티브 요소의 중심점에서 실제로 이벤트를 받는 요소가 그 요소 자신(또는 자손)인지
@@ -109,6 +110,7 @@ test.describe('PostCard 클릭 영역 — 카드 전체가 상세 진입, 내부
     const thumbnailLink = page.locator(`a[href="${mockPost.url}"]`);
 
     const [popup] = await Promise.all([page.waitForEvent('popup'), thumbnailLink.click()]);
+
     await popup.close();
 
     await expect(page).toHaveURL(/\/post$/);
@@ -117,6 +119,7 @@ test.describe('PostCard 클릭 영역 — 카드 전체가 상세 진입, 내부
   test('상세 페이지의 카드는 설명을 눌러도 이동하지 않는다', async ({ page }) => {
     await page.goto(`/post/${mockPost.id}`);
     const description = page.getByText(mockPost.description!);
+
     await expect(description).toBeVisible();
 
     // 상세에서는 stretched link를 끈다(isDetail) — 제목 링크가 여백을 덮지 않아야 한다.
@@ -159,6 +162,7 @@ test.describe('PostCard 카테고리 칩 — 피드 카테고리 필터(교체)'
         new URL(req.url()).pathname === '/api/post' &&
         new URL(req.url()).searchParams.get('category') === category.name
     );
+
     await page.getByRole('button', { name: categoryButtonName }).click();
 
     await filteredListRequest;

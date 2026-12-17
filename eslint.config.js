@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import stylisticPlugin from '@stylistic/eslint-plugin';
 import { defaultConditionNames } from 'eslint-import-resolver-typescript';
 import tseslint from 'typescript-eslint';
 import importPlugin from 'eslint-plugin-import';
@@ -28,6 +29,9 @@ import { APP_ONLY_UI_FILES, noAppImportInGenericUiRule } from './scripts/lib/ui-
 // 파일명 약어 허용 목록
 // PascalCase 규칙에서 예외로 처리할 약어들
 const ALLOWED_ACRONYMS = ['UI']; // UI: User Interface
+
+// 빈 줄 규칙(@stylistic/padding-line-between-statements)이 앞뒤를 띄우는 제어문
+const CONTROL_BLOCKS = ['if', 'for', 'while', 'do', 'switch', 'try'];
 
 // date.util.ts(dayjs 구현 자체)와 테스트 파일에는 날짜 규칙을 적용하지 않는다 — ESLint
 // flat config는 같은 rule key가 겹치는 files에 다시 나오면 배열을 병합하지 않고 통째로
@@ -644,6 +648,26 @@ export default [
       '**/next-env.d.ts',
     ],
   },
+
+  // ============================================================
+  // [필수] 논리 그룹 사이 빈 줄 - 제어문 앞뒤, return 앞, 변수 선언 묶음 뒤
+  // 이유: Prettier는 있는 빈 줄을 유지만 하고 새로 넣지 않는다. --fix가 채우므로 커밋하면 lint-staged가 자동으로 넣는다.
+  // 주의: files를 적지 않아 ESLint가 검사하는 모든 JS·TS에 걸린다. 뒤에 적은 항목이 앞 항목을 이긴다.
+  //       ESLint에 내장된 같은 이름의 규칙은 폐기 예정(11에서 삭제)이라 쓰지 않는다.
+  // ============================================================
+  {
+    plugins: { '@stylistic': stylisticPlugin },
+    rules: {
+      '@stylistic/padding-line-between-statements': [
+        'error',
+        { blankLine: 'always', prev: ['const', 'let'], next: '*' },
+        { blankLine: 'any', prev: ['const', 'let'], next: ['const', 'let'] },
+        { blankLine: 'always', prev: '*', next: [...CONTROL_BLOCKS, 'return'] },
+        { blankLine: 'always', prev: CONTROL_BLOCKS, next: '*' },
+      ],
+    },
+  },
+
   // 공용 UI 패키지(packages/ui/src)는 옮기기 전 자리(src/shared/…)에 걸리던 블록에 모두 함께 적는다 - 옮긴 파일이
   // 같은 규칙을 받는지는 2026-11-20 분리 리허설에서 --print-config로 비교했다(docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5).
   // 타입 정보는 이 블록 바로 뒤의 블록이 패키지 tsconfig로 바꿔 읽는다
@@ -810,6 +834,7 @@ export default [
               return {
                 ImportDeclaration(node) {
                   const importPath = node.source.value;
+
                   if (typeof importPath !== 'string') return;
 
                   if (importPath.startsWith('./') || importPath.startsWith('../')) {
@@ -835,9 +860,11 @@ export default [
               return {
                 ImportDeclaration(node) {
                   const importPath = node.source.value;
+
                   if (importPath !== 'sonner') return;
 
                   const filename = context.getFilename().replace(/\\/g, '/');
+
                   // 토스트 래퍼(패키지)와 앱에 남은 토스트 함수(NoticeToast)·테스트
                   if (TOAST_MODULE_DIRS.some((dir) => filename.includes(dir))) return;
 
@@ -964,7 +991,9 @@ export default [
                   if (node.name.type !== 'JSXIdentifier') {
                     return;
                   }
+
                   const tag = node.name.name;
+
                   if (!NON_INTERACTIVE_TAGS.has(tag) && !isIconComponent(tag)) {
                     return;
                   }
@@ -972,6 +1001,7 @@ export default [
                   const hasOnClick = node.attributes.some(
                     (attr) => attr.type === 'JSXAttribute' && attr.name?.name === 'onClick'
                   );
+
                   if (!hasOnClick) {
                     return;
                   }
@@ -982,6 +1012,7 @@ export default [
                   const isAriaHiddenTrue =
                     ariaHiddenAttr?.value?.type === 'Literal' &&
                     ariaHiddenAttr.value.value === 'true';
+
                   if (isAriaHiddenTrue) {
                     return;
                   }
@@ -989,11 +1020,13 @@ export default [
                   const roleAttr = node.attributes.find(
                     (attr) => attr.type === 'JSXAttribute' && attr.name?.name === 'role'
                   );
+
                   if (roleAttr) {
                     // role이 문자열 리터럴이 아니면(동적 계산 등) 판단할 수 없으니 통과시킨다
                     if (roleAttr.value?.type !== 'Literal') {
                       return;
                     }
+
                     if (INTERACTIVE_ROLES.has(roleAttr.value.value)) {
                       return;
                     }
@@ -1081,6 +1114,7 @@ export default [
                   const nameWithoutExt = basename.replace(/\.(ts|tsx|js|jsx)$/, '');
                   // 비-ASCII 문자 검사 (한글, 한자, 일본어 등)
                   const nonAsciiRegex = /[^\x00-\x7F]/;
+
                   if (nonAsciiRegex.test(nameWithoutExt)) {
                     context.report({
                       node,
@@ -1217,6 +1251,7 @@ export default [
                       messageId: 'missingTitle',
                       data: { expected },
                     });
+
                     return;
                   }
 

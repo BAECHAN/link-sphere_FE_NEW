@@ -63,6 +63,7 @@ function main() {
   // (/api)로만 호출하므로 이 문제가 없다 - Lighthouse job에서만 건너뛴다.
   if (process.env.SKIP_CSP_INJECTION === '1') {
     console.log('[inject-csp] SKIP_CSP_INJECTION=1 - CSP 주입을 건너뜁니다');
+
     return;
   }
 

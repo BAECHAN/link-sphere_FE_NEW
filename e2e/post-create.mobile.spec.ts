@@ -50,6 +50,7 @@ test.describe('게시글 등록 — 모바일 등록 바', () => {
     await page.goto('/post/submit');
     // URL 필드는 필수 표시(*)가 붙어 접근 가능한 이름이 "URL*"가 된다 - 앞부분만 고정해서 매칭한다.
     const urlInput = page.getByLabel(/^URL/);
+
     await expect(urlInput).toBeFocused();
 
     await page.evaluate((text) => navigator.clipboard.writeText(text), NEW_URL);
@@ -71,6 +72,7 @@ test.describe('게시글 등록 — 모바일 등록 바', () => {
   }) => {
     await page.goto('/post/submit');
     const urlInput = page.getByLabel(/^URL/);
+
     await expect(urlInput).toBeFocused();
 
     // 화면 키보드(IME)가 글자를 확정해 넣는 경로를 흉내 낸다 - input 이벤트가 insertFromPaste가 아니라 insertText로 온다
@@ -87,6 +89,7 @@ test.describe('게시글 등록 — 모바일 등록 바', () => {
         if (route.request().method() === 'POST') {
           return route.fulfill({ json: wrapResponse(NEW_POST) });
         }
+
         return route.fulfill({ json: wrapResponse(mockPostListResponse) });
       }
     );
@@ -94,16 +97,19 @@ test.describe('게시글 등록 — 모바일 등록 바', () => {
     await page.goto('/post/submit');
     // URL 필드는 필수 표시(*)가 붙어 접근 가능한 이름이 "URL*"가 된다 - 앞부분만 고정해서 매칭한다.
     const urlInput = page.getByLabel(/^URL/);
+
     await urlInput.fill(NEW_URL);
 
     const created = page.waitForResponse(
       (res) => new URL(res.url()).pathname === '/api/post' && res.request().method() === 'POST'
     );
+
     // 폼 안 submit 타입 버튼이 하나뿐이라 Enter로 암묵적 제출이 일어난다
     // (enterKeyHint="send"는 키보드 라벨만 바꾸고 이 동작 자체는 원래도 됐다).
     await urlInput.press('Enter');
 
     const createdRequestBody = (await created).request().postDataJSON();
+
     expect(createdRequestBody.url).toBe(NEW_URL);
   });
 });

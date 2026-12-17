@@ -51,6 +51,7 @@ function mockPostList(failingCategories: Set<string>, requestedCategories: strin
   server.use(
     http.get(url(API_ENDPOINTS.post.base), ({ request }) => {
       const category = new URL(request.url).searchParams.get('category') ?? '';
+
       requestedCategories.push(category);
 
       if (failingCategories.has(category)) {
@@ -115,6 +116,7 @@ describe('PostList — 목록 조회 실패 후 복구', () => {
     await screen.findByText(TEXTS.messages.info.noPosts);
 
     const chip = await screen.findByRole('button', { name: '@백엔드' });
+
     await user.click(chip);
     await screen.findByText(TEXTS.messages.error.fetchPosts);
 
@@ -128,6 +130,7 @@ describe('PostList — 목록 조회 실패 후 복구', () => {
   it('실패했던 조건을 나중에 다시 고르면 캐시된 에러를 띄우지 않고 다시 요청한다', async () => {
     const failingCategories = new Set(['백엔드']);
     const requestedCategories: string[] = [];
+
     mockPostList(failingCategories, requestedCategories);
     const user = userEvent.setup();
 
@@ -135,6 +138,7 @@ describe('PostList — 목록 조회 실패 후 복구', () => {
     await screen.findByText(TEXTS.messages.info.noPosts);
 
     const chip = await screen.findByRole('button', { name: '@백엔드' });
+
     await user.click(chip);
     await screen.findByText(TEXTS.messages.error.fetchPosts);
 
@@ -159,9 +163,11 @@ describe('PostList — 목록 조회 실패 후 복구', () => {
   it('실패한 뒤 봇 글 숨기기를 바꾸면 실패한 조건을 다시 요청하지 않고 새 조건으로 목록을 그린다', async () => {
     useHideBotsStore.setState({ hideBots: false });
     const requestedFilters: string[] = [];
+
     server.use(
       http.get(url(API_ENDPOINTS.post.base), ({ request }) => {
         const filter = new URL(request.url).searchParams.get('filter') ?? '';
+
         requestedFilters.push(filter);
 
         if (!filter.includes('excludeBots')) {
@@ -385,6 +391,7 @@ describe('PostList — 좋아요 필터가 최근 좋아요만 봤을 때의 안
 
   it('서버가 likedFilterLimit을 주면 목록 위에 안내를 띄우고, 필터를 끄면 걷는다', async () => {
     const user = userEvent.setup();
+
     mockLikedLimit(mockPostListResponse.content);
     renderFeed();
 
@@ -401,6 +408,7 @@ describe('PostList — 좋아요 필터가 최근 좋아요만 봤을 때의 안
 
   it('결과가 없을 때도 빈 목록 안내와 함께 띄운다', async () => {
     const user = userEvent.setup();
+
     mockLikedLimit([]);
     renderFeed();
 
@@ -454,6 +462,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
 
   it('목록 대신 로그인 안내를 띄우고 목록을 요청하지 않는다', async () => {
     const requestedFilters: (string | null)[] = [];
+
     mockRecordedPostList(requestedFilters);
 
     renderList('/?filter=isMyPosts');
@@ -469,6 +478,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
 
   it('주소의 필터 값 앞뒤에 공백이 있어도 로그인 전용으로 본다', async () => {
     const requestedFilters: (string | null)[] = [];
+
     mockRecordedPostList(requestedFilters);
 
     renderList(`/?filter=${encodeURIComponent(' isPrivate')}`);
@@ -497,6 +507,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
 
   it('안내가 떠 있는 채 로그인하면 그 조건으로 목록을 요청해 그린다', async () => {
     const requestedFilters: (string | null)[] = [];
+
     mockRecordedPostList(requestedFilters);
 
     renderList('/?filter=isMyPosts');
@@ -513,6 +524,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
 
   it('로그인 상태면 안내 없이 그 조건으로 목록을 요청한다', async () => {
     const requestedFilters: (string | null)[] = [];
+
     mockRecordedPostList(requestedFilters);
     useAuthStore.getState().setAuth('token');
 
@@ -525,6 +537,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
 
   it('로그인 전용이 아닌 조건만 있으면 로그아웃 상태에서도 목록을 그린다', async () => {
     const requestedFilters: (string | null)[] = [];
+
     mockRecordedPostList(requestedFilters);
 
     renderList(`/?q=${encodeURIComponent('리액트')}`);

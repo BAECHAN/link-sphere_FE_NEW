@@ -44,6 +44,7 @@ function createGate(): Gate {
       resolve();
     },
   };
+
   return gate;
 }
 
@@ -53,11 +54,13 @@ function createGateRegistry() {
 
   function getGate(key: string): Gate {
     let gate = byKey.get(key);
+
     if (!gate) {
       gate = createGate();
       byKey.set(key, gate);
       inOrder.push(gate);
     }
+
     return gate;
   }
 
@@ -106,6 +109,7 @@ async function waitForGateCount(gates: Gate[], count: number) {
 
 function LocationSearchProbe() {
   const location = useLocation();
+
   return <div data-testid="location-search">{location.search}</div>;
 }
 
@@ -120,6 +124,7 @@ const TEST_GRID: CardGridSpec = {
 
 function PostListProbe() {
   const { posts } = usePostList(TEST_GRID);
+
   return <div data-testid="post-count">{posts.length}</div>;
 }
 
@@ -215,6 +220,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
 
   it('시나리오 A: 로딩 중 다른 필터를 연속 클릭해도 둘 다 누적된다', async () => {
     const { getGate, inOrder } = createGateRegistry();
+
     mockGatedPostList(getGate);
     const user = userEvent.setup();
 
@@ -235,12 +241,14 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
 
     await waitFor(() => {
       const search = screen.getByTestId('location-search').textContent ?? '';
+
       expect(decodeURIComponent(search)).toContain('filter=isBookmarked,isMyPosts');
     });
   });
 
   it('시나리오 B: 로딩 중 카테고리 칩과 범위 필터 칩을 연속 클릭해도 둘 다 살아남는다', async () => {
     const { getGate, inOrder } = createGateRegistry();
+
     mockGatedPostList(getGate);
     const user = userEvent.setup();
 
@@ -262,6 +270,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
     await waitFor(() => {
       const search = screen.getByTestId('location-search').textContent ?? '';
       const decoded = decodeURIComponent(search);
+
       expect(decoded).toContain('q=@백엔드');
       expect(decoded).toContain('filter=isBookmarked');
     });
@@ -276,6 +285,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
     // 남게 한다(Navbar.test.tsx의 같은 꼴 테스트와 같은 이유, 2026-11-26)
     vi.useFakeTimers({ toFake: ['Date'] });
     const { getGate, inOrder } = createGateRegistry();
+
     mockGatedPostList(getGate);
     const user = userEvent.setup();
 
@@ -300,6 +310,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
 
   it('시나리오 C-2: 충분한 시간(400ms) 뒤 같은 필터를 재클릭하면 정상적으로 취소된다', async () => {
     const { getGate, inOrder } = createGateRegistry();
+
     mockGatedPostList(getGate);
     const user = userEvent.setup();
 
@@ -329,6 +340,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
 
   it('시나리오 D: 초기화 직후 로딩 중에 다른 칩을 클릭해도 지운 필터가 되살아나지 않는다', async () => {
     const { getGate, inOrder } = createGateRegistry();
+
     mockGatedPostList(getGate);
     const user = userEvent.setup();
 
@@ -347,6 +359,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
 
     await waitFor(() => {
       const search = screen.getByTestId('location-search').textContent ?? '';
+
       expect(decodeURIComponent(search)).toContain('filter=isMyPosts');
       expect(search).not.toContain('isBookmarked');
     });
@@ -375,6 +388,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
       )
     );
     const { getGate, inOrder } = createGateRegistry();
+
     mockGatedPostList(getGate);
     const user = userEvent.setup();
 
@@ -406,15 +420,18 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
 
   it('시나리오 F: 로딩 중 뒤로가기를 하면 칩이 꺼지고, 다음 조작에 취소한 필터가 되살아나지 않는다', async () => {
     const { getGate, inOrder } = createGateRegistry();
+
     mockGatedPostList(getGate);
     const user = userEvent.setup();
 
     const router = renderPostListWithDataRouter('/');
+
     await waitForGateCount(inOrder, 1);
     await releaseAllGates(inOrder);
     await screen.findByTestId('post-count');
 
     const bookmarkChip = screen.getByRole('button', { name: TEXTS.buttons.bookmarkOnly });
+
     await user.click(bookmarkChip);
     await waitForGateCount(inOrder, 2);
     expect(bookmarkChip).toHaveClass('bg-bg-warning-solid');
@@ -438,15 +455,18 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
 
   it('시나리오 F-2: 로딩 중 뒤로가기를 하면 라벨 칩도 꺼지고 검색어가 남지 않는다', async () => {
     const { getGate, inOrder } = createGateRegistry();
+
     mockGatedPostList(getGate);
     const user = userEvent.setup();
 
     const router = renderPostListWithDataRouter('/');
+
     await waitForGateCount(inOrder, 1);
     await releaseAllGates(inOrder);
     await screen.findByTestId('post-count');
 
     const backendChip = await screen.findByRole('button', { name: '@백엔드' });
+
     await user.click(backendChip);
     await waitForGateCount(inOrder, 2);
     expect(backendChip).toHaveClass('bg-bg-brand-solid');
@@ -493,15 +513,18 @@ describe('usePostList — 로그아웃 상태에서 누른 범위 칩을 로그�
 
   it('시나리오 G: 재개하면 목록 응답 전에 칩이 켜지고, 이어 누른 칩도 함께 쌓인다', async () => {
     const { getGate, inOrder } = createGateRegistry();
+
     mockGatedPostList(getGate);
     const user = userEvent.setup();
 
     const router = renderPostListWithDataRouter('/', <LoginDialogLogic />);
+
     await waitForGateCount(inOrder, 1);
     await releaseAllGates(inOrder);
     await screen.findByTestId('post-count');
 
     const myPostsChip = screen.getByRole('button', { name: TEXTS.buttons.myPosts });
+
     await user.click(myPostsChip);
 
     // 로그인 창만 열린다 - 칩도 주소도 그대로이고 목록을 새로 요청하지 않는다
@@ -528,21 +551,25 @@ describe('usePostList — 로그아웃 상태에서 누른 범위 칩을 로그�
 
   it('시나리오 H: 라벨 칩의 응답을 기다리는 중에 범위 칩을 누르고 로그인해도 라벨이 주소에 남는다', async () => {
     const { getGate, inOrder } = createGateRegistry();
+
     mockGatedPostList(getGate);
     const user = userEvent.setup();
 
     const router = renderPostListWithDataRouter('/', <LoginDialogLogic />);
+
     await waitForGateCount(inOrder, 1);
     await releaseAllGates(inOrder);
     await screen.findByTestId('post-count');
 
     const backendChip = await screen.findByRole('button', { name: '@백엔드' });
+
     await user.click(backendChip);
     await waitForGateCount(inOrder, 2);
     // 아직 release 전 — 라우터는 라벨이 붙은 주소에 가 있지만 커밋된 주소는 그대로다
     expect(readCommittedParams().get('q')).toBeNull();
 
     const myPostsChip = screen.getByRole('button', { name: TEXTS.buttons.myPosts });
+
     await user.click(myPostsChip);
     await waitFor(() => expect(isLoginDialogOpen(router)).toBe(true));
 

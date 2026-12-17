@@ -42,31 +42,39 @@ function resolveAccountUpdateErrorMessage(error: unknown): string {
       ErrorUtil.resolveImageUploadMessage(error, 'save') ?? TEXTS.messages.error.accountUpdateFailed
     );
   }
+
   if (ErrorUtil.isOutcomeUnknown(error)) {
     return TEXTS.messages.error.outcomeUnknown;
   }
+
   if (error instanceof ApiError) {
     if (error.status === 409) {
       return TEXTS.messages.error.nicknameDuplicate;
     }
+
     if (error.status === 429) {
       return TEXTS.messages.error.rateLimited;
     }
+
     // 데모 계정처럼 프로필 수정 권한이 없는 역할(BE MemberRole)
     if (error.code === SERVER_ERROR_CODE.ACCESS_DENIED) {
       return TEXTS.messages.error.accessDenied;
     }
+
     return TEXTS.messages.error.accountUpdateFailed;
   }
+
   if (error instanceof UserFacingError) {
     return error.message;
   }
+
   return TEXTS.messages.error.accountUpdateFailed;
 }
 
 export const useFetchAccountQuery = (options?: { enabled?: boolean }) => {
   // 비로그인 상태에선 계정 조회를 하지 않는다 (401 → 전역 로그인 리다이렉트 방지)
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
   return useQuery({
     queryKey: accountKeys.root,
     queryFn: () => accountApi.fetchAccount(),
@@ -97,6 +105,7 @@ export const useUpdateAccountMutation = () => {
     onMutate: async (payload) => {
       await queryClient.cancelQueries({ queryKey: accountKeys.root });
       const previous = queryClient.getQueryData<Account>(accountKeys.root);
+
       if (previous) {
         queryClient.setQueryData<Account>(accountKeys.root, {
           ...previous,
@@ -105,12 +114,14 @@ export const useUpdateAccountMutation = () => {
           image: payload.previewUrl ?? payload.image ?? undefined,
         });
       }
+
       return { previous };
     },
     onSuccess: (data, variables) => {
       // 서버 응답(실제 업로드 URL 등)으로 캐시를 치환한다 - invalidate 재조회 없이 바로 반영
       queryClient.setQueryData<Account>(accountKeys.root, data);
       handleAccountUpdateSuccess(queryClient);
+
       if (variables.previewUrl) {
         URL.revokeObjectURL(variables.previewUrl);
       }

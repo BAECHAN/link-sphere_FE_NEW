@@ -126,6 +126,7 @@ export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommen
   function clearingFailure<Args extends unknown[], Result>(handler: (...args: Args) => Result) {
     return (...args: Args): Result => {
       setFailureMessage(null);
+
       return handler(...args);
     };
   }
@@ -158,6 +159,7 @@ export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommen
 
     if (submitError) {
       toast.error(submitError);
+
       return;
     }
 

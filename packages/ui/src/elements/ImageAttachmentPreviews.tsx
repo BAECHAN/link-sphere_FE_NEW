@@ -37,6 +37,7 @@ export function ImageAttachmentPreviews({
   useEffect(
     function focusNextRemoveButton() {
       const removedIndex = removedIndexRef.current;
+
       removedIndexRef.current = null;
 
       if (removedIndex === null || document.activeElement !== document.body) {
@@ -44,6 +45,7 @@ export function ImageAttachmentPreviews({
       }
 
       const removeButtons = listRef.current?.querySelectorAll('button');
+
       removeButtons?.[Math.min(removedIndex, removeButtons.length - 1)]?.focus();
     },
     // 배열이 아니라 장수로 본다 - 쓰는 쪽이 그릴 때마다 새 배열을 넘기면 아직 빠지기 전에 돌아 버린다

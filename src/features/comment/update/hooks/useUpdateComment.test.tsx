@@ -109,6 +109,7 @@ describe('useUpdateComment', () => {
     );
 
     const overLong = '가'.repeat(Math.ceil(MAX_COMMENT_CONTENT_BYTES / 3) + 1);
+
     act(() => {
       result.current.form.setValue('content', overLong, { shouldDirty: true });
     });
@@ -135,9 +136,11 @@ describe('useUpdateComment', () => {
     const text = `설명\n\`\`\`\n${attachedUrl.replace('a.png', 'in-code.png')}\n\`\`\`\n끝`;
     const comment = { ...mockComment, content: `${text}\n\n${attachedUrl}` };
     let requestBody: unknown;
+
     server.use(
       http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), async ({ request }) => {
         requestBody = await request.json();
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: mockComment, timestamp: new Date().toISOString() },
           { status: 200 }
@@ -183,9 +186,11 @@ describe('useUpdateComment', () => {
 
   it('본문이 상한을 넘은 채 제출을 시도하면 요청을 보내지 않고 안내 토스트를 띄운다', async () => {
     let requested = false;
+
     server.use(
       http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), () => {
         requested = true;
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: mockComment, timestamp: new Date().toISOString() },
           { status: 200 }
@@ -200,6 +205,7 @@ describe('useUpdateComment', () => {
     );
 
     const overLong = '가'.repeat(Math.ceil(MAX_COMMENT_CONTENT_BYTES / 3) + 1);
+
     act(() => {
       result.current.form.setValue('content', overLong, { shouldDirty: true });
     });
@@ -217,12 +223,15 @@ describe('useUpdateComment', () => {
     // content 원본 바이트 체크(MAX_COMMENT_CONTENT_BYTES)는 통과해도 실제 전송 바이트는
     // 훨씬 커진다. 앞에 문자 하나를 둬서 trim()이 빈 문자열로 만들지 않게 한다.
     const content = `x${'\n'.repeat(5999)}`;
+
     expect(getUtf8ByteLength(content)).toBeLessThanOrEqual(MAX_COMMENT_CONTENT_BYTES);
 
     let requested = false;
+
     server.use(
       http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), () => {
         requested = true;
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: mockComment, timestamp: new Date().toISOString() },
           { status: 200 }
@@ -350,11 +359,13 @@ describe('useUpdateComment', () => {
 
   it('저장 도중 수정 폼이 닫히면 고친 내용이 남지 않으니 닫을 때까지 남는 토스트로 알린다', async () => {
     let respond: (() => void) | null = null;
+
     server.use(
       http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), async () => {
         await new Promise<void>((resolve) => {
           respond = resolve;
         });
+
         return HttpResponse.json({}, { status: 500 });
       })
     );
@@ -389,11 +400,13 @@ describe('useUpdateComment', () => {
   it('폼을 닫은 뒤 응답을 끝내 못 받으면 실패라고 단정하지 않는 제목으로 알린다', async () => {
     const queryClient = createTestQueryClient();
     let respond: (() => void) | null = null;
+
     server.use(
       http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), async () => {
         await new Promise<void>((resolve) => {
           respond = resolve;
         });
+
         return HttpResponse.error();
       })
     );
@@ -432,9 +445,11 @@ describe('useUpdateComment', () => {
     // 로그인 창을 닫고 그대로 누른 경우 - 댓글·답글 등록과 같은 창이 다시 뜨고, 고친 내용은 그대로 남는다
     const dialogSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
     let requestCount = 0;
+
     server.use(
       http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), () => {
         requestCount += 1;
+
         return HttpResponse.json({ status: 200, message: 'ok', data: null });
       })
     );
@@ -471,6 +486,7 @@ describe('useUpdateComment', () => {
     // 만료 정리(AuthUtil.applySessionExpired)가 여는 로그인 창의 이동은 여기서 막는다
     const dialogSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
     const errorSpy = vi.spyOn(toast, 'error');
+
     errorSpy.mockClear();
     server.use(
       http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), () =>
@@ -523,8 +539,10 @@ describe('useUpdateComment', () => {
       const { result } = renderHook(() => useUpdateComment({ comment, postId: mockPost.id }), {
         wrapper: createWrapper(queryClient),
       });
+
       await waitFor(() => expect(queryClient.getQueryData(accountKeys.root)).toEqual(mockAccount));
       expect(result.current.imagePreviewUrls).toEqual([attachedUrl]);
+
       return result;
     }
 
@@ -533,9 +551,11 @@ describe('useUpdateComment', () => {
         rejected: { 'new.png': SERVER_ERROR_CODE.IMAGE_TOO_LARGE },
       });
       const patched = vi.fn();
+
       server.use(
         http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), () => {
           patched();
+
           return HttpResponse.json({}, { status: 500 });
         })
       );
@@ -572,6 +592,7 @@ describe('useUpdateComment', () => {
     it('저장하는 중에 취소하면 저장될 사진이라 지우지 않는다', async () => {
       const { remove } = mockUploadApi();
       const patched = vi.fn();
+
       server.use(
         http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), async () => {
           patched();
@@ -593,6 +614,7 @@ describe('useUpdateComment', () => {
 
     it('저장됐는지 모르는 사진은 취소해도 지우지 않는다', async () => {
       const { remove } = mockUploadApi();
+
       server.use(
         http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), () =>
           HttpResponse.json({}, { status: 504 })

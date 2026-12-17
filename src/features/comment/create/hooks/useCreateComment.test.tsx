@@ -46,7 +46,9 @@ async function renderLoggedIn(queryClient: QueryClient, options: { onSuccess?: (
   const { result } = renderHook(() => useCreateComment({ postId: POST_ID, ...options }), {
     wrapper: createWrapper(queryClient),
   });
+
   await waitFor(() => expect(queryClient.getQueryData(accountKeys.root)).toEqual(mockAccount));
+
   return result;
 }
 
@@ -158,6 +160,7 @@ describe('useCreateComment', () => {
       sessionStorage.clear();
       useAuthStore.getState().setAuth('test-access-token');
       const received: (string | null)[] = [];
+
       server.use(
         http.post(url(endpoint), ({ request }) => {
           received.push(request.headers.get(IDEMPOTENCY_KEY_HEADER));
@@ -168,6 +171,7 @@ describe('useCreateComment', () => {
       const { result } = renderHook(() => useCreateComment({ postId: POST_ID, parentId }), {
         wrapper: createWrapper(queryClient),
       });
+
       await waitFor(() => expect(queryClient.getQueryData(accountKeys.root)).toEqual(mockAccount));
 
       act(() => {
@@ -219,9 +223,11 @@ describe('useCreateComment', () => {
 
   it('본문이 상한을 넘으면 제출되지 않고 안내 토스트가 뜬다', async () => {
     let requested = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 201 });
       })
     );
@@ -272,12 +278,15 @@ describe('useCreateComment', () => {
     // content 원본 바이트 체크(MAX_COMMENT_CONTENT_BYTES)는 통과해도 실제 전송 바이트는
     // 훨씬 커진다. 앞에 문자 하나를 둬서 trim()이 빈 문자열로 만들지 않게 한다.
     const content = `x${'\n'.repeat(5999)}`;
+
     expect(getUtf8ByteLength(content)).toBeLessThanOrEqual(MAX_COMMENT_CONTENT_BYTES);
 
     let requested = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 201 });
       })
     );
@@ -315,9 +324,11 @@ describe('useCreateComment', () => {
       )
     );
     let requested = false;
+
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), () => {
         requested = true;
+
         return HttpResponse.json({}, { status: 201 });
       })
     );
@@ -327,6 +338,7 @@ describe('useCreateComment', () => {
     const { result } = renderHook(() => useCreateComment({ postId: POST_ID }), {
       wrapper: createWrapper(queryClient),
     });
+
     await waitFor(() =>
       expect(queryClient.getQueryData(accountKeys.root)).toEqual({
         ...mockAccount,
@@ -463,6 +475,7 @@ describe('useCreateComment', () => {
     const navigateSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
     // toast는 셋업에서 이미 mock이라 앞 테스트의 호출이 남아 있다 - 이 테스트의 호출만 센다
     const errorSpy = vi.spyOn(toast, 'error');
+
     errorSpy.mockClear();
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), () =>
@@ -529,11 +542,13 @@ describe('useCreateComment', () => {
 
   it('요청 도중 폼이 닫히면 안내할 자리가 없으니 닫을 때까지 남는 토스트로 대신 알린다', async () => {
     let respond: (() => void) | null = null;
+
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), async () => {
         await new Promise<void>((resolve) => {
           respond = resolve;
         });
+
         return HttpResponse.json({}, { status: 500 });
       })
     );
@@ -543,6 +558,7 @@ describe('useCreateComment', () => {
     const { result, unmount } = renderHook(() => useCreateComment({ postId: POST_ID }), {
       wrapper: createWrapper(queryClient),
     });
+
     await waitFor(() => expect(queryClient.getQueryData(accountKeys.root)).toEqual(mockAccount));
 
     act(() => {
@@ -570,6 +586,7 @@ describe('useCreateComment', () => {
   it('폼을 닫은 뒤 다시 보낸 요청까지 응답을 못 받으면 실패라고 단정하지 않는 제목으로 알린다', async () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     let respond: (() => void) | null = null;
+
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), async () => {
         await new Promise<void>((resolve) => {
@@ -589,6 +606,7 @@ describe('useCreateComment', () => {
     const { result, unmount } = renderHook(() => useCreateComment({ postId: POST_ID }), {
       wrapper: createWrapper(queryClient),
     });
+
     await waitFor(() => expect(queryClient.getQueryData(accountKeys.root)).toEqual(mockAccount));
 
     act(() => {
@@ -620,11 +638,13 @@ describe('useCreateComment', () => {
 
   it('다른 화면으로 떠나는 중 그 화면을 불러오는 동안 실패해도 폼 대신 토스트로 알린다', async () => {
     let respond: (() => void) | null = null;
+
     server.use(
       http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), async () => {
         await new Promise<void>((resolve) => {
           respond = resolve;
         });
+
         return HttpResponse.json({}, { status: 500 });
       })
     );
@@ -667,6 +687,7 @@ describe('useCreateComment', () => {
       ],
       { initialEntries: [`${ROUTES_PATHS.POST.ROOT}/${POST_ID}`] }
     );
+
     RouterEvents.setSource(router);
 
     useAuthStore.getState().setAuth('test-access-token');
@@ -710,12 +731,15 @@ describe('useCreateComment', () => {
     /** 등록 요청이 실어 보낸 이미지 주소를 모은다 */
     function captureRegisteredImages() {
       const bodies: unknown[] = [];
+
       server.use(
         http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), async ({ request }) => {
           bodies.push(((await request.json()) as { images: unknown }).images);
+
           return HttpResponse.json({ status: 200, message: 'ok', data: {}, timestamp: '' });
         })
       );
+
       return bodies;
     }
 

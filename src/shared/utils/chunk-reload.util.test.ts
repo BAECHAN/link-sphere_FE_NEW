@@ -7,6 +7,7 @@ const PATHNAME = '/post';
 async function loadChunkReloadUtil() {
   vi.resetModules();
   const { ChunkReloadUtil } = await import('@/shared/utils/chunk-reload.util');
+
   return ChunkReloadUtil;
 }
 
@@ -61,6 +62,7 @@ describe('ChunkReloadUtil', () => {
 
   it('저장소에 기록할 수 없으면 루프 가드가 없으므로 새로고침하지 않는다', async () => {
     const ChunkReloadUtil = await loadChunkReloadUtil();
+
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError');
     });

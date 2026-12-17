@@ -46,6 +46,7 @@ async function delayWidthChangeNotice(page: Page) {
     ) {
       if (type !== 'change' || typeof listener !== 'function') {
         original.call(this, type, listener, options);
+
         return;
       }
 

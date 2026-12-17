@@ -39,6 +39,7 @@ test.describe('PostCard hover 유지 — 드롭다운이 열려 있는 동안', 
 
     await menuButton.click();
     const menuItem = page.getByRole('menuitem', { name: TEXTS.post.card.edit });
+
     await expect(menuItem).toBeVisible();
     await menuItem.hover();
 

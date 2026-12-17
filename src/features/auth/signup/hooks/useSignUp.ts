@@ -54,6 +54,7 @@ function showSignUpFailedAfterLeaving(
         onClick: () => NavigationService.navigate(ROUTES_PATHS.AUTH.LOGIN, { state: { email } }),
       },
     });
+
     return;
   }
 
@@ -103,6 +104,7 @@ export function useSignUp() {
   // form.formState.isDirty가 여전히 true라는 이유로 재등록해버린다(브라우저 beforeunload 경고가
   // 살아있는 채로 "메일함을 확인해주세요" 화면에 남는 버그로 실제 재현됨).
   const { clearNow } = useUnsavedChanges('auth-signup', form.formState.isDirty && !isSubmitted);
+
   usePendingSubmit('auth-signup', isPending, TEXTS.unsavedChanges.pending.signup);
   const hasLeftPage = useHasLeftPage();
   const location = useLocation();
@@ -167,6 +169,7 @@ export function useSignUp() {
 
       if (hasLeftPage()) {
         showSignUpFailedAfterLeaving(resolution, data);
+
         return;
       }
 
@@ -180,6 +183,7 @@ export function useSignUp() {
 
       // 화면에 머물렀으면 입력이 그대로 남아 바로 다시 시도할 수 있다
       toast.error(resolution.message);
+
       return;
     }
 
@@ -187,6 +191,7 @@ export function useSignUp() {
     // 먼저 본다: 다시 들어와 새로 연 가입 폼의 키를 지우지 않게(useCreatePost.ts와 같은 순서)
     if (hasLeftPage()) {
       toast.success(TEXTS.messages.success.signUpCompleted);
+
       return;
     }
 
@@ -208,9 +213,11 @@ export function useSignUp() {
     if (!emailCheck.isDuplicate) {
       return;
     }
+
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
     }
+
     clearNow();
   };
 

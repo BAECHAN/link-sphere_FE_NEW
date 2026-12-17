@@ -145,6 +145,7 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
     await mockPostListWithCommentCount(page, 0);
     await mockPostDetailWithCommentCount(page, COMMENT_COUNT);
     const releaseComments = await holdComments(page, makeComments());
+
     await page.goto('/post');
     await commentIconLink(page).click();
 
@@ -156,6 +157,7 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
     // 기다리는 사이 직접 더 내려 읽고 있었다면 댓글이 도착해도 끌려 올라가지 않는다
     await page.evaluate(() => window.scrollBy({ top: 200, behavior: 'instant' }));
     const scrolledY = await page.evaluate(() => window.scrollY);
+
     releaseComments();
 
     await expect(page.getByText('Comment 0', { exact: false }).first()).toBeVisible();
@@ -188,8 +190,10 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
     // (preventScrollReset) - 누르기 직전 위치보다 위로 올라간 프레임이 없는지 본다.
     await commentIconLink(page).scrollIntoViewIfNeeded();
     const scrollYBeforeClick = await page.evaluate(() => window.scrollY);
+
     await page.evaluate(() => {
       const samples: number[] = [];
+
       (window as unknown as { __scrollSamples: number[] }).__scrollSamples = samples;
       const start = performance.now();
 
@@ -210,6 +214,7 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
     const lowestScrollY = await page.evaluate(() =>
       Math.min(...(window as unknown as { __scrollSamples: number[] }).__scrollSamples)
     );
+
     expect(lowestScrollY).toBeGreaterThanOrEqual(scrollYBeforeClick - 1);
 
     // 라벨은 묻지 않는다(REPLACE면 state가 비어 "뒤로가기", 같은 경로 PUSH면 오버레이로 보고
@@ -240,6 +245,7 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     const scrollYBeforeClose = await page.evaluate(() => window.scrollY);
+
     // 창을 연 위치가 폼 위치와 달라야 "다시 끌려갔는지"를 가릴 수 있다. click()이 버튼을 화면에
     // 넣으려고 스크롤하는 양은 글꼴 렌더링에 따라 달라 입력창이 화면에 보이는지로는 판단하지 않는다
     // (로컬 17px, CI에서는 입력창이 화면 안으로 들어올 만큼 내려가 그 단정이 실패했다)
@@ -258,9 +264,11 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
     page,
   }) => {
     const target = commentId(HASHED_COMMENT_INDEX);
+
     await page.goto(`/post/${mockPost.id}#comment-${target}`);
 
     const comment = page.locator(`#comment-${target}`);
+
     await expect(comment).toBeInViewport();
     await expect(comment).toHaveClass(/\bbg-bg-transparent-pressed\b/);
     await expect(page.getByPlaceholder(TEXTS.comment.form.commentPlaceholder)).not.toBeFocused();
@@ -279,6 +287,7 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
     await expect(commentIconLink(page)).toBeVisible();
     await page.evaluate(() => {
       const samples: number[] = [];
+
       (window as unknown as { __scrollSamples: number[] }).__scrollSamples = samples;
       const start = performance.now();
 
@@ -302,6 +311,7 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
       () => (window as unknown as { __scrollSamples: number[] }).__scrollSamples
     );
     const arrivedY = samples[samples.length - 1]!;
+
     expect(arrivedY).toBeGreaterThan(0);
     expect(samples.filter((y) => y !== 0 && y !== arrivedY)).toEqual([]);
   });

@@ -58,6 +58,7 @@ describe('isPortFree', () => {
     '다른 서버가 %s에 묶은 포트는 사용 중으로 본다',
     async (host) => {
       const port = await osFreePort();
+
       await listen(port, host);
 
       expect(await isPortFree(port)).toBe(false);
@@ -66,6 +67,7 @@ describe('isPortFree', () => {
 
   it('다른 서버가 모든 주소에 묶은 포트는 사용 중으로 본다', async () => {
     const port = await osFreePort();
+
     await listen(port);
 
     expect(await isPortFree(port)).toBe(false);
@@ -75,6 +77,7 @@ describe('isPortFree', () => {
 describe('pickFreePort', () => {
   it('다른 서버가 localhost에 묶은 포트를 고르지 않는다', async () => {
     const port = await osFreePort();
+
     await listen(port, 'localhost');
 
     await expect(pickFreePort(port, port)).rejects.toThrow('빈 포트가 없습니다');

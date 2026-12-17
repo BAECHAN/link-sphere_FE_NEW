@@ -129,10 +129,10 @@ run을 사람이 다시 돌리기 전의 **첫 실행**(run attempt 1)만 센 �
 | `failOnFlakyTests`(CI만)             | `playwright.config.ts:30`                                                                             | 재시도로만 통과해도 실패                                                   |
 | `trace`·`video: 'on-first-retry'`    | `playwright.config.ts:34-35`                                                                          | 첫 재시도의 트레이스·영상을 남긴다                                         |
 | `fullyParallel: true`, 워커 미지정   | `playwright.config.ts:22`, 기본값은 설치본 `node_modules/playwright/lib/common/index.js:534`(`"50%"`) | CI에서 워커 2개                                                            |
-| 반복 횟수 10, 재시도 0               | `.github/workflows/ci.yml:222`                                                                        | 바뀐 스펙을 재시도 없이 10번                                               |
-| 반복 대상                            | `.github/workflows/ci.yml:213`                                                                        | `e2e/*.spec.ts` 중 추가(A)·수정(M)·이름 변경(R)된 것                       |
-| PR 이벤트에서만                      | `.github/workflows/ci.yml:211`                                                                        | `workflow_dispatch`에서는 건너뛴다                                         |
-| 비교 기준 `HEAD^1`, `fetch-depth: 2` | `.github/workflows/ci.yml:162`                                                                        | PR 병합 커밋의 첫 부모(base)와 비교하려고 커밋 두 개를 받는다              |
+| 반복 횟수 10, 재시도 0               | `.github/workflows/ci.yml:342`                                                                        | 바뀐 스펙을 재시도 없이 10번                                               |
+| 반복 대상                            | `.github/workflows/ci.yml:331`                                                                        | `e2e/*.spec.ts` 중 추가·수정·이름 변경된 것(빈 줄만 바뀐 것은 뺀다)        |
+| PR 이벤트에서만                      | `.github/workflows/ci.yml:328`                                                                        | `workflow_dispatch`에서는 건너뛴다                                         |
+| 비교 기준 `HEAD^1`, `fetch-depth: 2` | `.github/workflows/ci.yml:278`                                                                        | PR 병합 커밋의 첫 부모(base)와 비교하려고 커밋 두 개를 받는다              |
 
 ## 7. 코드 지도와 자주 하는 수정
 
@@ -141,9 +141,9 @@ run을 사람이 다시 돌리기 전의 **첫 실행**(run attempt 1)만 센 �
 | CI에서 flaky로 빨개진 원인 찾기  | ① 실패한 job의 Playwright 리포트 artifact에서 flaky 테스트와 재시도 트레이스를 본다. ② 첫 시도 로그가 필요하면 `gh api repos/BAECHAN/link-sphere_FE_NEW/actions/jobs/<job id>/logs`로 받는다(§9.3). ③ 로컬 재현은 [`TESTING.md`](./TESTING.md) "CI 연동"의 CPU 감속 방법. ④ §5.2 표로 고칠 곳을 정한다 |
 | 흔들림이 얼마나 잦은지 다시 세기 | `node scripts/e2e-flaky-measure/measure.mjs --since <ISO 시각>`(gh 로그인 필요). 첫 시도 e2e의 flaky·실패 run과 테스트 이름, 반복 단계 실패 수·시간을 출력한다. 기간 나누는 법과 뺀 run은 §4·§10                                                                                                       |
 | 고친 흔들림 기록하기             | 원인·재현·수정은 그 기능 문서의 시행착오 절에 쓰고, 이 문서 §9.1 표에 한 줄을 더한다                                                                                                                                                                                                                   |
-| 반복 횟수 바꾸기                 | `.github/workflows/ci.yml:222`의 `--repeat-each`. 실행당 12%로 흔들리는 테스트라면 원래 1회와 합쳐 10번이면 약 75%, 20번이면 약 93% 확률로 한 번 이상 실패해 드러난다(각 실행이 독립이라고 보고 1 − 0.88^(N+1)로 계산). 대신 그 스펙 실행 시간이 N배로 는다                                            |
+| 반복 횟수 바꾸기                 | `.github/workflows/ci.yml:342`의 `--repeat-each`. 실행당 12%로 흔들리는 테스트라면 원래 1회와 합쳐 10번이면 약 75%, 20번이면 약 93% 확률로 한 번 이상 실패해 드러난다(각 실행이 독립이라고 보고 1 − 0.88^(N+1)로 계산). 대신 그 스펙 실행 시간이 N배로 는다                                            |
 | 반복 단계를 잠시 끄기            | `.github/workflows/ci.yml`의 "바뀐 e2e 스펙 반복 실행" 단계를 지우거나 `if`를 `false`로                                                                                                                                                                                                                |
-| Radix 창을 ESC로 닫는 e2e 쓰기   | 창이 보이자마자 누르지 말고 `pointer-events: auto`를 기다린다 — `e2e/auth-tab-sync.spec.ts:343`의 `closeWithEscape`. 근거는 [`AUTH.md`](./AUTH.md) §10 "로그아웃 안내 창이 ESC를 놓쳤다". 다른 스펙에서도 필요해지면 공용 헬퍼로 옮긴다                                                                |
+| Radix 창을 ESC로 닫는 e2e 쓰기   | 창이 보이자마자 누르지 말고 `pointer-events: auto`를 기다린다 — `e2e/auth-tab-sync.spec.ts:360`의 `closeWithEscape`. 근거는 [`AUTH.md`](./AUTH.md) §10 "로그아웃 안내 창이 ESC를 놓쳤다". 다른 스펙에서도 필요해지면 공용 헬퍼로 옮긴다                                                                |
 
 ## 8. 검증 결과
 
@@ -163,7 +163,7 @@ run을 사람이 다시 돌리기 전의 **첫 실행**(run attempt 1)만 센 �
 | ----- | ---- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
 | 09-30 | #268 | `post-delete`·`post-visibility`                        | URL은 바뀌었는데 화면은 아직 목록(상세 청크 대기) — 목록 카드를 눌렀다                                  | 테스트  | [`TESTING.md`](./TESTING.md) "자주 발생하는 문제" 13                 |
 | 10-13 | #343 | `signup-unsaved-changes` "가입 실패 뒤 뒤로가기"       | 가입 요청 실패가 화면에 반영되기 전에 뒤로가기를 눌렀다                                                 | 테스트  | #343 커밋 본문(실패 토스트·버튼 재활성화 대기)                       |
-| 10-13 | #343 | `dropdown-menu-scroll` "Esc로 닫으면 트리거로 포커스"  | Radix 메뉴가 보여도 ESC 리스너가 아직 없음(1.64 전체 실행에서만 재현)                                   | 테스트  | `e2e/dropdown-menu-scroll.spec.ts:92-96` 주석                        |
+| 10-13 | #343 | `dropdown-menu-scroll` "Esc로 닫으면 트리거로 포커스"  | Radix 메뉴가 보여도 ESC 리스너가 아직 없음(1.64 전체 실행에서만 재현)                                   | 테스트  | `e2e/dropdown-menu-scroll.spec.ts:93-97` 주석                        |
 | 10-13 | #354 | `signup-unsaved-changes`·`dialog-outside-click`        | 이탈 가드·바깥 클릭 막기를 `useEffect`로 켜 화면보다 늦음                                               | 앱      | [`UNSAVED-CHANGES-GUARD.md`](./UNSAVED-CHANGES-GUARD.md) §10         |
 | 10-29 | #454 | `signup` 확인 칸                                       | react-hook-form의 두 번째 포커스 타이머가 `fill` 사이에 끼어듦                                          | 테스트  | [`AUTH.md`](./AUTH.md) §10 "제출 뒤 위 칸 fill이 확인 칸에 들어갔다" |
 | 11-01 | #472 | `auth-tab-sync` 두 건                                  | Radix 창이 보여도 아직 ESC를 받지 않음                                                                  | 테스트  | [`AUTH.md`](./AUTH.md) §10 "로그아웃 안내 창이 ESC를 놓쳤다"         |

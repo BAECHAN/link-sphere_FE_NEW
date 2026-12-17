@@ -84,6 +84,7 @@ function readPolicies(distributionConfig) {
 /** 배포된(LIVE) 코드를 받는다. get-function은 코드를 파일로 쓰고 메타데이터 JSON을 stdout에 낸다 */
 function readLiveFunctionCode(name, tempDir) {
   const outFile = path.join(tempDir, `${name}.js`);
+
   execFileSync('aws', ['cloudfront', 'get-function', '--name', name, '--stage', 'LIVE', outFile], {
     stdio: ['ignore', 'ignore', 'inherit'],
   });
@@ -178,6 +179,7 @@ function main() {
     fs.mkdirSync(path.dirname(snapshotPath), { recursive: true });
     fs.writeFileSync(snapshotPath, `${JSON.stringify(actual, null, 2)}\n`);
     console.log(`[check-cloudfront] ${SNAPSHOT_PATH}를 지금 설정으로 갱신했다`);
+
     return;
   }
 
@@ -187,6 +189,7 @@ function main() {
 
   if (differences.length === 0 && mismatchedFunctions.length === 0) {
     console.log('[check-cloudfront] 커밋된 스냅샷과 지금 설정이 같다');
+
     return;
   }
 

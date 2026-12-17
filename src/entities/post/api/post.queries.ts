@@ -65,10 +65,13 @@ function prependCreatedPostToFirstPage(
   if (!old || old.pages.length === 0) {
     return old;
   }
+
   const firstPage = old.pages[0];
+
   if (!firstPage || firstPage.content.some((post) => post.id === created.id)) {
     return old;
   }
+
   return {
     ...old,
     pages: [
@@ -123,8 +126,10 @@ export const useCreatePostMutation = () => {
       // 덮어써버리므로, 먼저 취소해 stale 응답이 캐시를 되돌리지 못하게 막는다.
       const unfilteredListPredicate = (query: { queryKey: readonly unknown[] }) => {
         const filters = query.queryKey[2] as PostListRequest | undefined;
+
         return !filters?.search && !filters?.category && !filters?.filter && !filters?.nickname;
       };
+
       await queryClient.cancelQueries({
         queryKey: postKeys.listRoot,
         predicate: unfilteredListPredicate,
@@ -139,6 +144,7 @@ export const useCreatePostMutation = () => {
       );
 
       handlePostCreateSuccess(queryClient);
+
       // 등록과 함께 북마크가 생겼으면 폴더 목록(bookmarkCount)·폴더별 게시글도 낡는다.
       if (variables.bookmark || variables.folderIds.length > 0) {
         handleBookmarkToggleSuccess(queryClient);
@@ -183,6 +189,7 @@ export const useSuspenseFetchPostListQuery = (payload?: PostListPayload) => {
       const posts = data.pages
         .flatMap((page) => page.content)
         .filter((post) => isFirstOccurrence(post.id, seen));
+
       return {
         pages: data.pages,
         pageParams: data.pageParams,
@@ -308,6 +315,7 @@ async function applyRecordedViewCount(
 export const recordPostView = async (queryClient: QueryClient, postId: string): Promise<void> => {
   try {
     const { viewCount } = await postApi.recordPostView(postId);
+
     await applyRecordedViewCount(queryClient, postId, viewCount);
     handlePostViewRecordedSuccess(queryClient);
   } catch {
@@ -352,10 +360,13 @@ function removeDeletedPostFromBookmarkFolderCaches(
       if (!old) {
         return old;
       }
+
       const contains = old.pages.some((page) => page.content.some((post) => post.id === postId));
+
       if (!contains) {
         return old;
       }
+
       return {
         ...old,
         pages: old.pages.map((page) => ({
@@ -369,6 +380,7 @@ function removeDeletedPostFromBookmarkFolderCaches(
   if (cachedPost?.userInteractions.isBookmarked && previousFolderList) {
     const folderIds = cachedPost.userInteractions.bookmarkFolderIds;
     const folderIdSet = new Set(folderIds);
+
     queryClient.setQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list, {
       ...previousFolderList,
       uncategorizedCount: Math.max(
@@ -435,6 +447,7 @@ export const useDeletePostMutation = () => {
           if (!old) {
             return old;
           }
+
           return {
             ...old,
             pages: old.pages.map((page) => ({
@@ -460,9 +473,11 @@ export const useDeletePostMutation = () => {
           queryClient.setQueryData(queryKey, data);
         });
       }
+
       if (context?.previousFolderList) {
         queryClient.setQueryData(bookmarkFolderKeys.list, context.previousFolderList);
       }
+
       context?.previousFolderPosts?.forEach(([queryKey, data]) => {
         queryClient.setQueryData(queryKey, data);
       });
@@ -515,6 +530,7 @@ export const useUpdatePostMutation = (postId: string) => {
           if (!old) {
             return old;
           }
+
           return {
             ...old,
             pages: old.pages.map((page) => ({

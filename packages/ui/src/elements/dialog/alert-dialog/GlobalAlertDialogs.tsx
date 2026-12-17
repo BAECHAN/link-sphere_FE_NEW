@@ -71,6 +71,7 @@ function AlertDialogItem({ dialog, dismissKey }: AlertDialogItemProps) {
   // 페이지처럼 폴더 이동이 쿼리 파라미터로만 표현되면 pathname은 안 바뀌지만 key는 navigate마다
   // 항상 새로 발급되기 때문이다.
   const openedKeyRef = useRef(dismissKey);
+
   useEffect(() => {
     if (isOpen && dismissKey !== openedKeyRef.current) {
       handleClose();

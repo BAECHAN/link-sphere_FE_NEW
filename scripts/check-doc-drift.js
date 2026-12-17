@@ -433,6 +433,7 @@ function main() {
 
   if (issue.isNew) {
     console.log(`트래킹 이슈 새로 생성: #${issue.number}`);
+
     return;
   }
 
@@ -441,11 +442,13 @@ function main() {
   if (!state) {
     console.log('이슈 본문에서 상태 마커를 못 찾음 — 지금 HEAD로 재초기화합니다.');
     editBody(issue.number, buildBody(headSha, headSha, 0, extractAuditSection(issue.body)));
+
     return;
   }
 
   if (state.lastCheckedSha === headSha) {
     console.log('마지막 확인 이후 새 커밋 없음 — 종료.');
+
     return;
   }
 
@@ -457,6 +460,7 @@ function main() {
       buildBody(headSha, state.lastAuditSha, totalMerges, extractAuditSection(issue.body))
     );
     console.log(`기준 미달(${totalMerges}/${THRESHOLD}) — 검사 없이 상태만 갱신.`);
+
     return;
   }
 

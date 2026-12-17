@@ -41,6 +41,7 @@ const onSubmit = fn((event: React.FormEvent) => event.preventDefault());
 
 function ControlledPasswordInput() {
   const [value, setValue] = useState('');
+
   return (
     <form onSubmit={onSubmit}>
       <PasswordInput

@@ -36,6 +36,7 @@ function InteractiveImageAttachment() {
         maxCount={maxCount}
         onAttach={(files) => {
           const urls = Array.from(files).map((file) => URL.createObjectURL(file));
+
           setPreviewUrls((prev) => [...prev, ...urls].slice(0, maxCount));
         }}
       />

@@ -12,6 +12,7 @@ const UTILITY_BY_KIND = {
   bg: { utility: 'bg', property: 'background-color' },
   stroke: { utility: 'border', property: 'border-color' },
 } as const;
+
 type SemanticKind = keyof typeof UTILITY_BY_KIND;
 
 const semanticColors = TOKENS.filter((token) => token.group === 'color').map(

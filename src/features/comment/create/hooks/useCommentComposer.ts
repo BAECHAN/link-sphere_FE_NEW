@@ -73,11 +73,13 @@ export function useCommentComposer(postId: string) {
       // 화면에 없는 것과 동일하게 기본값으로 되돌린다.
       if (isMobileSearchOpen) {
         document.documentElement.style.removeProperty('--toast-offset-bottom');
+
         return;
       }
 
       function updateToastOffset() {
         const reserve = isSheetOpen ? '0px' : TAB_BAR_RESERVE;
+
         document.documentElement.style.setProperty(
           '--toast-offset-bottom',
           `calc(${reserve} + ${node!.offsetHeight + TOAST_GAP_PX}px)`
@@ -87,6 +89,7 @@ export function useCommentComposer(postId: string) {
       updateToastOffset();
 
       const observer = new ResizeObserver(updateToastOffset);
+
       observer.observe(node);
 
       return () => {

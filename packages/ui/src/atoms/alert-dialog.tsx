@@ -57,6 +57,7 @@ const AlertDialogOverlay = React.forwardRef<
     {...props}
   />
 ));
+
 AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName;
 
 type AlertDialogContentProps = React.ComponentPropsWithoutRef<
@@ -101,8 +102,10 @@ const AlertDialogContentPanel = React.forwardRef<
           // 한글 등 IME 조합 중 ESC가 두 번 들어와 닫힘이 중복되는 것을 막는다(dialog.tsx와 같다).
           if (e.isComposing) {
             e.preventDefault();
+
             return;
           }
+
           onEscapeKeyDown?.(e);
         }}
         onOpenAutoFocus={(e) => {
@@ -129,8 +132,10 @@ const AlertDialogContentPanel = React.forwardRef<
           if (isOpenClickGuarded()) {
             e.preventDefault();
             e.stopPropagation();
+
             return;
           }
+
           onClickCapture?.(e);
         }}
         className={cn(
@@ -157,6 +162,7 @@ const AlertDialogContentPanel = React.forwardRef<
     );
   }
 );
+
 AlertDialogContentPanel.displayName = 'AlertDialogContentPanel';
 
 const AlertDialogContent = React.forwardRef<
@@ -168,6 +174,7 @@ const AlertDialogContent = React.forwardRef<
     <AlertDialogContentPanel ref={ref} {...props} />
   </AlertDialogPortal>
 ));
+
 AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName;
 
 const AlertDialogHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -179,6 +186,7 @@ const AlertDialogHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
     />
   )
 );
+
 AlertDialogHeader.displayName = 'AlertDialogHeader';
 
 const AlertDialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -190,6 +198,7 @@ const AlertDialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
     />
   )
 );
+
 AlertDialogFooter.displayName = 'AlertDialogFooter';
 
 const AlertDialogTitle = React.forwardRef<
@@ -202,6 +211,7 @@ const AlertDialogTitle = React.forwardRef<
     {...props}
   />
 ));
+
 AlertDialogTitle.displayName = AlertDialogPrimitive.Title.displayName;
 
 const AlertDialogDescription = React.forwardRef<
@@ -214,6 +224,7 @@ const AlertDialogDescription = React.forwardRef<
     {...props}
   />
 ));
+
 AlertDialogDescription.displayName = AlertDialogPrimitive.Description.displayName;
 
 export {

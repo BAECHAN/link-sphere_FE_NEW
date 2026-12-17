@@ -33,6 +33,7 @@ describe('useImageViewerStore', () => {
       { src: 'a.png', alt: 'a' },
       { src: 'b.png', alt: 'b' },
     ];
+
     useImageViewerStore.getState().setImages(images, 1);
 
     useImageViewerStore.getState().next();
@@ -45,6 +46,7 @@ describe('useImageViewerStore', () => {
       { src: 'a.png', alt: 'a' },
       { src: 'b.png', alt: 'b' },
     ];
+
     useImageViewerStore.getState().setImages(images, 0);
 
     useImageViewerStore.getState().prev();
@@ -58,6 +60,7 @@ describe('useImageViewerStore', () => {
       { src: 'b.png', alt: 'b' },
       { src: 'c.png', alt: 'c' },
     ];
+
     useImageViewerStore.getState().setImages(images, 0);
 
     useImageViewerStore.getState().next();

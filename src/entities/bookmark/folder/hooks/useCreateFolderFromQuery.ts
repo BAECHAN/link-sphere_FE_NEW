@@ -39,6 +39,7 @@ export function useCreateFolderFromQuery({
 
     try {
       const created = await createFolder({ name });
+
       await onCreated(created);
     } catch (error) {
       if (ErrorUtil.isSessionExpired(error)) {

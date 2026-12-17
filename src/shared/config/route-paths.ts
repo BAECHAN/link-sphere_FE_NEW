@@ -38,6 +38,7 @@ const PUBLIC_PATHS = [
 // 로그인이 필요한(ProtectedRoute로 감싸진) 경로인지 판별
 const isProtectedPath = (pathname: string): boolean => {
   const editPrefix = ROUTES_PATHS.POST.EDIT.replace('/:id', ''); // '/post/edit'
+
   return (
     pathname.startsWith(ROUTES_PATHS.POST.SUBMIT) ||
     pathname.startsWith(editPrefix) ||

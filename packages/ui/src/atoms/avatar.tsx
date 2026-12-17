@@ -20,6 +20,7 @@ const Avatar = forwardRef<
     {...props}
   />
 ));
+
 Avatar.displayName = AvatarPrimitive.Root.displayName;
 
 interface AvatarImageProps extends React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image> {
@@ -40,6 +41,7 @@ const AvatarImage = forwardRef<React.ElementRef<typeof AvatarPrimitive.Image>, A
     />
   )
 );
+
 AvatarImage.displayName = AvatarPrimitive.Image.displayName;
 
 interface AvatarFallbackProps extends React.ComponentPropsWithoutRef<
@@ -63,6 +65,7 @@ const AvatarFallback = forwardRef<
     {...props}
   />
 ));
+
 AvatarFallback.displayName = AvatarPrimitive.Fallback.displayName;
 
 export { Avatar, AvatarImage, AvatarFallback };

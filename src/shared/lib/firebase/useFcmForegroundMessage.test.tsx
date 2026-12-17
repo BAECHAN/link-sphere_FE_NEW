@@ -16,6 +16,7 @@ let capturedHandler: MessageHandler | undefined;
 vi.mock('firebase/messaging', () => ({
   onMessage: (_messaging: unknown, handler: MessageHandler) => {
     capturedHandler = handler;
+
     return () => {};
   },
 }));
@@ -30,6 +31,7 @@ function Wrapper({ children }: { children: ReactNode }) {
 
 function useHookWithLocation() {
   useFcmForegroundMessage();
+
   return useLocation();
 }
 
@@ -37,6 +39,7 @@ function useHookWithLocation() {
 function clickToastAction() {
   const calls = vi.mocked(toast).mock.calls;
   const options = calls.at(-1)?.[1] as { action?: { onClick: () => void } } | undefined;
+
   options?.action?.onClick();
 }
 
@@ -53,6 +56,7 @@ describe('useFcmForegroundMessage', () => {
 
   it('보러가기를 누르면 그 댓글 위치(#comment-<id>)로 이동한다', async () => {
     const { result } = renderHook(() => useHookWithLocation(), { wrapper: Wrapper });
+
     await waitFor(() => expect(capturedHandler).toBeDefined());
 
     capturedHandler?.({
@@ -69,6 +73,7 @@ describe('useFcmForegroundMessage', () => {
 
   it('commentId가 없으면 게시글로만 이동한다', async () => {
     const { result } = renderHook(() => useHookWithLocation(), { wrapper: Wrapper });
+
     await waitFor(() => expect(capturedHandler).toBeDefined());
 
     capturedHandler?.({ notification: { title: '새로운 댓글' }, data: { postId: 'post-1' } });

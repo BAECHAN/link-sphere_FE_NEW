@@ -108,6 +108,7 @@ const SelectTrigger = forwardRef<
     )}
   </SelectPrimitive.Trigger>
 ));
+
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
 
 const SelectScrollUpButton = forwardRef<
@@ -123,6 +124,7 @@ const SelectScrollUpButton = forwardRef<
     <ChevronUp className="size-4" />
   </SelectPrimitive.ScrollUpButton>
 ));
+
 SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName;
 
 const SelectScrollDownButton = forwardRef<
@@ -138,6 +140,7 @@ const SelectScrollDownButton = forwardRef<
     <ChevronDown className="size-4" />
   </SelectPrimitive.ScrollDownButton>
 ));
+
 SelectScrollDownButton.displayName = SelectPrimitive.ScrollDownButton.displayName;
 
 interface SelectContentProps extends React.ComponentPropsWithoutRef<
@@ -188,6 +191,7 @@ const SelectContent = forwardRef<
     </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
 ));
+
 SelectContent.displayName = SelectPrimitive.Content.displayName;
 
 const SelectLabel = forwardRef<
@@ -201,6 +205,7 @@ const SelectLabel = forwardRef<
     {...props}
   />
 ));
+
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
 interface SelectItemProps extends React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item> {
@@ -234,6 +239,7 @@ const SelectItem = forwardRef<React.ElementRef<typeof SelectPrimitive.Item>, Sel
     </SelectPrimitive.Item>
   )
 );
+
 SelectItem.displayName = SelectPrimitive.Item.displayName;
 
 const SelectSeparator = forwardRef<
@@ -247,6 +253,7 @@ const SelectSeparator = forwardRef<
     {...props}
   />
 ));
+
 SelectSeparator.displayName = SelectPrimitive.Separator.displayName;
 
 export {

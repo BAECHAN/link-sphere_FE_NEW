@@ -17,9 +17,11 @@ beforeEach(() => {
   container = document.createElement('div');
   items = ['a', 'b', 'c'].map(() => {
     const item = document.createElement('div');
+
     item.appendChild(document.createElement('button'));
     item.scrollIntoView = vi.fn();
     container.appendChild(item);
+
     return item;
   });
   document.body.appendChild(container);
@@ -32,6 +34,7 @@ afterEach(() => {
 describe('useFollowFocusOnReorder', () => {
   it('순서가 바뀌면 포커스가 든 항목으로 스크롤한다', () => {
     const { rerender } = renderList(['a', 'b', 'c']);
+
     items[2]?.querySelector('button')?.focus();
 
     rerender({ order: ['c', 'a', 'b'] });
@@ -45,6 +48,7 @@ describe('useFollowFocusOnReorder', () => {
 
   it('순서가 그대로면(이름·개수만 바뀐 리렌더) 스크롤하지 않는다', () => {
     const { rerender } = renderList(['a', 'b', 'c']);
+
     items[2]?.querySelector('button')?.focus();
 
     rerender({ order: ['a', 'b', 'c'] });
@@ -54,8 +58,10 @@ describe('useFollowFocusOnReorder', () => {
 
   it('포커스가 목록 밖에 있으면(최근 구획에서 고정 등) 스크롤하지 않는다', () => {
     const outside = document.createElement('button');
+
     document.body.appendChild(outside);
     const { rerender } = renderList(['a', 'b', 'c']);
+
     outside.focus();
 
     rerender({ order: ['c', 'a', 'b'] });
@@ -63,6 +69,7 @@ describe('useFollowFocusOnReorder', () => {
     for (const item of items) {
       expect(item.scrollIntoView).not.toHaveBeenCalled();
     }
+
     outside.remove();
   });
 });

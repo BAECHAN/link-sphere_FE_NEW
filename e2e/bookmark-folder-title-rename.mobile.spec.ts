@@ -31,6 +31,7 @@ test.describe('모바일 — 폴더 화면 제목에서 이름 바꾸기', () =>
     await page.getByRole('button', { name: TEXTS.bookmark.folder.rename }).click();
 
     const input = page.getByRole('textbox', { name: TEXTS.bookmark.folder.rename });
+
     await expect(input).toHaveValue(LONG_NAME);
     // 모바일은 칸이 좁아 제목 글꼴(20px 굵게)로는 앞이 잘려, 카드와 같은 기본 입력 크기를 쓴다(docs/BOOKMARK.md §5)
     expect(await input.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);

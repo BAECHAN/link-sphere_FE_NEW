@@ -74,6 +74,7 @@ describe('ImageViewer', () => {
 
   it('닫기 버튼을 누르면 onClose를 한 번 부른다', () => {
     const { onClose } = renderViewer();
+
     passOpenClickGuard();
 
     fireEvent.click(screen.getByRole('button', { name: 'close-label' }));
@@ -83,6 +84,7 @@ describe('ImageViewer', () => {
 
   it('이미지 바깥의 창 바탕을 누르면 onClose를 부른다', () => {
     const { onClose } = renderViewer();
+
     passOpenClickGuard();
 
     fireEvent.click(screen.getByRole('dialog'));
@@ -100,6 +102,7 @@ describe('ImageViewer', () => {
 
   it('다음·이전 버튼은 onNext·onPrev만 부르고 창을 닫지 않는다', () => {
     const { onClose, onNext, onPrev } = renderViewer();
+
     passOpenClickGuard();
 
     fireEvent.click(screen.getByRole('button', { name: 'next-label' }));
@@ -180,6 +183,7 @@ describe('ImageViewer', () => {
       render(<StatefulViewer initialIndex={1} />);
       passOpenClickGuard();
       const next = screen.getByRole('button', { name: 'next-label' });
+
       next.focus();
 
       fireEvent.click(next);
@@ -192,6 +196,7 @@ describe('ImageViewer', () => {
       render(<StatefulViewer initialIndex={1} />);
       passOpenClickGuard();
       const prev = screen.getByRole('button', { name: 'prev-label' });
+
       prev.focus();
 
       fireEvent.click(prev);
@@ -203,6 +208,7 @@ describe('ImageViewer', () => {
     it('초점이 다른 버튼에 있으면 화살표 키로 끝에 닿아도 그대로 둔다', () => {
       render(<StatefulViewer initialIndex={1} />);
       const close = screen.getByRole('button', { name: 'close-label' });
+
       close.focus();
 
       fireEvent.keyDown(window, { key: 'ArrowRight' });

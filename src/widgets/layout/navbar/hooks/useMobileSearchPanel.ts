@@ -21,10 +21,13 @@ export function useMobileSearchPanel(addRecentSearch: (query: string) => void) {
 
   const handleSearchSubmit = (query: string) => {
     const trimmed = query.trim();
+
     if (trimmed) {
       addRecentSearch(trimmed);
     }
+
     const params = trimmed ? `?q=${encodeURIComponent(trimmed)}` : '';
+
     // replace: 검색열림 엔트리를 결과 화면으로 대체 → 결과에서 뒤로가기 시 검색 패널이 다시 열리지 않음
     navigate(`${ROUTES_PATHS.POST.ROOT}${params}`, { replace: true });
   };

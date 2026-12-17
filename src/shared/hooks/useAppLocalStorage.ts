@@ -10,6 +10,7 @@ import { LocalStorageUtil } from '@/shared/utils/storage.util';
 export function useAppLocalStorage<T>(key: string, initialValue: T) {
   const [storedValue, setStoredValue] = useState<T>(() => {
     const item = LocalStorageUtil.getItem<T>(key);
+
     return item !== null ? item : initialValue;
   });
 
@@ -17,7 +18,9 @@ export function useAppLocalStorage<T>(key: string, initialValue: T) {
     (value: T | ((val: T) => T)) => {
       setStoredValue((prevValue) => {
         const valueToStore = value instanceof Function ? value(prevValue) : value;
+
         LocalStorageUtil.setItem(key, valueToStore);
+
         return valueToStore;
       });
     },
@@ -46,6 +49,7 @@ export function useAppLocalStorage<T>(key: string, initialValue: T) {
 
     // 다른 탭/창에서의 localStorage 변경 감지
     window.addEventListener('storage', handleCrossTabStorageChange as EventListener);
+
     return () => {
       window.removeEventListener('storage', handleCrossTabStorageChange as EventListener);
     };

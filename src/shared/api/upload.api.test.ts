@@ -10,6 +10,7 @@ describe('uploadApi.createImageUpload', () => {
   // 형식과 크기가 올릴 주소의 서명에 묶인다 - 실제 파일과 다르면 저장소가 거절한다
   it('파일의 형식과 크기를 보낸다', async () => {
     let body: unknown;
+
     server.use(
       http.post('/api/upload/image', async ({ request }) => {
         body = await request.json();
@@ -34,6 +35,7 @@ describe('uploadApi.putImage', () => {
 
   it('서명한 형식을 헤더에 실어 파일을 올린다', async () => {
     let contentType: string | null = null;
+
     server.use(
       http.put(uploadUrl, ({ request }) => {
         contentType = request.headers.get('Content-Type');

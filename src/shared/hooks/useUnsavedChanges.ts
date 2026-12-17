@@ -23,6 +23,7 @@ export function useUnsavedChanges(key: string, isDirty: boolean) {
       } else {
         markClean(key);
       }
+
       return () => markClean(key);
     },
     [key, isDirty, markDirty, markClean]

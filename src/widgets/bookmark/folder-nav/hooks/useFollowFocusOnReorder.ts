@@ -25,6 +25,7 @@ export function useFollowFocusOnReorder(
     const focusedItem = Array.from(containerRef.current?.children ?? []).find((item) =>
       item.contains(document.activeElement)
     );
+
     focusedItem?.scrollIntoView({ block: 'nearest', behavior: ScrollUtil.getBehavior() });
   }, [containerRef, orderKey]);
 }

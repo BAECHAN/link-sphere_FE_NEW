@@ -108,6 +108,7 @@ const EDITED_URL = 'https://example.com/edited-article';
 // 목록에서 수정 화면으로 들어온 상태 - 첫 항목만 key가 'default'라 goBack이 navigate(-1)을 탄다
 function renderUpdatePost() {
   const queryClient = createTestQueryClient({ staleTime: Infinity });
+
   queryClient.setQueryData(postKeys.detail(mockPost.id), mockPost);
 
   const router = createMemoryRouter(
@@ -426,6 +427,7 @@ describe('useUpdatePost - 저장 중 이탈', () => {
     await leaveThenRespond(gate, router, queryClient);
 
     const bodies: unknown[] = [];
+
     server.use(
       http.get(url(`${API_ENDPOINTS.post.base}/:id`), () =>
         HttpResponse.json({

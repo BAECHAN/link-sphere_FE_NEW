@@ -77,6 +77,7 @@ test.describe('좋아요 필터 범위 안내', () => {
     await page.goto('/post?filter=isLiked');
 
     const notice = page.getByText(NOTICE);
+
     await expect(notice).toBeVisible();
 
     const noticeBox = (await notice.boundingBox())!;

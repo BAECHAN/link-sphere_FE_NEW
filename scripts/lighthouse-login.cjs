@@ -38,6 +38,7 @@ module.exports = async (browser, context) => {
   if (!stillOnLoginPage) {
     // has-session 플래그(localStorage)가 이미 있어 GuestGuard가 /post로 리다이렉트한 경우 — 이미 로그인된 상태다.
     await page.close();
+
     return;
   }
 

@@ -48,6 +48,7 @@ test.describe('탭 간 로그인·로그아웃 동기화', () => {
     }, STORAGE_KEYS.AUTH.HAS_SESSION);
     const bookmarkTab = await context.newPage();
     const feedTab = await context.newPage();
+
     await installMocks(bookmarkTab);
     await installMocks(feedTab);
 
@@ -69,6 +70,7 @@ test.describe('탭 간 로그인·로그아웃 동기화', () => {
   test('한 탭에서 로그인하면 로그아웃 상태이던 다른 탭도 로그인된다', async ({ context }) => {
     const feedTab = await context.newPage();
     const loginTab = await context.newPage();
+
     await installMocks(feedTab);
     await installMocks(loginTab);
 
@@ -94,6 +96,7 @@ test.describe('탭 간 로그인·로그아웃 동기화', () => {
       window.localStorage.setItem(key, 'true');
     }, STORAGE_KEYS.AUTH.HAS_SESSION);
     const feedTab = await context.newPage();
+
     await installMocks(feedTab);
 
     let likeRequests = 0;
@@ -101,6 +104,7 @@ test.describe('탭 간 로그인·로그아웃 동기화', () => {
     const likeHeld = new Promise<void>((resolve) => {
       releaseLike = resolve;
     });
+
     await feedTab.route(
       (url) => /^\/api\/post\/[^/]+\/like$/.test(url.pathname),
       async (route) => {
@@ -132,6 +136,7 @@ test.describe('탭 간 로그인·로그아웃 동기화', () => {
       }
     );
     let refreshRequests = 0;
+
     feedTab.on('request', (request) => {
       if (isApiPath(new URL(request.url()), ENDPOINTS.auth.refresh)) {
         refreshRequests += 1;
@@ -148,9 +153,11 @@ test.describe('탭 간 로그인·로그아웃 동기화', () => {
 
     // 좋아요가 서버에 가 있는 사이 다른 탭에서 로그인했다 - 이 탭은 쿠키로 새 세션을 받아들인다
     const otherTab = await context.newPage();
+
     await installMocks(otherTab);
     await otherTab.goto('/post');
     const refreshBeforeSignIn = refreshRequests;
+
     await otherTab.evaluate(
       ([key, value]) => window.localStorage.setItem(key, JSON.stringify(value)),
       [STORAGE_KEYS.AUTH.EPOCH, 'in:other-tab'] as const
@@ -160,6 +167,7 @@ test.describe('탭 간 로그인·로그아웃 동기화', () => {
     const expiredResponse = feedTab.waitForResponse((response) =>
       /^\/api\/post\/[^/]+\/like$/.test(new URL(response.url()).pathname)
     );
+
     releaseLike();
     await expiredResponse;
 
@@ -185,13 +193,16 @@ test.describe('탭 간 로그인·로그아웃 동기화', () => {
       window.localStorage.setItem(key, 'true');
     }, STORAGE_KEYS.AUTH.HAS_SESSION);
     const bookmarkTab = await context.newPage();
+
     await installMocks(bookmarkTab);
     // BE처럼: 토큰을 실어 보내면(이 탭의 옛 계정) 409, 없이 보내면(새로고침·로그아웃 뒤) 쿠키 주인 계정의 토큰
     const hints: Array<string | null> = [];
+
     await bookmarkTab.route(
       (url) => isApiPath(url, ENDPOINTS.auth.refresh),
       (route) => {
         const hint = route.request().headers()['x-access-token'] ?? null;
+
         hints.push(hint);
 
         if (hint) {
@@ -217,6 +228,7 @@ test.describe('탭 간 로그인·로그아웃 동기화', () => {
 
     // 다른 탭에서 (다른 계정으로) 로그인했다
     const otherTab = await context.newPage();
+
     await installMocks(otherTab);
     await otherTab.goto('/post');
     await otherTab.evaluate(
@@ -248,6 +260,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     }, STORAGE_KEYS.AUTH.HAS_SESSION);
     const writingTab = await context.newPage();
     const feedTab = await context.newPage();
+
     await installMocks(writingTab);
     await installMocks(feedTab);
 
@@ -282,6 +295,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     await page.goto(`/post/${mockPost.id}`);
     await expect(page.getByRole('button', { name: TEXTS.ariaLabels.accountMenu })).toBeVisible();
     const commentInput = page.getByPlaceholder(TEXTS.comment.form.commentPlaceholder);
+
     await commentInput.fill(content);
 
     return commentInput;
@@ -290,10 +304,12 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
   /** 다른 계정 - 로그인한 뒤의 계정 조회는 그 계정을 돌려준다 */
   async function mockSignInAsOtherMember(page: Page) {
     let signedInAsOther = false;
+
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.auth.login),
       (route) => {
         signedInAsOther = true;
+
         return route.fulfill({
           json: wrapResponse({ ...mockLoginResponse, accessToken: 'other-member-token' }),
         });
@@ -329,6 +345,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
   /** 확인창은 열린 직후 클릭을 무시한다(useOpenClickGuard) - 가드 시간을 흘려보낸 뒤 누른다 */
   async function answerLeaveConfirm(page: Page, name: string) {
     const confirm = page.getByRole('alertdialog', { name: TEXTS.unsavedChanges.title });
+
     await expect(confirm).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await confirm.getByRole('button', { name }).click();
@@ -351,6 +368,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     context,
   }) => {
     const { writingTab, feedTab } = await openWritingAndFeedTabs(context);
+
     await mockPostCreate(writingTab);
     await startWritingPost(writingTab);
 
@@ -359,6 +377,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     const dialog = writingTab.getByRole('dialog', {
       name: TEXTS.auth.guard.signedOutElsewhere.title,
     });
+
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText(TEXTS.auth.guard.signedOutElsewhere.description)).toBeVisible();
     await expect(writingTab).toHaveURL(/\/post\/submit$/);
@@ -383,13 +402,16 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     context,
   }) => {
     const { writingTab, feedTab } = await openWritingAndFeedTabs(context);
+
     await mockPostDetail(writingTab);
     let commentCreated = false;
+
     await writingTab.route(
       (url) => COMMENT_PATH.test(url.pathname),
       (route) => {
         if (route.request().method() === 'POST') {
           commentCreated = true;
+
           return route.fulfill({ status: 201, json: wrapResponse(mockComment) });
         }
 
@@ -402,6 +424,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
       writingTab.getByRole('button', { name: TEXTS.ariaLabels.accountMenu })
     ).toBeVisible();
     const commentInput = writingTab.getByPlaceholder(TEXTS.comment.form.commentPlaceholder);
+
     await commentInput.fill('다른 탭 로그아웃 중에 쓴 댓글');
 
     await signOutFrom(feedTab);
@@ -409,6 +432,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     const dialog = writingTab.getByRole('dialog', {
       name: TEXTS.auth.guard.signedOutElsewhere.title,
     });
+
     await expect(dialog).toBeVisible();
     await expect(writingTab).toHaveURL(new RegExp(`/post/${mockPost.id}$`));
 
@@ -425,6 +449,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     context,
   }) => {
     const { writingTab, feedTab } = await openWritingAndFeedTabs(context);
+
     await startWritingPost(writingTab);
 
     await signOutFrom(feedTab);
@@ -432,6 +457,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     const dialog = writingTab.getByRole('dialog', {
       name: TEXTS.auth.guard.signedOutElsewhere.title,
     });
+
     await closeWithEscape(writingTab, dialog);
 
     // 보호 화면은 로그인 없이 쓸 수 없어 피드로 보내려 하고, 쓰는 중이라 이탈 확인창이 막는다
@@ -457,6 +483,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
   }) => {
     const { writingTab, feedTab } = await openWritingAndFeedTabs(context);
     let createRequests = 0;
+
     await writingTab.route(
       (url) => isApiPath(url, ENDPOINTS.post.base),
       (route) => {
@@ -465,6 +492,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
         }
 
         createRequests += 1;
+
         return route.fulfill({ json: wrapResponse(NEW_POST) });
       }
     );
@@ -475,6 +503,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     const dialog = writingTab.getByRole('dialog', {
       name: TEXTS.auth.guard.signedOutElsewhere.title,
     });
+
     await closeWithEscape(writingTab, dialog);
     await answerLeaveConfirm(writingTab, TEXTS.unsavedChanges.cancel);
 
@@ -501,6 +530,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     context,
   }) => {
     const { writingTab, feedTab } = await openWritingAndFeedTabs(context);
+
     await mockSignInAsOtherMember(writingTab);
     await startWritingPost(writingTab);
 
@@ -509,6 +539,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     const dialog = writingTab.getByRole('dialog', {
       name: TEXTS.auth.guard.signedOutElsewhere.title,
     });
+
     await signInFromDialog(writingTab, dialog);
 
     await expect(writingTab).toHaveURL(/\/post$/);
@@ -531,6 +562,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     const dialog = writingTab.getByRole('dialog', {
       name: TEXTS.auth.guard.signedOutElsewhere.title,
     });
+
     await closeWithEscape(writingTab, dialog);
 
     // 공개 화면이라 창을 닫아도 같은 주소에 남는다 - 이탈 확인창도 뜨지 않는다
@@ -549,6 +581,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     context,
   }) => {
     const { writingTab, feedTab } = await openWritingAndFeedTabs(context);
+
     await mockSignInAsOtherMember(writingTab);
     await startWritingComment(writingTab, '이전 계정으로 쓴 댓글');
 
@@ -557,6 +590,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     const dialog = writingTab.getByRole('dialog', {
       name: TEXTS.auth.guard.signedOutElsewhere.title,
     });
+
     await signInFromDialog(writingTab, dialog);
 
     await expect(writingTab).toHaveURL(/\/post$/);
@@ -603,6 +637,7 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
       window.localStorage.setItem(key, 'true');
     }, STORAGE_KEYS.AUTH.HAS_SESSION);
     const workTab = await context.newPage();
+
     await installDetailMocks(workTab);
 
     return workTab;
@@ -612,6 +647,7 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
   async function mockRefreshThenAdoption(page: Page, { holdAdoption }: { holdAdoption: boolean }) {
     const gate = createGate();
     const counts = { requests: 0 };
+
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.auth.refresh),
       async (route) => {
@@ -638,6 +674,7 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
   async function holdFirstDetailUntilExpired(page: Page) {
     const gate = createGate();
     const sentTokens: Array<string | null> = [];
+
     await page.route(
       (url) => POST_DETAIL_PATH.test(url.pathname),
       async (route) => {
@@ -667,6 +704,7 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
   /** 세션을 잃었던 다른 탭에서 다시 로그인했다 - 토큰을 든 작업 탭은 쿠키로 새 세션을 받아들인다 */
   async function signInFromOtherTab(context: BrowserContext) {
     const otherTab = await context.newPage();
+
     // 앱을 띄우지 않는 같은 출처의 빈 문서다 - storage 이벤트는 같은 출처의 다른 문서가 값을 쓰면 온다. 앱을 띄운 탭을
     // 아래에서 닫으면, 그 탭이 보내던 요청이 모킹을 벗어나 dev 프록시까지 나갔다(반복 실행에서 관찰)
     await otherTab.route(OTHER_TAB_PATH, (route) =>
@@ -702,9 +740,11 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
     const workTab = await openSignedInTab(context);
     const refresh = await mockRefreshThenAdoption(workTab, { holdAdoption: false });
     const detail = await holdFirstDetailUntilExpired(workTab);
+
     await openDetailWhileFirstRequestIsHeld(workTab, detail.sentTokens);
 
     const adopted = waitForAdoption(workTab);
+
     await signInFromOtherTab(context);
     await adopted;
 
@@ -712,6 +752,7 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
       (response) =>
         POST_DETAIL_PATH.test(new URL(response.url()).pathname) && response.status() === 401
     );
+
     detail.release();
     await expiredResponse;
 
@@ -730,6 +771,7 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
     const workTab = await openSignedInTab(context);
     const refresh = await mockRefreshThenAdoption(workTab, { holdAdoption: true });
     const detail = await holdFirstDetailUntilExpired(workTab);
+
     await openDetailWhileFirstRequestIsHeld(workTab, detail.sentTokens);
 
     await signInFromOtherTab(context);
@@ -751,6 +793,7 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
   }) => {
     const workTab = await openSignedInTab(context);
     const detail = await holdFirstDetailUntilExpired(workTab);
+
     await openDetailWhileFirstRequestIsHeld(workTab, detail.sentTokens);
 
     // 다른 탭이 로그아웃했지만 storage 이벤트는 아직 이 탭에 오지 않았다 - 값을 쓴 탭에는 이벤트가 오지 않으므로,
@@ -783,10 +826,12 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
     await installDetailMocks(page);
     const gate = createGate();
     const sentTokens: Array<string | null> = [];
+
     await page.route(
       (url) => POST_DETAIL_PATH.test(url.pathname),
       async (route) => {
         const token = route.request().headers()['x-access-token'] ?? null;
+
         sentTokens.push(token);
 
         // 토큰을 실은 요청에는 그 회원이 좋아요한 글을 준다
@@ -806,6 +851,7 @@ test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
 
     await page.getByRole('button', { name: TEXTS.nav.logIn }).click();
     const dialog = page.getByRole('dialog');
+
     await dialog.getByLabel(`${TEXTS.labels.email}*`, { exact: true }).fill('test@example.com');
     await dialog.getByLabel(`${TEXTS.labels.password}*`, { exact: true }).fill(VALID_PASSWORD);
     // dialog.tsx의 열린 직후 클릭 가드

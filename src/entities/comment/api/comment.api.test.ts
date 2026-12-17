@@ -34,11 +34,13 @@ describe('commentApi.createComment - 이미지 업로드 동시성·순서', () 
   it('5장을 모두 함께 시작한다', async () => {
     let activeCount = 0;
     let maxActiveCount = 0;
+
     vi.mocked(uploadImageAndGetUrl).mockImplementation(async (file: File) => {
       activeCount += 1;
       maxActiveCount = Math.max(maxActiveCount, activeCount);
       await new Promise((resolve) => setTimeout(resolve, 10));
       activeCount -= 1;
+
       return `https://example.com/${file.name}`;
     });
 
@@ -59,21 +61,27 @@ describe('commentApi.createComment - 이미지 업로드 동시성·순서', () 
       'img4.png': 5,
       'img5.png': 5,
     };
+
     vi.mocked(uploadImageAndGetUrl).mockImplementation(async (file: File) => {
       await new Promise((resolve) => setTimeout(resolve, delays[file.name] ?? 5));
+
       return `https://example.com/${file.name}`;
     });
 
     let capturedImages: string[] = [];
+
     server.use(
       http.post('/api/post/:id/comment', async ({ request }) => {
         const body = (await request.json()) as { images: string[] };
+
         capturedImages = body.images;
+
         return jsonComment();
       })
     );
 
     const images = [1, 2, 3, 4, 5].map((n) => fakeImageFile(`img${n}.png`));
+
     await commentApi.createComment('post-1', { content: '내용', images }, 'key-1');
 
     expect(capturedImages).toEqual([
@@ -135,12 +143,14 @@ describe('commentApi - 실패한 이미지의 순번', () => {
     const shared = new Promise<string>((_resolve, reject) => {
       rejectShared = reject;
     });
+
     vi.mocked(uploadImageAndGetUrl)
       .mockReset()
       .mockImplementation((file: File) =>
         file.name === 'a.png' ? Promise.reject(new ImageUploadError('unsupportedType')) : shared
       );
     const second = fakeImageFile('b.png');
+
     await commentApi
       .createComment('post-1', { content: '내용', images: [fakeImageFile('a.png'), second] }, 'k')
       .catch(() => undefined);
@@ -148,6 +158,7 @@ describe('commentApi - 실패한 이미지의 순번', () => {
     const retried = commentApi
       .createComment('post-1', { content: '내용', images: [second] }, 'k')
       .catch((e: unknown) => e);
+
     rejectShared(new ImageUploadError('unsupportedType'));
 
     expect(await retried).toHaveProperty('position', undefined);

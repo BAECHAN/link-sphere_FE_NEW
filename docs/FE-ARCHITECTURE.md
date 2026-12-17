@@ -135,6 +135,7 @@ flowchart TD
 | `custom-a11y/clickable-needs-interactive-element`                                                              | `div`/`span`에 `onClick`만 달기 — `role="button"` 없이는 금지                                                                                                                                                                                                                                                                                 |
 | `jsx-a11y/*` (`eslint-plugin-jsx-a11y` `flatConfigs.recommended`)                                              | 이름 없는 이미지, 빈 주소 링크, 역할에 맞지 않는 ARIA 속성 등 — 스토리·테스트·예제 앱까지 본다. 규칙은 HTML 요소 이름만 알아보므로 `Button`·`Input`처럼 받은 속성을 그대로 넘기는 부품과 `alt`를 이미지에 넘기는 부품을 `eslint.config.js`의 `settings`에서 그 요소에 잇는다. `no-autofocus`는 끈다. 6.10.2는 ESLint 9까지 지원한다           |
 | `curly` (`['error', 'all']`)                                                                                   | 인라인 `if`문 (`if (x) return;`) — 항상 중괄호 블록 강제                                                                                                                                                                                                                                                                                      |
+| `@stylistic/padding-line-between-statements`                                                                   | 논리 그룹 사이에 빈 줄 없음 — 제어문 앞뒤, `return` 앞, 변수 선언 묶음 뒤. `files`를 적지 않아 테스트·e2e·스크립트를 포함한 모든 JS·TS에 걸리고 `--fix`가 채운다                                                                                                                                                                              |
 | `import/no-cycle`                                                                                              | 순환 참조(A→B→A) 금지 — 동작하려면 `eslint.config.js`의 리졸버 설정 3개가 함께 필요, 그 주석 참고                                                                                                                                                                                                                                             |
 | `custom-route/no-hardcoded-route-path`                                                                         | `navigate()`·`window.location.href`·JSX `to=`에 경로 문자열 직접 쓰기 금지 — `ROUTES_PATHS.*`만 허용. 문자열 리터럴만 검사하고 템플릿 리터럴(`` `/post/${id}` ``)은 잡지 못한다                                                                                                                                                               |
 | `custom-storybook/title-matches-path`                                                                          | 스토리 `title`이 파일 경로에서 계산한 값과 다르거나 없음 — 형식은 §18 "Storybook 스토리"                                                                                                                                                                                                                                                      |
@@ -155,6 +156,10 @@ flowchart TD
   2026-09-08에 ESLint로 올렸다.
 - **`react-hooks/*`** — 2026-10-04 외부에서 받은 "`memo`·`useCallback`을 붙이라"는 분석이 실제 코드(자식이 `memo`가 아니고
   라우터를 구독)와 맞지 않았던 것을 계기로 공식 hooks 규칙을 error로 켜고, #315~#320에서 기존 위반 52건을 정리했다.
+- **`@stylistic/padding-line-between-statements`** — "제어문 앞뒤에 빈 줄" 규칙을 문서에만 적어 둔 동안 2,558곳 중 307곳이
+  어긋나 있었다(2026-12-17, 모든 JS·TS를 이 규칙으로 검사해 센 값). 같은 날 `return` 앞과 변수 선언 뒤까지 넓혀 ESLint로
+  올리고, 기존 코드는 `--fix`로 모두 맞췄다. Prettier는 있는 빈 줄을 유지만 해서 이 일을 대신하지 못한다
+  ([계획](./plans/2026-12-17-blank-line-lint.md)).
 
 ---
 
@@ -976,9 +981,11 @@ const queryClient = useQueryClient(); // 훅 최상단 — mutation 콜백들이
 onMutate: async (nextLiked: boolean) => {
   await queryClient.cancelQueries({ queryKey: entityKeys.detail(id) });
   const previous = queryClient.getQueryData<Entity>(entityKeys.detail(id));
+
   queryClient.setQueryData<Entity>(entityKeys.detail(id), (old) =>
     old ? { ...old, isLiked: nextLiked } : old
   );
+
   return { previous };
 },
 onError: (_err, _nextLiked, context) => {
@@ -1002,6 +1009,7 @@ onMutate: async (nextLiked: boolean) => {
     { queryKey: entityKeys.listRoot },
     (oldData) => {
       if (!oldData) return oldData;
+
       return {
         ...oldData,
         pages: oldData.pages.map((page) => ({

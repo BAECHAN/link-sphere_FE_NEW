@@ -40,6 +40,7 @@ describe('useRemoveErroredPostListsOnLeave', () => {
       pages: [mockPostListResponse],
       pageParams: [null],
     };
+
     queryClient.setQueryData(NEXT_PAGE_FAILED_KEY, firstPage);
     await queryClient
       .fetchQuery({

@@ -33,6 +33,7 @@ test.describe('게시글 삭제', () => {
     page,
   }) => {
     let postListRequestCount = 0;
+
     page.on('request', (req) => {
       if (new URL(req.url()).pathname === '/api/post') {
         postListRequestCount += 1;
@@ -65,6 +66,7 @@ test.describe('게시글 삭제', () => {
     // 뜬 시점에 menuitem '삭제'가 아직 DOM에 남아있다(radix composeEventHandlers). role이
     // 달라(menuitem vs button) 충돌하지 않지만, 추론에 기대지 않고 alertdialog로 스코프한다.
     const confirmDialog = page.getByRole('alertdialog');
+
     await expect(confirmDialog).toBeVisible();
     // 모든 확인창은 열리자마자 취소 버튼에 포커스가 가 있어야 한다 - Enter를 눌러도
     // 삭제되지 않는다(docs/FE-ARCHITECTURE.md §10, docs/DECISIONS.md 2026-11-19).
@@ -79,6 +81,7 @@ test.describe('게시글 삭제', () => {
         /^\/api\/post\/[^/]+$/.test(new URL(res.url()).pathname) &&
         res.request().method() === 'DELETE'
     );
+
     await confirmDialog.getByRole('button', { name: TEXTS.buttons.delete }).click();
     await deleted;
 
@@ -98,6 +101,7 @@ test.describe('게시글 삭제', () => {
     page,
   }) => {
     let detailGetCount = 0;
+
     page.on('request', (req) => {
       if (/^\/api\/post\/[^/]+$/.test(new URL(req.url()).pathname) && req.method() === 'GET') {
         detailGetCount += 1;
@@ -110,6 +114,7 @@ test.describe('게시글 삭제', () => {
     await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
     await page.getByRole('menuitem', { name: TEXTS.buttons.delete }).click();
     const confirmDialog = page.getByRole('alertdialog');
+
     await expect(confirmDialog).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
 
@@ -118,6 +123,7 @@ test.describe('게시글 삭제', () => {
         /^\/api\/post\/[^/]+$/.test(new URL(res.url()).pathname) &&
         res.request().method() === 'DELETE'
     );
+
     await confirmDialog.getByRole('button', { name: TEXTS.buttons.delete }).click();
     await deleted;
     await expect(page).toHaveURL(/\/post$/);
@@ -125,6 +131,7 @@ test.describe('게시글 삭제', () => {
     // 상세가 떠 있는 동안 detail 캐시를 지워도 재조회가 일어나지 않아야 한다 — 일어나면
     // 이동 직전에 404 안내 화면이 깜빡인다.
     const getsBeforeBack = detailGetCount;
+
     await expect(page.getByText(TEXTS.post.detail.notFound.title)).toHaveCount(0);
 
     // 서버에서 글이 지워진 상태를 재현한다(이후 상세 GET은 404). LIFO라 위 목들보다 먼저 탄다.
@@ -176,6 +183,7 @@ test.describe('게시글 삭제', () => {
     await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
     await page.getByRole('menuitem', { name: TEXTS.buttons.delete }).click();
     const confirmDialog = page.getByRole('alertdialog');
+
     await expect(confirmDialog).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await confirmDialog.getByRole('button', { name: TEXTS.buttons.delete }).click();
@@ -230,6 +238,7 @@ test.describe('게시글 삭제', () => {
     await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
     await page.getByRole('menuitem', { name: TEXTS.buttons.delete }).click();
     const confirmDialog = page.getByRole('alertdialog');
+
     await expect(confirmDialog).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await confirmDialog.getByRole('button', { name: TEXTS.buttons.delete }).click();
@@ -266,6 +275,7 @@ test.describe('게시글 삭제', () => {
     await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
     await page.getByRole('menuitem', { name: TEXTS.buttons.delete }).click();
     const confirmDialog = page.getByRole('alertdialog');
+
     await expect(confirmDialog).toBeVisible();
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await confirmDialog.getByRole('button', { name: TEXTS.buttons.delete }).click();

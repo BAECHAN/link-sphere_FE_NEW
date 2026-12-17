@@ -17,7 +17,9 @@ function apiError(overrides: Partial<ApiErrorResponse>, retryAfterSeconds?: numb
     timestamp: '2026-10-03T00:00:00.000Z',
     ...overrides,
   });
+
   error.retryAfterSeconds = retryAfterSeconds;
+
   return error;
 }
 

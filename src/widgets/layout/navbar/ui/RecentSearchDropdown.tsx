@@ -45,6 +45,7 @@ export function RecentSearchDropdown({
     }
 
     const id = getRecentSearchCellId(activeRow, activeCol);
+
     document.getElementById(id)?.scrollIntoView({ block: 'nearest' });
   }, [activeRow, activeCol]);
 

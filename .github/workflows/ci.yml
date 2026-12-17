@@ -323,10 +323,14 @@ jobs:
         # 25회 중 3회 실패했다. PR이 직접 추가·수정한 스펙만 재시도 없이 10번씩 돌려 병합 전에
         # 잡는다. Playwright --only-changed는 바뀐 파일을 import하는 스펙까지 고르는데, 거의 모든
         # 스펙이 texts.ts를 import해 문구 하나만 바뀌어도 전체를 반복하게 되므로 쓰지 않는다
-        # (docs/TESTING.md "CI 연동").
+        # (docs/TESTING.md "CI 연동"). 빈 줄만 바뀐 스펙은 테스트 내용이 그대로라 뺀다 - #758이 스펙 78개에
+        # 빈 줄을 넣어 3,030번을 돌게 됐다. --no-renames는 이름을 바꾼 파일을 새 파일로 세게 한다.
         if: github.event_name == 'pull_request'
         run: |
-          mapfile -t specs < <(git diff --name-only --diff-filter=AMR HEAD^1 HEAD -- 'e2e/*.spec.ts')
+          mapfile -t specs < <(
+            git diff --numstat --ignore-blank-lines --no-renames --diff-filter=AM HEAD^1 HEAD -- 'e2e/*.spec.ts' |
+              awk -F '\t' '$1 + $2 > 0 { print $3 }'
+          )
 
           if [ ${#specs[@]} -eq 0 ]; then
             echo "바뀐 e2e 스펙이 없어 건너뛴다."

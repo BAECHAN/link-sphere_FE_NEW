@@ -37,6 +37,7 @@ export const TooltipWrapper = ({ children, content, disabled, className }: Toolt
   useEffect(() => {
     const trigger = triggerRef.current;
     const form = trigger?.closest('form');
+
     if (!form) {
       return;
     }
@@ -45,10 +46,12 @@ export const TooltipWrapper = ({ children, content, disabled, className }: Toolt
       if (!isTextEditable(e.target) || trigger?.contains(e.target as Node)) {
         return;
       }
+
       setVisible(false);
     }
 
     form.addEventListener('input', handleInput);
+
     return () => form.removeEventListener('input', handleInput);
   }, []);
 
@@ -90,6 +93,7 @@ export const TooltipWrapper = ({ children, content, disabled, className }: Toolt
     if (open && isHoverSuppressed()) {
       return;
     }
+
     setVisible(open);
   };
 

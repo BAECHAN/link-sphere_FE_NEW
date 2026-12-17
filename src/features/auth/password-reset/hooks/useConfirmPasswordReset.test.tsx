@@ -46,9 +46,11 @@ describe('useConfirmPasswordReset', () => {
 
   it('제출하면 URL의 token과 입력한 새 비밀번호로 재설정을 요청한다', async () => {
     let requestBody: unknown;
+
     server.use(
       http.post(url(API_ENDPOINTS.auth.passwordResetConfirm), async ({ request }) => {
         requestBody = await request.json();
+
         return HttpResponse.json(
           { status: 200, message: 'ok', data: null, timestamp: new Date().toISOString() },
           { status: 200 }

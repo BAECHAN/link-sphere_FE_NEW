@@ -29,6 +29,7 @@ export async function mockImageUpload(
     async (route) => {
       const method = route.request().method();
       const { pathname } = new URL(route.request().url());
+
       requests.push(`${method} ${pathname}`);
 
       if (method === 'PUT') {

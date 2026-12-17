@@ -50,6 +50,7 @@ describe('useAuthGuard', () => {
 
   it('비로그인이면 이전에 남아있던 로그인 성공 콜백을 비운다', () => {
     const staleCallback = vi.fn();
+
     useLoginDialogStore.getState().setOnSuccess(staleCallback);
     const { result } = renderAuthGuard();
 
@@ -69,6 +70,7 @@ describe('useAuthGuard', () => {
 
   it('resumeAfterLogin이 아니면 pendingAction을 싣지 않고, 남아있던 것도 비운다', () => {
     const staleAction = vi.fn();
+
     useLoginDialogStore.getState().setPendingAction(staleAction);
     const { result } = renderAuthGuard();
 
@@ -81,6 +83,7 @@ describe('useAuthGuard', () => {
     // 로그인이 풀렸을 때 뜬 창과 같은 창 - 닫은 뒤 다시 눌러도 같은 제목으로 뜬다(AuthUtil.openSignInDialogInPlace)
     const navigateSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
     const staleCallback = vi.fn();
+
     useLoginDialogStore.getState().setOnSuccess(staleCallback);
     useAuthStore.getState().clearLocalAuthInPlace(window.location.pathname);
     const action = vi.fn();

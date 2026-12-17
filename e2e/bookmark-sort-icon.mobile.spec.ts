@@ -27,9 +27,11 @@ test.describe('모바일 — 폴더 화면 정렬 아이콘', () => {
     const trigger = page.getByRole('combobox', {
       name: TEXTS.ariaLabels.bookmarkSortSelectCurrent(latest),
     });
+
     await expect(trigger).toBeVisible();
     // 점은 aria-hidden span이다 — ↕ 아이콘은 svg라 이 선택자에 걸리지 않는다
     const dot = trigger.locator('span[aria-hidden="true"]');
+
     await expect(dot).toHaveCount(0);
 
     await trigger.click();
@@ -39,6 +41,7 @@ test.describe('모바일 — 폴더 화면 정렬 아이콘', () => {
     const titleTrigger = page.getByRole('combobox', {
       name: TEXTS.ariaLabels.bookmarkSortSelectCurrent(title),
     });
+
     await expect(titleTrigger).toBeVisible();
     await expect(titleTrigger.locator('span[aria-hidden="true"]')).toHaveCount(1);
   });
@@ -50,6 +53,7 @@ test.describe('모바일 — 폴더 화면 정렬 아이콘', () => {
       .click();
 
     const selected = page.getByRole('option', { name: title });
+
     await expect(selected).toHaveAttribute('aria-selected', 'true');
     await expect(selected.locator('svg')).toBeVisible();
     await expect(page.getByRole('option', { name: latest }).locator('svg')).toHaveCount(0);

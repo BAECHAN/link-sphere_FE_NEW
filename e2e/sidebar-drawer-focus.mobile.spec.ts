@@ -51,11 +51,13 @@ function sampleTransitionMidway(page: Page, trigger: 'close' | 'open') {
         const check = () => {
           if (drawer.classList.contains(expectedClass)) {
             resolve();
+
             return;
           }
 
           requestAnimationFrame(check);
         };
+
         check();
       });
 

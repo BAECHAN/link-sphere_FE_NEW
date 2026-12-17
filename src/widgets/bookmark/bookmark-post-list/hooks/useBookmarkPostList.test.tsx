@@ -33,6 +33,7 @@ function mockFolderPostPages(status: number) {
   server.use(
     http.get(FOLDER_POSTS_URL, async ({ request }) => {
       const page = new URL(request.url).searchParams.get('cursor') ? 1 : 0;
+
       requests.push(page);
       // 실제 네트워크처럼 왕복 시간을 둔다(waitRenderingEachStep 주석 참고)
       await delay(30);
@@ -70,6 +71,7 @@ function mockFolderPostPages(status: number) {
     },
     holdFirstPage: () => {
       let release = () => {};
+
       firstPageGate = new Promise<void>((resolve) => {
         release = resolve;
       });
@@ -140,6 +142,7 @@ describe('useBookmarkPostList — 다음 페이지 실패', () => {
     renderBookmarkPostList();
 
     const retryButton = await screen.findByRole('button', { name: 'retry' });
+
     pages.recoverNextPage();
     await user.click(retryButton);
 
@@ -155,6 +158,7 @@ describe('useBookmarkPostList — 다음 페이지 실패', () => {
     await screen.findByRole('button', { name: 'retry' });
     pages.recoverNextPage();
     const releaseFirstPage = pages.holdFirstPage();
+
     act(() => {
       void queryClient.refetchQueries();
     });

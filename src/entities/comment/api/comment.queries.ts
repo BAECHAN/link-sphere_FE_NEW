@@ -106,9 +106,11 @@ function patchCommentRecursively(
     if (comment.id === targetId) {
       return { ...comment, ...patch };
     }
+
     if (comment.replies.length > 0) {
       return { ...comment, replies: patchCommentRecursively(comment.replies, targetId, patch) };
     }
+
     return comment;
   });
 }
@@ -221,6 +223,7 @@ export const useSuspenseMyCommentsInfiniteQuery = () => {
       const comments = data.pages
         .flatMap((page) => page.content)
         .filter((comment) => isFirstOccurrence(comment.id, seen));
+
       return {
         pages: data.pages,
         pageParams: data.pageParams,

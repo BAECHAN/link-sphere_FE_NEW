@@ -58,6 +58,7 @@ export function useSharedTextUrlSplit<T extends FieldValues & SharedTextFields>(
             pendingTitleRef.current = canFillTitle ? split.text : null;
             setNoticeKind(canFillTitle ? 'movedToTitle' : 'urlOnly');
             fields.setValue('url', split.url, { shouldDirty: true, shouldValidate: true });
+
             return;
           }
 

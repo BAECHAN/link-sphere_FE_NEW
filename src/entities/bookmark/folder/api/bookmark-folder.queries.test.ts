@@ -78,13 +78,16 @@ describe('useAddBookmarkFolderMutation', () => {
       ...mockPost,
       userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [] },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
 
     let receivedBody = 'not-called';
+
     server.use(
       http.post(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_A)), async ({ request }) => {
         receivedBody = await request.text();
+
         return okResponse({ postId: POST_ID, isBookmarked: true, folderIds: [FOLDER_A] });
       })
     );
@@ -106,6 +109,7 @@ describe('useAddBookmarkFolderMutation', () => {
       ...mockPost,
       userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [] },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
     server.use(
@@ -124,9 +128,11 @@ describe('useAddBookmarkFolderMutation', () => {
 
     await waitFor(() => {
       const post = queryClient.getQueryData<Post>(postKeys.detail(POST_ID));
+
       expect(post?.userInteractions.bookmarkFolderIds).toEqual([FOLDER_A]);
     });
     const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
     expect(folders?.folders.find((f) => f.id === FOLDER_A)?.bookmarkCount).toBe(3);
     expect(folders?.uncategorizedCount).toBe(0);
 
@@ -139,6 +145,7 @@ describe('useAddBookmarkFolderMutation', () => {
       userInteractions: { isLiked: false, isBookmarked: false, bookmarkFolderIds: [] },
       stats: { ...mockPost.stats, bookmarkCount: 5 },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
     server.use(
@@ -157,10 +164,12 @@ describe('useAddBookmarkFolderMutation', () => {
 
     await waitFor(() => {
       const post = queryClient.getQueryData<Post>(postKeys.detail(POST_ID));
+
       expect(post?.userInteractions.isBookmarked).toBe(true);
       expect(post?.stats.bookmarkCount).toBe(6);
     });
     const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
     expect(folders?.uncategorizedCount).toBe(1); // 미분류였던 적이 없으므로 불변
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -171,6 +180,7 @@ describe('useAddBookmarkFolderMutation', () => {
       ...mockPost,
       userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [FOLDER_A] },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
     server.use(
@@ -189,9 +199,11 @@ describe('useAddBookmarkFolderMutation', () => {
 
     await waitFor(() => {
       const post = queryClient.getQueryData<Post>(postKeys.detail(POST_ID));
+
       expect(post?.userInteractions.bookmarkFolderIds).toEqual([FOLDER_A, FOLDER_B]);
     });
     const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
     expect(folders?.folders.find((f) => f.id === FOLDER_A)?.bookmarkCount).toBe(2); // 불변
     expect(folders?.folders.find((f) => f.id === FOLDER_B)?.bookmarkCount).toBe(5); // +1
     expect(folders?.uncategorizedCount).toBe(1); // 이미 폴더에 있었으니 불변
@@ -210,6 +222,7 @@ describe('useRemoveBookmarkFolderMutation', () => {
         bookmarkFolderIds: [FOLDER_A, FOLDER_B],
       },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
     server.use(
@@ -228,10 +241,12 @@ describe('useRemoveBookmarkFolderMutation', () => {
 
     await waitFor(() => {
       const post = queryClient.getQueryData<Post>(postKeys.detail(POST_ID));
+
       expect(post?.userInteractions.bookmarkFolderIds).toEqual([FOLDER_B]);
       expect(post?.userInteractions.isBookmarked).toBe(true);
     });
     const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
     expect(folders?.folders.find((f) => f.id === FOLDER_A)?.bookmarkCount).toBe(1);
     expect(folders?.uncategorizedCount).toBe(1);
 
@@ -243,6 +258,7 @@ describe('useRemoveBookmarkFolderMutation', () => {
       ...mockPost,
       userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [FOLDER_A] },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
     server.use(
@@ -261,10 +277,12 @@ describe('useRemoveBookmarkFolderMutation', () => {
 
     await waitFor(() => {
       const post = queryClient.getQueryData<Post>(postKeys.detail(POST_ID));
+
       expect(post?.userInteractions.bookmarkFolderIds).toEqual([]);
       expect(post?.userInteractions.isBookmarked).toBe(true);
     });
     const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
     expect(folders?.folders.find((f) => f.id === FOLDER_A)?.bookmarkCount).toBe(1);
     expect(folders?.uncategorizedCount).toBe(2);
 
@@ -276,6 +294,7 @@ describe('useRemoveBookmarkFolderMutation', () => {
       ...mockPost,
       userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: [FOLDER_A] },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
     server.use(
@@ -298,8 +317,10 @@ describe('useRemoveBookmarkFolderMutation', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
 
     const post = queryClient.getQueryData<Post>(postKeys.detail(POST_ID));
+
     expect(post?.userInteractions.bookmarkFolderIds).toEqual([FOLDER_A]);
     const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
     expect(folders?.folders.find((f) => f.id === FOLDER_A)?.bookmarkCount).toBe(2);
     expect(folders?.uncategorizedCount).toBe(1);
   });
@@ -315,6 +336,7 @@ describe('useClearBookmarkFoldersMutation', () => {
         bookmarkFolderIds: [FOLDER_A, FOLDER_B],
       },
     };
+
     queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
     queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
     server.use(
@@ -333,10 +355,12 @@ describe('useClearBookmarkFoldersMutation', () => {
 
     await waitFor(() => {
       const post = queryClient.getQueryData<Post>(postKeys.detail(POST_ID));
+
       expect(post?.userInteractions.bookmarkFolderIds).toEqual([]);
       expect(post?.userInteractions.isBookmarked).toBe(true);
     });
     const folders = queryClient.getQueryData<BookmarkFolderListResponse>(bookmarkFolderKeys.list);
+
     expect(folders?.folders.find((f) => f.id === FOLDER_A)?.bookmarkCount).toBe(1);
     expect(folders?.folders.find((f) => f.id === FOLDER_B)?.bookmarkCount).toBe(3);
     expect(folders?.uncategorizedCount).toBe(2);
@@ -367,8 +391,10 @@ describe('useSetBookmarkFolderPinMutation', () => {
   function respondPin(method: 'PUT' | 'DELETE', respond: () => Response | Promise<Response>) {
     const handler = () => {
       pinRequests.push(method);
+
       return respond();
     };
+
     server.use(
       method === 'PUT'
         ? http.put(url(API_ENDPOINTS.bookmark.folderPin(FOLDER_A)), handler)
@@ -401,10 +427,13 @@ describe('useSetBookmarkFolderPinMutation', () => {
 
   it('고정은 PUT, 해제는 DELETE를 보내고 화면은 응답 전에, 성공 토스트는 응답 뒤에 뜬다', async () => {
     const successSpy = vi.spyOn(toast, 'success');
+
     seedWithPinnedAt(null);
     const gate = createResponseGate();
+
     respondPin('PUT', async () => {
       await gate.wait;
+
       return pinResponse(PINNED_AT);
     });
     respondPin('DELETE', () => pinResponse(null));
@@ -443,8 +472,10 @@ describe('useSetBookmarkFolderPinMutation', () => {
   it('이미 고정된 폴더를 다시 고정해도 처음 고정한 시각을 유지한다', async () => {
     seedWithPinnedAt(PINNED_AT);
     const gate = createResponseGate();
+
     respondPin('PUT', async () => {
       await gate.wait;
+
       return pinResponse(PINNED_AT);
     });
     const { result } = renderHook(() => useSetBookmarkFolderPinMutation(FOLDER_A), {
@@ -465,6 +496,7 @@ describe('useSetBookmarkFolderPinMutation', () => {
 
   it('실패하면 되돌리고 목록을 다시 조회하도록 무효화하며 닫을 때까지 남는 실패 토스트를 한 번 띄운다', async () => {
     const errorSpy = vi.spyOn(toast, 'error');
+
     seedWithPinnedAt(null);
     respondPin('PUT', errorResponse);
     const { result } = renderHook(() => useSetBookmarkFolderPinMutation(FOLDER_A), {
@@ -487,9 +519,11 @@ describe('useSetBookmarkFolderPinMutation', () => {
 
   it('다시 보내는 동안에는 되돌리지도 안내하지도 않고, 다시 보낸 요청도 응답이 없으면 그때 되돌린다', async () => {
     const errorSpy = vi.spyOn(toast, 'error');
+
     seedWithPinnedAt(null);
     const gate = createResponseGate();
     let putCount = 0;
+
     respondPin('PUT', async () => {
       putCount += 1;
 
@@ -520,6 +554,7 @@ describe('useSetBookmarkFolderPinMutation', () => {
 
   it('끝내 응답을 못 받으면 되돌리고 무효화하며 실패라고 단정하지 않는 토스트를 한 번 띄운다', async () => {
     const errorSpy = vi.spyOn(toast, 'error');
+
     seedWithPinnedAt(null);
     respondPin('PUT', () => HttpResponse.error());
     const { result } = renderHook(() => useSetBookmarkFolderPinMutation(FOLDER_A), {
@@ -542,6 +577,7 @@ describe('useSetBookmarkFolderPinMutation', () => {
 
   it('해제가 실패하면 고정 실패와 같은 id로 해제 실패 문구를 띄운다', async () => {
     const errorSpy = vi.spyOn(toast, 'error');
+
     seedWithPinnedAt(PINNED_AT);
     respondPin('DELETE', errorResponse);
     const { result } = renderHook(() => useSetBookmarkFolderPinMutation(FOLDER_A), {
@@ -565,14 +601,17 @@ describe('useSetBookmarkFolderPinMutation', () => {
   it('연타: 중간 요청이 실패해도 되돌리거나 토스트를 띄우지 않고, 마지막 응답 값과 성공 토스트 한 번으로 끝난다', async () => {
     const errorSpy = vi.spyOn(toast, 'error');
     const successSpy = vi.spyOn(toast, 'success');
+
     seedWithPinnedAt(null);
     const firstPutGate = createResponseGate();
     let putCount = 0;
+
     respondPin('PUT', async () => {
       putCount += 1;
 
       if (putCount === 1) {
         await firstPutGate.wait;
+
         return errorResponse();
       }
 
@@ -760,6 +799,7 @@ describe('북마크 hover 미리 받기', () => {
         http.get(url(FOLDER_POSTS_PATH), ({ request }) => {
           const { searchParams } = new URL(request.url);
           const cursor = searchParams.get('cursor');
+
           requests.push({ cursor, page: searchParams.get('page') });
 
           return HttpResponse.json({

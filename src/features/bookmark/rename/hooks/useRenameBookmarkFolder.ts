@@ -38,10 +38,13 @@ export const useRenameBookmarkFolder = ({ folder }: UseRenameBookmarkFolderParam
     if (submittingRef.current || isUpdating) {
       return;
     }
+
     const next = name.trim();
+
     if (!next || next === folder.name) {
       setRenaming(false);
       setName(folder.name);
+
       return;
     }
 
@@ -52,6 +55,7 @@ export const useRenameBookmarkFolder = ({ folder }: UseRenameBookmarkFolderParam
     }
 
     submittingRef.current = true;
+
     try {
       await updateFolder({ name: next });
       setRenaming(false);
@@ -81,9 +85,11 @@ export const useRenameBookmarkFolder = ({ folder }: UseRenameBookmarkFolderParam
     if (e.nativeEvent.isComposing) {
       return;
     }
+
     if (e.key === 'Enter') {
       submitRename();
     }
+
     if (e.key === 'Escape') {
       cancelRename();
     }

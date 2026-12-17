@@ -91,6 +91,7 @@ export function useBookmarkFolderSelect({
     }
 
     setPendingKey(UNCATEGORIZED_PENDING_KEY);
+
     try {
       await onSelectUncategorized();
     } finally {
@@ -104,6 +105,7 @@ export function useBookmarkFolderSelect({
     }
 
     setPendingKey(folder.id);
+
     try {
       await onSelectFolder(folder);
     } finally {

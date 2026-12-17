@@ -49,6 +49,7 @@ export const usePostListParams = () => {
     updateSearchParams((draft) => {
       const tags = extractSearchTags(draft.get('q') || '');
       const nextTags = tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag];
+
       nextSearch = nextTags.join(' ');
 
       if (!nextSearch) {
@@ -67,6 +68,7 @@ export const usePostListParams = () => {
       const filters = currentFilter ? currentFilter.split(',') : [];
 
       let newFilters: string[];
+
       if (filters.includes(targetFilter)) {
         newFilters = filters.filter((f) => f !== targetFilter);
       } else {
@@ -235,6 +237,7 @@ export const usePostList = (grid: CardGridSpec) => {
     if (lastVirtualRowIndex === undefined) {
       return;
     }
+
     if (lastVirtualRowIndex >= rows.length - PREFETCH_ROW_LOOKAHEAD && canFetchNextPage) {
       fetchNextPage();
     }

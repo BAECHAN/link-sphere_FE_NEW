@@ -70,6 +70,7 @@ async function readRows(page: Page): Promise<RowBox[]> {
         const titles = Array.from(row.querySelectorAll('a'))
           .map((link) => link.textContent?.trim() ?? '')
           .filter((text) => text.startsWith('Adjust post'));
+
         return { index: Number(row.dataset.index), top: rect.top, bottom: rect.bottom, titles };
       })
       .sort((a, b) => a.index - b.index)
@@ -86,7 +87,9 @@ async function readTopRow(page: Page): Promise<RowBox> {
   const navbarBottom = await readNavbarBottom(page);
   const rows = await readRows(page);
   const top = rows.find((row) => row.top <= navbarBottom && row.bottom > navbarBottom);
+
   expect(top, '상단바 아래 첫 줄에 걸친 행이 있어야 한다').toBeDefined();
+
   return top!;
 }
 
@@ -95,6 +98,7 @@ async function scrollRowUnderNavbar(page: Page, cut: number): Promise<void> {
   const navbarBottom = await readNavbarBottom(page);
   const rows = await readRows(page);
   const target = rows.find((row) => row.top > navbarBottom);
+
   expect(target, '상단바 아래에서 시작하는 행').toBeDefined();
   await page.evaluate((delta) => window.scrollBy(0, delta), target!.top - navbarBottom + cut);
   await waitForScrollSettled(page);
@@ -105,6 +109,7 @@ async function countColumns(page: Page): Promise<number> {
     const grid = document.querySelector<HTMLElement>(
       '[data-index] > [style*="grid-template-columns"]'
     );
+
     return grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0;
   });
 }
@@ -112,12 +117,15 @@ async function countColumns(page: Page): Promise<number> {
 /** scrollY가 300ms 동안 변하지 않을 때까지 — scrollToIndex의 rAF 재조정이 끝났다는 신호로 쓴다 */
 async function waitForScrollSettled(page: Page): Promise<void> {
   let previous = -1;
+
   await expect
     .poll(
       async () => {
         const current = await page.evaluate(() => window.scrollY);
         const settled = current === previous;
+
         previous = current;
+
         return settled;
       },
       { intervals: [300] }
@@ -144,6 +152,7 @@ async function expectAnchorKeptAcrossToggle(page: Page, directions: string[]): P
 
     const rows = await readRows(page);
     const anchorRow = rows.find((row) => row.titles.includes(anchorTitle));
+
     expect(anchorRow, `${direction}: 앵커 카드(${anchorTitle})가 렌더돼 있어야 한다`).toBeDefined();
     // 앵커 카드가 든 새 행을 토글 전 행과 같은 뷰포트 높이에 둔다(scrollToIndex + scrollPaddingStart).
     // 허용치 2px는 서브픽셀 반올림 여유다
@@ -167,6 +176,7 @@ async function scrollDown(page: Page, minScrollY: number): Promise<void> {
     .poll(
       async () => {
         await page.mouse.wheel(0, 900);
+
         return page.evaluate(() => window.scrollY);
       },
       { intervals: [200] }
@@ -220,6 +230,7 @@ test.describe('가상 스크롤 보정 가드가 정상 보정을 막지 않는�
     const rows = await readRows(page);
     const above = rows.filter((row) => row.bottom <= 0).at(-1);
     const reference = rows.find((row) => row.top >= 0);
+
     expect(above, '오버스캔으로 렌더된, 화면보다 위에 있는 행').toBeDefined();
     expect(reference, '화면 안에서 온전히 보이는 첫 행').toBeDefined();
 
@@ -228,6 +239,7 @@ test.describe('가상 스크롤 보정 가드가 정상 보정을 막지 않는�
     // 재측정(resizeItem)을 일으킨다. 썸네일은 aspect-video로 자리를 잡아 늦게 와도 높이가 안 바뀐다.
     await page.evaluate((index) => {
       const card = document.querySelector<HTMLElement>(`[data-index="${index}"] > div > div`);
+
       card!.style.paddingBottom = '240px';
     }, above!.index);
 
@@ -238,12 +250,14 @@ test.describe('가상 스크롤 보정 가드가 정상 보정을 막지 않는�
         const after = await readRows(page);
         const grown = after.find((row) => row.index === above!.index);
         const next = after.find((row) => row.index === above!.index + 1);
+
         return grown && next ? next.top - grown.bottom : -1;
       })
       .toBeGreaterThanOrEqual(0);
 
     const after = await readRows(page);
     const referenceAfter = after.find((row) => row.index === reference!.index);
+
     expect(
       Math.abs(referenceAfter!.top - reference!.top),
       '보던 행의 이동량(px)'

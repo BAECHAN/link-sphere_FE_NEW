@@ -37,6 +37,7 @@ describe('AsyncBoundary', () => {
 
   it('에러 화면이 떠 있을 때 다른 탭의 로그인·로그아웃을 반영하면 에러 화면을 풀고 children을 다시 그린다', () => {
     const onReset = vi.fn();
+
     render(
       <AsyncBoundary onReset={onReset}>
         <Content />
@@ -75,6 +76,7 @@ describe('AsyncBoundary', () => {
         <Content />
       </AsyncBoundary>
     );
+
     shouldThrow = false;
 
     rerender(

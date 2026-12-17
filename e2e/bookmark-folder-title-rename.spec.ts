@@ -27,9 +27,11 @@ test.describe('북마크 폴더 화면 — 제목에서 이름 바꾸기', () =>
   }) => {
     await page.goto(`/bookmark?folder=${mockBookmarkFolder.id}`);
     const header = page.locator('main header');
+
     await header.getByRole('button', { name: TEXTS.bookmark.folder.rename }).click();
 
     const input = header.getByRole('textbox', { name: TEXTS.bookmark.folder.rename });
+
     await expect(input).toBeFocused();
     await expect(input).toHaveValue(mockBookmarkFolder.name);
 
@@ -56,15 +58,18 @@ test.describe('북마크 폴더 화면 — 제목에서 이름 바꾸기', () =>
     const inputFontSize = await header
       .getByRole('textbox', { name: TEXTS.bookmark.folder.rename })
       .evaluate((el) => getComputedStyle(el).fontSize);
+
     expect(inputFontSize).toBe(titleFontSize);
   });
 
   test('Escape를 누르면 저장하지 않고 원래 제목으로 돌아간다', async ({ page }) => {
     await page.goto(`/bookmark?folder=${mockBookmarkFolder.id}`);
     const header = page.locator('main header');
+
     await header.getByRole('button', { name: TEXTS.bookmark.folder.rename }).click();
 
     const input = header.getByRole('textbox', { name: TEXTS.bookmark.folder.rename });
+
     await input.fill(NEW_NAME);
     await input.press('Escape');
 
@@ -78,10 +83,12 @@ test.describe('북마크 폴더 화면 — 제목에서 이름 바꾸기', () =>
   test('최대 길이를 넘기면 입력 아래 이유를 보여 주고 입력을 닫지 않는다', async ({ page }) => {
     await page.goto(`/bookmark?folder=${mockBookmarkFolder.id}`);
     const header = page.locator('main header');
+
     await header.getByRole('button', { name: TEXTS.bookmark.folder.rename }).click();
 
     const tooLong = '가'.repeat(BOOKMARK_FOLDER_NAME_MAX_LENGTH + 1);
     const input = header.getByRole('textbox', { name: TEXTS.bookmark.folder.rename });
+
     await input.fill(tooLong);
     await input.press('Enter');
 
@@ -102,6 +109,7 @@ test.describe('북마크 폴더 화면 — 제목에서 이름 바꾸기', () =>
     ] as const) {
       await page.goto(`/bookmark?folder=${key}`);
       const header = page.locator('main header');
+
       await expect(header.getByRole('heading', { level: 1, name: title })).toBeVisible();
       await expect(header.getByRole('button', { name: TEXTS.bookmark.folder.rename })).toHaveCount(
         0

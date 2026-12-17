@@ -88,9 +88,11 @@ export function UpdateAccountForm() {
             disabled={isPending}
             onChange={(e) => {
               const file = e.target.files?.[0];
+
               if (file) {
                 handleAvatarChange(file);
               }
+
               e.target.value = '';
             }}
           />

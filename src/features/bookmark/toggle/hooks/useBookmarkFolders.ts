@@ -49,10 +49,13 @@ export function useBookmarkFolders(
     if (!bookmarkFolderIds.includes(folderId)) {
       return addBookmarkFolder(folderId);
     }
+
     const isLastFolder = bookmarkFolderIds.length === 1;
+
     if (isLastFolder) {
       return setBookmark({ lastFolderId: folderId });
     }
+
     return removeBookmarkFolder(folderId);
   };
 
@@ -67,8 +70,10 @@ export function useBookmarkFolders(
   const restoreBookmark = async (prevFolderIds: string[]) => {
     if (prevFolderIds.length === 0) {
       await setBookmark(true);
+
       return;
     }
+
     await Promise.all(prevFolderIds.map((folderId) => addBookmarkFolder(folderId)));
   };
 

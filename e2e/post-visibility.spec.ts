@@ -36,6 +36,7 @@ function setupPostRoutes(page: Page, initialIsPrivate: boolean) {
       (route) => {
         state.lastBody = route.request().postDataJSON();
         state.isPrivate = state.lastBody!.isPrivate;
+
         return route.fulfill({ json: wrapResponse({ ...mockPost, isPrivate: state.isPrivate }) });
       }
     ),
@@ -71,6 +72,7 @@ test.describe('공개/비공개 전환', () => {
     const confirmDialog = page.getByRole('alertdialog', {
       name: TEXTS.post.card.visibilityConfirmTitle,
     });
+
     await expect(confirmDialog).toBeVisible();
     // 모든 확인창은 열리자마자 취소 버튼에 포커스가 가 있어야 한다 - 공개 설정도 예외가 아니다
     // (docs/FE-ARCHITECTURE.md §10, docs/DECISIONS.md 2026-11-19).
@@ -83,6 +85,7 @@ test.describe('공개/비공개 전환', () => {
     const patched = page.waitForResponse((res) =>
       /^\/api\/post\/[^/]+\/visibility$/.test(new URL(res.url()).pathname)
     );
+
     await confirmDialog
       .getByRole('button', { name: TEXTS.post.card.visibilityConfirmButtonToPrivate })
       .click();
@@ -98,6 +101,7 @@ test.describe('공개/비공개 전환', () => {
     const listRefetch = page.waitForResponse(
       (res) => new URL(res.url()).pathname === '/api/post' && res.status() === 200
     );
+
     await page.getByRole('button', { name: TEXTS.post.detail.backToList }).click();
     await expect(page).toHaveURL(/\/post$/);
     await listRefetch;
@@ -111,12 +115,14 @@ test.describe('공개/비공개 전환', () => {
     await expect(page.getByRole('heading', { level: 1, name: mockPost.title })).toBeVisible();
 
     const lockButton = page.getByTitle(TEXTS.post.card.makePublic);
+
     await expect(lockButton).toBeVisible();
     await lockButton.click();
 
     const confirmDialog = page.getByRole('alertdialog', {
       name: TEXTS.post.card.visibilityConfirmTitle,
     });
+
     await expect(confirmDialog).toBeVisible();
 
     // alert-dialog.tsx의 열린 직후 클릭 가드(DOUBLE_CLICK_GUARD_MS) — 클릭 자체를 삼키므로
@@ -126,6 +132,7 @@ test.describe('공개/비공개 전환', () => {
     const patched = page.waitForResponse((res) =>
       /^\/api\/post\/[^/]+\/visibility$/.test(new URL(res.url()).pathname)
     );
+
     await confirmDialog
       .getByRole('button', { name: TEXTS.post.card.visibilityConfirmButtonToPublic })
       .click();

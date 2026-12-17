@@ -44,8 +44,10 @@ test.describe('게시글 수정', () => {
           // 확인할 틈을 만든다.
           await new Promise((resolve) => setTimeout(resolve, 1500));
           updated = true;
+
           return route.fulfill({ json: wrapResponse(currentPost()) });
         }
+
         return route.fulfill({ json: wrapResponse(currentPost()) });
       }
     );
@@ -66,6 +68,7 @@ test.describe('게시글 수정', () => {
     // 준비 게이트 — ProtectedRoute의 토큰 만료 판정으로 인한 한 틱의 스피너와, 폼
     // reset(resetFormWithFetchedPost)이 fill을 덮어쓰는 레이스를 동시에 막는다.
     const titleInput = page.getByLabel(TEXTS.post.form.update.titleLabel);
+
     await expect(titleInput).toHaveValue(mockPost.title);
 
     // URL 필드는 절대 건드리지 않는다 — clearDerivedFieldsOnUrlChange가 제목·카테고리를 비운다.
@@ -79,6 +82,7 @@ test.describe('게시글 수정', () => {
     const listRefetch = page.waitForResponse(
       (res) => new URL(res.url()).pathname === '/api/post' && res.status() === 200
     );
+
     await page.getByRole('button', { name: TEXTS.post.form.update.update }).click();
 
     // 응답 전: 수정 폼에 머물고 버튼이 진행 라벨로 바뀐다(useUpdatePost.ts - 응답 대기).
@@ -94,6 +98,7 @@ test.describe('게시글 수정', () => {
     // direct patch 후에도 invalidate가 돌아 목록 GET이 한 번 더 나간다 — post-delete와
     // 달리 "재조회 0건"은 주장할 수 없다. 이 재조회 응답도 새 제목을 담고 있어야 한다.
     const listBody = await (await listRefetch).json();
+
     expect(listBody.data.content[0].title).toBe(NEW_TITLE);
   });
 
@@ -123,6 +128,7 @@ test.describe('게시글 수정', () => {
     await page.getByRole('menuitem', { name: TEXTS.post.card.edit }).click();
 
     const titleInput = page.getByLabel(TEXTS.post.form.update.titleLabel);
+
     await expect(titleInput).toHaveValue(mockPost.title);
     await titleInput.fill(NEW_TITLE);
     await page.getByRole('button', { name: TEXTS.post.form.update.update }).click();
@@ -151,6 +157,7 @@ test.describe('게시글 수정', () => {
       (route) => {
         if (route.request().method() === 'PATCH') {
           const body = route.request().postDataJSON() as Partial<typeof mockPost>;
+
           bodies.push(body);
           serverPost = { ...serverPost, ...body };
         }
@@ -164,6 +171,7 @@ test.describe('게시글 수정', () => {
     await page.getByRole('menuitem', { name: TEXTS.post.card.edit }).click();
 
     const titleInput = page.getByLabel(TEXTS.post.form.update.titleLabel);
+
     await expect(titleInput).toHaveValue(mockPost.title);
 
     // 휴대폰에서 비공개로 바꿨다
@@ -209,6 +217,7 @@ test.describe('게시글 수정', () => {
         if (listRequestCount === 2) {
           await new Promise((resolve) => setTimeout(resolve, 2000));
         }
+
         return route.fulfill({
           json: wrapResponse({ ...mockPostListResponse, content: [currentPost()] }),
         });
@@ -221,6 +230,7 @@ test.describe('게시글 수정', () => {
         if (route.request().method() === 'PATCH') {
           updated = true;
         }
+
         return route.fulfill({ json: wrapResponse(currentPost()) });
       }
     );
@@ -233,6 +243,7 @@ test.describe('게시글 수정', () => {
     await expect(page).toHaveURL(new RegExp(`/post/edit/${mockPost.id}$`));
 
     const titleInput = page.getByLabel(TEXTS.post.form.update.titleLabel);
+
     await expect(titleInput).toHaveValue(mockPost.title);
     await titleInput.fill(NEW_TITLE);
 
@@ -241,6 +252,7 @@ test.describe('게시글 수정', () => {
     const secondListRequest = page.waitForRequest(
       (req) => new URL(req.url()).pathname === '/api/post'
     );
+
     await page.getByRole('button', { name: TEXTS.post.form.update.update }).click();
     await expect(page).toHaveURL(/\/post$/);
     await secondListRequest;

@@ -16,6 +16,7 @@ function FormProviderDecorator(Story: React.ComponentType) {
   const methods = useForm({
     defaultValues: { categories: [] as string[] },
   });
+
   return (
     <FormProvider {...methods}>
       <div className="w-full max-w-md space-y-4">
@@ -55,7 +56,9 @@ export const Disabled: Story = {
 
 function WithErrorStory() {
   const methods = useForm({ defaultValues: { interests: [] as string[] } });
+
   methods.setError('interests', { type: 'min', message: '하나 이상 골라 주세요.' });
+
   return (
     <FormProvider {...methods}>
       <form className="w-full max-w-md">

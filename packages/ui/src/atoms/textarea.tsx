@@ -23,6 +23,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, React.ComponentProps<'textarea'
     );
   }
 );
+
 Textarea.displayName = 'Textarea';
 
 export { Textarea };
