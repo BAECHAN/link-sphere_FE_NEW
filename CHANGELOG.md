@@ -66,48 +66,6 @@
 
   </details>
 
-- `shared` 글·댓글·답글 등록과 메일 요청 2개에 Idempotency-Key를 실음
-  <details><summary>배경·구현</summary>
-
-  같은 요청이 두 번 오면 글·댓글이 2개 생기고 AI 분석·푸시도 2번 나가며, 재설정·인증 메일은 유효한 링크가 2통 간다. FE의 더블클릭 가드는 저장된 뒤 응답이 끊겨 다시 누르는 경우를 막지 못한다. 이번 PR은 브라우저 쪽만이다 — `mutationFn`이 내용별로 키를 구해 헤더로 싣고, 실패·끊김 뒤 같은 내용을 다시 보내면 같은 키를 쓴다(폼 훅은 변경 없음). 키는 `crypto.randomUUID()`로 만들어 `sessionStorage`에 두며(새로고침해도 `keepalive` 요청은 끝까지 가므로), 성공하면 지우고 1시간 지난 항목·20개 넘는 항목·명시적 로그아웃과 탈퇴 때 지운다. BE가 받기 전까지 이 헤더는 무시되고 동작은 지금과 같다. BE가 보낼 409(`DUPLICATE_POST`는 URL 칸 아래, `DUPLICATE_COMMENT`는 폼 안내·입력 복원·목록 재조회) 안내와, 재전송이 돌려준 댓글이 이미 목록에 있을 때 같은 댓글이 둘 보이지 않게 임시 댓글만 걷어내는 처리도 넣었다. 지원 브라우저를 문서로 밝혔다(Tailwind 4 기준 Chrome 111·Safari 16.4·Firefox 128). CloudFront 접근 로그를 켜는 절차도 함께 적었다. 계획과 비교한 안은 [`docs/plans/2026-11-04-idempotent-create.md`](docs/plans/2026-11-04-idempotent-create.md), 패턴은 `docs/FE-ARCHITECTURE.md` §27. (`src/shared/utils/idempotency-key.util.ts`(신규), `src/shared/config/api.ts`, `src/shared/config/storage-keys.ts`, `src/shared/config/error-code.ts`, `src/shared/config/texts.ts`, `src/entities/post/api/post.api.ts`, `src/entities/post/api/post.queries.ts`, `src/entities/post/utils/post.util.ts`, `src/entities/comment/api/comment.api.ts`, `src/entities/comment/api/comment.queries.ts`, `src/entities/comment/utils/comment.util.ts`, `src/entities/auth/api/auth.api.ts`, `src/entities/auth/api/auth.queries.ts`, `src/entities/account/api/account.queries.ts`, `e2e/post-create.spec.ts`, `docs/FE-ARCHITECTURE.md`, `docs/VERSION-COMPATIBILITY.md`, `docs/DEPLOY.md`, `docs/POST.md`, `docs/COMMENT.md`, `docs/AUTH.md`, `docs/TESTING.md`, `.claude/CLAUDE.md`, [PR #535](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/535))
-
-  </details>
-
-- `bookmark` 폴더 이름 입력 여섯 곳에 글자 수(0 / 15자)를 늘 보여 줌
-  <details><summary>배경·구현</summary>
-
-  댓글 글자 수(#521)와 함께 계획한 두 번째 PR이다. 폴더 이름 15자 상한은 넘었을 때만 "(지금 N자)"로 알렸다. 이제 사이드바·모바일 카드·폴더 선택 창의 새 폴더와 사이드바·모바일 카드·폴더 화면 제목의 이름 바꾸기, 여섯 곳 모두 `n / 15자`를 늘 보인다(새 폴더는 0, 이름 바꾸기는 지금 이름 길이부터). 세는 법은 검사와 같은 `BookmarkFolderUtil.nameLength`(앞뒤 공백을 뺀 코드포인트)라 숫자가 16이 되는 순간 이유 문구가 뜬다. 넘으면 숫자 색만 바뀌고 이유 문구·생성/저장 막기는 그대로다. 입력의 `aria-describedby`가 숫자를 가리킨다. 자리는 실제 화면에 넣어 찍은 시안을 나란히 보고 사용자가 골랐다(2026-11-04) — 사이드바는 버튼 줄 왼쪽, 모바일 카드는 폴더 아이콘 줄 오른쪽(둘 다 높이 그대로), 선택 창과 폴더 화면 제목은 입력 아래 줄 오른쪽(같은 줄이면 입력이 221→170px·446→395px로 준다, 직접 측정). 폴더 화면 제목은 편집하는 동안 헤더가 20px 커진다. 비교한 안과 잰 값은 `docs/BOOKMARK.md` §5 "폴더 이름 글자 수", 계획은 [`docs/plans/2026-11-04-character-count.md`](docs/plans/2026-11-04-character-count.md) Phase 2. (`src/entities/bookmark/folder/utils/bookmark-folder.util.ts`, `src/widgets/bookmark/folder-tree/hooks/useCreateFolderForm.ts`, `src/features/bookmark/rename/hooks/useRenameBookmarkFolder.ts`, `src/features/bookmark/select/hooks/useNewFolderInput.ts`, `src/widgets/bookmark/folder-tree/hooks/useFolderActions.ts`, `src/widgets/bookmark/folder-tree/hooks/useFolderTree.ts`, `src/widgets/bookmark/folder-tree/hooks/useMobileFolderList.ts`, `src/widgets/bookmark/folder-tree/ui/FolderTree.tsx`, `src/widgets/bookmark/folder-tree/ui/MobileFolderList.tsx`, `src/features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `src/features/bookmark/rename/ui/BookmarkFolderTitle.tsx`, `src/shared/config/texts.ts`, `e2e/bookmark-folder-name.spec.ts`, `docs/BOOKMARK.md`, [PR #526](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/526))
-
-  </details>
-
-- `bookmark` 폴더 이름 바꾸기 입력에 취소·저장 버튼
-  <details><summary>배경·구현</summary>
-
-  이름 바꾸기 입력은 Enter·바깥 누르기(저장)와 Esc·Android 뒤로가기(취소)뿐이라, iOS 터치에서는 바꾸던 이름을 버리려면 글자를 다 지우고 바깥을 눌러야 했다. 사이드바·모바일 폴더 카드·폴더 화면 제목에 취소·저장 버튼을 붙였다. 취소는 원래 이름으로 돌아가고 요청을 보내지 않으며, 저장은 Enter와 같다(빈 이름·15자 초과면 꺼지고, 초과 이유는 입력 아래에 늘 보인다). 바깥을 누르면 저장하는 동작은 그대로다. 모양은 실제 화면을 나란히 찍어 사용자가 골랐다(2026-11-04) — 카드는 입력 아래 [취소][저장], 사이드바는 입력 아래 줄 오른쪽 취소 [저장](새 폴더 입력과 같은 모양, 처음 ✕ ✓ 아이콘에서 녹화를 보고 바꿈), 모바일 제목은 같은 줄 ✕ ✓에 편집하는 동안 정렬 ↕를 숨김, 데스크톱 제목은 같은 줄 취소 [저장]. 같은 줄에 버튼을 두면 입력이 좁아져 14자 이름이 잘렸다(사이드바 175→103px, 모바일 제목 393px에서 255→183px, 직접 측정) — 그래서 사이드바는 아래 줄로, 모바일 제목은 ↕ 자리를 입력에 내줬다. 모바일 제목 입력은 그래도 CI(Linux Chromium)에서 14자 이름이 1px 넘쳐, 쓰지 않는 지우기 버튼 자리(오른쪽 여백 32px)를 12px로 줄였다(`docs/BOOKMARK.md` §10). 입력이 blur에 저장하므로 취소 버튼은 `onMouseDown`에서 포커스 이동을 막는다(새 폴더 취소와 같은 방법). 이 한 줄을 빼면 새 e2e의 취소 4건이 "PATCH 1건"으로 실패했다. iOS Safari 실기기 확인(#519)과 페이지 전체 44px 터치 크기(#518)는 남았다. 근거([Atlassian Inline edit](https://atlassian.design/components/inline-edit/usage)·[NN/g](https://www.nngroup.com/articles/cancel-vs-close/))와 비교한 안은 `docs/BOOKMARK.md` §5 "이름 바꾸기 취소·저장 버튼". (`src/features/bookmark/rename/ui/BookmarkFolderTitle.tsx`, `src/features/bookmark/rename/hooks/useRenameBookmarkFolder.ts`, `src/widgets/bookmark/folder-tree/ui/FolderTree.tsx`, `src/widgets/bookmark/folder-tree/ui/MobileFolderList.tsx`, `src/widgets/bookmark/folder-tree/hooks/useFolderActions.ts`, `src/pages/bookmark/BookmarkPage.tsx`, `src/shared/config/texts.ts`, `e2e/bookmark-rename-buttons.spec.ts`(신규), `e2e/bookmark-rename-buttons.mobile.spec.ts`(신규), `docs/BOOKMARK.md`, `docs/TESTING.md`, [PR #520](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/520))
-
-  </details>
-
-- `comment` 댓글·답글·수정 입력칸 아래에 한글 기준 글자 수(0 / 2,000자)를 늘 보여 줌
-  <details><summary>배경·구현</summary>
-
-  "모바일 댓글 입력에 몇 자까지 쓸 수 있는지 보여 달라"는 요청이었다. 모바일 시트와 데스크톱 인라인 폼이 같은 `CommentForm`이라 둘 다 숫자가 없었고, 상한 안내는 넘었을 때만 나왔다(2026-09-06 결정). 이제 작성·답글·수정 입력칸 바로 아래 오른쪽에 `57 / 2,000자 · 한글 기준`을 0부터 늘 보인다. 상한이 글자가 아니라 UTF-8 6,000바이트라 숫자는 `ceil(바이트 ÷ 3)`로 센다 — 한글은 1자에 1, 영어·숫자·공백은 3자에 1, 이모지는 2씩 오르고, 2,000을 넘는 순간이 바이트 상한을 넘는 순간과 같다(바이트 상한이 3의 배수일 때만 성립해 경계 동치 테스트로 지킨다). 상한 규칙·제출 차단·이유 문구는 그대로이고, 넘으면 숫자 색만 `text-destructive`로 바뀐다. 입력칸의 `aria-describedby`가 카운터를 가리킨다. 카운터 때문에 폼이 24px 높아진다(직접 측정). 줄바꿈·이미지까지 더한 전송 상한 7,500B는 카운터에 반영하지 않는다. 숫자 단위·자리·문구는 시안을 나란히 비교해 사용자가 골랐다. 근거는 `docs/DECISIONS.md` 2026-11-04, 계획은 [`docs/plans/2026-11-04-character-count.md`](docs/plans/2026-11-04-character-count.md). (`src/shared/ui/elements/CharacterCount.tsx`(신규), `src/shared/ui/elements/CharacterCount.stories.tsx`(신규), `src/shared/ui/elements/CharacterCount.test.tsx`(신규), `src/entities/comment/config/comment.const.ts`, `src/entities/comment/utils/comment.util.ts`, `src/features/comment/create/hooks/useCreateComment.ts`, `src/features/comment/update/hooks/useUpdateComment.ts`, `src/features/comment/create/ui/CommentForm.tsx`, `src/features/comment/update/ui/CommentEditForm.tsx`, `src/shared/config/texts.ts`, `docs/COMMENT.md`, `docs/DECISIONS.md`, [PR #521](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/521))
-
-  </details>
-
-- `auth` README 데모 계정과, 계정 설정이 막힌 역할이면 "접근 권한이 없어요." 안내
-  <details><summary>배경·구현</summary>
-
-  README에 공개한 테스트 계정은 비밀번호가 공개돼 누구나 비밀번호를 바꾸거나 탈퇴시켜 계정을 뺏을 수 있었다. BE가 역할·권한 체계를 넣어 데모 계정(`DEMO` 역할)은 계정 설정 4개 API가 403 `ACCESS_DENIED`가 됐고(BE PR #151), README는 그 데모 계정(`demo@linksphere.click`)으로 바꿨다. 비밀번호 변경·프로필 수정·탈퇴 mutation은 `manualErrorHandling`이라 전역 핸들러의 같은 문구가 뜨지 않아, 각 `onError`에서 `ACCESS_DENIED`면 기존 `TEXTS.messages.error.accessDenied`를 띄운다(이전에는 "비밀번호 변경에 실패했어요" 같은 일반 실패 문구였다). `Account.role` 타입에 `'DEMO'`를 더했고, OpenAPI 스냅샷은 BE 설명 변경(403 표기)만 반영됐다. 계획 `docs/plans/2026-11-02-safety-net-top3.md` Phase E. (`entities/auth/api/auth.queries.ts`, `entities/account/api/account.queries.ts`, `entities/account/model/account.dto.ts`, `shared/api/generated/openapi.*`, `README.md`, [PR #479](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/479))
-
-  </details>
-
-- `auth` 앱을 열 때 로그인이 이미 만료돼 있었으면 닫을 때까지 남는 안내 토스트
-  <details><summary>배경·구현</summary>
-
-  지난번에 로그인했던 브라우저로 다시 왔는데 그 사이 세션이 끝나 있으면(refresh 쿠키 만료·폐기, BE가 refresh를 401로 거절) 아무 안내 없이 로그아웃된 화면만 보였다. 이제 공개 화면이면 쓰는 중이 아닐 때의 만료 안내와 같은 토스트("로그인이 만료됐어요. 다시 로그인하면 이어서 이용할 수 있어요.", 닫을 때까지 남음)를 띄우고, [로그인]은 내비게이션 바 [로그인]과 같은 기본 로그인 창을 연다 — 막 연 앱에는 이어서 할 작업이 없어 만료 문구 창을 쓰지 않는다. 보호 화면은 지금처럼 피드로 보내며 기본 로그인 창만 열고(토스트까지 띄우면 겹친다), 로그인·가입 화면에는 띄우지 않는다(두 결정 모두 2026-10-29 사용자 선택). 5xx·오프라인 실패에는 띄우지 않는다 — 갱신 중 refresh 실패와 같은 기준(`ErrorUtil.isRefreshRejected`, `client.ts`에서 옮김)이다. 앱 시작 복원은 결과를 셋으로 돌려주는 `restoreAuthWithResult`로 바꿨고, 불리언만 돌려주던 `restoreAuth`는 쓰는 곳이 없어져 지웠다. 동작은 `docs/AUTH.md` §8-C "앱을 열 때 만료 안내", 계획은 [`docs/plans/2026-10-28-session-expiry-draft-preservation.md`](docs/plans/2026-10-28-session-expiry-draft-preservation.md) Phase 4. (`src/entities/auth/hooks/useAuth.ts`, `src/entities/auth/hooks/useAppInitialization.ts`, `src/shared/utils/auth.util.ts`, `src/shared/utils/error.util.ts`, `src/shared/api/client.ts`, `e2e/session-expired.spec.ts`)
-
-  </details>
-
 ### Changed
 
 - `shared` 댓글·프로필 사진을 고르는 순간 올려 등록할 때 기다리지 않음
@@ -223,182 +181,6 @@
   <details><summary>배경·구현</summary>
 
   검색한 뒤 입력값을 백스페이스로 다 지워도 목록은 검색 결과 그대로였고, Enter(모바일은 [검색] 버튼)를 눌러야 전체 목록이 돌아왔다. X 버튼은 이미 바로 해제했는데, 다 지우면 X도 함께 사라져 데스크톱에서는 Enter 말고 방법이 없었다. 이제 검색 중에 입력이 빈 칸이 되는 순간 URL `q`를 `replace`로 빼 전체 목록을 다시 보인다(뒤로가기 기록은 늘지 않는다). 글자를 입력하는 동안은 전처럼 Enter를 눌러야 검색한다. 공백만 남은 값은 해제하지 않고(X 버튼이 사라지는 순간과 맞춤), 검색하지 않은 상태에서 썼다 지울 때는 URL을 건드리지 않는다. 검색어를 바꾸려고 다 지우면 전체 목록을 한 번 받는다 — 헤더 검색 X 버튼에서 받아들인 것과 같은 비용이다. 헤더(피드) 검색은 바꾸지 않았다. 커밋 전 녹화(CPU 6배 감속)에서 다 지운 직후 친 글자가 사라지는 문제를 찾아 함께 고쳤다 — 라우터 갱신이 transition이라 입력보다 늦게 도착해, URL→입력 동기화가 새 글자를 빈 값으로 덮었다. 실제 한글 자판 조합으로는 확인하지 못했다. 비교한 안과 외부 선례는 [`docs/plans/2026-11-17-bookmark-search-restore-on-empty.md`](docs/plans/2026-11-17-bookmark-search-restore-on-empty.md), 동작 표는 `docs/BOOKMARK.md` §5 "폴더 내 검색". (`src/widgets/bookmark/bookmark-search/hooks/useBookmarkSearch.ts`, `src/widgets/bookmark/bookmark-search/ui/BookmarkSearch.tsx`, `src/widgets/bookmark/bookmark-search/ui/BookmarkSearch.test.tsx`, `e2e/bookmark-search-clear.spec.ts`(신규), `docs/BOOKMARK.md`, `docs/TESTING.md`, [PR #635](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/635))
-
-  </details>
-
-- `post` 같은 사람이 다시 연 글은 조회수가 그대로고, 상세는 서버가 센 숫자만 보여 줌
-  <details><summary>배경·구현</summary>
-
-  지금까지는 상세 화면이 뜰 때마다 조회수가 1 올랐고(새로고침 10번이면 10), 상세는 받은 값에 1을 더해 보여 줬다. 이제 BE가 같은 회원(비로그인은 같은 IP)의 조회를 UTC 하루(한국 시간 오전 9시 경계)에 한 번만 세고, `POST /post/{id}/view`가 셀지 판단한 뒤의 조회수를 `{ viewCount }`로 돌려준다(BE [PR #194](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/194)). 상세는 그 숫자로 조회수를 바꿔 보여 주고 화면에서 1을 더하지 않는다 — 세는 규칙이 BE `recordView` 한 곳에만 있어 규칙이 바뀌어도 FE를 고치지 않는다(사용자 결정, 2026-11-11). 그래서 처음 여는 글은 숫자가 받은 값에서 응답 값으로 한 번 바뀌고, 다시 열거나 새로고침하면 그대로다. 기록이 실패하면 받은 값 그대로 보이고 안내는 없다. 최근 열람 시각은 전처럼 열 때마다 갱신된다. 응답을 상세 캐시에 쓸 때는 진행 중인 상세 재조회를 먼저 취소하고 받은 시각을 그대로 둔다 — 화면을 떠난 뒤 남은 재조회가 기록 전 값으로 덮지 못하게 하고, 이 쓰기가 다시 받는 주기(staleTime)를 새로 시작하지 않게 한다(설치본 `@tanstack/query-core` 5.90.16 소스 확인. 단위 테스트에서 취소를 빼면 "화면을 떠난 뒤" 사례가 실패한다). 오전 9시를 사이에 두고 다시 보면 한 번 더 세고, 같은 IP를 쓰는 비로그인 사용자는 글마다 하루 한 명으로 센다(사용자가 받아들인 한계). 기존 조회수 값은 고치지 않는다. 비교한 안과 다른 제품 사례는 [`docs/plans/2026-11-11-post-view-dedupe.md`](docs/plans/2026-11-11-post-view-dedupe.md), 동작 설명은 `docs/POST.md` "조회 1회의 뜻"·"조회수 표시". (`src/entities/post/api/post.api.ts`, `src/entities/post/api/post.queries.ts`, `src/entities/post/api/post.queries.test.ts`, `src/entities/post/model/post.dto.ts`, `src/entities/post/model/post.schema.ts`, `src/widgets/post/post-card/ui/PostCard.tsx`, `src/shared/api/generated/openapi.json`, `src/shared/api/generated/openapi.gen.ts`, `src/mocks/handlers/post.handlers.ts`, `e2e/mocks/post.mock.ts`, `e2e/post-view-record.spec.ts`, `scripts/barrel-experiment/measure.mjs`, `docs/POST.md`, `docs/TESTING.md`, `docs/VERSION-COMPATIBILITY.md`, [PR #596](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/596))
-
-  </details>
-
-- `shared` 메뉴·로그인 창·이미지 확대 창·폰 검색창이 페이지를 다시 그리기 전에 먼저 여닫힘
-  <details><summary>배경·구현</summary>
-
-  북마크 폴더 창에 먼저 쓴 방식(#592)을 뒤로가기로 닫히는 나머지 네 요소(폰의 왼쪽 메뉴, 로그인 창, 이미지 확대 창, 폰 검색창)로 넓히고 `useHistoryOverlay`를 지웠다. 뒤로가기로 닫히는 여섯 요소가 모두 `useBackClosableOverlay` 하나를 거친다 — 같은 주소의 히스토리 칸 하나로 열고, 열림은 React가 커밋한 위치가 아니라 라우터가 이미 가 있는 위치에서 읽는다. 뒤로가기에 일어나는 일은 그대로다(메뉴·창·검색창만 닫힌다). 달라지는 것은 두 가지다. 첫째, 네 요소가 페이지 전체를 다시 그리기 전에 먼저 뜨고 닫힌다. 같은 날 `origin/main` 빌드와 번갈아 직접 잰 값(로컬 운영 빌드, 30회 중앙값)으로 폰 메뉴 열기는 48.8ms에서 31.6ms, CPU 4배 감속에서 55.7ms에서 35.0ms, 로그인 창 열기는 33.0ms에서 15.5ms, 4배 감속에서 75.6ms에서 49.5ms가 됐고, 뜨기 전에 그리는 컴포넌트는 메뉴 339개에서 47개, 로그인 창 792개에서 179개로 줄었다. 이미지 확대 창과 폰 검색창은 재지 않았다. 둘째, 지금 보는 화면이 새 목록을 기다리는 이동(폰 검색 제출, 검색 결과 화면에서 메뉴의 [홈])에서 전에는 응답이 올 때까지 검색창·메뉴가 화면을 덮고 있었고, 지금은 누르자마자 닫혀 흐려진 이전 목록과 "결과를 불러오는 중이에요"가 보인다. 고치기 전 코드와 같은 장면을 나란히 녹화해 확인했고, 사용자가 전·후 영상을 보고 승인했다(2026-11-10). 새 화면의 코드를 받아 오는 이동(메뉴의 [북마크], 로그인 창의 [회원가입])과 로그인에 성공해 창이 닫히는 때는 전과 같았다. 폰 검색창은 따로 구현돼 있어 연타·중복 닫기 가드가 없었는데 같은 훅으로 옮기며 생겼다. 훅을 쓸 수 없는 자리(`auth.util.ts`, `ProtectedRoute.tsx`, `MarkdownContent.tsx`)는 `createBackClosableOverlayState(키)`로 칸을 만들고, `state`에 열림 키를 직접 적으면 린트가 막는다. 등록부의 키가 여섯으로 늘어 e2e 행렬이 키 6개 × 검사 4개 × 프로젝트 2개 = 48건을 실제 뒤로가기로 본다. 구현 중에 가입 화면에서 뒤로 왔을 때 로그인 창이 닫히는 회귀를 만들었다가 고쳤다 — 열림만 라우터 위치에서 읽고 "로그인·가입 화면인가"는 커밋된 위치에서 읽어 둘이 어긋났다. `useLoginDialog`는 이제 열림·창이 뜬 이유·화면 판정을 모두 라우터 위치에서 읽는다. `ProtectedRoute`도 로그인 창이 열려 있는지를 같은 곳에서 읽는다 — 커밋된 위치로 읽던 동안에는 로그인이 풀린 화면에 창이 뜬 직후 Esc·뒤로가기로 닫으면 창이 열렸던 것을 못 봐, 피드로 보내지도 이탈 확인을 묻지도 않았다. PR의 CI에서 e2e 한 건이 재시도로만 통과해 드러났고, CPU를 늦춰 재현한 뒤 고쳤다(사용자 선택, 2026-11-10). 로그인 뒤 이어서 하는 동작(카드 북마크 버튼)은 페이지를 다시 그리기 전에 실행될 수 있다. 실제 폰에서는 확인하지 못했다. 근거·측정 조건·확인하지 못한 것은 `docs/BACK-NAVIGATION.md` 5·9·10·11장. (`src/shared/hooks/useBackClosableOverlay.ts`, `src/shared/config/back-closable-overlay.ts`, `src/widgets/layout/login-dialog/hooks/useLoginDialog.ts`, `src/widgets/layout/navbar/hooks/useMobileSearchPanel.ts`, `src/widgets/layout/sidebar/ui/Sidebar.tsx`, `src/shared/ui/elements/dialog/image-viewer/imageViewer.store.ts`, `src/shared/utils/auth.util.ts`, `src/app/routes/ProtectedRoute.tsx`, `src/shared/ui/elements/MarkdownContent.tsx`, `src/test/utils.tsx`, `e2e/back-closable-overlay.cases.ts`, `eslint.config.js`, `scripts/back-overlay-measure/measure.mjs`, `scripts/back-overlay-measure/results/2026-11-10-sidebar.json`(신규), `scripts/back-overlay-measure/results/2026-11-10-login.json`(신규), `docs/BACK-NAVIGATION.md`, `docs/SEARCH.md`, `docs/AUTH.md`, `docs/FE-ARCHITECTURE.md`, `docs/TESTING.md`, [PR #595](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/595))
-
-  </details>
-
-- `bookmark` 폰 세로 폴더 선택 시트가 폴더 수와 상관없이 같은 높이로 뜸
-  <details><summary>배경·구현</summary>
-
-  폰 세로 화면의 폴더 선택 시트는 내용 높이만큼만 떠서, 폴더가 하나인 계정은 화면 아래 3분의 1(393×727 화면에서 244px, 34%)만 차지했고 "새 폴더 만들기"를 누르면 창이 32px 커졌다. 사용자가 "폴더가 적어도 많을 때처럼 넓게 열려야 쓰기 편하고, 새 폴더 입력을 열어도 높이가 바뀌지 않아야 한다"고 정했고, 고치기 전 화면과 바꾼 화면을 나란히 보고 승인했다(2026-11-10). 이제 카드 북마크 버튼과 글 등록 폼의 시트가 폴더 수와 상관없이 창 상한인 보이는 화면 높이의 70%(509px)로 뜨고, 폴더 목록이 남는 높이를 채워 "북마크 안 함"·확인이 시트 바닥에 붙는다. 창에 화면 높이를 다 달라고 하면(`h-dvh`) 공용 시트의 상한(`max-h-[70dvh]`)이 잘라 주므로 70이라는 값은 한 곳에만 있다. 가로로 돌린 폰과 데스크톱의 가운데 창은 전처럼 내용 높이만큼 뜬다. 높이 값은 직접 측정이다(Playwright Pixel 5 화면, 창의 `getBoundingClientRect()`). 새 e2e 2건은 폴더가 하나일 때 두 시트가 70%로 뜨는지, 새 폴더 입력을 열어도 높이·위치가 같은지, 확인 줄이 바닥에 붙는지 재며 고치기 전 코드에서 둘 다 실패했다. 실제 폰에서 키보드가 올라올 때의 모습은 확인하지 못했다. 근거와 잰 값은 `docs/BOOKMARK.md` §5 "창 높이". (`src/features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `e2e/bookmark-sheet-height.mobile.spec.ts`, `docs/BOOKMARK.md`, `docs/TESTING.md`, [PR #594](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/594))
-
-  </details>
-
-- `bookmark` 폴더 선택 창이 페이지를 다시 그리기 전에 먼저 뜸
-  <details><summary>배경·구현</summary>
-
-  폴더 선택 창을 히스토리 칸으로 열면 위치가 바뀌어 페이지 전체가 다시 그려지고, 열림을 `useLocation()`에서 읽던 창은 그 렌더가 끝나야 떴다. 2026-11-03에 Android만 히스토리에서 뺀 이유였다. 이제 열림을 React가 커밋한 위치가 아니라 라우터가 이미 가 있는 위치(`RouterEvents`)에서 `useSyncExternalStore`로 읽는다. 창을 그리는 쪽만 먼저 그려지고 페이지 전체는 transition으로 뒤에서 그려진다. 같은 날 `origin/main` 빌드와 번갈아 직접 잰 값이다(로컬 운영 빌드, 카드 12장·폴더 25개, 60회 중앙값). 마우스 열기는 33.4ms에서 15.6ms, CPU 4배 감속에서는 80.0ms에서 55.6ms, 4배 감속 닫기는 33.3ms에서 17.1ms가 됐고, 창이 뜨기 전에 그리는 컴포넌트는 861개에서 204개로 줄었다. Android가 타던 `CloseWatcher` 경로와 비교하면 빨라지지 않는다 — 4배 감속 열기는 61.7ms 대 63.8ms이고, 열자마자 닫기는 10.6ms에서 21.2ms로 길어졌다. 계획에서 정한 "4배 감속 열기 30% 단축" 선은 두 번 재어 32.4%와 28.4%(합쳐서 30.6%)로 선 근처였고, 숫자를 보고 사용자가 이 방식을 유지하기로 했다(2026-11-10). 새 목록을 기다리는 동안 창을 열어도 보이던 카드가 남는지는 e2e로 본다. 측정 조건과 확인하지 못한 것은 `docs/BACK-NAVIGATION.md` 9장에 있다. (`src/shared/hooks/useBackClosableOverlay.ts`, `scripts/back-overlay-measure/measure.mjs`(신규), `scripts/back-overlay-measure/results/2026-11-10.json`(신규), `scripts/back-overlay-measure/results/2026-11-10-run2.json`(신규), `e2e/bookmark-folder-dialog.spec.ts`, `docs/BACK-NAVIGATION.md`(신규), `docs/DECISIONS.md`, [PR #592](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/592))
-
-  </details>
-
-- `shared` 화면의 영어 글자를 한국어로 바꾸고 JSX에 직접 적은 글자를 린트로 막음
-  <details><summary>배경·구현</summary>
-
-  한국어 화면에서 메뉴(`Feed`·`Submit`·`Bookmark`)와 글 목록 머리(`Recent Links`·`Submit Link`)만 영어였다. 메뉴는 `홈`·`링크 공유`·`북마크`, 목록 제목은 `최근 링크`, 버튼은 `링크 공유`로 바꿨다. 글 목록을 가리키는 안내 문구 4곳(`피드로 이동`, `피드에서 확인하기` 등)도 `홈`으로 통일해 집 아이콘과 오류 화면의 `홈으로 이동`과 같은 말이 된다. 코드 이름(`nav.feed`, `goToFeed`, `checkFeed`, `backSource: 'feed'`)은 그대로다. `no-hardcoded-hangul`은 한글만 봐서 목록 머리의 영어가 첫 구현부터 통과했으므로, JSX 요소 사이에 직접 적은 글자를 언어와 상관없이 막는 `custom-i18n/no-literal-jsx-text`를 더했다. `texts.ts` 안의 값은 이 규칙이 못 잡는다. (`src/shared/config/texts.ts`, `src/pages/post/index.tsx`, `scripts/lib/no-literal-jsx-text-rule.js`(신규), `eslint.config.js`, `docs/POST.md`, `docs/POST-DETAIL-BACK-NAVIGATION.md`, `docs/TESTING.md`, `docs/FE-ARCHITECTURE.md`, `.claude/CLAUDE.md`, `.claude/skills/texts-conventions/SKILL.md`, [PR #566](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/566))
-
-  </details>
-
-- `shared` 피드·북마크·내 댓글 목록을 쪽 번호 대신 cursor로 이어 읽음
-  <details><summary>배경·구현</summary>
-
-  쪽 번호 방식은 쪽 사이에 글이 지워지거나 올라오면 글을 건너뛰거나 다시 받는다. 세 목록 모두 `cursor`·`size`로 요청하고 응답의 `nextCursor`를 그대로 넘기도록 바꿨다. `totalElements`를 읽고 쓰던 코드를 없앴고, 북마크 hover 미리 받기는 목록과 같은 옵션을 쓰도록 합쳤다(따로 두면 첫 쪽에서 목록이 끝날 수 있다). 지금 규모에서 체감 차이는 없고 큰 규모의 판단 자료를 얻으려는 사용자 결정이다. 근거는 `docs/DECISIONS.md` 2026-11-05, 측정은 [BE `docs/PAGINATION.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/PAGINATION.md). 7일 뒤 BE가 옛 `page` 경로를 지워(BE #196, 2026-11-12) 생성 스펙을 다시 받았다. 같은 날 `page`를 400으로 끝내던 코드도 지워져(BE #198) 지금은 무시된다 — 옛 FE는 `page`만 보내 첫 쪽을 반복해 받으므로 FE만 이 변경 전으로 되돌릴 수 없다(`docs/VERSION-COMPATIBILITY.md`).
-
-  </details>
-
-- `shared` 글·댓글·답글 등록과 메일 요청도 응답이 없으면 같은 키로 한 번 더 보냄
-  <details><summary>배경·구현</summary>
-
-  이 5개는 다시 보내면 글·댓글이 2개 생기고 메일이 2통 가서 지금까지 한 번만 보내고 "확인하지 못했어요"로 끝냈다. BE #158 배포로 서버가 `Idempotency-Key`로 중복을 막으므로(같은 키면 처음 결과를 돌려준다) 나머지 쓰기 요청과 같이 약 1초 뒤 1번 더 보낸다. 실패하면 키가 남아 다시 보내도 같은 키다. 첫 요청이 저장됐어도 하나만 남고, 사용자는 실패 안내 대신 등록 완료를 본다. 또 응답이 없을 때의 안내와 화면 다시 받기는 그대로다. 대가로 첨부가 있는 댓글은 이미지를 다시 올리고(먼저 올린 파일은 BE 정리 작업이 지운다) 메일 요청은 시간당 한도를 1번 더 쓴다. 재설정 메일 `onError`에 로그인 만료 확인을 더했고, `pnpm codegen`으로 필수 헤더가 실린 운영 스펙을 받았다. 근거는 `docs/FE-ARCHITECTURE.md` §27·§28, 계획은 `docs/plans/2026-11-05-global-outcome-unknown.md`. (`src/entities/post/api/post.queries.ts`, `src/entities/comment/api/comment.queries.ts`, `src/entities/auth/api/auth.queries.ts`, `src/shared/api/generated/*`, [PR #546](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/546))
-
-  </details>
-
-- `post` 조회수·최근 열람 기록을 상세 화면이 뜰 때만 남김
-  <details><summary>배경·구현</summary>
-
-  `GET /post/{id}`가 조회수를 올리고 `post_views`를 갱신해, 같은 GET을 보내는 카드 hover 미리 받기·탭 복귀 재조회·댓글 뒤
-  재조회·수정 화면·CI Lighthouse까지 조회로 세졌다. 운영 조회수 1위 글은 Lighthouse 측정용 글이었다(1,829회, 전체의 28.6%,
-  CI가 원인이라는 건 규모로 본 추정). 상세 화면이 뜰 때 effect가 `POST /post/{id}/view`를 보내도록 나눴다. 진입마다 1회로
-  세고, 3분 안 재진입도 세며 최근 열람 시각도 갱신한다. 상세 숫자는 받은 값에 1을 더해 지금과 똑같이 보인다. 개발 서버는
-  운영 API를 봐서 보내지 않고 Lighthouse는 차단한다. 세션 만료 판단이 `isMutating()`을 봐서 `useMutation`을 쓰지 않았다.
-  계획 `docs/plans/2026-11-05-post-view-record.md`.
-  이 가운데 "진입마다 1회"와 "받은 값에 1을 더해"는 같은 미릴리즈 구간의 #596 항목에서 다시 바뀌고(같은 사람은 하루 한 번, 기록 응답의 숫자 표시), 개발 서버 가드는 실제로는 걸리지 않아 #596에서 고쳤다.
-  (`post.api.ts`, `post.queries.ts`, `bookmark-folder.keys.ts`, `usePostDetail.ts`, `PostCard.tsx`, `lighthouserc.cjs`,
-  `e2e/post-view-record.spec.ts`(신규), [PR #539](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/539))
-
-  </details>
-
-- `comment` 댓글이 없는 글은 카드 hover 때 댓글을 요청하지 않음
-  <details><summary>배경·구현</summary>
-
-  #525는 상세 첫 진입 빈 화면을 줄이려고 카드에 머물면 댓글을 미리 받게 했다. 그런데 운영 공개 글 327개 중 288개(88.1%)가 댓글 0개라(2026-11-04 직접 조회) 대부분 빈 응답을 받고 있었다. 피드 응답의 `stats.commentCount`가 0이면 요청 대신 빈 목록을 캐시에 심는다. 그냥 건너뛰면 상세가 다시 댓글 응답을 기다려 빈 화면이 돌아갈 것으로 봐서 고르지 않았다. 심은 값은 오래된 값(`updatedAt: 0`)이라 상세가 바로 그린 뒤 한 번 다시 받는다. 다시 받기가 실패하면 에러 화면 대신 빈 안내와 토스트가 보인다(사용자 선택). 피드를 불러온 뒤 댓글이 달린 글은 상세 응답의 최신 숫자로 알아, 다시 받는 동안 제목에 그 숫자를 보여 주고 빈 안내 대신 뼈대로 자리를 잡는다. 뼈대는 처음부터 높이를 차지해 💬 이동이 응답 전에 끝나고, 0.5초 안에 응답이 오면 보이지 않는다. 빈 안내 뒤 댓글이 나타나는 첫 구현을 녹화로 본 사용자가 깜빡이는 느낌이 강하다고 해 네 안을 비교해 골랐다. 상세 숫자까지 옛값이면 빈 안내 뒤 댓글이 나타나고, 문서가 길어질 때 폼 위치를 한 번 더 맞춘다. 빈 목록으로 먼저 그려지면 알림의 `#comment-<id>` 스크롤을 놓치므로, 댓글이 도착할 때 다시 찾도록 `CommentList`의 effect 의존성에 `totalCount`를 넣었다. 근거는 `docs/PERFORMANCE.md` "상세 첫 진입 빈 화면", `docs/COMMENT.md` "해시 이동". (`src/entities/comment/api/comment.queries.ts`, `src/widgets/post/post-card/hooks/usePostCard.ts`, `src/widgets/comment/comment-list/hooks/useCommentList.ts`, `src/widgets/comment/comment-list/ui/CommentList.tsx`, `src/widgets/comment/comment-list/ui/CommentItemSkeleton.tsx`, `src/widgets/comment/comment-list/ui/CommentList.test.tsx`, `src/pages/post/PostDetailPage.tsx`, `e2e/mocks/post.mock.ts`, `e2e/mocks/comment.mock.ts`, `e2e/comment-icon-scroll.spec.ts`, `e2e/comment-icon-scroll.mobile.spec.ts`, `e2e/post-detail-comment-prefetch.spec.ts`, `e2e/post-detail-comment-prefetch.mobile.spec.ts`, `docs/AUTH.md`, `docs/COMMENT.md`, `docs/FE-ARCHITECTURE.md`, `docs/POST.md`, `docs/PERFORMANCE.md`, `docs/TESTING.md`, [PR #536](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/536))
-
-  </details>
-
-- `bookmark` 북마크 페이지 버튼을 터치 기기에서 44px로 키움
-  <details><summary>배경·구현</summary>
-
-  북마크 페이지 버튼은 이웃끼리 크기를 맞춰 28·32·36px였다. 이 레포 기준(`responsive-ux` skill "터치 타깃")과 [WCAG 2.2 SC 2.5.5](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced)의 44px에 맞춰, 폰의 폴더 카드 ⋮·카드 새 폴더/이름 바꾸기 [취소][생성/저장]·폴더 화면 헤더 ←·연필·↕·제목 편집 ✕ ✓와, 태블릿·폰 가로 사이드바의 행·⋮·"+ 새 폴더 만들기"·폼 버튼, 폴더 화면 제목 연필·편집 버튼·정렬 선택을 44px로 키웠다(이슈 #518의 7곳에 태블릿에서 더 찾은 곳, 사용자 선택). 마우스 데스크톱은 `md:pointer-fine:`로 원래 크기 그대로다. 44px ←·✕·✓를 한 줄에 두면 393px에서 14자 이름이 잘려(입력 223→187px, 직접 측정), ↕처럼 ←도 제목을 바꾸는 동안 숨긴다(사용자 선택, 입력 231px). 폰 카드의 새 폴더·이름 바꾸기 폼은 아이콘·글자 수(#526) 줄 아래 44px 버튼이 붙어 폼을 열 때 아래 줄이 24px 밀린다(고치기 전 8px, 직접 측정). 아이콘만 빼면 20px, 글자 수를 버튼 줄에 넣을 폭은 없어 이 밀림을 받아들였고(사용자 선택), 길이 초과를 토스트로 알리는 안은 인라인 오류를 권하는 지침(NN/g·Material 3)에 따라 두지 않았다. 휴대폰에서 시트로 입력하는 구성은 #530에서 따로 본다. 입력칸, 피드와 같이 쓰는 게시글 카드·상단바 버튼은 범위 밖이다. e2e `touch-targets.mobile.spec.ts`가 태블릿·폰에서 44px 이상인지, `touch-targets.spec.ts`가 마우스에서 그대로인지 본다. 근거·측정 표는 `docs/BOOKMARK.md` §5 "터치 기기 버튼 44px". (`src/pages/bookmark/BookmarkPage.tsx`, `src/features/bookmark/rename/ui/BookmarkFolderTitle.tsx`, `src/widgets/bookmark/folder-tree/ui/FolderTree.tsx`, `src/widgets/bookmark/folder-tree/ui/MobileFolderList.tsx`, `e2e/touch-targets.mobile.spec.ts`, `e2e/touch-targets.spec.ts`, `e2e/bookmark-rename-buttons.mobile.spec.ts`, `docs/BOOKMARK.md`, `docs/TESTING.md`, [PR #527](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/527))
-
-  </details>
-
-- `post` 모바일에서 상세 코드 미리 받기를 피드 첫 썸네일이 그려진 뒤로 미룸
-  <details><summary>배경·구현</summary>
-
-  바로 아래 항목(#525)의 터치 기기 상세 청크 미리 받기는 피드 `load` 직후 브라우저가 한가할 때 받았다. 정정: #525는 로컬 빌드에서 켜고 끈 피드 모바일 LCP가 노이즈 범위라고 적었지만, 배포 뒤 운영에서 같은 방법으로 10라운드 재 보니 켠 쪽이 느렸다(중앙값 7,008 / 6,892ms, 같은 라운드 차이 중앙값 +128ms, 9/10 라운드에서 느림 — 직접 측정, Lighthouse mobileSlow4G 흉내). `load` 직후 출발하는 피드 목록 API와 청크 8개가 같은 회선을 나눠 써 목록 응답이 약 110ms 늦게 끝났고, 썸네일(LCP) 요청도 그만큼 늦게 출발했다. 로컬은 HTTP/1.1이라 청크가 8초대에 와 겹치지 않았다. 이제 이미지 LCP 기록(`largest-contentful-paint` 가운데 `url`이 있는 항목)이 온 뒤 한가할 때 받고, `load` 뒤 5초 안에 없으면(썸네일 없음·실패, 그 전에 조작, LCP 기록이 없는 브라우저) 그냥 받는다(2026-11-04 사용자 결정). 고친 뒤 로컬 빌드에서 청크 요청은 LCP 6~16ms 뒤에 출발했다. 대신 썸네일이 그려지기 전에 탭하면 미리 받기 효과가 없다. 같은 재측정에서 데스크톱 빈 화면은 19ms, 모바일은 610ms·스피너 0/5로 #525 구현 전 흉내 측정(19ms·600ms)과 비슷했다. 배포 뒤 운영 재측정([#528](https://github.com/BAECHAN/link-sphere_FE_NEW/issues/528))에서 켬/끔 LCP의 같은 라운드 차이 중앙값은 −22ms(켠 쪽이 느린 라운드 3/10), 모바일 빈 화면은 602ms·스피너 0/5였다. 상세는 `docs/PERFORMANCE.md` "상세 첫 진입 빈 화면"의 "배포 뒤 재측정"과 "썸네일 뒤로 미룬 뒤 운영 재측정". (`src/app/routes/index.tsx`, `e2e/post-detail-chunk-preload.spec.ts`, `docs/PERFORMANCE.md`, `docs/POST.md`, `docs/TESTING.md`, `docs/SEARCH.md`, `docs/COMMENT.md`, `docs/AUTH.md`, [PR #529](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/529))
-
-  </details>
-
-- `post` 피드에서 상세로 처음 들어갈 때 피드가 사라진 뒤 비는 화면을 줄임
-  <details><summary>배경·구현</summary>
-
-  카드를 눌러 상세로 처음 들어가면 피드가 사라진 뒤 상세가 보이기까지 빈 화면이 있었다(직접 측정, 운영·비로그인·캐시 없음, 조건마다 5회 중앙값). 데스크톱은 133ms였다. 카드 hover 때 게시글만 미리 받고 댓글은 누른 뒤에 요청했는데, react-dom 18.3.1이 새 fallback을 보여야 하는 재시도 렌더를 "마지막 fallback + 500ms"까지 미뤄(`FALLBACK_THROTTLE_MS`) 상세가 댓글 도착을 기다렸기 때문이다. 모바일(Lighthouse mobileSlow4G 감속)은 716ms였고, 매번 스피너가 깜빡였다. 상세 페이지 코드(청크)가 게시글·댓글보다 늦게 왔기 때문이다. 이제 데스크톱에서는 카드에서 누르면 상세로 가는 곳(제목 링크의 `::after`가 덮는 카드 전체)에 100ms 머물면 댓글도 미리 받고, 그 전에 떠나면 취소한다(19ms). 제목만이 아니라 카드 전체를 대상으로 한 것은 카드의 빈 곳도 같은 링크라서다(2026-11-04 사용자 결정). 터치 기기(`(pointer: coarse)`)에서는 피드 `load` 뒤 브라우저가 한가할 때 상세 청크를 미리 받는다(600ms, 스피너 0/5). 데이터 절약 모드(Save-Data)면 받지 않지만, iOS Safari·Firefox는 이 값을 알 수 없어 늘 받는다. 미리 받기가 실패해도 보던 피드가 새로고침되지 않도록 `ChunkReloadUtil.preloadQuietly`로 감싸고 그동안 `vite:preloadError` 리스너는 건너뛴다. 실제로 누를 때 다시 받고, 그때도 실패하면 에러 경계가 복구한다. 같은 빌드에서 켜고 끄며 잰 피드 모바일 LCP는 6,068 / 6,088ms로 노이즈 범위였다. 100ms는 업계 hover 지연(20~200ms) 가운데 React Router `intent`와 같은 값이다. 측정·원인 추적·업계 비교·기각한 안은 `docs/PERFORMANCE.md` "상세 첫 진입 빈 화면". (`src/widgets/post/post-card/hooks/usePostCard.ts`, `src/widgets/post/post-card/ui/PostCard.tsx`, `src/app/routes/index.tsx`, `src/shared/utils/chunk-reload.util.ts`, `src/shared/utils/chunk-reload.util.test.ts`, `src/main.tsx`, `e2e/post-detail-comment-prefetch.spec.ts`, `e2e/post-detail-chunk-preload.spec.ts`(신규), `docs/PERFORMANCE.md`, `docs/COMMENT.md`, `docs/POST.md`, `docs/CACHE-STRATEGY.md`, `docs/TESTING.md`, [PR #525](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/525))
-
-  </details>
-
-- `bookmark` 모바일 폴더 시트의 딤을 옅게 하고 딤과 시트가 함께 닫힘
-  <details><summary>배경·구현</summary>
-
-  "닫힐 때 깜빡이고 어두웠다 밝아지는 게 부담된다"는 피드백으로 녹화해 보니(직접 측정, Pixel 5 에뮬레이션 0.2배속), 모바일 폴더 시트(카드 북마크 버튼·글 등록 폼)의 딤이 80%라 흰 화면이 밝기 20%까지 내려갔다 돌아왔고, 딤(150ms)이 시트(200ms)보다 먼저 사라져 흐려진 시트만 잠깐 남았다. 시트에는 중앙 모달용 흐림·축소가 밀기와 함께 남아 있었다(`cn`이 `tw-animate-css` 클래스를 몰라 지우지 못함). 이제 딤은 32%(Material 3 바텀시트 딤 값)이고, 딤과 시트가 같은 300ms 곡선(vaul이 드로어와 딤에 쓰는 `cubic-bezier(0.32, 0.72, 0, 1)`)으로 함께 열리고 닫히며, 시트는 밀기만 한다. 값은 실제 앱 캡처 위에 네 안을 나란히 놓은 미리보기에서 사용자가 골랐다. 동작 줄이기에서는 고치기 전처럼 시트가 제자리에서 흐려지며 닫힌다 — 밀기만 남기면 이 설정에서 툭 사라지므로 `globals.css`가 투명도 시작·끝값도 0으로 둔다. 데스크톱 모달·로그인·확인창·이미지 뷰어는 그대로다 — 중앙 모달의 흐림·확대를 `DIALOG_CONTENT_MOTION`으로 떼어 `DialogContent`만 붙이고, 기존 클래스 집합은 단위 테스트가 고정한다. 새 e2e는 닫힘을 150ms에 멈춰 딤·시트의 끝 시각과 곡선, 시트 투명도·크기, 동작 줄이기의 페이드를 읽는다(각 수정을 빼면 실패하는 것을 확인). 북마크 페이지에서 카드와 함께 시트가 한 프레임에 사라지는 문제는 후속 작업이다. 근거와 기각한 값은 `docs/DECISIONS.md` 2026-11-03, 계획은 [`docs/plans/2026-11-03-bookmark-sheet-close-flicker.md`](docs/plans/2026-11-03-bookmark-sheet-close-flicker.md). (`src/shared/ui/atoms/dialog.tsx`, `src/shared/ui/atoms/dialog.test.tsx`, `src/shared/ui/elements/dialog/SheetDialogContent.tsx`, `src/shared/ui/elements/dialog/SheetDialogContent.test.tsx`(신규), `src/shared/ui/elements/dialog/SheetDialogContent.stories.tsx`, `src/app/globals.css`, `e2e/bookmark-sheet-motion.mobile.spec.ts`(신규), `.claude/skills/motion-ux/SKILL.md`, `docs/BOOKMARK.md`, `docs/DECISIONS.md`, [PR #509](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/509))
-
-  </details>
-
-- `bookmark` Android에서 폴더 선택 창을 여닫을 때 페이지 전체를 다시 그리지 않음
-  <details><summary>배경·구현</summary>
-
-  폴더 선택 창(카드 버튼·글 등록 폼 필드)은 열 때 같은 경로에 히스토리 엔트리를 push해, 그때마다 `location`이 바뀌며 페이지 전체가 다시 그려졌다(직접 측정, 로컬 운영 빌드·카드 12장에서 열 때 컴포넌트 1,116개). 히스토리를 빼면 뒤로가기가 창을 닫지 못하는데, 데스크톱 브라우저 뒤로가기는 HTML 표준상 "닫기 요청"이 아니어서([WHATWG](https://html.spec.whatwg.org/multipage/interaction.html#close-requests-and-close-watchers)) 데스크톱에서는 엔트리가 있어야 창만 닫힌다. 그래서 새 훅 `useBackClosableOverlay`가 마운트 때 기기를 보고, `CloseWatcher`가 있고 터치가 주 입력인 기기(사실상 Android)에서만 히스토리 없이 열고 뒤로가기를 `CloseWatcher`로 받는다. 데스크톱·iOS는 지금처럼 `useHistoryOverlay`라 어느 기기에서도 뒤로가기 동작은 같다(2026-11-03 사용자 선택). 열림 상태는 훅 파일의 작은 스토어에 둬 화면 회전·목록 밀림으로 카드가 다시 마운트돼도 창이 유지되고, 다른 이유로 페이지가 바뀌면 `RouterEvents.onNavigate`로 닫는다. 같은 화면에서 터치만 켜 잰 값은 열 때 렌더 1,116 → 24, CPU 4x 열기 158 → 53ms, 닫기 53 → 14ms다. Playwright는 Android 뒤로가기를 보낼 수 없어 같은 닫기 요청을 취소되지 않은 Esc로 만들어 터치 에뮬레이션에서 확인했고, 병합·배포 뒤 사용자가 Android 실기기에서 뒤로가기·회전·로그인 뒤 재개·글 등록 폼을 확인했다(문제 없음). 근거와 비교한 안은 `docs/DECISIONS.md` 2026-11-03, 계획은 [`docs/plans/2026-11-03-bookmark-dialog-close-watcher.md`](docs/plans/2026-11-03-bookmark-dialog-close-watcher.md). (`src/shared/hooks/useBackClosableOverlay.ts`(신규), `src/shared/hooks/useBackClosableOverlay.test.tsx`(신규), `src/types/close-watcher.d.ts`(신규), `src/features/bookmark/toggle/hooks/useBookmarkPostButton.ts`, `src/features/post/create/hooks/usePostCreateBookmarkFolderField.ts`, `e2e/bookmark-folder-dialog.mobile.spec.ts`(신규), `docs/BOOKMARK.md`, `docs/DECISIONS.md`, [PR #504](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/504))
-
-  </details>
-
-- `bookmark` 폴더 선택 창에서 새 폴더 이름을 치는 동안 폴더 목록을 다시 그리지 않음
-  <details><summary>배경·구현</summary>
-
-  새 폴더 이름 입력값이 모달 맨 위 훅(`useBookmarkFolderSelect`)에 있어서, 한 글자 칠 때마다 모달 본문과 폴더 행 전부가 다시 그려졌다(직접 측정, 2026-11-03 dev 빌드에서 React 렌더 호출을 세어 봄 — 측정한 계정에서는 한 글자마다 폴더 행 25개). 입력값과 생성 요청을 새 훅 `useNewFolderInput`으로 옮기고, 그 훅을 쓰는 `NewFolderInput` 컴포넌트를 같은 Dialog 파일 안에 두어 다시 그려지는 범위를 입력 한 줄로 줄였다. react.dev가 권하는 대로 입력 같은 일시적 상태를 필요 이상으로 끌어올리지 않은 것이다([memo](https://react.dev/reference/react/memo)). 형태는 사이드바 `FolderTree`의 `InlineCreateFolderInput`·`useCreateFolderForm`을 따랐다. 화면과 동작(Enter로 만들기, 조합 중 Enter 무시, ESC로 입력 접기, 만든 폴더 바로 고르기, 실패 토스트)은 그대로다. 입력값은 입력을 접을 때 컴포넌트와 함께 사라지므로, 닫을 때·취소할 때 이름을 비우던 코드는 지웠다. 회귀 테스트는 입력하는 동안 모달 훅이 렌더마다 부르는 `orderPinnedFirst`가 한 번도 불리지 않는지 본다(고치기 전에는 4글자에 4번). (`src/features/bookmark/select/hooks/useNewFolderInput.ts`(신규), `src/features/bookmark/select/hooks/useBookmarkFolderSelect.ts`, `src/features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `src/features/post/create/ui/PostCreateBookmarkFolderField.test.tsx`, `docs/BOOKMARK.md`, [PR #499](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/499))
-
-  </details>
-
-- `shared` 화면에 실패 흔적이 남지 않는 에러 토스트를 닫을 때까지 남김
-  <details><summary>배경·구현</summary>
-
-  에러 토스트는 sonner 기본값대로 4초 뒤 사라지는데, 사라진 뒤 화면에 실패 흔적(칸 아래 안내, 남은 입력 등)이 없는 곳에서는 토스트를 놓치면 실패한 줄 몰랐다. 곳마다 흔적이 남는지 조사해(조사 표와 곳마다 판정은 [#488](https://github.com/BAECHAN/link-sphere_FE_NEW/issues/488)) 흔적이 없는 7곳을 닫을 때까지 남기고(`duration: Infinity`), 같은 실패가 반복돼도 쌓이지 않게 곳마다 고정 id를 단다. 댓글·답글 등록과 댓글 수정은 저장 중 폼을 닫거나 다른 화면으로 떠난 뒤 실패하면 #487의 떠난 뒤 실패 토스트 모양(제목 "댓글을 등록하지 못했어요"·"답글을 등록하지 못했어요"·"댓글을 수정하지 못했어요" + 이유, 버튼 없음)으로 알린다 — 제출 때 입력을 비워 다른 흔적이 없다. "떠났는가" 판정도 `isMountedRef`에서 `useHasLeftPage`로 바꿔, 다른 화면을 불러오는 동안(옛 화면이 아직 마운트된 구간) 실패해도 곧 사라질 폼 대신 토스트로 알린다. 화면이 실패를 보여 주지 않는 서버 요청 5곳(비밀번호 재설정 메일 요청 — 첫 제출 포함, 인증 메일 다시 보내기, 북마크 [되돌리기], 폴더 고정·해제, 게시글 공개 설정)은 문구 그대로 닫을 때까지 남긴다. 공개 설정은 전역 핸들러를 거치던 것이라 `manualErrorHandling`으로 빼고 `onError`에서 `resolveErrorToast` 판정을 그대로 써, 429·보안 차단 문구와 로그인 만료 무음을 유지한다. 클립보드·첨부 검증·조회 실패와 화면에 흔적이 남는 곳은 그대로 4초다(모두 2026-11-02 사용자 선택). 조사 중 찾은 토스트 밖 문제 6건은 [#491](https://github.com/BAECHAN/link-sphere_FE_NEW/issues/491)로 남긴다. 기준은 `docs/FE-ARCHITECTURE.md` §14 "에러 토스트 유지 시간", 계획은 [`docs/plans/2026-11-02-error-toast-persistence.md`](docs/plans/2026-11-02-error-toast-persistence.md). (`src/shared/config/texts.ts`, `src/shared/lib/toast/LeftPageFailureToast.tsx`, `src/entities/comment/utils/comment.util.ts`, `src/features/comment/create/hooks/useCreateComment.ts`, `src/features/comment/update/hooks/useUpdateComment.ts`, `src/entities/auth/api/auth.queries.ts`, `src/features/bookmark/toggle/hooks/usePostCardBookmarkFolderDialog.ts`, `src/entities/bookmark/folder/api/bookmark-folder.queries.ts`, `src/entities/post/api/post.queries.ts`, 테스트 6곳, `docs/FE-ARCHITECTURE.md`, `docs/UNSAVED-CHANGES-GUARD.md`, `docs/COMMENT.md`, `docs/BOOKMARK.md`, `docs/AUTH.md`, [PR #492](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/492))
-
-  </details>
-
-- `shared` 토스트 문구를 문장 끝에서만 줄바꿈하고 앱 글꼴(Pretendard)로 표시
-  <details><summary>배경·구현</summary>
-
-  토스트 폭이 sonner 기본 356px라 한 줄에 30자 남짓만 들어가, 두 문장 문구가 "로그인이 만료됐어요. 다시 로그인하면 이어서 이용할 / 수 있어요."처럼 뒷문장 중간에서 줄이 넘어갔다(어절이 쪼개진 건 아니다 — `word-break: keep-all`은 상속돼 있었다). 래퍼 `toast.ts`가 문자열 메시지의 문장 끝(한글 바로 뒤 `.` `?` `!`) 다음 공백을 줄바꿈으로 바꾸고, `sonner.tsx`의 제목에 `whitespace-pre-line`을 걸어 문장마다 한 줄로 보이게 했다. 한글 뒤로 좁혀 닉네임 안내의 `_ . -`·소수점·URL·영어 문장은 건드리지 않는다. 한 줄보다 긴 문장은 그 문장 안에서 다시 줄이 바뀐다. 줄 길이 균형(`text-wrap: balance`)과 데스크톱 폭 넓히기는 각각 문장 중간 줄바꿈이 남고 모바일에 효과가 없어 고르지 않았다(2026-11-02 미리보기 비교 뒤 사용자 선택). 같은 조사에서 토스트가 시스템 글꼴로 나오는 것도 찾아 함께 고쳤다 — sonner CSS가 layer 밖에서 `[data-sonner-toaster]`에 글꼴을 직접 지정해 body의 Pretendard 상속을 끊고 있어, Toaster에 `style={{ fontFamily: 'inherit' }}`를 줬다. 계획은 [`docs/plans/2026-11-02-toast-sentence-line-break.md`](docs/plans/2026-11-02-toast-sentence-line-break.md). (`src/shared/lib/toast/toast.ts`, `src/shared/lib/toast/toast.test.ts`(신규), `src/shared/ui/atoms/sonner.tsx`, `src/shared/ui/atoms/sonner.stories.tsx`, `docs/FE-ARCHITECTURE.md`, [PR #489](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/489))
-
-  </details>
-
-- `auth` 가입 중복 문구에 탈퇴 취소 방법, 탈퇴 안내에 재가입 정책 추가
-  <details><summary>배경·구현</summary>
-
-  탈퇴를 신청하면 유예 14일(정리 배치 대기로 최대 18일) 동안 같은 이메일로 가입할 수 없는데, 가입 화면에는 "이미 가입된 이메일이에요."만 떠서 로그인하면 탈퇴가 취소된다는 걸 알 수 없었다. 그 문구 뒤에 "탈퇴를 신청했다면 로그인해서 취소할 수 있어요."를 붙였다 — 그 이메일이 탈퇴 중인지는 드러내지 않는다. 계정 설정의 회원 탈퇴 안내에는 "탈퇴가 끝난 뒤 같은 이메일로 다시 가입하면 새 계정이 되고, 이전 글·댓글과는 연결되지 않아요."를 더했다. 재가입 정책(유예 동안만 막고 퍼지 뒤엔 바로 허용)과 업계 조사는 BE `docs/ACCOUNT-DELETION.md` §5-3([BE PR #156](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/156)), 계획은 [`docs/plans/2026-11-02-resignup-email-policy.md`](docs/plans/2026-11-02-resignup-email-policy.md). 힌트를 에러 줄에 이어 붙일지(A) 회색 보조 줄로 따로 둘지(B)는 미리보기로 비교해 A를 골랐다(2026-11-02 사용자 선택) — 공용 `FormField`를 바꾸지 않고, 에러가 모바일·데스크톱 모두 두 줄이 된다(실측). (`src/shared/config/texts.ts`, `docs/AUTH.md`, `docs/MYPAGE.md`, [PR #486](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/486))
-
-  </details>
-
-- `user` 프로필 메뉴에서 "계정 설정"을 "내 댓글" 위로
-  <details><summary>배경·구현</summary>
-
-  내비게이션 바 프로필(아바타)을 누르면 열리는 메뉴의 순서를 "내 댓글 → 계정 설정"에서 "계정 설정 → 내 댓글"로 바꿨다(2026-11-02 사용자 요청). 로그아웃은 그대로 구분선 아래 맨 끝이다. (`src/widgets/layout/navbar/ui/Navbar.tsx`, [PR #484](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/484))
-
-  </details>
-
-- `shared` 가입·글 등록·수정 중 떠난 뒤 실패하면 닫을 때까지 남는 토스트와 돌아갈 버튼
-  <details><summary>배경·구현</summary>
-
-  요청 중 "나가기"로 떠난 뒤 요청이 실패하면 옮겨 간 화면에 이유만 적힌 에러 토스트가 4초 뒤 사라졌다(sonner 기본값). 떠난 경우엔 이 토스트가 실패를 알 수 있는 유일한 곳인데, 무엇이 실패했는지도 말하지 않았고 입력은 떠날 때 사라져 처음부터 다시 쳐야 했다. 이제 이 토스트는 닫을 때까지 남고, 제목(가입하지 못했어요·포스트를 등록하지 못했어요·포스트를 수정하지 못했어요)과 설명(이유·할 일, 원인을 가려내지 못한 실패는 "잠시 후 다시 시도해주세요.")을 나눠 보여 준다. [다시 가입하기]·[다시 등록하기]·[다시 수정하기]를 누르면 그 폼으로 돌아가 입력을 되살리고(작성 중으로), 게시글은 머물렀을 때와 같은 칸 아래·버튼 위 안내도 다시 띄우며 그 안내가 보이는 데까지 내린다. 가입은 닉네임·이메일만 되살리고 비밀번호는 비운다(`location.state`가 방문 기록에 남기 때문). 이메일 중복이면 설명은 가입 화면 칸 아래 문구(탈퇴 취소 방법 포함)와 같고 [로그인]이 그 이메일을 채운 로그인 화면으로 보내며, 글이 삭제됐거나 남의 글이면 버튼을 달지 않는다. 그 폼에 새로 입력 중이면 덮지 않는다. 머문 채 실패하면 지금과 같다. 가입 실패 판정을 mutation `onError`에서 `SignUpUtil.resolveSubmitError`로 옮겨 훅이 머문 경우와 떠난 경우를 나눈다. 녹화로 찾아 함께 고친 것: 이미 로그인 화면에 있을 때 [로그인]이 이메일을 채우지 않던 문제(`useLogin`). 유지 시간 근거는 [WCAG 2.2.1 이해 문서](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html)·[Primer](https://primer.style/accessibility/toasts/), 버튼 근거는 [NN/g](https://www.nngroup.com/articles/error-message-guidelines/)·[Atlassian Flag](https://atlassian.design/components/flag/usage)이고, 모양(버튼 설명 아래 오른쪽, 제목 빨강·소제목 굵기, 설명 본문색)과 비밀번호·안내까지 내림은 2026-11-02 사용자 선택이다. 동작은 `docs/UNSAVED-CHANGES-GUARD.md` §5 "떠난 뒤 실패 토스트", 계획은 [`docs/plans/2026-11-02-left-page-failure-toast.md`](docs/plans/2026-11-02-left-page-failure-toast.md). (`src/shared/lib/toast/LeftPageFailureToast.tsx`(신규), `src/shared/ui/atoms/sonner.stories.tsx`, `src/shared/config/texts.ts`, `src/entities/auth/utils/auth.util.ts`, `src/entities/auth/api/auth.queries.ts`, `src/entities/post/utils/post.util.ts`, `src/features/auth/signup/hooks/useSignUp.ts`, `src/features/auth/login/hooks/useLogin.ts`, `src/features/post/create/hooks/useCreatePost.ts`, `src/features/post/create/ui/CreatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`, `src/features/post/update/ui/UpdatePostForm.tsx`, 가드 테스트 3곳, `e2e/signup-unsaved-changes.spec.ts`, `e2e/post-create.spec.ts`, `docs/UNSAVED-CHANGES-GUARD.md`, `docs/AUTH.md`, [PR #487](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/487))
-
-  </details>
-
-- `shared` 가입·글 등록·수정 요청 중 이탈 확인창을 "이미 요청했어요" 문구로
-  <details><summary>배경·구현</summary>
-
-  응답을 기다리는 동안 떠나려 하면 확인창이 "작성 중인 내용이 있어요 / 이 페이지를 벗어나면 입력한 내용이 사라져요"(회원가입은 "회원가입을 그만둘까요?")라고 했다. 요청은 이미 서버로 가서 떠나도 취소되지 않는데, 사실과 다른 결과를 알린 것이다. 이제 요청 중에는 "이미 가입을·등록을·수정을 요청했어요 / 지금 나가도 가입은(등록은·수정은) 취소되지 않아요. 결과는 이동한 화면에서 알려드려요."로 띄우고, 버튼은 "결과 기다리기"·"나가기"다. 이 확인창이 떠 있는 동안 응답이 오면 성공이든 실패든 확인창을 닫는다 — 실패하면 그 화면에 머물러 입력과 실패 안내를 보고, 다시 떠나려 하면 평소 확인창이 뜬다(전에는 실패해도 확인창이 남았다). 폼이 새 훅 `usePendingSubmit`으로 요청 중임과 문구를 함께 등록하고, 가드는 등록된 문구를 쓴다. 문구·범위·실패 시 동작은 2026-11-02 사용자 선택이고, 근거는 [NN/g 확인 대화상자 글](https://www.nngroup.com/articles/confirmation-dialog/)의 _"행동의 결과를 구체적으로 알려라"_ (번역)다. 동작은 `docs/UNSAVED-CHANGES-GUARD.md` §5 "저장 요청 중 이탈", 계획은 [`docs/plans/2026-11-02-signup-submit-leave-guard.md`](docs/plans/2026-11-02-signup-submit-leave-guard.md). (`src/shared/store/unsavedChanges.store.ts`, `src/shared/hooks/usePendingSubmit.ts`(신규), `src/shared/hooks/useUnsavedChangesGuard.ts`, `src/shared/config/texts.ts`, `src/features/auth/signup/hooks/useSignUp.ts`, `src/features/post/create/hooks/useCreatePost.ts`, `src/features/post/update/hooks/useUpdatePost.ts`, 가드 테스트 4곳, `e2e/signup-unsaved-changes.spec.ts`, `e2e/post-create.spec.ts`, `docs/UNSAVED-CHANGES-GUARD.md`)
-
-  </details>
-
-- `comment` 원글로 이동한 댓글 강조를 검은 테두리에서 연한 배경 페이드로
-  <details><summary>배경·구현</summary>
-
-  "내 댓글" 카드에서 원글로 넘어오면 그 댓글에 `ring-2 ring-primary ring-offset-2`를 붙였다가 1.6초 뒤 트랜지션 없이 뗐다. 라이트 모드에서 `--primary`가 거의 검정이라 진한 테두리가 갑자기 나타났다 사라지는 게 거슬렸다. 이제 `bg-accent` 배경을 깔고 `ring-8 ring-accent`로 8px 넓혀 칠해(레이아웃은 그대로), 200ms에 나타났다가 1.6초 뒤 600ms 동안 흐려진다. 연한 링 + 페이드 안과 나란히 비교해 골랐다(2026-10-31 사용자 선택) — 링은 연해져도 포커스·드래그 표시처럼 "선택됨"으로 읽힌다. 근거는 `docs/COMMENT.md` "해시 이동"의 "강조 방식". (`src/widgets/comment/comment-list/ui/CommentList.tsx`, `e2e/comment-icon-scroll.spec.ts`, `docs/COMMENT.md`, [PR #463](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/463))
-
-  </details>
-
-- `shared` 데스크톱 헤더 검색: 최근 검색어 목록이 닫혀 있어도 ↓로 열기
-  <details><summary>배경·구현</summary>
-
-  검색창에 포커스가 있는 채로 ESC를 누르거나 검색하면 최근 검색어 목록이 닫히고, 다시 클릭해도 `onFocus`가 불리지 않아 "다 지우기"나 다른 곳을 눌렀다 돌아오는 것 말고는 다시 열 방법이 없었다. 이제 닫힌 상태에서 ↓를 누르면 목록을 열면서 첫 검색어를 활성화한다(바로 Enter로 검색). 열림 조건은 포커스와 같다 — 입력값과 상관없이 최근 검색어가 1개 이상일 때. WAI-ARIA APG Combobox의 ↓ 정의, React Aria `useComboBox`의 `open('first')`와 같은 동작이다. 닫힌 상태의 ↑는 끝이 "모두 지우기"라 넣지 않았다. 근거는 `docs/SEARCH.md` §5. (`src/widgets/layout/navbar/ui/NavbarSearch.tsx`, `src/widgets/layout/navbar/ui/NavbarSearch.test.tsx`, `docs/SEARCH.md`, [PR #469](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/469))
-
-  </details>
-
-- `auth` 비밀번호 변경 성공 안내에 다른 기기 재로그인 안내 추가
-  <details><summary>배경·구현</summary>
-
-  비밀번호를 바꾸면 BE가 이 기기를 포함한 모든 세션을 폐기하고 이 기기에만 새 세션을 발급한다(BE `AuthService.changePassword`). 그래서 다른 기기는 다음 요청에서 다시 로그인해야 하는데, 성공 토스트는 "비밀번호를 변경했어요."뿐이라 이 사실이 화면 어디에도 나오지 않았다. 토스트 문구를 "비밀번호를 변경했어요. 다른 기기에서는 다시 로그인해야 해요."로 바꿨다. 이 기기까지 로그아웃시키는 안도 검토했지만, 이 기기 사용자는 방금 현재 비밀번호로 본인임을 확인했고 보안상 얻을 것(다른 기기 차단)은 이미 BE가 하고 있어 로그인을 유지하기로 했다(2026-11-02 사용자 선택). 계획은 [`docs/plans/2026-11-02-password-change-other-devices-notice.md`](docs/plans/2026-11-02-password-change-other-devices-notice.md). (`src/shared/config/texts.ts`, [PR #478](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/478))
 
   </details>
 
@@ -604,6 +386,277 @@
   폴더 행·미분류·북마크 제거를 누르고 응답을 기다리는 동안 뒤로가기로 창을 닫고 다시 열면, 앞 요청의 응답이 새로 연 창을 닫았다. 핸들러가 요청을 보낼 때의 창인지 보지 않고 닫았기 때문이다. 이제 요청을 보낼 때 라우터 위치를 기억해 두고, 응답 뒤 아직 그 위치일 때만 닫는다. 이슈 #513이 의심한 "닫힌 창의 닫기가 페이지를 떠나게 함"은 2026-11-10 #592의 `close` 가드로 이미 생기지 않아 같은 e2e로 지킨다. 상세는 `docs/BOOKMARK.md` §5 "뒤로가기로 닫히는 열림 상태". (`src/features/bookmark/toggle/hooks/usePostCardBookmarkFolderDialog.ts`, `e2e/bookmark-folder-stale-response.spec.ts`(신규), `docs/BOOKMARK.md`)
 
   </details>
+
+### Removed
+
+- `shared` 쓰지 않게 된 옛 이미지 업로드 코드와 CSP의 Supabase 전송 허용을 없앰
+  <details><summary>배경·구현</summary>
+
+  이미지를 내용으로 검사하는 새 방식으로 바꾸면서(#738) 되돌릴 때를 위해 남겨 둔 코드다. 일주일 지켜본 뒤 지우기로 했지만, 지켜볼 다른 사용자가 없어 바로 지웠다(2026-12-16 사용자 결정). Supabase로 올리던 함수와 테스트, 확장자를 뽑던 `getUploadExtension`, 옛 API만 내던 오류 코드 `UNSUPPORTED_IMAGE_TYPE`을 지우고, BE가 `/upload/signed-url`을 지운 생성 스펙을 다시 받았다. 빌드가 넣는 CSP의 `connect-src`에서 `https://*.supabase.co`를 빼, 화면 코드가 Supabase로 요청을 보낼 수 없다. 전에 올린 이미지는 `img-src`로 받으므로 그대로 보인다. 계획은 [`docs/plans/2026-12-15-image-upload-main.md`](docs/plans/2026-12-15-image-upload-main.md) PR 6.
+  (`src/shared/api/upload.api.ts`, `src/shared/lib/image/imageFormat.ts`, `src/shared/config/image-format.ts`, `src/shared/config/error-code.ts`, `scripts/inject-csp.js`, `src/shared/api/generated/`)
+
+  </details>
+
+### Security
+
+- `shared` 올린 이미지를 이름이 아니라 내용으로 검사한 뒤 공개함
+  <details><summary>배경·구현</summary>
+
+  지금까지는 파일 이름의 확장자와 브라우저가 알려 준 형식만 봐서, 이름만 `.png`로 바꾼 HTML도 그대로 공개됐다. 이제 댓글 이미지와 프로필 사진을 비공개 격리 저장소에 올리고, 서버가 내용을 읽어 새로 그린 이미지만 공개한다. 화면은 검사가 끝날 때까지 1~2초마다 확인한다(장당 약 2초, 최대 60초). 여러 장은 줄이기만 두 장씩 하고 올리기와 확인은 함께 해 기다림이 쌓이지 않는다. 통과한 이미지는 같은 폼에서 다시 등록할 때 새로 올리지 않는다. 실패 안내는 이유마다 나눴다. 거절된 이미지가 몇 번째인지, 업로드 한도(1분 10장, 한 시간 30장)와 남은 시간을 알리고, 서버가 바쁠 때는 사용자가 많이 올린 탓으로 안내하지 않는다. 로컬 개발 서버에서는 이미지를 올릴 수 없다(격리 저장소가 운영 사이트의 요청만 받는다). 옛 업로드 코드는 되돌릴 때를 위해 일주일 남긴다. 동작은 `docs/COMMENT.md` §5 "올린 파일은 검사를 거쳐 공개된다", 계획은 [`docs/plans/2026-12-15-image-upload-main.md`](docs/plans/2026-12-15-image-upload-main.md) PR 5.
+  (`shared/lib/upload/uploadImageAndGetUrl.ts`, `shared/api/upload.api.ts`, `entities/comment/api/comment.api.ts`, `entities/comment/api/comment.queries.ts`, `shared/utils/error.util.ts`, `shared/types/common.type.ts`, `shared/config/error-code.ts`, `shared/config/texts.ts`, `shared/config/api.ts`, `shared/api/generated/openapi.json`·`openapi.gen.ts`, `scripts/inject-csp.js`, `docs/COMMENT.md`, [PR #738](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/738))
+
+  </details>
+
+- `shared` 댓글·프로필 사진에 SVG를 새로 올릴 수 없게 함
+  <details><summary>배경·구현</summary>
+
+  SVG는 파일 안에 스크립트를 담을 수 있는 형식이라, 이미지 업로드 검사를 강화하면서 받지 않기로 했다(사용자 결정 2026-12-15). 고르면 올릴 수 있는 형식을 안내한다. 전에 올린 SVG와 본문에 링크로 넣은 SVG는 계속 보인다. 올리기 전에 SVG 크기를 채워 넣던 코드는 쓰이지 않게 돼 지웠다. 업로드를 격리 저장소에서 검사하는 방식으로 바꾸는 첫 단계라, 새 이미지 주소(`/uploads/`)를 크기별 사본으로 그리는 코드와 배포가 그 폴더를 지우지 않게 하는 제외를 함께 넣었다.
+  (`shared/config/image-format.ts`, `shared/config/texts.ts`, `shared/hooks/useImageAttachments.ts`, `shared/lib/image/resizeImage.ts`, `shared/lib/image/supabaseImage.ts`, `.github/workflows/deploy.yml`, `docs/COMMENT.md`, [PR #734](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/734))
+
+  </details>
+
+- `shared` websocket-driver를 0.8.3으로 올리고 React Router ReDoS 권고는 예외로 둠
+  <details><summary>배경·구현</summary>
+
+  2026-12-01에 공개된 high 권고 2건으로 PR CI의 운영 의존성 감사(`pnpm audit --prod --audit-level=high`)가 모든 PR에서 실패했다. 하나는 Firebase(`@firebase/database` › `faye-websocket` 0.11.4)를 따라 설치되는 websocket-driver 0.7.5다. 부모 범위가 `>=0.5.1`이라 락만 0.8.3으로 올렸다(그 의존성 websocket-extensions도 0.1.4 → 0.3.0). `package.json`은 바뀌지 않는다. 다른 하나는 React Router 경로 매칭의 뒤 슬래시 처리 ReDoS([GHSA-x8j4-g9rr-8j87](https://github.com/advisories/GHSA-x8j4-g9rr-8j87))다. 고친 버전이 7.18.3·8.3.1뿐이고 6.x 패치가 없다. 이 앱은 경로 매칭이 브라우저에서만 돌아 영향이 그 주소를 연 사람의 탭 하나에 그친다. 그래서 무시 목록 기준에 "영향이 그 탭에 그치고 고친 버전이 올리지 않기로 한 메이저에만 있음"을 더하고(사용자 결정) 이 권고를 넣었다. 6.x 패치가 나오거나 v7로 옮기면 지운다. 작업 공간이 된 뒤로 `pnpm update --depth Infinity <패키지>`가 간접 의존성을 올리지 못하는 것도 이때 확인해 절차 문서에 적었다. (`pnpm-lock.yaml`, `pnpm-workspace.yaml`, `docs/CI-CHECK-GATE.md`, `docs/DEPLOY.md`, [PR #721](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/721))
+
+  </details>
+
+### Notes
+
+- BE API 의존: `link-sphere_BE_NEW` [PR #260](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/260) 필요(`PATCH /post/{id}`가 안 보낸 칸을 그대로 둔다, 2026-12-16 배포). **배포 순서: BE 먼저 → FE.** 거꾸로면 비공개 글의 제목만 고쳐도 공개된다. BE만 먼저 나간 동안에는 제목만 비운 수정이 제목을 다시 가져오지 않는다. 되돌릴 때는 FE 먼저.
+- BE API 의존: `link-sphere_BE_NEW` [PR #238](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/238)(`POST /upload/image`, `POST /upload/image/{uploadId}/complete` 신규)과 [PR #239](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/239)(새 이미지의 삭제·정리·백업) 필요. **배포 순서: infra → 표 SQL → BE #238 → BE #239 → FE.** #238 없이 FE가 나가면 이미지 올리기가 실패하고, #239 없이 나가면 댓글을 지워도 새 이미지가 남는다. 되돌릴 때는 FE 먼저.
+- BE API 의존: `link-sphere_BE_NEW` [PR #234](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/234) 필요(댓글 응답의 링크 카드에 `isPending`, 링크가 그대로인 수정은 카드 유지). **배포 순서: BE 먼저 → FE**(BE는 2026-11-30 반영). 필드가 없는 응답이면 FE는 목록을 다시 받지 않아 예전과 같게 동작하므로, 순서가 엇갈려도 화면은 깨지지 않는다.
+- BE API 의존: `link-sphere_BE_NEW` [PR #230](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/230) 필요(게시글 응답에 `ogImageThumbnail`, null 허용). **배포 순서: FE 배포 제외 줄(#689) → 컬럼 SQL → BE → FE**(2026-11-25 모두 BE까지 반영). 필드가 없거나 null이면 FE가 원본을 그려, 어느 순서로 엇갈려도 화면은 깨지지 않는다. 제외 줄 없이 FE를 배포하면 사본이 지워진다.
+- 배포 순서: **FE(범위 칩 로그인 유도) 먼저 → BE**. `link-sphere_BE_NEW` [PR #227](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/227)이 토큰 없는 범위 필터 요청(`GET /post?filter=isMyPosts` 등)을 401 `NOT_LOGGED_IN`으로 거절한다(FE는 2026-11-23, BE는 2026-11-24에 배포). FE는 그 요청을 보내지 않아 BE 응답과 무관하게 동작한다. BE를 먼저 올리면 옛 화면에서 로그아웃 상태로 칩을 누를 때 로그인 페이지로 이동한다.
+
+## [0.21.0] - 2026-12-16
+
+2026-10-29부터 2026-11-12까지 병합된 변경이다. 이후 변경은 같은 날 낸 v0.22.0에 있다. 두 버전으로 나눈 것은 GitHub Release 본문의 글자 수 상한 때문이고, 두 태그 모두 릴리즈한 날의 커밋을 가리킨다.
+
+### Added
+
+- `shared` 글·댓글·답글 등록과 메일 요청 2개에 Idempotency-Key를 실음
+  <details><summary>배경·구현</summary>
+
+  같은 요청이 두 번 오면 글·댓글이 2개 생기고 AI 분석·푸시도 2번 나가며, 재설정·인증 메일은 유효한 링크가 2통 간다. FE의 더블클릭 가드는 저장된 뒤 응답이 끊겨 다시 누르는 경우를 막지 못한다. 이번 PR은 브라우저 쪽만이다 — `mutationFn`이 내용별로 키를 구해 헤더로 싣고, 실패·끊김 뒤 같은 내용을 다시 보내면 같은 키를 쓴다(폼 훅은 변경 없음). 키는 `crypto.randomUUID()`로 만들어 `sessionStorage`에 두며(새로고침해도 `keepalive` 요청은 끝까지 가므로), 성공하면 지우고 1시간 지난 항목·20개 넘는 항목·명시적 로그아웃과 탈퇴 때 지운다. BE가 받기 전까지 이 헤더는 무시되고 동작은 지금과 같다. BE가 보낼 409(`DUPLICATE_POST`는 URL 칸 아래, `DUPLICATE_COMMENT`는 폼 안내·입력 복원·목록 재조회) 안내와, 재전송이 돌려준 댓글이 이미 목록에 있을 때 같은 댓글이 둘 보이지 않게 임시 댓글만 걷어내는 처리도 넣었다. 지원 브라우저를 문서로 밝혔다(Tailwind 4 기준 Chrome 111·Safari 16.4·Firefox 128). CloudFront 접근 로그를 켜는 절차도 함께 적었다. 계획과 비교한 안은 [`docs/plans/2026-11-04-idempotent-create.md`](docs/plans/2026-11-04-idempotent-create.md), 패턴은 `docs/FE-ARCHITECTURE.md` §27. (`src/shared/utils/idempotency-key.util.ts`(신규), `src/shared/config/api.ts`, `src/shared/config/storage-keys.ts`, `src/shared/config/error-code.ts`, `src/shared/config/texts.ts`, `src/entities/post/api/post.api.ts`, `src/entities/post/api/post.queries.ts`, `src/entities/post/utils/post.util.ts`, `src/entities/comment/api/comment.api.ts`, `src/entities/comment/api/comment.queries.ts`, `src/entities/comment/utils/comment.util.ts`, `src/entities/auth/api/auth.api.ts`, `src/entities/auth/api/auth.queries.ts`, `src/entities/account/api/account.queries.ts`, `e2e/post-create.spec.ts`, `docs/FE-ARCHITECTURE.md`, `docs/VERSION-COMPATIBILITY.md`, `docs/DEPLOY.md`, `docs/POST.md`, `docs/COMMENT.md`, `docs/AUTH.md`, `docs/TESTING.md`, `.claude/CLAUDE.md`, [PR #535](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/535))
+
+  </details>
+
+- `bookmark` 폴더 이름 입력 여섯 곳에 글자 수(0 / 15자)를 늘 보여 줌
+  <details><summary>배경·구현</summary>
+
+  댓글 글자 수(#521)와 함께 계획한 두 번째 PR이다. 폴더 이름 15자 상한은 넘었을 때만 "(지금 N자)"로 알렸다. 이제 사이드바·모바일 카드·폴더 선택 창의 새 폴더와 사이드바·모바일 카드·폴더 화면 제목의 이름 바꾸기, 여섯 곳 모두 `n / 15자`를 늘 보인다(새 폴더는 0, 이름 바꾸기는 지금 이름 길이부터). 세는 법은 검사와 같은 `BookmarkFolderUtil.nameLength`(앞뒤 공백을 뺀 코드포인트)라 숫자가 16이 되는 순간 이유 문구가 뜬다. 넘으면 숫자 색만 바뀌고 이유 문구·생성/저장 막기는 그대로다. 입력의 `aria-describedby`가 숫자를 가리킨다. 자리는 실제 화면에 넣어 찍은 시안을 나란히 보고 사용자가 골랐다(2026-11-04) — 사이드바는 버튼 줄 왼쪽, 모바일 카드는 폴더 아이콘 줄 오른쪽(둘 다 높이 그대로), 선택 창과 폴더 화면 제목은 입력 아래 줄 오른쪽(같은 줄이면 입력이 221→170px·446→395px로 준다, 직접 측정). 폴더 화면 제목은 편집하는 동안 헤더가 20px 커진다. 비교한 안과 잰 값은 `docs/BOOKMARK.md` §5 "폴더 이름 글자 수", 계획은 [`docs/plans/2026-11-04-character-count.md`](docs/plans/2026-11-04-character-count.md) Phase 2. (`src/entities/bookmark/folder/utils/bookmark-folder.util.ts`, `src/widgets/bookmark/folder-tree/hooks/useCreateFolderForm.ts`, `src/features/bookmark/rename/hooks/useRenameBookmarkFolder.ts`, `src/features/bookmark/select/hooks/useNewFolderInput.ts`, `src/widgets/bookmark/folder-tree/hooks/useFolderActions.ts`, `src/widgets/bookmark/folder-tree/hooks/useFolderTree.ts`, `src/widgets/bookmark/folder-tree/hooks/useMobileFolderList.ts`, `src/widgets/bookmark/folder-tree/ui/FolderTree.tsx`, `src/widgets/bookmark/folder-tree/ui/MobileFolderList.tsx`, `src/features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `src/features/bookmark/rename/ui/BookmarkFolderTitle.tsx`, `src/shared/config/texts.ts`, `e2e/bookmark-folder-name.spec.ts`, `docs/BOOKMARK.md`, [PR #526](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/526))
+
+  </details>
+
+- `bookmark` 폴더 이름 바꾸기 입력에 취소·저장 버튼
+  <details><summary>배경·구현</summary>
+
+  이름 바꾸기 입력은 Enter·바깥 누르기(저장)와 Esc·Android 뒤로가기(취소)뿐이라, iOS 터치에서는 바꾸던 이름을 버리려면 글자를 다 지우고 바깥을 눌러야 했다. 사이드바·모바일 폴더 카드·폴더 화면 제목에 취소·저장 버튼을 붙였다. 취소는 원래 이름으로 돌아가고 요청을 보내지 않으며, 저장은 Enter와 같다(빈 이름·15자 초과면 꺼지고, 초과 이유는 입력 아래에 늘 보인다). 바깥을 누르면 저장하는 동작은 그대로다. 모양은 실제 화면을 나란히 찍어 사용자가 골랐다(2026-11-04) — 카드는 입력 아래 [취소][저장], 사이드바는 입력 아래 줄 오른쪽 취소 [저장](새 폴더 입력과 같은 모양, 처음 ✕ ✓ 아이콘에서 녹화를 보고 바꿈), 모바일 제목은 같은 줄 ✕ ✓에 편집하는 동안 정렬 ↕를 숨김, 데스크톱 제목은 같은 줄 취소 [저장]. 같은 줄에 버튼을 두면 입력이 좁아져 14자 이름이 잘렸다(사이드바 175→103px, 모바일 제목 393px에서 255→183px, 직접 측정) — 그래서 사이드바는 아래 줄로, 모바일 제목은 ↕ 자리를 입력에 내줬다. 모바일 제목 입력은 그래도 CI(Linux Chromium)에서 14자 이름이 1px 넘쳐, 쓰지 않는 지우기 버튼 자리(오른쪽 여백 32px)를 12px로 줄였다(`docs/BOOKMARK.md` §10). 입력이 blur에 저장하므로 취소 버튼은 `onMouseDown`에서 포커스 이동을 막는다(새 폴더 취소와 같은 방법). 이 한 줄을 빼면 새 e2e의 취소 4건이 "PATCH 1건"으로 실패했다. iOS Safari 실기기 확인(#519)과 페이지 전체 44px 터치 크기(#518)는 남았다. 근거([Atlassian Inline edit](https://atlassian.design/components/inline-edit/usage)·[NN/g](https://www.nngroup.com/articles/cancel-vs-close/))와 비교한 안은 `docs/BOOKMARK.md` §5 "이름 바꾸기 취소·저장 버튼". (`src/features/bookmark/rename/ui/BookmarkFolderTitle.tsx`, `src/features/bookmark/rename/hooks/useRenameBookmarkFolder.ts`, `src/widgets/bookmark/folder-tree/ui/FolderTree.tsx`, `src/widgets/bookmark/folder-tree/ui/MobileFolderList.tsx`, `src/widgets/bookmark/folder-tree/hooks/useFolderActions.ts`, `src/pages/bookmark/BookmarkPage.tsx`, `src/shared/config/texts.ts`, `e2e/bookmark-rename-buttons.spec.ts`(신규), `e2e/bookmark-rename-buttons.mobile.spec.ts`(신규), `docs/BOOKMARK.md`, `docs/TESTING.md`, [PR #520](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/520))
+
+  </details>
+
+- `comment` 댓글·답글·수정 입력칸 아래에 한글 기준 글자 수(0 / 2,000자)를 늘 보여 줌
+  <details><summary>배경·구현</summary>
+
+  "모바일 댓글 입력에 몇 자까지 쓸 수 있는지 보여 달라"는 요청이었다. 모바일 시트와 데스크톱 인라인 폼이 같은 `CommentForm`이라 둘 다 숫자가 없었고, 상한 안내는 넘었을 때만 나왔다(2026-09-06 결정). 이제 작성·답글·수정 입력칸 바로 아래 오른쪽에 `57 / 2,000자 · 한글 기준`을 0부터 늘 보인다. 상한이 글자가 아니라 UTF-8 6,000바이트라 숫자는 `ceil(바이트 ÷ 3)`로 센다 — 한글은 1자에 1, 영어·숫자·공백은 3자에 1, 이모지는 2씩 오르고, 2,000을 넘는 순간이 바이트 상한을 넘는 순간과 같다(바이트 상한이 3의 배수일 때만 성립해 경계 동치 테스트로 지킨다). 상한 규칙·제출 차단·이유 문구는 그대로이고, 넘으면 숫자 색만 `text-destructive`로 바뀐다. 입력칸의 `aria-describedby`가 카운터를 가리킨다. 카운터 때문에 폼이 24px 높아진다(직접 측정). 줄바꿈·이미지까지 더한 전송 상한 7,500B는 카운터에 반영하지 않는다. 숫자 단위·자리·문구는 시안을 나란히 비교해 사용자가 골랐다. 근거는 `docs/DECISIONS.md` 2026-11-04, 계획은 [`docs/plans/2026-11-04-character-count.md`](docs/plans/2026-11-04-character-count.md). (`src/shared/ui/elements/CharacterCount.tsx`(신규), `src/shared/ui/elements/CharacterCount.stories.tsx`(신규), `src/shared/ui/elements/CharacterCount.test.tsx`(신규), `src/entities/comment/config/comment.const.ts`, `src/entities/comment/utils/comment.util.ts`, `src/features/comment/create/hooks/useCreateComment.ts`, `src/features/comment/update/hooks/useUpdateComment.ts`, `src/features/comment/create/ui/CommentForm.tsx`, `src/features/comment/update/ui/CommentEditForm.tsx`, `src/shared/config/texts.ts`, `docs/COMMENT.md`, `docs/DECISIONS.md`, [PR #521](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/521))
+
+  </details>
+
+- `auth` README 데모 계정과, 계정 설정이 막힌 역할이면 "접근 권한이 없어요." 안내
+  <details><summary>배경·구현</summary>
+
+  README에 공개한 테스트 계정은 비밀번호가 공개돼 누구나 비밀번호를 바꾸거나 탈퇴시켜 계정을 뺏을 수 있었다. BE가 역할·권한 체계를 넣어 데모 계정(`DEMO` 역할)은 계정 설정 4개 API가 403 `ACCESS_DENIED`가 됐고(BE PR #151), README는 그 데모 계정(`demo@linksphere.click`)으로 바꿨다. 비밀번호 변경·프로필 수정·탈퇴 mutation은 `manualErrorHandling`이라 전역 핸들러의 같은 문구가 뜨지 않아, 각 `onError`에서 `ACCESS_DENIED`면 기존 `TEXTS.messages.error.accessDenied`를 띄운다(이전에는 "비밀번호 변경에 실패했어요" 같은 일반 실패 문구였다). `Account.role` 타입에 `'DEMO'`를 더했고, OpenAPI 스냅샷은 BE 설명 변경(403 표기)만 반영됐다. 계획 `docs/plans/2026-11-02-safety-net-top3.md` Phase E. (`entities/auth/api/auth.queries.ts`, `entities/account/api/account.queries.ts`, `entities/account/model/account.dto.ts`, `shared/api/generated/openapi.*`, `README.md`, [PR #479](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/479))
+
+  </details>
+
+- `auth` 앱을 열 때 로그인이 이미 만료돼 있었으면 닫을 때까지 남는 안내 토스트
+  <details><summary>배경·구현</summary>
+
+  지난번에 로그인했던 브라우저로 다시 왔는데 그 사이 세션이 끝나 있으면(refresh 쿠키 만료·폐기, BE가 refresh를 401로 거절) 아무 안내 없이 로그아웃된 화면만 보였다. 이제 공개 화면이면 쓰는 중이 아닐 때의 만료 안내와 같은 토스트("로그인이 만료됐어요. 다시 로그인하면 이어서 이용할 수 있어요.", 닫을 때까지 남음)를 띄우고, [로그인]은 내비게이션 바 [로그인]과 같은 기본 로그인 창을 연다 — 막 연 앱에는 이어서 할 작업이 없어 만료 문구 창을 쓰지 않는다. 보호 화면은 지금처럼 피드로 보내며 기본 로그인 창만 열고(토스트까지 띄우면 겹친다), 로그인·가입 화면에는 띄우지 않는다(두 결정 모두 2026-10-29 사용자 선택). 5xx·오프라인 실패에는 띄우지 않는다 — 갱신 중 refresh 실패와 같은 기준(`ErrorUtil.isRefreshRejected`, `client.ts`에서 옮김)이다. 앱 시작 복원은 결과를 셋으로 돌려주는 `restoreAuthWithResult`로 바꿨고, 불리언만 돌려주던 `restoreAuth`는 쓰는 곳이 없어져 지웠다. 동작은 `docs/AUTH.md` §8-C "앱을 열 때 만료 안내", 계획은 [`docs/plans/2026-10-28-session-expiry-draft-preservation.md`](docs/plans/2026-10-28-session-expiry-draft-preservation.md) Phase 4. (`src/entities/auth/hooks/useAuth.ts`, `src/entities/auth/hooks/useAppInitialization.ts`, `src/shared/utils/auth.util.ts`, `src/shared/utils/error.util.ts`, `src/shared/api/client.ts`, `e2e/session-expired.spec.ts`)
+
+  </details>
+
+### Changed
+
+- `post` 같은 사람이 다시 연 글은 조회수가 그대로고, 상세는 서버가 센 숫자만 보여 줌
+  <details><summary>배경·구현</summary>
+
+  지금까지는 상세 화면이 뜰 때마다 조회수가 1 올랐고(새로고침 10번이면 10), 상세는 받은 값에 1을 더해 보여 줬다. 이제 BE가 같은 회원(비로그인은 같은 IP)의 조회를 UTC 하루(한국 시간 오전 9시 경계)에 한 번만 세고, `POST /post/{id}/view`가 셀지 판단한 뒤의 조회수를 `{ viewCount }`로 돌려준다(BE [PR #194](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/194)). 상세는 그 숫자로 조회수를 바꿔 보여 주고 화면에서 1을 더하지 않는다 — 세는 규칙이 BE `recordView` 한 곳에만 있어 규칙이 바뀌어도 FE를 고치지 않는다(사용자 결정, 2026-11-11). 그래서 처음 여는 글은 숫자가 받은 값에서 응답 값으로 한 번 바뀌고, 다시 열거나 새로고침하면 그대로다. 기록이 실패하면 받은 값 그대로 보이고 안내는 없다. 최근 열람 시각은 전처럼 열 때마다 갱신된다. 응답을 상세 캐시에 쓸 때는 진행 중인 상세 재조회를 먼저 취소하고 받은 시각을 그대로 둔다 — 화면을 떠난 뒤 남은 재조회가 기록 전 값으로 덮지 못하게 하고, 이 쓰기가 다시 받는 주기(staleTime)를 새로 시작하지 않게 한다(설치본 `@tanstack/query-core` 5.90.16 소스 확인. 단위 테스트에서 취소를 빼면 "화면을 떠난 뒤" 사례가 실패한다). 오전 9시를 사이에 두고 다시 보면 한 번 더 세고, 같은 IP를 쓰는 비로그인 사용자는 글마다 하루 한 명으로 센다(사용자가 받아들인 한계). 기존 조회수 값은 고치지 않는다. 비교한 안과 다른 제품 사례는 [`docs/plans/2026-11-11-post-view-dedupe.md`](docs/plans/2026-11-11-post-view-dedupe.md), 동작 설명은 `docs/POST.md` "조회 1회의 뜻"·"조회수 표시". (`src/entities/post/api/post.api.ts`, `src/entities/post/api/post.queries.ts`, `src/entities/post/api/post.queries.test.ts`, `src/entities/post/model/post.dto.ts`, `src/entities/post/model/post.schema.ts`, `src/widgets/post/post-card/ui/PostCard.tsx`, `src/shared/api/generated/openapi.json`, `src/shared/api/generated/openapi.gen.ts`, `src/mocks/handlers/post.handlers.ts`, `e2e/mocks/post.mock.ts`, `e2e/post-view-record.spec.ts`, `scripts/barrel-experiment/measure.mjs`, `docs/POST.md`, `docs/TESTING.md`, `docs/VERSION-COMPATIBILITY.md`, [PR #596](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/596))
+
+  </details>
+
+- `shared` 메뉴·로그인 창·이미지 확대 창·폰 검색창이 페이지를 다시 그리기 전에 먼저 여닫힘
+  <details><summary>배경·구현</summary>
+
+  북마크 폴더 창에 먼저 쓴 방식(#592)을 뒤로가기로 닫히는 나머지 네 요소(폰의 왼쪽 메뉴, 로그인 창, 이미지 확대 창, 폰 검색창)로 넓히고 `useHistoryOverlay`를 지웠다. 뒤로가기로 닫히는 여섯 요소가 모두 `useBackClosableOverlay` 하나를 거친다 — 같은 주소의 히스토리 칸 하나로 열고, 열림은 React가 커밋한 위치가 아니라 라우터가 이미 가 있는 위치에서 읽는다. 뒤로가기에 일어나는 일은 그대로다(메뉴·창·검색창만 닫힌다). 달라지는 것은 두 가지다. 첫째, 네 요소가 페이지 전체를 다시 그리기 전에 먼저 뜨고 닫힌다. 같은 날 `origin/main` 빌드와 번갈아 직접 잰 값(로컬 운영 빌드, 30회 중앙값)으로 폰 메뉴 열기는 48.8ms에서 31.6ms, CPU 4배 감속에서 55.7ms에서 35.0ms, 로그인 창 열기는 33.0ms에서 15.5ms, 4배 감속에서 75.6ms에서 49.5ms가 됐고, 뜨기 전에 그리는 컴포넌트는 메뉴 339개에서 47개, 로그인 창 792개에서 179개로 줄었다. 이미지 확대 창과 폰 검색창은 재지 않았다. 둘째, 지금 보는 화면이 새 목록을 기다리는 이동(폰 검색 제출, 검색 결과 화면에서 메뉴의 [홈])에서 전에는 응답이 올 때까지 검색창·메뉴가 화면을 덮고 있었고, 지금은 누르자마자 닫혀 흐려진 이전 목록과 "결과를 불러오는 중이에요"가 보인다. 고치기 전 코드와 같은 장면을 나란히 녹화해 확인했고, 사용자가 전·후 영상을 보고 승인했다(2026-11-10). 새 화면의 코드를 받아 오는 이동(메뉴의 [북마크], 로그인 창의 [회원가입])과 로그인에 성공해 창이 닫히는 때는 전과 같았다. 폰 검색창은 따로 구현돼 있어 연타·중복 닫기 가드가 없었는데 같은 훅으로 옮기며 생겼다. 훅을 쓸 수 없는 자리(`auth.util.ts`, `ProtectedRoute.tsx`, `MarkdownContent.tsx`)는 `createBackClosableOverlayState(키)`로 칸을 만들고, `state`에 열림 키를 직접 적으면 린트가 막는다. 등록부의 키가 여섯으로 늘어 e2e 행렬이 키 6개 × 검사 4개 × 프로젝트 2개 = 48건을 실제 뒤로가기로 본다. 구현 중에 가입 화면에서 뒤로 왔을 때 로그인 창이 닫히는 회귀를 만들었다가 고쳤다 — 열림만 라우터 위치에서 읽고 "로그인·가입 화면인가"는 커밋된 위치에서 읽어 둘이 어긋났다. `useLoginDialog`는 이제 열림·창이 뜬 이유·화면 판정을 모두 라우터 위치에서 읽는다. `ProtectedRoute`도 로그인 창이 열려 있는지를 같은 곳에서 읽는다 — 커밋된 위치로 읽던 동안에는 로그인이 풀린 화면에 창이 뜬 직후 Esc·뒤로가기로 닫으면 창이 열렸던 것을 못 봐, 피드로 보내지도 이탈 확인을 묻지도 않았다. PR의 CI에서 e2e 한 건이 재시도로만 통과해 드러났고, CPU를 늦춰 재현한 뒤 고쳤다(사용자 선택, 2026-11-10). 로그인 뒤 이어서 하는 동작(카드 북마크 버튼)은 페이지를 다시 그리기 전에 실행될 수 있다. 실제 폰에서는 확인하지 못했다. 근거·측정 조건·확인하지 못한 것은 `docs/BACK-NAVIGATION.md` 5·9·10·11장. (`src/shared/hooks/useBackClosableOverlay.ts`, `src/shared/config/back-closable-overlay.ts`, `src/widgets/layout/login-dialog/hooks/useLoginDialog.ts`, `src/widgets/layout/navbar/hooks/useMobileSearchPanel.ts`, `src/widgets/layout/sidebar/ui/Sidebar.tsx`, `src/shared/ui/elements/dialog/image-viewer/imageViewer.store.ts`, `src/shared/utils/auth.util.ts`, `src/app/routes/ProtectedRoute.tsx`, `src/shared/ui/elements/MarkdownContent.tsx`, `src/test/utils.tsx`, `e2e/back-closable-overlay.cases.ts`, `eslint.config.js`, `scripts/back-overlay-measure/measure.mjs`, `scripts/back-overlay-measure/results/2026-11-10-sidebar.json`(신규), `scripts/back-overlay-measure/results/2026-11-10-login.json`(신규), `docs/BACK-NAVIGATION.md`, `docs/SEARCH.md`, `docs/AUTH.md`, `docs/FE-ARCHITECTURE.md`, `docs/TESTING.md`, [PR #595](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/595))
+
+  </details>
+
+- `bookmark` 폰 세로 폴더 선택 시트가 폴더 수와 상관없이 같은 높이로 뜸
+  <details><summary>배경·구현</summary>
+
+  폰 세로 화면의 폴더 선택 시트는 내용 높이만큼만 떠서, 폴더가 하나인 계정은 화면 아래 3분의 1(393×727 화면에서 244px, 34%)만 차지했고 "새 폴더 만들기"를 누르면 창이 32px 커졌다. 사용자가 "폴더가 적어도 많을 때처럼 넓게 열려야 쓰기 편하고, 새 폴더 입력을 열어도 높이가 바뀌지 않아야 한다"고 정했고, 고치기 전 화면과 바꾼 화면을 나란히 보고 승인했다(2026-11-10). 이제 카드 북마크 버튼과 글 등록 폼의 시트가 폴더 수와 상관없이 창 상한인 보이는 화면 높이의 70%(509px)로 뜨고, 폴더 목록이 남는 높이를 채워 "북마크 안 함"·확인이 시트 바닥에 붙는다. 창에 화면 높이를 다 달라고 하면(`h-dvh`) 공용 시트의 상한(`max-h-[70dvh]`)이 잘라 주므로 70이라는 값은 한 곳에만 있다. 가로로 돌린 폰과 데스크톱의 가운데 창은 전처럼 내용 높이만큼 뜬다. 높이 값은 직접 측정이다(Playwright Pixel 5 화면, 창의 `getBoundingClientRect()`). 새 e2e 2건은 폴더가 하나일 때 두 시트가 70%로 뜨는지, 새 폴더 입력을 열어도 높이·위치가 같은지, 확인 줄이 바닥에 붙는지 재며 고치기 전 코드에서 둘 다 실패했다. 실제 폰에서 키보드가 올라올 때의 모습은 확인하지 못했다. 근거와 잰 값은 `docs/BOOKMARK.md` §5 "창 높이". (`src/features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `e2e/bookmark-sheet-height.mobile.spec.ts`, `docs/BOOKMARK.md`, `docs/TESTING.md`, [PR #594](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/594))
+
+  </details>
+
+- `bookmark` 폴더 선택 창이 페이지를 다시 그리기 전에 먼저 뜸
+  <details><summary>배경·구현</summary>
+
+  폴더 선택 창을 히스토리 칸으로 열면 위치가 바뀌어 페이지 전체가 다시 그려지고, 열림을 `useLocation()`에서 읽던 창은 그 렌더가 끝나야 떴다. 2026-11-03에 Android만 히스토리에서 뺀 이유였다. 이제 열림을 React가 커밋한 위치가 아니라 라우터가 이미 가 있는 위치(`RouterEvents`)에서 `useSyncExternalStore`로 읽는다. 창을 그리는 쪽만 먼저 그려지고 페이지 전체는 transition으로 뒤에서 그려진다. 같은 날 `origin/main` 빌드와 번갈아 직접 잰 값이다(로컬 운영 빌드, 카드 12장·폴더 25개, 60회 중앙값). 마우스 열기는 33.4ms에서 15.6ms, CPU 4배 감속에서는 80.0ms에서 55.6ms, 4배 감속 닫기는 33.3ms에서 17.1ms가 됐고, 창이 뜨기 전에 그리는 컴포넌트는 861개에서 204개로 줄었다. Android가 타던 `CloseWatcher` 경로와 비교하면 빨라지지 않는다 — 4배 감속 열기는 61.7ms 대 63.8ms이고, 열자마자 닫기는 10.6ms에서 21.2ms로 길어졌다. 계획에서 정한 "4배 감속 열기 30% 단축" 선은 두 번 재어 32.4%와 28.4%(합쳐서 30.6%)로 선 근처였고, 숫자를 보고 사용자가 이 방식을 유지하기로 했다(2026-11-10). 새 목록을 기다리는 동안 창을 열어도 보이던 카드가 남는지는 e2e로 본다. 측정 조건과 확인하지 못한 것은 `docs/BACK-NAVIGATION.md` 9장에 있다. (`src/shared/hooks/useBackClosableOverlay.ts`, `scripts/back-overlay-measure/measure.mjs`(신규), `scripts/back-overlay-measure/results/2026-11-10.json`(신규), `scripts/back-overlay-measure/results/2026-11-10-run2.json`(신규), `e2e/bookmark-folder-dialog.spec.ts`, `docs/BACK-NAVIGATION.md`(신규), `docs/DECISIONS.md`, [PR #592](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/592))
+
+  </details>
+
+- `shared` 화면의 영어 글자를 한국어로 바꾸고 JSX에 직접 적은 글자를 린트로 막음
+  <details><summary>배경·구현</summary>
+
+  한국어 화면에서 메뉴(`Feed`·`Submit`·`Bookmark`)와 글 목록 머리(`Recent Links`·`Submit Link`)만 영어였다. 메뉴는 `홈`·`링크 공유`·`북마크`, 목록 제목은 `최근 링크`, 버튼은 `링크 공유`로 바꿨다. 글 목록을 가리키는 안내 문구 4곳(`피드로 이동`, `피드에서 확인하기` 등)도 `홈`으로 통일해 집 아이콘과 오류 화면의 `홈으로 이동`과 같은 말이 된다. 코드 이름(`nav.feed`, `goToFeed`, `checkFeed`, `backSource: 'feed'`)은 그대로다. `no-hardcoded-hangul`은 한글만 봐서 목록 머리의 영어가 첫 구현부터 통과했으므로, JSX 요소 사이에 직접 적은 글자를 언어와 상관없이 막는 `custom-i18n/no-literal-jsx-text`를 더했다. `texts.ts` 안의 값은 이 규칙이 못 잡는다. (`src/shared/config/texts.ts`, `src/pages/post/index.tsx`, `scripts/lib/no-literal-jsx-text-rule.js`(신규), `eslint.config.js`, `docs/POST.md`, `docs/POST-DETAIL-BACK-NAVIGATION.md`, `docs/TESTING.md`, `docs/FE-ARCHITECTURE.md`, `.claude/CLAUDE.md`, `.claude/skills/texts-conventions/SKILL.md`, [PR #566](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/566))
+
+  </details>
+
+- `shared` 피드·북마크·내 댓글 목록을 쪽 번호 대신 cursor로 이어 읽음
+  <details><summary>배경·구현</summary>
+
+  쪽 번호 방식은 쪽 사이에 글이 지워지거나 올라오면 글을 건너뛰거나 다시 받는다. 세 목록 모두 `cursor`·`size`로 요청하고 응답의 `nextCursor`를 그대로 넘기도록 바꿨다. `totalElements`를 읽고 쓰던 코드를 없앴고, 북마크 hover 미리 받기는 목록과 같은 옵션을 쓰도록 합쳤다(따로 두면 첫 쪽에서 목록이 끝날 수 있다). 지금 규모에서 체감 차이는 없고 큰 규모의 판단 자료를 얻으려는 사용자 결정이다. 근거는 `docs/DECISIONS.md` 2026-11-05, 측정은 [BE `docs/PAGINATION.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/PAGINATION.md). 7일 뒤 BE가 옛 `page` 경로를 지워(BE #196, 2026-11-12) 생성 스펙을 다시 받았다. 같은 날 `page`를 400으로 끝내던 코드도 지워져(BE #198) 지금은 무시된다 — 옛 FE는 `page`만 보내 첫 쪽을 반복해 받으므로 FE만 이 변경 전으로 되돌릴 수 없다(`docs/VERSION-COMPATIBILITY.md`).
+
+  </details>
+
+- `shared` 글·댓글·답글 등록과 메일 요청도 응답이 없으면 같은 키로 한 번 더 보냄
+  <details><summary>배경·구현</summary>
+
+  이 5개는 다시 보내면 글·댓글이 2개 생기고 메일이 2통 가서 지금까지 한 번만 보내고 "확인하지 못했어요"로 끝냈다. BE #158 배포로 서버가 `Idempotency-Key`로 중복을 막으므로(같은 키면 처음 결과를 돌려준다) 나머지 쓰기 요청과 같이 약 1초 뒤 1번 더 보낸다. 실패하면 키가 남아 다시 보내도 같은 키다. 첫 요청이 저장됐어도 하나만 남고, 사용자는 실패 안내 대신 등록 완료를 본다. 또 응답이 없을 때의 안내와 화면 다시 받기는 그대로다. 대가로 첨부가 있는 댓글은 이미지를 다시 올리고(먼저 올린 파일은 BE 정리 작업이 지운다) 메일 요청은 시간당 한도를 1번 더 쓴다. 재설정 메일 `onError`에 로그인 만료 확인을 더했고, `pnpm codegen`으로 필수 헤더가 실린 운영 스펙을 받았다. 근거는 `docs/FE-ARCHITECTURE.md` §27·§28, 계획은 `docs/plans/2026-11-05-global-outcome-unknown.md`. (`src/entities/post/api/post.queries.ts`, `src/entities/comment/api/comment.queries.ts`, `src/entities/auth/api/auth.queries.ts`, `src/shared/api/generated/*`, [PR #546](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/546))
+
+  </details>
+
+- `post` 조회수·최근 열람 기록을 상세 화면이 뜰 때만 남김
+  <details><summary>배경·구현</summary>
+
+  `GET /post/{id}`가 조회수를 올리고 `post_views`를 갱신해, 같은 GET을 보내는 카드 hover 미리 받기·탭 복귀 재조회·댓글 뒤
+  재조회·수정 화면·CI Lighthouse까지 조회로 세졌다. 운영 조회수 1위 글은 Lighthouse 측정용 글이었다(1,829회, 전체의 28.6%,
+  CI가 원인이라는 건 규모로 본 추정). 상세 화면이 뜰 때 effect가 `POST /post/{id}/view`를 보내도록 나눴다. 진입마다 1회로
+  세고, 3분 안 재진입도 세며 최근 열람 시각도 갱신한다. 상세 숫자는 받은 값에 1을 더해 지금과 똑같이 보인다. 개발 서버는
+  운영 API를 봐서 보내지 않고 Lighthouse는 차단한다. 세션 만료 판단이 `isMutating()`을 봐서 `useMutation`을 쓰지 않았다.
+  계획 `docs/plans/2026-11-05-post-view-record.md`.
+  이 가운데 "진입마다 1회"와 "받은 값에 1을 더해"는 같은 미릴리즈 구간의 #596 항목에서 다시 바뀌고(같은 사람은 하루 한 번, 기록 응답의 숫자 표시), 개발 서버 가드는 실제로는 걸리지 않아 #596에서 고쳤다.
+  (`post.api.ts`, `post.queries.ts`, `bookmark-folder.keys.ts`, `usePostDetail.ts`, `PostCard.tsx`, `lighthouserc.cjs`,
+  `e2e/post-view-record.spec.ts`(신규), [PR #539](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/539))
+
+  </details>
+
+- `comment` 댓글이 없는 글은 카드 hover 때 댓글을 요청하지 않음
+  <details><summary>배경·구현</summary>
+
+  #525는 상세 첫 진입 빈 화면을 줄이려고 카드에 머물면 댓글을 미리 받게 했다. 그런데 운영 공개 글 327개 중 288개(88.1%)가 댓글 0개라(2026-11-04 직접 조회) 대부분 빈 응답을 받고 있었다. 피드 응답의 `stats.commentCount`가 0이면 요청 대신 빈 목록을 캐시에 심는다. 그냥 건너뛰면 상세가 다시 댓글 응답을 기다려 빈 화면이 돌아갈 것으로 봐서 고르지 않았다. 심은 값은 오래된 값(`updatedAt: 0`)이라 상세가 바로 그린 뒤 한 번 다시 받는다. 다시 받기가 실패하면 에러 화면 대신 빈 안내와 토스트가 보인다(사용자 선택). 피드를 불러온 뒤 댓글이 달린 글은 상세 응답의 최신 숫자로 알아, 다시 받는 동안 제목에 그 숫자를 보여 주고 빈 안내 대신 뼈대로 자리를 잡는다. 뼈대는 처음부터 높이를 차지해 💬 이동이 응답 전에 끝나고, 0.5초 안에 응답이 오면 보이지 않는다. 빈 안내 뒤 댓글이 나타나는 첫 구현을 녹화로 본 사용자가 깜빡이는 느낌이 강하다고 해 네 안을 비교해 골랐다. 상세 숫자까지 옛값이면 빈 안내 뒤 댓글이 나타나고, 문서가 길어질 때 폼 위치를 한 번 더 맞춘다. 빈 목록으로 먼저 그려지면 알림의 `#comment-<id>` 스크롤을 놓치므로, 댓글이 도착할 때 다시 찾도록 `CommentList`의 effect 의존성에 `totalCount`를 넣었다. 근거는 `docs/PERFORMANCE.md` "상세 첫 진입 빈 화면", `docs/COMMENT.md` "해시 이동". (`src/entities/comment/api/comment.queries.ts`, `src/widgets/post/post-card/hooks/usePostCard.ts`, `src/widgets/comment/comment-list/hooks/useCommentList.ts`, `src/widgets/comment/comment-list/ui/CommentList.tsx`, `src/widgets/comment/comment-list/ui/CommentItemSkeleton.tsx`, `src/widgets/comment/comment-list/ui/CommentList.test.tsx`, `src/pages/post/PostDetailPage.tsx`, `e2e/mocks/post.mock.ts`, `e2e/mocks/comment.mock.ts`, `e2e/comment-icon-scroll.spec.ts`, `e2e/comment-icon-scroll.mobile.spec.ts`, `e2e/post-detail-comment-prefetch.spec.ts`, `e2e/post-detail-comment-prefetch.mobile.spec.ts`, `docs/AUTH.md`, `docs/COMMENT.md`, `docs/FE-ARCHITECTURE.md`, `docs/POST.md`, `docs/PERFORMANCE.md`, `docs/TESTING.md`, [PR #536](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/536))
+
+  </details>
+
+- `bookmark` 북마크 페이지 버튼을 터치 기기에서 44px로 키움
+  <details><summary>배경·구현</summary>
+
+  북마크 페이지 버튼은 이웃끼리 크기를 맞춰 28·32·36px였다. 이 레포 기준(`responsive-ux` skill "터치 타깃")과 [WCAG 2.2 SC 2.5.5](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced)의 44px에 맞춰, 폰의 폴더 카드 ⋮·카드 새 폴더/이름 바꾸기 [취소][생성/저장]·폴더 화면 헤더 ←·연필·↕·제목 편집 ✕ ✓와, 태블릿·폰 가로 사이드바의 행·⋮·"+ 새 폴더 만들기"·폼 버튼, 폴더 화면 제목 연필·편집 버튼·정렬 선택을 44px로 키웠다(이슈 #518의 7곳에 태블릿에서 더 찾은 곳, 사용자 선택). 마우스 데스크톱은 `md:pointer-fine:`로 원래 크기 그대로다. 44px ←·✕·✓를 한 줄에 두면 393px에서 14자 이름이 잘려(입력 223→187px, 직접 측정), ↕처럼 ←도 제목을 바꾸는 동안 숨긴다(사용자 선택, 입력 231px). 폰 카드의 새 폴더·이름 바꾸기 폼은 아이콘·글자 수(#526) 줄 아래 44px 버튼이 붙어 폼을 열 때 아래 줄이 24px 밀린다(고치기 전 8px, 직접 측정). 아이콘만 빼면 20px, 글자 수를 버튼 줄에 넣을 폭은 없어 이 밀림을 받아들였고(사용자 선택), 길이 초과를 토스트로 알리는 안은 인라인 오류를 권하는 지침(NN/g·Material 3)에 따라 두지 않았다. 휴대폰에서 시트로 입력하는 구성은 #530에서 따로 본다. 입력칸, 피드와 같이 쓰는 게시글 카드·상단바 버튼은 범위 밖이다. e2e `touch-targets.mobile.spec.ts`가 태블릿·폰에서 44px 이상인지, `touch-targets.spec.ts`가 마우스에서 그대로인지 본다. 근거·측정 표는 `docs/BOOKMARK.md` §5 "터치 기기 버튼 44px". (`src/pages/bookmark/BookmarkPage.tsx`, `src/features/bookmark/rename/ui/BookmarkFolderTitle.tsx`, `src/widgets/bookmark/folder-tree/ui/FolderTree.tsx`, `src/widgets/bookmark/folder-tree/ui/MobileFolderList.tsx`, `e2e/touch-targets.mobile.spec.ts`, `e2e/touch-targets.spec.ts`, `e2e/bookmark-rename-buttons.mobile.spec.ts`, `docs/BOOKMARK.md`, `docs/TESTING.md`, [PR #527](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/527))
+
+  </details>
+
+- `post` 모바일에서 상세 코드 미리 받기를 피드 첫 썸네일이 그려진 뒤로 미룸
+  <details><summary>배경·구현</summary>
+
+  바로 아래 항목(#525)의 터치 기기 상세 청크 미리 받기는 피드 `load` 직후 브라우저가 한가할 때 받았다. 정정: #525는 로컬 빌드에서 켜고 끈 피드 모바일 LCP가 노이즈 범위라고 적었지만, 배포 뒤 운영에서 같은 방법으로 10라운드 재 보니 켠 쪽이 느렸다(중앙값 7,008 / 6,892ms, 같은 라운드 차이 중앙값 +128ms, 9/10 라운드에서 느림 — 직접 측정, Lighthouse mobileSlow4G 흉내). `load` 직후 출발하는 피드 목록 API와 청크 8개가 같은 회선을 나눠 써 목록 응답이 약 110ms 늦게 끝났고, 썸네일(LCP) 요청도 그만큼 늦게 출발했다. 로컬은 HTTP/1.1이라 청크가 8초대에 와 겹치지 않았다. 이제 이미지 LCP 기록(`largest-contentful-paint` 가운데 `url`이 있는 항목)이 온 뒤 한가할 때 받고, `load` 뒤 5초 안에 없으면(썸네일 없음·실패, 그 전에 조작, LCP 기록이 없는 브라우저) 그냥 받는다(2026-11-04 사용자 결정). 고친 뒤 로컬 빌드에서 청크 요청은 LCP 6~16ms 뒤에 출발했다. 대신 썸네일이 그려지기 전에 탭하면 미리 받기 효과가 없다. 같은 재측정에서 데스크톱 빈 화면은 19ms, 모바일은 610ms·스피너 0/5로 #525 구현 전 흉내 측정(19ms·600ms)과 비슷했다. 배포 뒤 운영 재측정([#528](https://github.com/BAECHAN/link-sphere_FE_NEW/issues/528))에서 켬/끔 LCP의 같은 라운드 차이 중앙값은 −22ms(켠 쪽이 느린 라운드 3/10), 모바일 빈 화면은 602ms·스피너 0/5였다. 상세는 `docs/PERFORMANCE.md` "상세 첫 진입 빈 화면"의 "배포 뒤 재측정"과 "썸네일 뒤로 미룬 뒤 운영 재측정". (`src/app/routes/index.tsx`, `e2e/post-detail-chunk-preload.spec.ts`, `docs/PERFORMANCE.md`, `docs/POST.md`, `docs/TESTING.md`, `docs/SEARCH.md`, `docs/COMMENT.md`, `docs/AUTH.md`, [PR #529](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/529))
+
+  </details>
+
+- `post` 피드에서 상세로 처음 들어갈 때 피드가 사라진 뒤 비는 화면을 줄임
+  <details><summary>배경·구현</summary>
+
+  카드를 눌러 상세로 처음 들어가면 피드가 사라진 뒤 상세가 보이기까지 빈 화면이 있었다(직접 측정, 운영·비로그인·캐시 없음, 조건마다 5회 중앙값). 데스크톱은 133ms였다. 카드 hover 때 게시글만 미리 받고 댓글은 누른 뒤에 요청했는데, react-dom 18.3.1이 새 fallback을 보여야 하는 재시도 렌더를 "마지막 fallback + 500ms"까지 미뤄(`FALLBACK_THROTTLE_MS`) 상세가 댓글 도착을 기다렸기 때문이다. 모바일(Lighthouse mobileSlow4G 감속)은 716ms였고, 매번 스피너가 깜빡였다. 상세 페이지 코드(청크)가 게시글·댓글보다 늦게 왔기 때문이다. 이제 데스크톱에서는 카드에서 누르면 상세로 가는 곳(제목 링크의 `::after`가 덮는 카드 전체)에 100ms 머물면 댓글도 미리 받고, 그 전에 떠나면 취소한다(19ms). 제목만이 아니라 카드 전체를 대상으로 한 것은 카드의 빈 곳도 같은 링크라서다(2026-11-04 사용자 결정). 터치 기기(`(pointer: coarse)`)에서는 피드 `load` 뒤 브라우저가 한가할 때 상세 청크를 미리 받는다(600ms, 스피너 0/5). 데이터 절약 모드(Save-Data)면 받지 않지만, iOS Safari·Firefox는 이 값을 알 수 없어 늘 받는다. 미리 받기가 실패해도 보던 피드가 새로고침되지 않도록 `ChunkReloadUtil.preloadQuietly`로 감싸고 그동안 `vite:preloadError` 리스너는 건너뛴다. 실제로 누를 때 다시 받고, 그때도 실패하면 에러 경계가 복구한다. 같은 빌드에서 켜고 끄며 잰 피드 모바일 LCP는 6,068 / 6,088ms로 노이즈 범위였다. 100ms는 업계 hover 지연(20~200ms) 가운데 React Router `intent`와 같은 값이다. 측정·원인 추적·업계 비교·기각한 안은 `docs/PERFORMANCE.md` "상세 첫 진입 빈 화면". (`src/widgets/post/post-card/hooks/usePostCard.ts`, `src/widgets/post/post-card/ui/PostCard.tsx`, `src/app/routes/index.tsx`, `src/shared/utils/chunk-reload.util.ts`, `src/shared/utils/chunk-reload.util.test.ts`, `src/main.tsx`, `e2e/post-detail-comment-prefetch.spec.ts`, `e2e/post-detail-chunk-preload.spec.ts`(신규), `docs/PERFORMANCE.md`, `docs/COMMENT.md`, `docs/POST.md`, `docs/CACHE-STRATEGY.md`, `docs/TESTING.md`, [PR #525](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/525))
+
+  </details>
+
+- `bookmark` 모바일 폴더 시트의 딤을 옅게 하고 딤과 시트가 함께 닫힘
+  <details><summary>배경·구현</summary>
+
+  "닫힐 때 깜빡이고 어두웠다 밝아지는 게 부담된다"는 피드백으로 녹화해 보니(직접 측정, Pixel 5 에뮬레이션 0.2배속), 모바일 폴더 시트(카드 북마크 버튼·글 등록 폼)의 딤이 80%라 흰 화면이 밝기 20%까지 내려갔다 돌아왔고, 딤(150ms)이 시트(200ms)보다 먼저 사라져 흐려진 시트만 잠깐 남았다. 시트에는 중앙 모달용 흐림·축소가 밀기와 함께 남아 있었다(`cn`이 `tw-animate-css` 클래스를 몰라 지우지 못함). 이제 딤은 32%(Material 3 바텀시트 딤 값)이고, 딤과 시트가 같은 300ms 곡선(vaul이 드로어와 딤에 쓰는 `cubic-bezier(0.32, 0.72, 0, 1)`)으로 함께 열리고 닫히며, 시트는 밀기만 한다. 값은 실제 앱 캡처 위에 네 안을 나란히 놓은 미리보기에서 사용자가 골랐다. 동작 줄이기에서는 고치기 전처럼 시트가 제자리에서 흐려지며 닫힌다 — 밀기만 남기면 이 설정에서 툭 사라지므로 `globals.css`가 투명도 시작·끝값도 0으로 둔다. 데스크톱 모달·로그인·확인창·이미지 뷰어는 그대로다 — 중앙 모달의 흐림·확대를 `DIALOG_CONTENT_MOTION`으로 떼어 `DialogContent`만 붙이고, 기존 클래스 집합은 단위 테스트가 고정한다. 새 e2e는 닫힘을 150ms에 멈춰 딤·시트의 끝 시각과 곡선, 시트 투명도·크기, 동작 줄이기의 페이드를 읽는다(각 수정을 빼면 실패하는 것을 확인). 북마크 페이지에서 카드와 함께 시트가 한 프레임에 사라지는 문제는 후속 작업이다. 근거와 기각한 값은 `docs/DECISIONS.md` 2026-11-03, 계획은 [`docs/plans/2026-11-03-bookmark-sheet-close-flicker.md`](docs/plans/2026-11-03-bookmark-sheet-close-flicker.md). (`src/shared/ui/atoms/dialog.tsx`, `src/shared/ui/atoms/dialog.test.tsx`, `src/shared/ui/elements/dialog/SheetDialogContent.tsx`, `src/shared/ui/elements/dialog/SheetDialogContent.test.tsx`(신규), `src/shared/ui/elements/dialog/SheetDialogContent.stories.tsx`, `src/app/globals.css`, `e2e/bookmark-sheet-motion.mobile.spec.ts`(신규), `.claude/skills/motion-ux/SKILL.md`, `docs/BOOKMARK.md`, `docs/DECISIONS.md`, [PR #509](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/509))
+
+  </details>
+
+- `bookmark` Android에서 폴더 선택 창을 여닫을 때 페이지 전체를 다시 그리지 않음
+  <details><summary>배경·구현</summary>
+
+  폴더 선택 창(카드 버튼·글 등록 폼 필드)은 열 때 같은 경로에 히스토리 엔트리를 push해, 그때마다 `location`이 바뀌며 페이지 전체가 다시 그려졌다(직접 측정, 로컬 운영 빌드·카드 12장에서 열 때 컴포넌트 1,116개). 히스토리를 빼면 뒤로가기가 창을 닫지 못하는데, 데스크톱 브라우저 뒤로가기는 HTML 표준상 "닫기 요청"이 아니어서([WHATWG](https://html.spec.whatwg.org/multipage/interaction.html#close-requests-and-close-watchers)) 데스크톱에서는 엔트리가 있어야 창만 닫힌다. 그래서 새 훅 `useBackClosableOverlay`가 마운트 때 기기를 보고, `CloseWatcher`가 있고 터치가 주 입력인 기기(사실상 Android)에서만 히스토리 없이 열고 뒤로가기를 `CloseWatcher`로 받는다. 데스크톱·iOS는 지금처럼 `useHistoryOverlay`라 어느 기기에서도 뒤로가기 동작은 같다(2026-11-03 사용자 선택). 열림 상태는 훅 파일의 작은 스토어에 둬 화면 회전·목록 밀림으로 카드가 다시 마운트돼도 창이 유지되고, 다른 이유로 페이지가 바뀌면 `RouterEvents.onNavigate`로 닫는다. 같은 화면에서 터치만 켜 잰 값은 열 때 렌더 1,116 → 24, CPU 4x 열기 158 → 53ms, 닫기 53 → 14ms다. Playwright는 Android 뒤로가기를 보낼 수 없어 같은 닫기 요청을 취소되지 않은 Esc로 만들어 터치 에뮬레이션에서 확인했고, 병합·배포 뒤 사용자가 Android 실기기에서 뒤로가기·회전·로그인 뒤 재개·글 등록 폼을 확인했다(문제 없음). 근거와 비교한 안은 `docs/DECISIONS.md` 2026-11-03, 계획은 [`docs/plans/2026-11-03-bookmark-dialog-close-watcher.md`](docs/plans/2026-11-03-bookmark-dialog-close-watcher.md). (`src/shared/hooks/useBackClosableOverlay.ts`(신규), `src/shared/hooks/useBackClosableOverlay.test.tsx`(신규), `src/types/close-watcher.d.ts`(신규), `src/features/bookmark/toggle/hooks/useBookmarkPostButton.ts`, `src/features/post/create/hooks/usePostCreateBookmarkFolderField.ts`, `e2e/bookmark-folder-dialog.mobile.spec.ts`(신규), `docs/BOOKMARK.md`, `docs/DECISIONS.md`, [PR #504](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/504))
+
+  </details>
+
+- `bookmark` 폴더 선택 창에서 새 폴더 이름을 치는 동안 폴더 목록을 다시 그리지 않음
+  <details><summary>배경·구현</summary>
+
+  새 폴더 이름 입력값이 모달 맨 위 훅(`useBookmarkFolderSelect`)에 있어서, 한 글자 칠 때마다 모달 본문과 폴더 행 전부가 다시 그려졌다(직접 측정, 2026-11-03 dev 빌드에서 React 렌더 호출을 세어 봄 — 측정한 계정에서는 한 글자마다 폴더 행 25개). 입력값과 생성 요청을 새 훅 `useNewFolderInput`으로 옮기고, 그 훅을 쓰는 `NewFolderInput` 컴포넌트를 같은 Dialog 파일 안에 두어 다시 그려지는 범위를 입력 한 줄로 줄였다. react.dev가 권하는 대로 입력 같은 일시적 상태를 필요 이상으로 끌어올리지 않은 것이다([memo](https://react.dev/reference/react/memo)). 형태는 사이드바 `FolderTree`의 `InlineCreateFolderInput`·`useCreateFolderForm`을 따랐다. 화면과 동작(Enter로 만들기, 조합 중 Enter 무시, ESC로 입력 접기, 만든 폴더 바로 고르기, 실패 토스트)은 그대로다. 입력값은 입력을 접을 때 컴포넌트와 함께 사라지므로, 닫을 때·취소할 때 이름을 비우던 코드는 지웠다. 회귀 테스트는 입력하는 동안 모달 훅이 렌더마다 부르는 `orderPinnedFirst`가 한 번도 불리지 않는지 본다(고치기 전에는 4글자에 4번). (`src/features/bookmark/select/hooks/useNewFolderInput.ts`(신규), `src/features/bookmark/select/hooks/useBookmarkFolderSelect.ts`, `src/features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `src/features/post/create/ui/PostCreateBookmarkFolderField.test.tsx`, `docs/BOOKMARK.md`, [PR #499](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/499))
+
+  </details>
+
+- `shared` 화면에 실패 흔적이 남지 않는 에러 토스트를 닫을 때까지 남김
+  <details><summary>배경·구현</summary>
+
+  에러 토스트는 sonner 기본값대로 4초 뒤 사라지는데, 사라진 뒤 화면에 실패 흔적(칸 아래 안내, 남은 입력 등)이 없는 곳에서는 토스트를 놓치면 실패한 줄 몰랐다. 곳마다 흔적이 남는지 조사해(조사 표와 곳마다 판정은 [#488](https://github.com/BAECHAN/link-sphere_FE_NEW/issues/488)) 흔적이 없는 7곳을 닫을 때까지 남기고(`duration: Infinity`), 같은 실패가 반복돼도 쌓이지 않게 곳마다 고정 id를 단다. 댓글·답글 등록과 댓글 수정은 저장 중 폼을 닫거나 다른 화면으로 떠난 뒤 실패하면 #487의 떠난 뒤 실패 토스트 모양(제목 "댓글을 등록하지 못했어요"·"답글을 등록하지 못했어요"·"댓글을 수정하지 못했어요" + 이유, 버튼 없음)으로 알린다 — 제출 때 입력을 비워 다른 흔적이 없다. "떠났는가" 판정도 `isMountedRef`에서 `useHasLeftPage`로 바꿔, 다른 화면을 불러오는 동안(옛 화면이 아직 마운트된 구간) 실패해도 곧 사라질 폼 대신 토스트로 알린다. 화면이 실패를 보여 주지 않는 서버 요청 5곳(비밀번호 재설정 메일 요청 — 첫 제출 포함, 인증 메일 다시 보내기, 북마크 [되돌리기], 폴더 고정·해제, 게시글 공개 설정)은 문구 그대로 닫을 때까지 남긴다. 공개 설정은 전역 핸들러를 거치던 것이라 `manualErrorHandling`으로 빼고 `onError`에서 `resolveErrorToast` 판정을 그대로 써, 429·보안 차단 문구와 로그인 만료 무음을 유지한다. 클립보드·첨부 검증·조회 실패와 화면에 흔적이 남는 곳은 그대로 4초다(모두 2026-11-02 사용자 선택). 조사 중 찾은 토스트 밖 문제 6건은 [#491](https://github.com/BAECHAN/link-sphere_FE_NEW/issues/491)로 남긴다. 기준은 `docs/FE-ARCHITECTURE.md` §14 "에러 토스트 유지 시간", 계획은 [`docs/plans/2026-11-02-error-toast-persistence.md`](docs/plans/2026-11-02-error-toast-persistence.md). (`src/shared/config/texts.ts`, `src/shared/lib/toast/LeftPageFailureToast.tsx`, `src/entities/comment/utils/comment.util.ts`, `src/features/comment/create/hooks/useCreateComment.ts`, `src/features/comment/update/hooks/useUpdateComment.ts`, `src/entities/auth/api/auth.queries.ts`, `src/features/bookmark/toggle/hooks/usePostCardBookmarkFolderDialog.ts`, `src/entities/bookmark/folder/api/bookmark-folder.queries.ts`, `src/entities/post/api/post.queries.ts`, 테스트 6곳, `docs/FE-ARCHITECTURE.md`, `docs/UNSAVED-CHANGES-GUARD.md`, `docs/COMMENT.md`, `docs/BOOKMARK.md`, `docs/AUTH.md`, [PR #492](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/492))
+
+  </details>
+
+- `shared` 토스트 문구를 문장 끝에서만 줄바꿈하고 앱 글꼴(Pretendard)로 표시
+  <details><summary>배경·구현</summary>
+
+  토스트 폭이 sonner 기본 356px라 한 줄에 30자 남짓만 들어가, 두 문장 문구가 "로그인이 만료됐어요. 다시 로그인하면 이어서 이용할 / 수 있어요."처럼 뒷문장 중간에서 줄이 넘어갔다(어절이 쪼개진 건 아니다 — `word-break: keep-all`은 상속돼 있었다). 래퍼 `toast.ts`가 문자열 메시지의 문장 끝(한글 바로 뒤 `.` `?` `!`) 다음 공백을 줄바꿈으로 바꾸고, `sonner.tsx`의 제목에 `whitespace-pre-line`을 걸어 문장마다 한 줄로 보이게 했다. 한글 뒤로 좁혀 닉네임 안내의 `_ . -`·소수점·URL·영어 문장은 건드리지 않는다. 한 줄보다 긴 문장은 그 문장 안에서 다시 줄이 바뀐다. 줄 길이 균형(`text-wrap: balance`)과 데스크톱 폭 넓히기는 각각 문장 중간 줄바꿈이 남고 모바일에 효과가 없어 고르지 않았다(2026-11-02 미리보기 비교 뒤 사용자 선택). 같은 조사에서 토스트가 시스템 글꼴로 나오는 것도 찾아 함께 고쳤다 — sonner CSS가 layer 밖에서 `[data-sonner-toaster]`에 글꼴을 직접 지정해 body의 Pretendard 상속을 끊고 있어, Toaster에 `style={{ fontFamily: 'inherit' }}`를 줬다. 계획은 [`docs/plans/2026-11-02-toast-sentence-line-break.md`](docs/plans/2026-11-02-toast-sentence-line-break.md). (`src/shared/lib/toast/toast.ts`, `src/shared/lib/toast/toast.test.ts`(신규), `src/shared/ui/atoms/sonner.tsx`, `src/shared/ui/atoms/sonner.stories.tsx`, `docs/FE-ARCHITECTURE.md`, [PR #489](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/489))
+
+  </details>
+
+- `auth` 가입 중복 문구에 탈퇴 취소 방법, 탈퇴 안내에 재가입 정책 추가
+  <details><summary>배경·구현</summary>
+
+  탈퇴를 신청하면 유예 14일(정리 배치 대기로 최대 18일) 동안 같은 이메일로 가입할 수 없는데, 가입 화면에는 "이미 가입된 이메일이에요."만 떠서 로그인하면 탈퇴가 취소된다는 걸 알 수 없었다. 그 문구 뒤에 "탈퇴를 신청했다면 로그인해서 취소할 수 있어요."를 붙였다 — 그 이메일이 탈퇴 중인지는 드러내지 않는다. 계정 설정의 회원 탈퇴 안내에는 "탈퇴가 끝난 뒤 같은 이메일로 다시 가입하면 새 계정이 되고, 이전 글·댓글과는 연결되지 않아요."를 더했다. 재가입 정책(유예 동안만 막고 퍼지 뒤엔 바로 허용)과 업계 조사는 BE `docs/ACCOUNT-DELETION.md` §5-3([BE PR #156](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/156)), 계획은 [`docs/plans/2026-11-02-resignup-email-policy.md`](docs/plans/2026-11-02-resignup-email-policy.md). 힌트를 에러 줄에 이어 붙일지(A) 회색 보조 줄로 따로 둘지(B)는 미리보기로 비교해 A를 골랐다(2026-11-02 사용자 선택) — 공용 `FormField`를 바꾸지 않고, 에러가 모바일·데스크톱 모두 두 줄이 된다(실측). (`src/shared/config/texts.ts`, `docs/AUTH.md`, `docs/MYPAGE.md`, [PR #486](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/486))
+
+  </details>
+
+- `user` 프로필 메뉴에서 "계정 설정"을 "내 댓글" 위로
+  <details><summary>배경·구현</summary>
+
+  내비게이션 바 프로필(아바타)을 누르면 열리는 메뉴의 순서를 "내 댓글 → 계정 설정"에서 "계정 설정 → 내 댓글"로 바꿨다(2026-11-02 사용자 요청). 로그아웃은 그대로 구분선 아래 맨 끝이다. (`src/widgets/layout/navbar/ui/Navbar.tsx`, [PR #484](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/484))
+
+  </details>
+
+- `shared` 가입·글 등록·수정 중 떠난 뒤 실패하면 닫을 때까지 남는 토스트와 돌아갈 버튼
+  <details><summary>배경·구현</summary>
+
+  요청 중 "나가기"로 떠난 뒤 요청이 실패하면 옮겨 간 화면에 이유만 적힌 에러 토스트가 4초 뒤 사라졌다(sonner 기본값). 떠난 경우엔 이 토스트가 실패를 알 수 있는 유일한 곳인데, 무엇이 실패했는지도 말하지 않았고 입력은 떠날 때 사라져 처음부터 다시 쳐야 했다. 이제 이 토스트는 닫을 때까지 남고, 제목(가입하지 못했어요·포스트를 등록하지 못했어요·포스트를 수정하지 못했어요)과 설명(이유·할 일, 원인을 가려내지 못한 실패는 "잠시 후 다시 시도해주세요.")을 나눠 보여 준다. [다시 가입하기]·[다시 등록하기]·[다시 수정하기]를 누르면 그 폼으로 돌아가 입력을 되살리고(작성 중으로), 게시글은 머물렀을 때와 같은 칸 아래·버튼 위 안내도 다시 띄우며 그 안내가 보이는 데까지 내린다. 가입은 닉네임·이메일만 되살리고 비밀번호는 비운다(`location.state`가 방문 기록에 남기 때문). 이메일 중복이면 설명은 가입 화면 칸 아래 문구(탈퇴 취소 방법 포함)와 같고 [로그인]이 그 이메일을 채운 로그인 화면으로 보내며, 글이 삭제됐거나 남의 글이면 버튼을 달지 않는다. 그 폼에 새로 입력 중이면 덮지 않는다. 머문 채 실패하면 지금과 같다. 가입 실패 판정을 mutation `onError`에서 `SignUpUtil.resolveSubmitError`로 옮겨 훅이 머문 경우와 떠난 경우를 나눈다. 녹화로 찾아 함께 고친 것: 이미 로그인 화면에 있을 때 [로그인]이 이메일을 채우지 않던 문제(`useLogin`). 유지 시간 근거는 [WCAG 2.2.1 이해 문서](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html)·[Primer](https://primer.style/accessibility/toasts/), 버튼 근거는 [NN/g](https://www.nngroup.com/articles/error-message-guidelines/)·[Atlassian Flag](https://atlassian.design/components/flag/usage)이고, 모양(버튼 설명 아래 오른쪽, 제목 빨강·소제목 굵기, 설명 본문색)과 비밀번호·안내까지 내림은 2026-11-02 사용자 선택이다. 동작은 `docs/UNSAVED-CHANGES-GUARD.md` §5 "떠난 뒤 실패 토스트", 계획은 [`docs/plans/2026-11-02-left-page-failure-toast.md`](docs/plans/2026-11-02-left-page-failure-toast.md). (`src/shared/lib/toast/LeftPageFailureToast.tsx`(신규), `src/shared/ui/atoms/sonner.stories.tsx`, `src/shared/config/texts.ts`, `src/entities/auth/utils/auth.util.ts`, `src/entities/auth/api/auth.queries.ts`, `src/entities/post/utils/post.util.ts`, `src/features/auth/signup/hooks/useSignUp.ts`, `src/features/auth/login/hooks/useLogin.ts`, `src/features/post/create/hooks/useCreatePost.ts`, `src/features/post/create/ui/CreatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`, `src/features/post/update/ui/UpdatePostForm.tsx`, 가드 테스트 3곳, `e2e/signup-unsaved-changes.spec.ts`, `e2e/post-create.spec.ts`, `docs/UNSAVED-CHANGES-GUARD.md`, `docs/AUTH.md`, [PR #487](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/487))
+
+  </details>
+
+- `shared` 가입·글 등록·수정 요청 중 이탈 확인창을 "이미 요청했어요" 문구로
+  <details><summary>배경·구현</summary>
+
+  응답을 기다리는 동안 떠나려 하면 확인창이 "작성 중인 내용이 있어요 / 이 페이지를 벗어나면 입력한 내용이 사라져요"(회원가입은 "회원가입을 그만둘까요?")라고 했다. 요청은 이미 서버로 가서 떠나도 취소되지 않는데, 사실과 다른 결과를 알린 것이다. 이제 요청 중에는 "이미 가입을·등록을·수정을 요청했어요 / 지금 나가도 가입은(등록은·수정은) 취소되지 않아요. 결과는 이동한 화면에서 알려드려요."로 띄우고, 버튼은 "결과 기다리기"·"나가기"다. 이 확인창이 떠 있는 동안 응답이 오면 성공이든 실패든 확인창을 닫는다 — 실패하면 그 화면에 머물러 입력과 실패 안내를 보고, 다시 떠나려 하면 평소 확인창이 뜬다(전에는 실패해도 확인창이 남았다). 폼이 새 훅 `usePendingSubmit`으로 요청 중임과 문구를 함께 등록하고, 가드는 등록된 문구를 쓴다. 문구·범위·실패 시 동작은 2026-11-02 사용자 선택이고, 근거는 [NN/g 확인 대화상자 글](https://www.nngroup.com/articles/confirmation-dialog/)의 _"행동의 결과를 구체적으로 알려라"_ (번역)다. 동작은 `docs/UNSAVED-CHANGES-GUARD.md` §5 "저장 요청 중 이탈", 계획은 [`docs/plans/2026-11-02-signup-submit-leave-guard.md`](docs/plans/2026-11-02-signup-submit-leave-guard.md). (`src/shared/store/unsavedChanges.store.ts`, `src/shared/hooks/usePendingSubmit.ts`(신규), `src/shared/hooks/useUnsavedChangesGuard.ts`, `src/shared/config/texts.ts`, `src/features/auth/signup/hooks/useSignUp.ts`, `src/features/post/create/hooks/useCreatePost.ts`, `src/features/post/update/hooks/useUpdatePost.ts`, 가드 테스트 4곳, `e2e/signup-unsaved-changes.spec.ts`, `e2e/post-create.spec.ts`, `docs/UNSAVED-CHANGES-GUARD.md`)
+
+  </details>
+
+- `comment` 원글로 이동한 댓글 강조를 검은 테두리에서 연한 배경 페이드로
+  <details><summary>배경·구현</summary>
+
+  "내 댓글" 카드에서 원글로 넘어오면 그 댓글에 `ring-2 ring-primary ring-offset-2`를 붙였다가 1.6초 뒤 트랜지션 없이 뗐다. 라이트 모드에서 `--primary`가 거의 검정이라 진한 테두리가 갑자기 나타났다 사라지는 게 거슬렸다. 이제 `bg-accent` 배경을 깔고 `ring-8 ring-accent`로 8px 넓혀 칠해(레이아웃은 그대로), 200ms에 나타났다가 1.6초 뒤 600ms 동안 흐려진다. 연한 링 + 페이드 안과 나란히 비교해 골랐다(2026-10-31 사용자 선택) — 링은 연해져도 포커스·드래그 표시처럼 "선택됨"으로 읽힌다. 근거는 `docs/COMMENT.md` "해시 이동"의 "강조 방식". (`src/widgets/comment/comment-list/ui/CommentList.tsx`, `e2e/comment-icon-scroll.spec.ts`, `docs/COMMENT.md`, [PR #463](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/463))
+
+  </details>
+
+- `shared` 데스크톱 헤더 검색: 최근 검색어 목록이 닫혀 있어도 ↓로 열기
+  <details><summary>배경·구현</summary>
+
+  검색창에 포커스가 있는 채로 ESC를 누르거나 검색하면 최근 검색어 목록이 닫히고, 다시 클릭해도 `onFocus`가 불리지 않아 "다 지우기"나 다른 곳을 눌렀다 돌아오는 것 말고는 다시 열 방법이 없었다. 이제 닫힌 상태에서 ↓를 누르면 목록을 열면서 첫 검색어를 활성화한다(바로 Enter로 검색). 열림 조건은 포커스와 같다 — 입력값과 상관없이 최근 검색어가 1개 이상일 때. WAI-ARIA APG Combobox의 ↓ 정의, React Aria `useComboBox`의 `open('first')`와 같은 동작이다. 닫힌 상태의 ↑는 끝이 "모두 지우기"라 넣지 않았다. 근거는 `docs/SEARCH.md` §5. (`src/widgets/layout/navbar/ui/NavbarSearch.tsx`, `src/widgets/layout/navbar/ui/NavbarSearch.test.tsx`, `docs/SEARCH.md`, [PR #469](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/469))
+
+  </details>
+
+- `auth` 비밀번호 변경 성공 안내에 다른 기기 재로그인 안내 추가
+  <details><summary>배경·구현</summary>
+
+  비밀번호를 바꾸면 BE가 이 기기를 포함한 모든 세션을 폐기하고 이 기기에만 새 세션을 발급한다(BE `AuthService.changePassword`). 그래서 다른 기기는 다음 요청에서 다시 로그인해야 하는데, 성공 토스트는 "비밀번호를 변경했어요."뿐이라 이 사실이 화면 어디에도 나오지 않았다. 토스트 문구를 "비밀번호를 변경했어요. 다른 기기에서는 다시 로그인해야 해요."로 바꿨다. 이 기기까지 로그아웃시키는 안도 검토했지만, 이 기기 사용자는 방금 현재 비밀번호로 본인임을 확인했고 보안상 얻을 것(다른 기기 차단)은 이미 BE가 하고 있어 로그인을 유지하기로 했다(2026-11-02 사용자 선택). 계획은 [`docs/plans/2026-11-02-password-change-other-devices-notice.md`](docs/plans/2026-11-02-password-change-other-devices-notice.md). (`src/shared/config/texts.ts`, [PR #478](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/478))
+
+  </details>
+
+### Fixed
 
 - `infra` dev 서버가 `.env`·`.git` 파일을 요청받는 대로 내주던 문제
   <details><summary>배경·구현</summary>
@@ -873,14 +926,6 @@
 
 ### Removed
 
-- `shared` 쓰지 않게 된 옛 이미지 업로드 코드와 CSP의 Supabase 전송 허용을 없앰
-  <details><summary>배경·구현</summary>
-
-  이미지를 내용으로 검사하는 새 방식으로 바꾸면서(#738) 되돌릴 때를 위해 남겨 둔 코드다. 일주일 지켜본 뒤 지우기로 했지만, 지켜볼 다른 사용자가 없어 바로 지웠다(2026-12-16 사용자 결정). Supabase로 올리던 함수와 테스트, 확장자를 뽑던 `getUploadExtension`, 옛 API만 내던 오류 코드 `UNSUPPORTED_IMAGE_TYPE`을 지우고, BE가 `/upload/signed-url`을 지운 생성 스펙을 다시 받았다. 빌드가 넣는 CSP의 `connect-src`에서 `https://*.supabase.co`를 빼, 화면 코드가 Supabase로 요청을 보낼 수 없다. 전에 올린 이미지는 `img-src`로 받으므로 그대로 보인다. 계획은 [`docs/plans/2026-12-15-image-upload-main.md`](docs/plans/2026-12-15-image-upload-main.md) PR 6.
-  (`src/shared/api/upload.api.ts`, `src/shared/lib/image/imageFormat.ts`, `src/shared/config/image-format.ts`, `src/shared/config/error-code.ts`, `scripts/inject-csp.js`, `src/shared/api/generated/`)
-
-  </details>
-
 - `bookmark` 새 폴더·이름 바꾸기 입력 중 Android 뒤로가기로 입력만 접던 동작을 없앰
   <details><summary>배경·구현</summary>
 
@@ -896,29 +941,6 @@
   </details>
 
 ### Security
-
-- `shared` 올린 이미지를 이름이 아니라 내용으로 검사한 뒤 공개함
-  <details><summary>배경·구현</summary>
-
-  지금까지는 파일 이름의 확장자와 브라우저가 알려 준 형식만 봐서, 이름만 `.png`로 바꾼 HTML도 그대로 공개됐다. 이제 댓글 이미지와 프로필 사진을 비공개 격리 저장소에 올리고, 서버가 내용을 읽어 새로 그린 이미지만 공개한다. 화면은 검사가 끝날 때까지 1~2초마다 확인한다(장당 약 2초, 최대 60초). 여러 장은 줄이기만 두 장씩 하고 올리기와 확인은 함께 해 기다림이 쌓이지 않는다. 통과한 이미지는 같은 폼에서 다시 등록할 때 새로 올리지 않는다. 실패 안내는 이유마다 나눴다. 거절된 이미지가 몇 번째인지, 업로드 한도(1분 10장, 한 시간 30장)와 남은 시간을 알리고, 서버가 바쁠 때는 사용자가 많이 올린 탓으로 안내하지 않는다. 로컬 개발 서버에서는 이미지를 올릴 수 없다(격리 저장소가 운영 사이트의 요청만 받는다). 옛 업로드 코드는 되돌릴 때를 위해 일주일 남긴다. 동작은 `docs/COMMENT.md` §5 "올린 파일은 검사를 거쳐 공개된다", 계획은 [`docs/plans/2026-12-15-image-upload-main.md`](docs/plans/2026-12-15-image-upload-main.md) PR 5.
-  (`shared/lib/upload/uploadImageAndGetUrl.ts`, `shared/api/upload.api.ts`, `entities/comment/api/comment.api.ts`, `entities/comment/api/comment.queries.ts`, `shared/utils/error.util.ts`, `shared/types/common.type.ts`, `shared/config/error-code.ts`, `shared/config/texts.ts`, `shared/config/api.ts`, `shared/api/generated/openapi.json`·`openapi.gen.ts`, `scripts/inject-csp.js`, `docs/COMMENT.md`, [PR #738](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/738))
-
-  </details>
-
-- `shared` 댓글·프로필 사진에 SVG를 새로 올릴 수 없게 함
-  <details><summary>배경·구현</summary>
-
-  SVG는 파일 안에 스크립트를 담을 수 있는 형식이라, 이미지 업로드 검사를 강화하면서 받지 않기로 했다(사용자 결정 2026-12-15). 고르면 올릴 수 있는 형식을 안내한다. 전에 올린 SVG와 본문에 링크로 넣은 SVG는 계속 보인다. 올리기 전에 SVG 크기를 채워 넣던 코드는 쓰이지 않게 돼 지웠다. 업로드를 격리 저장소에서 검사하는 방식으로 바꾸는 첫 단계라, 새 이미지 주소(`/uploads/`)를 크기별 사본으로 그리는 코드와 배포가 그 폴더를 지우지 않게 하는 제외를 함께 넣었다.
-  (`shared/config/image-format.ts`, `shared/config/texts.ts`, `shared/hooks/useImageAttachments.ts`, `shared/lib/image/resizeImage.ts`, `shared/lib/image/supabaseImage.ts`, `.github/workflows/deploy.yml`, `docs/COMMENT.md`, [PR #734](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/734))
-
-  </details>
-
-- `shared` websocket-driver를 0.8.3으로 올리고 React Router ReDoS 권고는 예외로 둠
-  <details><summary>배경·구현</summary>
-
-  2026-12-01에 공개된 high 권고 2건으로 PR CI의 운영 의존성 감사(`pnpm audit --prod --audit-level=high`)가 모든 PR에서 실패했다. 하나는 Firebase(`@firebase/database` › `faye-websocket` 0.11.4)를 따라 설치되는 websocket-driver 0.7.5다. 부모 범위가 `>=0.5.1`이라 락만 0.8.3으로 올렸다(그 의존성 websocket-extensions도 0.1.4 → 0.3.0). `package.json`은 바뀌지 않는다. 다른 하나는 React Router 경로 매칭의 뒤 슬래시 처리 ReDoS([GHSA-x8j4-g9rr-8j87](https://github.com/advisories/GHSA-x8j4-g9rr-8j87))다. 고친 버전이 7.18.3·8.3.1뿐이고 6.x 패치가 없다. 이 앱은 경로 매칭이 브라우저에서만 돌아 영향이 그 주소를 연 사람의 탭 하나에 그친다. 그래서 무시 목록 기준에 "영향이 그 탭에 그치고 고친 버전이 올리지 않기로 한 메이저에만 있음"을 더하고(사용자 결정) 이 권고를 넣었다. 6.x 패치가 나오거나 v7로 옮기면 지운다. 작업 공간이 된 뒤로 `pnpm update --depth Infinity <패키지>`가 간접 의존성을 올리지 못하는 것도 이때 확인해 절차 문서에 적었다. (`pnpm-lock.yaml`, `pnpm-workspace.yaml`, `docs/CI-CHECK-GATE.md`, `docs/DEPLOY.md`, [PR #721](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/721))
-
-  </details>
 
 - `shared` React Router를 6.30.6으로 올려 열린 리다이렉트 권고 2건을 막음
   <details><summary>배경·구현</summary>
@@ -936,11 +958,6 @@
 
 ### Notes
 
-- BE API 의존: `link-sphere_BE_NEW` [PR #260](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/260) 필요(`PATCH /post/{id}`가 안 보낸 칸을 그대로 둔다, 2026-12-16 배포). **배포 순서: BE 먼저 → FE.** 거꾸로면 비공개 글의 제목만 고쳐도 공개된다. BE만 먼저 나간 동안에는 제목만 비운 수정이 제목을 다시 가져오지 않는다. 되돌릴 때는 FE 먼저.
-- BE API 의존: `link-sphere_BE_NEW` [PR #238](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/238)(`POST /upload/image`, `POST /upload/image/{uploadId}/complete` 신규)과 [PR #239](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/239)(새 이미지의 삭제·정리·백업) 필요. **배포 순서: infra → 표 SQL → BE #238 → BE #239 → FE.** #238 없이 FE가 나가면 이미지 올리기가 실패하고, #239 없이 나가면 댓글을 지워도 새 이미지가 남는다. 되돌릴 때는 FE 먼저.
-- BE API 의존: `link-sphere_BE_NEW` [PR #234](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/234) 필요(댓글 응답의 링크 카드에 `isPending`, 링크가 그대로인 수정은 카드 유지). **배포 순서: BE 먼저 → FE**(BE는 2026-11-30 반영). 필드가 없는 응답이면 FE는 목록을 다시 받지 않아 예전과 같게 동작하므로, 순서가 엇갈려도 화면은 깨지지 않는다.
-- BE API 의존: `link-sphere_BE_NEW` [PR #230](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/230) 필요(게시글 응답에 `ogImageThumbnail`, null 허용). **배포 순서: FE 배포 제외 줄(#689) → 컬럼 SQL → BE → FE**(2026-11-25 모두 BE까지 반영). 필드가 없거나 null이면 FE가 원본을 그려, 어느 순서로 엇갈려도 화면은 깨지지 않는다. 제외 줄 없이 FE를 배포하면 사본이 지워진다.
-- 배포 순서: **FE(범위 칩 로그인 유도) 먼저 → BE**. `link-sphere_BE_NEW` [PR #227](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/227)이 토큰 없는 범위 필터 요청(`GET /post?filter=isMyPosts` 등)을 401 `NOT_LOGGED_IN`으로 거절한다(FE는 2026-11-23, BE는 2026-11-24에 배포). FE는 그 요청을 보내지 않아 BE 응답과 무관하게 동작한다. BE를 먼저 올리면 옛 화면에서 로그아웃 상태로 칩을 누를 때 로그인 페이지로 이동한다.
 - BE API 의존: `link-sphere_BE_NEW` [PR #194](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/194) 필요(`POST /post/{id}/view` 응답 `data`가 빈 객체에서 `{ viewCount }`로 바뀌고, 같은 회원·IP는 UTC 하루에 한 번만 센다). **배포 순서: BE 먼저 → FE** — FE를 먼저 올리면 상세 조회수가 0으로 보인다. 그 사이에는 다시 본 글만 화면에 1 많게 보이고 DB는 맞다. 되돌릴 때는 FE 먼저.
 - BE API 의존: `link-sphere_BE_NEW` [PR #159](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/159) 필요(`POST /post/{id}/view` 신규, `GET /post/{id}`는 조회수를 올리지 않음). **배포 순서: BE 먼저 → FE 바로** — 그 사이에는 조회가 안 세지고 에러는 없다.
 - BE API 의존: `link-sphere_BE_NEW` [PR #158](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/158) 필요(글·댓글·답글 등록과 메일 요청 2개에 `Idempotency-Key` 필수, 같은 키면 처음 결과). **배포 순서: 헤더를 싣는 FE(#535) 먼저 → SQL → BE → 재전송을 켜는 FE** — 헤더 FE 배포 전에 열린 탭은 BE 필수화 뒤 등록이 400으로 실패하고 새로고침하면 회복한다. BE 전에 재전송을 켜면 글·댓글이 2개 생긴다.
@@ -4455,7 +4472,8 @@ BE API 의존: 댓글 생성/답글/수정 요청 바디가 `multipart/form-data
   `PostResponse.userInteractions.bookmarkFolderId` 필요
 - 드래그앤드랍 · 다중 선택 · 폴더 공유는 차후 별도 작업
 
-[Unreleased]: https://github.com/BAECHAN/link-sphere_FE_NEW/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/BAECHAN/link-sphere_FE_NEW/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/BAECHAN/link-sphere_FE_NEW/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/BAECHAN/link-sphere_FE_NEW/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/BAECHAN/link-sphere_FE_NEW/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/BAECHAN/link-sphere_FE_NEW/compare/v0.17.0...v0.18.0
