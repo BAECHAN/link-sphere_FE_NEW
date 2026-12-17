@@ -47,7 +47,7 @@
     "perf:lh:auth": "lhci autorun --config=lighthouserc.auth.cjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "pack:ui": "pnpm --filter @baechan/ui build && pnpm --filter @baechan/ui check-pack",
+    "pack:ui": "pnpm --filter @baechan/ui build && node scripts/generate-ui-docs.js packages/ui/dist/docs && pnpm --filter @baechan/ui check-pack",
     "build:example": "pnpm pack:ui && pnpm install --frozen-lockfile && pnpm --filter @baechan/ui-example build",
     "clean": "rimraf dist packages/ui/dist node_modules/.vite node_modules/.tmp",
     "prepare": "husky",

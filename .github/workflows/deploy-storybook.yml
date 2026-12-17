@@ -24,6 +24,10 @@ on:
       - '.storybook/**'
       # 속성 표에 무엇을 실을지 정하는 설정(.storybook/main.ts가 읽는다)
       - 'scripts/lib/story-docs.js'
+      # 부품 문서를 AI가 읽을 글(/ui/)로 바꾸는 스크립트
+      - 'scripts/generate-ui-docs.js'
+      - 'scripts/lib/ui-docs.js'
+      - 'scripts/lib/read-ui-components.js'
       - 'pages-site/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
@@ -79,6 +83,8 @@ jobs:
           mkdir -p _site
           cp -R pages-site/. _site/
           mv storybook-static _site/storybook
+          # 부품 문서를 AI가 읽을 글로 바꾼 것. npm 패키지에도 같은 글이 들어 있다(docs/DEPLOY.md "Storybook 공개 배포")
+          node scripts/generate-ui-docs.js _site/ui
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

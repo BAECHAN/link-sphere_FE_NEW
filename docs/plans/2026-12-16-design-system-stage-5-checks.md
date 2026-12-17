@@ -45,6 +45,7 @@
 - 계획에 없던 변경(필수): 린트 플러그인을 설치하며 잠금 파일에서 간접 의존성 `hasown`이 2.0.2에서 2.0.4로 올랐다
 - 계획에 없던 변경(보강): 화면 접근성 검사에 고른 "삭제"와 마우스를 올린 상태 네 가지를 더했고, 메뉴 스토리에서 이 문제를 피해 가던 줄을 지웠다
 - 계획에 없던 변경(보강): 문서 동기화 — `docs/DESIGN-SYSTEM.md`, `docs/TESTING.md`, `docs/FE-ARCHITECTURE.md`, `docs/BACK-NAVIGATION.md`, `design-tokens` skill, 폼 알림 토큰의 설명
+- PR 4 병합 뒤 확인(2026-12-17): 앱과 Storybook 배포, 1.0.1 게시 성공. 운영 화면 16종을 컴퓨터·폰, 밝은·어두운 테마로, 공개 Storybook의 스토리 241개를 두 테마로 다시 재서 위반 0이다
 
 <!-- plan-result:end -->
 

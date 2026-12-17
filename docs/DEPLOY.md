@@ -335,6 +335,11 @@ PR 하나(`npm` 그룹)로 묶어 올린다(2026-11-12 도입). 위 절처럼 �
   `vite.config.ts`를 자동으로 읽어 병합하지만 `base`만은 `'./'`로 덮어쓴다(설치된
   builder-vite 소스로 직접 확인, 2026-10-05) — 그래서 정적 빌드는 상대경로(`./assets/...`)를 생성하고
   `/link-sphere_FE_NEW/storybook/` 같은 하위 경로에서도 그대로 동작한다. 별도 `base` 설정이 필요 없다.
+- **AI가 읽을 부품 문서**(`/ui/`, 2026-12-17): "사이트 조립" 단계가 `node scripts/generate-ui-docs.js _site/ui`로 만든다. 목차 주소는
+  https://baechan.github.io/link-sphere_FE_NEW/ui/llms.txt 이고 npm 패키지의 `dist/docs`와 같은 글이다. 저장소 최신 기준이라 npm에 올라간 버전보다
+  앞설 수 있다. 사람이 고르는 문서가 아니라 첫 화면의 카드에는 넣지 않고 패키지 README에서 링크한다. 부품 문서를 글로 바꾸지 못하면 이
+  단계가 실패해 Storybook도 올라가지 않는다(같은 검사를 PR의 "공용 UI 포장본 검사와 예제 앱 빌드"가 먼저 한다). 바꾸는 규칙은
+  [원칙 문서 §1.5 "AI가 읽을 글"](./DESIGN-SYSTEM-PRINCIPLES.md#ai가-읽을-글).
 - **코드 지도**(`/floorplan/`, 2026-11-21): FE·BE 코드를 쉬운 말로 그린 지도(floorplan 플러그인 공유용 내보내기본)를
   [`pages-site/floorplan/index.html`](../pages-site/floorplan/index.html)에 커밋해 두면 "사이트 조립" 단계가
   `pages-site/`를 통째로 복사하면서 함께 올라간다(빌드 단계 없음). README의 스크린샷은 같은 폴더의 `preview.png`다.
