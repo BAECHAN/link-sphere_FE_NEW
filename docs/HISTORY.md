@@ -1,3 +1,7 @@
+### 2026-12-17 (BE)
+- 게시글 미리보기 로직 개선 및 검색어 추출 최적화
+  - 실패한 미리보기 재시도 로직 구현 및 검색어 추출 범위를 앞 10단어로 제한하여 성능 최적화 ([#273](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/273))
+
 ### 2026-12-17 (FE)
 - 신규 설치 환경에서 메뉴 UI가 노출되지 않던 오류 수정 및 앱 최적화 가이드 추가 ([#766](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/766))
 
