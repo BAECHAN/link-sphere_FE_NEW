@@ -1,3 +1,6 @@
+### 2026-12-17 (FE)
+- 스토리북 내 부품 문서에 키보드 인터랙션 테스트 케이스 추가 및 검증 로직 구현 ([#756](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/756))
+
 ### 2026-12-17 (BE)
 - 댓글 삭제 시 데이터 정합성 이슈 해결 및 답글 처리 로직 개선 ([#268](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/268))
 
