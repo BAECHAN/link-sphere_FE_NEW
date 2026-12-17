@@ -18,6 +18,8 @@ on:
       - 'scripts/inject-csp.js'
       - 'scripts/precompress-assets.js'
       - 'scripts/lib/precompress-assets.js'
+      - 'scripts/check-build-env.js'
+      - 'scripts/lib/build-env.js'
       - 'scripts/prune-old-assets.js'
       - 'scripts/lib/prune-assets.js'
       # CloudFront Function 코드와 그 배포 스크립트 - 바뀌면 이 워크플로가 Function을 게시한다
@@ -96,7 +98,11 @@ jobs:
 
       - name: Build
         # Vite 빌드 시 백엔드 주소 등 환경변수가 필요하면 여기서 주입합니다.
-        run: pnpm build
+        # 먼저 필수 값이 비어 있지 않은지 본다 - 등록되지 않은 Secret은 오류가 아니라 빈 글자로 들어와, 그대로 두면
+        # 배포는 성공하고 푸시 알림만 꺼진다(docs/DEPLOY.md "환경 변수 및 Secrets 설정").
+        run: |
+          node scripts/check-build-env.js
+          pnpm build
         env:
           # Firebase (FCM 푸시 알림) — GitHub Repository Secrets에서 관리
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}

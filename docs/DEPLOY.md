@@ -21,6 +21,7 @@
     걸려 있어 `src/**`·`public/**`·`package.json`·`pnpm-lock.yaml`·`vite.config.ts`·
     `postcss.config.js`·`index.html`·`tsconfig*.json`·`scripts/inject-csp.js`·
     `scripts/precompress-assets.js`·`scripts/lib/precompress-assets.js`·
+    `scripts/check-build-env.js`·`scripts/lib/build-env.js`·
     `scripts/prune-old-assets.js`·`scripts/lib/prune-assets.js`·
     `infra/cloudfront-functions/**`·`scripts/deploy-cloudfront-functions.js`·
     `scripts/lib/cloudfront-function-deploy.js`(CloudFront Function과 그 배포 스크립트)·
@@ -50,6 +51,8 @@
       `VITE_API_BASE_URL`은 주입하지 않습니다 — 값이 없으면 `src/shared/config/api.ts`가
       `/api` 상대 경로로 폴백하고, 운영에서는 FE·BE가 같은 CloudFront 오리진을 쓰므로
       이걸로 충분합니다.
+    - 빌드 바로 앞에서 `scripts/check-build-env.js`가 필수 값이 비어 있지 않은지 봅니다. 하나라도 비면 여기서 멈추고
+      지금 사이트는 그대로 유지됩니다(아래 "환경 변수 및 Secrets 설정"의 "빌드에 넣는 환경 변수").
 5.  **AWS Authentication**:
     - 영구 액세스 키 없이 GitHub OIDC로 IAM 역할(`link-sphere-fe-deploy`)을 맡아, 이 job
       동안만 쓰는 임시 자격증명을 받습니다(`role-to-assume: secrets.AWS_ROLE_ARN`, 기본 1시간
@@ -476,6 +479,30 @@ GitHub Repository의 **Settings > Secrets and variables > Actions** 메뉴에서
 | :---------------------- | :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SITE_URL`              | 배포 반영 검증이 호출할 URL | 미설정 시 커스텀 도메인(`linksphere.click`)으로 하드코딩된 폴백 사용. Secret으로 두면 로그가 `***`로 마스킹돼 디버깅이 어려워 Variable로 둔다(이미 `README.md`에 공개된 값) |
 | `HISTORY_APP_CLIENT_ID` | 히스토리 앱 Client ID       | 아래 "히스토리 봇 GitHub App". 비밀 값은 아니지만 값은 문서에 적지 않는다                                                                                                   |
+
+### 빌드에 넣는 환경 변수
+
+GitHub은 등록되지 않은 Secret을 오류로 보지 않고 빈 글자로 넘긴다
+([GitHub 문서](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) "Using secrets in a workflow").
+그대로 두면 배포는 성공하고 푸시 알림만 조용히 꺼져, 2026-12-17부터 세 곳에서 막는다(`docs/plans/2026-12-17-build-env-check.md`).
+
+| 빠뜨린 것                       | 걸리는 곳                                                                                      |
+| ------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `src/vite-env.d.ts`의 선언      | `pnpm check`의 타입 검사. `ViteTypeOptions`의 `strictImportMetaEnv`가 선언 안 된 이름을 막는다 |
+| `deploy.yml` Build 스텝의 `env` | `pnpm test`의 `src/test/scripts/build-env.test.ts`                                             |
+| GitHub Secret의 값              | 배포의 Build 스텝. `scripts/check-build-env.js`가 빌드 전에 멈춘다                             |
+
+**새 환경 변수를 더하는 순서**
+
+1. `src/vite-env.d.ts`의 `ImportMetaEnv`에 이름을 적는다. 운영에 없어도 되는 값에만 `?`를 붙인다.
+2. 필수 값이면 병합하기 전에 같은 이름의 Secret을 등록한다(`gh secret set <이름>`, 값은 뜨는 프롬프트에 넣는다).
+3. `deploy.yml` Build 스텝의 `env`와 위 Secrets 표에 같은 이름을 더한다.
+
+**"배포에 필요한 환경 변수가 비어 있다"로 배포가 멈췄으면** 오류에 적힌 이름의 Secret을 채우고
+`gh workflow run "Frontend Deploy (S3 + CloudFront)" --ref main`으로 다시 배포한다. 채울 때까지 다른 변경도 배포되지 않는다.
+
+이 검사는 값이 있는지만 본다. 틀린 값은 잡지 못하므로 키를 바꾼 뒤에는 운영에서 알림 등록을 직접 확인한다
+(`docs/FCM-PUSH-NOTIFICATION.md`의 "VAPID 키 로테이션").
 
 ### 히스토리 봇 GitHub App
 
