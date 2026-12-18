@@ -43,7 +43,7 @@ flowchart TD
   Detail -->|"404"| NotFound["그 자리 안내 화면(PostNotFound)<br/>주소 유지·noindex"]
 
   Feed -->|"링크 공유"| Create["작성 /post/submit"]
-  Create -->|"URL 입력, 0.5초 멈춤·형식 OK"| Preview["GET /link-preview?url=<br/>URL 칸 아래 카드 미리보기<br/>(BE가 10분 캐시)"]
+  Create -->|"URL 입력, 0.5초 멈춤·형식 OK"| Preview["GET /link-preview?url=<br/>URL 칸 아래 카드 미리보기<br/>(읽힌 결과만 BE가 10분 캐시)"]
   Preview -->|"도메인 없음 등"| PreviewErr["카드 대신 URL 칸 에러"]
   Create -->|"제출 → 버튼 '등록 중...'(응답 대기)"| CreateReq["POST /post (keepalive, Idempotency-Key)<br/>응답 없으면 같은 키로 1번 더<br/>실패 시 폼 유지"]
   CreateReq -->|"성공"| CreateOk["필터 없는 목록 cancelQueries<br/>→ 첫 쪽 맨 앞에 끼워 넣고 뒤 쪽 버림<br/>→ post.list 무효화"]
@@ -465,7 +465,8 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
    "이렇게 등록돼요"를 등록 전에 보여준다.
    - 조회는 `useLinkPreview`(`entities/post/hooks/useLinkPreview.ts`)가 한다. 입력이 0.5초 멈추고 스키마
      형식이 맞고 이메일 인증된 계정일 때만 묻는다. 등록과 같은 `UrlUtil.normalizeUrl`을 거친 URL로 물어야
-     BE 캐시(10분)가 등록 때 재사용돼, 저장되는 글이 본 미리보기와 같아진다.
+     BE 캐시(10분)가 등록 때 재사용돼, 저장되는 글이 본 미리보기와 같아진다. BE가 페이지를 읽지 못한 결과는
+     캐시되지 않아 등록·수정할 때 한 번 더 읽고, 그때 읽히면 미리보기보다 나은 제목과 AI 요약이 저장된다(BE #273).
    - 카드 모습: 가져오는 중이면 스켈레톤, 받으면 썸네일·제목·설명(최대 2줄)·URL. 사용자가 제목을
      입력했으면 그 제목으로 보여준다(등록되는 제목과 맞춤).
    - 자리 고정(2026-10-04): 데스크톱은 등록 버튼이 폼 흐름 안에 있어 미리보기 높이가 바뀌면 버튼이

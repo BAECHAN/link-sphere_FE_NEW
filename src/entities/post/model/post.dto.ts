@@ -15,7 +15,7 @@ export type CreatePostResponse = Post;
 // PATCH /post/{id} 의 본문. 보낸 칸만 바뀌고, 없거나 null인 칸은 그대로 남는다.
 export type UpdatePostRequest = Schemas['PostUpdateRequest'];
 
-// 작성 중 링크 미리보기(GET /link-preview). 결과는 BE가 10분 캐시해 같은 URL로 등록할 때 재사용한다.
+// 작성 중 링크 미리보기(GET /link-preview). BE가 읽은 결과는 10분 캐시돼 같은 URL로 등록할 때 재사용된다.
 export type LinkPreview = Schemas['LinkPreviewResponse'];
 
 // 조회 기록(POST /post/{id}/view) 응답. viewCount는 BE가 이번 조회를 셀지 판단한 뒤의 조회수다.
