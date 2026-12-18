@@ -218,7 +218,7 @@ function CommentItemBase({
                 icon={MessageSquare}
                 label={TEXTS.comment.item.reply}
                 onClick={() => setIsReplying(!isReplying)}
-                className="min-h-11 px-2 hover:text-fg-informative md:pointer-fine:min-h-0 md:pointer-fine:px-0"
+                className="min-h-11 px-2 text-inherit hover:text-fg-informative md:pointer-fine:min-h-0 md:pointer-fine:px-0"
               />
             )}
           </div>

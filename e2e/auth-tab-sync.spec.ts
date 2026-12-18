@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { closeWithEscape } from './fixtures/close-with-escape';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh, mockLoginSuccess } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -350,18 +351,6 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await confirm.getByRole('button', { name }).click();
     await expect(confirm).toBeHidden();
-  }
-
-  /**
-   * 창이 보여도 아직 ESC를 받지 못할 수 있다 - Radix는 렌더 때 계산한 자기 순서로 맨 위 창인지 보고 ESC를 받는데, 그 순서는
-   * 창을 그린 뒤 useEffect에서 등록돼 다음 렌더에서야 맞춰진다. 그 렌더가 붙이는 pointer-events: auto를 확인한 뒤 누른다
-   * (docs/AUTH.md §10 "로그아웃 안내 창이 ESC를 놓쳤다")
-   */
-  async function closeWithEscape(page: Page, dialog: Locator) {
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toHaveAttribute('style', /pointer-events: auto/);
-    await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
   }
 
   test('글 등록 화면에서 쓰는 중이면 보호 화면이어도 옮기지 않고 그 자리에 로그인 창을 띄우며, 같은 계정으로 다시 로그인하면 이어서 등록한다', async ({

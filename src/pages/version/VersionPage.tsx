@@ -71,10 +71,11 @@ export function VersionPage() {
                   >
                     {TEXTS.version.viewChanges}
                   </a>
+                  {/* 띠의 글자색을 그대로 쓴다 - 다크의 본문색(흰색)은 노란 띠 위에서 읽히지 않는다 */}
                   <Button
                     variant="outline"
                     size="sm"
-                    className="bg-transparent"
+                    className="bg-transparent text-inherit"
                     onClick={() => {
                       window.location.reload();
                     }}

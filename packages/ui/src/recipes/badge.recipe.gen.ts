@@ -11,5 +11,17 @@ export const BADGE_RECIPE = {
     destructive:
       'bg-bg-critical-solid dark:bg-bg-critical-solid/60 text-fg-on-critical-solid dark:text-fg-on-overlay focus-visible:ring-stroke-critical-solid/20 dark:focus-visible:ring-stroke-critical-solid/40',
     outline: 'text-fg-neutral',
+    'positive-default': 'bg-bg-positive-solid text-fg-on-positive-solid',
+    'warning-default': 'bg-bg-warning-solid text-fg-on-warning-solid',
+    'critical-default': 'bg-bg-critical-solid text-fg-on-critical-solid',
+    'informative-default': 'bg-bg-informative-solid text-fg-on-informative-solid',
+    'positive-secondary': 'bg-bg-positive-weak text-fg-positive-contrast',
+    'warning-secondary': 'bg-bg-warning-weak text-fg-warning-contrast',
+    'critical-secondary': 'bg-bg-critical-weak text-fg-critical-contrast',
+    'informative-secondary': 'bg-bg-informative-weak text-fg-informative-contrast',
+    'positive-outline': 'border-stroke-positive-solid/45 text-fg-positive-contrast',
+    'warning-outline': 'border-stroke-warning-solid/45 text-fg-warning-contrast',
+    'critical-outline': 'border-stroke-critical-solid/45 text-fg-critical-contrast',
+    'informative-outline': 'border-stroke-informative-solid/45 text-fg-informative-contrast',
   },
 } as const;

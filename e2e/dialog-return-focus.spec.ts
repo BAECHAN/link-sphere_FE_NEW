@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { test, expect } from './fixtures/auth.fixture';
+import { closeWithEscape } from './fixtures/close-with-escape';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -27,14 +28,6 @@ async function openDetail(page: Page) {
 async function openWithKeyboard(page: Page, opener: Locator) {
   await opener.focus();
   await page.keyboard.press('Enter');
-}
-
-// 창이 보여도 아직 ESC를 받지 못할 수 있어 받을 준비가 된 뒤 누른다(이유는 auth-tab-sync.spec.ts의 closeWithEscape)
-async function closeWithEscape(page: Page, dialog: Locator) {
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveAttribute('style', /pointer-events: auto/);
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
 }
 
 test.describe('창을 닫은 뒤의 초점 — 로그인 상태', () => {
@@ -98,6 +91,8 @@ test.describe('창을 닫은 뒤의 초점 — 로그인 상태', () => {
 
     await expect(deleteItem).toBeVisible();
     await openWithKeyboard(page, deleteItem);
+    // 사람은 메뉴가 다 사라진 뒤에야 ESC를 누른다. 창에 가려진 메뉴는 역할로 찾을 수 없어 속성으로 찾는다
+    await expect(page.locator('[role="menu"]')).toHaveCount(0);
     await closeWithEscape(page, page.getByRole('alertdialog'));
 
     await expect(menuButton).toBeFocused();

@@ -10,7 +10,7 @@
 > 토큰 카탈로그를 어떻게 보는지, Storybook a11y 게이트가 CI에서 어떻게 도는지 안다.
 > 간격 토큰을 왜 칩 사이 간격 하나만 두는지, 지금까지 찾은 a11y 위반을 어떻게 해소했는지도 안다.
 >
-> **마지막 검토**: 2026-12-17 (§9·§10의 빨간 글자 대비와 접근성 린트만. 2026-12-16에는 §1·§5 그림과 §8 표의 두 테마 검사, §9·§10의 2026-12-16 항목, §11의 대비 기록만. 2026-12-15에는 §5 "색 이름"의 옛 이름 린트와 "부품 토큰"의 검사 대상·이유 표 자리, 신규 atoms의 자리, §9·§10의 2026-12-15 항목, §10의 예제 앱 복사본 항목만. 그 전 검토는 2026-12-01)
+> **마지막 검토**: 2026-12-17 (§5 "다른 프로젝트에서 써 보고 고친 셋", §7의 색 개수, §9의 같은 항목, §9·§10의 빨간 글자 대비와 접근성 린트만. 2026-12-16에는 §1·§5 그림과 §8 표의 두 테마 검사, §9·§10의 2026-12-16 항목, §11의 대비 기록만. 2026-12-15에는 §5 "색 이름"의 옛 이름 린트와 "부품 토큰"의 검사 대상·이유 표 자리, 신규 atoms의 자리, §9·§10의 2026-12-15 항목, §10의 예제 앱 복사본 항목만. 그 전 검토는 2026-12-01)
 
 ## 1. 쉬운 설명
 
@@ -92,10 +92,10 @@ flowchart TD
 ```mermaid
 flowchart LR
     subgraph tokens ["1. 토큰 (packages/ui 토큰 CSS + 앱 globals.css)"]
-        T1["@theme inline<br/>색상 90 + font + radius"]
+        T1["@theme inline<br/>색상 76 + font + radius"]
         T2["@theme static<br/>z-index 8단계 (신규)"]
         T3[":root/.dark<br/>scrim·destructive-foreground (신규)"]
-        T0[":root --bui-color-palette-*<br/>팔레트 22개 (Primitive)"]
+        T0[":root --bui-color-palette-*<br/>팔레트 36개 (Primitive)"]
     end
     T0 -->|"var() 참조"| T3
     subgraph components ["2. 컴포넌트 (shared/ui)"]
@@ -634,7 +634,7 @@ flowchart LR
   - ③ 맞는 새 이름이 없던 짝 다섯. 가: 배경으로 쓴 `input` → 같은 값의 새 의미 색 `bg.neutral-weak-alpha`(화면 그대로, 이름은
     당근의 같은 이름. 당근은 두 모드 모두 반투명이고 우리는 라이트가 불투명 gray.200). 나: 링 간격에 쓴 `background` → 판 바탕
     이름 + 종류 린트 예외 줄. 다: kbd 글자의 `background` → `fg.on-brand-solid`(툴팁 바탕이 브랜드 채움. 라이트 white → gray.50,
-    다크 gray.950 → gray.900). 라: 이미지 지우기 버튼 테두리의 `scrim` → 테두리 삭제(호버 때 보이던 1px 고리가 사라짐). 마: 배경으로
+    다크 gray.950 → gray.900. 2026-12-17에 `fg.on-neutral-solid`로 다시 바꿨다). 라: 이미지 지우기 버튼 테두리의 `scrim` → 테두리 삭제(호버 때 보이던 1px 고리가 사라짐). 마: 배경으로
     그린 구분선 → 1px 위 테두리 + `stroke.neutral-weak`(화면 그대로).
   - ④ 대화창·확인 창·시트·토스트 배경 → `bg.layer-floating`. 다크만 gray.950 → gray.900. **당근은** dialog 본문이
     `bg.layer-floating`이다. **우리는** 같게 한다. **이유**: 메뉴·선택 목록은 이미 떠 있는 층이라 떠 있는 표면이 한 색이 된다.
@@ -712,7 +712,8 @@ flowchart LR
     쓰는 쪽에서 본문 글자로 덮어쓴다(결과는 당근의 확인 창과 같다). ④ 우리 의미 색에 `neutral-subtle`과
     `stroke.neutral-muted`가 없어 묶음 이름은 색을 적지 않고(본문 글자) 구분선은 `stroke.neutral-weak`다. ⑤ 위험 항목이
     초점을 받았을 때의 바탕(위험 채움의 10%, 다크 20%)은 당근 명세에 없는 우리 값이다. ⑥ 툴팁 바탕은 브랜드 채움
-    `bg.brand-solid`다. 우리 의미 색에 `bg.neutral-solid`가 없고 브랜드 색이 무채색이다.
+    `bg.brand-solid`다. 우리 의미 색에 `bg.neutral-solid`가 없고 브랜드 색이 무채색이다(2026-12-17에 `bg.neutral-solid`를 더해
+    바꿨다. 아래 "다른 프로젝트에서 써 보고 고친 셋").
   - 부품에 남긴 것: 자리와 폭, 겹침 순서, 나타나고 사라지는 움직임과 시간(이 PR에서 바꾸지 않았다), 메뉴 목록의 최소 폭,
     메뉴·단축키 칸의 아이콘 크기 고정, Radix 속성으로 거는 꺼짐 흐림, 화면 폭으로 갈리는 값 둘(대화창의 모서리 반경, 툴팁의
     글자 크기)이다. 툴팁 글자는 좁은 화면 0.75rem, 넓은 화면 1rem이라 토큰에 크기와 줄 높이를 적으면 줄 높이 임의 값이 넓은
@@ -777,9 +778,10 @@ flowchart LR
     [Result](https://tossmini-docs.toss.im/tds-mobile/components/result/), 2026-11-30 웹 조회 에이전트로 읽음). **우리는** 지금 화면의
     값을 그대로 옮겼다. 배지는 종류 축 하나(default, secondary, destructive, outline)이고 보조 배지의 글자만 본문 글자로 바뀐다.
     스켈레톤은 옅은 영역 색과 모서리 하나, 스피너는 기본 크기 하나다. **이유**: 이 PR은 값을 옮기는 PR이고, 모양·뜻 두 축이나
-    새 의미 색(옅은 상태 바탕)을 들이는 것은 화면과 공개 속성이 바뀌는 다른 결정이다.
-  - 당근과 다른 점 넷. ① 우리 의미 색에 옅은 상태 바탕(`critical-weak` 같은 이름)이 없어 아이콘 원과 폼 알림은 채움 색에
-    투명도를 붙인다(아이콘 원 10%, 경고만 15%. 폼 알림 바탕 8%). 폼 알림의 테두리는 채움 색이 아니라 선 이름
+    새 의미 색(옅은 상태 바탕)을 들이는 것은 화면과 공개 속성이 바뀌는 다른 결정이다(2026-12-17에 배지에 들였다. 아래 "다른
+    프로젝트에서 써 보고 고친 셋").
+  - 당근과 다른 점 넷. ① 이때 우리 의미 색에 옅은 상태 바탕(`critical-weak` 같은 이름)이 없어 아이콘 원과 폼 알림은 채움 색에
+    투명도를 붙인다(아이콘 원 10%, 경고만 15%. 폼 알림 바탕 8%). 이름은 2026-12-17에 생겼지만 두 부품은 옮기지 않았다. 폼 알림의 테두리는 채움 색이 아니라 선 이름
     `stroke.critical-solid`에 35%를 붙인다. ② 폼 알림의 글자는 위험 색이 아니라 본문 글자다.
     옅은 빨간 바탕 위 빨간 글자는 대비가 4.5:1에 못 미쳤다([`DECISIONS.md`](./DECISIONS.md) 2026-10-03). ③ 스피너는 색을 정하지
     않아 놓인 자리의 글자색을 따른다. ④ 오류 화면의 위아래 여백(3rem)이 빈 화면(2rem)보다 넓은 것은 지금 화면 그대로다.
@@ -863,6 +865,22 @@ flowchart LR
     ToggleButton, RelativeTime, AppErrorFallback, AsyncBoundary는 자기 클래스가 없다. 이 PR에서 부품 파일 밖의 두 군데(옛 이름
     3곳)도 옮겼다. 패키지 토큰 CSS가 모든 요소에 거는 기본 테두리색·외곽선색 한 줄(옛 이름 둘. 값은 같고 가리키는 변수 이름만
     바뀐다)과 안내 토스트(`NoticeToast.tsx`)의 설명 글자색(옛 이름 하나)이다.
+- **다른 프로젝트에서 써 보고 고친 셋**(2026-12-17, `@baechan/ui` 1.2.0): 이 앱에서는 드러나지 않던 문제다. 말풍선은
+  이 앱의 브랜드 색이 무채색이라, 버튼과 배지는 이 앱에 그렇게 쓰는 화면이 없어서다. 고친 뒤에도 이 앱의 화면은
+  그대로다(실측은 §9).
+  - **말풍선과 단축키 칸**: 바탕을 브랜드 채움에서 새 의미 색 `bg.neutral-solid`로, 글자를 `fg.on-neutral-solid`로 바꿨다. 값은
+    전과 같다. **당근은** 가까운 말풍선(help-bubble) 명세가 같은 이름을 쓴다. **토스는** 문서에 색을 적지 않는다. **우리는** 당근과
+    같다. **이유**: 포인트 색을 바꾸면 설명 글까지 그 색이 됐다.
+  - **`outline`·`ghost` 버튼**: 글자색 `fg.neutral`을 적었다. 전에는 감싼 영역의 글자색을 물려받아 흐린 글 안에서 막힌 버튼처럼
+    보였다. **당근은** 버튼 명세의 neutralOutline이 글자색을 `fg.neutral`로 정한다. **토스는** 기본 글자색을 적지 않는다. **우리는**
+    당근과 같다. 색 바탕 안에서 그 영역의 글자색을 쓰려면 쓰는 쪽이
+    `text-inherit`를 넘긴다. 이 앱에는 세 곳이다(`VersionPage.tsx`의 노란 띠 안 "새로고침", 댓글의 좋아요와 답글).
+  - **배지의 뜻(`tone`)**: positive, warning, critical, informative를 모양 셋에 쓸 수 있다. 옅은 채움은 새 의미 색 `bg.<뜻>-weak`
+    위에 `fg.<뜻>-contrast`, 테두리는 선 `stroke.<뜻>-solid` 45%에 같은 글자색이다. **당근은** 옅은 배지가 같은 이름의 짝이고
+    테두리는 `stroke.<뜻>-weak`다. **토스는** `color`로 고르고 색 변수를 열지 않는다. **우리는** 테두리 선만 다르다. **이유**: 그
+    선을 쓰는 곳이 배지뿐이라 이름 넷을 더하는 대신 있는 선에 투명도를 붙였다. 다크의 위험 글자는 메뉴가 이미 쓰는
+    `fg.critical-contrast`(red.400)라 다른 뜻보다 진하고 대비가 가장 낮다(§9).
+  - 아이콘 원과 폼 알림은 지금처럼 채움 색에 투명도를 붙인다. 새 옅은 바탕으로 옮기면 화면이 바뀌어 이번에 하지 않았다.
 
 **신규 atoms**: 위 재사용성 절 이후 `RequiredMark`(`required-mark.tsx`),
 `Divider`(`divider.tsx`), `FeaturedIcon`(`featured-icon.tsx`), `LabeledDivider`(`labeled-divider.tsx`),
@@ -884,24 +902,24 @@ URL처럼 공백 없이 긴 토큰이 넘칠 때만 `overflow-wrap: break-word`�
 이 기능은 Zustand 스토어나 React Query 키를 도입하지 않는다 — 상태는 CSS 커스텀
 프로퍼티뿐이다. 새로 추가된 네임스페이스:
 
-| 네임스페이스                                                                                                                            | 정의 위치                                                                                                                                                             | 정본                                                                                                            |
-| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `--z-index-*` (8개)                                                                                                                     | 원본 `packages/ui/tokens/z-index.tokens.json` → 생성 `tokens.gen.css`의 `@theme static` 블록                                                                          | [토큰 표](./DESIGN-TOKENS.md) "겹침 순서"                                                                       |
-| `--text-t1`~`--text-t14` (스케일 층, 2026-09-16 추가)                                                                                   | 원본 `packages/ui/tokens/font-size.tokens.json`·`line-height.tokens.json` → 생성 `tokens.gen.css`의 `@theme static` 블록                                              | 토큰 표 "글자 크기 눈금"                                                                                        |
-| `--text-screen-title`/`section-title`/`subsection-title`/`micro` (역할 층, 2026-09-16 추가)                                             | 원본 `packages/ui/tokens/text.tokens.json` → 생성 `tokens.gen.css`의 (static 아닌) `@theme` 블록                                                                      | 토큰 표 "글자 역할"                                                                                             |
-| `--category-1`~`--category-8` (+`-foreground`, 2026-09-21 추가)                                                                         | `src/app/globals.css`의 `:root`/`.dark`. `category.id % 8`로 배정                                                                                                     | [`design-tokens` skill](../.claude/skills/design-tokens/SKILL.md), `entities/category/config/category.const.ts` |
-| `--text-card-title`/`group-label`/`display-title` (역할 층, 2026-09-16 추가)                                                            | 위 역할 층과 같은 원본·블록                                                                                                                                           | 토큰 표 "글자 역할"                                                                                             |
-| `--text-detail-title` (역할 층, 2026-09-21 추가)                                                                                        | 위 역할 층과 같은 원본·블록                                                                                                                                           | 토큰 표 "글자 역할"                                                                                             |
-| `--bui-color-palette-*` (Primitive 20개. 2026-10-29 무채색 10개, 2026-11-26 유채색·투명도 추가, 2026-11-27 `--palette-*`에서 이름 바꿈) | 원본 `packages/ui/tokens/palette.tokens.json` → 생성 `tokens.gen.css`의 `:root` 맨 앞 (테마 무관, 다크 파일에 없음)                                                   | 이 문서 §5 "색상 2층"·"색 이름", 토큰 표 "팔레트"                                                               |
-| `--bui-color-fg-*`(14개)·`--bui-color-bg-*`(12개)·`--bui-color-stroke-*`(6개) (2026-11-27 추가)                                         | 원본 `packages/ui/tokens/color.tokens.json`·`color.dark.tokens.json` → 생성 `tokens.gen.css`의 `:root`·`.dark`, Tailwind 키는 `@theme inline`                         | 이 문서 §5 "색 이름", 토큰 표 "의미 색"                                                                         |
-| `--transition-duration-*`(5개)·`--ease-*`(3개) (2026-11-26 추가)                                                                        | 원본 `packages/ui/tokens/duration.tokens.json`·`timing-function.tokens.json` → 생성 `tokens.gen.css`의 `@theme static` 블록 2개(Tailwind 기본값 2개를 함께 다시 정의) | 이 문서 §5 "시간과 곡선", 토큰 표 "시간"·"가속 곡선"                                                            |
-| `--shadow-*`(4개) (2026-11-27 추가)                                                                                                     | 원본 `packages/ui/tokens/shadow.tokens.json` → 생성 `tokens.gen.css`의 `@theme static` 블록                                                                           | 이 문서 §5 "그림자", 토큰 표 "그림자"                                                                           |
-| `--spacing-between-chips`(1개) (2026-11-27 추가)                                                                                        | 원본 `packages/ui/tokens/spacing.tokens.json` → 생성 `tokens.gen.css`의 `@theme static` 블록                                                                          | 이 문서 §5 "역할 간격", 토큰 표 "역할 간격"                                                                     |
+| 네임스페이스                                                                                                                                                                        | 정의 위치                                                                                                                                                             | 정본                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `--z-index-*` (8개)                                                                                                                                                                 | 원본 `packages/ui/tokens/z-index.tokens.json` → 생성 `tokens.gen.css`의 `@theme static` 블록                                                                          | [토큰 표](./DESIGN-TOKENS.md) "겹침 순서"                                                                       |
+| `--text-t1`~`--text-t14` (스케일 층, 2026-09-16 추가)                                                                                                                               | 원본 `packages/ui/tokens/font-size.tokens.json`·`line-height.tokens.json` → 생성 `tokens.gen.css`의 `@theme static` 블록                                              | 토큰 표 "글자 크기 눈금"                                                                                        |
+| `--text-screen-title`/`section-title`/`subsection-title`/`micro` (역할 층, 2026-09-16 추가)                                                                                         | 원본 `packages/ui/tokens/text.tokens.json` → 생성 `tokens.gen.css`의 (static 아닌) `@theme` 블록                                                                      | 토큰 표 "글자 역할"                                                                                             |
+| `--category-1`~`--category-8` (+`-foreground`, 2026-09-21 추가)                                                                                                                     | `src/app/globals.css`의 `:root`/`.dark`. `category.id % 8`로 배정                                                                                                     | [`design-tokens` skill](../.claude/skills/design-tokens/SKILL.md), `entities/category/config/category.const.ts` |
+| `--text-card-title`/`group-label`/`display-title` (역할 층, 2026-09-16 추가)                                                                                                        | 위 역할 층과 같은 원본·블록                                                                                                                                           | 토큰 표 "글자 역할"                                                                                             |
+| `--text-detail-title` (역할 층, 2026-09-21 추가)                                                                                                                                    | 위 역할 층과 같은 원본·블록                                                                                                                                           | 토큰 표 "글자 역할"                                                                                             |
+| `--bui-color-palette-*` (Primitive 36개. 2026-10-29 무채색 10개, 2026-11-26 유채색·투명도 추가, 2026-11-27 `--palette-*`에서 이름 바꿈, 2026-12-17 배지의 옅은 채움·글자 14개 추가) | 원본 `packages/ui/tokens/palette.tokens.json` → 생성 `tokens.gen.css`의 `:root` 맨 앞 (테마 무관, 다크 파일에 없음)                                                   | 이 문서 §5 "색상 2층"·"색 이름", 토큰 표 "팔레트"                                                               |
+| `--bui-color-fg-*`(19개)·`--bui-color-bg-*`(19개)·`--bui-color-stroke-*`(7개) (2026-11-27 추가, 개수는 2026-12-17)                                                                  | 원본 `packages/ui/tokens/color.tokens.json`·`color.dark.tokens.json` → 생성 `tokens.gen.css`의 `:root`·`.dark`, Tailwind 키는 `@theme inline`                         | 이 문서 §5 "색 이름", 토큰 표 "의미 색"                                                                         |
+| `--transition-duration-*`(5개)·`--ease-*`(3개) (2026-11-26 추가)                                                                                                                    | 원본 `packages/ui/tokens/duration.tokens.json`·`timing-function.tokens.json` → 생성 `tokens.gen.css`의 `@theme static` 블록 2개(Tailwind 기본값 2개를 함께 다시 정의) | 이 문서 §5 "시간과 곡선", 토큰 표 "시간"·"가속 곡선"                                                            |
+| `--shadow-*`(4개) (2026-11-27 추가)                                                                                                                                                 | 원본 `packages/ui/tokens/shadow.tokens.json` → 생성 `tokens.gen.css`의 `@theme static` 블록                                                                           | 이 문서 §5 "그림자", 토큰 표 "그림자"                                                                           |
+| `--spacing-between-chips`(1개) (2026-11-27 추가)                                                                                                                                    | 원본 `packages/ui/tokens/spacing.tokens.json` → 생성 `tokens.gen.css`의 `@theme static` 블록                                                                          | 이 문서 §5 "역할 간격", 토큰 표 "역할 간격"                                                                     |
 
-패키지 토큰의 "정의 위치"는 2026-11-25부터 원본 파일이다(§5 "토큰 원본과 생성물"). 전체 65개 색상 값 자체는 옮겨적지
-않는다 — 범용 34개(의미 색 fg 14·bg 14·stroke 6)는 토큰 원본(`packages/ui/tokens/color.tokens.json`)이, 앱 전용 31개는
-`globals.css`가 SSOT다(`--color-*` 선언 개수. 2026-12-01에 생성 CSS와 `globals.css`를 각각
-`grep -cE "^\s+--color-[a-z0-9-]+:"`로 셌다. 2026-11-27에는 범용 59개(새 이름 32개, 옛 이름 별칭 27개)였고, 별칭 27개는
+패키지 토큰의 "정의 위치"는 2026-11-25부터 원본 파일이다(§5 "토큰 원본과 생성물"). 전체 76개 색상 값 자체는 옮겨적지
+않는다 — 범용 45개(의미 색 fg 19·bg 19·stroke 7)는 토큰 원본(`packages/ui/tokens/color.tokens.json`)이, 앱 전용 31개는
+`globals.css`가 SSOT다(`--color-*` 선언 개수. 2026-12-17에 생성 CSS와 `globals.css`를 각각
+`grep -cE "^\s+--color-[a-z0-9-]+:"`로 셌다. 2026-12-01에는 범용 34개·전체 65개였다. 2026-11-27에는 범용 59개(새 이름 32개, 옛 이름 별칭 27개)였고, 별칭 27개는
 2026-12-01에 지웠다(§5 "색 이름"). 2026-11-25에는 범용 27개·전체 58개였고, 그 전에 적혀 있던 범용 28개·전체 59개는 `grep -c`가
 토큰 CSS의 주석 한 줄까지 센 값이다).
 
@@ -1839,6 +1857,23 @@ Storybook, "후"는 같은 화면의 색만 바꾼 값이다. 고친 코드가 4
 | 누른 상태의 글 좋아요                                  | 4.08 | 6.36 |
 
 어두운 테마는 전에도 4.6 이상이라 바꾸지 않았다.
+
+### 배지의 뜻, 말풍선, 버튼 글자색 (2026-12-17)
+
+[계획](./plans/2026-12-17-design-system-stage-8-tone.md)의 PR이다. 배지의 글자와 바탕의 대비를 Storybook의 계산된 색으로 쟀다(두 테마,
+페이지 바탕 위). 순서는 성공 · 주의 · 위험 · 안내다.
+
+| 모양   | 밝은 테마                 | 어두운 테마                  |
+| ------ | ------------------------- | ---------------------------- |
+| 채움   | 4.59 · 9.45 · 4.77 · 4.60 | 9.43 · 9.45 · 6.85 · 7.48    |
+| 옅음   | 7.25 · 7.45 · 5.56 · 7.37 | 8.89 · 8.86 · 4.86 · 8.15    |
+| 테두리 | 7.99 · 8.27 · 6.42 · 8.43 | 13.08 · 13.31 · 6.85 · 11.77 |
+
+- **이 앱의 화면은 그대로다.** `e2e/page-a11y.cases.ts`가 여는 138상태(화면·상태 69가지, 두 테마)의 요소 73,892개에서 글자·바탕·테두리
+  색을 고치기 전후로 비교해 차이가 0이었다. 배포된 빌드에서만 보이는 버전 화면의 노란 띠는 운영용 빌드를 따로 띄워 비교했고 같았다.
+- **처음에는 같지 않았다.** 버튼이 감싼 영역의 글자색을 물려받던 자리가 셋 있었다(§5 "다른 프로젝트에서 써 보고 고친 셋"). 앞선 조사는
+  글자색 클래스가 있는 버튼을 뺐는데, 마우스를 올렸을 때의 색만 정한 버튼까지 함께 빠져 둘을 놓쳤다. 감싼 영역과 색이 다르면
+  오류를 내는 임시 코드를 버튼에 넣고 e2e 전체를 돌려 더 없는 것을 확인했다.
 
 ## 10. 시행착오
 

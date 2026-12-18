@@ -11,6 +11,10 @@ const meta = {
       control: 'select',
       options: ['default', 'secondary', 'destructive', 'outline'],
     },
+    tone: {
+      control: 'select',
+      options: [undefined, 'positive', 'warning', 'critical', 'informative'],
+    },
   },
   args: {
     variant: 'default',
@@ -31,6 +35,7 @@ export const Secondary: Story = {
   },
 };
 
+// 2.0.0에서 없앨 종류다. 그때까지 모양이 그대로인지 보려고 남겨 둔다(docs/DESIGN-SYSTEM-OPERATIONS.md)
 export const Destructive: Story = {
   args: {
     variant: 'destructive',
@@ -50,8 +55,42 @@ export const AllVariants: Story = {
     <div className="flex gap-2">
       <Badge variant="default">작성자</Badge>
       <Badge variant="secondary">개발</Badge>
-      <Badge variant="destructive">거절됨</Badge>
       <Badge variant="outline">비공개</Badge>
+    </div>
+  ),
+};
+
+export const Tones: Story = {
+  render: () => (
+    <div className="grid w-fit grid-cols-4 justify-items-start gap-2">
+      <Badge tone="positive">완료</Badge>
+      <Badge tone="warning">곧 마감</Badge>
+      <Badge tone="critical">거절됨</Badge>
+      <Badge tone="informative">새 기능</Badge>
+      <Badge variant="secondary" tone="positive">
+        완료
+      </Badge>
+      <Badge variant="secondary" tone="warning">
+        곧 마감
+      </Badge>
+      <Badge variant="secondary" tone="critical">
+        거절됨
+      </Badge>
+      <Badge variant="secondary" tone="informative">
+        새 기능
+      </Badge>
+      <Badge variant="outline" tone="positive">
+        완료
+      </Badge>
+      <Badge variant="outline" tone="warning">
+        곧 마감
+      </Badge>
+      <Badge variant="outline" tone="critical">
+        거절됨
+      </Badge>
+      <Badge variant="outline" tone="informative">
+        새 기능
+      </Badge>
     </div>
   ),
 };

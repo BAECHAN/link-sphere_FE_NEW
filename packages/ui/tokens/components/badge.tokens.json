@@ -1,6 +1,6 @@
 {
   "badge": {
-    "$description": "Badge(packages/ui/src/atoms/badge.tsx)의 부품 토큰. 누를 수 없는 작은 라벨이고 부위는 하나다. 당근 SEED의 badge 명세는 모양(weak, solid, outline)과 뜻(neutral, brand, informative, positive, warning, critical)을 따로 고르고, 브랜드 채움은 bg.brand-solid 위 fg.on-brand-solid, 위험 채움은 bg.critical-solid 위 fg.on-critical-solid, 중립 옅은 채움은 bg.neutral-weak 위 fg.neutral-muted다. 우리는 종류 축 하나(default, secondary, destructive, outline)에 지금 화면의 색을 옮겼다. default와 destructive는 당근의 브랜드·위험 채움과 같은 이름이다. secondary는 바탕이 당근의 중립 옅은 채움과 같고 글자는 본문 글자 fg.neutral이다(2026-11-28 게이트 5 ①에서 보조 글자 이름을 본문 글자로 합쳤다). 토스 TDS의 Badge 문서는 속성만 적고 색 변수를 열지 않는다. 알약 모양, 투명 테두리, 아이콘 크기, 키보드 초점·오류 링은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$description": "Badge(packages/ui/src/atoms/badge.tsx)의 부품 토큰. 누를 수 없는 작은 라벨이고 부위는 하나다. 당근 SEED의 badge 명세는 모양(weak, solid, outline)과 뜻(neutral, brand, informative, positive, warning, critical)을 따로 고르고, 브랜드 채움은 bg.brand-solid 위 fg.on-brand-solid, 위험 채움은 bg.critical-solid 위 fg.on-critical-solid, 중립 옅은 채움은 bg.neutral-weak 위 fg.neutral-muted다. 우리 모양은 default(채움), secondary(옅은 채움), outline(테두리)이고, 뜻(tone) positive, warning, critical, informative는 variant 아래에 <뜻>-<모양>으로 적는다(2026-12-17). 뜻을 적지 않은 배지는 종류 축 하나에 옮긴 예전 색 그대로다. 모양 축에 있는 destructive는 tone critical로 대신하고 2.0.0에서 지운다. default와 destructive는 당근의 브랜드·위험 채움과 같은 이름이다. secondary는 바탕이 당근의 중립 옅은 채움과 같고 글자는 본문 글자 fg.neutral이다(2026-11-28 게이트 5 ①에서 보조 글자 이름을 본문 글자로 합쳤다). 토스 TDS의 Badge 문서는 속성만 적고 색 변수를 열지 않는다. 알약 모양, 투명 테두리, 아이콘 크기, 키보드 초점·오류 링은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
     "base": {
       "border-width": {
         "$type": "dimension",
@@ -97,6 +97,146 @@
           "$type": "color",
           "$value": "{color.fg.neutral}",
           "$description": "테두리 색은 따로 정하지 않아 전역 기본 테두리 색을 쓴다."
+        }
+      },
+      "positive-default": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.positive-solid}"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.on-positive-solid}"
+        }
+      },
+      "warning-default": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.warning-solid}"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.on-warning-solid}"
+        }
+      },
+      "critical-default": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.critical-solid}"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.on-critical-solid}"
+        }
+      },
+      "informative-default": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.informative-solid}"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.on-informative-solid}"
+        }
+      },
+      "positive-secondary": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.positive-weak}"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.positive-contrast}"
+        }
+      },
+      "warning-secondary": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.warning-weak}"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.warning-contrast}"
+        }
+      },
+      "critical-secondary": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.critical-weak}"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.critical-contrast}"
+        }
+      },
+      "informative-secondary": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.informative-weak}"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.informative-contrast}"
+        }
+      },
+      "positive-outline": {
+        "border-color": {
+          "$type": "color",
+          "$value": "{color.stroke.positive-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.45
+            }
+          }
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.positive-contrast}"
+        }
+      },
+      "warning-outline": {
+        "border-color": {
+          "$type": "color",
+          "$value": "{color.stroke.warning-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.45
+            }
+          }
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.warning-contrast}"
+        }
+      },
+      "critical-outline": {
+        "border-color": {
+          "$type": "color",
+          "$value": "{color.stroke.critical-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.45
+            }
+          }
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.critical-contrast}"
+        }
+      },
+      "informative-outline": {
+        "border-color": {
+          "$type": "color",
+          "$value": "{color.stroke.informative-solid}",
+          "$extensions": {
+            "baechan.ui": {
+              "alpha": 0.45
+            }
+          }
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.informative-contrast}"
         }
       }
     }
