@@ -1,6 +1,6 @@
 {
   "name": "@baechan/ui",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "React와 Tailwind CSS v4로 만든 공용 UI 부품과 디자인 토큰",
   "license": "Apache-2.0",
   "homepage": "https://baechan.github.io/link-sphere_FE_NEW/storybook/",

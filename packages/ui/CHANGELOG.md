@@ -1,5 +1,27 @@
 # @baechan/ui
 
+## 1.2.0
+
+### Minor Changes
+
+- bfa88ff: `Badge`에 상태의 뜻에 맞는 색을 고르는 `tone`을 더하고, 포인트 색이나 흐린 글을 잘못 따라가던 색 두 가지를 바로잡았습니다.
+
+  - `Badge`에 `tone`이 생겼습니다. `positive`(성공), `warning`(주의), `critical`(위험), `informative`(안내)를 세 모양(`default`, `secondary`, `outline`)에 모두 쓸 수 있습니다. 적지 않으면 전과 같습니다.
+  - `Badge`의 `variant="destructive"`는 2.0.0에서 없앨 예정입니다. 그때까지 똑같이 보입니다. `<Badge tone="critical">`로 바꿔 주세요. 어두운 테마에서는 바탕이 더 밝아지고 글자가 어두워집니다.
+  - `Tooltip`이 포인트 색을 따라가지 않습니다. 포인트 색을 바꾼 프로젝트에서는 말풍선이 검정(어두운 테마에서는 밝은 회색)이 됩니다. 전처럼 포인트 색을 쓰려면 CSS 변수 `--bui-color-bg-neutral-solid`와 `--bui-color-fg-on-neutral-solid`를 덮어쓰세요.
+  - `Button`의 `outline`·`ghost`가 감싼 영역의 글자색을 물려받지 않고 본문색으로 보입니다. 흐린 글 안에서 막힌 버튼처럼 보이던 것을 고쳤습니다. 색을 칠한 바탕 안이라 그 영역의 글자색이 필요하면 `className="text-inherit"`를 넘겨 주세요.
+  - 옅은 상태 색과 그 위의 글자 색 이름이 늘었습니다(`bg-bg-positive-weak`, `text-fg-positive-contrast` 등). 목록은 `node_modules/@baechan/ui/dist/docs/colors.md`에 있습니다.
+
+### Patch Changes
+
+- fef04a3: README의 "버전 약속"에 부품의 상태에 따른 약속을 더했습니다. `Experimental` 부품은 부 버전에서도 바뀔 수 있고, 없앨 부품과 속성은 부 버전에서 `@deprecated`로 알린 뒤 다음 주 버전에서 없앱니다. 지금 있는 부품은 모두 `Ready`라 고칠 것이 없습니다.
+- 2394452: 새로 설치한 프로젝트에서 창 안의 메뉴가 열리지 않던 것을 고쳤습니다.
+
+  - 창(`Dialog`) 안에서 `DropdownMenu`가 열리지 않고, `Select`를 Esc로 닫으면 창까지 닫힌 뒤 화면 전체가 눌리지 않았습니다. 설치할 때 Radix의 같은 모듈이 두 버전으로 깔려서였습니다. Radix를 최신으로 올리고 모두 범위(`^`)로 적어, 새로 설치하거나 최신 Radix를 쓰는 프로젝트에는 한 버전만 깔립니다.
+  - 프로젝트가 옛 버전의 Radix를 직접 묶어 두었다면 여전히 두 버전이 될 수 있습니다. README "이미 Radix를 쓰고 있다면"의 명령으로 확인해 주세요.
+  - README의 Provider 예시를 밝은 테마로 바꿨습니다. 앱이 어두운 테마를 갖추지 않았는데 `defaultTheme="system"`으로 두었다면 어두운 컴퓨터에서 글자가 안 보일 수 있으니 `defaultTheme="light" enableSystem={false}`로 바꿔 주세요.
+  - 포인트 색과 부품의 글자를 바꾸는 법을 README "앱에 맞추기"에 적었습니다. 쓸 수 있는 색 이름은 `node_modules/@baechan/ui/dist/docs/colors.md`에 있습니다.
+
 ## 1.1.0
 
 ### Minor Changes
