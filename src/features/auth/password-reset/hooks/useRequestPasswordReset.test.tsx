@@ -7,6 +7,7 @@ import { createTestQueryClient } from '@/test/utils';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { type ReactNode } from 'react';
+import { toast } from '@baechan/ui/lib/toast/toast';
 import { useRequestPasswordReset } from '@/features/auth/password-reset/hooks/useRequestPasswordReset';
 
 vi.mock('@baechan/ui/lib/toast/toast', () => ({
@@ -79,5 +80,42 @@ describe('useRequestPasswordReset', () => {
     });
 
     expect(result.current.isSubmitted).toBe(false);
+  });
+
+  it('첫 제출이 실패해도 처리되지 않은 rejection 없이 끝난다', async () => {
+    server.use(http.post(url(API_ENDPOINTS.auth.passwordResetRequest), () => HttpResponse.error()));
+    const { result } = renderHook(() => useRequestPasswordReset(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.form.setValue('email', 'user@example.com', { shouldDirty: true });
+    });
+
+    await act(async () => {
+      await expect(
+        result.current.onSubmit(result.current.form.getValues())
+      ).resolves.toBeUndefined();
+    });
+  });
+
+  it('[다시 보내기]가 실패해도 처리되지 않은 rejection 없이 끝나고 메일 확인 화면에 남는다', async () => {
+    const { result } = renderHook(() => useRequestPasswordReset(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.form.setValue('email', 'user@example.com', { shouldDirty: true });
+    });
+    await act(async () => {
+      await result.current.onSubmit(result.current.form.getValues());
+    });
+
+    server.use(http.post(url(API_ENDPOINTS.auth.passwordResetRequest), () => HttpResponse.error()));
+    vi.mocked(toast.error).mockClear();
+
+    // handleResend는 promise를 돌려주지 않는다 - 처리되지 않은 rejection이 새면 Vitest가 이 실행을 실패로 끝낸다
+    act(() => {
+      result.current.handleResend();
+    });
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+
+    expect(result.current.isSubmitted).toBe(true);
   });
 });

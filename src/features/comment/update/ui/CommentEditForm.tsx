@@ -116,6 +116,11 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
               e.preventDefault();
 
+              // 저장 중에도 canSubmit은 false다 - 빈 폼으로 보고 강조하지 않게 먼저 끝낸다
+              if (isUpdating) {
+                return;
+              }
+
               if (!canSubmit) {
                 highlightEmptyForm();
               }

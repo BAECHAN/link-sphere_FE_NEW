@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { type BaseSyntheticEvent, useEffect, useId, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuthGuard } from '@/entities/auth/hooks/useAuthGuard';
@@ -56,6 +56,7 @@ function getCommentUpdateSubmitError(
 
 export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommentOptions) {
   const { mutateAsync: updateComment, isPending: isUpdating } = useUpdateCommentMutation(postId);
+  const submittingRef = useRef(false);
   const guard = useAuthGuard();
   const { account } = useAccount();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -211,7 +212,7 @@ export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommen
   }
 
   // useCreatePost.ts와 같은 이유 - 로그인이 풀린 채 눌렀으면 보내지 않고 로그인 창을 연다
-  const onSubmit = form.handleSubmit(
+  const submitForm = form.handleSubmit(
     async (data: FormValues) => {
       let submitting: Promise<void> | undefined;
 
@@ -226,6 +227,23 @@ export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommen
       toast.error(TEXTS.validation.commentContentTooLong);
     }
   );
+
+  // ⌘/Ctrl+Enter는 막힌 저장 버튼을 거치지 않고, isUpdating은 다시 그려져야 바뀐다 - 바로 바뀌는 값으로 두 번째를 막는다
+  const onSubmit = async (event?: BaseSyntheticEvent) => {
+    event?.preventDefault();
+
+    if (submittingRef.current) {
+      return;
+    }
+
+    submittingRef.current = true;
+
+    try {
+      await submitForm(event);
+    } finally {
+      submittingRef.current = false;
+    }
+  };
 
   const isOverLimit = getUtf8ByteLength(contentValue) > MAX_COMMENT_CONTENT_BYTES;
   // 입력칸 아래 글자 수 - useCreateComment.ts와 같다. 본문에서 이미지 줄을 뗀 텍스트만 센다(상한 규칙도 같다)
