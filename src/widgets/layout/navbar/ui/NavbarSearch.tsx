@@ -17,6 +17,7 @@ import {
 } from '@/widgets/layout/navbar/ui/RecentSearchDropdown';
 import {
   INITIAL_RECENT_SEARCH_COMBOBOX_STATE,
+  filterRecentSearches,
   isRecentSearchListOpen,
   recentSearchComboboxReducer,
 } from '@/widgets/layout/navbar/utils/recent-search-combobox';
@@ -47,7 +48,12 @@ export const NavbarSearch = ({
     INITIAL_RECENT_SEARCH_COMBOBOX_STATE
   );
   const { activeRow, activeCol } = comboboxState;
-  const itemCount = recentSearches.length;
+  // 보이는 목록은 입력값으로 거른 최근 검색어다(상태가 아니라 렌더 중 계산). 거르는 중에는 "모두 지우기"를
+  // 숨긴다 - 걸러진 몇 개만 보이는데 누르면 안 보이는 기록까지 지워진다.
+  const visibleSearches = filterRecentSearches(recentSearches, searchInput);
+  const itemCount = visibleSearches.length;
+  const hasClearRow = searchInput.trim() === '';
+  const listShape = { itemCount, hasClearRow };
   const isListOpen = isRecentSearchListOpen(comboboxState, itemCount);
 
   useKeydown({ key: '/' }, () => {
@@ -108,11 +114,11 @@ export const NavbarSearch = ({
     const value = e.target.value;
 
     setSearchInput(value);
-    dispatch({ type: 'inputChanged', value, itemCount });
+    dispatch({ type: 'inputChanged' });
   };
 
   const handleFocus = () => {
-    dispatch({ type: 'focused', itemCount });
+    dispatch({ type: 'focused' });
   };
 
   const handleBlur = () => {
@@ -163,7 +169,7 @@ export const NavbarSearch = ({
       // 닫힌 상태의 ↓는 목록을 연다(리듀서 moveDown). 열 목록이 없으면 커서 이동을 막지 않는다.
       if (e.key === 'ArrowDown' && itemCount > 0) {
         e.preventDefault();
-        dispatch({ type: 'arrowDownPressed', itemCount });
+        dispatch({ type: 'arrowDownPressed', ...listShape });
       }
 
       return;
@@ -171,14 +177,14 @@ export const NavbarSearch = ({
 
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      dispatch({ type: 'arrowDownPressed', itemCount });
+      dispatch({ type: 'arrowDownPressed', ...listShape });
 
       return;
     }
 
     if (e.key === 'ArrowUp') {
       e.preventDefault();
-      dispatch({ type: 'arrowUpPressed', itemCount });
+      dispatch({ type: 'arrowUpPressed', ...listShape });
 
       return;
     }
@@ -189,14 +195,14 @@ export const NavbarSearch = ({
 
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      dispatch({ type: 'arrowRightPressed', itemCount });
+      dispatch({ type: 'arrowRightPressed', ...listShape });
 
       return;
     }
 
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      dispatch({ type: 'arrowLeftPressed', itemCount });
+      dispatch({ type: 'arrowLeftPressed', ...listShape });
 
       return;
     }
@@ -204,13 +210,13 @@ export const NavbarSearch = ({
     if (e.key === 'Enter') {
       e.preventDefault();
 
-      if (activeRow === itemCount) {
+      if (hasClearRow && activeRow === itemCount) {
         handleClearAll();
 
         return;
       }
 
-      const term = recentSearches[activeRow];
+      const term = visibleSearches[activeRow];
 
       if (!term) {
         return;
@@ -241,7 +247,8 @@ export const NavbarSearch = ({
         aria-activedescendant={
           isListOpen && activeRow !== null ? getRecentSearchCellId(activeRow, activeCol) : undefined
         }
-        aria-autocomplete="none"
+        // 입력값으로 거른 목록을 보여 주므로 list다(WAI-ARIA aria-autocomplete).
+        aria-autocomplete="list"
         autoComplete="off"
         enterKeyHint="search"
         placeholder={TEXTS.placeholders.postSearch}
@@ -272,7 +279,8 @@ export const NavbarSearch = ({
       )}
       {isListOpen && (
         <RecentSearchDropdown
-          recentSearches={recentSearches}
+          recentSearches={visibleSearches}
+          showClearAll={hasClearRow}
           activeRow={activeRow}
           activeCol={activeCol}
           onSelect={submitQuery}

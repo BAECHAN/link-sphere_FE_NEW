@@ -19,7 +19,10 @@ export function getRecentSearchCellId(row: number, col: number): string {
 }
 
 interface RecentSearchDropdownProps {
+  /** 보여 줄 검색어 - NavbarSearch가 입력값으로 거른 목록이다. */
   recentSearches: string[];
+  /** "모두 지우기" 머리 줄을 보일지. 거르는 중에는 숨긴다(NavbarSearch). */
+  showClearAll: boolean;
   activeRow: number | null;
   activeCol: number;
   onSelect: (query: string) => void;
@@ -29,6 +32,7 @@ interface RecentSearchDropdownProps {
 
 export function RecentSearchDropdown({
   recentSearches,
+  showClearAll,
   activeRow,
   activeCol,
   onSelect,
@@ -62,29 +66,34 @@ export function RecentSearchDropdown({
       onMouseDown={(e) => e.preventDefault()}
       className="absolute left-0 right-0 top-full z-popover mt-1 flex flex-col overflow-hidden rounded-md border bg-bg-layer-floating text-fg-neutral shadow-s3"
     >
-      {/* 헤더(모두 지우기)는 별도 스크롤 영역 밖에 있어 아래 목록을 스크롤해도 그대로 있다. */}
-      <div role="rowgroup" className="shrink-0 border-b">
-        <div role="row" className="flex items-center justify-between px-3 py-2">
-          <span className="text-group-label text-fg-neutral-muted">{TEXTS.recentSearch.title}</span>
-          <div role="gridcell" id={getRecentSearchCellId(clearRow, 0)}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              // 실제 DOM 포커스는 항상 입력창에 머문다 - 화살표 키로만 이 셀에
-              // 가상 포커스(aria-activedescendant)가 옮겨간다. Tab 순서에서는 뺀다.
-              tabIndex={-1}
-              onClick={onClearAll}
-              className={cn(
-                'h-8 px-2 text-xs text-fg-neutral-muted',
-                activeRow === clearRow && 'bg-bg-transparent-pressed text-fg-neutral'
-              )}
-            >
-              {TEXTS.recentSearch.clearAll}
-            </Button>
+      {/* 헤더(모두 지우기)는 별도 스크롤 영역 밖에 있어 아래 목록을 스크롤해도 그대로 있다. 거르는 중에는
+          줄째 뺀다 - 칸(gridcell) 없는 row는 grid 구조에 맞지 않는다. */}
+      {showClearAll && (
+        <div role="rowgroup" className="shrink-0 border-b">
+          <div role="row" className="flex items-center justify-between px-3 py-2">
+            <span className="text-group-label text-fg-neutral-muted">
+              {TEXTS.recentSearch.title}
+            </span>
+            <div role="gridcell" id={getRecentSearchCellId(clearRow, 0)}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                // 실제 DOM 포커스는 항상 입력창에 머문다 - 화살표 키로만 이 셀에
+                // 가상 포커스(aria-activedescendant)가 옮겨간다. Tab 순서에서는 뺀다.
+                tabIndex={-1}
+                onClick={onClearAll}
+                className={cn(
+                  'h-8 px-2 text-xs text-fg-neutral-muted',
+                  activeRow === clearRow && 'bg-bg-transparent-pressed text-fg-neutral'
+                )}
+              >
+                {TEXTS.recentSearch.clearAll}
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <div role="rowgroup" className="max-h-[190px] overflow-y-auto">
         {recentSearches.map((query, row) => (

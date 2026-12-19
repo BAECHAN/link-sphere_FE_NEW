@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   INITIAL_RECENT_SEARCH_COMBOBOX_STATE,
+  filterRecentSearches,
   recentSearchComboboxReducer,
   type RecentSearchComboboxState,
 } from '@/widgets/layout/navbar/utils/recent-search-combobox';
@@ -16,6 +17,7 @@ describe('recentSearchComboboxReducer', () => {
     const next = recentSearchComboboxReducer(INITIAL_RECENT_SEARCH_COMBOBOX_STATE, {
       type: 'arrowDownPressed',
       itemCount: 2,
+      hasClearRow: true,
     });
 
     expect(next).toEqual(open(0));
@@ -25,6 +27,7 @@ describe('recentSearchComboboxReducer', () => {
     const next = recentSearchComboboxReducer(INITIAL_RECENT_SEARCH_COMBOBOX_STATE, {
       type: 'arrowDownPressed',
       itemCount: 0,
+      hasClearRow: true,
     });
 
     expect(next).toBe(INITIAL_RECENT_SEARCH_COMBOBOX_STATE);
@@ -32,28 +35,52 @@ describe('recentSearchComboboxReducer', () => {
 
   it('"모두 지우기"에서 ↓는 첫 검색어로, 마지막 검색어에서 ↓는 그대로다', () => {
     expect(
-      recentSearchComboboxReducer(open(2), { type: 'arrowDownPressed', itemCount: 2 })
+      recentSearchComboboxReducer(open(2), {
+        type: 'arrowDownPressed',
+        itemCount: 2,
+        hasClearRow: true,
+      })
     ).toEqual(open(0));
     expect(
-      recentSearchComboboxReducer(open(1), { type: 'arrowDownPressed', itemCount: 2 })
+      recentSearchComboboxReducer(open(1), {
+        type: 'arrowDownPressed',
+        itemCount: 2,
+        hasClearRow: true,
+      })
     ).toEqual(open(1));
   });
 
   it('↑는 첫 검색어 → "모두 지우기" → 입력창 순서로 올라간다', () => {
-    const toClear = recentSearchComboboxReducer(open(0), { type: 'arrowUpPressed', itemCount: 2 });
+    const toClear = recentSearchComboboxReducer(open(0), {
+      type: 'arrowUpPressed',
+      itemCount: 2,
+      hasClearRow: true,
+    });
 
     expect(toClear).toEqual(open(2));
-    expect(recentSearchComboboxReducer(toClear, { type: 'arrowUpPressed', itemCount: 2 })).toEqual(
-      open(null)
-    );
+    expect(
+      recentSearchComboboxReducer(toClear, {
+        type: 'arrowUpPressed',
+        itemCount: 2,
+        hasClearRow: true,
+      })
+    ).toEqual(open(null));
   });
 
   it('←→는 검색어 줄 안에서만 칸을 바꾸고 "모두 지우기" 줄에서는 움직이지 않는다', () => {
     expect(
-      recentSearchComboboxReducer(open(0), { type: 'arrowRightPressed', itemCount: 2 })
+      recentSearchComboboxReducer(open(0), {
+        type: 'arrowRightPressed',
+        itemCount: 2,
+        hasClearRow: true,
+      })
     ).toEqual(open(0, 1));
     expect(
-      recentSearchComboboxReducer(open(2), { type: 'arrowRightPressed', itemCount: 2 })
+      recentSearchComboboxReducer(open(2), {
+        type: 'arrowRightPressed',
+        itemCount: 2,
+        hasClearRow: true,
+      })
     ).toEqual(open(2));
   });
 
@@ -67,16 +94,36 @@ describe('recentSearchComboboxReducer', () => {
     expect(next).toEqual(open(0, 0));
   });
 
-  it('글자를 치면 닫히고, 다 지우면 다시 연다', () => {
-    const typed = recentSearchComboboxReducer(open(0), {
-      type: 'inputChanged',
-      value: '타',
-      itemCount: 2,
-    });
-
-    expect(typed.isOpen).toBe(false);
+  it('글자를 치거나 초점이 오면 열고 고른 줄을 비운다', () => {
+    expect(recentSearchComboboxReducer(open(1), { type: 'inputChanged' })).toEqual(open(null));
     expect(
-      recentSearchComboboxReducer(typed, { type: 'inputChanged', value: '', itemCount: 2 }).isOpen
-    ).toBe(true);
+      recentSearchComboboxReducer(INITIAL_RECENT_SEARCH_COMBOBOX_STATE, { type: 'focused' })
+    ).toEqual(open(null));
+  });
+
+  it('"모두 지우기" 줄이 없으면(거르는 중) 첫 검색어에서 ↑는 입력창으로 나간다', () => {
+    expect(
+      recentSearchComboboxReducer(open(0), {
+        type: 'arrowUpPressed',
+        itemCount: 2,
+        hasClearRow: false,
+      })
+    ).toEqual(open(null));
+  });
+});
+
+describe('filterRecentSearches', () => {
+  const recentSearches = ['리액트 훅', 'React Query', '타입스크립트'];
+
+  it('입력값이 들어간 검색어만 남긴다(부분 일치)', () => {
+    expect(filterRecentSearches(recentSearches, '훅')).toEqual(['리액트 훅']);
+  });
+
+  it('대소문자와 앞뒤 공백을 무시한다', () => {
+    expect(filterRecentSearches(recentSearches, '  react ')).toEqual(['React Query']);
+  });
+
+  it('입력이 비거나 공백뿐이면 전체를 돌려준다', () => {
+    expect(filterRecentSearches(recentSearches, '   ')).toBe(recentSearches);
   });
 });

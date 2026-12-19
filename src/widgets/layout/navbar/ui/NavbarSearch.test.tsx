@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { renderWithProviders, userEvent } from '@/test/utils';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TEXTS } from '@/shared/config/texts';
@@ -311,6 +311,82 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
 
     await user.clear(input);
     expect(screen.getByRole('grid')).toBeInTheDocument();
+  });
+
+  it('글자를 치면 그 글자가 들어간 최근 검색어만 보이고 "모두 지우기"는 숨는다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbarSearch('/post', { recentSearches: ['리액트 훅', 'React Query', '타입스크립트'] });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    await user.type(input, '훅');
+
+    const grid = screen.getByRole('grid');
+
+    expect(within(grid).getByRole('button', { name: '리액트 훅' })).toBeInTheDocument();
+    expect(within(grid).queryByRole('button', { name: '타입스크립트' })).not.toBeInTheDocument();
+    expect(
+      within(grid).queryByRole('button', { name: TEXTS.recentSearch.clearAll })
+    ).not.toBeInTheDocument();
+  });
+
+  it('거를 때 대소문자를 가리지 않는다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbarSearch('/post', { recentSearches: ['React Query', '타입스크립트'] });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    await user.type(input, 'react');
+
+    expect(
+      within(screen.getByRole('grid')).getByRole('button', { name: 'React Query' })
+    ).toBeInTheDocument();
+  });
+
+  it('입력값이 있는 채 ↓로 열면 거른 목록의 첫 검색어를 고르고 Enter로 그것을 검색한다', async () => {
+    const user = userEvent.setup();
+    const { onAddRecentSearch } = renderNavbarSearch('/post?q=훅', {
+      recentSearches: ['타입스크립트', '리액트 훅'],
+    });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    await user.keyboard('{Escape}{ArrowDown}');
+
+    expect(input).toHaveAttribute('aria-activedescendant', 'navbar-recent-search-cell-0-0');
+
+    await user.keyboard('{Enter}');
+
+    expect(onAddRecentSearch).toHaveBeenCalledWith('리액트 훅');
+  });
+
+  it('거르는 중 첫 검색어에서 ↑를 누르면 입력창으로 나간다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbarSearch('/post', { recentSearches: ['리액트', '리덕스'] });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    await user.type(input, '리');
+    await user.keyboard('{ArrowDown}{ArrowUp}');
+
+    expect(screen.getByRole('grid')).toBeInTheDocument();
+    expect(input).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  it('거른 목록을 보여 주므로 입력창에 aria-autocomplete="list"를 둔다', () => {
+    renderNavbarSearch('/post');
+
+    expect(screen.getByPlaceholderText(TEXTS.placeholders.postSearch)).toHaveAttribute(
+      'aria-autocomplete',
+      'list'
+    );
   });
 
   it('ESC 1단계 — 열려 있을 때 ESC는 닫기만 하고 입력값을 보존한다', async () => {
