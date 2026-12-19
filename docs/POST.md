@@ -569,7 +569,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
     1 줄인다. 북마크 여부는 detail → 피드 목록 → 폴더 게시글 캐시 순으로 찾는다(`findCachedPost`).
 - 서버가 실패라고 답하면(500 등) 세 스냅샷을 전부 복원하고 전역 핸들러가 "포스트 삭제에 실패했어요." 토스트. 이어서
   `handlePostDeleteFailure`(`src/entities/bookmark/folder/api/bookmark-folder.keys.ts`)로 피드 목록과 폴더 캐시를
-  다시 받는다. 로그인 만료로 끝났으면 캐시는 만료 정리가 맡으므로 다시 받지 않는다.
+  다시 받고, 내 댓글도 다시 받게 한다. 로그인 만료로 끝났으면 캐시는 만료 정리가 맡으므로 다시 받지 않는다.
 - 응답을 못 받으면(연결 끊김·504) 바로 실패로 치지 않고 같은 요청을 한 번 더 보낸다 — 아래
   "응답을 못 받으면".
 - 성공 시 북마크 폴더 목록·게시글을 무효화하고, **그 글의 detail 캐시를 지운다**(`postRemoveQueries.detail`,
@@ -579,8 +579,10 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   성공하면 `onSuccess`가 "포스트를 삭제했어요." 토스트를 직접 띄운다(아래 404와 문구가 갈려 `meta.successMessage`로는
   표현할 수 없다). 카드가 사라지는 순간은 확인창이 닫히는 순간과 겹치고, 상세에서 지우면 사라지는 장면 자체가
   없어서다(2026-10-21 복원, 판단 기준은 `.claude/skills/texts-conventions/SKILL.md` "성공 토스트 표시 기준" 축 4).
-- 성공 시 `handlePostDeleteSuccess`로 북마크 폴더 목록·폴더 게시글만 재검증한다(피드 목록은 이미
-  낙관적으로 반영됨).
+- 성공 시 `handlePostDeleteSuccess`로 북마크 폴더 목록·폴더 게시글을, `commentInvalidateQueries.my`로 내 댓글을
+  재검증한다(피드 목록은 이미 낙관적으로 반영됨). 글을 지우면 거기 단 댓글도 서버에서 함께 지워지는데, 2026-12-19 전에는
+  내 댓글을 다시 받지 않아 3분(staleTime) 안에 다시 열면 지워진 댓글이 남아 있었다. 다시 받는 동안에는 이전 목록이 잠깐
+  보인다. 남이 자기 글을 지운 것은 이 탭이 알 수 없어, 내 댓글을 다시 받을 때 사라진다.
 - 상세에서 삭제하면 `navigate('/post')`로 이동한다 — **push**다(`usePostCard.ts`의 `handleDelete`). §11.
 
 #### 이미 없는 글·댓글을 지우면(404)
@@ -801,9 +803,9 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 조회 로딩 표시 지연                     | 500ms                | `packages/ui/src/lib/config/timing.ts:9`                          |
 | mutation 진행 표시 지연 / 최소 노출     | 500ms / 400ms        | `src/shared/config/const.ts:15-18`                                |
 | 쿼리 기본 staleTime / gcTime / retry    | 3분 / 5분 / 1회      | `src/shared/lib/react-query/config/queryClient.ts:93-95`          |
-| 상세 조회 재시도                        | 없음(`retry: false`) | `src/entities/post/api/post.queries.ts:248`                       |
+| 상세 조회 재시도                        | 없음(`retry: false`) | `src/entities/post/api/post.queries.ts:249`                       |
 | 미리보기 조회 디바운스                  | 500ms                | `src/entities/post/hooks/useLinkPreview.ts:9`                     |
-| 미리보기 staleTime / 재시도             | 10분 / 없음          | `src/entities/post/api/post.queries.ts:221-233`                   |
+| 미리보기 staleTime / 재시도             | 10분 / 없음          | `src/entities/post/api/post.queries.ts:222-234`                   |
 | 카테고리 옵션 staleTime                 | 24시간               | `src/entities/category/api/category.queries.ts:14`                |
 
 행 높이 추정치와 최소 카드 폭은 직접 측정한 값이다 — 측정 방법은 `post-card-grid.const.ts`의 주석과
@@ -818,7 +820,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 목록 조회·가상화·다음 페이지 | `src/widgets/post/post-list/hooks/usePostList.ts:191-266`, `src/widgets/post/post-list/ui/PostList.tsx`                                                                                                              |
 | 카드 UI / 카드 동작          | `src/widgets/post/post-card/ui/PostCard.tsx`, `src/widgets/post/post-card/hooks/usePostCard.ts`                                                                                                                      |
 | 상세 / 404                   | `src/pages/post/PostDetailPage.tsx:65-104`                                                                                                                                                                           |
-| 조회 기록·조회수 반영        | `src/pages/post/hooks/usePostDetail.ts:87-96`, `src/entities/post/api/post.queries.ts:281-324`의 `applyRecordedViewCount`·`recordPostView`, `src/entities/post/api/post.api.ts:87-89`                                |
+| 조회 기록·조회수 반영        | `src/pages/post/hooks/usePostDetail.ts:87-96`, `src/entities/post/api/post.queries.ts:282-325`의 `applyRecordedViewCount`·`recordPostView`, `src/entities/post/api/post.api.ts:87-89`                                |
 | 떠날 때 실패 정리            | 조건 `src/shared/lib/react-query/unused-failed-query.ts`, 지우는 함수 `post.keys.ts`의 `postRemoveQueries`, 훅 `src/entities/post/hooks/useRemoveErrored*OnLeave.ts`                                                 |
 | 작성 폼 / 제출               | `src/features/post/create/ui/CreatePostForm.tsx`, `src/features/post/create/hooks/useCreatePost.ts`의 `onSubmit`                                                                                                     |
 | 수정 폼 / 제출               | `src/features/post/update/ui/UpdatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`의 `onSubmit`, 보낼 칸 고르기는 `src/features/post/update/utils/post-update.util.ts`                              |
@@ -918,7 +920,8 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 - `post-update.spec.ts` — ⋮ → 수정 → 폼에서 "수정 중..." 대기 → 복귀 → 새 제목 반영, 직접
   교체가 재조회보다 먼저 보이는지
 - `post-delete.spec.ts` — 상세에서 삭제 후 `/post` 복귀, 재조회 없이 목록에서 사라짐, 이미 없는 글(404)의
-  정보 안내, 응답이 끊기면 1회 다시 보내 이미 삭제 안내(404), 두 번 다 끊기면 카드를 되살리고 확인하지 못했다고 안내
+  정보 안내, 응답이 끊기면 1회 다시 보내 이미 삭제 안내(404), 두 번 다 끊기면 카드를 되살리고 확인하지 못했다고 안내,
+  지운 글에 단 댓글이 다시 연 내 댓글에 없음
 - `post-visibility.spec.ts` — ⋮로 비공개 전환(재조회 반영·목록 전파), 자물쇠로 공개 복귀
 - `like.spec.ts` — 상세 좋아요가 재조회 없이 목록에 반영, 실패 시 상세·목록 모두 원복
 - `post-detail-not-found.spec.ts` — 삭제된 글 직접 진입 시 주소 유지 + 안내 화면 + "목록으로" 링크,

@@ -1076,10 +1076,12 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 삭제                          | ✅                         | ✅                | ✅                  |
 | 좋아요                        | ✅ (마지막 요청 실패 때만) | ❌                | ❌                  |
 | 프로필 변경                   | ✅ (`root` 전체)           | ✅                | —                   |
+| 게시글 삭제(성공·실패)        | ❌                         | ✅                | —                   |
 
 게시글 쪽은 `entities/post/@x/comment.ts`가 공개한 `postInvalidateQueries`로만 건드린다.
 프로필 변경 시 무효화는 `entities/account`가 `src/entities/comment/@x/account.ts`를 거쳐
-부른다([`MYPAGE.md`](./MYPAGE.md) §6).
+부른다([`MYPAGE.md`](./MYPAGE.md) §6). 게시글 삭제 때는 `entities/post`가 `src/entities/comment/@x/post.ts`를 거쳐
+부른다([`POST.md`](./POST.md) "삭제").
 
 ## 6. 상태 모델
 
