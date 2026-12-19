@@ -1,3 +1,6 @@
+### 2026-12-19 (BE)
+- 공통 모듈 내 함수 및 클래스 명명 규칙 수립 및 테스트 코드 기반의 강제화 적용 ([#277](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/277))
+
 ### 2026-12-19 (FE)
 - 모바일 환경에서 키보드 닫힘 시 발생하는 저장 창 레이아웃 잔상 및 오작동 문제 해결 ([#778](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/778))
 
