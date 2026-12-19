@@ -37,9 +37,12 @@ const REMOVE_RESPONSE_DELAY_MS = 500;
 
 /**
  * 위 장면의 API 목. fail이면 DELETE가 500으로 실패하고, 롤백 재조회(postsRoot 무효화)가 카드를 되돌린다.
- * 성공하면 A 목록 재조회가 빈 목록을 받는다.
+ * 성공하면 A 목록 재조회가 그 글을 뺀 목록을 받는다. posts는 목록에 늘어놓을 글이다 - 기본은 빼는 글 하나뿐이다.
  */
-export async function mockRemoveFromFolderScene(page: Page, { fail }: { fail: boolean }) {
+export async function mockRemoveFromFolderScene(
+  page: Page,
+  { fail, posts = [removeScenePost] }: { fail: boolean; posts?: Post[] }
+) {
   let removed = false;
 
   await page.route(
@@ -47,7 +50,10 @@ export async function mockRemoveFromFolderScene(page: Page, { fail }: { fail: bo
     (route) =>
       route.fulfill({
         json: wrapResponse({
-          folders: [{ ...removeSceneFolder, bookmarkCount: removed ? 0 : 1 }, otherFolder],
+          folders: [
+            { ...removeSceneFolder, bookmarkCount: posts.length - (removed ? 1 : 0) },
+            otherFolder,
+          ],
           uncategorizedCount: 0,
         }),
       })
@@ -57,8 +63,8 @@ export async function mockRemoveFromFolderScene(page: Page, { fail }: { fail: bo
     (route) => {
       const content =
         removed && route.request().url().includes(`/folders/${removeSceneFolder.id}/`)
-          ? []
-          : [removeScenePost];
+          ? posts.filter((post) => post.id !== removeScenePost.id)
+          : posts;
 
       return route.fulfill({
         json: wrapResponse({

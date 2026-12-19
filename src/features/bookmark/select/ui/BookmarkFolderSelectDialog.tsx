@@ -35,6 +35,8 @@ import { BOOKMARK_FOLDER_NAME_MAX_LENGTH } from '@/entities/bookmark/folder/conf
 interface BookmarkFolderSelectDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** 창이 닫힌 뒤 초점을 직접 옮길 때만 넘긴다 — 연 버튼이 화면에서 사라질 수 있는 카드 북마크 창. 없으면 연 버튼으로 돌아간다 */
+  onCloseAutoFocus?: (event: Event) => void;
   /** 헤더 보조 문구 — 즉시 저장(PostCardBookmarkFolderDialog)인지 지연 선택(PostCreateBookmarkFolderField)인지가 달라 호출부가 정한다 */
   description: string;
   isBookmarked: boolean;
@@ -73,6 +75,7 @@ const MOBILE_SHEET_KEYBOARD_MAX_HEIGHT = 'max-h-[calc(100dvh-1rem)]';
 export function BookmarkFolderSelectDialog({
   open,
   onOpenChange,
+  onCloseAutoFocus,
   description,
   isBookmarked,
   selectedFolderIds,
@@ -126,6 +129,7 @@ export function BookmarkFolderSelectDialog({
           isMobile && MOBILE_SHEET_FILL_HEIGHT,
           isMobile && isKeyboardOpen && MOBILE_SHEET_KEYBOARD_MAX_HEIGHT
         )}
+        onCloseAutoFocus={onCloseAutoFocus}
         onEscapeKeyDown={(e) => {
           // Radix는 document capture 단계에서 ESC를 먼저 가로채므로(react-use-escape-keydown),
           // 아래 Input의 onKeyDown에서 stopPropagation 해도 모달이 먼저 닫힌다. 생성 폼이

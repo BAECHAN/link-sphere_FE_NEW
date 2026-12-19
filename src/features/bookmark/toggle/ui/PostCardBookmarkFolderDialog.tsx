@@ -12,6 +12,8 @@ import { usePostCardBookmarkFolderDialog } from '@/features/bookmark/toggle/hook
 export interface BookmarkFolderSelectRenderProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** 창이 닫힌 뒤 초점을 옮기는 처리 */
+  onCloseAutoFocus?: (event: Event) => void;
   description: string;
   isBookmarked: boolean;
   selectedFolderIds: string[];
@@ -26,6 +28,7 @@ interface PostCardBookmarkFolderDialogProps {
   bookmarkFolderIds: string[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
   renderFolderSelect: (props: BookmarkFolderSelectRenderProps) => ReactNode;
 }
 
@@ -42,6 +45,7 @@ export function PostCardBookmarkFolderDialog({
   bookmarkFolderIds,
   open,
   onOpenChange,
+  onCloseAutoFocus,
   renderFolderSelect,
 }: PostCardBookmarkFolderDialogProps) {
   const { wasBookmarkedOnOpen, handleSelectUncategorized, handleSelectFolder, handleRemove } =
@@ -56,6 +60,7 @@ export function PostCardBookmarkFolderDialog({
   return renderFolderSelect({
     open,
     onOpenChange,
+    onCloseAutoFocus,
     description: TEXTS.bookmark.folder.selectorDescription,
     isBookmarked,
     selectedFolderIds: bookmarkFolderIds,

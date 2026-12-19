@@ -9,6 +9,7 @@ import {
   usePostBookmarkFolderDialogStore,
   type PostBookmarkFolderDialogTarget,
 } from '@/features/bookmark/toggle/hooks/postBookmarkFolderDialog.store';
+import { BookmarkReturnFocusUtil } from '@/features/bookmark/toggle/utils/bookmark-return-focus.util';
 
 /**
  * 북마크 버튼 — 폴더 선택 창 열기와 목록 프리페치.
@@ -30,6 +31,7 @@ export function useBookmarkPostButton({
   const guard = useAuthGuard();
   const openOverlay = useBackClosableOverlayOpen(POST_BOOKMARK_FOLDER_DIALOG_KEY);
   const setTarget = usePostBookmarkFolderDialogStore((state) => state.setTarget);
+  const setOrigin = usePostBookmarkFolderDialogStore((state) => state.setOrigin);
   const syncTarget = usePostBookmarkFolderDialogStore((state) => state.syncTarget);
   const isTarget = usePostBookmarkFolderDialogStore((state) => state.target?.postId === postId);
 
@@ -50,6 +52,7 @@ export function useBookmarkPostButton({
     guard(
       () => {
         setTarget({ postId, isBookmarked, bookmarkFolderIds });
+        setOrigin(BookmarkReturnFocusUtil.captureOrigin());
         openOverlay();
       },
       { resumeAfterLogin: true }

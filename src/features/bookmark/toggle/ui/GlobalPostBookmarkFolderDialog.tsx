@@ -19,7 +19,8 @@ interface GlobalPostBookmarkFolderDialogProps {
 export function GlobalPostBookmarkFolderDialog({
   renderFolderSelect,
 }: GlobalPostBookmarkFolderDialogProps) {
-  const { target, isOpen, handleOpenChange } = useGlobalPostBookmarkFolderDialog();
+  const { target, isOpen, handleOpenChange, handleCloseAutoFocus } =
+    useGlobalPostBookmarkFolderDialog();
 
   if (!target) {
     return null;
@@ -33,6 +34,7 @@ export function GlobalPostBookmarkFolderDialog({
       bookmarkFolderIds={target.bookmarkFolderIds}
       open={isOpen}
       onOpenChange={handleOpenChange}
+      onCloseAutoFocus={handleCloseAutoFocus}
       renderFolderSelect={renderFolderSelect}
     />
   );

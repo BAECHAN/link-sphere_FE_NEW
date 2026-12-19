@@ -8,8 +8,13 @@ import { Input } from '@baechan/ui/atoms/input';
 import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
 import { EditButton } from '@baechan/ui/elements/EditButton';
 import { BookmarkFolder } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
+import { BOOKMARK_FOLDER_TITLE_ID } from '@/entities/bookmark/folder/config/bookmark-folder.const';
 import { BOOKMARK_FOLDER_NAME_MAX_LENGTH } from '@/entities/bookmark/folder/config/bookmark-folder.contract';
 import { useRenameBookmarkFolder } from '@/features/bookmark/rename/hooks/useRenameBookmarkFolder';
+
+// 카드가 모두 빠져 목록이 비면 북마크 창을 닫은 뒤 초점이 제목으로 온다(bookmark-return-focus.util.ts). -1이라 Tab으로는
+// 지나친다
+const FOCUSABLE_TITLE_PROPS = { id: BOOKMARK_FOLDER_TITLE_ID, tabIndex: -1 };
 
 interface BookmarkFolderTitleProps {
   /** 이름을 바꿀 폴더. 전체·미분류·아직 못 불러온 폴더면 없다 — 연필을 그리지 않는다 */
@@ -29,7 +34,10 @@ export function BookmarkFolderTitle({
   if (!folder) {
     // 감싸는 줄 없이 제목만 그리니 className도 제목에 준다 — 빠뜨리면 남는 폭을 못 차지해 옆 버튼 자리가 폴더 화면과 달라진다
     return (
-      <h1 className={cn('text-screen-title min-w-0 select-none', className, titleClassName)}>
+      <h1
+        {...FOCUSABLE_TITLE_PROPS}
+        className={cn('text-screen-title min-w-0 select-none', className, titleClassName)}
+      >
         {title}
       </h1>
     );
@@ -141,7 +149,12 @@ function RenameableTitle({ folder, className, titleClassName }: RenameableTitleP
 
   return (
     <div className={cn('flex min-w-0 items-center gap-1', className)}>
-      <h1 className={cn('text-screen-title min-w-0 select-none', titleClassName)}>{folder.name}</h1>
+      <h1
+        {...FOCUSABLE_TITLE_PROPS}
+        className={cn('text-screen-title min-w-0 select-none', titleClassName)}
+      >
+        {folder.name}
+      </h1>
       {/* 터치에서는 44px, 마우스 데스크톱은 원래 32px(docs/BOOKMARK.md §5 "터치 기기 버튼 44px") */}
       <EditButton
         label={TEXTS.bookmark.folder.rename}
