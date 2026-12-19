@@ -1,4 +1,7 @@
 ### 2026-12-19 (FE)
+- 모바일 환경에서 키보드 닫힘 시 발생하는 저장 창 레이아웃 잔상 및 오작동 문제 해결 ([#778](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/778))
+
+### 2026-12-19 (FE)
 - 빈 화면 UI 개선 및 검색창 스타일링 업데이트 ([#776](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/776))
 
 ### 2026-12-19 (FE)
