@@ -171,7 +171,7 @@ E2E 테스트 5%"_ 정도를 목표로 한다고 쓴다(번역·생략, [Softwar
 ```mermaid
 flowchart LR
   A["커밋 (내 PC)<br/>FE: type-check·ESLint<br/>BE: ktlint(켠 클론만)"] --> B["push (내 PC)<br/>FE: 문서 검사·단위<br/>BE: 없음"]
-  B --> C["PR CI (필수 체크)<br/>FE: check·e2e<br/>BE: check(단위·통합)·api-compat"]
+  B --> C["PR CI (필수 체크)<br/>FE: check·e2e·pr-body<br/>BE: check(단위·통합)·api-compat·serving-path·pr-body"]
   C --> D{"병합<br/>(strict 꺼짐)"}
   D --> E["배포 전 재검증<br/>FE: 정적·단위<br/>BE: 정적·단위·통합"]
   E --> F["배포 직후<br/>FE: version.json sha 확인<br/>BE: 5회 호출 뒤 prod 승격"]
