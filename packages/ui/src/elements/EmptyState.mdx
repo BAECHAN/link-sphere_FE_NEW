@@ -23,6 +23,28 @@ import { EmptyState } from '@baechan/ui/elements/EmptyState';
 
 ## 예제
 
+### 제목
+
+`title`을 주면 안내 글 위에 굵게 보이고, 안내 글은 한 단계 작아져요.
+
+<Canvas of={EmptyStateStories.WithTitle} />
+
+### 아이콘과 버튼
+
+다음에 할 일이 있으면 `action`에 버튼이나 링크를 넣어요.
+
+```tsx
+<EmptyState
+  icon={<Lock />}
+  title={<h2>로그인하면 볼 수 있어요</h2>}
+  action={<Button onClick={signIn}>로그인</Button>}
+>
+  내가 저장한 링크는 로그인한 뒤에 나와요.
+</EmptyState>
+```
+
+<Canvas of={EmptyStateStories.WithAction} />
+
 ### 테두리
 
 `className`으로 바탕과 테두리를 더해요.
@@ -44,11 +66,12 @@ import { EmptyState } from '@baechan/ui/elements/EmptyState';
 
 **기본으로 되는 것**
 
-- 안에 든 글을 그대로 읽어요.
+- 안에 든 글을 그대로 읽어요. `icon`은 읽지 않아요.
 
 **쓰는 쪽에서 할 것**
 
 - 나타나도 화면 낭독기가 알아서 읽지 않아요. 검색처럼 화면을 그대로 둔 채 결과만 바뀌면 결과가 몇 개인지 따로 알려요.
+- 제목이 문서 목차에 들어가야 하면 `title`에 `<h2>` 같은 제목 요소를 넘겨요. 글자 모양은 그대로예요.
 
 ## 속성
 

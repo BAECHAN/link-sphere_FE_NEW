@@ -4,11 +4,16 @@
 
 ## 구현 결과
 
-> #773 · 2026-12-19 대조 · 이탈 1 · 미구현 0 — 판정 근거(파일:줄)는 PR 본문 "계획 대비 구현"
+> #773, #776 · 2026-12-19 대조 · 이탈 3 · 미구현 0 — 판정 근거(파일:줄)는 PR 본문 "계획 대비 구현"
 
-- PR 1(Phase 0 미리보기 + Phase 1 `Callout`, #773)만 대조했다. Phase 2와 Phase 3은 뒤 PR에서 덧붙인다
+- PR 1(Phase 0 미리보기 + Phase 1 `Callout`, #773)과 PR 2(Phase 2, #776)를 대조했다. Phase 3(1.3.0 게시)은 뒤 PR에서 덧붙인다
 - 이탈(사용자 결정): `Callout`의 뜻 속성 이름을 `tone` 대신 `variant`로 했다. 기존 원칙 §1.4와 린트 `custom-design-system/cva-variant-keys`가 "고르는 축이 하나면 `variant`"로 정해 두어서다. 그래서 이메일 인증 안내도 `variant="warning"`으로 쓰고, §1.4에 "`tone`만 고르는 첫 사례" 줄은 더하지 않았다
-- 미리보기에서 `Callout`은 시안 A(테두리 + 옅은 바탕)로 골랐다. `SearchInput`의 `outline` 기본 바탕은 흰색(`bg-bg-layer-default`)으로 정했고 Phase 2에서 반영한다(계획의 "`Input`의 바탕을 그대로" 대신, 사용자 결정)
+- 미리보기에서 `Callout`은 시안 A(테두리 + 옅은 바탕)로 골랐다
+- 이탈(사용자 결정): `SearchInput`의 `outline`은 "`Input`의 바탕을 그대로" 대신 흰색(`bg-bg-layer-default`)을 기본으로 채우고 `className`으로 바꾸게 했다. 어두운 테마의 바탕은 `Input`과 같다. 다른 입력칸과 기본 모양이 다르다는 점은 부품 문서에 적었다
+- 이탈(측정 방법): `providers.tsx`만 바꾸면 예제 화면이 이미 같은 부품을 가져와 차이가 나지 않는다. 재는 동안 `page.tsx`도 글자 한 줄로 바꿨다가 되돌렸다
+- JS 용량은 Provider를 모두 연결할 때 39.9KB(gzip) 늘었고 `TooltipProvider`가 28.2KB다. 따로 떼면 `Button`을 쓰는 화면에서는 1.5KB, 부품을 하나도 안 쓰는 화면에서는 10.4KB가 준다. 계획대로 고치기 전에 물었고 떼지 않기로 했다(사용자 결정)
+- 계획에 없던 변경(승인됨): `EmptyState`에 부위를 나누면서 공개 토큰 목록에 있던 값 두 개의 이름(`id`·`name`·`cssVar`)이 바뀌었다(`empty-state.base.*` → `empty-state.root.base.*`). 버전 약속의 예외로 부 버전에 넣기로 했다(사용자 결정). 생성기가 한 부품의 토큰을 모두 부위 아래에 두거나 모두 부위 없이 두게 해서다. 값은 그대로다
+- 계획에 없던 변경(보강): `SearchInput.test.tsx`를 더하고 `DESIGN-SYSTEM.md` §5의 `SearchInput` 설명을 맞췄다
 - 계획에 없던 변경(필수): 공개 타입이 열리지 않은 레시피 경로를 가리켜 포장본 검사가 실패해서, 뜻 값 목록을 부품 파일에 직접 적었다. 레시피와 어긋나면 타입 오류가 난다
 - 계획에 없던 변경(필수): 새 토큰 파일을 resolver에 등록하고 `pnpm tokens` 생성물(토큰 목록, 값 표)을 함께 커밋했다
 - 계획에 없던 변경(보강): 루트 `CHANGELOG.md`에 이메일 인증 안내의 겉모습 변경 항목을 더했다

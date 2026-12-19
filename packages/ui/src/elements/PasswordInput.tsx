@@ -24,6 +24,8 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           disabled={disabled}
           className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full text-fg-neutral-muted hover:text-fg-neutral"
         >
+          {/* 버튼 이름이 "보기"와 "숨기기"로 바뀌어 상태를 알리므로 aria-pressed를 함께 두지 않는다. 둘 다 두면 "숨기기, 눌림"처럼
+              겹쳐 읽힌다. 근거: https://www.w3.org/WAI/ARIA/apg/patterns/button/ (이름을 바꾸는 설계에는 aria-pressed가 필요 없다) */}
           {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           <span className="sr-only">
             {showPassword ? uiTexts.passwordInput.hide : uiTexts.passwordInput.show}

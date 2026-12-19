@@ -84,7 +84,7 @@ flowchart TD
 - `_base/FormField.tsx`(2026-12-16부터 `elements/form/FormField.tsx`)가 `cn()` 대신 템플릿 리터럴로 클래스를 조합하는 유일한
   `shared/ui` 컴포넌트였고, 스토리도 유일하게 없었다. `PostCard.tsx`는 보간 없는
   템플릿 리터럴을 14곳에서 습관적으로 쓰고 있었다.
-- `SearchInput.tsx`의 `inputVariant` 상수가 `cn()`을 거치지 않아, 호출부가
+- `SearchInput.tsx`의 클래스 상수(지금은 `searchInputVariants`)가 `cn()`을 거치지 않아, 호출부가
   `className`을 넘기면 기본 스타일을 통째로 덮어써 버리는 확장성 버그가 있었다.
 
 ## 5. 구조
@@ -670,7 +670,8 @@ flowchart LR
     오류가 있으면 쓰는 쪽이 고른 종류보다 오류가 먼저다.
   - 토큰 파일 없이 이유를 적은 부품은 여섯이다(계약 테스트의 이유 표). FormInput·FormInputPassword는 입력칸과 FormField를 감싸고
     오류일 때 테두리·링 색만 덧칠한다. PasswordInput은 보기 버튼의 자리·둥근 모양·글자색을, SearchInput은 검색칸의 배경·테두리
-    없앰·초점 색과 아이콘 자리를 덧칠한다(단축키 표시는 2026-12-16에 없앴다). FormCheckbox는 Checkbox와 Label을 감싸고 안내·오류
+    없앰·초점 색과 아이콘 자리를 덧칠한다(단축키 표시는 2026-12-16에 없앴고, 테두리를 남기고 배경만 채우는 모양 `outline`을
+    2026-12-19에 더했다). FormCheckbox는 Checkbox와 Label을 감싸고 안내·오류
     글의 글자와 색을 직접 적는다. FormCheckboxGroup은 칸 배치와 선택지 라벨의 글자(크기·두께·줄 높이), 꺼짐 흐림을 적는다. 계획은
     FormCheckbox를 "감싸 덧칠만", FormCheckboxGroup을 "배치만"으로 분류했는데 읽어 보니 둘 다 글자를 직접 적는다. 둘 다 다른
     공용 부품을 감싸는 조립 부품이라 위 Phase 5b 기준대로 토큰 파일 없이 이유 표에 뒀고, 직접 적는 글자를 한 곳으로 모을지는
