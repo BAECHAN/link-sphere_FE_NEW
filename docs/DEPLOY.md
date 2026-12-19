@@ -260,10 +260,13 @@ PR 하나(`npm` 그룹)로 묶어 올린다(2026-11-12 도입). 위 절처럼 �
     대상은 오르지만 `packages/ui`의 `react: '>=18'`까지 19.3.1로 다시 풀린다. 그래서 그날은 `-r`로 만든 락에서
     대상 패키지의 줄(버전·무결성 해시·엔진·의존성)만 원래 락에 옮겼다. 해시가 `npm view <패키지>@<버전> dist.integrity`와
     같은지, `pnpm install --frozen-lockfile`이 통과하고 `pnpm install`이 락을 다시 쓰지 않는지 확인한다.
-- **열어 둔 개발 의존성 알림: glob(#136·#146).** 고친 버전이 14.0.6부터인데 13.x 최신 13.0.7까지 모두 해당하고,
-  Storybook 10의 `@joshwooding/vite-plugin-react-docgen-typescript` 0.7.0(`^13.0.1`)과 style-dictionary 5.8.0의
-  `@bundled-es-modules/glob` 13.0.6(`^13.0.6`)이 13 계열에 묶여 있다(2026-12-15 `npm view`). #146은 Lighthouse CI를 따라
-  오는 7.2.3도 가리킨다. 모두 개발 도구라 열어 둔다. 부모가 14.0.6 이상을 받으면 락을 갱신한다.
+- **glob 알림(#136·#146)은 부모 둘을 올리고 `overrides` 한 줄을 더해 풀었다(2026-12-19).** 고친 버전이 14.0.6부터라
+  옛 glob을 끌어오던 곳마다 방법이 달랐다.
+  - Lighthouse CI(glob 7.2.3): `@lhci/cli` 0.18.0으로 올렸다. glob 7을 쓰던 chrome-launcher 0.13이 빠졌다.
+  - 토큰 생성(glob 13.0.7): style-dictionary 5.8.1로 올렸다. 이 버전부터 glob 15를 쓴다.
+  - Storybook(glob 13.0.7): 속성 표를 만드는 `@joshwooding/vite-plugin-react-docgen-typescript` 0.7.0이 13 계열에 묶여 있어
+    `overrides`로 14.0.6 이상을 쓰게 했다. Storybook 11로 올려도 풀리지 않는다 — 11.0.7도 이 플러그인을 `^0.7.0`으로만
+    받고, `reactDocgen: 'react-docgen-typescript'`(`.storybook/main.ts`)면 불러온다. 지울 조건은 `pnpm-workspace.yaml` 주석에 있다.
 
 **Dependabot PR이 오면**:
 
