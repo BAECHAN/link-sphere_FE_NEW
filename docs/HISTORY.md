@@ -1,4 +1,7 @@
 ### 2026-12-19 (FE)
+- 공용 UI 패키지 1.3.0 업데이트 및 배포 ([#779](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/779))
+
+### 2026-12-19 (FE)
 - 북마크 전체 및 미분류 뷰의 공유 버튼 UI 정렬 개선 ([#781](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/781))
 
 ### 2026-12-19 (BE)
