@@ -34,6 +34,7 @@
         { "$ref": "components/badge.tokens.json" },
         { "$ref": "components/featured-icon.tokens.json" },
         { "$ref": "components/form-alert.tokens.json" },
+        { "$ref": "components/callout.tokens.json" },
         { "$ref": "components/skeleton.tokens.json" },
         { "$ref": "components/spinner.tokens.json" },
         { "$ref": "components/empty-state.tokens.json" },

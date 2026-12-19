@@ -316,6 +316,8 @@ const ASSEMBLY_CONTRACTS: Record<string, AssemblyContract> = {
     fixed: { type: 'button', 'aria-pressed': 'false' },
   },
   ToggleButton: ALL_TO_TARGET,
+  // 안내 상자 - 셋 다 바깥 상자로 간다(필요하면 role="status"를 넘긴다)
+  Callout: { ...ALL_TO_TARGET, props: { children: 'notice' } },
   PasswordInput: { ...ALL_TO_TARGET, target: 'input' },
   SearchInput: { ...ALL_TO_TARGET, target: 'input' },
   SheetDialogContent: {

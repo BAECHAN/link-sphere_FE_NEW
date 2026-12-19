@@ -9,6 +9,16 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `auth` 계정 화면의 이메일 인증 안내를 공용 안내 상자로 바꿈
+  <details><summary>배경·구현</summary>
+
+  이메일 인증 안내는 노란 테두리와 옅은 바탕을 화면에서 직접 칠한 상자였다. 다른 프로젝트에서 공용 UI 패키지를 써 볼 때 오류가 아닌 안내를 담을 부품이 없어 같은 상자를 손으로 칠해야 했다. 그래서 패키지에 안내 상자 `Callout`을 더하고(`Experimental`) 이 안내를 첫 사용처로 삼았다. 앞에 주의 아이콘이 붙고, 글자는 본문색이 되고, 여백이 조금 줄었다. 테두리가 있는 시안과 없는 시안을 보고 사용자가 테두리 쪽을 골랐다. 계획은 [`docs/plans/2026-12-19-design-system-followups.md`](docs/plans/2026-12-19-design-system-followups.md).
+  (`packages/ui/src/elements/Callout.tsx`, `packages/ui/tokens/components/callout.tokens.json`, `features/auth/email-verification/ui/EmailVerificationBanner.tsx`, [PR #773](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/773))
+
+  </details>
+
 ### Fixed
 
 - `shared` 밝은 테마에서 마우스를 올린 "삭제"와 좋아요의 빨간 글자가 흐리던 문제
