@@ -1,4 +1,5 @@
 import { Button } from '@baechan/ui/atoms/button';
+import { Callout } from '@baechan/ui/elements/Callout';
 import { useAccount } from '@/entities/account/hooks/useAccount';
 import { useResendEmailVerification } from '@/features/auth/email-verification/hooks/useResendEmailVerification';
 import { TEXTS } from '@/shared/config/texts';
@@ -13,15 +14,17 @@ export const EmailVerificationBanner = () => {
   }
 
   return (
-    <div className="rounded-lg border border-stroke-warning-solid/30 bg-bg-warning-solid/10 p-4 space-y-3">
-      <p className="text-sm text-fg-on-warning-solid">
-        {TEXTS.accountSettings.emailVerificationNeeded}
-      </p>
-      <Button variant="outline" size="sm" disabled={isPending} onClick={handleResend}>
-        {isPending
-          ? TEXTS.accountSettings.emailVerificationResending
-          : TEXTS.accountSettings.emailVerificationResend}
-      </Button>
-    </div>
+    <Callout
+      variant="warning"
+      action={
+        <Button variant="outline" size="sm" disabled={isPending} onClick={handleResend}>
+          {isPending
+            ? TEXTS.accountSettings.emailVerificationResending
+            : TEXTS.accountSettings.emailVerificationResend}
+        </Button>
+      }
+    >
+      {TEXTS.accountSettings.emailVerificationNeeded}
+    </Callout>
   );
 };

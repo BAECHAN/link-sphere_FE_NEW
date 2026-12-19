@@ -2,7 +2,7 @@
 
 > `pnpm tokens`가 [`packages/ui/tokens/`](../packages/ui/tokens/)의 원본에서 만든 파일이다. 직접 고치지 않는다.
 
-공용 UI 패키지(`@baechan/ui`)의 토큰 561개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
+공용 UI 패키지(`@baechan/ui`)의 토큰 586개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
 앱 전용 토큰(카테고리·차트·사이드바 등)은 [`src/app/globals.css`](../src/app/globals.css)에 있고 이 표에 없다.
 원본과 생성물이 어떻게 이어지는지, 값을 고치는 순서는
 [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) §5 "토큰 원본과 생성물"에 있다.
@@ -694,6 +694,40 @@ FormAlert(packages/ui/src/elements/FormAlert.tsx)의 부품 토큰. 폼 제출�
 | `root.base.foreground`   | `--bui-color-fg-neutral` → `oklch(0.145 0 0)`                                  | `--bui-color-fg-neutral` → `oklch(0.985 0 0)`                                  |                   |
 | `icon.base.foreground`   | `--bui-color-fg-critical` → `oklch(0.577 0.245 27.325)`                        | `--bui-color-fg-critical` → `oklch(0.704 0.191 22.216)`                        |                   |
 | `icon.base.square`       | `1rem`                                                                         | 라이트와 같음                                                                  |                   |
+
+## 부품 토큰: callout
+
+Callout(packages/ui/src/elements/Callout.tsx)의 부품 토큰. 오류가 아닌 안내를 담는 상자로, 뜻만 고른다. 고르는 축이 하나라 속성 이름은 variant다(docs/DESIGN-SYSTEM-PRINCIPLES.md §1.4). 부위는 상자(root)·앞 아이콘(icon)·제목(title)이다. 당근 SEED의 callout 레시피를 따라 variants가 tone 하나이고(neutral·informative·positive·warning·critical, SEED의 magic은 뺐다) 바탕은 옅은 뜻 색 bg.<뜻>-weak이다. 상자 경계는 같은 계열의 선을 옅게(35%) 두른다 - FormAlert·옛 이메일 인증 안내와 같은 방식으로, 2026-12-19 시안 비교에서 사용자가 골랐다(테두리 없는 시안은 흰 카드 위 neutral 상자의 경계가 약했다). 글자는 본문 글자 fg.neutral로 두어 대비를 지키고(FormAlert와 같은 이유, docs/DECISIONS.md 2026-10-03), 아이콘만 뜻 색으로 칠한다. 토스 TDS 문서에서는 이 부품에 해당하는 것을 찾지 못했다. 가로 배치, 제목·설명·버튼 사이 간격은 부품 파일에 남긴다. 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다(뜻별 값은 variant 칸에 둔다).
+
+원본: [`components/callout.tokens.json`](../packages/ui/tokens/components/callout.tokens.json)
+
+| 토큰                                    | 라이트                                                                            | 다크                                                                              | 설명              |
+| --------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------- |
+| `root.base.gap`                         | `0.625rem`                                                                        | 라이트와 같음                                                                     | 아이콘과 글 사이. |
+| `root.base.radius`                      | `--radius-md` → `0.5rem`                                                          | 라이트와 같음                                                                     |                   |
+| `root.base.border-width`                | `1px`                                                                             | 라이트와 같음                                                                     |                   |
+| `root.base.padding-x`                   | `0.75rem`                                                                         | 라이트와 같음                                                                     |                   |
+| `root.base.padding-y`                   | `0.625rem`                                                                        | 라이트와 같음                                                                     |                   |
+| `root.base.font-size`                   | `0.875rem`                                                                        | 라이트와 같음                                                                     |                   |
+| `root.base.line-height`                 | `1.25rem`                                                                         | 라이트와 같음                                                                     |                   |
+| `root.base.foreground`                  | `--bui-color-fg-neutral` → `oklch(0.145 0 0)`                                     | `--bui-color-fg-neutral` → `oklch(0.985 0 0)`                                     |                   |
+| `root.variant.neutral.background`       | `--bui-color-bg-neutral-weak` → `oklch(0.97 0 0)`                                 | `--bui-color-bg-neutral-weak` → `oklch(0.269 0 0)`                                |                   |
+| `root.variant.neutral.border-color`     | `--bui-color-stroke-neutral-weak` → `oklch(0.922 0 0)`                            | `--bui-color-stroke-neutral-weak` → `oklch(1 0 0 / 10%)`                          |                   |
+| `root.variant.informative.background`   | `--bui-color-bg-informative-weak` → `oklch(0.955 0.025 255)`                      | `--bui-color-bg-informative-weak` → `oklch(0.3 0.06 262)`                         |                   |
+| `root.variant.informative.border-color` | `color-mix(in oklab, var(--bui-color-stroke-informative-solid) 35%, transparent)` | `color-mix(in oklab, var(--bui-color-stroke-informative-solid) 35%, transparent)` |                   |
+| `root.variant.positive.background`      | `--bui-color-bg-positive-weak` → `oklch(0.962 0.04 155)`                          | `--bui-color-bg-positive-weak` → `oklch(0.3 0.045 155)`                           |                   |
+| `root.variant.positive.border-color`    | `color-mix(in oklab, var(--bui-color-stroke-positive-solid) 35%, transparent)`    | `color-mix(in oklab, var(--bui-color-stroke-positive-solid) 35%, transparent)`    |                   |
+| `root.variant.warning.background`       | `--bui-color-bg-warning-weak` → `oklch(0.965 0.055 92)`                           | `--bui-color-bg-warning-weak` → `oklch(0.31 0.045 80)`                            |                   |
+| `root.variant.warning.border-color`     | `color-mix(in oklab, var(--bui-color-stroke-warning-solid) 35%, transparent)`     | 라이트와 같음                                                                     |                   |
+| `root.variant.critical.background`      | `--bui-color-bg-critical-weak` → `oklch(0.955 0.025 20)`                          | `--bui-color-bg-critical-weak` → `oklch(0.3 0.06 22)`                             |                   |
+| `root.variant.critical.border-color`    | `color-mix(in oklab, var(--bui-color-stroke-critical-solid) 35%, transparent)`    | `color-mix(in oklab, var(--bui-color-stroke-critical-solid) 35%, transparent)`    |                   |
+| `icon.base.square`                      | `1rem`                                                                            | 라이트와 같음                                                                     |                   |
+| `icon.variant.neutral.foreground`       | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)`                               | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)`                               |                   |
+| `icon.variant.informative.foreground`   | `--bui-color-fg-informative` → `oklch(0.575 0.233 262)`                           | `--bui-color-fg-informative` → `oklch(0.707 0.165 254)`                           |                   |
+| `icon.variant.positive.foreground`      | `--bui-color-fg-positive` → `oklch(0.543 0.194 142)`                              | `--bui-color-fg-positive` → `oklch(0.749 0.155 152)`                              |                   |
+| `icon.variant.warning.foreground`       | `--bui-color-fg-warning` → `oklch(0.769 0.188 85)`                                | 라이트와 같음                                                                     |                   |
+| `icon.variant.critical.foreground`      | `--bui-color-fg-critical` → `oklch(0.577 0.245 27.325)`                           | `--bui-color-fg-critical` → `oklch(0.704 0.191 22.216)`                           |                   |
+| `title.base.font-weight`                | `600`                                                                             | 라이트와 같음                                                                     |                   |
 
 ## 부품 토큰: skeleton
 
