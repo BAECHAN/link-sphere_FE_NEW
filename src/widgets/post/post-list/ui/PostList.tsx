@@ -93,21 +93,13 @@ interface PostListLoginNoticeProps {
 
 function PostListLoginNotice({ onSignIn }: PostListLoginNoticeProps) {
   return (
-    <EmptyState className="border rounded-lg bg-bg-neutral-muted/10 px-4">
-      <div className="flex flex-col items-center gap-4">
-        <span className="inline-flex items-center justify-center rounded-full bg-bg-neutral-muted p-3">
-          <Lock aria-hidden="true" className="size-6" />
-        </span>
-
-        <div className="flex flex-col items-center gap-1">
-          <h2 className="text-section-title text-fg-neutral">
-            {TEXTS.post.list.loginRequired.title}
-          </h2>
-          <p className="text-sm">{TEXTS.post.list.loginRequired.description}</p>
-        </div>
-
-        <Button onClick={onSignIn}>{TEXTS.buttons.login}</Button>
-      </div>
+    <EmptyState
+      className="border rounded-lg bg-bg-neutral-muted/10 px-4"
+      icon={<Lock />}
+      title={<h2>{TEXTS.post.list.loginRequired.title}</h2>}
+      action={<Button onClick={onSignIn}>{TEXTS.buttons.login}</Button>}
+    >
+      {TEXTS.post.list.loginRequired.description}
     </EmptyState>
   );
 }

@@ -4,5 +4,16 @@
 
 /** empty-state 부품 토큰을 Tailwind 클래스로 굳힌 것. 부품의 cva가 읽는다 */
 export const EMPTY_STATE_RECIPE = {
-  base: 'text-fg-neutral-muted py-8',
+  root: {
+    base: 'text-fg-neutral-muted py-8',
+  },
+  icon: {
+    base: 'bg-bg-neutral-muted p-3',
+  },
+  title: {
+    base: 'text-fg-neutral text-section-title',
+  },
+  description: {
+    base: 'text-[0.875rem] leading-[1.25rem]',
+  },
 } as const;

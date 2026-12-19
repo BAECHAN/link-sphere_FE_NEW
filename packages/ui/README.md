@@ -155,6 +155,28 @@ npm ls @radix-ui/react-dismissable-layer   # pnpm은 pnpm why
 버전이 둘 이상 나오면 프로젝트가 직접 설치한 Radix 패키지를 최신으로 올립니다(예: `npm install @radix-ui/react-dialog@latest`).
 npm에서는 버전이 같아도 `deduped` 표시가 없는 줄이 둘 이상이면 여러 벌입니다.
 
+## 용량
+
+Provider를 모두 연결하면 브라우저가 받는 자바스크립트가 40KB쯤(gzip) 늘어납니다.
+
+| 차례로 더한 것                    | 늘어난 양 | 들어오는 것                                                       |
+| --------------------------------- | --------- | ----------------------------------------------------------------- |
+| `UiTextsProvider`와 `KO_UI_TEXTS` | 0.7KB     | 부품이 보여 주는 글자                                             |
+| `TooltipProvider`                 | 28.2KB    | Radix의 말풍선, 자리를 계산하는 Floating UI, 클래스를 합치는 `cn` |
+| `Toaster`                         | 10.2KB    | 토스트(sonner)                                                    |
+| `ThemeProvider`(`next-themes`)    | 0.8KB     | 테마 전환                                                         |
+| 합계                              | 39.9KB    |                                                                   |
+
+- **대부분은 한 번만 냅니다.** 여러 부품이 같은 코드를 함께 쓰기 때문입니다. Provider를 모두 연결한 화면에 `Button`을 더했을 때는
+  1.7KB만 늘었습니다.
+- **이미 다른 부품 묶음을 쓰는 프로젝트는 두 묶음을 함께 받습니다.** 겹치는 부품을 이쪽으로 옮기고 쓰지 않게 된 묶음을 지우면
+  그만큼 줄어듭니다.
+- 말풍선과 토스트를 쓰지 않으면 `TooltipProvider`와 `Toaster`를 빼도 됩니다. `TooltipWrapper`는 둘 다 필요합니다.
+
+잰 방법(2026-12-19): [examples/next](https://github.com/BAECHAN/link-sphere_FE_NEW/tree/main/examples/next)(Next.js 16, React 19)의
+화면을 글자 한 줄로 바꾸고 Provider를 하나씩 더해 운영용으로 빌드한 뒤, 브라우저가 받은 스크립트 본문의 gzip 크기를 더했습니다.
+조건마다 세 번 재서 모두 같았습니다. 1KB는 1,000바이트입니다. 번들러와 이미 쓰는 라이브러리에 따라 달라집니다.
+
 ## AI 도구에 알려 주기
 
 부품마다 언제 쓰는지, 예제, 접근성 안내, 속성을 적은 글이 패키지 안에 있습니다. AI 도구가 작업을 시작할 때 읽는 프로젝트

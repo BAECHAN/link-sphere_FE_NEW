@@ -7,6 +7,7 @@ const meta = {
   component: SearchInput,
   tags: ['ready'],
   argTypes: {
+    variant: { control: 'select', options: ['filled', 'outline'] },
     placeholder: { control: 'text' },
     disabled: { control: 'boolean' },
   },
@@ -28,6 +29,20 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+// 옅은 회색 화면에서는 filled의 칸 경계가 묻힌다. outline은 테두리가 있어 그대로 보인다
+export const Outline: Story = {
+  args: {
+    variant: 'outline',
+  },
+  decorators: [
+    (Story) => (
+      <div className="rounded-lg bg-bg-neutral-weak p-4">
+        <Story />
+      </div>
+    ),
+  ],
+};
 
 export const Disabled: Story = {
   args: {

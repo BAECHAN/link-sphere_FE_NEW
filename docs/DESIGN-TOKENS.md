@@ -2,7 +2,7 @@
 
 > `pnpm tokens`가 [`packages/ui/tokens/`](../packages/ui/tokens/)의 원본에서 만든 파일이다. 직접 고치지 않는다.
 
-공용 UI 패키지(`@baechan/ui`)의 토큰 586개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
+공용 UI 패키지(`@baechan/ui`)의 토큰 592개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
 앱 전용 토큰(카테고리·차트·사이드바 등)은 [`src/app/globals.css`](../src/app/globals.css)에 있고 이 표에 없다.
 원본과 생성물이 어떻게 이어지는지, 값을 고치는 순서는
 [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) §5 "토큰 원본과 생성물"에 있다.
@@ -752,14 +752,20 @@ Spinner(packages/ui/src/atoms/spinner.tsx)의 부품 토큰. 돌아가는 로딩
 
 ## 부품 토큰: empty-state
 
-EmptyState(packages/ui/src/elements/EmptyState.tsx)의 부품 토큰. 목록이나 검색 결과가 비었을 때 보이는 가운데 정렬 안내 글이고 부위는 하나다. 글자는 보조 글자 fg.neutral-muted다. 당근 SEED의 부품 명세 목록에는 빈 화면 안내에 해당하는 것이 없다. 토스 TDS의 Result 문서는 그림·제목·설명·버튼을 받는 속성만 적는다. 가운데 정렬은 부품 파일에 남기고, 바탕·테두리는 쓰는 쪽이 덧씌운다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+EmptyState(packages/ui/src/elements/EmptyState.tsx)의 부품 토큰. 목록이나 검색 결과가 비었을 때 보이는 가운데 정렬 안내다. 부위는 상자(root)·아이콘 원(icon)·제목(title)·설명(description)이다. 아이콘·제목·버튼을 하나도 안 주면 상자만 쓴다. 상자의 글자는 보조 글자 fg.neutral-muted이고 제목만 본문 글자 fg.neutral이다. 당근 SEED의 부품 명세 목록에는 빈 화면 안내에 해당하는 것이 없다. 토스 TDS의 Result 문서는 그림·제목·설명·버튼을 받는 속성만 적어, 자리는 그것을 따르고 값은 이 앱의 피드 로그인 안내가 쓰던 것을 옮겼다(2026-12-19). 가운데 정렬, 원 모양, 아이콘 크기, 자리 사이 간격은 부품 파일에 남기고, 바탕·테두리는 쓰는 쪽이 덧씌운다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
 
 원본: [`components/empty-state.tokens.json`](../packages/ui/tokens/components/empty-state.tokens.json)
 
-| 토큰              | 라이트                                              | 다크                                                | 설명 |
-| ----------------- | --------------------------------------------------- | --------------------------------------------------- | ---- |
-| `base.foreground` | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)` | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)` |      |
-| `base.padding-y`  | `2rem`                                              | 라이트와 같음                                       |      |
+| 토큰                           | 라이트                                              | 다크                                                | 설명                                                                                                   |
+| ------------------------------ | --------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `root.base.foreground`         | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)` | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)` |                                                                                                        |
+| `root.base.padding-y`          | `2rem`                                              | 라이트와 같음                                       |                                                                                                        |
+| `icon.base.background`         | `--bui-color-bg-neutral-muted` → `oklch(0.97 0 0)`  | `--bui-color-bg-neutral-muted` → `oklch(0.269 0 0)` |                                                                                                        |
+| `icon.base.padding`            | `0.75rem`                                           | 라이트와 같음                                       |                                                                                                        |
+| `title.base.foreground`        | `--bui-color-fg-neutral` → `oklch(0.145 0 0)`       | `--bui-color-fg-neutral` → `oklch(0.985 0 0)`       |                                                                                                        |
+| `title.base.font-size`         | `--text-section-title` → `1.125rem`                 | 라이트와 같음                                       | 글자 역할 section-title을 가리킨다. 레시피에서는 역할 클래스 하나가 되어 줄 높이와 두께도 함께 정한다. |
+| `description.base.font-size`   | `0.875rem`                                          | 라이트와 같음                                       |                                                                                                        |
+| `description.base.line-height` | `1.25rem`                                           | 라이트와 같음                                       |                                                                                                        |
 
 ## 부품 토큰: error-state
 

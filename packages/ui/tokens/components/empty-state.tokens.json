@@ -1,21 +1,69 @@
 {
   "empty-state": {
-    "$description": "EmptyState(packages/ui/src/elements/EmptyState.tsx)의 부품 토큰. 목록이나 검색 결과가 비었을 때 보이는 가운데 정렬 안내 글이고 부위는 하나다. 글자는 보조 글자 fg.neutral-muted다. 당근 SEED의 부품 명세 목록에는 빈 화면 안내에 해당하는 것이 없다. 토스 TDS의 Result 문서는 그림·제목·설명·버튼을 받는 속성만 적는다. 가운데 정렬은 부품 파일에 남기고, 바탕·테두리는 쓰는 쪽이 덧씌운다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "$description": "EmptyState(packages/ui/src/elements/EmptyState.tsx)의 부품 토큰. 목록이나 검색 결과가 비었을 때 보이는 가운데 정렬 안내다. 부위는 상자(root)·아이콘 원(icon)·제목(title)·설명(description)이다. 아이콘·제목·버튼을 하나도 안 주면 상자만 쓴다. 상자의 글자는 보조 글자 fg.neutral-muted이고 제목만 본문 글자 fg.neutral이다. 당근 SEED의 부품 명세 목록에는 빈 화면 안내에 해당하는 것이 없다. 토스 TDS의 Result 문서는 그림·제목·설명·버튼을 받는 속성만 적어, 자리는 그것을 따르고 값은 이 앱의 피드 로그인 안내가 쓰던 것을 옮겼다(2026-12-19). 가운데 정렬, 원 모양, 아이콘 크기, 자리 사이 간격은 부품 파일에 남기고, 바탕·테두리는 쓰는 쪽이 덧씌운다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
     "$extensions": {
       "baechan.ui": {
         "file": "EmptyState"
       }
     },
-    "base": {
-      "foreground": {
-        "$type": "color",
-        "$value": "{color.fg.neutral-muted}"
-      },
-      "padding-y": {
-        "$type": "dimension",
-        "$value": {
-          "value": 2,
-          "unit": "rem"
+    "root": {
+      "base": {
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.neutral-muted}"
+        },
+        "padding-y": {
+          "$type": "dimension",
+          "$value": {
+            "value": 2,
+            "unit": "rem"
+          }
+        }
+      }
+    },
+    "icon": {
+      "base": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.bg.neutral-muted}"
+        },
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.75,
+            "unit": "rem"
+          }
+        }
+      }
+    },
+    "title": {
+      "base": {
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.fg.neutral}"
+        },
+        "font-size": {
+          "$type": "dimension",
+          "$value": "{text.section-title.font-size}",
+          "$description": "글자 역할 section-title을 가리킨다. 레시피에서는 역할 클래스 하나가 되어 줄 높이와 두께도 함께 정한다."
+        }
+      }
+    },
+    "description": {
+      "base": {
+        "font-size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.875,
+            "unit": "rem"
+          }
+        },
+        "line-height": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.25,
+            "unit": "rem"
+          }
         }
       }
     }
