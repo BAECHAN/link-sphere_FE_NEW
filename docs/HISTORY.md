@@ -1,4 +1,7 @@
 ### 2026-12-19 (FE)
+- 댓글 수정 시 중복 저장되는 문제 해결 및 재설정 메일 발송 관련 예외 처리 로직 보완 ([#792](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/792))
+
+### 2026-12-19 (FE)
 - 댓글 삭제 시 내 댓글 목록 상태를 최신화하도록 데이터 동기화 로직 개선 ([#791](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/791))
 
 ### 2026-12-19 (FE)
