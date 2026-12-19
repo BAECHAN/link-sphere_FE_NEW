@@ -1,3 +1,6 @@
+### 2026-12-19 (FE)
+- 이미지 뷰어 내 제스처 인터랙션 개선: 단일 손가락을 이용한 팬(Pan) 이동 기능 지원을 통해 이미지 확대 시 탐색 편의성 향상 ([#771](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/771))
+
 ### 2026-12-19 (BE)
 - 게시글 검색 최적화: 검색어 중복 제외 처리 및 결과 추출 범위 10단어 제한 적용 ([#274](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/274))
 
