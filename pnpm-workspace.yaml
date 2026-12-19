@@ -20,6 +20,10 @@ overrides:
   # Dependabot #39(GHSA-q8mj-m7cp-5q26) — qs 6.15.1 이하. @stryker-mutator/core가 쓰는 typed-rest-client 2.3.1(npm 최신)이
   # qs를 6.15.1로 정확히 고정한다(2026-11-16 `npm view`). typed-rest-client가 qs를 올리면 지운다.
   'qs@<=6.15.1': '^6.16.2'
+  # Dependabot #136(GHSA-qxr8-q827-836c)·#146(GHSA-c6wh-w8c3-cv3g) — glob 13.x는 고친 버전이 없고 14.0.6부터다.
+  # Storybook 10·11이 받는 @joshwooding/vite-plugin-react-docgen-typescript 0.7.0이 glob `^13.0.1`에 묶여 있다
+  # (2026-12-19 `npm view`). 이 플러그인은 0.9.1부터 glob을 쓰지 않는다. Storybook이 0.9.1 이상을 받으면 지운다.
+  'glob@>=13 <14.0.6': '^14.0.6'
 
 # CI 운영 의존성 감사(`pnpm audit --prod --audit-level=high`, .github/workflows/ci.yml)에서 뺄 권고.
 # 고친 버전으로 지금 올릴 수 없고 다음 둘 중 하나인 것만 넣는다. ① 운영 사용자에게 닿지 않는다.

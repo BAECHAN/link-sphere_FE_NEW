@@ -122,8 +122,8 @@ npx lhci collect --no-lighthouserc --url=https://linksphere.click/post \
   `include-hidden-files: true` 없이는 업로드가 통째로 빠졌다(2026-10-26 이전 run 전부). 댓글의 리포트 링크는 LHCI
   임시 저장소라 며칠 뒤 지워진다.
 - **CI가 못 보는 것**: 빈 프로필로 재므로 측정자 쿠키 저장소에 따라 달라지는 감점(아래 "Best Practices 77점 사례")은
-  재현되지 않는다. 엔진은 `@lhci/cli` 0.16.0에 묶인 Lighthouse 13.6.0이다(#618, 2026-11-13. 그 전 0.15.1은
-  12.6.1이었다). 측정하는 Lighthouse 버전이 다르면 점수가 조금 다를 수 있다(13은 Best Practices에서
+  재현되지 않는다. 엔진은 `@lhci/cli` 0.18.0에 묶인 Lighthouse 13.9.0이다(2026-12-19. #618부터 쓴 0.16.x는
+  13.6.0, 그 전 0.15.1은 12.6.1이었다). 측정하는 Lighthouse 버전이 다르면 점수가 조금 다를 수 있다(13은 Best Practices에서
   `viewport`·`font-size`를 뺐다).
 - **로그인 필요 페이지는 CI에 없다** — 테스트 계정 비밀번호를 GitHub Actions secret으로 등록하는 별도 절차가 필요해
   넣지 않았다(추가하려면 `LH_TEST_PASSWORD`를 레포 secret으로 등록하고 `lighthouserc.auth.cjs`로 job을 하나 더 두면
