@@ -22,6 +22,5 @@
       "Bash(git checkout -- .)",
       "Bash(git restore .)"
     ]
-  },
-  "claudeMdExcludes": ["/Users/baechan/project/CLAUDE.md"]
+  }
 }
