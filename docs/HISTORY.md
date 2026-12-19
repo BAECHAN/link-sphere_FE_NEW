@@ -1,3 +1,6 @@
+### 2026-12-19 (BE)
+- 북마크 목록 조회 메서드의 인자 최적화를 통한 코드 가독성 및 유지보수성 개선 ([#281](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/281))
+
 ### 2026-12-19 (FE)
 - 저장 및 생성 버튼의 로딩 상태 노출 시점을 0.5초 지연시켜 UI 깜빡임(flicker) 현상 개선 ([#788](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/788))
 
