@@ -172,7 +172,8 @@ GitHub 이슈·라벨과 Actions 워크플로는 안다고 가정한다.
 - **판정** — `통과`나 `실패`다. 번호 줄에서 판정과 본 것 사이의 기호는 긴 줄표·하이픈·콜론을 모두 받고, 없어도 된다(폰
   자판에서 긴 줄표를 치기 어렵다).
 - **번호 없는 판정** — 그 댓글에서 번호로 적지 않은 단계 모두의 답이다. 판정 뒤가 줄 끝이거나 구분 기호일 때만 읽어서
-  "통과했어요" 같은 문장은 답이 아니다. `통과`와 `실패`를 둘 다 번호 없이 적으면 실패로 센다. 본문에 없는 번호를 적은 줄이
+  "통과했어요" 같은 문장은 답이 아니다. `모두 통과`와 `전부 통과`는 `통과`와 같게 읽는다(2026-12-19, #787에 실제로 달린 답을
+  읽지 못해 더했다). `통과`와 `실패`를 둘 다 번호 없이 적으면 실패로 센다. 본문에 없는 번호를 적은 줄이
   섞여 있으면 채우지 않는다 — 번호를 잘못 적은 실패가 버려진 채 이슈가 닫히지 않게 한다. 같은 이유로, 번호 없는 `통과`와 함께
   번호로 읽히지 않는 줄에 "실패"라는 낱말이 있으면(`2번 실패 — …`) 통과로 세지 않고 적는 법을 알린다. 번호 줄은 `2.`이나 `2)`로
   시작해야 한다.
@@ -262,7 +263,7 @@ GitHub 이슈·라벨과 Actions 워크플로는 안다고 가정한다.
 ## 6. 상태 모델
 
 검사는 저장하는 상태가 없다. 실행마다 그 시점의 이슈 본문과 댓글 전체를 API로 다시 받아 아래 넷 중 하나로 판정한다
-(`scripts/lib/manual-check.js:310`의 `evaluateIssue`).
+(`scripts/lib/manual-check.js:313`의 `evaluateIssue`).
 
 | 판정         | 뜻                          | 열린 이슈에서         | 닫힌 이슈에서 |
 | ------------ | --------------------------- | --------------------- | ------------- |
@@ -282,7 +283,7 @@ GitHub 이슈·라벨과 Actions 워크플로는 안다고 가정한다.
 | 상태 댓글 표식        | `scripts/lib/manual-check.js:8`         | `<!-- manual-check-status -->`. 워크플로(`.github/workflows/manual-check.yml:96`)에도 적혀 있고 같은 테스트가 본다                                                                                                                                                                                                                                                                                                              |
 | 실패 이유의 최소 길이 | `scripts/lib/manual-check.js:10`        | 5자(공백 제외). 통과에는 적용하지 않는다. 얕은 검사의 선례를 따랐다 — Danger·GitLab의 "본문 5자 미만이면 실패"([`PR-BODY-CHECK.md`](./PR-BODY-CHECK.md) §5.1)                                                                                                                                                                                                                                                                   |
 | 필수 절 목록          | `scripts/lib/manual-check.js:12`        | `REQUIRED_SECTIONS` — 이름과 오류 문구에 붙는 안내                                                                                                                                                                                                                                                                                                                                                                              |
-| 답으로 세는 작성자    | `scripts/lib/manual-check.js:206`       | 작성자 관계가 `OWNER`이고 봇이 아닌 댓글                                                                                                                                                                                                                                                                                                                                                                                        |
+| 답으로 세는 작성자    | `scripts/lib/manual-check.js:209`       | 작성자 관계가 `OWNER`이고 봇이 아닌 댓글                                                                                                                                                                                                                                                                                                                                                                                        |
 | 빌드를 대조하는 기준  | `scripts/check-manual-issue.js:25`      | `origin/main`. 배포되는 빌드는 main의 커밋이다                                                                                                                                                                                                                                                                                                                                                                                  |
 | 실행 이벤트           | `.github/workflows/manual-check.yml:9`  | 이슈 `opened`·`edited`·`closed`·`reopened`·`labeled`·`unlabeled`, 댓글 `created`·`edited`·`deleted`                                                                                                                                                                                                                                                                                                                             |
 | 같은 이슈의 실행 순서 | `.github/workflows/manual-check.yml:19` | 이슈마다 하나씩 차례로. `queue: max`로 기다리는 실행을 취소하지 않는다 — 기본값은 _"같은 묶음에서 기다리던 실행이 있으면 취소되고 새로 들어온 실행이 그 자리를 차지한다"_ (번역)라 닫는 실행이 취소될 수 있고, _"취소하지 않고 여러 실행을 줄 세우려면 `queue: max`를 설정한다"_ (번역, 둘 다 [GitHub Docs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)) |
@@ -294,10 +295,10 @@ GitHub 이슈·라벨과 Actions 워크플로는 안다고 가정한다.
 
 | 단계                           | 파일                                                                                  |
 | ------------------------------ | ------------------------------------------------------------------------------------- |
-| 본문에서 단계·확인할 빌드 뽑기 | `scripts/lib/manual-check.js:177` `parseIssueBody`                                    |
-| 댓글에서 답 뽑아 종합 판정     | `scripts/lib/manual-check.js:310` `evaluateIssue`                                     |
-| 다시 열지·닫을지 정하기        | `scripts/lib/manual-check.js:449` `decideActions`                                     |
-| 상태 댓글 만들기               | `scripts/lib/manual-check.js:532` `renderStatusComment`                               |
+| 본문에서 단계·확인할 빌드 뽑기 | `scripts/lib/manual-check.js:180` `parseIssueBody`                                    |
+| 댓글에서 답 뽑아 종합 판정     | `scripts/lib/manual-check.js:313` `evaluateIssue`                                     |
+| 다시 열지·닫을지 정하기        | `scripts/lib/manual-check.js:452` `decideActions`                                     |
+| 상태 댓글 만들기               | `scripts/lib/manual-check.js:535` `renderStatusComment`                               |
 | 빌드 포함 여부(git)            | `scripts/check-manual-issue.js:71` `checkBuild`                                       |
 | 이슈·댓글 받기와 반영          | `.github/workflows/manual-check.yml` — 판정 job(읽기 권한)과 반영 job(이슈 쓰기 권한) |
 
@@ -309,7 +310,7 @@ GitHub 이슈·라벨과 Actions 워크플로는 안다고 가정한다.
 | 더는 확인할 수 없게 됐다         | 저장소 주인이 라벨 `manual-check`를 뗀다. 검사 대상에서 빠졌다는 댓글이 남는다                                                                                                                                       |
 | 실패한 단계를 고쳤다             | 수정이 배포된 뒤 그 단계만 새 댓글로 다시 답한다(늦은 답이 센다). 실패 분석과 수정은 새 이슈·PR에서 하고 `Refs #번호`로 건다                                                                                         |
 | 로컬에서 판정을 돌려 보기        | `gh api repos/<소유자>/<저장소>/issues/<번호>`와 같은 주소의 `/comments`를 워크플로와 같은 `--jq`로 파일에 받아 `node scripts/check-manual-issue.js --evaluate <이슈 JSON> <댓글 NDJSON>`. 결과가 표준 출력에 나온다 |
-| 필수 절·답 형식·최소 길이 바꾸기 | `scripts/lib/manual-check.js`, 이 문서 §5.3~§5.5, 상태 댓글 꼬리말(`scripts/lib/manual-check.js:509`)을 함께 고친다. 테스트는 `src/test/scripts/manual-check.test.ts`                                                |
+| 필수 절·답 형식·최소 길이 바꾸기 | `scripts/lib/manual-check.js`, 이 문서 §5.3~§5.5, 상태 댓글 꼬리말(`scripts/lib/manual-check.js:512`)을 함께 고친다. 테스트는 `src/test/scripts/manual-check.test.ts`                                                |
 | 라벨 이름·표식 바꾸기            | `scripts/lib/manual-check.js`와 `.github/workflows/manual-check.yml`을 함께 고친다(다르면 테스트가 실패한다). claude-base 가드의 라벨 상수도 같이 바꾼다                                                             |
 | 끄기(되돌리기)                   | `.github/workflows/manual-check.yml`을 지우면 검사가 멈춘다. 이슈와 댓글은 그대로 남는다                                                                                                                             |
 
