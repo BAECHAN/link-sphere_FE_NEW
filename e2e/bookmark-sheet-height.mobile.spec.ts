@@ -31,8 +31,20 @@ const PORTRAIT_VIEWPORT = { width: 393, height: 727 };
 const SHEET_HEIGHT_RATIO = 0.7;
 
 const SCREENS = [
-  { name: '세로', viewport: PORTRAIT_VIEWPORT, maxRatio: SHEET_HEIGHT_RATIO },
-  { name: '가로', viewport: { width: 851, height: 393 }, maxRatio: 1 },
+  {
+    name: '세로',
+    viewport: PORTRAIT_VIEWPORT,
+    maxRatio: SHEET_HEIGHT_RATIO,
+    heightWithKeyboard: 430,
+    dialogHeightAt: (viewportHeight: number) => viewportHeight * SHEET_HEIGHT_RATIO,
+  },
+  {
+    name: '가로',
+    viewport: { width: 851, height: 393 },
+    maxRatio: 1,
+    heightWithKeyboard: 190,
+    dialogHeightAt: (viewportHeight: number) => viewportHeight - 32,
+  },
 ];
 
 async function measureDialog(page: Page) {
@@ -55,7 +67,24 @@ async function measureDialog(page: Page) {
   });
 }
 
-for (const { name, viewport, maxRatio } of SCREENS) {
+/** 창 자신의 트랜지션만 기록한다 — 안쪽 버튼·입력칸의 색 트랜지션은 이 검사와 상관없다 */
+async function recordDialogTransitions(page: Page) {
+  const transitions = await page.evaluateHandle(() => {
+    const names: string[] = [];
+
+    document.addEventListener('transitionrun', (event) => {
+      if (event.target instanceof Element && event.target.matches('[role="dialog"]')) {
+        names.push(event.propertyName);
+      }
+    });
+
+    return names;
+  });
+
+  return () => transitions.jsonValue();
+}
+
+for (const { name, viewport, maxRatio, heightWithKeyboard, dialogHeightAt } of SCREENS) {
   test.describe(`북마크 폴더 창 높이 — ${name} ${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport });
 
@@ -105,6 +134,34 @@ for (const { name, viewport, maxRatio } of SCREENS) {
       await expect(dialog.getByRole('button', { name: TEXTS.buttons.confirm })).toBeInViewport({
         ratio: 1,
       });
+    });
+
+    // 화면 키보드가 뜨고 닫힐 때 보이는 화면 높이가 바뀌는 폰에서, 창 높이가 여닫는 시간(300ms)만큼 움직여 시트가
+    // 다시 열리는 것처럼 보였다(2026-12-19, docs/BOOKMARK.md §5 "창 높이"). Playwright에는 화면 키보드가 없어 화면 높이를
+    // 바꿔 흉내 낸다
+    test('화면 키보드가 뜨고 닫혀 화면 높이가 바뀌어도 창이 움직임 없이 새 높이로 놓인다', async ({
+      page,
+    }) => {
+      await page.goto('/');
+      await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).first().click();
+      await measureDialog(page);
+      await page.getByRole('dialog').getByPlaceholder(TEXTS.placeholders.folderNameSearch).focus();
+
+      const readTransitions = await recordDialogTransitions(page);
+
+      for (const height of [heightWithKeyboard, viewport.height]) {
+        await page.setViewportSize({ width: viewport.width, height });
+        // 움직임이 있으면 끝난 뒤에야 이 높이가 되므로, 그때는 트랜지션이 이미 기록돼 있다
+        await expect
+          .poll(async () => {
+            const box = await page.getByRole('dialog').boundingBox();
+
+            return Math.abs((box?.height ?? 0) - dialogHeightAt(height));
+          })
+          .toBeLessThanOrEqual(1);
+      }
+
+      expect(await readTransitions()).toEqual([]);
     });
   });
 }
