@@ -31,6 +31,14 @@
 
 ### Fixed
 
+- `bookmark` "전체"·"미분류"에서 링크 공유 버튼이 줄 가운데에 떠 있던 문제
+  <details><summary>배경·구현</summary>
+
+  넓은 화면에서 폴더를 고르면 링크 공유 버튼이 정렬 칸 바로 왼쪽에 있는데, "전체"와 "미분류"에서는 200px쯤 떨어져 줄 가운데에 있었다. 이름을 바꿀 수 없는 두 화면은 제목을 따로 그리는데, 그 제목이 남는 폭을 차지하라는 클래스를 받지 않아서다. 머리 줄에 제목과 정렬 칸만 있을 때는 드러나지 않다가 버튼이 들어오면서([PR #719](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/719)) 보이게 됐다. 이제 세 화면에서 버튼 자리가 같다.
+  (`features/bookmark/rename/ui/BookmarkFolderTitle.tsx`, `e2e/bookmark.spec.ts`, `docs/BOOKMARK.md`, [PR #781](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/781))
+
+  </details>
+
 - `bookmark` 저장 창에서 화면 키보드를 닫으면 창이 다시 열리는 것처럼 보이던 문제
   <details><summary>배경·구현</summary>
 

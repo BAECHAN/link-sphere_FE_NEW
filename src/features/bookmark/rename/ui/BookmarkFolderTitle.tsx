@@ -25,7 +25,12 @@ export function BookmarkFolderTitle({
   titleClassName,
 }: BookmarkFolderTitleProps) {
   if (!folder) {
-    return <h1 className={cn('text-screen-title min-w-0 select-none', titleClassName)}>{title}</h1>;
+    // 감싸는 줄 없이 제목만 그리니 className도 제목에 준다 — 빠뜨리면 남는 폭을 못 차지해 옆 버튼 자리가 폴더 화면과 달라진다
+    return (
+      <h1 className={cn('text-screen-title min-w-0 select-none', className, titleClassName)}>
+        {title}
+      </h1>
+    );
   }
 
   return <RenameableTitle folder={folder} className={className} titleClassName={titleClassName} />;
