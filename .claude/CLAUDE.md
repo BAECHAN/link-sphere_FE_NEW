@@ -342,6 +342,7 @@ git merge --abort   # 확인 끝나면 되돌리기 (커밋 안 남음)
 | 위층 조립 (같은 레이어 슬라이스를 직접 import하지 않음)                            | §26   | 목록이 카드를 그리는 식이면 받는 쪽이 `render<대상>` 함수 prop을 받고 위층(페이지 등)이 넘긴다. 함수는 모듈 최상단에 선언, 인자 타입은 받는 쪽이 선언                                                                                  |
 | 등록 요청 멱등 키 (`IdempotencyKeyUtil`)                                           | §27   | 같은 요청이 두 번 오면 행·메일이 둘이 되는 등록은 `mutationFn`을 `IdempotencyKeyUtil.send`로 감싸 `Idempotency-Key`를 싣는다. 폼 훅은 키를 모른다                                                                                      |
 | 응답을 못 받은 쓰기 요청 (`retry` 선언)                                            | §28   | 모든 mutation은 `retry`를 `false`(이유 주석) 또는 `shouldRetryIdempotentMutation`(첫 줄 세대 확인)으로 선언한다. 끝내 모르면 `ErrorUtil.resolveFailureMessage`로 사실대로 안내하고 `.keys.ts` 핸들러로 화면을 다시 받는다              |
+| 상태·로직 위치 (부품 나누기·`useReducer`·커스텀 훅)                                | §29   | 역할이 다른 화면 덩어리는 부품을 나누고, 얽힌 상태를 여러 처리기가 바꾸면 `useReducer`로 모은다. 커스텀 훅은 재사용·Effect·외부 시스템일 때만(features·pages는 §6대로 `hooks/`). 계산되는 값은 상태로 두지 않는다                      |
 
 ---
 
