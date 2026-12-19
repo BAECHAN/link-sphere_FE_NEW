@@ -1,3 +1,6 @@
+### 2026-12-19 (FE)
+- 북마크 폴더 검색 UI 개선 및 신규 폴더 생성 기능 통합 ([#783](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/783))
+
 ### 2026-12-19 (BE)
 - 북마크 목록 조회 로직 내 반복문 제거 및 필터링 최적화 ([#278](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/278))
 
