@@ -15,10 +15,13 @@ import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { FormProvider } from 'react-hook-form';
 import { useRequestPasswordReset } from '@/features/auth/password-reset/hooks/useRequestPasswordReset';
 import { FormInput } from '@baechan/ui/elements/form/FormInput';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 
 export const RequestPasswordResetForm = () => {
   const { form, onSubmit, isPending, isSubmitted, handleResend } = useRequestPasswordReset();
+  const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
 
   return (
     <div className="flex h-[calc(100vh-var(--navbar-height))] items-center justify-center px-4">
@@ -57,7 +60,12 @@ export const RequestPasswordResetForm = () => {
         {!isSubmitted && (
           <CardContent>
             <FormProvider {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-4"
+                noValidate
+                data-pending-grace={isPending && !showPending}
+              >
                 <FormInput
                   name="email"
                   label={TEXTS.labels.email}
@@ -67,7 +75,7 @@ export const RequestPasswordResetForm = () => {
                   disabled={isPending}
                 />
                 <Button type="submit" className="w-full h-11" disabled={isPending}>
-                  {isPending
+                  {showPending
                     ? TEXTS.auth.forgotPassword.submitting
                     : TEXTS.auth.forgotPassword.submit}
                 </Button>
@@ -82,9 +90,12 @@ export const RequestPasswordResetForm = () => {
               variant="outline"
               className="w-full h-11"
               disabled={isPending}
+              data-pending-grace={isPending && !showPending}
               onClick={handleResend}
             >
-              {isPending ? TEXTS.auth.forgotPassword.submitting : TEXTS.auth.forgotPassword.resend}
+              {showPending
+                ? TEXTS.auth.forgotPassword.submitting
+                : TEXTS.auth.forgotPassword.resend}
             </Button>
             <p className="text-sm text-center text-fg-neutral-muted">
               {TEXTS.auth.forgotPassword.checkSpamHint}

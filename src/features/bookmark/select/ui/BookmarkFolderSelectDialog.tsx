@@ -19,6 +19,8 @@ import { Skeleton } from '@baechan/ui/atoms/skeleton';
 import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
 import {
@@ -114,6 +116,7 @@ export function BookmarkFolderSelectDialog({
     onSelectFolder,
     onFolderCreated,
   });
+  const showPending = useDelayedLoading(isAnyPending, MUTATION_PROGRESS_DELAY_MS);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -321,6 +324,7 @@ export function BookmarkFolderSelectDialog({
                     variant="none"
                     onClick={dangerAction.onClick}
                     disabled={isAnyPending}
+                    data-pending-grace={isAnyPending && !showPending}
                     className="h-auto w-full justify-start gap-2 rounded-none px-4 py-2.5 text-sm text-fg-critical hover:bg-bg-critical-solid/10 hover:text-fg-critical-contrast border-t"
                   >
                     <BookmarkX className="h-4 w-4" />
@@ -475,6 +479,8 @@ function FolderRow({
   isPending,
   onClick,
 }: FolderRowProps) {
+  const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
+
   return (
     <li data-folder-id={folderId}>
       <Button
@@ -482,6 +488,7 @@ function FolderRow({
         variant="ghost"
         onClick={onClick}
         disabled={isPending}
+        data-pending-grace={isPending && !showPending}
         className={cn(
           'h-auto min-h-11 w-full justify-start gap-3 rounded-none px-4 py-2.5 text-sm md:pointer-fine:min-h-0',
           isSelected && 'font-medium'
@@ -495,8 +502,10 @@ function FolderRow({
         )}
         {/* 미선택·비저장 상태에도 자리를 비워둔다 — 체크가 나타날 때 개수 숫자가 밀리지 않도록 */}
         <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-          {isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin text-fg-neutral-muted" />
+          {showPending ? (
+            <span className="animate-in fade-in duration-d4">
+              <Loader2 className="h-4 w-4 animate-spin text-fg-neutral-muted" />
+            </span>
           ) : isSelected ? (
             <Check className="h-4 w-4 text-fg-brand" />
           ) : null}
@@ -535,9 +544,10 @@ function NewFolderInput({ initialName, onCancel, onCreated }: NewFolderInputProp
     isCreating,
     handleCreateAndSelect,
   } = useNewFolderInput({ initialName, onCreated });
+  const showPending = useDelayedLoading(isCreating, MUTATION_PROGRESS_DELAY_MS);
 
   return (
-    <li className="flex flex-col gap-1 px-4 py-2.5">
+    <li className="flex flex-col gap-1 px-4 py-2.5" data-pending-grace={isCreating && !showPending}>
       <div className="flex items-center gap-2">
         <FolderPlus className="h-4 w-4 shrink-0 text-fg-neutral-muted" />
         <Input
@@ -570,8 +580,10 @@ function NewFolderInput({ initialName, onCancel, onCreated }: NewFolderInputProp
           onClick={handleCreateAndSelect}
           disabled={!newFolderName.trim() || newFolderNameError !== null || isCreating}
         >
-          {isCreating ? (
-            <Loader2 className="size-4 animate-spin" />
+          {showPending ? (
+            <span className="animate-in fade-in duration-d4">
+              <Loader2 className="size-4 animate-spin" />
+            </span>
           ) : (
             TEXTS.bookmark.folder.createSubmit
           )}

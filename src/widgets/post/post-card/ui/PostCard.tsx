@@ -27,6 +27,8 @@ import { Pencil, Trash } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LikePostButton } from '@/features/post/like/ui/LikePostButton';
 import { BookmarkPostButton } from '@/features/bookmark/toggle/ui/BookmarkPostButton';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { usePostCard } from '@/widgets/post/post-card/hooks/usePostCard';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
@@ -78,6 +80,7 @@ export const PostCard = memo(function PostCard({
     handlePrefetchDetailWithComments,
     handleCategoryClick,
   } = usePostCard(post, isDetail);
+  const showVisibilityPending = useDelayedLoading(isUpdatingVisibility, MUTATION_PROGRESS_DELAY_MS);
 
   // 수정 중에는 내용을 흐리게 하고 상호작용을 막아 같은 게시글에 대한 중복 요청을 차단한다
   const dimmedClassName = isUpdating ? 'opacity-40 pointer-events-none' : '';
@@ -146,6 +149,7 @@ export const PostCard = memo(function PostCard({
                 className="h-7 w-7 md:h-8 md:w-8"
                 onClick={handleToggleVisibility}
                 disabled={isUpdatingVisibility}
+                data-pending-grace={isUpdatingVisibility && !showVisibilityPending}
                 title={TEXTS.post.card.makePublic}
                 aria-label={TEXTS.post.card.makePublic}
               >

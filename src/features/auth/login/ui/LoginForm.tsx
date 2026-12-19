@@ -6,6 +6,8 @@ import { FormInput } from '@baechan/ui/elements/form/FormInput';
 import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
 import { FormCheckbox } from '@baechan/ui/elements/form/FormCheckbox';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 
 interface LoginFormProps {
@@ -19,10 +21,16 @@ interface LoginFormProps {
  */
 export const LoginForm = ({ onInputDirtyChange }: LoginFormProps = {}) => {
   const { form, onSubmit, isPending } = useLogin({ onInputDirtyChange });
+  const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="space-y-4"
+        noValidate
+        data-pending-grace={isPending && !showPending}
+      >
         <FormInput
           name="email"
           label={TEXTS.labels.email}
@@ -47,7 +55,7 @@ export const LoginForm = ({ onInputDirtyChange }: LoginFormProps = {}) => {
           </Link>
         </div>
         <Button type="submit" className="w-full h-11" disabled={isPending}>
-          {isPending ? TEXTS.auth.login.signingIn : TEXTS.auth.login.signIn}
+          {showPending ? TEXTS.auth.login.signingIn : TEXTS.auth.login.signIn}
         </Button>
       </form>
       <div className="mt-4 text-center text-sm text-fg-neutral-muted">

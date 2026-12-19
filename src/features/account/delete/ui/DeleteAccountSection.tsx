@@ -1,11 +1,14 @@
 import { FormProvider } from 'react-hook-form';
 import { Button } from '@baechan/ui/atoms/button';
 import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { useDeleteAccount } from '@/features/account/delete/hooks/useDeleteAccount';
 
 export function DeleteAccountSection() {
   const { form, onSubmit, isPending } = useDeleteAccount();
+  const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
 
   return (
     <div className="rounded-lg border border-stroke-critical-solid/30 p-4 space-y-4">
@@ -18,7 +21,12 @@ export function DeleteAccountSection() {
         </p>
       </div>
       <FormProvider {...form}>
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+        <form
+          onSubmit={onSubmit}
+          className="space-y-4"
+          noValidate
+          data-pending-grace={isPending && !showPending}
+        >
           <FormInputPassword
             name="password"
             label={TEXTS.labels.password}
@@ -27,7 +35,7 @@ export function DeleteAccountSection() {
             placeholder={TEXTS.placeholders.password}
           />
           <Button type="submit" variant="destructive" className="w-full h-11" disabled={isPending}>
-            {isPending
+            {showPending
               ? TEXTS.accountSettings.deleteSubmitting
               : TEXTS.accountSettings.deleteSubmit}
           </Button>

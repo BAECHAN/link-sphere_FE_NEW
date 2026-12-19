@@ -18,6 +18,8 @@ import { FormInput } from '@baechan/ui/elements/form/FormInput';
 import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
 import { PasswordRequirementList } from '@/entities/auth/ui/PasswordRequirementList';
 import { PasswordConfirmMessage } from '@/entities/auth/ui/PasswordConfirmMessage';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 
 export const SignUpForm = () => {
@@ -34,6 +36,7 @@ export const SignUpForm = () => {
     loginLinkState,
     postSignupLoginState,
   } = useSignUp();
+  const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
 
   const emailMessage = useAvailabilityMessage({
     isChecking: emailCheck.isChecking,
@@ -84,7 +87,12 @@ export const SignUpForm = () => {
         {!isSubmitted && (
           <CardContent>
             <FormProvider {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-4"
+                noValidate
+                data-pending-grace={isPending && !showPending}
+              >
                 <FormInput
                   name="nickname"
                   label={TEXTS.labels.nickname}
@@ -126,7 +134,7 @@ export const SignUpForm = () => {
                   belowInput={<PasswordConfirmMessage {...passwordFeedback.confirmMessageProps} />}
                 />
                 <Button className="w-full h-11" disabled={isSubmitDisabled}>
-                  {isPending ? TEXTS.auth.signup.signingUp : TEXTS.auth.signup.signUp}
+                  {showPending ? TEXTS.auth.signup.signingUp : TEXTS.auth.signup.signUp}
                 </Button>
               </form>
             </FormProvider>

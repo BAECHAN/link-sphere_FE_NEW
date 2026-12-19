@@ -39,6 +39,14 @@
 
 ### Fixed
 
+- `shared` 저장·생성 버튼을 누르면 로딩 표시가 잠깐 깜빡이던 문제
+  <details><summary>배경·구현</summary>
+
+  버튼을 누르면 글자가 "저장 중..."이나 도는 아이콘으로 바뀌고 입력칸과 [취소]가 흐려지는데, 요청이 금방 끝나면 이 변화가 스쳐 지나가 깜빡임으로 보였다. 이제 0.5초 안에 끝나면 흐려지거나 글자가 바뀌지 않고, 더 걸리면 전과 같은 표시가 나온다. 다시 누르는 것은 전처럼 바로 막는다. 폴더 만들기와 이름 바꾸기, 저장 창의 폴더 줄, 글·댓글·프로필 수정, 로그인과 가입, 비밀번호·계정 폼, 인증 메일 재전송, 글 카드의 자물쇠에 적용했다. 보통 3초쯤 걸리는 링크 등록은 전처럼 바로 "등록 중..."이 나온다. 새 훅을 만들지 않고 이미 있는 `useDelayedLoading`을 썼고, 흐려짐만 속성 `data-pending-grace`와 CSS 규칙으로 막는다. 계획은 [`docs/plans/2026-12-19-pending-display-delay.md`](docs/plans/2026-12-19-pending-display-delay.md).
+  (`app/globals.css`, `features/bookmark/`, `widgets/bookmark/folder-nav/ui/`, `features/auth/`, `features/account/`, `features/post/update/ui/UpdatePostForm.tsx`, `features/comment/update/ui/CommentEditForm.tsx`, `widgets/post/post-card/ui/PostCard.tsx`, `e2e/pending-display.spec.ts` 외 2개, `app/PendingDisplay.test.tsx`, `docs/FE-ARCHITECTURE.md` §12-A, [PR #788](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/788))
+
+  </details>
+
 - `bookmark` "전체"·"미분류"에서 링크 공유 버튼이 줄 가운데에 떠 있던 문제
   <details><summary>배경·구현</summary>
 

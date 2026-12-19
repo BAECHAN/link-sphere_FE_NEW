@@ -136,15 +136,19 @@ import { FormProvider } from 'react-hook-form';
 import { use<FeatureName> } from '@/features/<domain>/<slice>/hooks/use<FeatureName>';
 import { Button } from '@baechan/ui/atoms/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@baechan/ui/atoms/card';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 
 // 한글 UI 문자열 하드코딩 금지(custom-i18n/no-hardcoded-hangul) — TEXTS.<domain>.form.<slice>.*에
 // 먼저 키를 추가하고 참조한다. 응답을 기다리는 동안 라벨을 TEXTS.common.submitting(수정 폼이면
-// updating)으로 바꾼다 — CreatePostForm과 동일(docs/FE-ARCHITECTURE.md §10-A "저장 중 라벨").
+// updating)으로 바꾼다(docs/FE-ARCHITECTURE.md §10-A "저장 중 라벨"). 막는 것은 바로, 보이는 것은 0.5초 뒤다
+// (§12-A "버튼 안의 처리 중 표시" — 보통 1초 넘게 걸리는 요청이면 showPending 대신 is<Action>ing을 바로 쓴다).
 export function <FeatureName>Form() {
   const { form, onSubmit, is<Action>ing } = use<FeatureName>();
   const { isDirty, isValid } = form.formState;
   const canSubmit = isDirty && isValid && !is<Action>ing;
+  const showPending = useDelayedLoading(is<Action>ing, MUTATION_PROGRESS_DELAY_MS);
 
   return (
     <Card>
@@ -153,10 +157,15 @@ export function <FeatureName>Form() {
       </CardHeader>
       <CardContent>
         <FormProvider {...form}>
-          <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          <form
+            onSubmit={onSubmit}
+            className="space-y-4"
+            noValidate
+            data-pending-grace={is<Action>ing && !showPending}
+          >
             {/* TODO: add FormInput, FormCheckbox, FormCheckboxGroup fields (@baechan/ui/elements/form/) */}
             <Button type="submit" className="w-full h-11" disabled={!canSubmit}>
-              {is<Action>ing ? TEXTS.common.submitting : TEXTS.<domain>.form.<slice>.submit}
+              {showPending ? TEXTS.common.submitting : TEXTS.<domain>.form.<slice>.submit}
             </Button>
           </form>
         </FormProvider>
