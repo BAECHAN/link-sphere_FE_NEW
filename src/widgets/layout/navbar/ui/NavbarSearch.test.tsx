@@ -565,6 +565,22 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
     expect(input).not.toHaveAttribute('data-list-focused');
   });
 
+  it('목록 아래에 키보드 단축키 안내가 보이고, 화면 읽기 프로그램에는 감춘다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbarSearch('/post', { recentSearches: ['리액트'] });
+
+    await user.click(screen.getByPlaceholderText(TEXTS.placeholders.postSearch));
+
+    const hint = screen.getByText(TEXTS.recentSearch.keyboardHint.move).closest('[aria-hidden]');
+
+    expect(hint).toHaveAttribute('aria-hidden', 'true');
+    expect(hint).toHaveTextContent(TEXTS.shortcuts.arrowUpDown);
+    expect(hint).toHaveTextContent(TEXTS.shortcuts.arrowLeftRight);
+    expect(hint).toHaveTextContent(TEXTS.shortcuts.enter);
+    expect(hint).toHaveTextContent(TEXTS.shortcuts.escape);
+  });
+
   it('"모두 지우기"에서 ↑로 도달해 Enter를 누르면 전체 삭제된다', async () => {
     const user = userEvent.setup();
     const { onClearRecentSearches } = renderNavbarSearch('/post', {

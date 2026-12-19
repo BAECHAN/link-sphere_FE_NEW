@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { XIcon } from 'lucide-react';
 import { Button } from '@baechan/ui/atoms/button';
+import { Kbd } from '@baechan/ui/atoms/kbd';
 import { TEXTS } from '@/shared/config/texts';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 
@@ -61,7 +62,7 @@ export function RecentSearchDropdown({
 
   return (
     // 마우스로 칸을 클릭할 때 입력창의 focus가 빠지지 않게 한다. 빠지면 클릭이 완료되기 전에 input onBlur가
-    // 먼저 발생해 드롭다운이 닫히며 클릭이 유실된다.
+    // 먼저 발생해 드롭다운이 닫히며 클릭이 유실된다. 안내 줄을 누를 때도 같다.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- 초점을 입력창에 붙잡아 두는 처리일 뿐 누를 수 있는 요소가 아니다
     <div
       onMouseDown={(e) => e.preventDefault()}
@@ -138,6 +139,29 @@ export function RecentSearchDropdown({
             </div>
           ))}
         </div>
+      </div>
+      {/* 키보드 단축키 안내. 화면 읽기 프로그램 사용자는 grid 역할과 aria-activedescendant로 위치를 이미 들으니
+          감춘다. 키보드가 없는 터치 기기에서는 숨긴다(입력창의 "/" 표시와 같은 기준). */}
+      <div
+        aria-hidden="true"
+        className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t px-3 py-2 text-xs text-fg-neutral-muted pointer-coarse:hidden"
+      >
+        <span className="inline-flex items-center gap-1">
+          <Kbd>{TEXTS.shortcuts.arrowUpDown}</Kbd>
+          {TEXTS.recentSearch.keyboardHint.move}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Kbd>{TEXTS.shortcuts.arrowLeftRight}</Kbd>
+          {TEXTS.recentSearch.keyboardHint.remove}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Kbd>{TEXTS.shortcuts.enter}</Kbd>
+          {TEXTS.recentSearch.keyboardHint.search}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Kbd>{TEXTS.shortcuts.escape}</Kbd>
+          {TEXTS.recentSearch.keyboardHint.close}
+        </span>
       </div>
     </div>
   );

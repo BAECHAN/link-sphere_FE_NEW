@@ -257,6 +257,13 @@ export const TEXTS = {
     clearAll: '모두 지우기',
     empty: '최근 검색어가 없어요.',
     removeItem: '검색어 삭제',
+    // 드롭다운 맨 아래 단축키 안내 줄의 설명(키 글자는 TEXTS.shortcuts)
+    keyboardHint: {
+      move: '이동',
+      remove: '삭제',
+      search: '검색',
+      close: '닫기',
+    },
   },
   post: {
     list: {
@@ -820,6 +827,11 @@ export const TEXTS = {
     sidebarToggleMac: '⌘ + B',
     commentSubmit: 'Ctrl + Enter',
     commentSubmitMac: '⌘ + Enter',
+    // 헤더 검색 최근 검색어 드롭다운의 안내 줄
+    arrowUpDown: '↑↓',
+    arrowLeftRight: '←→',
+    enter: 'Enter',
+    escape: 'Esc',
   },
   ariaLabels: {
     // 레이아웃

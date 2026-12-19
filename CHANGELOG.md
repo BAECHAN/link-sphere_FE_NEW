@@ -9,6 +9,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- `post` PC 헤더 검색에서 치는 동안 맞는 최근 검색어를 보여 주고 키보드 조작을 안내
+  <details><summary>배경·구현</summary>
+
+  헤더 검색은 한 글자라도 치면 최근 검색어 목록이 닫혀, 예전 검색어를 다시 고르려면 입력을 비워야 했다. 이제 친 글자가 들어간 최근 검색어만 걸러 보여 준다(대소문자·앞뒤 공백 무시). 거르는 중에는 "모두 지우기"를 숨긴다. 걸러진 몇 개만 보이는데 누르면 안 보이는 기록까지 지워지기 때문이다. 화살표로 목록의 줄을 고르면 입력창의 초점 테두리가 꺼지고 고른 줄이 파란 바탕으로 바뀌어, 어디로 옮겼는지 보인다. 목록 맨 아래에는 `↑↓ 이동 · ←→ 삭제 · Enter 검색 · Esc 닫기` 안내 줄이 생겼고 터치 기기에서는 숨는다. 강조 방식과 안내 문구는 실제 화면 시안을 보고 사용자가 골랐다. 함께 열림·고른 줄 상태 변경을 리듀서(`useReducer`) 하나로 모았다. 폰 검색 화면은 그대로다. 계획은 [`docs/plans/2026-12-19-navbar-search-combobox.md`](docs/plans/2026-12-19-navbar-search-combobox.md).
+  (`widgets/layout/navbar/utils/recent-search-combobox.ts`(신규), `widgets/layout/navbar/ui/NavbarSearch.tsx`, `widgets/layout/navbar/ui/RecentSearchDropdown.tsx`, `shared/config/texts.ts`, `docs/SEARCH.md`)
+
+  </details>
+
 ### Changed
 
 - `auth` 계정 화면의 이메일 인증 안내를 공용 안내 상자로 바꿈
