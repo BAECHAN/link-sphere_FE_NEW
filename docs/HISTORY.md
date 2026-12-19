@@ -1,3 +1,6 @@
+### 2026-12-19 (FE)
+- 로그인, 삭제, 공개 전환 과정에서 발생한 예외 처리 로직 보완 및 오류 수정 ([#793](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/793))
+
 ### 2026-12-19 (BE)
 - 피드 조회 로직 리팩토링을 통한 파라미터 최적화 ([#282](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/282))
 
