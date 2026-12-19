@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type MouseEvent, type ReactNode } from 'react';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
+import { http as mswHttp, HttpResponse } from 'msw';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { http } from '@/mocks/http';
 import { server } from '@/mocks/server';
@@ -18,6 +19,7 @@ import type { Account } from '@/entities/account/model/account.schema';
 import type { Post } from '@/entities/post/model/post.schema';
 import { useAlertDialogStore } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { useCopiedPostLinkStore } from '@/shared/store/copiedPostLink.store';
+import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { TEXTS } from '@/shared/config/texts';
 import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { usePostCard } from '@/widgets/post/post-card/hooks/usePostCard';
@@ -340,6 +342,35 @@ describe('usePostCard - 공개 설정 전환', () => {
       expect(result.current.card.isUpdatingVisibility).toBe(false);
     }
   );
+
+  // onConfirm은 promise를 돌려주지 않는다 - 처리되지 않은 rejection이 새면 Vitest가 이 실행을 실패로 끝낸다
+  it('전환이 실패하면 처리되지 않은 rejection 없이 끝나고 메뉴를 닫지 않는다', async () => {
+    server.use(
+      mswHttp.patch(`${API_BASE_URL}${API_ENDPOINTS.post.base}/${POST_ID}/visibility`, () =>
+        HttpResponse.json(
+          { status: 403, code: 'FORBIDDEN', message: 'fail', timestamp: '' },
+          { status: 403 }
+        )
+      )
+    );
+    const errorSpy = vi.spyOn(toast, 'error');
+    const { result } = setup();
+    const { mouseEvent } = createEvent();
+
+    act(() => {
+      result.current.card.setIsMenuOpen(true);
+    });
+    act(() => {
+      result.current.card.handleToggleVisibility(mouseEvent);
+    });
+    act(() => {
+      lastDialog().onConfirm?.();
+    });
+
+    await waitFor(() => expect(errorSpy).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(result.current.card.isUpdatingVisibility).toBe(false));
+    expect(result.current.card.isMenuOpen).toBe(true);
+  });
 });
 
 describe('usePostCard - 링크 복사', () => {
