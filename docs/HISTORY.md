@@ -1,4 +1,7 @@
 ### 2026-12-19 (FE)
+- 확인 이슈 검사 로직 개선: "모두 통과" 상태가 정상적으로 통과 처리되도록 수정 ([#794](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/794))
+
+### 2026-12-19 (FE)
 - 로그인, 삭제, 공개 전환 과정에서 발생한 예외 처리 로직 보완 및 오류 수정 ([#793](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/793))
 
 ### 2026-12-19 (BE)
