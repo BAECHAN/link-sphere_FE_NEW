@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { XIcon } from 'lucide-react';
 import { Button } from '@baechan/ui/atoms/button';
+import { Kbd } from '@baechan/ui/atoms/kbd';
 import { TEXTS } from '@/shared/config/texts';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 
@@ -19,7 +20,10 @@ export function getRecentSearchCellId(row: number, col: number): string {
 }
 
 interface RecentSearchDropdownProps {
+  /** 보여 줄 검색어 - NavbarSearch가 입력값으로 거른 목록이다. */
   recentSearches: string[];
+  /** "모두 지우기" 머리 줄을 보일지. 거르는 중에는 숨긴다(NavbarSearch). */
+  showClearAll: boolean;
   activeRow: number | null;
   activeCol: number;
   onSelect: (query: string) => void;
@@ -29,6 +33,7 @@ interface RecentSearchDropdownProps {
 
 export function RecentSearchDropdown({
   recentSearches,
+  showClearAll,
   activeRow,
   activeCol,
   onSelect,
@@ -51,80 +56,112 @@ export function RecentSearchDropdown({
 
   const clearRow = recentSearches.length;
 
+  // 고른 칸 강조. 입력창의 초점 링이 꺼지는 것(NavbarSearch의 data-list-focused)과 함께 "목록으로 옮겼다"를
+  // 보여 준다. 세 시안(파란 바탕·왼쪽 막대·테두리)을 실제 화면으로 비교해 사용자가 골랐다(docs/SEARCH.md §5).
+  const activeCellClass = 'bg-bg-informative-weak text-fg-neutral';
+
   return (
-    // eslint-disable-next-line jsx-a11y/interactive-supports-focus -- 초점은 늘 검색칸에 있고 고른 셀은 aria-activedescendant로 알린다
+    // 마우스로 칸을 클릭할 때 입력창의 focus가 빠지지 않게 한다. 빠지면 클릭이 완료되기 전에 input onBlur가
+    // 먼저 발생해 드롭다운이 닫히며 클릭이 유실된다. 안내 줄을 누를 때도 같다.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- 초점을 입력창에 붙잡아 두는 처리일 뿐 누를 수 있는 요소가 아니다
     <div
-      id={RECENT_SEARCH_GRID_ID}
-      role="grid"
-      aria-label={TEXTS.recentSearch.title}
-      // 마우스로 셀을 클릭할 때 입력창의 focus가 빠지지 않게 한다. 빠지면 클릭이
-      // 완료되기 전에 input onBlur가 먼저 발생해 드롭다운이 닫히며 클릭이 유실된다.
       onMouseDown={(e) => e.preventDefault()}
       className="absolute left-0 right-0 top-full z-popover mt-1 flex flex-col overflow-hidden rounded-md border bg-bg-layer-floating text-fg-neutral shadow-s3"
     >
-      {/* 헤더(모두 지우기)는 별도 스크롤 영역 밖에 있어 아래 목록을 스크롤해도 그대로 있다. */}
-      <div role="rowgroup" className="shrink-0 border-b">
-        <div role="row" className="flex items-center justify-between px-3 py-2">
-          <span className="text-group-label text-fg-neutral-muted">{TEXTS.recentSearch.title}</span>
-          <div role="gridcell" id={getRecentSearchCellId(clearRow, 0)}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              // 실제 DOM 포커스는 항상 입력창에 머문다 - 화살표 키로만 이 셀에
-              // 가상 포커스(aria-activedescendant)가 옮겨간다. Tab 순서에서는 뺀다.
-              tabIndex={-1}
-              onClick={onClearAll}
-              className={cn(
-                'h-8 px-2 text-xs text-fg-neutral-muted',
-                activeRow === clearRow && 'bg-bg-transparent-pressed text-fg-neutral'
-              )}
-            >
-              {TEXTS.recentSearch.clearAll}
-            </Button>
+      <div
+        id={RECENT_SEARCH_GRID_ID}
+        role="grid"
+        aria-label={TEXTS.recentSearch.title}
+        className="flex min-h-0 flex-col"
+      >
+        {/* 헤더(모두 지우기)는 별도 스크롤 영역 밖에 있어 아래 목록을 스크롤해도 그대로 있다. 거르는 중에는
+            줄째 뺀다 - 칸(gridcell) 없는 row는 grid 구조에 맞지 않는다. */}
+        {showClearAll && (
+          <div role="rowgroup" className="shrink-0 border-b">
+            <div role="row" className="flex items-center justify-between px-3 py-2">
+              <span className="text-group-label text-fg-neutral-muted">
+                {TEXTS.recentSearch.title}
+              </span>
+              <div role="gridcell" id={getRecentSearchCellId(clearRow, 0)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  // 실제 DOM 포커스는 항상 입력창에 머문다 - 화살표 키로만 이 셀에
+                  // 가상 포커스(aria-activedescendant)가 옮겨간다. Tab 순서에서는 뺀다.
+                  tabIndex={-1}
+                  onClick={onClearAll}
+                  className={cn(
+                    'h-8 px-2 text-xs text-fg-neutral-muted',
+                    activeRow === clearRow && activeCellClass
+                  )}
+                >
+                  {TEXTS.recentSearch.clearAll}
+                </Button>
+              </div>
+            </div>
           </div>
+        )}
+
+        <div role="rowgroup" className="max-h-[190px] overflow-y-auto">
+          {recentSearches.map((query, row) => (
+            <div key={query} role="row" className="flex items-center gap-1">
+              <div role="gridcell" id={getRecentSearchCellId(row, 0)} className="min-w-0 flex-1">
+                <Button
+                  type="button"
+                  variant="none"
+                  tabIndex={-1}
+                  onClick={() => onSelect(query)}
+                  className={cn(
+                    'h-auto w-full justify-start truncate rounded-none px-3 py-2 text-left text-sm font-normal hover:bg-bg-transparent-pressed hover:text-fg-neutral',
+                    activeRow === row && activeCol === 0 && activeCellClass
+                  )}
+                >
+                  <span className="truncate">{query}</span>
+                </Button>
+              </div>
+              <div role="gridcell" id={getRecentSearchCellId(row, 1)} className="shrink-0 pr-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  tabIndex={-1}
+                  onClick={() => onRemove(query)}
+                  aria-label={TEXTS.recentSearch.removeItem}
+                  className={cn(
+                    'text-fg-neutral-muted',
+                    activeRow === row && activeCol === 1 && activeCellClass
+                  )}
+                >
+                  <XIcon className="size-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-
-      <div role="rowgroup" className="max-h-[190px] overflow-y-auto">
-        {recentSearches.map((query, row) => (
-          <div key={query} role="row" className="flex items-center gap-1">
-            <div role="gridcell" id={getRecentSearchCellId(row, 0)} className="min-w-0 flex-1">
-              <Button
-                type="button"
-                variant="none"
-                tabIndex={-1}
-                onClick={() => onSelect(query)}
-                className={cn(
-                  'h-auto w-full justify-start truncate rounded-none px-3 py-2 text-left text-sm font-normal hover:bg-bg-transparent-pressed hover:text-fg-neutral',
-                  activeRow === row &&
-                    activeCol === 0 &&
-                    'bg-bg-transparent-pressed text-fg-neutral'
-                )}
-              >
-                <span className="truncate">{query}</span>
-              </Button>
-            </div>
-            <div role="gridcell" id={getRecentSearchCellId(row, 1)} className="shrink-0 pr-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                tabIndex={-1}
-                onClick={() => onRemove(query)}
-                aria-label={TEXTS.recentSearch.removeItem}
-                className={cn(
-                  'text-fg-neutral-muted',
-                  activeRow === row &&
-                    activeCol === 1 &&
-                    'bg-bg-transparent-pressed text-fg-neutral'
-                )}
-              >
-                <XIcon className="size-4" />
-              </Button>
-            </div>
-          </div>
-        ))}
+      {/* 키보드 단축키 안내. 화면 읽기 프로그램 사용자는 grid 역할과 aria-activedescendant로 위치를 이미 들으니
+          감춘다. 키보드가 없는 터치 기기에서는 숨긴다(입력창의 "/" 표시와 같은 기준). */}
+      <div
+        aria-hidden="true"
+        className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t px-3 py-2 text-xs text-fg-neutral-muted pointer-coarse:hidden"
+      >
+        <span className="inline-flex items-center gap-1">
+          <Kbd>{TEXTS.shortcuts.arrowUpDown}</Kbd>
+          {TEXTS.recentSearch.keyboardHint.move}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Kbd>{TEXTS.shortcuts.arrowLeftRight}</Kbd>
+          {TEXTS.recentSearch.keyboardHint.remove}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Kbd>{TEXTS.shortcuts.enter}</Kbd>
+          {TEXTS.recentSearch.keyboardHint.search}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Kbd>{TEXTS.shortcuts.escape}</Kbd>
+          {TEXTS.recentSearch.keyboardHint.close}
+        </span>
       </div>
     </div>
   );

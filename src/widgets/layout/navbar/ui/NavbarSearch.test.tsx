@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { renderWithProviders, userEvent } from '@/test/utils';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TEXTS } from '@/shared/config/texts';
@@ -313,6 +313,82 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
     expect(screen.getByRole('grid')).toBeInTheDocument();
   });
 
+  it('글자를 치면 그 글자가 들어간 최근 검색어만 보이고 "모두 지우기"는 숨는다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbarSearch('/post', { recentSearches: ['리액트 훅', 'React Query', '타입스크립트'] });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    await user.type(input, '훅');
+
+    const grid = screen.getByRole('grid');
+
+    expect(within(grid).getByRole('button', { name: '리액트 훅' })).toBeInTheDocument();
+    expect(within(grid).queryByRole('button', { name: '타입스크립트' })).not.toBeInTheDocument();
+    expect(
+      within(grid).queryByRole('button', { name: TEXTS.recentSearch.clearAll })
+    ).not.toBeInTheDocument();
+  });
+
+  it('거를 때 대소문자를 가리지 않는다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbarSearch('/post', { recentSearches: ['React Query', '타입스크립트'] });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    await user.type(input, 'react');
+
+    expect(
+      within(screen.getByRole('grid')).getByRole('button', { name: 'React Query' })
+    ).toBeInTheDocument();
+  });
+
+  it('입력값이 있는 채 ↓로 열면 거른 목록의 첫 검색어를 고르고 Enter로 그것을 검색한다', async () => {
+    const user = userEvent.setup();
+    const { onAddRecentSearch } = renderNavbarSearch('/post?q=훅', {
+      recentSearches: ['타입스크립트', '리액트 훅'],
+    });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    await user.keyboard('{Escape}{ArrowDown}');
+
+    expect(input).toHaveAttribute('aria-activedescendant', 'navbar-recent-search-cell-0-0');
+
+    await user.keyboard('{Enter}');
+
+    expect(onAddRecentSearch).toHaveBeenCalledWith('리액트 훅');
+  });
+
+  it('거르는 중 첫 검색어에서 ↑를 누르면 입력창으로 나간다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbarSearch('/post', { recentSearches: ['리액트', '리덕스'] });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    await user.type(input, '리');
+    await user.keyboard('{ArrowDown}{ArrowUp}');
+
+    expect(screen.getByRole('grid')).toBeInTheDocument();
+    expect(input).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  it('거른 목록을 보여 주므로 입력창에 aria-autocomplete="list"를 둔다', () => {
+    renderNavbarSearch('/post');
+
+    expect(screen.getByPlaceholderText(TEXTS.placeholders.postSearch)).toHaveAttribute(
+      'aria-autocomplete',
+      'list'
+    );
+  });
+
   it('ESC 1단계 — 열려 있을 때 ESC는 닫기만 하고 입력값을 보존한다', async () => {
     const user = userEvent.setup();
 
@@ -345,6 +421,44 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
     expect(input).toHaveValue('');
     expect(screen.queryByRole('grid')).not.toBeInTheDocument();
     expect(screen.getByTestId('location-search')).toHaveTextContent('q=리액트');
+  });
+
+  it('ESC 2단계 — 맞는 최근 검색어가 없어 닫혀 있을 때도 입력만 비우고 다시 열리지 않는다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbarSearch('/post', { recentSearches: ['리액트'] });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    await user.type(input, '없는말');
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+
+    expect(input).toHaveValue('');
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+  });
+
+  it('최근 검색어가 없을 때 초점을 받은 뒤 다른 탭에서 검색어가 생겨도 저절로 열리지 않는다', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderNavbarSearch('/post', { recentSearches: [] });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    // useAppLocalStorage가 다른 탭의 storage 이벤트로 목록을 바꾸는 경우와 같다
+    rerender(
+      <NavbarSearch
+        recentSearches={['리액트']}
+        onAddRecentSearch={vi.fn()}
+        onRemoveRecentSearch={vi.fn()}
+        onClearRecentSearches={vi.fn()}
+      />
+    );
+
+    expect(input).toHaveFocus();
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
   });
 
   it('행을 클릭하면 즉시 검색되고 드롭다운이 닫힌다', async () => {
@@ -469,6 +583,40 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
     await user.keyboard('{Enter}');
 
     expect(screen.getByTestId('location-search')).toHaveTextContent(encodeURIComponent('리액트'));
+  });
+
+  it('화살표로 목록의 칸을 고르면 시각 초점이 목록으로 가고(data-list-focused), 입력창으로 돌아오면 빠진다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbarSearch('/post', { recentSearches: ['리액트', '타입스크립트'] });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    expect(input).not.toHaveAttribute('data-list-focused');
+
+    await user.keyboard('{ArrowDown}');
+    expect(input).toHaveAttribute('data-list-focused');
+
+    // 첫 검색어 → "모두 지우기" → 입력창
+    await user.keyboard('{ArrowUp}{ArrowUp}');
+    expect(input).not.toHaveAttribute('data-list-focused');
+  });
+
+  it('목록 아래에 키보드 단축키 안내가 보이고, 화면 읽기 프로그램에는 감춘다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbarSearch('/post', { recentSearches: ['리액트'] });
+
+    await user.click(screen.getByPlaceholderText(TEXTS.placeholders.postSearch));
+
+    const hint = screen.getByText(TEXTS.recentSearch.keyboardHint.move).closest('[aria-hidden]');
+
+    expect(hint).toHaveAttribute('aria-hidden', 'true');
+    expect(hint).toHaveTextContent(TEXTS.shortcuts.arrowUpDown);
+    expect(hint).toHaveTextContent(TEXTS.shortcuts.arrowLeftRight);
+    expect(hint).toHaveTextContent(TEXTS.shortcuts.enter);
+    expect(hint).toHaveTextContent(TEXTS.shortcuts.escape);
   });
 
   it('"모두 지우기"에서 ↑로 도달해 Enter를 누르면 전체 삭제된다', async () => {

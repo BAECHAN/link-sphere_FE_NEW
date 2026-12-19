@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-17 (§18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-19 (§29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -2318,3 +2318,45 @@ return useMutation({
 
 **자료의 한계.** 대부분 서버 간 API·SDK 자료이고 브라우저 화면 상황은 아니다. 사용성 연구와 Slack·Discord의 내부 동작은 찾지 못했다.
 횟수·문구·화면 처리는 위 자료를 참고한 우리 판단이다.
+
+## 29. 상태와 로직을 어디에 둘까 — 부품 나누기·리듀서·커스텀 훅
+
+**언제 읽나.** 입력창 + 팝업 목록처럼 상태가 여럿 얽힌 UI를 만들 때, 그리고 "한 파일로 합칠까, 훅으로 뺄까"가 헷갈릴 때다.
+2026-12-19 헤더 검색 최근 검색어 작업에서 정했다(경위·비교는 [`docs/plans/2026-12-19-navbar-search-combobox.md`](./plans/2026-12-19-navbar-search-combobox.md)).
+
+```mermaid
+flowchart TD
+  A["화면에서 역할이 다른 덩어리인가<br/>(입력칸·떠 있는 목록 등)"] -->|"예"| B["부품을 나눈다"]
+  A -->|"아니오"| C["한 부품"]
+  B --> D{"서로 얽힌 상태를<br/>여러 처리기가 함께 바꾸나"}
+  C --> D
+  D -->|"예"| E["useReducer로 전이를 모은다<br/>리듀서는 순수 함수"]
+  D -->|"아니오"| F["useState"]
+  E --> G{"이 로직을 커스텀 훅으로 뺄까"}
+  F --> G
+  G -->|"features·pages"| H["뺀다 — 레이어 규칙(§6)"]
+  G -->|"여러 곳에서 쓰거나<br/>Effect·외부 시스템을 감싼다"| I["뺀다"]
+  G -->|"그 밖"| J["컴포넌트에 둔다"]
+```
+
+| 상황                                                                                                         | 하는 일                             | 근거                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 화면에서 역할이 다른 덩어리(입력칸·팝업)                                                                     | 부품을 나눈다                       | react.dev [Thinking in React](https://react.dev/learn/thinking-in-react): _"컴포넌트는 이상적으로 한 가지만 신경 써야 한다. 커지면 더 작은 하위 컴포넌트로 나눠야 한다"_ (번역). [APG](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)도 콤보박스를 입력과 팝업 두 요소로 정의한다 |
+| 서로 얽힌 상태를 여러 처리기가 함께 바꾼다                                                                   | `useReducer`로 전이를 모은다        | react.dev [Extracting State Logic into a Reducer](https://react.dev/learn/extracting-state-logic-into-a-reducer): _"여러 이벤트 처리기에 흩어진 상태 업데이트가 많은 컴포넌트는 감당하기 어려워질 수 있다"_ (번역)                                                                     |
+| 다른 값에서 계산할 수 있는 값(거른 목록 등)                                                                  | 상태로 두지 않고 렌더 중에 계산한다 | react.dev [Choosing the State Structure](https://react.dev/learn/choosing-the-state-structure) "Avoid redundant state"                                                                                                                                                                 |
+| 같은 로직을 여러 곳에서 쓰거나, Effect·외부 시스템(브라우저 API·구독·타이머·localStorage·서버 요청)을 감싼다 | 커스텀 훅으로 뺀다                  | react.dev [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks) "When to use custom Hooks": _"자잘하게 겹치는 코드마다 커스텀 훅을 뽑을 필요는 없다"_ (번역), Effect를 쓸 때마다 훅으로 감쌀지 생각해 보라고 한다                                 |
+| features·pages의 로직                                                                                        | `hooks/`에 둔다(위 기준과 상관없이) | 이 레포의 레이어 규칙(§6, `custom-query-rules/no-entity-query-import-outside-hooks`)                                                                                                                                                                                                   |
+
+- **리듀서 쓰는 법.** 액션 하나는 사용자 동작 하나다(react.dev _"각 액션은 사용자 상호작용 하나를 나타낸다"_ (번역)). 리듀서는 순수 함수라
+  검색 제출·주소 바꾸기 같은 부수 효과는 컴포넌트 처리기에 남기고, 상태 변경만 `dispatch`한다. 파일은 슬라이스의 `utils/`에 케밥 이름으로
+  두고 단위 테스트를 옆에 둔다(선례: [`recent-search-combobox.ts`](../src/widgets/layout/navbar/utils/recent-search-combobox.ts)의
+  `recentSearchComboboxReducer`, `NavbarSearch.tsx`가 `useReducer`로 부른다).
+- **React Spectrum은 왜 다 나누나.** 상태 훅·동작 훅·화면으로 나누는 이유를 _"디자인 시스템 사이에서 동작을 다시 쓰기 위해"_ (번역,
+  [Architecture](https://react-spectrum.adobe.com/architecture))라고 쓴다. 여러 곳에서 다시
+  쓰는 라이브러리의 기준이라, 한 곳에서만 쓰는 앱 위젯에는 그대로 옮기지 않는다. 공용 UI 패키지(`packages/ui`)의 도구 훅
+  (`useMergedRef` 등)은 다시 쓰라고 만든 것이라 지금 한 곳에서만 써도 훅으로 둔다.
+- **리듀서는 취향의 문제이기도 하다.** react.dev도 _"리듀서를 좋아하는 사람도 있고 아닌 사람도 있다. 괜찮다. 취향의 문제다"_ (번역)라고
+  쓴다. 상태가 두세 개라도 서로 독립이거나 바꾸는 처리기가 한두 곳이면 `useState`로 충분하다.
+- **2026-12-19 점검.** 이 기준으로 `src/`·`packages/ui/src` 전체를 훑었다(탐색 에이전트 + 후보 직접 확인). 리듀서 후보는 위 선례 하나였고,
+  다른 곳은 상태가 서로 독립이거나 처리기가 두 곳 이하였다. 한 곳에서만 쓰는 훅은 모두 Effect·라우터·React Query·localStorage를 감싸거나
+  (예: `useMobileFolderList.ts`의 `useCreateFolderCard`는 폴더 생성 요청을 감싼다) 다시 쓰라고 만든 도구라, 옮길 곳은 없었다.
