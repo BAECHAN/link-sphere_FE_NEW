@@ -127,6 +127,62 @@ describe('recentSearchComboboxReducer', () => {
       })
     ).toEqual(open(null));
   });
+
+  it('가운데 검색어에서 ↑는 바로 위 검색어로 간다', () => {
+    expect(
+      recentSearchComboboxReducer(open(2), {
+        type: 'arrowUpPressed',
+        itemCount: 3,
+        hasClearRow: true,
+      })
+    ).toEqual(open(1));
+  });
+
+  it('닫힌 상태의 ↑는 목록을 열지 않는다', () => {
+    const next = recentSearchComboboxReducer(INITIAL_RECENT_SEARCH_COMBOBOX_STATE, {
+      type: 'arrowUpPressed',
+      itemCount: 2,
+      hasClearRow: true,
+    });
+
+    expect(next).toEqual(INITIAL_RECENT_SEARCH_COMBOBOX_STATE);
+  });
+
+  it('←는 삭제 칸에서 검색어 칸으로 돌아온다', () => {
+    expect(
+      recentSearchComboboxReducer(open(0, 1), {
+        type: 'arrowLeftPressed',
+        itemCount: 2,
+        hasClearRow: true,
+      })
+    ).toEqual(open(0, 0));
+  });
+
+  it('고른 줄이 없으면 →로 칸이 바뀌지 않는다', () => {
+    expect(
+      recentSearchComboboxReducer(open(null), {
+        type: 'arrowRightPressed',
+        itemCount: 2,
+        hasClearRow: true,
+      })
+    ).toEqual(open(null));
+  });
+
+  it('키보드로 하나 남은 검색어를 지우면 고른 줄이 없어진다', () => {
+    const next = recentSearchComboboxReducer(open(0, 1), {
+      type: 'removedViaKeyboard',
+      row: 0,
+      itemCount: 1,
+    });
+
+    expect(next.activeRow).toBeNull();
+  });
+
+  it('초점을 잃으면 닫고 고른 줄을 비운다', () => {
+    expect(recentSearchComboboxReducer(open(1), { type: 'blurred' })).toEqual(
+      INITIAL_RECENT_SEARCH_COMBOBOX_STATE
+    );
+  });
 });
 
 describe('filterRecentSearches', () => {
