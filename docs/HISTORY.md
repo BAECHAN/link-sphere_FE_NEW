@@ -1,3 +1,6 @@
+### 2026-12-19 (BE)
+- 북마크 목록 조회 로직 내 반복문 제거 및 필터링 최적화 ([#278](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/278))
+
 ### 2026-12-19 (FE)
 - 공용 UI 패키지 1.3.0 업데이트 및 배포 ([#779](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/779))
 
