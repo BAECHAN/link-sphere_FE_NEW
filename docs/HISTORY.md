@@ -1,4 +1,7 @@
 ### 2026-12-19 (FE)
+- 개발 도구 업데이트를 통한 glob 보안 취약점 해결 ([#785](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/785))
+
+### 2026-12-19 (FE)
 - 북마크 폴더 검색 UI 개선 및 신규 폴더 생성 기능 통합 ([#783](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/783))
 
 ### 2026-12-19 (BE)
