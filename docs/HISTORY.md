@@ -1,3 +1,8 @@
+### 2026-12-19 (BE)
+- 댓글 조회 로직 리팩토링 및 책임 분리
+로그:
+- refactor(comment): 내 댓글 목록 조회를 MyCommentFinder로 옮김 ([#280](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/280))
+
 ### 2026-12-19 (FE)
 - 개발 도구 업데이트를 통한 glob 보안 취약점 해결 ([#785](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/785))
 
