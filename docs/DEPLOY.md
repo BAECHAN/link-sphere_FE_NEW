@@ -1154,16 +1154,26 @@ React 엘리먼트를 직접 조립) 이 룰이 막아주던 실질 위험이 �
 aws wafv2 get-web-acl --scope CLOUDFRONT --region us-east-1 \
   --name CreatedByCloudFront-bcd729fb --id 16fc99ed-1f67-4dec-9951-04806ce95699
 
-# 검증 1: 8KB 이내는 통과(401 = 인증만 실패, Lambda 도달), 초과는 403(WAF 차단)
+# 로그인하지 않은 요청이라 데이터는 바뀌지 않는다. 본문 해시를 빼면 WAF를 통과해도 OAC 서명 검사가 403(JSON)으로
+# 거절한다(위 "CloudFront Origin Access Control (OAC)"). WAF가 막은 403은 text/html이다.
 URL="https://linksphere.click/api/post/00000000-0000-0000-0000-000000000000/comment"
-BODY=$(python3 -c "import json;print(json.dumps({'content':'가'*2000,'images':[]},ensure_ascii=False))")
-curl -sS -o /dev/null -w '%{http_code}\n' -X POST "$URL" -H 'Content-Type: application/json' --data-binary "$BODY"
-# 기대: 401
+waf_check() {
+  HASH=$(printf '%s' "$1" | shasum -a 256 | cut -d' ' -f1)
+  curl -sS -o /dev/null -w '%{http_code} %{content_type}\n' -X POST "$URL" \
+    -H 'Content-Type: application/json' -H "x-amz-content-sha256: $HASH" --data-binary "$1"
+}
 
-# 검증 2: XSS 오탐 완화 확인 - 아래는 이제 401(통과)이어야 한다
-BODY2=$(python3 -c "import json;print(json.dumps({'content':'React에서 <Button onClick={x}>를 씁니다','images':[]},ensure_ascii=False))")
-curl -sS -o /dev/null -w '%{http_code}\n' -X POST "$URL" -H 'Content-Type: application/json' --data-binary "$BODY2"
-# 기대: 401 (Count로 내리기 전에는 403이었다)
+# 검증 1: 8KB 이내(6,029바이트)는 통과 - 기대: 401 application/json (인증만 실패, Lambda 도달)
+BODY=$(python3 -c "import json;print(json.dumps({'content':'가'*2000,'images':[]},ensure_ascii=False))")
+waf_check "$BODY"
+
+# 검증 2: 8KB 초과(8,429바이트)는 WAF 차단 - 기대: 403 text/html
+BODY=$(python3 -c "import json;print(json.dumps({'content':'가'*2800,'images':[]},ensure_ascii=False))")
+waf_check "$BODY"
+
+# 검증 3: XSS 오탐 완화 확인 - 기대: 401 application/json (Count로 내리기 전에는 403이었다)
+BODY=$(python3 -c "import json;print(json.dumps({'content':'React에서 <Button onClick={x}>를 씁니다','images':[]},ensure_ascii=False))")
+waf_check "$BODY"
 ```
 
 **되돌리려면**(재발 시): `AWS-AWSManagedRulesCommonRuleSet`의
