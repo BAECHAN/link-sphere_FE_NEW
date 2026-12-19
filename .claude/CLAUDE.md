@@ -40,25 +40,17 @@
 
 ### 계획과 PR 본문
 
-- **계획 파일** — plan mode로 세운 계획은 `docs/plans/<YYYY-MM-DD>-<slug>.md`로 구현 코드와 같은 PR에 커밋한다. plan mode를
-  거치지 않은 사소한 즉시 구현에는 적용하지 않는다. 섹션 구조는 `plan-doc-structure` skill.
-- **대조** — PR을 열기 전에 `plan-verifier`(사용자 범위 에이전트, 정본은 `~/project/claude-base/agents/plan-verifier.md`)에
-  계획 파일·diff 파일·대화 요약 파일의 경로를 넘긴다. 이 에이전트는 도구가 Read·Grep·Glob뿐이라 `git diff origin/main...HEAD`를
-  스크래치패드 파일로 떨궈 넘기고, 대화 요약은 `node ~/project/claude-base/scripts/session-digest.mjs --out <스크래치패드 파일>`로
-  만든다(대화가 그대로 들어 있어 커밋하지 않는다). 쓸 수 없으면 general-purpose에 맡긴다 — 내장 Explore·Plan은 CLAUDE.md를
-  로드하지 않는다([sub-agents 문서](https://code.claude.com/docs/en/sub-agents)). 평가 방법과 결과는
-  `.claude/workflows/plan-verifier-eval.js`와 claude-base `docs/METRICS.md` "실험: 계획 대조 에이전트 평가".
-- **PR 본문 `## 계획 대비 구현`** — 대조 결과를 계획 항목별로 "구현됨(파일:줄)/이탈(이유)/미구현"으로 정리하고
-  `docs/plans/`의 해당 파일을 링크한다(원문을 PR 본문에 다시 붙이지 않는다). 포맷팅·린트 수정처럼 구현 중 필요했던 세부
-  조정은 이탈이 아니다. 계획에 명시된 설계 결정이 다르게 구현된 경우만 이탈이다.
+- **공통 절차** — 계획 파일 위치, `plan-verifier` 대조(diff·대화 요약 파일 넘기기), PR 본문 `## 계획 대비 구현`, 구현 결과
+  블록 운영은 사용자 범위 `plan-pr-procedure` skill, 계획의 섹션 구조와 결과 블록 형식은 `plan-doc-structure` skill이 정본이다
+  (`~/project/claude-base/skills/`, 2026-12-19에 이 절에서 옮김). 아래는 이 레포가 더하는 것이다.
+- **대조 평가** — `plan-verifier`의 평가 방법과 결과는 `.claude/workflows/plan-verifier-eval.js`와 claude-base `docs/METRICS.md`
+  "실험: 계획 대조 에이전트 평가".
 - **계획에 없던 변경의 승인** — 같은 절에 `계획에 없던 변경 | 판정 | 이유·승인` 표를 둔다(이탈도 한 행씩, 없으면
   `계획에 없던 변경: 없음` 한 줄). 판정은 필수(이유)·보강(테스트·문서만)·승인됨(`대화 MM-DD HH:MM`)·승인 없음이고,
   plan-verifier가 낸 판정을 쓴다. 승인 없음은 승인받거나 분리하거나 되돌린 뒤 행을 고친다. 남아 있으면 필수 체크 `pr-body`가
   실패한다. 구현 중 발견을 언제 멈추고 묻는지는 공통 지침 "계획"(규칙·근거: `docs/PR-BODY-CHECK.md` §5.3).
-- **구현 결과 블록** — `docs/plans/*.md`는 커밋된 뒤 H1 바로 아래 `구현 결과` 블록(`plan-result:start`~`end`)만 고친다.
-  plan-verifier가 낸 초안을 같은 PR에서 붙이고, `파일:줄` 근거는 PR 본문에만 둔다. 다른 계획이 뒤집으면 그 PR에서 이 블록에
-  `대체됨: <새 계획>(#PR)`을 덧붙인다. CI(`ci.yml` "docs/plans 불변성 확인")가 블록과 빈 줄을 뺀 나머지의 수정, 계획 파일의
-  삭제·개명을 막는다. 블록 형식은 `plan-doc-structure` skill.
+- **구현 결과 블록의 검사** — CI(`ci.yml` "docs/plans 불변성 확인")가 블록과 빈 줄을 뺀 나머지의 수정, 계획 파일의
+  삭제·개명을 막는다.
 - **PR 본문 `## 의도 대비 결과`** — plan mode를 거치지 않은 작업은 원래 요청과 의도를 항목별로 적고, 한 일·결과와 증거·판정
   ("됐음"/"이탈(이유)"/"아직 모름(언제 어떻게 확인하나)")을 단다. 리뷰나 후속 요청으로 바뀌었으면 병합 전에 본문을 PR 전체
   기준으로 다시 쓰고, 병합 뒤에 확인할 약속은 GitHub 이슈로 열어 링크한다. 그 약속이 사람이 직접 해 봐야 하는 확인이면
@@ -226,7 +218,9 @@ const handleCreateAndSelect = async () => {
 
 코드 수정은 워크트리에서만 하고 메인 체크아웃에서는 스테이징하지 않는다. 이 규칙은 공통 지침 "안전·권한"과 가드 훅
 (`~/project/claude-base/hooks/`의 edit-guard·bash-guard, 레포별 사실은 `.claude/repo-policy.json`)이 맡는다 — 막히면 안내하는
-명령으로 바꾸고 우회하지 않는다. 아래는 이 레포의 사실이다.
+명령으로 바꾸고 우회하지 않는다. 만들기 전 확인(미푸시 커밋, `git worktree list`·`prune`), 병합·배포 뒤 정리, `ExitWorktree(remove)`가
+거부될 때의 수동 정리(세 조건, `EnterWorktree({ path })` 재진입)는 사용자 범위 `worktree-procedure` skill이 정본이다
+(2026-12-19에 이 절에서 옮김). 아래는 이 레포의 사실이다.
 
 - **Never** 워크트리 진입 후 부트스트랩 생략 → gitignore된 `.env`는 루트의 `.worktreeinclude`가 맡는다. `EnterWorktree`가 워크트리를
   만들 때 Claude Code가 메인 체크아웃의 `.env`를 복사한다([worktrees 문서](https://code.claude.com/docs/en/worktrees)). 진입 직후 반드시 실행:
@@ -239,24 +233,6 @@ const handleCreateAndSelect = async () => {
 - **Never** 여러 워크트리에서 동시에 `pnpm dev` → 포트(31119)는 `strictPort` 미설정이라 겹치면
   다음 빈 포트로 조용히 넘어가 헷갈리고, BE가 보는 DB(원격 Postgres)는 워크트리로 격리되지
   않는다. dev 서버는 한 번에 한 워크트리에서만 띄운다
-- **Never** `EnterWorktree` 기본값(`fresh` = `origin/main` 기준)을 확인 없이 사용 → 작업 시작 전 `git log origin/main..main`으로
-  미푸시 커밋이 있는지 먼저 확인한다
-- **Never** 병합·배포까지 확인된 워크트리를 남겨 두지 않는다 → 병합과 그 병합으로 도는 배포 성공까지 확인했으면(배포가
-  트리거되지 않는 변경이면 병합 확인까지) `ExitWorktree(action: "remove")`로 워크트리와 로컬 브랜치를 지운다. 배포가 실패하면
-  원인을 다 볼 때까지 남기고, 병합 전에 세션을 떠날 때는 `ExitWorktree(action: "keep")`으로 나온다. `ExitWorktree(remove)`가
-  거부되면 손으로 지우되, squash 병합이라 `git branch -d`가 안 되므로 먼저 ① `gh pr view <번호> --json state,headRefOid`가
-  `MERGED`이고 ② `headRefOid`가 `git -C <경로> rev-parse HEAD`와 같고 ③ `git -C <경로> status --porcelain`이 비어 있는지 확인한 뒤
-  `git worktree remove <경로>`(`--force` 없이) + `git branch -D <브랜치>`. 새 워크트리를 만들기 전 `git worktree list`로 목록을 훑고,
-  디렉토리는 있는데 목록엔 없는 경우(비정상 종료로 등록이 깨진 경우)만 `git worktree prune`으로 정리한다
-- **Never** `EnterWorktree({ path })`로 재진입한 워크트리를 `ExitWorktree(remove)`가 지워줄
-  거라 가정한다 → 한 세션 안에서 `EnterWorktree({ name })`으로 만든 뒤 `action: "keep"`으로
-  나왔다가, 나중에 같은 세션에서 `EnterWorktree({ path })`로 그 워크트리에 다시 들어가면
-  harness가 더 이상 이 세션을 owner로 인식하지 않아 `ExitWorktree(remove)`가 거부한다
-  (2026-09-27 실제 발견, 에러 메시지: "This session is not the owner of the worktree..."). 이
-  경우 `ExitWorktree(action: "keep")`으로 원래 디렉토리로 돌아온 뒤, 루트에서 위 규칙의 ①②③을
-  확인하고 수동 정리한다. 이전에 쓰던 `git diff origin/main -- <경로>` 확인은 워크트리 경로가 git
-  추적 대상이 아니라 항상 비어 나와 병합 여부를 가려내지 못했다(2026-10-14 발견) — 그래서
-  `--force`와 함께 쓰지 않는다
 - **Never** `eslint.config.js`의 ignore 패턴을 루트 상대 경로로만 작성 →
   `.claude/worktrees/`처럼 중첩된 경로가 새서 워크트리 안 빌드 산출물(`dist/`)이 그대로
   검사 대상에 걸린다. `.gitignore`에 있어도 ESLint는 자동으로 읽지 않으므로
@@ -646,6 +622,9 @@ node "$FP/query.mjs" overview           # 전체 한눈에
 각 절 본문에도 "그 skill을 먼저 읽는다"는 문장이 있다 — 이 표는 한눈에 보는
 인덱스일 뿐, 언제 읽는지의 정본은 각 skill 파일 자신이다.
 
+계획 문서 구조·계획과 PR 절차·CHANGELOG 공통 형식·워크트리 절차는 레포가 아니라 사용자 범위 skill(`plan-doc-structure`,
+`plan-pr-procedure`, `changelog-format`, `worktree-procedure`)에 있다(2026-12-19, 정본 `~/project/claude-base/skills/`).
+
 | 스킬                   | 언제 읽는가                                                                                                             |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `design-tokens`        | 색상/배경/테두리·텍스트 크기·커서·다크모드·반경 클래스를 정할 때                                                        |
@@ -654,7 +633,6 @@ node "$FP/query.mjs" overview           # 전체 한눈에
 | `texts-conventions`    | `TEXTS.*`에 새 키를 추가하거나 성공 토스트 필요 여부를 판단할 때                                                        |
 | `changelog-release`    | feat/fix/perf 커밋 시, `CHANGELOG.md` 작성·릴리즈 시점                                                                  |
 | `browser-verification` | 커밋 전 UI 동작을 브라우저로 직접 확인해야 할 때                                                                        |
-| `plan-doc-structure`   | plan mode Final Plan 작성 시 섹션 구조를 정할 때                                                                        |
 
 ### agent-skills 플러그인
 
@@ -697,10 +675,10 @@ node "$FP/query.mjs" overview           # 전체 한눈에
 
 레포 루트 `CHANGELOG.md`로 변경 이력을 관리한다(Keep a Changelog + SemVer, 한글 작성).
 `feat`/`fix`/`perf`/동작이 바뀌는 `refactor` 커밋 시 같은 커밋에 `[Unreleased]` 섹션 항목
-추가를 포함한다. 항목 포맷(요약 줄 72자·`<details>` 블록 규칙)과 릴리즈 시점 절차(버전
-승격, 태그 자동화)는 `changelog-release` skill(`.claude/skills/changelog-release/SKILL.md`)에
-있다 — CHANGELOG를 쓰거나 버전을 릴리즈할 때 그 skill을 먼저 읽는다(2026-09-09, CLAUDE.md
-길이 감사 후 이 절을 분리했다).
+추가를 포함한다. 공통 형식(요약 줄 72자·`<details>` 블록 규칙, 버전 승격)은 사용자 범위 `changelog-format` skill에,
+이 레포가 더하는 규칙(스코프, `Notes`·`Tests`·`Security` 섹션, PR 링크, 되돌린 PR 처리)과 릴리즈 절차(태그 자동화)는
+`changelog-release` skill(`.claude/skills/changelog-release/SKILL.md`)에 있다 — CHANGELOG를 쓰거나 버전을 릴리즈할 때 두
+skill을 먼저 읽는다(2026-09-09, CLAUDE.md 길이 감사 후 이 절을 분리했다. 공통 형식은 2026-12-19에 사용자 범위로 옮겼다).
 
 공용 UI 패키지(`packages/ui`)는 버전과 이력이 따로다(2026-12-15). 패키지를 고친 PR에는 changeset 파일(`pnpm changeset add`,
 쓰는 사람에게 닿지 않는 변경이면 `--empty`)을 함께 커밋한다. 빠지면 CI "공용 UI changeset 확인"이 실패한다. 패키지의 `version`과

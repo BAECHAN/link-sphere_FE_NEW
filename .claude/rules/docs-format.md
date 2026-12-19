@@ -51,8 +51,8 @@ _"문서는 대체로 하나의 목적만 갖고, 그 목적에 충실해야 한
   문서 내부 순서"를 따르지 않는다.
 - **보관**(archive) — 더 이상 갱신하지 않는 과거 기록. 현재 해당 문서 없음.
 - **작업 계획**(`docs/plans/<YYYY-MM-DD>-<slug>.md`) — plan mode로 세운 계획의 스냅샷. 커밋된 뒤에는 H1 아래 `구현 결과`
-  블록만 고친다(절차는 `.claude/CLAUDE.md` "계획과 PR 본문"). 섹션 구조 표준은 `plan-doc-structure`
-  skill(`.claude/skills/plan-doc-structure/SKILL.md`) 참고.
+  블록만 고친다(절차는 사용자 범위 `plan-pr-procedure` skill과 `.claude/CLAUDE.md` "계획과 PR 본문"). 섹션 구조 표준은
+  사용자 범위 `plan-doc-structure` skill(`~/project/claude-base/skills/plan-doc-structure/SKILL.md`) 참고.
 
 아래에는 "아키텍처 패턴"이 별도 항목으로 있었으나, 이건 **문서 종류가 아니라
 `FE-ARCHITECTURE.md` 안의 섹션 단위**라 위 분류에서 제외했다 — 여러 기능이 재사용하는
