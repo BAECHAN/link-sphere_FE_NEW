@@ -19,6 +19,14 @@
 
   </details>
 
+- `shared` 댓글 이미지를 확대한 뒤 한 손가락으로 옮길 수 없던 문제
+  <details><summary>배경·구현</summary>
+
+  댓글 이미지 창에서 두 손가락으로 벌리면 브라우저가 화면 전체를 확대했고, 그다음 한 손가락으로 끌면 움직이지 않았다. 창의 배경 스크롤 잠금(Radix Dialog의 `RemoveScroll`)이 두 손가락 동작만 통과시키고 한 손가락 이동은 막아서다. 데스크톱에서 트랙패드로 확대한 뒤 두 손가락으로 옮기는 것도 같은 이유로 막혔다. 이제 창 안에서 이미지만 확대한다. 두 손가락으로 벌리거나 두 번 탭하면 커지고, 한 손가락으로 끌면 옮겨진다. 데스크톱은 ctrl+휠·트랙패드 핀치·더블클릭으로 확대하고, 끌거나 휠을 굴려 옮긴다. 이미지를 눌러도 창이 닫히지 않는다(닫기는 바탕·닫기 버튼·Esc·뒤로가기). 사진 보기 라이브러리 세 곳(PhotoSwipe·yet-another-react-lightbox·Fancybox)의 기본 동작을 견줘 정했다. 창이 열려 있는 동안에는 맨 위로 버튼도 숨긴다. 네이버 앱에서 창 위로 버튼이 보였다는 제보가 있었고, 그 원인은 확인하지 못했다. 계획은 [`docs/plans/2026-12-19-image-viewer-zoom.md`](docs/plans/2026-12-19-image-viewer-zoom.md).
+  (`packages/ui/src/elements/dialog/image-viewer/ImageViewer.tsx`, `packages/ui/package.json`, `app/layouts/app-layout/AppLayout.tsx`, `e2e/image-viewer-zoom.spec.ts`, `e2e/image-viewer-zoom.mobile.spec.ts`, [PR #771](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/771))
+
+  </details>
+
 ### Security
 
 - `auth` 비밀번호를 연속 5번 틀리면 잠기고, 틀릴 때마다 몇 번째인지 알림

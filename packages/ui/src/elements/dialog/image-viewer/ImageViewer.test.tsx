@@ -92,6 +92,17 @@ describe('ImageViewer', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  // 이미지를 누르는 동작은 확대·이동에 쓴다 - 두 번 눌러 확대하거나 끌어 옮긴 끝에 창이 닫히면 안 된다
+  it('이미지를 눌러도 onClose를 부르지 않는다', () => {
+    const { onClose } = renderViewer();
+
+    passOpenClickGuard();
+
+    fireEvent.click(screen.getByRole('img', { name: 'image-b' }));
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('Escape를 누르면 onClose를 부른다', () => {
     const { onClose } = renderViewer();
 
