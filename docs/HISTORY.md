@@ -1,3 +1,6 @@
+### 2026-12-19 (FE)
+- 북마크 폴더 관리 시 글 제거 후 포커스 이동 로직 개선 ([#790](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/790))
+
 ### 2026-12-19 (BE)
 - 북마크 목록 조회 메서드의 인자 최적화를 통한 코드 가독성 및 유지보수성 개선 ([#281](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/281))
 
