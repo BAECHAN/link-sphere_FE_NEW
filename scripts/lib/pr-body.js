@@ -1,6 +1,7 @@
 // PR 본문에 필수 절이 있고 템플릿 안내문 그대로가 아닌지 본다(scripts/check-pr-body.js가 쓴다).
 // 절의 내용이 의도대로인지는 판단하지 않는다 - 그건 병합을 승인하는 사람이 본다(docs/PR-BODY-CHECK.md §5).
 // 계획을 거친 PR은 계획에 없던 변경마다 판정이 있고 승인 없는 것이 남지 않았는지도 본다. 판정이 사실과 맞는지는 보지 않는다.
+// 계획에 없던 변경 규칙은 BE scripts/lib/unplanned-changes.mjs에도 같은 사본이 있다 - 고치면 두 레포를 함께 고친다.
 // 실제 실행과 분리해 두어 판정 규칙만 단위 테스트로 고정한다(src/test/scripts/pr-body.test.ts).
 
 /**
