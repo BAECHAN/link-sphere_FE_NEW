@@ -159,6 +159,58 @@ test.describe('게시글 삭제', () => {
     expect(detailGetCount).toBeGreaterThan(getsBeforeBack);
   });
 
+  // 글을 지우면 거기 단 내 댓글도 서버에서 함께 지워진다 - 다시 받지 않으면 staleTime(3분) 동안 내 댓글에 남았다
+  test('내 댓글에서 원글로 가 글을 지우면, 다시 연 내 댓글에 그 댓글이 없다', async ({ page }) => {
+    const commentContent = '지울 글에 단 내 댓글';
+    let isPostDeleted = false;
+
+    page.on('request', (req) => {
+      if (req.method() === 'DELETE') {
+        isPostDeleted = true;
+      }
+    });
+    await page.route(
+      (url) => isApiPath(url, '/comment/my'),
+      (route) =>
+        route.fulfill({
+          json: wrapResponse({
+            content: isPostDeleted
+              ? []
+              : [
+                  {
+                    id: 'comment-uuid-1',
+                    content: commentContent,
+                    createdAt: '2025-01-01T00:00:00.000Z',
+                    postId: mockPost.id,
+                    postTitle: mockPost.title,
+                  },
+                ],
+            nextCursor: null,
+          }),
+        })
+    );
+
+    await page.goto('/my/comments');
+    await page.getByRole('link', { name: new RegExp(commentContent) }).click();
+    await expect(page.getByRole('button', { name: TEXTS.buttons.back })).toBeVisible();
+
+    await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
+    await page.getByRole('menuitem', { name: TEXTS.buttons.delete }).click();
+    const confirmDialog = page.getByRole('alertdialog');
+
+    await expect(confirmDialog).toBeVisible();
+    await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+    await confirmDialog.getByRole('button', { name: TEXTS.buttons.delete }).click();
+    await expect(page).toHaveURL(/\/post$/);
+
+    await page.getByRole('button', { name: TEXTS.ariaLabels.accountMenu }).click();
+    await page.getByRole('menuitem', { name: TEXTS.buttons.myComments }).click();
+
+    await expect(page).toHaveURL(/\/my\/comments$/);
+    await expect(page.getByText(TEXTS.comment.myList.empty)).toBeVisible();
+    await expect(page.getByText(commentContent)).toHaveCount(0);
+  });
+
   test('이미 지워진 글이면(404) 상세에서 목록으로 옮겨 가고 정보 안내만 뜬다', async ({ page }) => {
     // LIFO라 beforeEach의 mockDeletePost보다 먼저 탄다
     await page.route(

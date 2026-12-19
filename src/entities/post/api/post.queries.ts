@@ -49,6 +49,7 @@ import {
   handlePostViewRecordedSuccess,
   BookmarkFolderListResponse,
 } from '@/entities/bookmark/folder/@x/post';
+import { commentInvalidateQueries } from '@/entities/comment/@x/post';
 import { ApiError } from '@/shared/types/common.type';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { ErrorUtil } from '@/shared/utils/error.util';
@@ -488,6 +489,7 @@ export const useDeletePostMutation = () => {
       }
 
       handlePostDeleteFailure(queryClient);
+      commentInvalidateQueries.my(queryClient);
     },
     onSuccess: ({ alreadyDeleted }, postId) => {
       // 결과에 따라 문구가 갈려 meta.successMessage(정적 문자열, mutationSuccessHandler)로는 표현할 수 없다
@@ -499,6 +501,8 @@ export const useDeletePostMutation = () => {
 
       // 북마크 폴더 페이지의 목록(folder posts) + 폴더별 bookmarkCount 재검증
       handlePostDeleteSuccess(queryClient);
+      // 글을 지우면 거기 단 내 댓글도 서버에서 함께 지워진다(comments.post_id ON DELETE CASCADE)
+      commentInvalidateQueries.my(queryClient);
       // 상세에서 삭제한 뒤 뒤로가기로 돌아오면 남아 있던 detail 캐시가 삭제된 글을 다시 그린다
       postRemoveQueries.detail(queryClient, postId);
     },

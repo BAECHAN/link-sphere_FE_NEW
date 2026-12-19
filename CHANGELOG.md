@@ -55,6 +55,14 @@
 
   </details>
 
+- `comment` 내 글을 지운 뒤에도 거기 단 댓글이 내 댓글에 남던 문제
+  <details><summary>배경·구현</summary>
+
+  글을 지우면 거기 달린 댓글도 서버에서 함께 지워진다. 그런데 글을 지운 탭은 내 댓글 목록을 다시 받지 않아, 조금 전에 내 댓글을 열어 봤다면 3분 안에는 지워진 댓글이 그대로 보였다. 이제 글을 지우면 내 댓글도 다시 받는다. 삭제가 실패로 끝나도 응답만 끊겼을 수 있어 같이 다시 받는다. 다른 사람이 자기 글을 지운 경우는 이 탭이 알 수 없어 예전과 같이 목록을 다시 받을 때 사라진다.
+  (`entities/post/api/post.queries.ts`, `entities/comment/@x/post.ts`(신규), `e2e/post-delete.spec.ts`, `docs/POST.md`, `docs/COMMENT.md`, [PR #791](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/791))
+
+  </details>
+
 - `bookmark` "전체"·"미분류"에서 링크 공유 버튼이 줄 가운데에 떠 있던 문제
   <details><summary>배경·구현</summary>
 

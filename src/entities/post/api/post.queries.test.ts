@@ -14,6 +14,7 @@ import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
 import { postKeys } from '@/entities/post/api/post.keys';
 import { bookmarkFolderKeys } from '@/entities/bookmark/folder/api/bookmark-folder.keys';
+import { commentKeys } from '@/entities/comment/api/comment.keys';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import type { Post, PostListResponse } from '@/entities/post/model/post.schema';
 import type { BookmarkFolderListResponse } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
@@ -562,6 +563,44 @@ describe('useDeletePostMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(queryClient.getQueryData(postKeys.detail(POST_ID))).toBeUndefined();
+  });
+
+  // 글을 지우면 거기 단 댓글도 서버에서 함께 지워진다 - 다시 받지 않으면 staleTime 동안 내 댓글에 남았다
+  it('삭제 성공 시 내 댓글 목록을 다시 받게 한다', async () => {
+    queryClient.setQueryData(commentKeys.myRoot, { pages: [], pageParams: [] });
+
+    const { result } = renderHook(() => useDeletePostMutation(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.mutate(POST_ID);
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(queryClient.getQueryState(commentKeys.myRoot)?.isInvalidated).toBe(true);
+  });
+
+  // 응답만 끊겼다면 서버에선 지워졌을 수 있다(피드·폴더 목록과 같은 이유)
+  it('삭제 실패 시에도 내 댓글 목록을 다시 받게 한다', async () => {
+    server.use(
+      http.delete(url(`${API_ENDPOINTS.post.base}/${POST_ID}`), () =>
+        HttpResponse.json(
+          { status: 500, code: 'INTERNAL_SERVER_ERROR', message: 'boom', timestamp: '' },
+          { status: 500 }
+        )
+      )
+    );
+    queryClient.setQueryData(commentKeys.myRoot, { pages: [], pageParams: [] });
+
+    const { result } = renderHook(() => useDeletePostMutation(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.mutate(POST_ID);
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(queryClient.getQueryState(commentKeys.myRoot)?.isInvalidated).toBe(true);
   });
 
   it('삭제 실패 시 post.detail 캐시는 그대로 둔다', async () => {
