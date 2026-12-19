@@ -39,6 +39,14 @@
 
 ### Fixed
 
+- `bookmark` 폴더에서 글을 뺀 뒤 키보드 초점이 화면 맨 앞으로 돌아가던 문제
+  <details><summary>배경·구현</summary>
+
+  북마크 화면에서 카드의 북마크 창으로 그 폴더를 빼면 카드가 목록에서 바로 빠진다. 창이 닫힌 뒤 초점을 돌려줄 버튼이 없어, 키보드로 글을 정리하면 매번 화면 맨 앞부터 다시 Tab을 눌러야 했다. 이제 다음 카드의 북마크 버튼으로 초점이 간다. 다음 카드가 없으면 이전 카드, 목록이 비면 폴더 제목이다. 옮길 곳은 사용자가 정했다. 응답이 오기 전에 Esc로 닫고 그 요청이 실패하는 드문 경우에는 초점이 여전히 맨 앞으로 갈 수 있다. 보완 코드가 읽기 어렵고 새 버그 위험이 있어 고치지 않고 `docs/BOOKMARK.md` §11에 적었다. 계획은 [`docs/plans/2026-12-19-bookmark-dialog-return-focus.md`](docs/plans/2026-12-19-bookmark-dialog-return-focus.md).
+  (`features/bookmark/toggle/utils/bookmark-return-focus.util.ts`(신규), `features/bookmark/toggle/hooks/useGlobalPostBookmarkFolderDialog.ts`, `features/bookmark/toggle/hooks/postBookmarkFolderDialog.store.ts`, `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `features/bookmark/rename/ui/BookmarkFolderTitle.tsx`, `e2e/bookmark-folder-focus.spec.ts`(신규), `docs/BOOKMARK.md`, [PR #790](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/790))
+
+  </details>
+
 - `shared` 저장·생성 버튼을 누르면 로딩 표시가 잠깐 깜빡이던 문제
   <details><summary>배경·구현</summary>
 

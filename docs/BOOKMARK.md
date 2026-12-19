@@ -7,7 +7,7 @@
 > **읽고 나면**: 북마크 페이지의 반응형 분기·다중 폴더 소속 모델·"최근 저장한 폴더"
 > 캐시 구조·폴더 고정 순서를 이해하고, 노출 개수나 정렬 옵션 같은 값을 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-19 (§5 "창 높이"·"폴더 이름 검색"·"새 폴더를 만든 뒤"·"터치 기기 버튼 44px"·"이름 바꾸기 취소·저장 버튼"과 §7·§8·§9·§11 갱신만. 그 전 2026-12-07은 §5 "폴더 이름 검색"과 §1·§7·§9·§11 갱신, 같은 날 따로 §5 "북마크 화면에서 링크 공유"와 같은 §5 "링크 등록 폼의 폴더 선택" 끝 문장, §8 코드 지도. 그 전 2026-11-28은 "아이콘 자리 맞춤"의 정렬 트리거 높이 근거 한 문장만. 그 전 2026-11-19는 §5 "폭이 바뀌어도 입력이 남는다"와 §8·§9·§10 갱신만. 그 전 2026-11-18은 §5 "북마크 저장 한도"·§7과 §9·§10·§11의 검색 X 버튼 갱신만. 그 전 2026-11-17은 §5 "폴더 내 검색"과 §8·§9 갱신만. 그 전 2026-11-16은 §5 "뒤로가기로 닫히는 열림 상태"의 "요청 중 뒤로가기"와 §9 갱신만. 그 전 2026-11-10은 같은 절·"창 높이". 전체 검토는 2026-11-06)
+> **마지막 검토**: 2026-12-19 (§5 "창 높이"·"폴더 이름 검색"·"새 폴더를 만든 뒤"·"터치 기기 버튼 44px"·"이름 바꾸기 취소·저장 버튼"과 §7·§8·§9·§11 갱신만. 같은 날 따로 §5 "시트는 카드 밖 호스트가 그린다"의 닫은 뒤 초점과 §6·§8·§9·§11. 그 전 2026-12-07은 §5 "폴더 이름 검색"과 §1·§7·§9·§11 갱신, 같은 날 따로 §5 "북마크 화면에서 링크 공유"와 같은 §5 "링크 등록 폼의 폴더 선택" 끝 문장, §8 코드 지도. 그 전 2026-11-28은 "아이콘 자리 맞춤"의 정렬 트리거 높이 근거 한 문장만. 그 전 2026-11-19는 §5 "폭이 바뀌어도 입력이 남는다"와 §8·§9·§10 갱신만. 그 전 2026-11-18은 §5 "북마크 저장 한도"·§7과 §9·§10·§11의 검색 X 버튼 갱신만. 그 전 2026-11-17은 §5 "폴더 내 검색"과 §8·§9 갱신만. 그 전 2026-11-16은 §5 "뒤로가기로 닫히는 열림 상태"의 "요청 중 뒤로가기"와 §9 갱신만. 그 전 2026-11-10은 같은 절·"창 높이". 전체 검토는 2026-11-06)
 
 ## 1. 쉬운 설명
 
@@ -393,9 +393,21 @@ JSX만, 호스트는 아래 "시트는 카드 밖 호스트가 그린다(2026-11
   녹화를 보고 2026-11-03 사용자 선택).
 - **새로고침** — 창을 연 채 새로고침하면 스토어가 비어 어느 글의 창인지 모르므로, 호스트가 그 엔트리를
   닫는다. 전에는 같은 키를 가진 카드가 창을 다시 열었다.
+- **닫은 뒤 키보드 초점(2026-12-19, #512)** — 창을 연 카드가 목록에서 빠졌으면 초점을 돌려줄 버튼이 없어 `body`로 갔고, 다음
+  Tab이 화면 맨 앞부터 시작했다. 이제 연 글의 버튼 → 가까운 뒤 카드 → 가까운 앞 카드의 북마크 버튼 → 폴더 제목 순으로
+  찾아 옮긴다(`bookmark-return-focus.util.ts`).
+  - 다음 카드의 북마크 버튼과, 목록이 비었을 때의 폴더 제목은 사용자가 골랐다. 다음이 없으면 이전으로 가는 것은 Primer를
+    따랐다([Focus management](https://primer.style/accessibility/design-guidance/focus-management/)). 제목은 `tabIndex={-1}`이라
+    Tab으로는 지나친다.
+  - 창을 여는 순간 화면의 글 번호 순서와 주소를 스토어에 넣어 둔다. 버튼 요소를 기억하지 않는 이유는 목록이 행을 첫 글로
+    구분해(`useWindowGridVirtualizer.ts`의 `getItemKey`), 카드가 빠지면 이웃 카드의 버튼도 새 요소가 되기 때문이다.
+  - 초점이 이미 다른 곳에 있거나 주소가 바뀌었으면 아무것도 하지 않는다. 공용 초점 복귀(`useReturnFocus`)는 연 버튼이 남아
+    있을 때만 동작해 이 화면을 대신하지 못한다.
+  - 남은 한계는 §11에 있다. 회귀 검사는 `e2e/bookmark-folder-focus.spec.ts`와 `bookmark-return-focus.util.test.ts`가 맡는다.
 - **회귀 검사** — `e2e/bookmark-folder-host.spec.ts`·`.mobile.spec.ts`가 폴더 빼기 성공이면 창이 `closed`를 거쳐
   사라지는지, 실패면 창 노드가 빠졌다 다시 들어오지 않는지 본다(고치기 전 코드에서 4건 모두 실패 확인).
-  `GlobalPostBookmarkFolderDialog.test.tsx`가 열기·동기화·다른 카드 무시·카드 언마운트·새로고침·로그인 뒤 재개를 본다.
+  `GlobalPostBookmarkFolderDialog.test.tsx`가 열기·동기화·다른 카드 무시·카드 언마운트·새로고침·로그인 뒤 재개·닫은 뒤 초점
+  연결을 본다.
 
 ### 창 높이 — 창 전체에 상한(2026-11-03, 세로 모바일 시트는 늘 상한 높이 2026-11-10)
 
@@ -1401,6 +1413,8 @@ RootLayout 호스트가 어느 글의 창을 그릴지 담는 Zustand 스토어�
 | 상태·액션       | 모양                                                  | 비고                                                                                               |
 | --------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `target`        | `{ postId, isBookmarked, bookmarkFolderIds } \| null` | 처음엔 `null`. 닫혀도 비우지 않는다(닫힘 애니메이션 도중 내용 유지, `imageViewer.store.ts` 선례)   |
+| `origin`        | `{ path, postIds } \| null`                           | 창을 연 순간의 주소와 화면의 글 번호 순서. 닫은 뒤 초점을 옮길 이웃을 찾는 데 쓴다(§5)             |
+| `setOrigin(o)`  | 버튼 클릭 때 바꾼다                                   | `setTarget`과 같은 클릭에서 부른다                                                                 |
 | `setTarget(t)`  | 버튼 클릭 때 대상을 통째로 바꾼다                     | `useBookmarkPostButton`의 클릭(로그인 뒤 재개 포함)                                                |
 | `syncTarget(t)` | `t.postId`가 지금 대상이고 값이 다를 때만 덮는다      | 대상 카드의 layout effect가 부른다. 다른 글이거나 같은 값이면 아무것도 안 한다(구독자 재렌더 없음) |
 
@@ -1447,11 +1461,11 @@ _"사용자는 두 항목이 중복이라는 걸 모르기 때문에 결국 둘 
 | 파라미터                            | 값                                                                                        | 실제 위치                                                                                            |
 | ----------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | 세로 모바일 시트 창 전체 상한       | 보이는 화면 높이의 70%(`70dvh`)                                                           | `packages/ui/src/elements/dialog/SheetDialogContent.tsx:24`의 `SHEET_MAX_HEIGHT`                     |
-| 세로 모바일 시트 창 높이            | 위 상한과 같다(`h-dvh`로 다 달라고 해 상한이 자름)                                        | `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx:55`의 `MOBILE_SHEET_FILL_HEIGHT`         |
-| 키보드가 떠 있는 동안의 시트 높이   | 화면 높이 − 1rem(위 16px)                                                                 | `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx:61`의 `MOBILE_SHEET_KEYBOARD_MAX_HEIGHT` |
+| 세로 모바일 시트 창 높이            | 위 상한과 같다(`h-dvh`로 다 달라고 해 상한이 자름)                                        | `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx:59`의 `MOBILE_SHEET_FILL_HEIGHT`         |
+| 키보드가 떠 있는 동안의 시트 높이   | 화면 높이 − 1rem(위 16px)                                                                 | `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx:65`의 `MOBILE_SHEET_KEYBOARD_MAX_HEIGHT` |
 | 키보드가 떠 있다고 보는 기준        | 보이는 높이가 150px 넘게 줄었을 때. 주소창 변화와 가르려고 우리가 정한 값(외부 기준 아님) | `features/bookmark/select/hooks/useScreenKeyboardOpen.ts:7`의 `KEYBOARD_MIN_HEIGHT_PX`               |
 | 중앙 모달(가로 폰·데스크톱) 창 상한 | 화면 높이 − 2rem(위아래 16px 여백)                                                        | `SheetDialogContent.tsx:25`의 `MODAL_MAX_HEIGHT`                                                     |
-| 데스크톱 폴더 목록 상한             | 384px(`max-h-96`)                                                                         | `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx:237`·`:381`(로딩)                        |
+| 데스크톱 폴더 목록 상한             | 384px(`max-h-96`)                                                                         | `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx:244`·`:389`(로딩)                        |
 
 회원당 북마크 저장 한도(2026-11-18, §5 "북마크 저장 한도 — 10,000개").
 
@@ -1561,17 +1575,20 @@ src/
 │   │       │   │                                     # 마지막 폴더는 setBookmark({ lastFolderId })로
 │   │       │   │                                     # ?removeBookmarkIfEmpty=true 제거 — 서버에
 │   │       │   │                                     # 다른 소속이 남으면 북마크 유지, §5)
-│   │       │   ├── postBookmarkFolderDialog.store.ts # 시트를 띄울 글 스냅샷(target) + 고정 열림 키
+│   │       │   ├── postBookmarkFolderDialog.store.ts # 시트를 띄울 글 스냅샷(target) + 연 순간의 화면(origin)
+│   │       │   │                                     # + 고정 열림 키
 │   │       │   │                                     # (닫혀도 비우지 않음, §5 "시트는 카드 밖 호스트가")
 │   │       │   ├── useBookmarkPostButton.ts          # target 설정 + 열기(useBackClosableOverlayOpen)
 │   │       │   │                                     # + 대상일 때 최신 상태 동기화 + 인증 가드
 │   │       │   │                                     # + hover 프리페치(§5, 2026-09-30)
 │   │       │   ├── useGlobalPostBookmarkFolderDialog.ts # 호스트의 열림 상태·뒤로가기
 │   │       │   │                                     # (useBackClosableOverlay 고정 키, 대상 없는
-│   │       │   │                                     # 열린 엔트리 정리)
+│   │       │   │                                     # 열린 엔트리 정리) + 닫은 뒤 초점
 │   │       │   └── usePostCardBookmarkFolderDialog.ts # 즉시 저장 동작 + 토스트 분기 + 닫힘
 │   │       │                                         # 애니메이션 중 버튼 깜빡임 방지 스냅샷
 │   │       │                                         # (PostCardBookmarkFolderDialog 전용)
+│   │       ├── utils/
+│   │       │   └── bookmark-return-focus.util.ts     # 창을 닫은 뒤 초점을 옮길 카드 찾기(§5, 2026-12-19)
 │   │       └── ui/
 │   │           ├── BookmarkPostButton.tsx            # 카드의 북마크 버튼(JSX만) — 클릭 시
 │   │           │                                     # 호스트의 시트를 연다(창은 그리지 않음)
@@ -1666,7 +1683,7 @@ packages/ui/src/                          # 공용 UI 패키지(@baechan/ui)
 | 이름 바꾸기 동작 변경(Enter·Esc·검사) | `features/bookmark/rename/hooks/useRenameBookmarkFolder.ts` 한 곳 — 폴더 화면 제목과 사이드바·카드(`useFolderActions`)가 같이 바뀐다                                                                                                                                                                                                                                                                                                                                                  |
 | 폴더 화면 편집 입력 모양 변경         | `BookmarkFolderTitle.tsx`의 `Input` `className`. `cn()`이 역할 토큰을 글자 크기로 알아 Input 기본 크기(`md:text-sm`)를 같은 변형(`md:`)끼리 바꾼다(§5 "폴더 화면에서 이름 바꾸기")                                                                                                                                                                                                                                                                                                    |
 | 이름 바꾸기 취소·저장 버튼 위치 변경  | 사이드바 `FolderSidebar.tsx` `FolderItem`, 카드 `MobileFolderList.tsx` `FolderCard`, 제목 `BookmarkFolderTitle.tsx`. 취소의 `onMouseDown` `preventDefault()`를 빼면 취소가 저장이 된다. 모바일 제목 편집 중 ←·↕ 숨김은 `BookmarkPage.tsx`의 `group-has-[[data-renaming]]/header:hidden`(§5 "이름 바꾸기 취소·저장 버튼")                                                                                                                                                              |
-| 폴더 이름 글자 수 자리 변경           | `<CharacterCount>` 여섯 곳: 사이드바 `FolderSidebar.tsx:293`·`:479`, 카드 `MobileFolderList.tsx:185`·`:305`, 선택 창 `BookmarkFolderSelectDialog.tsx:586`, 제목 `BookmarkFolderTitle.tsx:116`. 세는 법(`nameLength`)을 바꾸면 이유 문구도 바뀐다(§5 "폴더 이름 글자 수")                                                                                                                                                                                                              |
+| 폴더 이름 글자 수 자리 변경           | `<CharacterCount>` 여섯 곳: 사이드바 `FolderSidebar.tsx:293`·`:479`, 카드 `MobileFolderList.tsx:185`·`:305`, 선택 창 `BookmarkFolderSelectDialog.tsx:602`, 제목 `BookmarkFolderTitle.tsx:138`. 세는 법(`nameLength`)을 바꾸면 이유 문구도 바뀐다(§5 "폴더 이름 글자 수")                                                                                                                                                                                                              |
 | 터치 버튼 크기 변경                   | 폰은 `BookmarkPage.tsx` 모바일 헤더·`MobileFolderList.tsx`의 `size-11`·`h-11`, 사이드바·태블릿은 `md:pointer-fine:`로 마우스에서 되돌린다. e2e `touch-targets*.spec.ts`도 같이(§5 "터치 기기 버튼 44px")                                                                                                                                                                                                                                                                              |
 | 모바일 정렬 점 조건·위치 변경         | `BookmarkPage.tsx` 모바일 분기의 `sort !== 'latest'`와 점 `span`의 `top-[9px] right-[11px] size-[7px]`(10-28 승인 시안의 아이콘 기준 자리를 11-04 44px 상자에 옮긴 값). 기본 정렬을 바꾸면 이 조건도 같이 바꾼다                                                                                                                                                                                                                                                                      |
 | 폴더 선택 창 높이 변경                | `SheetDialogContent.tsx`의 `SHEET_MAX_HEIGHT`(세로 모바일)·`MODAL_MAX_HEIGHT`(중앙 모달). 목록에 상한을 다시 두지 않는다 — 위아래 고정 줄이 더해져 화면을 넘는다(§5 "창 높이"). 바꾸면 `e2e/bookmark-sheet-height.mobile.spec.ts`의 `SHEET_HEIGHT_RATIO`도 맞춘다. 세로 모바일 시트를 다시 내용 높이만큼 띄우려면 `BookmarkFolderSelectDialog.tsx`의 `MOBILE_SHEET_FILL_HEIGHT`와 목록의 `flex-1`을 뺀다. 키보드가 떠 있을 때의 높이는 같은 파일의 `MOBILE_SHEET_KEYBOARD_MAX_HEIGHT` |
@@ -2031,6 +2048,12 @@ e2e 164개(`CI=1`, 재시도 0), `pnpm type-check`·`pnpm lint`·`pnpm check:dep
 - e2e `bookmark-folder-dialog.spec.ts`에 1건 추가(chromium) — 폴더 12개에서 검색해 목록이 줄어도 저장 창의 위치·높이가 그대로다. 높이 고정을 빼면 창 위쪽이 83.5px에서 231.5px로 내려가 실패했고, 되돌린 뒤 5회 반복 통과했다. 기존 북마크 e2e(`e2e/bookmark*`·`post-create-folder-picker.spec.ts`, chromium + mobile-chrome) 80건이 재시도 없이 통과했다.
 - 녹화 전용 Playwright 스펙(모킹) 4장면 — 폴더 12개로 데스크톱 저장 창(거르기 → ESC로 검색어만 지움 → ESC로 닫힘 → 다시 열어 결과 없음 → 15자 초과 → 만들고 저장), 사이드바(거르기 → 결과 없음 → 만들고 검색 풀림), 393×727 모바일 시트(거르기 → Enter로 커서가 빠지고 목록 유지 → 결과 없음). 폴더 8개로 저장 창과 사이드바에 검색칸이 없음. 계획은 폴더 26개였으나 9개 기준을 넘고 한 화면을 넘는 12개로 찍었다. 첫 미리보기에서 데스크톱 저장 창이 걸러질 때 아래로 움직이는 것을 찾아 높이를 고정했다(§5).
 - 실기기 화면 키보드가 모바일 시트 목록을 얼마나 가리는지는 확인하지 않기로 했다(2026-12-07 사용자 결정, §11). 자동 브라우저는 화면 키보드를 띄우지 않는다.
+
+**2026-12-19 갱신(닫은 뒤 초점, #512)** — `e2e/bookmark-folder-focus.spec.ts`(신규 4건)가 폴더 빼기 뒤 초점이 다음 카드, 마지막
+카드였으면 이전 카드, 목록이 비면 폴더 제목, 빼기가 실패하면 원래 카드의 북마크 버튼으로 가는지 키보드로 본다. 고치기 전
+코드에서는 4건 모두 실패했다. 카드가 빠지는 세 장면을 재 보니 마우스·터치로 닫을 때는 초점 테두리가 보이지 않았고, 초점이 옮겨지는 순간
+화면이 움직이지 않았고, 폴더 목록 재요청은 1번이었다. 순서·주소·이미 옮겨진 초점의 처리는
+`bookmark-return-focus.util.test.ts`(신규 8건)가 본다. API를 모킹한 Chromium에서만 확인했다.
 
 **2026-12-19 갱신** — 키보드가 떠 있을 때의 시트 높이와 만들기 합치기(§5 "창 높이"·"폴더 이름 검색").
 
@@ -2618,9 +2641,15 @@ transition이라(`RouterProvider.tsx`의 `v7_startTransition`, react-router 6.30
 - 폴더 화면에서는 이름만 바꿀 수 있다(§5 "폴더 화면에서 이름 바꾸기"). 삭제·고정은 여전히 사이드바·카드의 ⋮ 메뉴에서만
   된다 — 상세에서 삭제하면 목록으로 돌아가는 처리가 새로 필요해 범위 밖으로 뒀다. 편집을 닫은 뒤 포커스를 연필 버튼으로
   되돌리는 것도 하지 않는다(사이드바·카드도 지금 하지 않는다).
-- 창을 연 버튼이 목록에서 빠지면(북마크 페이지 폴더 빼기) 창이 닫힌 뒤 포커스가 `body`로 간다. W3C APG는 _"연 요소가
-  더 이상 없으면 논리적 흐름을 잇는 다른 요소에 포커스를 둔다"_ (번역, [Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/))고
-  한다. 창을 호스트로 옮긴 2026-11-03 작업(§5) 범위 밖으로 뒀다.
+- 북마크 창을 닫은 뒤 초점(2026-12-19, §5)에서 남긴 것:
+  - 폴더에서 빼고 응답이 오기 전에 Esc로 창을 닫았는데 그 요청이 **실패**하면 초점이 `body`로 갈 수 있다. 카드가 돌아와 행이 새로
+    그려지면 방금 초점을 준 이웃 버튼도 새 요소로 바뀌기 때문이다. 브라우저에서 재현했다. 얼마나 자주 생기는지는 재지 않았다.
+    잃는 것은 키보드 위치뿐이고 두 조건이 겹쳐야 하는데, 버튼마다 초점을 기억하는 보완은 코드를 읽기 어렵게 하고 다른
+    화면에서 엉뚱한 버튼이 초점을 가져갈 위험이 있어 고치지 않기로 했다(2026-12-19 사용자 결정). 같은 증상이 다른 곳에서도
+    나오거나 불편하다는 말이 나오면 버튼이 아니라 목록(`useWindowGridVirtualizer.ts`의 `getItemKey`)에서 따로 계획한다.
+  - 글이나 댓글을 삭제해 ⋮ 버튼이 사라진 뒤의 초점은 그대로 `body`로 간다(#746에서 남긴 것).
+  - 화면 낭독기(VoiceOver·TalkBack)로는 듣지 않았다. 북마크 버튼의 이름이 카드마다 같아, 옮겨 간 곳이 어느 글인지 이름만으로는
+    알 수 없다.
 - 새 폴더·이름 입력 중 Android 뒤로가기로 입력만 접던 동작(2026-11-03)은 2026-11-10에 없앴다(§5). 그때 남겼던 것 중
   "키보드가 떠 있을 때 첫 뒤로가기"와 "Firefox Android의 닫기 요청"은 그 경로가 없어져 함께 사라졌다. 남은 것:
   - 창 안에서 새 폴더 이름을 쓰다 뒤로가기를 누르면 쓰던 이름이 사라진다(모든 기기, [BACK-NAVIGATION.md](./BACK-NAVIGATION.md) 11장).

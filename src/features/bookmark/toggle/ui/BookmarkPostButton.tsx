@@ -37,6 +37,8 @@ export function BookmarkPostButton({
         'h-8 w-8 md:h-9 md:w-9 rounded-full',
         isBookmarked ? 'text-fg-warning hover:text-fg-warning/80' : 'text-fg-neutral-muted'
       )}
+      // 창을 닫을 때 이 글의 버튼을 다시 찾는 표시(bookmark-return-focus.util.ts)
+      data-bookmark-post-id={postId}
       onClick={handleClick}
       onMouseEnter={handlePrefetch}
       onFocus={handlePrefetch}

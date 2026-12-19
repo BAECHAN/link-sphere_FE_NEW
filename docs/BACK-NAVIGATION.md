@@ -213,7 +213,7 @@ sequenceDiagram
   - **로그인 창에서 로그인에 성공했을 때** — 전과 같다. 로그인 뒤 목록 응답을 2.5초 늦춰도 두 빌드 모두 누르고
     1초 안에 창이 닫혔다.
 - **새로고침** — 칸의 `state`는 브라우저가 기억해 새로고침 뒤에도 "열려 있다". 창이 보여 줄 대상을 메모리에만 둔
-  요소는 대상이 없으면 스스로 닫는다(`useGlobalPostBookmarkFolderDialog.ts:19-26`).
+  요소는 대상이 없으면 스스로 닫는다(`useGlobalPostBookmarkFolderDialog.ts:21-28`).
 
 ### 표준을 벗어나지 못하게 막는 것
 
@@ -287,8 +287,8 @@ React Router는 칸마다 `history.state`에 `{ usr, key, idx }`를 적는다. `
 | 지금 칸을 바꾸며 여는 훅      | `src/shared/hooks/useBackClosableOverlay.ts:124`                                                                                                                                                                               |
 | 라우터 위치 구독              | `src/shared/lib/router/router-events.ts:46`(주입), `:67`(읽기), `:75`(구독)                                                                                                                                                    |
 | 라우터 주입·transition 설정   | `src/app/providers/RouterProvider.tsx:16`, `:27`                                                                                                                                                                               |
-| 카드 창을 그리는 쪽           | `src/features/bookmark/toggle/hooks/useGlobalPostBookmarkFolderDialog.ts:14`                                                                                                                                                   |
-| 카드 창을 여는 버튼           | `src/features/bookmark/toggle/hooks/useBookmarkPostButton.ts:31`                                                                                                                                                               |
+| 카드 창을 그리는 쪽           | `src/features/bookmark/toggle/hooks/useGlobalPostBookmarkFolderDialog.ts:16`                                                                                                                                                   |
+| 카드 창을 여는 버튼           | `src/features/bookmark/toggle/hooks/useBookmarkPostButton.ts:32`                                                                                                                                                               |
 | 글 등록 폼의 창               | `src/features/post/create/hooks/usePostCreateBookmarkFolderField.ts:42`                                                                                                                                                        |
 | 폰 메뉴                       | `src/widgets/layout/sidebar/ui/Sidebar.tsx:159`(그리는 쪽), `:20`(링크가 칸을 바꿈), `src/widgets/layout/navbar/ui/Navbar.tsx:37`(여는 버튼)                                                                                   |
 | 로그인 창을 그리는 쪽         | `src/widgets/layout/login-dialog/hooks/useLoginDialog.ts:34`                                                                                                                                                                   |
@@ -514,7 +514,7 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
   실패했다. 모두 `MemoryRouter` 아래라 열림이 읽히지 않아서였다. 실패한 것만 옮기면 "메뉴가 닫힌다"를 보는 테스트는
   통과한 채 아무것도 확인하지 않는다. 메뉴를 여닫는 테스트는 실패했든 아니든 전부 데이터 라우터로 옮겼다.
 - **로그인 뒤 이어서 하는 동작이 페이지보다 먼저 실행된다(2단계).** 로그인하지 않고 북마크 버튼을 누르면 로그인한
-  뒤 폴더 창이 이어서 열린다(`useBookmarkPostButton.ts:55`의 `resumeAfterLogin`). 그 동작은 로그인 창이 닫힌 직후에
+  뒤 폴더 창이 이어서 열린다(`useBookmarkPostButton.ts:58`의 `resumeAfterLogin`). 그 동작은 로그인 창이 닫힌 직후에
   실행되는데, 이제 "닫힘"이 라우터가 창 칸을 떠난 순간이라 페이지를 다시 그리는 transition보다 앞설 수 있다. 지금
   유일한 사용처는 같은 훅으로 폴더 창을 여는 것이라 순서가 바뀌어도 결과가 같다. `LoginDialog.test.tsx`는 그 시점에
   창이 닫혔는지를 커밋된 위치가 아니라 `router.state.location`으로 본다.

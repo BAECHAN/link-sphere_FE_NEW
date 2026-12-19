@@ -4,6 +4,7 @@ import {
   POST_BOOKMARK_FOLDER_DIALOG_KEY,
   usePostBookmarkFolderDialogStore,
 } from '@/features/bookmark/toggle/hooks/postBookmarkFolderDialog.store';
+import { BookmarkReturnFocusUtil } from '@/features/bookmark/toggle/utils/bookmark-return-focus.util';
 
 /**
  * 화면 수준 북마크 폴더 선택 창의 열림 상태. 뒤로가기로 닫히는 열림(useBackClosableOverlay)은 이 훅 하나만
@@ -11,6 +12,7 @@ import {
  */
 export function useGlobalPostBookmarkFolderDialog() {
   const target = usePostBookmarkFolderDialogStore((state) => state.target);
+  const origin = usePostBookmarkFolderDialogStore((state) => state.origin);
   const { isOpen, close } = useBackClosableOverlay(POST_BOOKMARK_FOLDER_DIALOG_KEY);
   const hasTarget = target !== null;
 
@@ -31,5 +33,11 @@ export function useGlobalPostBookmarkFolderDialog() {
     }
   };
 
-  return { target, isOpen: isOpen && hasTarget, handleOpenChange };
+  const handleCloseAutoFocus = (event: Event) => {
+    if (target && origin) {
+      BookmarkReturnFocusUtil.restore(event, target.postId, origin);
+    }
+  };
+
+  return { target, isOpen: isOpen && hasTarget, handleOpenChange, handleCloseAutoFocus };
 }

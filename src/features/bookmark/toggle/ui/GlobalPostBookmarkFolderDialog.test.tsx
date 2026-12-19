@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { act, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import { renderWithDataRouter, userEvent } from '@/test/utils';
 import { useAuthStore } from '@/shared/store/auth.store';
@@ -24,6 +24,9 @@ function renderFolderSelect(props: BookmarkFolderSelectRenderProps) {
     <div role="dialog">
       <span data-testid="bookmarked">{String(props.isBookmarked)}</span>
       <span data-testid="folders">{props.selectedFolderIds.join(',')}</span>
+      <button type="button" onClick={() => props.onCloseAutoFocus?.(new Event('close'))}>
+        닫힘
+      </button>
     </div>
   );
 }
@@ -119,6 +122,20 @@ describe('GlobalPostBookmarkFolderDialog', () => {
 
     expect(screen.getByRole('dialog')).toBe(dialog);
     expect(screen.getByTestId('folders')).toHaveTextContent('folder-1');
+  });
+
+  it('창을 연 카드가 빠진 채 닫히면 다음 카드의 북마크 버튼으로 초점을 옮긴다', async () => {
+    const { rerender } = renderWithDataRouter(<Screen cards={[cardA, cardB]} />);
+
+    await openCard(0);
+    rerender(<Screen cards={[cardB]} />);
+
+    const closed = screen.getByRole('button', { name: '닫힘' });
+
+    // 창이 닫힌 뒤에는 초점이 body에 있다 - 초점을 옮기지 않는 fireEvent로 닫힘만 알린다
+    fireEvent.click(closed);
+
+    expect(screen.getByRole('button', { name: TEXTS.ariaLabels.bookmarkChange })).toHaveFocus();
   });
 
   it('열린 엔트리인데 대상이 없으면(창을 연 채 새로고침) 엔트리를 닫는다', () => {
