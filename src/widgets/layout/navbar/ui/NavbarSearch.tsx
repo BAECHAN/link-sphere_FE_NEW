@@ -257,7 +257,10 @@ export const NavbarSearch = ({
         onFocus={handleFocus}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
-        className="pl-8 pr-10 bg-bg-neutral-muted/50 border-none transition-all focus:bg-bg-layer-basement focus:ring-1 focus:ring-stroke-brand-solid/20"
+        // 화살표로 목록의 칸을 고르면 시각 초점을 목록으로 옮긴다 - 입력창의 초점 링을 끄고 고른 칸만 강조한다.
+        // ↑로 입력창에 돌아오면 다시 켜진다(APG 콤보박스 예제의 setVisualFocusListbox, docs/SEARCH.md §5).
+        data-list-focused={isListOpen && activeRow !== null ? '' : undefined}
+        className="pl-8 pr-10 bg-bg-neutral-muted/50 border-none transition-all focus:bg-bg-layer-basement focus:ring-1 focus:ring-stroke-brand-solid/20 data-list-focused:focus:ring-0 data-list-focused:focus-visible:ring-0"
       />
       {searchInput.length > 0 ? (
         <Button

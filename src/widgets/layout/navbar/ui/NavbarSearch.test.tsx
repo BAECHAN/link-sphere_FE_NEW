@@ -547,6 +547,24 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
     expect(screen.getByTestId('location-search')).toHaveTextContent(encodeURIComponent('리액트'));
   });
 
+  it('화살표로 목록의 칸을 고르면 시각 초점이 목록으로 가고(data-list-focused), 입력창으로 돌아오면 빠진다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbarSearch('/post', { recentSearches: ['리액트', '타입스크립트'] });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    expect(input).not.toHaveAttribute('data-list-focused');
+
+    await user.keyboard('{ArrowDown}');
+    expect(input).toHaveAttribute('data-list-focused');
+
+    // 첫 검색어 → "모두 지우기" → 입력창
+    await user.keyboard('{ArrowUp}{ArrowUp}');
+    expect(input).not.toHaveAttribute('data-list-focused');
+  });
+
   it('"모두 지우기"에서 ↑로 도달해 Enter를 누르면 전체 삭제된다', async () => {
     const user = userEvent.setup();
     const { onClearRecentSearches } = renderNavbarSearch('/post', {
