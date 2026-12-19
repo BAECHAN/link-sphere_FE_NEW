@@ -161,4 +161,30 @@ test.describe('북마크 화면에서 링크 공유', () => {
     await page.reload();
     await expect(submitForm.getByRole('button', { name: mockBookmarkFolder.name })).toBeVisible();
   });
+
+  // 전체·미분류는 이름을 바꿀 수 없어 제목을 다르게 그린다. 그 제목이 남는 폭을 차지하지 않아 버튼이 줄 가운데로 떴다(#719)
+  for (const { title, path } of [
+    { title: TEXTS.bookmark.folder.all, path: '/bookmark' },
+    { title: TEXTS.bookmark.folder.uncategorized, path: '/bookmark?folder=uncategorized' },
+    { title: mockBookmarkFolder.name, path: `/bookmark?folder=${mockBookmarkFolder.id}` },
+  ]) {
+    test(`"${title}" 화면에서 [링크 공유]는 정렬 칸 바로 왼쪽에 붙어 있다`, async ({ page }) => {
+      await page.goto(path);
+      const header = page.locator('main header');
+      const submitButton = header.getByRole('button', { name: TEXTS.bookmark.folder.submitLink });
+      const sortSelect = header.getByRole('combobox', {
+        name: TEXTS.ariaLabels.bookmarkSortSelect,
+      });
+
+      await expect(header.getByRole('heading', { level: 1, name: title })).toBeVisible();
+      await expect(submitButton).toBeVisible();
+      await expect(sortSelect).toBeVisible();
+
+      const submitBox = await submitButton.boundingBox();
+      const sortBox = await sortSelect.boundingBox();
+
+      // 16px는 머리 줄의 간격(gap-4)
+      expect(sortBox!.x - (submitBox!.x + submitBox!.width)).toBeCloseTo(16, 0);
+    });
+  }
 });
