@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 import {
   Dialog,
   DialogClose,
@@ -13,6 +14,18 @@ import { DURATION_MS } from '@baechan/ui/tokens';
 // 인스타그램이 실제 공개한 기준값 - 이 범위 밖의 비율만 캔버스를 클램프한다(자르지 않고 object-contain).
 const MIN_ASPECT_RATIO = 4 / 5; // 세로로 긴 한계
 const MAX_ASPECT_RATIO = 1.91; // 가로로 긴 한계
+
+// 확대 배율 - 두 번 누르면 2배, 손가락·ctrl+휠로는 4배까지(Fancybox Panzoom의 maxScale 기본값과 같다)
+const MAX_ZOOM_SCALE = 4;
+const DOUBLE_TAP_ZOOM_STEP = 1;
+const TOUCH_POINTER_QUERY = '(pointer: coarse)';
+
+// 터치 브라우저는 탭 뒤에 호환용 mousedown을 보낸다. 확대 라이브러리는 그것을 마우스 끌기의 시작으로 받아 두 번 탭으로
+// 시작한 확대 애니메이션을 취소한다(1.06배에서 멈춘다, e2e image-viewer-zoom.mobile.spec.ts). 터치가 주 입력이면 손가락
+// 끌기가 따로 있으니 마우스 왼쪽 버튼 끌기를 끈다
+function isTouchPrimary(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia(TOUCH_POINTER_QUERY).matches;
+}
 
 function isJustClosedTransition(wasOpen: boolean, isOpen: boolean): boolean {
   return wasOpen && !isOpen;
@@ -40,7 +53,7 @@ interface ImageViewerProps {
 
 // 열림과 지금 보는 이미지는 쓰는 쪽이 속성으로 넘긴다 - 스토어와 히스토리를 모른다. 이 앱은 GlobalImageViewer.tsx가
 // 스토어와 뒤로가기 오버레이 규약을 이어 준다.
-/** 이미지를 화면 가득 크게 보여 주는 창이에요. 여러 장이면 넘겨 볼 수 있어요. */
+/** 이미지를 화면 가득 크게 보여 주는 창이에요. 창 안에서 확대하고 옮길 수 있고, 여러 장이면 넘겨 볼 수 있어요. */
 export function ImageViewer({
   open,
   onClose,
@@ -144,18 +157,40 @@ export function ImageViewer({
       <DialogContent
         showCloseButton={false}
         onClick={onClose}
-        className="flex h-[90vh] w-[90vw] max-w-none items-center justify-center gap-0 border-0 bg-transparent p-0 shadow-none sm:rounded-none"
+        // 창 바탕이 화면 전체를 덮어야 touch-none이 브라우저의 화면 전체 확대를 막는다. 창에 transform이 걸려 있어
+        // 안의 fixed 버튼은 화면이 아니라 이 상자 기준으로 놓인다 - 창이 화면의 90%이던 때의 자리를 지키려고 5vw·5vh를 더했다
+        className="flex h-screen w-screen max-w-none touch-none items-center justify-center gap-0 border-0 bg-transparent p-0 shadow-none sm:rounded-none"
       >
         <DialogTitle className="sr-only">{uiTexts.imageViewer.title}</DialogTitle>
         <DialogDescription className="sr-only">{uiTexts.imageViewer.description}</DialogDescription>
         {image && (
-          <img
-            src={image.src}
-            alt={image.alt}
-            onLoad={handleImageLoad}
-            style={aspectRatio ? { aspectRatio } : undefined}
-            className="max-h-[80vh] max-w-[80vw] cursor-default object-contain rounded-md"
-          />
+          // 이미지가 바뀌면 배율과 위치를 처음으로 되돌린다
+          <TransformWrapper
+            key={image.src}
+            maxScale={MAX_ZOOM_SCALE}
+            centerOnInit
+            centerZoomedOut
+            disablePadding
+            // 휠만으로는 확대하지 않는다 - ctrl+휠(트랙패드 핀치)로 확대하고, 확대한 뒤 휠·두 손가락 스크롤은 옮기기다
+            wheel={{ wheelDisabled: true }}
+            trackPadPanning={{ disabled: false }}
+            panning={{ allowLeftClickPan: !isTouchPrimary() }}
+            doubleClick={{ mode: 'toggle', step: DOUBLE_TAP_ZOOM_STEP }}
+          >
+            <TransformComponent
+              wrapperStyle={{ width: '100%', height: '100%' }}
+              // 이미지를 누르는 동작은 확대·이동에 쓴다 - 창 바탕의 닫기로 번지지 않게 막는다
+              contentProps={{ onClick: (e) => e.stopPropagation() }}
+            >
+              <img
+                src={image.src}
+                alt={image.alt}
+                onLoad={handleImageLoad}
+                style={aspectRatio ? { aspectRatio } : undefined}
+                className="max-h-[80vh] max-w-[80vw] cursor-default object-contain rounded-md"
+              />
+            </TransformComponent>
+          </TransformWrapper>
         )}
         {hasMultiple && (
           <>
@@ -167,7 +202,7 @@ export function ImageViewer({
                 e.stopPropagation();
                 onPrev();
               }}
-              className="fixed left-2 top-1/2 -translate-y-1/2 rounded-full bg-bg-overlay/60 p-2 text-fg-on-overlay transition-colors hover:bg-bg-overlay/80 disabled:opacity-0"
+              className="fixed left-[calc(5vw+0.5rem)] top-1/2 -translate-y-1/2 rounded-full bg-bg-overlay/60 p-2 text-fg-on-overlay transition-colors hover:bg-bg-overlay/80 disabled:opacity-0"
             >
               <ChevronLeft className="size-5" />
               <span className="sr-only">{uiTexts.imageViewer.prev}</span>
@@ -180,18 +215,18 @@ export function ImageViewer({
                 e.stopPropagation();
                 onNext();
               }}
-              className="fixed right-2 top-1/2 -translate-y-1/2 rounded-full bg-bg-overlay/60 p-2 text-fg-on-overlay transition-colors hover:bg-bg-overlay/80 disabled:opacity-0"
+              className="fixed right-[calc(5vw+0.5rem)] top-1/2 -translate-y-1/2 rounded-full bg-bg-overlay/60 p-2 text-fg-on-overlay transition-colors hover:bg-bg-overlay/80 disabled:opacity-0"
             >
               <ChevronRight className="size-5" />
               <span className="sr-only">{uiTexts.imageViewer.next}</span>
             </button>
-            <span className="fixed bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-bg-overlay/60 px-3 py-1 text-xs text-fg-on-overlay">
+            <span className="fixed bottom-[calc(5vh+1rem)] left-1/2 -translate-x-1/2 rounded-full bg-bg-overlay/60 px-3 py-1 text-xs text-fg-on-overlay">
               {currentIndex + 1} / {images.length}
             </span>
           </>
         )}
         <DialogClose
-          className="fixed right-2 top-4 rounded-full bg-bg-overlay/60 p-2 text-fg-on-overlay transition-colors hover:bg-bg-overlay/80"
+          className="fixed right-[calc(5vw+0.5rem)] top-[calc(5vh+1rem)] rounded-full bg-bg-overlay/60 p-2 text-fg-on-overlay transition-colors hover:bg-bg-overlay/80"
           onClick={(e) => e.stopPropagation()}
         >
           <X className="size-5" />

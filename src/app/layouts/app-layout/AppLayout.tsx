@@ -25,6 +25,9 @@ export function AppLayout({ children }: Readonly<AppLayoutProps>) {
   // 바를 가린다). 글 상세는 데스크톱에만 둔다 - 모바일은 하단 댓글 바가 아래쪽을 차지하고
   // 버튼이 댓글의 수정·삭제 버튼을 가린다(근거는 docs/COMMENT.md "맨 위로 버튼").
   const showBackToTopButton = !isPostSubmitPage && !isPostEditPage;
+  // 이미지 확대 창이 열려 있는 동안은 숨긴다 - 창의 어두운 바탕 너머로 비친다. 빼지 않고 숨긴다: 버튼은 스크롤해야
+  // 보일지를 다시 정해서, 빼었다 다시 붙이면 창을 닫은 뒤 스크롤하기 전까지 나타나지 않는다
+  const { isOpen: isImageViewerOpen } = useBackClosableOverlay('imageViewerOpen');
   const mainRef = useRef<HTMLElement>(null);
 
   // 모바일 검색 패널(RecentSearchPanel)은 시각적으로만 배경을 덮고 스크림·포커스
@@ -76,7 +79,13 @@ export function AppLayout({ children }: Readonly<AppLayoutProps>) {
       <BottomTabBar />
       {showBackToTopButton && (
         // contents라 박스를 만들지 않는다. 상세의 모바일 경계는 Tailwind md와 같다
-        <div className={cn('contents', isPostDetailPage && 'max-md:hidden')}>
+        <div
+          className={cn(
+            'contents',
+            isPostDetailPage && 'max-md:hidden',
+            isImageViewerOpen && 'hidden'
+          )}
+        >
           <BackToTopButton />
         </div>
       )}

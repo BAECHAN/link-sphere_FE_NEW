@@ -69,6 +69,7 @@ function ControlledViewer({
   );
 }
 
+// 열어서 두 번 누르거나 ctrl+휠(트랙패드 핀치)로 확대하고, 끌어서 옮겨 본다. 터치는 두 손가락으로 벌린다
 export const Landscape: Story = {
   render: () => (
     <ControlledViewer
