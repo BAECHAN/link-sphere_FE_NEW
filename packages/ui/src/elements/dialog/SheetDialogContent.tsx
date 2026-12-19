@@ -61,7 +61,10 @@ export const SheetDialogContent = React.forwardRef<
               SHEET_MAX_HEIGHT,
             ]
           : [DIALOG_CONTENT_MOTION, 'max-w-sm p-0', MODAL_MAX_HEIGHT],
-        'flex flex-col gap-0 overflow-hidden',
+        // duration-*은 여닫는 애니메이션에 쓰려고 붙였지만 transition-duration도 함께 정한다. transition-property의 기본값이
+        // all이라, 화면 키보드로 보이는 화면 높이(dvh)가 바뀌면 높이 상한까지 그 시간 동안 움직여 시트가 다시 열리는 것처럼
+        // 보였다. 트랜지션만 끈다 - 여닫는 움직임은 애니메이션이라 그대로다(docs/BOOKMARK.md §5 "창 높이")
+        'flex flex-col gap-0 overflow-hidden transition-none',
         className
       )}
       {...props}

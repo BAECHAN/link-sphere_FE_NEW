@@ -28,12 +28,13 @@ function renderSheet(isMobile: boolean) {
 
 describe('SheetDialogContent', () => {
   // 2026-11-03 창 높이 — 창을 세로로 쌓고(grid → flex flex-col) 창 전체에 화면 높이 상한을 더한 것 말고는
-  // 중앙 모달의 클래스가 그대로여야 한다(docs/BOOKMARK.md §5 "창 높이")
-  it('데스크톱 분기는 중앙 모달 클래스 집합에 세로 쌓기와 화면 높이 상한만 더한다', () => {
+  // 중앙 모달의 클래스가 그대로여야 한다(docs/BOOKMARK.md §5 "창 높이"). 2026-12-19 화면 높이가 바뀔 때 창이 움직이지
+  // 않게 transition-none을 더했다
+  it('데스크톱 분기는 중앙 모달 클래스 집합에 세로 쌓기·화면 높이 상한·트랜지션 끄기만 더한다', () => {
     const { panel, overlay } = renderSheet(false);
 
     expect(panel.sort().join(' ')).toBe(
-      'bg-bg-layer-floating border data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 duration-d4 fixed flex flex-col gap-0 left-[50%] max-h-[calc(100dvh-2rem)] max-w-sm overflow-hidden p-0 shadow-s4 sm:rounded-lg top-[50%] translate-x-[-50%] translate-y-[-50%] w-full z-modal'
+      'bg-bg-layer-floating border data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 duration-d4 fixed flex flex-col gap-0 left-[50%] max-h-[calc(100dvh-2rem)] max-w-sm overflow-hidden p-0 shadow-s4 sm:rounded-lg top-[50%] transition-none translate-x-[-50%] translate-y-[-50%] w-full z-modal'
     );
     expect(overlay).toContain('bg-bg-overlay/80');
   });
