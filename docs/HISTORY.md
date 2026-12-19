@@ -1,3 +1,6 @@
+### 2026-12-19 (FE)
+- 북마크 전체 및 미분류 뷰의 공유 버튼 UI 정렬 개선 ([#781](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/781))
+
 ### 2026-12-19 (BE)
 - 공통 모듈 내 함수 및 클래스 명명 규칙 수립 및 테스트 코드 기반의 강제화 적용 ([#277](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/277))
 
