@@ -16,6 +16,8 @@ import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
 import { KebabMenu } from '@baechan/ui/elements/KebabMenu';
 import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
 import {
@@ -166,6 +168,7 @@ function FolderCard({ folder, onSelect }: FolderCardProps) {
     handleRenameKeyDown,
     handleDelete,
   } = useFolderActions({ folder });
+  const showPending = useDelayedLoading(isUpdating, MUTATION_PROGRESS_DELAY_MS);
   const { menuOpen, setMenuOpen, handleRenameBlur } = useFolderNavHiddenGuard({
     shownOn: 'narrow',
     submitRename,
@@ -173,7 +176,10 @@ function FolderCard({ folder, onSelect }: FolderCardProps) {
 
   if (renaming) {
     return (
-      <div className="rounded-lg border bg-bg-layer-default p-3 flex flex-col gap-2">
+      <div
+        className="rounded-lg border bg-bg-layer-default p-3 flex flex-col gap-2"
+        data-pending-grace={isUpdating && !showPending}
+      >
         {/* 글자 수는 아이콘 줄 오른쪽 — 아래 줄에 두면 좁은 카드에서 넘침 이유가 숫자 옆으로 밀려 4줄로 접히고,
             2열 격자라 옆 카드까지 커진다(2026-11-04 사용자 선택, docs/BOOKMARK.md §5 "폴더 이름 글자 수") */}
         <div className="flex items-center justify-between gap-2">
@@ -222,8 +228,10 @@ function FolderCard({ folder, onSelect }: FolderCardProps) {
             disabled={!name.trim() || nameError !== null || isUpdating}
             className="h-11 flex-1"
           >
-            {isUpdating ? (
-              <Loader2 className="size-4 animate-spin" />
+            {showPending ? (
+              <span className="animate-in fade-in duration-d4">
+                <Loader2 className="size-4 animate-spin" />
+              </span>
             ) : (
               TEXTS.bookmark.folder.renameSubmit
             )}
@@ -295,10 +303,14 @@ function CreateFolderCard() {
     handleKeyDown,
     handleBlur,
   } = useCreateFolderCard();
+  const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
 
   if (creating) {
     return (
-      <div className="rounded-lg border bg-bg-layer-default p-3 flex flex-col gap-2">
+      <div
+        className="rounded-lg border bg-bg-layer-default p-3 flex flex-col gap-2"
+        data-pending-grace={isPending && !showPending}
+      >
         {/* 글자 수는 아이콘 줄 오른쪽 — 위 이름 바꾸기 카드와 같은 자리(docs/BOOKMARK.md §5 "폴더 이름 글자 수") */}
         <div className="flex items-center justify-between gap-2">
           <Plus className="h-5 w-5 text-fg-neutral-muted" />
@@ -346,8 +358,10 @@ function CreateFolderCard() {
             disabled={!name.trim() || nameError !== null || isPending}
             className="h-11 flex-1"
           >
-            {isPending ? (
-              <Loader2 className="size-4 animate-spin" />
+            {showPending ? (
+              <span className="animate-in fade-in duration-d4">
+                <Loader2 className="size-4 animate-spin" />
+              </span>
             ) : (
               TEXTS.bookmark.folder.createSubmit
             )}

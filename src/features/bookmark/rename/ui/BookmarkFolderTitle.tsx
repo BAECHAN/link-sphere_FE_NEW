@@ -1,5 +1,7 @@
 import { Check, Loader2, X } from 'lucide-react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { Button } from '@baechan/ui/atoms/button';
 import { Input } from '@baechan/ui/atoms/input';
@@ -56,11 +58,16 @@ function RenameableTitle({ folder, className, titleClassName }: RenameableTitleP
     cancelRename,
     handleRenameKeyDown,
   } = useRenameBookmarkFolder({ folder });
+  const showPending = useDelayedLoading(isUpdating, MUTATION_PROGRESS_DELAY_MS);
 
   if (renaming) {
     return (
       // data-renaming — 모바일 헤더가 이 표시를 보고 편집하는 동안 ←·정렬(↕)을 숨겨 입력 칸을 넓힌다(BookmarkPage.tsx)
-      <div data-renaming className={cn('flex min-w-0 flex-col gap-1', className)}>
+      <div
+        data-renaming
+        data-pending-grace={isUpdating && !showPending}
+        className={cn('flex min-w-0 flex-col gap-1', className)}
+      >
         {/* 취소·저장은 입력과 같은 줄에 둬 헤더 높이를 바꾸지 않는다. 모바일은 칸이 좁아 ✕·✓ 아이콘만, 데스크톱은
             글자로 보인다(2026-11-04 사용자 선택, docs/BOOKMARK.md §5). 터치에서는 44px, 마우스 데스크톱은 36px다
             (md:pointer-fine:h-9, docs/BOOKMARK.md §5 "터치 기기 버튼 44px") */}
@@ -104,8 +111,10 @@ function RenameableTitle({ folder, className, titleClassName }: RenameableTitleP
             onClick={submitRename}
             disabled={!name.trim() || nameError !== null || isUpdating}
           >
-            {isUpdating ? (
-              <Loader2 className="size-4 animate-spin" />
+            {showPending ? (
+              <span className="animate-in fade-in duration-d4">
+                <Loader2 className="size-4 animate-spin" />
+              </span>
             ) : (
               <>
                 <Check className="h-4 w-4 md:hidden" />

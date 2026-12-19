@@ -8,6 +8,8 @@ import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
 import { KebabMenu } from '@baechan/ui/elements/KebabMenu';
 import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
 import {
@@ -257,6 +259,7 @@ function FolderItem({ folder, selected, onClick, onDeleted, onPrefetch }: Folder
     handleRenameKeyDown,
     handleDelete,
   } = useFolderItem(folder, selected, onDeleted);
+  const showPending = useDelayedLoading(isUpdating, MUTATION_PROGRESS_DELAY_MS);
   const { menuOpen, setMenuOpen, handleRenameBlur } = useFolderNavHiddenGuard({
     shownOn: 'wide',
     submitRename,
@@ -264,7 +267,10 @@ function FolderItem({ folder, selected, onClick, onDeleted, onPrefetch }: Folder
 
   if (renaming) {
     return (
-      <div className="flex flex-col gap-1 px-3 py-1">
+      <div
+        className="flex flex-col gap-1 px-3 py-1"
+        data-pending-grace={isUpdating && !showPending}
+      >
         <div className="flex items-center gap-2">
           {isPinned ? (
             <Pin className="h-4 w-4 text-fg-neutral-muted shrink-0" />
@@ -317,8 +323,10 @@ function FolderItem({ folder, selected, onClick, onDeleted, onPrefetch }: Folder
             onClick={submitRename}
             disabled={!name.trim() || nameError !== null || isUpdating}
           >
-            {isUpdating ? (
-              <Loader2 className="size-4 animate-spin" />
+            {showPending ? (
+              <span className="animate-in fade-in duration-d4">
+                <Loader2 className="size-4 animate-spin" />
+              </span>
             ) : (
               TEXTS.bookmark.folder.renameSubmit
             )}
@@ -455,11 +463,15 @@ function InlineCreateFolderInput({
     handleKeyDown,
     handleBlur,
   } = useInlineCreateFolderInput(onClose, { initialName, onCreated });
+  const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
 
   return (
     // 사이드바 폭(w-60 = 240px)에서 [입력][취소][생성] 한 줄은 입력 텍스트 영역이
     // 66px밖에 안 남아 placeholder가 잘린다 — 입력 위 / 버튼 행 아래로 나눈다.
-    <div className="flex flex-col gap-1 px-2 py-1 shrink-0">
+    <div
+      className="flex flex-col gap-1 px-2 py-1 shrink-0"
+      data-pending-grace={isPending && !showPending}
+    >
       <Input
         autoFocus
         enterKeyHint="done"
@@ -503,8 +515,10 @@ function InlineCreateFolderInput({
           onClick={submit}
           disabled={!name.trim() || nameError !== null || isPending}
         >
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin" />
+          {showPending ? (
+            <span className="animate-in fade-in duration-d4">
+              <Loader2 className="size-4 animate-spin" />
+            </span>
           ) : (
             TEXTS.bookmark.folder.createSubmit
           )}

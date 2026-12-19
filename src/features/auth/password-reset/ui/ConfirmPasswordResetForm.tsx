@@ -16,11 +16,14 @@ import { useConfirmPasswordReset } from '@/features/auth/password-reset/hooks/us
 import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
 import { PasswordRequirementList } from '@/entities/auth/ui/PasswordRequirementList';
 import { PasswordConfirmMessage } from '@/entities/auth/ui/PasswordConfirmMessage';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 
 export const ConfirmPasswordResetForm = () => {
   const { form, onSubmit, isPending, hasToken, isTokenRejected, passwordFeedback } =
     useConfirmPasswordReset();
+  const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
   // 거절된 링크(만료·이미 사용)도 링크가 없을 때와 같은 카드로 새 링크를 요청하게 한다
   const isFormShown = hasToken && !isTokenRejected;
 
@@ -59,7 +62,12 @@ export const ConfirmPasswordResetForm = () => {
         {isFormShown && (
           <CardContent>
             <FormProvider {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-4"
+                noValidate
+                data-pending-grace={isPending && !showPending}
+              >
                 <FormInputPassword
                   name="newPassword"
                   label={TEXTS.labels.newPassword}
@@ -81,7 +89,7 @@ export const ConfirmPasswordResetForm = () => {
                   belowInput={<PasswordConfirmMessage {...passwordFeedback.confirmMessageProps} />}
                 />
                 <Button type="submit" className="w-full h-11" disabled={isPending}>
-                  {isPending
+                  {showPending
                     ? TEXTS.auth.resetPassword.submitting
                     : TEXTS.auth.resetPassword.submit}
                 </Button>

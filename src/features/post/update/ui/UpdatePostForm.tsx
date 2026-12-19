@@ -8,6 +8,8 @@ import { useCategoryOptions } from '@/entities/category/hooks/useCategoryOptions
 import { useUpdatePost } from '@/features/post/update/hooks/useUpdatePost';
 import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 import { TooltipWrapper } from '@baechan/ui/elements/TooltipWrapper';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { FormAlert } from '@baechan/ui/elements/FormAlert';
 import { LinkPreviewCard } from '@/entities/post/ui/LinkPreviewCard';
@@ -33,6 +35,7 @@ export function UpdatePostForm({ postId }: UpdatePostFormProps) {
     urlSplitNotice,
     submitButtonRef,
   } = useUpdatePost(postId);
+  const showPending = useDelayedLoading(isUpdating, MUTATION_PROGRESS_DELAY_MS);
   const { categoryOptionList } = useCategoryOptions();
 
   const {
@@ -116,8 +119,9 @@ export function UpdatePostForm({ postId }: UpdatePostFormProps) {
                   ref={submitButtonRef}
                   className="w-full h-11 text-base"
                   disabled={!canSubmit}
+                  data-pending-grace={isUpdating && !showPending}
                 >
-                  {isUpdating ? TEXTS.common.updating : TEXTS.post.form.update.update}
+                  {showPending ? TEXTS.common.updating : TEXTS.post.form.update.update}
                 </Button>
               </TooltipWrapper>
             </form>

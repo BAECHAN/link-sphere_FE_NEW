@@ -5,6 +5,8 @@ import { Button } from '@baechan/ui/atoms/button';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { FormInput } from '@baechan/ui/elements/form/FormInput';
 import { TooltipWrapper } from '@baechan/ui/elements/TooltipWrapper';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { useUpdateAccount } from '@/features/account/update/hooks/useUpdateAccount';
 import { useAvailabilityMessage } from '@/shared/hooks/useAvailabilityMessage';
@@ -24,6 +26,7 @@ export function UpdateAccountForm() {
     isDirty,
     account,
   } = useUpdateAccount();
+  const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -47,7 +50,12 @@ export function UpdateAccountForm() {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={onSubmit} className="space-y-6" noValidate>
+      <form
+        onSubmit={onSubmit}
+        className="space-y-6"
+        noValidate
+        data-pending-grace={isPending && !showPending}
+      >
         <div className="flex flex-col items-center gap-3">
           <div className="relative flex">
             <button
@@ -115,7 +123,7 @@ export function UpdateAccountForm() {
           className="w-full"
         >
           <Button type="submit" className="w-full h-11" disabled={isSaveDisabled}>
-            {isPending ? TEXTS.common.saving : TEXTS.mypage.save}
+            {showPending ? TEXTS.common.saving : TEXTS.mypage.save}
           </Button>
         </TooltipWrapper>
       </form>

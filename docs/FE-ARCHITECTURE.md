@@ -886,9 +886,11 @@ const onDelete = (id: string) => {
 
 ```typescript
 <Button type="submit" className="w-full h-11" disabled={isPending}>
-  {isPending ? TEXTS.common.submitting : TEXTS.someForm.submit}
+  {showPending ? TEXTS.common.submitting : TEXTS.someForm.submit}
 </Button>
 ```
+
+`showPending`은 누른 지 0.5초가 지나야 참이 된다. 만드는 법은 §12-A "버튼 안의 처리 중 표시"에 있다.
 
 실측 당시 로그인·회원가입·비밀번호 찾기/재설정·게시글 작성/수정 6곳이 이미 이 형태였다.
 `ChangePasswordForm`·`DeleteAccountSection`이 왼쪽 정렬·기본 높이(`h-9`)였던 건 감싸는
@@ -929,7 +931,8 @@ Android([Material Design 3](https://m3.material.io/components/dialogs/guidelines
 
 **저장 중 라벨**: 응답을 기다렸다가 반영하는 폼은 비활성화만 하지 않고 라벨도 "OO 중..."으로
 바꾼다(`TEXTS.common.saving`/`submitting`/`updating` 재사용, 없으면 해당 도메인에 새로
-추가). 사용자가 클릭이 실제로 접수됐는지 알 수 있어야 한다.
+추가). 사용자가 클릭이 실제로 접수됐는지 알 수 있어야 한다. 라벨은 0.5초 뒤에 바꾼다(2026-12-19, §12-A
+"버튼 안의 처리 중 표시"). 링크 등록(`CreatePostForm`)만 바로 바꾼다.
 
 게시글 작성/수정(`CreatePostForm`·`UpdatePostForm`)도 2026-10-03부터 이 규칙을 따른다 — 그전엔
 응답을 기다리지 않고 바로 목록으로 이동해 라벨을 바꿔도 보일 일이 없어 예외였지만, 실패 시
@@ -1156,7 +1159,7 @@ export const isLastPendingBookmarkMutation = (queryClient: QueryClient, postId: 
 | 상수                                | 값    | 대상                                                     |
 | ----------------------------------- | ----- | -------------------------------------------------------- |
 | `LOADING_INDICATOR_DELAY_MS`        | 500ms | 조회 로딩 — `CenteredSpinner`·`DelayedFallback` 기본값   |
-| `MUTATION_PROGRESS_DELAY_MS`        | 500ms | mutation 진행 표시 — 진행 토스트, 카드 오버레이 등       |
+| `MUTATION_PROGRESS_DELAY_MS`        | 500ms | mutation 진행 표시 — 진행 토스트, 카드 오버레이, 버튼 안 |
 | `LOADING_INDICATOR_MIN_DURATION_MS` | 400ms | mutation 진행 표시의 최소 노출 시간 (조회 로딩엔 미적용) |
 
 ### 조회 로딩 vs mutation 진행 표시 — 비대칭 규약
@@ -1165,6 +1168,7 @@ export const isLastPendingBookmarkMutation = (queryClient: QueryClient, postId: 
 | ------------------------------------------------------------------- | ----------- | -------------- | ---------------------------------------------- |
 | **조회 로딩** (Suspense fallback, `isLoading` 분기)                 | ✅          | ❌ 불가·불필요 | CSS 페이드인(`animate-in fade-in duration-d4`) |
 | **mutation 진행 표시** (`usePostCard`, `AccountUpdateLoadingToast`) | ✅          | ✅             | — (표시 주체가 계속 마운트돼 있어 불필요)      |
+| **버튼 안의 처리 중 표시** (저장·생성·로그인 버튼 등)               | ✅          | ❌             | 아이콘만 CSS 페이드인. 글자는 바로 바뀐다      |
 
 **"Suspense fallback은 자기 노출을 연장할 수 없다"는 기술적 사실**: fallback의 수명은
 Suspense 경계가 소유하고, React에는 exit lifecycle이 없어 fallback이 스스로 노출을
@@ -1185,12 +1189,54 @@ Suspense 경계가 소유하고, React에는 exit lifecycle이 없어 fallback�
 - **스피너 하나만 필요하면**: `<CenteredSpinner />`. `CenteredSpinner`는 이미 자체 게이트를
   갖고 있으므로 `DelayedFallback`으로 다시 감싸지 않는다(이중 게이트 금지).
 
+### 버튼 안의 처리 중 표시
+
+저장·생성 버튼을 누르면 버튼 글자가 "저장 중..."이나 도는 아이콘으로 바뀌고, 막힌 버튼·입력칸·[취소]가 흐려진다. 요청이 금방
+끝나면 이 변화가 스쳐 지나가 깜빡임으로 보인다. 그래서 **막는 것은 바로, 보이는 것은 0.5초 뒤에** 한다(2026-12-19 사용자 결정,
+대안 비교는 `docs/DECISIONS.md` 같은 날 항목).
+
+```mermaid
+flowchart TD
+  A["버튼을 누름"] --> B["disabled로 바로 막음<br/>data-pending-grace=true라 모양은 그대로"]
+  B --> C{"0.5초 안에 끝났나"}
+  C -->|예| D["표시 없이 결과로 넘어감"]
+  C -->|아니오| E["showPending=true<br/>흐려짐과 아이콘·글자가 함께 나타남"]
+  E --> F["끝나면 바로 사라짐"]
+```
+
+새 훅을 만들지 않고 이미 있는 `useDelayedLoading`을 쓴다.
+
+```typescript
+const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
+
+<form onSubmit={onSubmit} data-pending-grace={isPending && !showPending}>
+  <Input disabled={isPending} />
+  <Button type="submit" disabled={isPending}>
+    {showPending ? TEXTS.common.saving : TEXTS.common.save}
+  </Button>
+</form>;
+```
+
+- **입력칸의 초점 테두리는 바로 사라진다.** 막힌 입력칸은 브라우저가 초점을 빼앗아서, 0.5초 안에 끝나도 이 변화는 남는다. 전에도
+  같았다(직접 확인, Chromium).
+- **`disabled`에는 `isPending`을 그대로 넘긴다.** `showPending`을 넘기면 0.5초 동안 다시 눌러 요청이 두 번 나갈 수 있다. 로그인·가입·
+  비밀번호·계정·글·댓글 수정과 글 카드의 자물쇠는 버튼의 중복 클릭을 막는 것이 `disabled`뿐이다.
+- **흐려짐은 훅으로 막을 수 없다.** `disabled`가 걸리는 순간 CSS(`disabled:opacity-50`)가 만든다. `data-pending-grace="true"`인 요소와
+  그 안의 `disabled` 버튼·입력칸은 `globals.css`의 규칙이 투명도와 마우스 모양을 되돌린다.
+- **메뉴 항목(`DropdownMenuItem`)에는 붙이지 않는다.** `disabled` 버튼이 아니라 `pointer-events`로만 막혀 있어, 되돌리면 요청 중에 다시
+  눌린다(2026-12-19 구현 중 e2e로 재현).
+- **속성을 붙이는 자리**: 함께 막히는 입력칸이나 [취소]가 있으면 그것을 감싼 요소(폼, 입력 묶음)에, 버튼만 막히면 버튼에 붙인다.
+  감싼 요소에 붙이면 그 안에서 다른 이유로 막힌 버튼도 0.5초 동안 또렷해진다. 댓글 수정의 첨부 버튼처럼 그런 것이 있으면 버튼에 붙인다.
+- **도는 아이콘**은 `<span className="animate-in fade-in duration-d4">`로 감싸 서서히 나타나게 한다. 최소 노출 시간은 두지 않는다.
+  끝나면 창이 닫히거나 화면이 넘어가서, 붙잡으면 그만큼 늦어진다.
+- **예외: 보통 1초 넘게 걸리는 요청은 바로 표시한다.** 깜빡일 일이 거의 없고, 늦추면 반응만 늦어진다. 지금은 링크 등록(`CreatePostForm`,
+  중앙값 2.7초) 하나다.
+- **빠뜨려도 자동으로 잡히지 않는다.** 새 저장 버튼을 만들면 `e2e/pending-display.spec.ts`나 `src/app/PendingDisplay.test.tsx`의 표에 한
+  줄을 더한다.
+
 ### 이 규약을 적용하지 않는 것 (논외)
 
-사용자가 방금 조작한 직후의 즉시 피드백은 지연을 넣지 않는다 — NN/g의 0.1초 직접
-조작 원칙과 반대 방향이다.
-
-- 버튼 내 mutation `isPending` 라벨/아이콘 스왑
+- 낙관적으로 먼저 반영하는 것(좋아요, 댓글 등록) — 기다리는 화면이 없다
 - 무한스크롤 다음 페이지 `isFetchingNextPage`
 - pull-to-refresh `isRefetching`
 

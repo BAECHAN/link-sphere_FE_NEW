@@ -12,6 +12,8 @@ import { DropTargetOverlay } from '@baechan/ui/elements/DropTargetOverlay';
 import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
 import { LinkThumbnail } from '@baechan/ui/atoms/link-thumbnail';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
+import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
+import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { MAX_COMMENT_IMAGES } from '@/entities/comment/config/comment.contract';
 import { MAX_COMMENT_CONTENT_HANGUL_CHARS } from '@/entities/comment/config/comment.const';
@@ -51,6 +53,7 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
     clearImage,
     discardAllImages,
   } = useUpdateComment({ comment, postId, onSuccess });
+  const showPending = useDelayedLoading(isUpdating, MUTATION_PROGRESS_DELAY_MS);
 
   const { register } = form;
   const isMobile = useIsMobile();
@@ -193,9 +196,15 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
               content={!canSubmit && !isUpdating ? TEXTS.validation.commentOrImageRequired : null}
               disabled={!canSubmit}
             >
-              <Button type="submit" size="sm" disabled={!canSubmit} className="h-8 px-2 text-xs">
+              <Button
+                type="submit"
+                size="sm"
+                data-pending-grace={isUpdating && !showPending}
+                disabled={!canSubmit}
+                className="h-8 px-2 text-xs"
+              >
                 <Check className="mr-1 h-3 w-3" />
-                {isUpdating ? TEXTS.comment.form.saving : TEXTS.comment.form.save}
+                {showPending ? TEXTS.comment.form.saving : TEXTS.comment.form.save}
                 {!isMobile && (
                   <Kbd
                     className="font-sans pointer-coarse:hidden"

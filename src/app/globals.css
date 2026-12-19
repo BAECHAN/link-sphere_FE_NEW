@@ -191,6 +191,27 @@ font-family만 'Pretendard'로 맞춘 것)에서 한다 — 당근마켓·마켓
   }
 }
 
+/* 요청을 보낸 뒤 0.5초 동안은 막힌 모양(흐려짐·마우스 모양)을 보이지 않는다 - 그 안에 끝나는 요청이 대부분이라 흐려졌다
+   돌아오는 깜빡임만 남는다(docs/FE-ARCHITECTURE.md §12-A "버튼 안의 처리 중 표시"). 막는 것은 disabled가 그대로 하고
+   여기서는 모양만 되돌린다. pointer-events를 켜도 disabled인 버튼은 눌리지 않고, 올려 둔 색이 풀리지 않는다.
+   메뉴 항목([data-disabled])은 pointer-events로만 막혀 있어 넣지 않는다 - 넣으면 요청 중에 다시 눌린다.
+   레이어 밖에 둬야 utilities 레이어의 disabled:opacity-50을 이긴다. */
+[data-pending-grace='true']:disabled,
+[data-pending-grace='true'] :disabled {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+[data-pending-grace='true'] :is(input:not([type='checkbox']), textarea):disabled {
+  cursor: text;
+}
+
+[data-pending-grace='true'] :disabled ~ label {
+  opacity: 1;
+  cursor: pointer;
+}
+
 /* NProgress Theme Overrides */
 #nprogress .bar {
   @apply !bg-bg-brand-solid;
