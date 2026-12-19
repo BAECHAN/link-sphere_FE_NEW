@@ -84,7 +84,12 @@ export function useLogin({ onInputDirtyChange }: UseLoginOptions = {}): UseLogin
   );
 
   const onSubmit = async (data: LoginFormInput) => {
-    await login({ email: data.email, password: data.password });
+    // reject는 여기서 받는다(useConfirmPasswordReset.ts와 같은 이유). 실패 안내 토스트는 mutation의 onError가 띄운다
+    try {
+      await login({ email: data.email, password: data.password });
+    } catch {
+      return;
+    }
 
     if (data.saveEmail) {
       LocalStorageUtil.setItem(SAVED_ID_KEY, data.email);

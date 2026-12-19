@@ -41,7 +41,8 @@ export function usePostCard(post: Post, isDetail = false) {
   const isOwner = account?.id === post.author?.id;
 
   const { onDelete } = usePostDelete();
-  const { mutateAsync: updateVisibility, isPending: isUpdatingVisibility } =
+  // 결과를 기다리지 않아 mutate를 쓴다 - mutateAsync는 실패를 던져 처리되지 않은 rejection이 샌다
+  const { mutate: updateVisibility, isPending: isUpdatingVisibility } =
     useUpdatePostVisibilityMutation(post.id);
   const { openConfirm } = useAlertDialog();
   // 액션만 고른다 - 기억한 값이 바뀌어도 카드를 다시 그리지 않는다

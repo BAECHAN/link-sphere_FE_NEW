@@ -15,7 +15,14 @@ export function useDeleteComment({ postId }: UseDeleteCommentOptions) {
       message: TEXTS.messages.warning.commentDeleteConfirm,
       confirmText: TEXTS.buttons.delete,
       onConfirm: async () => {
-        await deleteComment(commentId);
+        // reject는 여기서 받는다 - 확인창은 반환값을 기다리지 않아 던지면 처리되지 않은 rejection이 샌다. 실패 안내 토스트는
+        // 전역 핸들러(queryClient.ts)가 띄운다
+        try {
+          await deleteComment(commentId);
+        } catch {
+          return;
+        }
+
         options?.onSuccess?.();
       },
     });

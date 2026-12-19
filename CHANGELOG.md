@@ -39,6 +39,14 @@
 
 ### Fixed
 
+- `shared` 로그인·삭제·공개 전환이 실패하면 처리되지 않은 오류가 남던 문제
+  <details><summary>배경·구현</summary>
+
+  로그인, 글 삭제, 댓글 삭제, 글 카드의 공개/비공개 전환이 실패하면 안내 토스트는 떴지만, 오류를 받는 곳이 없어 브라우저 콘솔에 `Uncaught (in promise)`가 남았다. 비밀번호를 틀린 로그인도 해당했다. 재설정 메일([PR #792](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/792))과 같은 문제라, 결과를 기다리는 세 곳은 훅에서 실패를 받고 기다리지 않는 공개 전환은 `mutate`로 바꿨다. 화면과 안내 문구는 그대로다.
+  (`features/auth/login/hooks/useLogin.ts`, `features/post/delete/hooks/usePostDelete.ts`, `features/comment/delete/hooks/useDeleteComment.ts`, `widgets/post/post-card/hooks/usePostCard.ts`, `docs/POST.md`, `docs/COMMENT.md`, [PR #793](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/793))
+
+  </details>
+
 - `bookmark` 폴더에서 글을 뺀 뒤 키보드 초점이 화면 맨 앞으로 돌아가던 문제
   <details><summary>배경·구현</summary>
 

@@ -286,7 +286,7 @@ describe('useLogin', () => {
       expect(LocalStorageUtil.getItem<string>(SAVED_KEY)).toBe('user@example.com');
     });
 
-    it('로그인에 실패하면 오류를 던지고 이메일을 저장하거나 지우지 않는다', async () => {
+    it('로그인에 실패하면 처리되지 않은 rejection 없이 끝나고 이메일을 저장하거나 지우지 않는다', async () => {
       LocalStorageUtil.setItem(SAVED_KEY, 'old@example.com');
       server.use(
         mswHttp.post(`${API_BASE_URL}/auth/login`, () => {
@@ -295,21 +295,16 @@ describe('useLogin', () => {
       );
       const { result } = renderLogin();
 
-      let thrown: unknown;
-
       await act(async () => {
-        try {
-          await result.current.login.onSubmit({
+        await expect(
+          result.current.login.onSubmit({
             email: 'new@example.com',
             password: 'wrong',
             saveEmail: true,
-          });
-        } catch (error) {
-          thrown = error;
-        }
+          })
+        ).resolves.toBeUndefined();
       });
 
-      expect(thrown).toBeDefined();
       expect(LocalStorageUtil.getItem<string>(SAVED_KEY)).toBe('old@example.com');
     });
 

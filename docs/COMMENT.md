@@ -539,8 +539,8 @@ sequenceDiagram
 
 ### 삭제 — 확인 후 서버 판단을 기다린다
 
-`useDeleteComment`(`src/features/comment/delete/hooks/useDeleteComment.ts:13-22`)가
-`openConfirm`을 띄우고 확인 시 `mutateAsync`로 지운다.
+`useDeleteComment`(`src/features/comment/delete/hooks/useDeleteComment.ts:13-29`)가
+`openConfirm`을 띄우고 확인 시 `mutateAsync`로 지운다. 실패는 여기서 받아 처리되지 않은 rejection을 막고(2026-12-19), 안내는 전역 핸들러가 맡는다.
 낙관적 반영은 없고, 성공하면 `handleCommentDeleteSuccess`가 댓글 목록·내 댓글·게시글
 상세·게시글 목록을 무효화한다. 같은 때 `onSuccess`가 "댓글을 삭제했어요." 토스트를 직접 띄운다 — 확인창이 닫힌 뒤
 재조회가 끝날 때까지 화면이 그대로라서다(2026-10-21, 판단 기준은
@@ -681,7 +681,7 @@ sequenceDiagram
     청크도 기다리지 않도록 라우트로 옮겼다([`PERFORMANCE.md`](./PERFORMANCE.md) "LCP 데이터 요청 시점").
     `CommentList`는 같은 키의 캐시를 읽어 다시 요청하지 않는다
     ([TanStack Query 프리페치 가이드](https://github.com/tanstack/query/blob/main/docs/framework/react/guides/prefetching.md)의 "게시글 + 댓글" 예시와 같은 구조).
-  - 💬 hover·focus: `handlePrefetchDetailWithComments`(`src/widgets/post/post-card/hooks/usePostCard.ts:173`)가
+  - 💬 hover·focus: `handlePrefetchDetailWithComments`(`src/widgets/post/post-card/hooks/usePostCard.ts:174`)가
     게시글과 `prefetchComments`(`src/entities/comment/api/comment.queries.ts`)를 미리 받는다. 제목 링크는 `::after`가
     카드 전체를 덮어 카드 위를 지나가기만 해도 발동하므로, 게시글은 바로 받고 댓글은 카드에 100ms 머물렀을 때만 받는다
     (`COMMENTS_PREFETCH_HOVER_DELAY_MS`, 떠나면 취소). 2026-11-04 전에는 게시글만 받았는데, 상세가 댓글을 기다리느라
@@ -1199,7 +1199,7 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 복사한 글 링크 제안·넣기        | `src/features/comment/create/hooks/useCopiedPostLinkSuggestion.ts`, `CommentForm.tsx`의 `{suggestedLink && …}` 블록                                                                                          |
 | 상세의 맨 위로 버튼 조건        | `src/app/layouts/app-layout/AppLayout.tsx`의 `showBackToTopButton`·`isPostDetailPage`·`isImageViewerOpen`                                                                                                    |
 | 수정 검증·제출                  | `src/features/comment/update/hooks/useUpdateComment.ts`의 `getCommentUpdateSubmitError`·`useUpdateComment`                                                                                                   |
-| 삭제 확인                       | `src/features/comment/delete/hooks/useDeleteComment.ts:9-28`                                                                                                                                                 |
+| 삭제 확인                       | `src/features/comment/delete/hooks/useDeleteComment.ts:9-35`                                                                                                                                                 |
 | 좋아요 버튼·feature 훅          | `src/features/comment/like/ui/LikeCommentButton.tsx`, `src/features/comment/like/hooks/useLikeComment.ts`                                                                                                    |
 | 좋아요 낙관적 반영              | `src/entities/interaction/api/interaction.queries.ts`의 `useLikeCommentMutation`, 실패 무효화는 `interaction.keys.ts`                                                                                        |
 | API·이미지 업로드               | `src/entities/comment/api/comment.api.ts`                                                                                                                                                                    |
@@ -1405,8 +1405,8 @@ e2e(이번에 다시 돌리지 않았다, 파일 기준):
 
 **테스트 공백**: `useLikeCommentMutation`의 단위 테스트는 연타 1건뿐이다(`src/entities/interaction/api/interaction.queries.test.ts`의
 `describe('useLikeCommentMutation')` — 중간 요청 실패는 되돌리지 않고, 마지막 요청이 실패하면 되돌린 뒤 댓글 목록을 무효화). 응답 전
-`isLiked`·`likeCount` ±1 반영만 따로 보는 테스트와 e2e는 없다. `useDeleteComment`는 단위 테스트만 없다 —
-`e2e/comment-delete.spec.ts`가 확인 다이얼로그(확정 버튼 포커스 포함)부터 하드 삭제·
+`isLiked`·`likeCount` ±1 반영만 따로 보는 테스트와 e2e는 없다. `useDeleteComment`의 단위 테스트는
+성공과 실패 뒤 처리만 보고(`useDeleteComment.test.tsx`), `e2e/comment-delete.spec.ts`가 확인 다이얼로그(확정 버튼 포커스 포함)부터 하드 삭제·
 톰스톤까지 이 훅을 거쳐 검증한다.
 
 **같은 키로 겹친 등록의 운영 확인**(2026-11-05 직접 실행). 테스트 계정이 자기 글에 같은 `Idempotency-Key`·같은 본문의 댓글 2건을 동시에 보내고, Lambda 로그와 읽기 전용 DB로 대조했다. 공개 글 목록 조회로 Lambda 인스턴스를 깨운 뒤 3회 보냈고, 3회 모두 서로 다른 인스턴스가 처리했다.
