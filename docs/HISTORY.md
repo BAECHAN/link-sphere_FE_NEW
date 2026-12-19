@@ -1,4 +1,7 @@
 ### 2026-12-19 (FE)
+- 빈 화면 UI 개선 및 검색창 스타일링 업데이트 ([#776](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/776))
+
+### 2026-12-19 (FE)
 - 헤더 검색 기능 개선: 검색어 입력 시 최근 검색어 필터링 로직 추가 및 선택된 위치와 단축키 정보 표시 지원 ([#774](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/774))
 
 ### 2026-12-19 (FE)
