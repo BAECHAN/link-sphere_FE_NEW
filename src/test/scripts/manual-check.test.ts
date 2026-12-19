@@ -341,6 +341,40 @@ describe('evaluateIssue', () => {
       expect(result.rejected).toEqual([]);
     });
 
+    it('"모두 통과"·"전부 통과"도 "통과" 한마디와 같게 읽는다', () => {
+      // 첫 줄은 #787에 실제로 달린 답
+      for (const text of [
+        '3551c15\n모두 통과',
+        '빌드: 3551c15\n전부 통과',
+        '빌드: 3551c15\n모두통과',
+      ]) {
+        const result = evaluate(text);
+
+        expect(result.status, text).toBe('passed');
+        expect(verdicts(result), text).toEqual(['통과', '통과']);
+        expect(result.answers[0], text).toMatchObject({ observation: '', build: '3551c15' });
+        expect(result.rejected, text).toEqual([]);
+      }
+
+      expect(evaluate('빌드: 3551c15\n모두 통과 — 잘 됨').answers[0]).toMatchObject({
+        observation: '잘 됨',
+      });
+    });
+
+    it('"모두 통과"와 함께 실패를 적으면 "통과"와 같은 규칙으로 이슈를 닫지 않는다', () => {
+      const numbered = evaluate('빌드: cbc937c\n모두 통과\n2. 실패 — 키보드가 안 닫힘');
+
+      expect(numbered.status).toBe('failed');
+      expect(verdicts(numbered)).toEqual(['통과', '실패']);
+
+      const unreadable = evaluate('빌드: cbc937c\n모두 통과\n2번 실패 — 키보드가 안 닫힘');
+
+      expect(unreadable.missing).toEqual([1, 2]);
+      expect(unreadable.rejected.map(({ reason }) => reason)).toEqual([
+        expect.stringContaining('2. 실패 — '),
+      ]);
+    });
+
     it('번호로 적은 단계는 그 줄의 판정을 따르고 나머지만 "통과"로 채운다', () => {
       // 빈 줄로 나누면 "통과"가 아래에 있어도 같다
       for (const text of [
@@ -438,7 +472,15 @@ describe('evaluateIssue', () => {
     });
 
     it('"통과했어요"처럼 이어진 말이나 문장은 판정으로 읽지 않고, 빌드 줄이 있으면 이유를 남긴다', () => {
-      for (const text of ['통과했어요', '통과 기준이 뭐지?', '잘되네']) {
+      for (const text of [
+        '통과했어요',
+        '통과 기준이 뭐지?',
+        '잘되네',
+        '모두 통과했어요',
+        '모두 통과 기준이 뭐지?',
+        '거의 모두 통과',
+        '모두 실패',
+      ]) {
         // 빌드 줄이 없으면 답이 아니라 메모다
         expect(evaluate(text).rejected, text).toEqual([]);
 
