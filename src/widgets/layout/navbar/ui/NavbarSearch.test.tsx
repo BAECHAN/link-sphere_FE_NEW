@@ -423,6 +423,44 @@ describe('NavbarSearch — 최근검색 드롭다운', () => {
     expect(screen.getByTestId('location-search')).toHaveTextContent('q=리액트');
   });
 
+  it('ESC 2단계 — 맞는 최근 검색어가 없어 닫혀 있을 때도 입력만 비우고 다시 열리지 않는다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbarSearch('/post', { recentSearches: ['리액트'] });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    await user.type(input, '없는말');
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+
+    expect(input).toHaveValue('');
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+  });
+
+  it('최근 검색어가 없을 때 초점을 받은 뒤 다른 탭에서 검색어가 생겨도 저절로 열리지 않는다', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderNavbarSearch('/post', { recentSearches: [] });
+
+    const input = screen.getByPlaceholderText(TEXTS.placeholders.postSearch);
+
+    await user.click(input);
+    // useAppLocalStorage가 다른 탭의 storage 이벤트로 목록을 바꾸는 경우와 같다
+    rerender(
+      <NavbarSearch
+        recentSearches={['리액트']}
+        onAddRecentSearch={vi.fn()}
+        onRemoveRecentSearch={vi.fn()}
+        onClearRecentSearches={vi.fn()}
+      />
+    );
+
+    expect(input).toHaveFocus();
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+  });
+
   it('행을 클릭하면 즉시 검색되고 드롭다운이 닫힌다', async () => {
     const user = userEvent.setup();
 

@@ -114,11 +114,14 @@ export const NavbarSearch = ({
     const value = e.target.value;
 
     setSearchInput(value);
-    dispatch({ type: 'inputChanged' });
+    dispatch({
+      type: 'inputChanged',
+      itemCount: filterRecentSearches(recentSearches, value).length,
+    });
   };
 
   const handleFocus = () => {
-    dispatch({ type: 'focused' });
+    dispatch({ type: 'focused', itemCount });
   };
 
   const handleBlur = () => {

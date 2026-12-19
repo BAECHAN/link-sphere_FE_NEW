@@ -23,8 +23,8 @@ export interface RecentSearchListShape {
 }
 
 export type RecentSearchComboboxAction =
-  | { type: 'inputChanged' }
-  | { type: 'focused' }
+  | { type: 'inputChanged'; itemCount: number }
+  | { type: 'focused'; itemCount: number }
   | { type: 'blurred' }
   | { type: 'escapePressed' }
   | ({ type: 'arrowDownPressed' } & RecentSearchListShape)
@@ -148,13 +148,14 @@ export function recentSearchComboboxReducer(
   action: RecentSearchComboboxAction
 ): RecentSearchComboboxState {
   switch (action.type) {
-    // 글자를 치거나 초점이 오면 연다. 무엇이 보일지는 렌더 중에 거른 목록이 정하고(맞는 게 없으면 안 보임),
+    // 글자를 치거나 초점이 오면, 그때 보일 줄(거른 목록)이 있을 때만 연다. 맞는 게 없을 때 열어 두면
+    // ESC 2단계로 입력을 비우는 순간이나 다른 탭에서 최근 검색어가 생기는 순간에 목록이 저절로 열린다.
     // 고른 줄은 목록이 바뀌므로 비운다. 열림은 입력값에서 파생하지 않고 이런 이벤트에서만 바꾼다 - 파생시키면
     // URL→입력창 미러(useNavbarSearch)가 /post→/bookmark 이동 때 입력을 ''로 만들 때 초점이 남아 있으면
     // 드롭다운이 저절로 열린다.
     case 'inputChanged':
     case 'focused':
-      return { ...state, isOpen: true, activeRow: null };
+      return { ...state, isOpen: action.itemCount > 0, activeRow: null };
 
     case 'blurred':
     case 'escapePressed':

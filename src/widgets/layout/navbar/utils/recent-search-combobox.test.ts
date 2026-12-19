@@ -95,10 +95,27 @@ describe('recentSearchComboboxReducer', () => {
   });
 
   it('글자를 치거나 초점이 오면 열고 고른 줄을 비운다', () => {
-    expect(recentSearchComboboxReducer(open(1), { type: 'inputChanged' })).toEqual(open(null));
+    expect(recentSearchComboboxReducer(open(1), { type: 'inputChanged', itemCount: 2 })).toEqual(
+      open(null)
+    );
     expect(
-      recentSearchComboboxReducer(INITIAL_RECENT_SEARCH_COMBOBOX_STATE, { type: 'focused' })
+      recentSearchComboboxReducer(INITIAL_RECENT_SEARCH_COMBOBOX_STATE, {
+        type: 'focused',
+        itemCount: 2,
+      })
     ).toEqual(open(null));
+  });
+
+  it('글자를 치거나 초점이 와도 보일 줄이 없으면 닫아 둔다', () => {
+    expect(recentSearchComboboxReducer(open(1), { type: 'inputChanged', itemCount: 0 })).toEqual(
+      INITIAL_RECENT_SEARCH_COMBOBOX_STATE
+    );
+    expect(
+      recentSearchComboboxReducer(INITIAL_RECENT_SEARCH_COMBOBOX_STATE, {
+        type: 'focused',
+        itemCount: 0,
+      })
+    ).toEqual(INITIAL_RECENT_SEARCH_COMBOBOX_STATE);
   });
 
   it('"모두 지우기" 줄이 없으면(거르는 중) 첫 검색어에서 ↑는 입력창으로 나간다', () => {

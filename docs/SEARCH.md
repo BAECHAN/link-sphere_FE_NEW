@@ -296,7 +296,9 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
   걱정한 임베딩 한도와는 상관없다.
 - 입력값이 있는 채 클릭이나 ↓로 열어도 **늘 입력값으로 거른다.** 다른 최근 검색어를 보려면 입력을 먼저 비운다.
   "칠 때만 거르고 열 때는 전체"는 같은 입력값인데 여는 방법에 따라 목록이 달라져 고르지 않았다(사용자 선택).
-- 맞는 게 없으면 목록이 보이지 않는다(`isListOpen`은 `isOpen && 거른 목록 1개 이상`).
+- 맞는 게 없으면 목록이 보이지 않는다(`isListOpen`은 `isOpen && 거른 목록 1개 이상`). 글자를 치거나 초점이 올 때도
+  보일 줄이 있을 때만 `isOpen`을 켠다(`recent-search-combobox.ts`의 `recentSearchComboboxReducer`). 켜 두면 ESC 2단계나
+  다른 탭에서 최근 검색어가 생길 때 목록이 저절로 열린다(§10 "맞는 게 없을 때 ESC 2단계로 목록이 다시 열림").
 - 거르는 중에는 머리 줄("최근 검색" 제목과 "모두 지우기")을 뺀다. 걸러진 몇 개만 보이는데 "모두 지우기"를 누르면
   안 보이는 기록까지 지워진다. 제목만 남기려면 칸(`gridcell`) 없는 `row`가 생겨 grid 구조에 맞지 않아 줄째 뺐다
   (실제 화면 시안을 보고 사용자가 골랐다). 그래서 거르는 중 첫 검색어에서 ↑는 입력창으로 나간다.
@@ -376,7 +378,7 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 | 검색어 제출 바꾸기 — 모바일                                      | [`useMobileSearchPanel.ts:22-33`](../src/widgets/layout/navbar/hooks/useMobileSearchPanel.ts#L22-L33) — `handleSearchSubmit`(최근검색 기록 포함)                                                                                                                                                                                                                                                |
 | X 버튼 동작 바꾸기                                               | 공통 [`useNavbarSearch.ts`](../src/widgets/layout/navbar/hooks/useNavbarSearch.ts)의 `handleClear`(데스크톱 전용: 입력 비움 + `/post`면 URL `q` 해제), 데스크톱 [`NavbarSearch.tsx`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx)의 `handleClearClick`, 모바일 [`MobileNavbarSearch.tsx`](../src/widgets/layout/navbar/ui/MobileNavbarSearch.tsx)의 `handleTrailingIconClick`(입력만 비움) |
 | 데스크톱 드롭다운 열림/닫힘·화살표 이동 규칙 바꾸기              | [`recent-search-combobox.ts`](../src/widgets/layout/navbar/utils/recent-search-combobox.ts)의 `recentSearchComboboxReducer`(액션 하나가 사용자 동작 하나), 단위 테스트는 같은 폴더의 `recent-search-combobox.test.ts`                                                                                                                                                                           |
-| 데스크톱 드롭다운 키 처리(ESC 2단계·Enter·기본 동작 막기) 바꾸기 | [`NavbarSearch.tsx:154-233`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L154-L233) — `handleKeyDown`(부수 효과와 `preventDefault`만, 상태 변경은 `dispatch`)                                                                                                                                                                                                                              |
+| 데스크톱 드롭다운 키 처리(ESC 2단계·Enter·기본 동작 막기) 바꾸기 | [`NavbarSearch.tsx:157-236`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L157-L236) — `handleKeyDown`(부수 효과와 `preventDefault`만, 상태 변경은 `dispatch`)                                                                                                                                                                                                                              |
 | 입력 중 거르기 규칙(부분 일치·대소문자) 바꾸기                   | [`recent-search-combobox.ts`](../src/widgets/layout/navbar/utils/recent-search-combobox.ts)의 `filterRecentSearches`                                                                                                                                                                                                                                                                            |
 | 화살표로 고른 칸의 강조색·입력창 초점 링 끄기 바꾸기             | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `activeCellClass`, 링 끄기는 [`NavbarSearch.tsx`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx)의 `data-list-focused` 클래스                                                                                                                                                                       |
 | 단축키 안내 줄 문구·숨김 조건 바꾸기                             | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `aria-hidden` 안내 줄, 문구는 `TEXTS.recentSearch.keyboardHint`·`TEXTS.shortcuts`                                                                                                                                                                                                                      |
@@ -509,6 +511,9 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
     글자('타')가 최근 검색어('리액트')와 맞지 않아 새 규칙에서도 닫힌다.
   - 녹화 전용 Playwright 스펙(API 모킹, 1280×800)으로 고른 칸 강조 세 시안과 안내 줄 두 시안을 찍어 비교했다. 세 시안 모두 ↓에서 입력창
     링이 꺼지고 ↑로 돌아오면 다시 켜졌다. 다크 모드 화면은 찍지 않았다.
+  - 같은 스펙으로 고른 안을 영상 셋(입력 중 거르기, 안내 줄, ↓·↑ 때 링과 강조)으로 찍어 중간·마지막 프레임을 확인했다.
+  - 계획 대조에서 나온 ESC 2단계 회귀(§10)는 테스트 둘(맞는 게 없을 때 ESC, 0개에서 초점 뒤 다른 탭에서 생김)을 먼저 써서
+    고치기 전 코드에서 실패하는 것을 확인한 뒤 고쳤다.
 
 ## 10. 시행착오
 
@@ -893,6 +898,19 @@ LCP 전체 측정과 다른 개선 후보는 [`PERFORMANCE.md`](./PERFORMANCE.md
 - 테스트가 놓쳤던 것: 처음에는 로그인 창을 손으로 흉내 냈다(로그인 상태로 바꿈 → 뒤로가기 → 재개 함수 호출).
   이 테스트는 ref를 뺀 변형을 통과시켰다. 실제 `useLoginDialog` 훅을 끼운 시나리오 G·H(`usePostList.test.tsx`)로
   바꾼 뒤에야 그 변형이 실패했다 — 재개가 불리는 시점을 손으로 맞추지 못한 것으로 본다(추정).
+
+**맞는 게 없을 때 ESC 2단계로 목록이 다시 열림(2026-12-19).** 입력 중 거르기를 넣은 뒤, 구현하지 않은 눈으로
+계획과 코드를 대조하는 단계(plan-verifier)에서 발견했다. 병합 전에 고쳤다.
+
+- 증상: 맞는 최근 검색어가 없어 목록이 안 보이는 채 Esc를 누르면 입력이 비면서 전체 목록이 열렸다. ESC 2단계는
+  "입력만 비우고 다시 열지 않는다"이다(위 "데스크톱 최근검색 드롭다운 도입 시 ESC 2단계가 스스로를 무효화하는 함정").
+  같은 원인으로, 최근 검색어가 0개인 채 초점이 있을 때 다른 탭에서 검색어가 생기면 목록이 저절로 열렸다.
+- 원인: 거르기를 넣으며 글자를 치거나 초점이 오면 `isOpen`을 늘 켜고, 보일지는 `isListOpen`이 정하게 했다.
+  맞는 게 없으면 `isListOpen`만 거짓이라 Esc가 2단계로 넘어가 입력을 비웠고, 그 순간 거른 목록이 전체 목록이 되어
+  켜져 있던 `isOpen`이 드러났다. 기존 ESC 2단계 테스트는 맞는 목록이 있는 경우만 봤다.
+- 수정: `inputChanged`·`focused` 액션이 그때 보일 줄 수를 싣고, 리듀서는 0보다 클 때만 연다
+  (`recent-search-combobox.ts`의 `recentSearchComboboxReducer`). 테스트 둘(`NavbarSearch.test.tsx`)을 먼저 써서 고치기 전
+  코드에서 실패하는 것을 확인했다.
 
 ## 11. 남은 것
 
