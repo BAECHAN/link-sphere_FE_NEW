@@ -1,13 +1,4 @@
-import {
-  Bookmark,
-  Folder as FolderIcon,
-  FolderPlus,
-  Inbox,
-  Loader2,
-  Pin,
-  Plus,
-  RotateCw,
-} from 'lucide-react';
+import { Bookmark, Folder as FolderIcon, Inbox, Loader2, Pin, Plus, RotateCw } from 'lucide-react';
 import { Button } from '@baechan/ui/atoms/button';
 import { Divider } from '@baechan/ui/atoms/divider';
 import { Input } from '@baechan/ui/atoms/input';
@@ -25,7 +16,6 @@ import {
   BookmarkFolderSort,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { BOOKMARK_FOLDER_NAME_MAX_LENGTH } from '@/entities/bookmark/folder/config/bookmark-folder.contract';
-import { BookmarkFolderUtil } from '@/entities/bookmark/folder/utils/bookmark-folder.util';
 import {
   useCreateFolderInput,
   useFolderItem,
@@ -60,13 +50,12 @@ export function FolderSidebar({
     isFolderListFailed,
     retryFolderList,
     prefetchFolder,
+    handleFolderCreated,
     searchQuery,
     setSearchQuery,
     clearSearch,
     showSearch,
     hasNoSearchResult,
-    isCreatingFromQuery,
-    createFromQuery,
   } = useFolderSidebar(sort, search);
 
   return (
@@ -125,7 +114,7 @@ export function FolderSidebar({
             2026-09-11에 같은 이유(생성 발견성)로 이미 헤더 바로 아래에 두고 있다. Polaris
             디자인 시스템도 스크롤되는 긴 목록에서는 add 액션을 헤더에 두라고 권고한다
             (https://github.com/Shopify/polaris-react/pull/11796/files). */}
-        <CreateFolderInput />
+        <CreateFolderInput searchQuery={searchQuery} onCreated={handleFolderCreated} />
 
         <Divider className="my-1" />
 
@@ -190,13 +179,7 @@ export function FolderSidebar({
           )}
         </div>
 
-        {hasNoSearchResult && (
-          <NoMatchItem
-            query={searchQuery}
-            isCreating={isCreatingFromQuery}
-            onCreate={createFromQuery}
-          />
-        )}
+        {hasNoSearchResult && <NoMatchItem query={searchQuery} />}
 
         {/* 폴더 목록을 받지 못했을 때 — 폴더 자리에만 안내와 다시 시도를 둔다. 폴더 선택 창과 같은 모양이고,
             "내 폴더" 라벨은 위 조건 그대로 감춘다(2026-11-03 사용자 선택, docs/BOOKMARK.md "사이드바·모바일 폴더
@@ -353,6 +336,7 @@ function FolderItem({ folder, selected, onClick, onDeleted, onPrefetch }: Folder
     // 카운트와 자리를 공유하지 않고 자기 폭(마우스 size-9, 터치 size-11)만큼 별도로 차지한다 — 겹쳐서
     // hover 시 카운트를 숨기는 방식도 검토했으나 겹침 처리보다 이 편이 단순하다.
     <div
+      data-folder-id={folder.id}
       className={cn(
         'group flex items-center rounded-md text-sm hover-or-open:bg-bg-transparent-pressed',
         selected && 'bg-bg-transparent-pressed font-medium'
@@ -407,54 +391,32 @@ function FolderItem({ folder, selected, onClick, onDeleted, onPrefetch }: Folder
   );
 }
 
-interface NoMatchItemProps {
-  query: string;
-  isCreating: boolean;
-  onCreate: () => void;
-}
-
-// 폴더 이름 검색 결과가 없을 때 — 그 이름으로 만드는 버튼을 둔다. 폴더 이름 상한을 넘는 검색어는 만들 수 없어 버튼
-// 대신 이유를 보인다(저장 모달의 NoMatchRow와 같음, docs/BOOKMARK.md §5 "폴더 이름 검색")
-function NoMatchItem({ query, isCreating, onCreate }: NoMatchItemProps) {
-  const name = query.trim();
-  const nameError = BookmarkFolderUtil.nameLengthError(name);
-
+// 폴더 이름 검색 결과가 없을 때의 안내. 만들기는 위 "새 폴더 만들기"가 맡는다 — 누르면 검색어를 채워 연다(저장 모달의
+// NoMatchRow와 같음, docs/BOOKMARK.md §5 "폴더 이름 검색")
+function NoMatchItem({ query }: { query: string }) {
   return (
-    <div className="flex flex-col gap-1">
-      <p className="px-3 pt-2 text-sm text-fg-neutral-muted">
-        {TEXTS.bookmark.folder.searchNoMatch(name)}
-      </p>
-      {nameError ? (
-        <p className="px-3 text-xs text-fg-critical">{nameError}</p>
-      ) : (
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onCreate}
-          disabled={isCreating}
-          className="h-auto min-h-11 justify-start gap-3 px-3 py-2 text-sm md:pointer-fine:min-h-0"
-        >
-          <span className="text-fg-neutral-muted">
-            {isCreating ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <FolderPlus className="h-4 w-4" />
-            )}
-          </span>
-          <span className="min-w-0 flex-1 text-left whitespace-normal">
-            {TEXTS.bookmark.folder.createFromQuery(name)}
-          </span>
-        </Button>
-      )}
-    </div>
+    <p className="px-3 pt-2 text-sm text-fg-neutral-muted">
+      {TEXTS.bookmark.folder.searchNoMatch(query.trim())}
+    </p>
   );
 }
 
-function CreateFolderInput() {
+interface CreateFolderInputProps {
+  searchQuery: string;
+  onCreated: (folder: BookmarkFolder) => void;
+}
+
+function CreateFolderInput({ searchQuery, onCreated }: CreateFolderInputProps) {
   const { creating, startCreating, stopCreating } = useCreateFolderInput();
 
   if (creating) {
-    return <InlineCreateFolderInput onClose={stopCreating} />;
+    return (
+      <InlineCreateFolderInput
+        initialName={searchQuery.trim()}
+        onClose={stopCreating}
+        onCreated={onCreated}
+      />
+    );
   }
 
   return (
@@ -471,10 +433,16 @@ function CreateFolderInput() {
 }
 
 interface InlineCreateFolderInputProps {
+  initialName: string;
   onClose: () => void;
+  onCreated: (folder: BookmarkFolder) => void;
 }
 
-function InlineCreateFolderInput({ onClose }: InlineCreateFolderInputProps) {
+function InlineCreateFolderInput({
+  initialName,
+  onClose,
+  onCreated,
+}: InlineCreateFolderInputProps) {
   const {
     name,
     setName,
@@ -486,7 +454,7 @@ function InlineCreateFolderInput({ onClose }: InlineCreateFolderInputProps) {
     handleCancel,
     handleKeyDown,
     handleBlur,
-  } = useInlineCreateFolderInput(onClose);
+  } = useInlineCreateFolderInput(onClose, { initialName, onCreated });
 
   return (
     // 사이드바 폭(w-60 = 240px)에서 [입력][취소][생성] 한 줄은 입력 텍스트 영역이

@@ -7,6 +7,9 @@ import { mockPostList } from './mocks/post.mock';
 import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
+import { ENDPOINTS } from './mocks/endpoints';
+import { isApiPath } from './mocks/route-match';
+import { wrapResponse } from './mocks/wrap-response';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 const TYPED_URL = 'https://example.com/typed';
@@ -79,5 +82,56 @@ test.describe('등록 폼 — 북마크 폴더 선택 모달 뒤로가기', () =
     ).toBeVisible();
 
     expect(folderRequests).toHaveLength(1);
+  });
+
+  // 새 폴더는 목록 맨 끝에 생긴다 — 폴더가 많으면 고른 것도 안 보였다(docs/BOOKMARK.md §5 "새 폴더를 만든 뒤")
+  test('폴더가 많아도 새 폴더를 만들면 알림이 뜨고 골라진 그 폴더까지 스크롤된다', async ({
+    page,
+  }) => {
+    const CREATED_NAME = '제주도';
+    let folders = Array.from({ length: 40 }, (_, i) => ({
+      ...mockBookmarkFolder,
+      id: `folder-${i}`,
+      name: `폴더 ${i + 1}`,
+      sortOrder: i,
+    }));
+
+    // LIFO라 beforeEach의 핸들러보다 먼저 탄다
+    await page.route(
+      (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
+      (route) => {
+        if (route.request().method() !== 'POST') {
+          return route.fulfill({ json: wrapResponse({ folders, uncategorizedCount: 0 }) });
+        }
+
+        const created = {
+          ...mockBookmarkFolder,
+          id: 'folder-created',
+          name: CREATED_NAME,
+          sortOrder: 99,
+        };
+
+        folders = [...folders, created];
+
+        return route.fulfill({ status: 201, json: wrapResponse(created) });
+      }
+    );
+
+    await page.goto('/post/submit');
+    await page.getByRole('button', { name: TEXTS.post.form.create.bookmarkNone }).click();
+    const folderDialog = page.getByRole('dialog');
+
+    // 마지막 폴더가 화면 밖이어야 이 테스트가 뜻이 있다
+    await expect(folderDialog.getByText('폴더 40', { exact: true })).not.toBeInViewport();
+    // 가드(DOUBLE_CLICK_GUARD_MS)는 클릭 자체를 삼키므로 관측 가능한 이벤트로 대체할 수 없다
+    await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+    await folderDialog.getByRole('button', { name: TEXTS.bookmark.folder.create }).click();
+    await folderDialog.getByPlaceholder(TEXTS.bookmark.folder.namePlaceholder).fill(CREATED_NAME);
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('제주도 폴더를 만들었어요.')).toBeVisible();
+    await expect(folderDialog.getByText(CREATED_NAME, { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
   });
 });

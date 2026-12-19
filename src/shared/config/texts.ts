@@ -445,7 +445,6 @@ export const TEXTS = {
       recentSection: '최근 저장한 폴더',
       // 폴더 이름 검색 결과가 없을 때 - 받침에 따라 바뀌는 조사(와/과)를 피해 "에"를 쓴다
       searchNoMatch: (query: string) => `"${query}"에 맞는 폴더가 없어요.`,
-      createFromQuery: (name: string) => `"${name}" 폴더 만들기`,
       listLoadFailed: '폴더 목록을 불러오지 못했어요.',
       pin: '고정',
       unpin: '고정 해제',
@@ -555,6 +554,8 @@ export const TEXTS = {
       postSetToPublic: '이 게시물을 전체 공개로 전환했어요.',
       commentDeleted: '댓글을 삭제했어요.',
       folderDeleted: '폴더를 삭제했어요.',
+      // 새 폴더는 목록 맨 끝에 생겨 화면 밖일 수 있다 - 사이드바와 등록 화면 폴더 창에서만 띄운다(docs/BOOKMARK.md §5)
+      folderCreated: (folderName: string) => `${folderName} 폴더를 만들었어요.`,
       // 가입 응답 전에 회원가입 화면을 떠났을 때만 띄운다 - 머물렀으면 완료 화면이 보여준다(useSignUp.ts)
       signUpCompleted: '가입을 완료했어요. 메일함에서 인증 링크를 확인해주세요.',
       // 고정·해제하면 행이 내 폴더 맨 위로(또는 원래 자리로) 옮겨 가 화면 밖으로 사라질 수 있다(docs/BOOKMARK.md §5)

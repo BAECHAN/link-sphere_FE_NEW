@@ -3,19 +3,22 @@ import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
 import { ErrorUtil } from '@/shared/utils/error.util';
 import { useCreateBookmarkFolderMutation } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
+import type { BookmarkFolder } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { BookmarkFolderUtil } from '@/entities/bookmark/folder/utils/bookmark-folder.util';
 
 interface UseCreateFolderFormParams {
+  /** 처음 채울 이름 — 사이드바에서 폴더 이름을 검색하다 열면 그 검색어다 */
+  initialName?: string;
   /** 생성 성공 직후 실행 — 데스크탑은 입력 닫기(onClose), 모바일은 입력 폼 접기(setCreating(false)) */
-  onCreated: () => void;
+  onCreated: (folder: BookmarkFolder) => void;
 }
 
 /**
  * 폴더 생성 폼 코어 로직 — FolderSidebar(InlineCreateFolderInput)·
  * MobileFolderList(CreateFolderCard)가 공유한다.
  */
-export const useCreateFolderForm = ({ onCreated }: UseCreateFolderFormParams) => {
-  const [name, setName] = useState('');
+export const useCreateFolderForm = ({ initialName = '', onCreated }: UseCreateFolderFormParams) => {
+  const [name, setName] = useState(initialName);
   const { mutateAsync: createFolder, isPending } = useCreateBookmarkFolderMutation();
   const submittingRef = useRef(false);
   // 입력하는 동안 바로 아래에 이유를 띄우고(생성 버튼도 막는다), 제출도 막는다
@@ -39,9 +42,10 @@ export const useCreateFolderForm = ({ onCreated }: UseCreateFolderFormParams) =>
     submittingRef.current = true;
 
     try {
-      await createFolder({ name: trimmed });
+      const folder = await createFolder({ name: trimmed });
+
       setName('');
-      onCreated();
+      onCreated(folder);
     } catch (error) {
       if (ErrorUtil.isSessionExpired(error)) {
         return;

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useBookmarkFolderListQuery } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import { useRecentBookmarkFolders } from '@/entities/bookmark/folder/hooks/useRecentBookmarkFolders';
 import { useFolderNameSearch } from '@/entities/bookmark/folder/hooks/useFolderNameSearch';
-import { useCreateFolderFromQuery } from '@/entities/bookmark/folder/hooks/useCreateFolderFromQuery';
+import { useScrollToCreatedFolder } from '@/entities/bookmark/folder/hooks/useScrollToCreatedFolder';
+import { useScreenKeyboardOpen } from '@/features/bookmark/select/hooks/useScreenKeyboardOpen';
 import { TEXTS } from '@/shared/config/texts';
 import type { BookmarkFolder } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { BookmarkFolderUtil } from '@/entities/bookmark/folder/utils/bookmark-folder.util';
@@ -17,6 +18,8 @@ interface UseBookmarkFolderSelectParams {
   selectedFolderIds: string[];
   onSelectUncategorized: () => void | Promise<void>;
   onSelectFolder: (folder: BookmarkFolder) => void | Promise<void>;
+  /** 새 폴더를 만든 직후, 그 폴더를 고르기 전에 부른다 */
+  onFolderCreated?: (folder: BookmarkFolder) => void;
 }
 
 /**
@@ -30,6 +33,7 @@ export function useBookmarkFolderSelect({
   selectedFolderIds,
   onSelectUncategorized,
   onSelectFolder,
+  onFolderCreated,
 }: UseBookmarkFolderSelectParams) {
   // 기다리는 화면은 isLoading이 아니라 isPending(데이터 없음)으로 판단한다 - 오프라인이라 요청이 멈추면(fetchStatus
   // paused) isLoading이 거짓이라 빈 목록처럼 '미분류 0'이 떴다. 다시 연결되면 저절로 받는다
@@ -56,6 +60,14 @@ export function useBookmarkFolderSelect({
   const visibleFolderList = folderSearch.filteredFolderList ?? [];
   const hasNoSearchResult =
     folderSearch.isSearching && visibleFolderList.length === 0 && !isUncategorizedVisible;
+  const isKeyboardOpen = useScreenKeyboardOpen(open);
+  const folderListRef = useRef<HTMLUListElement>(null);
+  // 화면 키보드가 내려가면 시트와 목록 높이가 바뀌므로 그 뒤에 따라간다
+  const scrollToCreatedFolder = useScrollToCreatedFolder(
+    folderListRef,
+    visibleFolderList.map((folder) => folder.id),
+    { paused: isKeyboardOpen }
+  );
 
   const [creatingMode, setCreatingMode] = useState(false);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
@@ -113,25 +125,19 @@ export function useBookmarkFolderSelect({
     }
   };
 
-  // 새 폴더를 만든 직후 — 입력을 접고 그 폴더를 고른다. 실패하면 입력 쪽(useNewFolderInput)이 토스트를 띄운다
+  // 새 폴더를 만든 직후 — 입력을 접고 그 폴더를 고른다. 실패하면 입력 쪽(useNewFolderInput)이 토스트를 띄운다.
+  // 검색 중이었으면 만든 폴더가 걸러진 목록에 보일 때만 검색어를 남긴다 — 채워진 이름을 고쳐 만들면 안 보일 수 있다
   const handleFolderCreated = async (folder: BookmarkFolder) => {
     setCreatingMode(false);
-    await handleSelectFolder(folder);
-  };
 
-  // 검색 결과가 없을 때 "'검색어' 폴더 만들기" — 새 폴더 입력처럼 만들고 그 폴더를 고른다. 검색어는 그대로 둬서
-  // 새 폴더가 걸러진 목록에 ✓로 보인다(등록 폼처럼 창이 닫히지 않는 경우)
-  const { createFromQuery, isCreating: isCreatingFromQuery } = useCreateFolderFromQuery({
-    onCreated: handleSelectFolder,
-    failedMessage: TEXTS.messages.error.folderCreateFailedFull,
-  });
-
-  const handleCreateFromQuery = () => {
-    if (isAnyPending) {
-      return;
+    if (!BookmarkFolderUtil.matchesName(folder.name, folderSearch.query)) {
+      folderSearch.clear();
     }
 
-    createFromQuery(folderSearch.query);
+    scrollToCreatedFolder(folder.id);
+    onFolderCreated?.(folder);
+
+    await handleSelectFolder(folder);
   };
 
   const handleCancelCreate = () => {
@@ -148,6 +154,8 @@ export function useBookmarkFolderSelect({
     isFolderListFailed,
     retryFolderList,
     folderList: visibleFolderList,
+    folderListRef,
+    isKeyboardOpen,
     uncategorizedCount,
     recentFolderList: folderSearch.isSearching ? [] : recentFolderList,
     searchQuery: folderSearch.query,
@@ -157,8 +165,6 @@ export function useBookmarkFolderSelect({
     showSearch: folderSearch.showSearch,
     isUncategorizedVisible,
     hasNoSearchResult,
-    isCreatingFromQuery,
-    handleCreateFromQuery,
     isUncategorizedSelected,
     pendingKey,
     isAnyPending,

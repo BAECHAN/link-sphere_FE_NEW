@@ -1,6 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useController, useFormContext } from 'react-hook-form';
 import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
+import { useIsMobile } from '@/shared/hooks/useIsMobile';
+import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
 import {
   prefetchBookmarkFolderList,
@@ -16,6 +18,7 @@ import type { CreatePost } from '@/entities/post/model/post.schema';
  */
 export function usePostCreateBookmarkFolderField() {
   const queryClient = useQueryClient();
+  const isMobile = useIsMobile();
   const { control } = useFormContext<CreatePost>();
   const { field: bookmarkField } = useController<CreatePost, 'bookmark'>({
     name: 'bookmark',
@@ -97,6 +100,16 @@ export function usePostCreateBookmarkFolderField() {
     }
   };
 
+  // 골라도 폼 값만 바뀌어 저장 알림이 없다 — 만들었다는 것은 여기서 알린다. 폰에서는 알림이 화면 아래에 떠 방금 만든
+  // 폴더 줄을 가리므로 띄우지 않고, 창이 그 줄까지 스크롤해 보여 준다(docs/BOOKMARK.md §5 "새 폴더를 만든 뒤")
+  const handleFolderCreated = (folder: BookmarkFolder) => {
+    if (isMobile) {
+      return;
+    }
+
+    toast.success(TEXTS.messages.success.folderCreated(folder.name));
+  };
+
   // 목록 맨 아래 '북마크 안 함' 행 — 항상 노출한다. 조건부로 감추면 탭할 때마다 행이
   // 나타났다 사라지며 위의 '확인' 버튼 위치가 흔들린다. 다른 행과 달리 더 고를 게 없는
   // 종결 동작이라(카드 북마크 모달의 '북마크 제거' 행과 동일) 누르면 바로 닫는다.
@@ -128,6 +141,7 @@ export function usePostCreateBookmarkFolderField() {
     handlePrefetch,
     handleSelectUncategorized,
     handleSelectFolder,
+    handleFolderCreated,
     handleClearBookmark,
   };
 }

@@ -9,6 +9,7 @@ import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
+import { useAuthStore } from '@/shared/store/auth.store';
 import { useCreateFolderForm } from '@/widgets/bookmark/folder-nav/hooks/useCreateFolderForm';
 
 let queryClient: QueryClient;
@@ -240,5 +241,42 @@ describe('useCreateFolderForm', () => {
     expect(errorSpy).toHaveBeenCalledTimes(1);
     expect(onCreated).not.toHaveBeenCalled();
     expect(result.current.name).toBe('폴더');
+  });
+
+  it('처음 채울 이름을 받으면 그 이름으로 시작한다', () => {
+    const { result } = renderHook(
+      () => useCreateFolderForm({ initialName: '제주도', onCreated: vi.fn() }),
+      { wrapper: Wrapper }
+    );
+
+    expect(result.current.name).toBe('제주도');
+    expect(result.current.nameLength).toBe(3);
+  });
+
+  it('로그인 만료로 끝나면 실패 토스트를 띄우지 않는다(안내는 만료 정리가 맡는다)', async () => {
+    useAuthStore.getState().expireSession('/bookmark');
+    let requested = false;
+
+    server.use(
+      http.post(url(API_ENDPOINTS.bookmark.folders), () => {
+        requested = true;
+
+        return HttpResponse.json(
+          { status: 401, code: SERVER_ERROR_CODE.NOT_LOGGED_IN, message: '', timestamp: '' },
+          { status: 401 }
+        );
+      })
+    );
+    const errorSpy = vi.spyOn(toast, 'error');
+    const onCreated = vi.fn();
+    const { result } = renderHook(() => useCreateFolderForm({ initialName: '제주도', onCreated }), {
+      wrapper: Wrapper,
+    });
+
+    await act(async () => result.current.submit());
+
+    expect(requested).toBe(true);
+    expect(errorSpy).not.toHaveBeenCalled();
+    expect(onCreated).not.toHaveBeenCalled();
   });
 });

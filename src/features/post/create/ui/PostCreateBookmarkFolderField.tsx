@@ -21,6 +21,7 @@ export interface PostCreateFolderSelectRenderProps {
   selectedFolderIds: string[];
   onSelectUncategorized: () => void | Promise<void>;
   onSelectFolder: (folder: BookmarkFolder) => void | Promise<void>;
+  onFolderCreated?: (folder: BookmarkFolder) => void;
   dangerAction?: { label: string; onClick: () => void | Promise<void> };
   showConfirmButton?: boolean;
 }
@@ -49,6 +50,7 @@ export function PostCreateBookmarkFolderField({
     handlePrefetch,
     handleSelectUncategorized,
     handleSelectFolder,
+    handleFolderCreated,
     handleClearBookmark,
   } = usePostCreateBookmarkFolderField();
 
@@ -78,6 +80,7 @@ export function PostCreateBookmarkFolderField({
         selectedFolderIds: folderIds,
         onSelectUncategorized: handleSelectUncategorized,
         onSelectFolder: handleSelectFolder,
+        onFolderCreated: handleFolderCreated,
         dangerAction: { label: TEXTS.post.form.create.bookmarkNone, onClick: handleClearBookmark },
         showConfirmButton: true,
       })}
