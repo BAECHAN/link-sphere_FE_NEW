@@ -29,6 +29,7 @@ const folderList: BookmarkFolderListResponse = {
 
 const PORTRAIT_VIEWPORT = { width: 393, height: 727 };
 const SHEET_HEIGHT_RATIO = 0.7;
+const SHEET_TOP_GAP = 16;
 
 const SCREENS = [
   {
@@ -36,14 +37,17 @@ const SCREENS = [
     viewport: PORTRAIT_VIEWPORT,
     maxRatio: SHEET_HEIGHT_RATIO,
     heightWithKeyboard: 430,
-    dialogHeightAt: (viewportHeight: number) => viewportHeight * SHEET_HEIGHT_RATIO,
+    dialogHeight: 727 * SHEET_HEIGHT_RATIO,
+    // 키보드가 떠 있는 동안은 70%가 아니라 화면 위쪽 16px만 남긴다(docs/BOOKMARK.md §5 "창 높이")
+    dialogHeightWithKeyboard: 430 - SHEET_TOP_GAP,
   },
   {
     name: '가로',
     viewport: { width: 851, height: 393 },
     maxRatio: 1,
     heightWithKeyboard: 190,
-    dialogHeightAt: (viewportHeight: number) => viewportHeight - 32,
+    dialogHeight: 393 - 32,
+    dialogHeightWithKeyboard: 190 - 32,
   },
 ];
 
@@ -84,7 +88,14 @@ async function recordDialogTransitions(page: Page) {
   return () => transitions.jsonValue();
 }
 
-for (const { name, viewport, maxRatio, heightWithKeyboard, dialogHeightAt } of SCREENS) {
+for (const {
+  name,
+  viewport,
+  maxRatio,
+  heightWithKeyboard,
+  dialogHeight,
+  dialogHeightWithKeyboard,
+} of SCREENS) {
   test.describe(`북마크 폴더 창 높이 — ${name} ${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport });
 
@@ -149,14 +160,17 @@ for (const { name, viewport, maxRatio, heightWithKeyboard, dialogHeightAt } of S
 
       const readTransitions = await recordDialogTransitions(page);
 
-      for (const height of [heightWithKeyboard, viewport.height]) {
+      for (const [height, expected] of [
+        [heightWithKeyboard, dialogHeightWithKeyboard],
+        [viewport.height, dialogHeight],
+      ] as const) {
         await page.setViewportSize({ width: viewport.width, height });
         // 움직임이 있으면 끝난 뒤에야 이 높이가 되므로, 그때는 트랜지션이 이미 기록돼 있다
         await expect
           .poll(async () => {
             const box = await page.getByRole('dialog').boundingBox();
 
-            return Math.abs((box?.height ?? 0) - dialogHeightAt(height));
+            return Math.abs((box?.height ?? 0) - expected);
           })
           .toBeLessThanOrEqual(1);
       }
@@ -217,5 +231,160 @@ test.describe('북마크 폴더 창 높이 — 세로, 폴더가 하나일 때',
 
     expect(box.bottom - confirmBottom).toBeGreaterThanOrEqual(0);
     expect(box.bottom - confirmBottom).toBeLessThanOrEqual(16);
+  });
+});
+
+// 폴더 이름을 입력하는 동안 화면 키보드가 뜨면 시트를 화면 위쪽까지 키우고, 내려가면 되돌린다(2026-12-19,
+// docs/BOOKMARK.md §5 "창 높이"). 자동 브라우저는 화면 키보드를 띄우지 못해, 키보드가 화면을 줄이는 폰에서 남는 높이로
+// 뷰포트를 줄여 흉내 낸다. 크기는 제보 사진(Android, 411px 폭)에서 잰 값이다. 키보드가 화면을 덮는 브라우저는
+// useScreenKeyboardOpen.test.ts가 본다.
+test.describe('북마크 폴더 창 높이 — 폴더 이름을 입력하는 동안 키보드가 뜰 때', () => {
+  const PHONE = { width: 411, height: 800 };
+  const PHONE_WITH_KEYBOARD = { width: 411, height: 478 };
+  const MATCHING_NAMES = ['백엔드', '프론트엔드', '엔드포인트 설계', '엔드투엔드', '엔드 게임'];
+  const OTHER_NAMES = ['디자인', 'AI', '인프라', '읽을거리', '커리어'];
+  const CREATED_FOLDER_ID = 'folder-created';
+
+  test.use({ viewport: PHONE });
+
+  let folders: BookmarkFolderListResponse['folders'];
+  let createdNames: string[];
+
+  test.beforeEach(async ({ page }) => {
+    folders = [...MATCHING_NAMES, ...OTHER_NAMES].map((name, i) => ({
+      ...mockBookmarkFolder,
+      id: `folder-${i}`,
+      name,
+      sortOrder: i,
+    }));
+    createdNames = [];
+
+    await installCatchAll(page);
+    await mockAuthRefresh(page);
+    await mockAccountQuery(page);
+    await mockCategoryOptions(page);
+    await page.route(
+      (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
+      (route) => {
+        if (route.request().method() !== 'POST') {
+          return route.fulfill({ json: wrapResponse({ folders, uncategorizedCount: 2 }) });
+        }
+
+        const { name } = route.request().postDataJSON() as { name: string };
+        const created = { ...mockBookmarkFolder, id: CREATED_FOLDER_ID, name, sortOrder: 99 };
+
+        createdNames.push(name);
+        folders = [...folders, created];
+
+        return route.fulfill({ status: 201, json: wrapResponse(created) });
+      }
+    );
+
+    await page.goto('/post/submit');
+    await page.getByRole('button', { name: TEXTS.post.form.create.bookmarkNone }).click();
+    await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+  });
+
+  const dialogHeight = (page: Page) =>
+    page
+      .getByRole('dialog')
+      .evaluate((dialog) => Math.round(dialog.getBoundingClientRect().height));
+
+  async function searchWithKeyboard(page: Page, query: string) {
+    await page.getByRole('textbox', { name: TEXTS.ariaLabels.folderNameSearch }).click();
+    await page.setViewportSize(PHONE_WITH_KEYBOARD);
+    await page.getByRole('textbox', { name: TEXTS.ariaLabels.folderNameSearch }).fill(query);
+  }
+
+  test('검색 결과가 4줄 이상 보이고, 키보드가 내려가면 원래 높이로 돌아간다', async ({ page }) => {
+    const dialog = page.getByRole('dialog');
+
+    await searchWithKeyboard(page, '엔드');
+
+    await expect.poll(() => dialogHeight(page)).toBe(PHONE_WITH_KEYBOARD.height - SHEET_TOP_GAP);
+
+    for (const name of MATCHING_NAMES.slice(0, 4)) {
+      await expect(dialog.getByRole('button', { name: new RegExp(`^${name}`) })).toBeInViewport({
+        ratio: 0.99,
+      });
+    }
+
+    // 제목·닫기와 아래 고정 줄은 그대로 보인다
+    await expect(dialog.getByRole('button', { name: TEXTS.ariaLabels.close })).toBeInViewport();
+    await expect(dialog.getByRole('button', { name: TEXTS.buttons.confirm })).toBeInViewport();
+
+    await page.setViewportSize(PHONE);
+    await expect.poll(() => dialogHeight(page)).toBe(PHONE.height * SHEET_HEIGHT_RATIO);
+  });
+
+  test('검색 결과를 누르면 누른 폴더가 골라진다', async ({ page }) => {
+    const dialog = page.getByRole('dialog');
+
+    await searchWithKeyboard(page, '엔드');
+    await expect.poll(() => dialogHeight(page)).toBe(PHONE_WITH_KEYBOARD.height - SHEET_TOP_GAP);
+
+    await dialog.getByRole('button', { name: /^엔드투엔드/ }).tap();
+    await page.setViewportSize(PHONE);
+    await expect.poll(() => dialogHeight(page)).toBe(PHONE.height * SHEET_HEIGHT_RATIO);
+
+    await dialog.getByRole('button', { name: TEXTS.buttons.confirm }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('button', { name: /엔드투엔드/ })).toBeVisible();
+  });
+
+  test('맞는 폴더가 없으면 새 폴더 만들기가 검색어를 채운 입력칸을 같은 높이에서 연다', async ({
+    page,
+  }) => {
+    const dialog = page.getByRole('dialog');
+
+    await searchWithKeyboard(page, '제주도');
+    await expect.poll(() => dialogHeight(page)).toBe(PHONE_WITH_KEYBOARD.height - SHEET_TOP_GAP);
+    await expect(dialog.getByText(TEXTS.bookmark.folder.searchNoMatch('제주도'))).toBeVisible();
+
+    await dialog.getByRole('button', { name: TEXTS.bookmark.folder.create, exact: true }).click();
+
+    const nameInput = dialog.getByPlaceholder(TEXTS.bookmark.folder.namePlaceholder);
+
+    await expect(nameInput).toHaveValue('제주도');
+    await expect(nameInput).toBeFocused();
+    expect(await dialogHeight(page)).toBe(PHONE_WITH_KEYBOARD.height - SHEET_TOP_GAP);
+
+    // 커서가 맨 뒤라 이어서 칠 수 있다
+    await page.keyboard.type(' 여행');
+    await expect(nameInput).toHaveValue('제주도 여행');
+
+    await dialog.getByRole('button', { name: TEXTS.bookmark.folder.createSubmit }).click();
+    await expect(nameInput).toBeHidden();
+    await expect(dialog.getByRole('button', { name: /^제주도 여행/ })).toBeVisible();
+    expect(createdNames).toEqual(['제주도 여행']);
+  });
+
+  // 화면을 덮는 키보드(Android Chrome 기본값)는 화면 높이를 그대로 두고 visualViewport만 줄인다. 내려가면 시트와 목록이
+  // 줄어들어, 키보드가 떠 있을 때 미리 스크롤하면 새 줄이 다시 가려진다
+  test('화면을 덮는 키보드가 내려간 뒤에도 새로 만든 폴더가 화면에 보인다', async ({ page }) => {
+    const dialog = page.getByRole('dialog');
+    const setVisibleHeight = (height: number) =>
+      page.evaluate((next) => {
+        Object.defineProperty(window.visualViewport, 'height', { value: next, configurable: true });
+        window.visualViewport?.dispatchEvent(new Event('resize'));
+      }, height);
+
+    // 마지막 폴더가 화면 밖이어야 이 테스트가 뜻이 있다
+    await expect(dialog.getByText('커리어', { exact: true })).not.toBeInViewport();
+    await dialog.getByRole('button', { name: TEXTS.bookmark.folder.create, exact: true }).click();
+    await setVisibleHeight(PHONE_WITH_KEYBOARD.height);
+    await expect.poll(() => dialogHeight(page)).toBe(PHONE.height - SHEET_TOP_GAP);
+    await dialog.getByPlaceholder(TEXTS.bookmark.folder.namePlaceholder).fill('제주도');
+    await dialog.getByRole('button', { name: TEXTS.bookmark.folder.createSubmit }).click();
+
+    // 새 줄이 목록에 나타난 다음에 키보드가 내려간다
+    const createdRow = dialog.getByRole('button', { name: /^제주도/ });
+
+    await expect(createdRow).toBeAttached();
+    await setVisibleHeight(PHONE.height);
+    await expect.poll(() => dialogHeight(page)).toBe(PHONE.height * SHEET_HEIGHT_RATIO);
+    await expect(createdRow).toBeInViewport({ ratio: 0.99 });
+    // 폰에서는 알림이 화면 아래에 떠 이 줄을 가리므로 띄우지 않는다(docs/BOOKMARK.md §5 "새 폴더를 만든 뒤")
+    expect(await page.getByText('제주도 폴더를 만들었어요.').count()).toBe(0);
   });
 });

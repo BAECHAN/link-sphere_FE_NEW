@@ -1,5 +1,7 @@
 import { KeyboardEvent, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { toast } from '@baechan/ui/lib/toast/toast';
+import { TEXTS } from '@/shared/config/texts';
 import { prefetchBookmarkFolderPosts } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import {
   BookmarkFolder,
@@ -11,8 +13,7 @@ import { useFolderActions } from '@/widgets/bookmark/folder-nav/hooks/useFolderA
 import { useCreateFolderForm } from '@/widgets/bookmark/folder-nav/hooks/useCreateFolderForm';
 import { useFollowFocusOnReorder } from '@/widgets/bookmark/folder-nav/hooks/useFollowFocusOnReorder';
 import { useFolderNameSearch } from '@/entities/bookmark/folder/hooks/useFolderNameSearch';
-import { useCreateFolderFromQuery } from '@/entities/bookmark/folder/hooks/useCreateFolderFromQuery';
-import { TEXTS } from '@/shared/config/texts';
+import { useScrollToCreatedFolder } from '@/entities/bookmark/folder/hooks/useScrollToCreatedFolder';
 
 /** FolderSidebar(데스크탑 사이드바) 루트 */
 export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => {
@@ -32,17 +33,21 @@ export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => 
   const visibleFolderList = folderSearch.filteredFolderList;
 
   // 그려진 행(걸러진 목록)의 순서를 넘긴다 — 컨테이너의 직계 자식이 곧 이 행들이다
-  useFollowFocusOnReorder(folderListRef, visibleFolderList?.map((folder) => folder.id) ?? []);
+  const visibleFolderIds = visibleFolderList?.map((folder) => folder.id) ?? [];
+
+  useFollowFocusOnReorder(folderListRef, visibleFolderIds);
+  const scrollToCreatedFolder = useScrollToCreatedFolder(folderListRef, visibleFolderIds);
   const hasNoSearchResult = folderSearch.isSearching && visibleFolderList?.length === 0;
-  // 결과가 없을 때 "'검색어' 폴더 만들기" — 만들고 검색을 풀어 새 폴더가 목록에 보이게 한다. 그 폴더로 옮겨 가지는
-  // 않는다(2026-12-07 사용자 선택)
-  const { createFromQuery, isCreating: isCreatingFromQuery } = useCreateFolderFromQuery({
-    onCreated: folderSearch.clear,
-    failedMessage: TEXTS.messages.error.folderCreateFailed,
-  });
 
   const prefetchFolder = (folderKey: BookmarkFolderKey) => {
     prefetchBookmarkFolderPosts(queryClient, folderKey, sort, search);
+  };
+
+  // 새 폴더는 목록 맨 끝에 생긴다 — 검색을 풀고 그 줄까지 내려가며, 만들었다고 알린다(docs/BOOKMARK.md §5)
+  const handleFolderCreated = (folder: BookmarkFolder) => {
+    folderSearch.clear();
+    scrollToCreatedFolder(folder.id);
+    toast.success(TEXTS.messages.success.folderCreated(folder.name));
   };
 
   return {
@@ -55,14 +60,13 @@ export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => 
     clearSearch: folderSearch.clear,
     showSearch: folderSearch.showSearch,
     hasNoSearchResult,
-    isCreatingFromQuery,
-    createFromQuery: () => createFromQuery(folderSearch.query),
     uncategorizedCount,
     recentFolderList,
     isPending,
     isFolderListFailed,
     retryFolderList,
     prefetchFolder,
+    handleFolderCreated,
   };
 };
 
@@ -89,11 +93,25 @@ export const useCreateFolderInput = () => {
   };
 };
 
+interface UseInlineCreateFolderInputOptions {
+  /** 처음 채울 이름 — 폴더 이름을 검색하다 열면 그 검색어다 */
+  initialName?: string;
+  /** 만든 뒤 할 일 — 새 폴더가 목록에 보이게 하고 알린다 */
+  onCreated?: (folder: BookmarkFolder) => void;
+}
+
 /** InlineCreateFolderInput */
-export const useInlineCreateFolderInput = (onClose: () => void) => {
+export const useInlineCreateFolderInput = (
+  onClose: () => void,
+  { initialName, onCreated }: UseInlineCreateFolderInputOptions = {}
+) => {
   const { name, setName, nameError, nameLength, nameCountId, isPending, submit } =
     useCreateFolderForm({
-      onCreated: onClose,
+      initialName,
+      onCreated: (folder) => {
+        onClose();
+        onCreated?.(folder);
+      },
     });
 
   const handleCancel = () => {

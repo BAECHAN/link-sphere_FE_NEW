@@ -6,6 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { TEXTS } from '@/shared/config/texts';
+import { toast } from '@baechan/ui/lib/toast/toast';
 import {
   PostCreateBookmarkFolderField,
   type PostCreateFolderSelectRenderProps,
@@ -23,7 +24,9 @@ function renderFolderSelect(props: PostCreateFolderSelectRenderProps) {
 }
 
 // 데스크탑 모달 스타일로 고정 — matchMedia 스텁만으로는 useIsMobile 값이 effect 이후에나 정해져 불안정하다
-vi.mock('@/shared/hooks/useIsMobile', () => ({ useIsMobile: () => false }));
+const { mockIsMobile } = vi.hoisted(() => ({ mockIsMobile: vi.fn(() => false) }));
+
+vi.mock('@/shared/hooks/useIsMobile', () => ({ useIsMobile: () => mockIsMobile() }));
 
 // 열린 직후 400ms 클릭 가드(useOpenClickGuard) — 기본은 비활성(false)으로 목킹해 기존
 // 테스트들의 "열자마자 행 클릭" 시퀀스를 그대로 통과시킨다. 가드 자체의 동작은 아래
@@ -91,6 +94,7 @@ function dialog() {
 beforeEach(() => {
   vi.clearAllMocks();
   mockIsOpenClickGuarded.mockReturnValue(false);
+  mockIsMobile.mockReturnValue(false);
   server.use(
     http.get(url(API_ENDPOINTS.bookmark.folders), () =>
       HttpResponse.json(
@@ -301,6 +305,73 @@ describe('PostCreateBookmarkFolderField', () => {
       expect(screen.getByTestId('folderIds-value')).toHaveTextContent(NEW_FOLDER_ID)
     );
     expect(screen.getByTestId('bookmark-value')).toHaveTextContent('true');
+  });
+
+  // 이 창은 골라도 저장 토스트가 없어, 목록 맨 끝에 생긴 폴더가 화면 밖이면 만들어졌는지 알 수 없다
+  it('새 폴더를 만들면 만들었다고 알린다', async () => {
+    const user = userEvent.setup();
+    const successSpy = vi.spyOn(toast, 'success');
+
+    server.use(
+      http.post(url(API_ENDPOINTS.bookmark.folders), () =>
+        HttpResponse.json(
+          {
+            status: 201,
+            message: 'ok',
+            data: { id: 'folder-uuid-new', name: '읽을거리', sortOrder: 2, bookmarkCount: 0 },
+            timestamp: '',
+          },
+          { status: 201 }
+        )
+      )
+    );
+    renderField();
+
+    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(await screen.findByText('새 폴더 만들기'));
+    await user.type(screen.getByPlaceholderText('새 폴더 이름'), '읽을거리');
+    await user.click(screen.getByRole('button', { name: '생성' }));
+
+    await waitFor(() => expect(successSpy).toHaveBeenCalledWith('읽을거리 폴더를 만들었어요.'));
+    expect(successSpy).toHaveBeenCalledTimes(1);
+    successSpy.mockRestore();
+  });
+
+  // 폰에서는 알림이 화면 아래에 떠 목록 맨 끝의 새 폴더 줄을 가린다 — 스크롤로 보여 주는 것으로 충분하다
+  it('폰에서는 새 폴더를 만들어도 알리지 않고 골라진 채로만 보여 준다', async () => {
+    const user = userEvent.setup();
+    const successSpy = vi.spyOn(toast, 'success');
+
+    mockIsMobile.mockReturnValue(true);
+    server.use(
+      http.post(url(API_ENDPOINTS.bookmark.folders), () =>
+        HttpResponse.json(
+          {
+            status: 201,
+            message: 'ok',
+            data: { id: 'folder-uuid-new', name: '읽을거리', sortOrder: 2, bookmarkCount: 0 },
+            timestamp: '',
+          },
+          { status: 201 }
+        )
+      )
+    );
+    renderField();
+
+    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(await screen.findByText('새 폴더 만들기'));
+    await user.type(screen.getByPlaceholderText('새 폴더 이름'), '읽을거리');
+    await user.click(screen.getByRole('button', { name: '생성' }));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('folderIds-value')).toHaveTextContent('folder-uuid-new')
+    );
+    // 만들기가 다 끝나 입력칸이 접힌 뒤에도 알림이 없어야 한다
+    await waitFor(() =>
+      expect(screen.queryByPlaceholderText('새 폴더 이름')).not.toBeInTheDocument()
+    );
+    expect(successSpy).not.toHaveBeenCalled();
+    successSpy.mockRestore();
   });
 
   it('새 폴더 입력 중 모달을 닫았다가 다시 열면 입력창이 접혀 있고 입력값도 비어 있다', async () => {

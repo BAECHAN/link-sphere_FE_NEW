@@ -9,6 +9,7 @@ import { wrapResponse } from './mocks/wrap-response';
 import { ENDPOINTS } from './mocks/endpoints';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { BOOKMARK_FOLDER_NAME_MAX_LENGTH } from '@/entities/bookmark/folder/config/bookmark-folder.contract';
+import { FOLDER_NAME_SEARCH_MIN_COUNT } from '@/entities/bookmark/folder/config/bookmark-folder.const';
 import { TEXTS } from '@/shared/config/texts';
 
 // 14자 — 사이드바 이름 칸(126px)에 한 줄로는 안 들어가 예전에는 말줄임(…)으로 잘렸다
@@ -168,6 +169,103 @@ test.describe('북마크 폴더 이름 — 줄바꿈 표시와 길이 제한', (
     await expect(page.getByText(TEXTS.messages.error.folderNameDuplicate)).toHaveCount(0);
     await expect(page.getByText(TEXTS.messages.error.outcomeUnknown)).toHaveCount(0);
     expect(postCount).toBe(2);
+  });
+
+  test('사이드바에서 맞는 폴더가 없으면 새 폴더 만들기가 검색어를 채워 열고, 만들면 검색이 풀린다', async ({
+    page,
+  }) => {
+    const CREATED_NAME = '제주도 여행';
+    // 폴더 이름 검색칸이 보이는 수(9개)를 채운다
+    let folders = Array.from({ length: FOLDER_NAME_SEARCH_MIN_COUNT }, (_, i) => ({
+      ...mockBookmarkFolder,
+      id: `folder-${i}`,
+      name: `폴더 ${i + 1}`,
+      sortOrder: i,
+    }));
+
+    // LIFO라 beforeEach의 핸들러보다 먼저 탄다
+    await page.route(
+      (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
+      (route) => {
+        if (route.request().method() !== 'POST') {
+          return route.fulfill({ json: wrapResponse({ folders, uncategorizedCount: 0 }) });
+        }
+
+        const { name } = route.request().postDataJSON() as { name: string };
+        const created = { ...mockBookmarkFolder, id: 'folder-created', name, sortOrder: 99 };
+
+        folders = [...folders, created];
+
+        return route.fulfill({ status: 201, json: wrapResponse(created) });
+      }
+    );
+
+    await page.goto('/bookmark');
+    const sidebar = page.getByRole('complementary', { name: TEXTS.ariaLabels.bookmarkFolders });
+    const search = sidebar.getByRole('textbox', { name: TEXTS.ariaLabels.folderNameSearch });
+
+    await search.fill('제주도');
+    await expect(sidebar.getByText(TEXTS.bookmark.folder.searchNoMatch('제주도'))).toBeVisible();
+    await sidebar.getByRole('button', { name: TEXTS.bookmark.folder.create, exact: true }).click();
+
+    const input = sidebar.getByPlaceholder(TEXTS.bookmark.folder.namePlaceholder);
+
+    await expect(input).toHaveValue('제주도');
+    await expect(input).toBeFocused();
+    await page.keyboard.type(' 여행');
+    await page.keyboard.press('Enter');
+
+    await expect(
+      sidebar.getByRole('button', { name: new RegExp(`^${CREATED_NAME}`) })
+    ).toBeVisible();
+    await expect(search).toHaveValue('');
+    await expect(input).toBeHidden();
+  });
+
+  // 새 폴더는 목록 맨 끝에 생긴다 — 폴더가 많으면 화면 밖이라 만들어졌는지 알 수 없었다(docs/BOOKMARK.md §5 "새 폴더를 만든 뒤")
+  test('사이드바에 폴더가 많아도 새 폴더를 만들면 알림이 뜨고 그 폴더까지 스크롤된다', async ({
+    page,
+  }) => {
+    const CREATED_NAME = '제주도';
+    let folders = Array.from({ length: 40 }, (_, i) => ({
+      ...mockBookmarkFolder,
+      id: `folder-${i}`,
+      name: `폴더 ${i + 1}`,
+      sortOrder: i,
+    }));
+
+    // LIFO라 beforeEach의 핸들러보다 먼저 탄다
+    await page.route(
+      (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
+      (route) => {
+        if (route.request().method() !== 'POST') {
+          return route.fulfill({ json: wrapResponse({ folders, uncategorizedCount: 0 }) });
+        }
+
+        const created = {
+          ...mockBookmarkFolder,
+          id: 'folder-created',
+          name: CREATED_NAME,
+          sortOrder: 99,
+        };
+
+        folders = [...folders, created];
+
+        return route.fulfill({ status: 201, json: wrapResponse(created) });
+      }
+    );
+
+    await page.goto('/bookmark');
+    const sidebar = page.getByRole('complementary', { name: TEXTS.ariaLabels.bookmarkFolders });
+
+    // 마지막 폴더가 화면 밖이어야 이 테스트가 뜻이 있다
+    await expect(sidebar.getByText('폴더 40', { exact: true })).not.toBeInViewport();
+    await sidebar.getByRole('button', { name: TEXTS.bookmark.folder.create, exact: true }).click();
+    await sidebar.getByPlaceholder(TEXTS.bookmark.folder.namePlaceholder).fill(CREATED_NAME);
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('제주도 폴더를 만들었어요.')).toBeVisible();
+    await expect(sidebar.getByText(CREATED_NAME, { exact: true })).toBeInViewport({ ratio: 1 });
   });
 
   // 글자 수(n / 15자)는 입력의 설명(aria-describedby)으로 이어져 포커스할 때 읽힌다(docs/BOOKMARK.md §5 "폴더 이름 글자 수")

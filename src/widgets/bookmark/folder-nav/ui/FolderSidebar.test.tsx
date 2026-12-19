@@ -7,6 +7,7 @@ import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { mockBookmarkFolderListResponse } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
+import { toast } from '@baechan/ui/lib/toast/toast';
 import { bookmarkFolderKeys } from '@/entities/bookmark/folder/api/bookmark-folder.keys';
 import type { BookmarkFolderListResponse } from '@/entities/bookmark/folder/model/bookmark-folder.dto';
 import { FolderSidebar } from '@/widgets/bookmark/folder-nav/ui/FolderSidebar';
@@ -193,7 +194,7 @@ describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 �
     expect(scrolled[0]).toHaveTextContent('해외여행');
   });
 
-  it('맞는 폴더가 없으면 그 이름으로 만들고 검색을 푼다', async () => {
+  it('맞는 폴더가 없으면 새 폴더 만들기가 검색어를 채워 열고, 생성하면 검색을 푼다', async () => {
     const user = userEvent.setup();
     let createdName: string | undefined;
 
@@ -220,12 +221,64 @@ describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 �
     expect(screen.getByText(TEXTS.bookmark.folder.searchNoMatch('제주도'))).toBeInTheDocument();
     // "내 폴더" 라벨은 결과가 없어도 남는다 - 검색칸이 그 아래에 있다
     expect(screen.getByText(TEXTS.bookmark.folder.myFolders)).toBeInTheDocument();
-    await user.click(
-      screen.getByRole('button', { name: TEXTS.bookmark.folder.createFromQuery('제주도') })
+    await user.click(screen.getByRole('button', { name: TEXTS.bookmark.folder.create }));
+
+    expect(screen.getByPlaceholderText(TEXTS.bookmark.folder.namePlaceholder)).toHaveValue(
+      '제주도'
     );
+    await user.click(screen.getByRole('button', { name: TEXTS.bookmark.folder.createSubmit }));
 
     await waitFor(() => expect(searchBox()).toHaveValue(''));
     expect(createdName).toBe('제주도');
     expect(screen.getByText('개발')).toBeInTheDocument();
+  });
+
+  it('새 폴더를 만들면 만들었다고 알리고, 목록에 나타난 그 줄까지 한 번만 스크롤한다', async () => {
+    const user = userEvent.setup();
+    const successSpy = vi.spyOn(toast, 'success');
+    const scrolled: Element[] = [];
+    let folders = folderList.folders;
+
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+      scrolled.push(this);
+    });
+    server.use(
+      http.get(url(API_ENDPOINTS.bookmark.folders), () =>
+        HttpResponse.json(
+          { status: 200, message: 'ok', data: { ...folderList, folders }, timestamp: '' },
+          { status: 200 }
+        )
+      ),
+      http.post(url(API_ENDPOINTS.bookmark.folders), () => {
+        const created = { id: 'f-new', name: '제주도', sortOrder: 9, bookmarkCount: 0 };
+
+        folders = [...folders, created];
+
+        return HttpResponse.json(
+          { status: 201, message: 'ok', data: created, timestamp: '' },
+          { status: 201 }
+        );
+      })
+    );
+    renderFolderSidebar();
+
+    await waitFor(() => expect(searchBox()).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: TEXTS.bookmark.folder.create }));
+    await user.type(
+      screen.getByPlaceholderText(TEXTS.bookmark.folder.namePlaceholder),
+      '제주도{Enter}'
+    );
+
+    await waitFor(() => expect(scrolled).toHaveLength(1));
+    expect(scrolled[0]).toHaveTextContent('제주도');
+    expect(successSpy).toHaveBeenCalledTimes(1);
+    expect(successSpy).toHaveBeenCalledWith('제주도 폴더를 만들었어요.');
+
+    // 검색으로 사라졌다 다시 나타나도 사용자가 보던 자리를 빼앗지 않는다
+    await user.type(searchBox(), '개발');
+    expect(screen.queryByText('제주도')).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.getByText('제주도')).toBeInTheDocument();
+    expect(scrolled).toHaveLength(1);
   });
 });

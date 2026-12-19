@@ -39,6 +39,8 @@ interface BookmarkFolderSelectDialogProps {
   selectedFolderIds: string[];
   onSelectUncategorized: () => void | Promise<void>;
   onSelectFolder: (folder: BookmarkFolder) => void | Promise<void>;
+  /** 새 폴더를 만든 직후 알림 — 골라도 저장 알림이 뜨지 않는 지연 선택에서만 넘긴다 */
+  onFolderCreated?: (folder: BookmarkFolder) => void;
   /** 목록 맨 아래 destructive 행. 넘기지 않으면 미노출 */
   dangerAction?: { label: string; onClick: () => void | Promise<void> };
   /** 탭해도 안 닫히는 지연 선택에서 하단 '확인' 버튼을 붙인다 */
@@ -51,6 +53,12 @@ interface BookmarkFolderSelectDialogProps {
  * SheetDialogContent의 상한(70dvh)이 잘라, 값을 여기 다시 적지 않아도 상한 높이가 된다.
  */
 const MOBILE_SHEET_FILL_HEIGHT = 'h-dvh';
+
+/**
+ * 폴더 이름을 입력하느라 화면 키보드가 떠 있는 동안만 상한을 화면 위쪽 16px 아래까지 올린다 — 70dvh가 키보드 위에 남은
+ * 높이에 다시 걸려 검색 결과가 한 줄만 보였다(2026-12-19 사용자 선택, docs/BOOKMARK.md §5 "창 높이").
+ */
+const MOBILE_SHEET_KEYBOARD_MAX_HEIGHT = 'max-h-[calc(100dvh-1rem)]';
 
 /**
  * 북마크 폴더 선택 UI — 카드 북마크 버튼의 즉시 저장(PostCardBookmarkFolderDialog)과 등록 폼의 지연 선택
@@ -68,6 +76,7 @@ export function BookmarkFolderSelectDialog({
   selectedFolderIds,
   onSelectUncategorized,
   onSelectFolder,
+  onFolderCreated,
   dangerAction,
   showConfirmButton,
 }: BookmarkFolderSelectDialogProps) {
@@ -77,6 +86,8 @@ export function BookmarkFolderSelectDialog({
     isFolderListFailed,
     retryFolderList,
     folderList,
+    folderListRef,
+    isKeyboardOpen,
     uncategorizedCount,
     recentFolderList,
     isUncategorizedSelected,
@@ -95,21 +106,23 @@ export function BookmarkFolderSelectDialog({
     showSearch,
     isUncategorizedVisible,
     hasNoSearchResult,
-    isCreatingFromQuery,
-    handleCreateFromQuery,
   } = useBookmarkFolderSelect({
     open,
     isBookmarked,
     selectedFolderIds,
     onSelectUncategorized,
     onSelectFolder,
+    onFolderCreated,
   });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <SheetDialogContent
         isMobile={isMobile}
-        className={isMobile ? MOBILE_SHEET_FILL_HEIGHT : undefined}
+        className={cn(
+          isMobile && MOBILE_SHEET_FILL_HEIGHT,
+          isMobile && isKeyboardOpen && MOBILE_SHEET_KEYBOARD_MAX_HEIGHT
+        )}
         onEscapeKeyDown={(e) => {
           // Radix는 document capture 단계에서 ESC를 먼저 가로채므로(react-use-escape-keydown),
           // 아래 Input의 onKeyDown에서 stopPropagation 해도 모달이 먼저 닫힌다. 생성 폼이
@@ -192,7 +205,11 @@ export function BookmarkFolderSelectDialog({
                 위쪽 경계를 이미 그리므로 이 블록은 아래쪽에만 border-b를 둔다 */}
             <ul className="py-1 border-b">
               {creatingMode ? (
-                <NewFolderInput onCancel={handleCancelCreate} onCreated={handleFolderCreated} />
+                <NewFolderInput
+                  initialName={searchQuery.trim()}
+                  onCancel={handleCancelCreate}
+                  onCreated={handleFolderCreated}
+                />
               ) : (
                 <li>
                   <Button
@@ -220,7 +237,7 @@ export function BookmarkFolderSelectDialog({
                 isMobile ? 'flex-1' : showSearch ? 'h-96' : 'max-h-96'
               )}
             >
-              <ul className="py-1">
+              <ul ref={folderListRef} className="py-1">
                 {/* 미분류 — 목록 없이도 저장할 수 있다. 목록을 받지 못했으면 개수를 모르니 0으로 보이지 않게 감춘다 */}
                 {isUncategorizedVisible && (
                   <FolderRow
@@ -233,13 +250,7 @@ export function BookmarkFolderSelectDialog({
                   />
                 )}
 
-                {hasNoSearchResult && (
-                  <NoMatchRow
-                    query={searchQuery}
-                    isCreating={isCreatingFromQuery}
-                    onCreate={handleCreateFromQuery}
-                  />
-                )}
+                {hasNoSearchResult && <NoMatchRow query={searchQuery} />}
 
                 {/* 폴더 목록을 받지 못했을 때 — 폴더 자리에만 안내와 다시 시도를 둔다(2026-11-03 사용자 선택,
                     docs/BOOKMARK.md "목록을 받지 못하면"). 모양은 LoadMoreError와 같다 */}
@@ -287,6 +298,7 @@ export function BookmarkFolderSelectDialog({
                 {folderList.map((folder) => (
                   <FolderRow
                     key={folder.id}
+                    folderId={folder.id}
                     icon={renderFolderIcon(folder)}
                     name={folder.name}
                     count={folder.bookmarkCount}
@@ -444,6 +456,8 @@ function renderFolderIcon(folder: BookmarkFolder) {
 }
 
 interface FolderRowProps {
+  /** 새로 만든 폴더 줄을 찾는 표시(useScrollToCreatedFolder) — "내 폴더" 목록의 줄에만 넘긴다 */
+  folderId?: string;
   icon: React.ReactNode;
   name: string;
   count?: number;
@@ -452,9 +466,17 @@ interface FolderRowProps {
   onClick: () => void;
 }
 
-function FolderRow({ icon, name, count, isSelected, isPending, onClick }: FolderRowProps) {
+function FolderRow({
+  folderId,
+  icon,
+  name,
+  count,
+  isSelected,
+  isPending,
+  onClick,
+}: FolderRowProps) {
   return (
-    <li>
+    <li data-folder-id={folderId}>
       <Button
         type="button"
         variant="ghost"
@@ -484,57 +506,26 @@ function FolderRow({ icon, name, count, isSelected, isPending, onClick }: Folder
   );
 }
 
-interface NoMatchRowProps {
-  query: string;
-  isCreating: boolean;
-  onCreate: () => void;
-}
-
-// 폴더 이름 검색 결과가 없을 때 — 그 이름으로 만들고 바로 고르는 줄을 둔다. 폴더 이름 상한을 넘는 검색어는 만들 수
-// 없어 줄 대신 이유를 보인다(docs/BOOKMARK.md §5 "폴더 이름 검색")
-function NoMatchRow({ query, isCreating, onCreate }: NoMatchRowProps) {
-  const name = query.trim();
-  const nameError = BookmarkFolderUtil.nameLengthError(name);
-
+// 폴더 이름 검색 결과가 없을 때의 안내. 만들기는 위 "새 폴더 만들기"가 맡는다 — 누르면 검색어를 채워 연다
+// (docs/BOOKMARK.md §5 "폴더 이름 검색")
+function NoMatchRow({ query }: { query: string }) {
   return (
-    <li className="flex flex-col">
-      <p className="px-4 pt-3 pb-1 text-sm text-fg-neutral-muted">
-        {TEXTS.bookmark.folder.searchNoMatch(name)}
-      </p>
-      {nameError ? (
-        <p className="px-4 pb-2.5 text-xs text-fg-critical">{nameError}</p>
-      ) : (
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onCreate}
-          disabled={isCreating}
-          className="h-auto min-h-11 w-full justify-start gap-3 rounded-none px-4 py-2.5 text-sm md:pointer-fine:min-h-0"
-        >
-          <span className="text-fg-neutral-muted">
-            {isCreating ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <FolderPlus className="h-4 w-4" />
-            )}
-          </span>
-          <span className="min-w-0 flex-1 text-left whitespace-normal">
-            {TEXTS.bookmark.folder.createFromQuery(name)}
-          </span>
-        </Button>
-      )}
+    <li className="px-4 py-3 text-sm text-fg-neutral-muted">
+      {TEXTS.bookmark.folder.searchNoMatch(query.trim())}
     </li>
   );
 }
 
 interface NewFolderInputProps {
+  /** 처음 채울 이름 — 폴더 이름 검색 중에 열면 그 검색어다 */
+  initialName: string;
   onCancel: () => void;
   onCreated: (folder: BookmarkFolder) => Promise<void>;
 }
 
 // 새 폴더 이름 입력 — 입력값을 이 컴포넌트에 둬서 한 글자마다 모달 본문과 폴더 행이 다시 그려지지 않게 한다
 // (useNewFolderInput 참고, 선례: widgets/bookmark/folder-nav의 InlineCreateFolderInput)
-function NewFolderInput({ onCancel, onCreated }: NewFolderInputProps) {
+function NewFolderInput({ initialName, onCancel, onCreated }: NewFolderInputProps) {
   const {
     newFolderName,
     setNewFolderName,
@@ -543,7 +534,7 @@ function NewFolderInput({ onCancel, onCreated }: NewFolderInputProps) {
     newFolderNameCountId,
     isCreating,
     handleCreateAndSelect,
-  } = useNewFolderInput({ onCreated });
+  } = useNewFolderInput({ initialName, onCreated });
 
   return (
     <li className="flex flex-col gap-1 px-4 py-2.5">

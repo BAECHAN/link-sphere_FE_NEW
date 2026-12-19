@@ -436,4 +436,26 @@ describe('useBookmarkFolderSelect', () => {
       expect(result.current.pendingKey).toBeNull();
     });
   });
+
+  describe('검색 중에 새 폴더를 만든 뒤', () => {
+    it.each([
+      {
+        created: '제주도 맛집',
+        expectedQuery: '제주도',
+        why: '이름이 검색어에 맞으면 그대로 둔다',
+      },
+      { created: '여행', expectedQuery: '', why: '이름이 검색어에 안 맞으면 지운다' },
+    ])('검색어: $why', async ({ created, expectedQuery }) => {
+      mockListResponse({ folders: [folder('a')], uncategorizedCount: 0 });
+      const { result, onSelectFolder } = setup();
+      const newFolder = folder('new', { name: created });
+
+      await waitFor(() => expect(result.current.isPending).toBe(false));
+      act(() => result.current.setSearchQuery('제주도'));
+      await act(async () => result.current.handleFolderCreated(newFolder));
+
+      expect(result.current.searchQuery).toBe(expectedQuery);
+      expect(onSelectFolder).toHaveBeenCalledWith(newFolder);
+    });
+  });
 });

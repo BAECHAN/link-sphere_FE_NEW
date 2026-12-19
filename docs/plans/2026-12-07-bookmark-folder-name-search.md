@@ -18,6 +18,8 @@
   결과 수 `role="status"`, 사이드바 "내 폴더" 라벨을 걸러지기 전 목록 기준으로 보이기, `docs/BOOKMARK.md` §7·§9·§11 갱신,
   데스크톱 저장 창 높이 고정을 지키는 e2e 1건
 - 남은 것의 결정: 실기기 화면 키보드 확인은 하지 않기로 했다(사용자 결정). `manual-check` 이슈는 열지 않았다
+- 대체됨(일부): `docs/plans/2026-12-19-bookmark-sheet-keyboard.md`(#783) — 결과가 없을 때의 `"검색어" 폴더 만들기`와
+  `useCreateFolderFromQuery`를 없애고, 여기서 기각했던 "새 폴더 만들기 입력칸에 검색어 채우기"로 바꿨다
 
 <!-- plan-result:end -->
 

@@ -1086,7 +1086,7 @@ describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', (
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  it('맞는 폴더가 없으면 그 이름으로 만들고 바로 그 폴더에 저장한다', async () => {
+  it('맞는 폴더가 없으면 새 폴더 만들기가 검색어를 채워 열고, 생성하면 바로 그 폴더에 저장한다', async () => {
     const user = userEvent.setup();
     let createdName: string | undefined;
     let savedToNewFolder = false;
@@ -1125,16 +1125,23 @@ describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', (
     await user.type(searchBox(), ' 제주도 ');
 
     expect(screen.getByText(TEXTS.bookmark.folder.searchNoMatch('제주도'))).toBeInTheDocument();
-    await user.click(
-      screen.getByRole('button', { name: TEXTS.bookmark.folder.createFromQuery('제주도') })
+    await user.click(screen.getByRole('button', { name: TEXTS.bookmark.folder.create }));
+
+    expect(screen.getByPlaceholderText(TEXTS.bookmark.folder.namePlaceholder)).toHaveValue(
+      '제주도'
     );
+    await user.click(screen.getByRole('button', { name: TEXTS.bookmark.folder.createSubmit }));
 
     await waitFor(() => expect(savedToNewFolder).toBe(true));
     expect(createdName).toBe('제주도');
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    // 저장했다는 알림이 이미 뜨므로 만들었다는 알림을 겹쳐 띄우지 않는다
+    expect(vi.mocked(toast.success).mock.calls.map(([message]) => message)).toEqual([
+      '제주도에 저장했어요.',
+    ]);
   });
 
-  it('검색어가 폴더 이름 상한을 넘으면 만들기 대신 이유를 보인다', async () => {
+  it('검색어가 폴더 이름 상한을 넘으면 채운 입력 아래에 이유를 보이고 생성을 막는다', async () => {
     const user = userEvent.setup();
     const longQuery = '가'.repeat(16);
 
@@ -1143,10 +1150,32 @@ describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', (
     await waitFor(() => expect(searchBox()).toBeInTheDocument());
     await user.type(searchBox(), longQuery);
 
+    await user.click(screen.getByRole('button', { name: TEXTS.bookmark.folder.create }));
+
+    expect(screen.getByPlaceholderText(TEXTS.bookmark.folder.namePlaceholder)).toHaveValue(
+      longQuery
+    );
     expect(screen.getByText(TEXTS.validation.folderNameTooLong(15, 16))).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: TEXTS.bookmark.folder.createFromQuery(longQuery) })
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: TEXTS.bookmark.folder.createSubmit })).toBeDisabled();
+  });
+
+  it('맞는 폴더가 있어도 새 폴더 만들기는 검색어를 채우고, 검색어가 없으면 비어 있다', async () => {
+    const user = userEvent.setup();
+
+    renderDialog();
+
+    await waitFor(() => expect(searchBox()).toBeInTheDocument());
+    await user.type(searchBox(), '여행');
+    await user.click(screen.getByRole('button', { name: TEXTS.bookmark.folder.create }));
+
+    expect(screen.getByText('해외여행')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(TEXTS.bookmark.folder.namePlaceholder)).toHaveValue('여행');
+
+    await user.click(screen.getByRole('button', { name: TEXTS.buttons.cancel }));
+    await user.clear(searchBox());
+    await user.click(screen.getByRole('button', { name: TEXTS.bookmark.folder.create }));
+
+    expect(screen.getByPlaceholderText(TEXTS.bookmark.folder.namePlaceholder)).toHaveValue('');
   });
 
   it('닫았다 다시 열면 검색어가 비어 있다', async () => {

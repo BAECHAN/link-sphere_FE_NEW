@@ -9,6 +9,7 @@ import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
+import { useAuthStore } from '@/shared/store/auth.store';
 import { useNewFolderInput } from '@/features/bookmark/select/hooks/useNewFolderInput';
 
 let queryClient: QueryClient;
@@ -93,5 +94,95 @@ describe('useNewFolderInput', () => {
     await waitFor(() =>
       expect(errorSpy).toHaveBeenCalledWith(TEXTS.messages.error.folderCreateFailedFull)
     );
+  });
+
+  it('처음 채운 이름의 앞뒤 공백을 빼고 만들고, 연달아 눌러도 한 번만 만든다', async () => {
+    const postedNames: string[] = [];
+
+    server.use(
+      http.post(url(API_ENDPOINTS.bookmark.folders), async ({ request }) => {
+        const { name } = (await request.json()) as { name: string };
+
+        postedNames.push(name);
+
+        return HttpResponse.json(
+          {
+            status: 201,
+            message: 'ok',
+            data: { id: 'folder-new', name, sortOrder: 0, bookmarkCount: 0 },
+            timestamp: '',
+          },
+          { status: 201 }
+        );
+      })
+    );
+    const onCreated = vi.fn();
+    const { result } = renderHook(() => useNewFolderInput({ initialName: ' 제주도 ', onCreated }), {
+      wrapper: Wrapper,
+    });
+
+    await act(async () => {
+      await Promise.all([
+        result.current.handleCreateAndSelect(),
+        result.current.handleCreateAndSelect(),
+      ]);
+    });
+
+    expect(postedNames).toEqual(['제주도']);
+    expect(onCreated).toHaveBeenCalledTimes(1);
+    expect(onCreated).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'folder-new', name: '제주도' })
+    );
+  });
+
+  it('비어 있거나 상한(15자)을 넘는 이름은 요청하지 않는다', async () => {
+    let requested = false;
+
+    server.use(
+      http.post(url(API_ENDPOINTS.bookmark.folders), () => {
+        requested = true;
+
+        return HttpResponse.json({}, { status: 201 });
+      })
+    );
+    const { result } = renderHook(
+      () => useNewFolderInput({ initialName: '가'.repeat(16), onCreated: vi.fn() }),
+      { wrapper: Wrapper }
+    );
+
+    expect(result.current.newFolderNameError).toBe(TEXTS.validation.folderNameTooLong(15, 16));
+    await act(async () => result.current.handleCreateAndSelect());
+    act(() => result.current.setNewFolderName('   '));
+    await act(async () => result.current.handleCreateAndSelect());
+
+    expect(requested).toBe(false);
+  });
+
+  it('로그인 만료로 끝나면 실패 토스트를 띄우지 않는다(안내는 만료 정리가 맡는다)', async () => {
+    // 보호 경로의 만료는 무음 만료로 끝난다(comment.queries.test.ts 선례)
+    useAuthStore.getState().expireSession('/bookmark');
+    let requested = false;
+
+    server.use(
+      http.post(url(API_ENDPOINTS.bookmark.folders), () => {
+        requested = true;
+
+        return HttpResponse.json(
+          { status: 401, code: SERVER_ERROR_CODE.NOT_LOGGED_IN, message: '', timestamp: '' },
+          { status: 401 }
+        );
+      })
+    );
+    const errorSpy = vi.spyOn(toast, 'error');
+    const onCreated = vi.fn();
+    const { result } = renderHook(() => useNewFolderInput({ initialName: '제주도', onCreated }), {
+      wrapper: Wrapper,
+    });
+
+    await act(async () => result.current.handleCreateAndSelect());
+
+    expect(requested).toBe(true);
+    expect(errorSpy).not.toHaveBeenCalled();
+    expect(onCreated).not.toHaveBeenCalled();
   });
 });

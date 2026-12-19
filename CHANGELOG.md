@@ -21,6 +21,14 @@
 
 ### Changed
 
+- `bookmark` 새 폴더 만들기가 검색어를 채운 입력칸을 열고 전용 버튼은 뺌
+  <details><summary>배경·구현</summary>
+
+  폴더 이름을 검색해 맞는 것이 없으면 `"검색어" 폴더 만들기` 버튼이 따로 나왔다. 만드는 길이 둘이었고, 이 버튼으로는 이름을 고칠 수 없었다. 이제 결과가 없을 때는 안내 문구만 보이고, "새 폴더 만들기"를 누르면 검색어가 채워진 입력칸이 열려 고친 뒤 [생성]으로 만든다. 맞는 폴더가 있어도 채운다. 15자를 넘는 검색어는 그대로 채우고 이유를 보인다. 데스크톱 사이드바도 같다. 만든 뒤 새 폴더가 보이도록, 저장 창은 고친 이름이 검색어에 안 맞으면 검색을 풀고 사이드바는 늘 푼다. 사용자가 정했고, 2026-12-07에 한 번 더 눌러야 해서 기각했던 방식을 뒤집은 것이다. 계획은 [`docs/plans/2026-12-19-bookmark-sheet-keyboard.md`](docs/plans/2026-12-19-bookmark-sheet-keyboard.md).
+  (`features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `features/bookmark/select/hooks/useNewFolderInput.ts`, `features/bookmark/select/hooks/useBookmarkFolderSelect.ts`, `widgets/bookmark/folder-nav/ui/FolderSidebar.tsx`, `widgets/bookmark/folder-nav/hooks/useFolderSidebar.ts`, `widgets/bookmark/folder-nav/hooks/useCreateFolderForm.ts`, `shared/config/texts.ts`, `entities/bookmark/folder/hooks/useCreateFolderFromQuery.ts`(삭제), `docs/BOOKMARK.md`, [PR #783](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/783))
+
+  </details>
+
 - `auth` 계정 화면의 이메일 인증 안내를 공용 안내 상자로 바꿈
   <details><summary>배경·구현</summary>
 
@@ -44,6 +52,22 @@
 
   폰에서 폴더 이름을 검색하거나 새 폴더 이름을 쓰다 뒤로가기로 키보드를 닫으면, 저장 창이 바닥으로 떨어졌다가 약 0.3초 동안 다시 올라왔다. 키보드가 뜰 때는 창 윗부분이 잠깐 화면 위로 벗어났다. 여닫는 애니메이션에 쓰려고 붙인 시간이 높이 변화에도 걸려서다. 이제 키보드로 화면 높이가 바뀌면 움직임 없이 바로 새 높이로 놓인다. 가로로 돌린 폰의 가운데 창도 같다. 여닫는 움직임은 그대로다. 화면 높이를 바꿔 흉내 낸 브라우저에서 확인했고, 배포 뒤 실제 폰에서도 폴더 이름 검색 중 키보드를 닫아 확인했다.
   (`packages/ui/src/elements/dialog/SheetDialogContent.tsx`, `e2e/bookmark-sheet-height.mobile.spec.ts`, `docs/BOOKMARK.md`, `docs/COMMENT.md`, [PR #778](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/778))
+
+  </details>
+
+- `bookmark` 폴더가 많으면 새 폴더를 만들어도 화면에 안 보이던 문제
+  <details><summary>배경·구현</summary>
+
+  새 폴더는 목록 맨 끝에 생겨, 폴더가 많으면 화면 밖이라 만들어졌는지 알 수 없었다. 이제 데스크톱 사이드바와 링크 등록 화면의 폴더 창에서 "○○ 폴더를 만들었어요."가 뜨고 목록이 새 폴더까지 스크롤된다. 폰의 폴더 창에서는 화면 아래에 뜨는 알림이 새 폴더 줄을 가려, 알림 없이 스크롤만 한다. 만든 뒤 목록을 다시 받아야 줄이 생기므로 나타난 다음 한 번만 따라가고, 폴더 창은 화면 키보드가 떠 있으면 내려간 뒤에 따라간다. 카드의 저장 창은 "○○에 저장했어요."가 이미 뜨고 닫혀서, 모바일 폴더 카드 목록은 누른 자리에 바로 나타나서 그대로 두었다.
+  (`entities/bookmark/folder/hooks/useScrollToCreatedFolder.ts`(신규), `widgets/bookmark/folder-nav/hooks/useFolderSidebar.ts`, `widgets/bookmark/folder-nav/hooks/useCreateFolderForm.ts`, `features/bookmark/select/hooks/useBookmarkFolderSelect.ts`, `features/post/create/hooks/usePostCreateBookmarkFolderField.ts`, `shared/config/texts.ts`, `docs/BOOKMARK.md`, [PR #783](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/783))
+
+  </details>
+
+- `bookmark` 폰에서 폴더 이름을 치는 동안 검색 결과가 한 줄만 보이던 문제
+  <details><summary>배경·구현</summary>
+
+  폰에서 폴더 이름을 검색하면 키보드 위로 결과가 한 줄만 보였다. 키보드가 뜨면 화면 높이가 줄고, 시트의 70% 상한이 그 줄어든 높이에 다시 걸려서다. 이제 키보드가 떠 있는 동안에는 시트가 위 16px만 남기고 커지고, 키보드가 내려가면 70%로 돌아간다. 사진과 같은 크기(411×478px)에서 등록 화면의 창은 1줄에서 4줄, 카드의 창은 3줄에서 6줄이 보인다. 새 폴더 이름을 쓰는 동안도 큰 채로 둔다. 키보드는 `visualViewport` 높이가 150px 넘게 줄었는지로 판단한다. 데스크톱과 폭이 768px 이상인 화면(가로로 돌린 큰 폰 등)의 가운데 창은 그대로다. 실제 크기로 만든 시안을 보고 사용자가 골랐다. 계획은 [`docs/plans/2026-12-19-bookmark-sheet-keyboard.md`](docs/plans/2026-12-19-bookmark-sheet-keyboard.md).
+  (`features/bookmark/select/hooks/useScreenKeyboardOpen.ts`(신규), `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `e2e/bookmark-sheet-height.mobile.spec.ts`, `docs/BOOKMARK.md`, [PR #783](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/783))
 
   </details>
 
