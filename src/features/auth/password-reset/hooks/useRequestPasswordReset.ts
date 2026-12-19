@@ -21,7 +21,13 @@ export function useRequestPasswordReset() {
   const { mutateAsync: requestReset, isPending } = useRequestPasswordResetMutation();
 
   const onSubmit = async (data: PasswordResetRequest) => {
-    await requestReset(data);
+    // reject는 여기서 받는다(useConfirmPasswordReset.ts와 같은 이유). 실패 안내 토스트는 mutation의 onError가 띄운다
+    try {
+      await requestReset(data);
+    } catch {
+      return;
+    }
+
     // 서버가 계정 존재 여부와 무관하게 항상 200을 반환하므로, 실패(네트워크·429 등)가 아니면
     // 무조건 "메일함을 확인해주세요" 상태로 전환한다.
     setIsSubmitted(true);

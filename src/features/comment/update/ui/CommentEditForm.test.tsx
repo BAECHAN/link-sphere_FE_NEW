@@ -143,6 +143,53 @@ describe('CommentEditForm', () => {
     await waitFor(() => expect(onPatch).toHaveBeenCalledTimes(1));
   });
 
+  // 요청 중에는 저장 버튼이 막히지만 단축키는 버튼을 거치지 않는다
+  it('저장하는 중에 Ctrl+Enter를 또 눌러도 요청은 한 번이고, 실패한 뒤에는 다시 저장할 수 있다', async () => {
+    const onPatch = vi.fn();
+    let respond = () => {};
+
+    server.use(
+      http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), async () => {
+        onPatch();
+        await new Promise<void>((resolve) => {
+          respond = resolve;
+        });
+
+        return HttpResponse.json(
+          { status: 409, code: 'COMMENT_DELETED', message: 'deleted', timestamp: '' },
+          { status: 409 }
+        );
+      })
+    );
+    const user = userEvent.setup();
+
+    renderEditForm();
+
+    const textarea = screen.getByPlaceholderText(TEXTS.comment.form.editPlaceholder);
+    const pressSubmitShortcut = () => fireEvent.keyDown(textarea, { key: 'Enter', ctrlKey: true });
+
+    await user.type(textarea, ' (수정)');
+
+    // 화면이 다시 그려지기 전에 이어서 누른 경우
+    pressSubmitShortcut();
+    pressSubmitShortcut();
+    await waitFor(() => expect(screen.getByRole('button', { name: /저장/ })).toBeDisabled());
+
+    // 요청이 나간 뒤에 누른 경우 - 내용이 있는데 빈 폼처럼 강조하지 않는다
+    pressSubmitShortcut();
+    expect(textarea).toHaveAttribute('aria-invalid', 'false');
+
+    await waitFor(() => expect(onPatch).toHaveBeenCalled());
+    respond();
+    await screen.findByRole('alert');
+    expect(onPatch).toHaveBeenCalledTimes(1);
+
+    pressSubmitShortcut();
+    await waitFor(() => expect(onPatch).toHaveBeenCalledTimes(2));
+    respond();
+    await screen.findByRole('alert');
+  });
+
   it.each([
     ['Mac', TEXTS.shortcuts.commentSubmitMac, MAC_UA],
     ['Windows', TEXTS.shortcuts.commentSubmit, WINDOWS_UA],

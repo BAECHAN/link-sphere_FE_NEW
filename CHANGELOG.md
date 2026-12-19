@@ -47,6 +47,22 @@
 
   </details>
 
+- `comment` 댓글 수정을 저장하는 중에 단축키를 또 누르면 두 번 저장되던 문제
+  <details><summary>배경·구현</summary>
+
+  댓글을 고치고 ⌘/Ctrl+Enter로 저장할 때, 응답이 오기 전에 한 번 더 누르면 같은 수정 요청이 또 나갔다. 저장 버튼은 막혀 있지만 단축키는 버튼을 거치지 않아서다. 내용이 있는데도 빈 댓글처럼 입력칸이 빨갛게 강조되기도 했다. 이제 저장하는 동안의 단축키는 무시하고, 저장에 실패하면 전처럼 다시 누를 수 있다.
+  (`features/comment/update/hooks/useUpdateComment.ts`, `features/comment/update/ui/CommentEditForm.tsx`, `docs/COMMENT.md`, [PR #792](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/792))
+
+  </details>
+
+- `auth` 비밀번호 재설정 메일 요청이 실패하면 처리되지 않은 오류가 남던 문제
+  <details><summary>배경·구현</summary>
+
+  메일 요청이나 [다시 보내기]가 실패하면 안내 토스트는 떴지만, 오류를 받는 곳이 없어 브라우저 콘솔에 `Uncaught (in promise)`가 남았다. 새 비밀번호 설정 화면과 같은 방식으로 훅에서 받는다. 화면과 안내 문구는 그대로다.
+  (`features/auth/password-reset/hooks/useRequestPasswordReset.ts`, `docs/AUTH.md`, [PR #792](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/792))
+
+  </details>
+
 - `shared` 저장·생성 버튼을 누르면 로딩 표시가 잠깐 깜빡이던 문제
   <details><summary>배경·구현</summary>
 

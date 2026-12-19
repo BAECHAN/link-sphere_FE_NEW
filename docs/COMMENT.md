@@ -444,10 +444,10 @@ sequenceDiagram
 
 `useUpdateComment`(`src/features/comment/update/hooks/useUpdateComment.ts`):
 
-- 편집 시작 시점에 `splitContentImages`로 한 번만 스냅샷을 뜬다(53-54줄). 기존 이미지는
+- 편집 시작 시점에 `splitContentImages`로 한 번만 스냅샷을 뜬다(65-66줄). 기존 이미지는
   URL 썸네일로, 새로 붙인 것은 `File`로 따로 관리한다.
-- 기존 이미지 장수를 `reservedCount`로 넘겨 합계 5장을 지킨다(100줄).
-- 전송 상한 계산에 기존 URL을 실제 길이로 포함한다(39-41줄).
+- 기존 이미지 장수를 `reservedCount`로 넘겨 합계 5장을 지킨다(107줄).
+- 전송 상한 계산에 기존 URL을 실제 길이로 포함한다(47-49줄).
 - PATCH 바디의 `images`는 `[...남은 기존 URL, ...새 업로드 URL]`이다(comment.api.ts 82-83줄).
 - 성공 시 응답을 통째로 넣지 않고 `content`·`linkMetadata`만 병합한다
   (comment.queries.ts의 `patchCommentRecursively`를 `useUpdateCommentMutation`의 `onSuccess`가 부른다). PATCH 응답은
@@ -460,6 +460,9 @@ sequenceDiagram
   크롤링하며, 응답의 `isPending`이 `true`라 위 "링크 카드 채우기"가 카드를 채운다.
 - 작성과 달리 **낙관적이지 않다** — 응답이 와야 폼이 닫힌다. 실패하면 폼을 닫지 않고
   버튼 위에 원인을 남긴다(아래 "실패 안내").
+- **저장하는 중에 ⌘/Ctrl+Enter를 또 눌러도 한 번만 보낸다**(2026-12-19) — 단축키는 막힌 저장 버튼을 거치지 않아,
+  `onSubmit`이 `submittingRef`로 두 번째를 막는다. 전에는 같은 PATCH가 누른 만큼 나갔고, 내용이 있는데도 빈 폼처럼
+  강조됐다(`canSubmit`이 저장 중에도 `false`라서). 지금은 저장 중의 단축키를 조용히 무시한다.
 
 ### 실패 안내 — 원인과 할 일을 버튼 위에
 
@@ -1181,7 +1184,7 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 목록 렌더·해시 이동·진입점 배치 | `src/widgets/comment/comment-list/ui/CommentList.tsx`의 `CommentListContent`·`CommentList`                                                                                                                   |
 | 댓글 한 개(액션·답글 폼·재귀)   | `src/widgets/comment/comment-list/ui/CommentItem.tsx:105-259`                                                                                                                                                |
 | 내 댓글 메뉴(수정·삭제)         | `CommentItem.tsx:164-179`의 `KebabMenu`(§5 "내 댓글 메뉴")                                                                                                                                                   |
-| 링크 카드                       | `CommentItem.tsx:36-94`의 `LinkCard`, `src/features/comment/update/ui/CommentEditForm.tsx:143-164`(수정 폼). 값은 BE가 고른다(§5)                                                                            |
+| 링크 카드                       | `CommentItem.tsx:36-94`의 `LinkCard`, `src/features/comment/update/ui/CommentEditForm.tsx:151-172`(수정 폼). 값은 BE가 고른다(§5)                                                                            |
 | 크롤링 중 목록 다시 받기        | `src/entities/comment/api/comment.queries.ts:135-173`의 `resolveLinkPreviewRefetchInterval`·`useSuspenseComments`, `comment.util.ts`의 `hasPendingLinkPreview`·`hasOptimisticComment`(§5 "링크 카드 채우기") |
 | 크롤링 중 썸네일 자리           | `CommentItem.tsx:45-53`(`isAwaitingPreview`), 실패 여부는 `useCommentList.ts`의 `isLastFetchFailed`                                                                                                          |
 | 댓글 한 개를 다시 그리지 않기   | `CommentItem.tsx:259`의 `memo`                                                                                                                                                                               |
