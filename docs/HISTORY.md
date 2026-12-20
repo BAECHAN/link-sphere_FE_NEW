@@ -1,3 +1,6 @@
+### 2026-12-20 (FE)
+- 사용자 프로필 수정 시 닉네임 필드 초기화 후 입력 시 저장 버튼이 비활성화되던 이슈 해결 ([#806](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/806))
+
 ### 2026-12-20 (BE)
 - 멤버 데이터 삭제 기능을 명확하게 표현하기 위해 메서드 명을 `forgetMember`에서 `clearMember`로 리팩토링 ([#295](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/295))
 
