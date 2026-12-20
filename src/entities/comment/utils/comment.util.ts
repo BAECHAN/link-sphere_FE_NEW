@@ -15,8 +15,6 @@ import {
 } from '@/shared/types/common.type';
 import { ErrorUtil } from '@/shared/utils/error.util';
 
-const SECONDS_PER_MINUTE = 60;
-
 /** 어느 폼에서 난 실패인지 - 같은 코드라도 뜻이 달라진다(COMMENT_NOT_FOUND는 답글이면 부모, 수정이면 자기 자신) */
 export type CommentSubmitMode = 'create' | 'reply' | 'update';
 
@@ -97,8 +95,8 @@ export class CommentUtil {
     // 위에서 ImageUploadError로 따로 안내한다
     if (error.status === 429) {
       return error.retryAfterSeconds
-        ? TEXTS.messages.error.commentSubmit.rateLimitedIn(
-            Math.ceil(error.retryAfterSeconds / SECONDS_PER_MINUTE)
+        ? TEXTS.messages.error.commentSubmit.rateLimitedUntil(
+            ErrorUtil.formatRetryTime(error.retryAfterSeconds)
           )
         : TEXTS.messages.error.rateLimited;
     }

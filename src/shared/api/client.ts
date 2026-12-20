@@ -473,7 +473,7 @@ class ApiClient {
         // 사용자 토스트는 React Query 전역 핸들러가 담당
         const error = new ApiError(errorResponse);
 
-        // 429면 "약 N분 뒤 다시"를 안내할 수 있게 Retry-After(초)를 함께 넘긴다. API는 같은
+        // 429면 다시 할 수 있는 시각을 안내할 수 있게 Retry-After(초)를 함께 넘긴다. API는 같은
         // 출처(CloudFront 한 도메인)라 CORS 노출 헤더 설정 없이도 읽힌다.
         error.retryAfterSeconds = parseRetryAfterSeconds(response.headers.get('Retry-After'));
         throw error;

@@ -48,9 +48,9 @@ TEXTS
 ├── messages.error.defaultError / loginFailed / postDeleteFailed / linkCopyFailed / ...
 ├── messages.error.outcomeUnknown / deleteOutcomeUnknown / mailRequestOutcomeUnknown / accountCreateOutcomeUnknown / ... — 응답을 못 받아 결과를 모를 때. "~하지 못했어요"라고 단정하지 않는다(docs/FE-ARCHITECTURE.md §28)
 ├── messages.error.leftPageFailure.* (signUpTitle, outcomeUnknownTitle, ...) — 폼을 떠난 뒤의 실패 토스트
-├── messages.error.postSubmit.* (urlUnresolvable, rateLimitedIn(minutes), createFailed, updateFailed, ...) — 등록·수정 실패 원인 안내
+├── messages.error.postSubmit.* (urlUnresolvable, rateLimitedUntil(time), createFailed, updateFailed, ...) — 등록·수정 실패 원인 안내
 ├── messages.error.uploadSubmit.* (imageUnsupportedType(image), imageTooManyFrames(image), register.*, save.* — imageTooLarge(image), imageLimitPerMinute(when), imageLimitPerHour(when), imageServerBusy, imageCheckDelayed, storageUnavailable, network) — 이미지 업로드 단계 실패. 끝맺음을 폼 버튼(등록·저장)에 맞춰 두 벌
-├── messages.error.commentSubmit.* (outcomeUnknown, rateLimitedIn(minutes), postDeleted, parentDeleted, commentDeleted, createFailed, updateFailed) — 댓글 등록·수정 실패 원인 안내
+├── messages.error.commentSubmit.* (outcomeUnknown, rateLimitedUntil(time), postDeleted, parentDeleted, commentDeleted, createFailed, updateFailed) — 댓글 등록·수정 실패 원인 안내
 ├── unsavedChanges.* (title, message, confirm, cancel, signup.*)
 ├── shortcuts.sidebarToggle / sidebarToggleMac
 └── ariaLabels.* (레이아웃, 헤더, 사이드바, 입력 필드 등)
@@ -110,6 +110,9 @@ pre-commit(lint-staged)과 CI·배포의 `pnpm check`에서 차단한다(`pnpm b
   (`'프로필이 업데이트됐어요.'`보다 `'프로필을 업데이트했어요.'`). 다만 행위자가 불분명하거나
   상태를 서술하는 문구(예: 삭제된 글 안내처럼 "누가" 지웠는지 알 수 없는 경우)까지 억지로
   능동형으로 바꾸지 않는다 — 어색해지는 쪽이 우선순위에서 진다.
+- 얼마나 기다려야 하는지는 남은 시간("약 23분 뒤")이 아니라 **다시 할 수 있는 시각**("오후 4시 이후에")으로 쓴다(2026-12-20 사용자
+  결정). 안내가 떠 있는 동안 남은 시간은 틀려진다. 시각은 `ErrorUtil.formatRetryTime`이 만들고, 서버가 남은 시간을 주지 않으면
+  "잠시 후"로 쓴다.
 - 제목·헤딩(`DialogTitle`, 페이지 `title` prop 등)은 마침표 없이, 본문·설명·토스트류
   문장은 마침표를 붙인다.
 - 가드 테스트 `shared/config/texts.test.ts`가 `TEXTS` 전체를 순회하며 구 합쇼체·격식

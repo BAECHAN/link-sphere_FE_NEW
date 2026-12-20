@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErrorUtil } from '@/shared/utils/error.util';
 import {
   ApiError,
@@ -11,6 +11,32 @@ import { TEXTS } from '@/shared/config/texts';
 function makeApiError(status: number): ApiError {
   return new ApiError({ status, code: 'ERR', message: '서버 상세 메시지', timestamp: '' });
 }
+
+describe('ErrorUtil.formatRetryTime', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  // BE는 한도를 시각 칸으로 나눠 세고(1시간 = 매시 정각, 15분 = 0·15·30·45분, 1분 = 매분 0초) 남은 초를 내림해 준다.
+  // 응답이 오가는 동안 시간이 흘러도 칸이 바뀌는 시각을 그대로 안내해야 한다
+  it.each([
+    ['정각에 풀림', '2026-12-20T15:37:00+09:00', 1380, '오후 4시'],
+    ['남은 초가 내림된 응답', '2026-12-20T15:37:00.100+09:00', 1379, '오후 4시'],
+    ['1초 남음', '2026-12-20T15:59:59.500+09:00', 1, '오후 4시'],
+    ['풀린 뒤에 늦게 온 응답', '2026-12-20T16:00:03+09:00', 1, '오후 4시'],
+    ['15분 한도', '2026-12-20T15:20:00.400+09:00', 600, '오후 3시 30분'],
+    ['1분 한도', '2026-12-20T15:41:22.300+09:00', 38, '오후 3시 42분'],
+    ['오전', '2026-12-20T08:50:00+09:00', 600, '오전 9시'],
+    ['낮 12시', '2026-12-20T11:50:00+09:00', 600, '오후 12시'],
+    ['밤 12시', '2026-12-20T23:37:00+09:00', 1380, '자정'],
+    ['밤 12시를 막 넘김', '2026-12-20T23:59:30+09:00', 90, '오전 12시 1분'],
+  ])('%s: %s에 %s초 남았으면 "%s"', (_name, now, seconds, time) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(now));
+
+    expect(ErrorUtil.formatRetryTime(seconds)).toBe(time);
+  });
+});
 
 describe('ErrorUtil.isOutcomeUnknown', () => {
   it('연결이 끊겼거나 CloudFront가 기다림을 끊으면(504) 결과를 모른다', () => {
@@ -121,12 +147,15 @@ describe('ErrorUtil.resolvePasswordLimitMessage', () => {
   });
 
   // 잠금이 아닌 429 - 같은 네트워크에서 로그인 시도가 많아 막힌 경우(BE IP 한도)
-  it.each([
-    [1, '비밀번호 시도가 많아 잠시 막혔어요. 약 1분 뒤 다시 시도해주세요.'],
-    [601, '비밀번호 시도가 많아 잠시 막혔어요. 약 11분 뒤 다시 시도해주세요.'],
-    [3540, '비밀번호 시도가 많아 잠시 막혔어요. 약 59분 뒤 다시 시도해주세요.'],
-  ])('남은 시간 %s초는 올림해 "%s"로 안내한다', (seconds, message) => {
-    expect(ErrorUtil.resolvePasswordLimitMessage(makeLimitError(seconds))).toBe(message);
+  it('막혔으면 다시 할 수 있는 시각을 알린다', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-20T15:35:00+09:00'));
+
+    expect(ErrorUtil.resolvePasswordLimitMessage(makeLimitError(600))).toBe(
+      '비밀번호 시도가 많아 잠시 막혔어요. 오후 3시 45분 이후에 다시 시도해주세요.'
+    );
+
+    vi.useRealTimers();
   });
 
   it('남은 시간을 모르면 공용 요청 한도 문구를 쓴다', () => {
@@ -178,6 +207,15 @@ describe('ErrorUtil.isRefreshRejected', () => {
 describe('ErrorUtil.resolveImageUploadMessage', () => {
   const texts = TEXTS.messages.error.uploadSubmit;
 
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-20T15:37:22+09:00'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('제출 동작(register·save)에 맞춘 문구를 고른다', () => {
     const error = new ImageUploadError('storageUnavailable');
 
@@ -187,15 +225,16 @@ describe('ErrorUtil.resolveImageUploadMessage', () => {
     expect(ErrorUtil.resolveImageUploadMessage(error, 'save')).toBe(texts.save.storageUnavailable);
   });
 
-  // 승인된 문구(docs/plans/2026-12-15-image-upload-main.md "안내 문구")를 글자 그대로 본다
+  // 승인된 문구(docs/plans/2026-12-15-image-upload-main.md "안내 문구", 시각은
+  // docs/plans/2026-12-20-retry-time-as-clock-time.md)를 글자 그대로 본다
   it.each([
     [
       new ImageUploadError('limitPerMinute', 38),
-      '이미지를 한꺼번에 많이 올려 잠시 멈췄어요. 1분에 10장까지 올릴 수 있어요. 약 40초 뒤 다시 등록해주세요.',
+      '이미지를 한꺼번에 많이 올려 잠시 멈췄어요. 1분에 10장까지 올릴 수 있어요. 오후 3시 38분 이후에 다시 등록해주세요.',
     ],
     [
-      new ImageUploadError('limitPerHour', 1380),
-      '이미지는 한 시간에 30장까지 올릴 수 있어요. 약 23분 뒤 다시 등록해주세요.',
+      new ImageUploadError('limitPerHour', 1358),
+      '이미지는 한 시간에 30장까지 올릴 수 있어요. 오후 4시 이후에 다시 등록해주세요.',
     ],
     [
       new ImageUploadError('busy'),
@@ -234,18 +273,11 @@ describe('ErrorUtil.resolveImageUploadMessage', () => {
     );
   });
 
-  it.each([
-    [3, '약 10초 뒤'],
-    [50, '약 50초 뒤'],
-    [51, '약 1분 뒤'],
-    [60, '약 1분 뒤'],
-    [61, '약 2분 뒤'],
-    [undefined, '잠시 후'],
-  ])('남은 시간 %s초는 "%s"로 올림해 보여준다', (seconds, when) => {
-    const error = new ImageUploadError('limitPerMinute', seconds);
+  it('남은 시간을 모르면 시각 대신 "잠시 후"로 안내한다', () => {
+    const error = new ImageUploadError('limitPerMinute');
 
     expect(ErrorUtil.resolveImageUploadMessage(error, 'register')).toBe(
-      texts.register.imageLimitPerMinute(when)
+      texts.register.imageLimitPerMinute('잠시 후')
     );
   });
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { server } from '@/mocks/server';
 import { http, HttpResponse } from 'msw';
@@ -49,6 +49,10 @@ vi.mock('@/shared/lib/firebase/fcm', () => ({
   reregisterFcmTokenIfGranted: vi.fn(),
   unregisterFcmToken: vi.fn().mockResolvedValue(undefined),
 }));
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 function Wrapper({ children }: { children: ReactNode }) {
   return createElement(
@@ -280,7 +284,9 @@ describe('useLoginMutation', () => {
     expect(mockToastError).toHaveBeenCalledWith(message);
   });
 
-  it('비밀번호 시도가 많아 막히면(429) 막혔다는 것과 남은 시간을 안내한다', async () => {
+  it('비밀번호 시도가 많아 막히면(429) 막혔다는 것과 다시 할 수 있는 시각을 안내한다', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-20T15:35:00+09:00'));
     mockToastError.mockClear();
     server.use(
       http.post(url(API_ENDPOINTS.auth.login), () =>
@@ -300,7 +306,7 @@ describe('useLoginMutation', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(mockToastError).toHaveBeenCalledTimes(1);
     expect(mockToastError).toHaveBeenCalledWith(
-      '비밀번호 시도가 많아 잠시 막혔어요. 약 10분 뒤 다시 시도해주세요.'
+      '비밀번호 시도가 많아 잠시 막혔어요. 오후 3시 45분 이후에 다시 시도해주세요.'
     );
   });
 
@@ -470,7 +476,9 @@ describe('useChangePasswordMutation', () => {
   });
 
   // 잠금이 들어가기 전 서버(15분 5번 제한)의 응답 - 화면이 먼저 배포되는 동안 온다
-  it('잠금이 아닌 시도 제한(429)이면 남은 시간을 안내한다', async () => {
+  it('잠금이 아닌 시도 제한(429)이면 다시 할 수 있는 시각을 안내한다', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-20T15:35:00+09:00'));
     server.use(
       http.patch(url(API_ENDPOINTS.auth.changePassword), () =>
         HttpResponse.json(
@@ -494,7 +502,7 @@ describe('useChangePasswordMutation', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(mockToastError).toHaveBeenCalledTimes(1);
     expect(mockToastError).toHaveBeenCalledWith(
-      '비밀번호 시도가 많아 잠시 막혔어요. 약 10분 뒤 다시 시도해주세요.'
+      '비밀번호 시도가 많아 잠시 막혔어요. 오후 3시 45분 이후에 다시 시도해주세요.'
     );
   });
 });

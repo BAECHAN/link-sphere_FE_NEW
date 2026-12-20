@@ -89,7 +89,7 @@ test.describe('로그인 폼 제출', () => {
     await expect(page).toHaveURL(/\/auth\/forgot-password$/);
   });
 
-  test('같은 네트워크에서 로그인 시도가 많아 막히면 이유와 남은 시간을 알린다', async ({
+  test('같은 네트워크에서 로그인 시도가 많아 막히면 이유와 다시 할 수 있는 시각을 알린다', async ({
     page,
   }) => {
     await mockLoginRateLimited(page, 600);
@@ -99,7 +99,12 @@ test.describe('로그인 폼 제출', () => {
     await page.getByLabel(`${TEXTS.labels.password}*`, { exact: true }).fill(VALID_PASSWORD);
     await page.getByRole('button', { name: TEXTS.auth.login.signIn }).click();
 
-    await expect(page.getByText(TEXTS.messages.error.passwordLimitedForMinutes(10))).toBeVisible();
+    // 정확한 시각은 단위 테스트(error.util.test.ts)가 본다. 토스트는 문장 사이를 줄바꿈으로 나눈다
+    await expect(
+      page.getByText(
+        /^비밀번호 시도가 많아 잠시 막혔어요\.\s(자정|(오전|오후) \d+시( \d+분)?) 이후에 다시 시도해주세요\.$/
+      )
+    ).toBeVisible();
     await expect(page).toHaveURL(/\/auth\/login$/);
   });
 });
