@@ -1,3 +1,6 @@
+### 2026-12-20 (FE)
+- 댓글 작성 제한 시 잔여 대기 시간 표시 기능 구현 ([#795](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/795))
+
 ### 2026-12-20 (BE)
 - 댓글 작성 속도 제한 로직 구현 (회원당 1분 내 5개, 1시간 내 60개 제한) ([#289](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/289))
 
