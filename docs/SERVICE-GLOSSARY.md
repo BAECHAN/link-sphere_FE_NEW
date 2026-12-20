@@ -9,7 +9,7 @@
 > **읽고 나면**: 요청 하나가 어떤 서비스를 거치는지 설명할 수 있고, 어떤 용어를 만나도 뜻과 우리가 쓰는 자리, 더 볼 문서를
 > 바로 찾을 수 있다.
 >
-> **마지막 검토**: 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
+> **마지막 검토**: 2026-12-21 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
 
 코드 용어(FSD, 3-Layer API 등)는 [`ONBOARDING.md` §7](./ONBOARDING.md#7-공통-용어)을, 한 기능에만 나오는 말은 그 기능 문서 끝의
 "용어 사전"을 본다.
@@ -634,8 +634,8 @@ GitHub Actions ◀── 그 역할의 임시 자격 증명 ──────�
 - **알아 둘 것**:
   - 값을 고쳐도 바로 적용되지 않는다. 읽은 값이 [SnapStart](#snapstart) 스냅샷에 담겨 있어 BE를 새로 배포해야 한다.
   - 값이 빠졌거나 읽지 못하면 새 버전이 시작에 실패한다. 배포가 멈추고 `prod`는 이전 버전에 남는다.
-  - 옮기는 중이라 같은 값 4개가 Lambda 환경변수에도 남아 있다. 앱은 쓰지 않고, 없애는 순서는 정본에 있다.
-  - 비밀이 아닌 설정(DB 주소, 발신 메일 주소 등)은 Lambda 환경변수에 그대로 둔다.
+  - 2026-12-21부터 Lambda 환경변수에는 비밀값이 없다. 그 전에 발행한 옛 버전의 설정에는 같은 값 4개가 남아 있고, 옛 버전을 지울 때 없어진다(순서는 정본).
+  - 비밀이 아닌 설정(DB 주소, 발신 메일 주소 등)은 Lambda 환경변수에 두고, 값은 인프라 코드([CDK](#cdk))에 적는다.
 - **다른 선택지**: Secrets Manager. [AWS 문서](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html)는 _"보안을 높이려면 데이터베이스 자격증명과 API 키·인증 토큰 같은 민감한 정보는 환경변수 대신 AWS Secrets Manager에 두기를 권한다"_ (번역)고 쓴다. 비밀을 자동으로 교체해 주지만 요금이 들어, 추가 요금이 없는 Parameter Store를 골랐다(2026-12-19 사용자 결정). 비교 표는 정본에 있다.
 - **정본**: [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 4장 4-1
 
@@ -649,7 +649,7 @@ GitHub Actions ◀── 그 역할의 임시 자격 증명 ──────�
 - **알아 둘 것**:
   - **코드 안**: Lambda 설정, Function URL, EventBridge 규칙, 알람, 지표 필터, SNS, 로그 그룹, IAM, 배포·백업 버킷.
   - **코드 밖**: CloudFront, WAF, ACM, Route 53, FE 버킷, SES, RUM. 이쪽은 콘솔이나 CloudShell로 바꾼다.
-  - Lambda 메모리·타임아웃은 PR만으로 바꾸지 못한다. 코드에 없는 환경변수가 `$LATEST`에서 지워지기 때문이다.
+  - Lambda 메모리·타임아웃·환경변수도 PR로 바꾼다(환경변수를 코드에 적은 2026-12-21부터). 바꾼 값이 운영에 닿으려면 BE 배포가 한 번 필요하다. 코드에 없는 환경변수는 함수가 갱신될 때 `$LATEST`에서 지워진다.
 - **정본**: [DEPLOY "AWS 설정 코드화(CDK)"](./DEPLOY.md#aws-설정-코드화cdk--변경은-pr로-2026-11-06), infra `README.md`·`docs/PLAYBOOK.md`
 
 | 말           | 뜻                                                                                                                                                                       |
