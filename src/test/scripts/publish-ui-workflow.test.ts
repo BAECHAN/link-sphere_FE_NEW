@@ -1,31 +1,10 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { jobsOf, readWorkflow } from '@/test/workflow-jobs';
 
 // npm은 "이 저장소의 publish-ui.yml이 환경 npm에서 올리는 것"을 믿는다(신뢰할 게시자, docs/DEPLOY.md
 // "공용 UI 패키지 게시 (npm)"). 그래서 게시 권한(id-token: write)이 있는 잡에서 저장소나 의존성의 코드가 돌면
 // 그 코드가 패키지를 올릴 수 있다. 파일 이름과 환경 이름은 npm에 등록한 값이라 바꾸면 게시가 실패한다.
-const workflow = readFileSync(
-  path.resolve(__dirname, '../../../.github/workflows/publish-ui.yml'),
-  'utf8'
-);
-
-/** 주석 줄을 뺀 워크플로를 잡 이름 → 본문으로 나눈다 */
-function jobsOf(source: string): Map<string, string> {
-  const code = source
-    .split('\n')
-    .filter((line) => !line.trim().startsWith('#'))
-    .join('\n');
-  const body = code.split(/^jobs:$/m)[1] ?? '';
-  const parts = body.split(/^ {2}([a-z][\w-]*):$/m).slice(1);
-  const jobs = new Map<string, string>();
-
-  for (let index = 0; index < parts.length; index += 2) {
-    jobs.set(parts[index] ?? '', parts[index + 1] ?? '');
-  }
-
-  return jobs;
-}
+const workflow = readWorkflow('publish-ui.yml');
 
 describe('publish-ui.yml 게시 권한', () => {
   const jobs = jobsOf(workflow);

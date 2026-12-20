@@ -115,7 +115,7 @@ flowchart LR
     subgraph a11y ["5. 접근성 (Storybook + Vitest, 신규)"]
         AX1[".storybook/vitest.setup.ts<br/>+ addon-a11y annotations"]
         AX2["vitest.config.ts<br/>unit / storybook 프로젝트<br/>storybook은 밝은·어두운 테마로 한 번씩"]
-        AX3["ci.yml e2e job에<br/>pnpm test:storybook 스텝"]
+        AX3["ci.yml e2e-extra job에<br/>pnpm test:storybook 스텝"]
     end
     tokens --> enforce
     components --> enforce
@@ -1946,7 +1946,7 @@ PR을 닫을 때 그 PR이 해소한 문제를 언급하는 다른 문서(§11 �
 같은 커밋에 `hover:bg-accent`/`hover:text-foreground`를 명시로 보완했다.
 
 **Storybook a11y CI 간헐 실패 — 원인은 아바타 스토리의 깨진 이미지 경로였다(2026-09-30).**
-PR CI `e2e` job의 "Run Storybook a11y tests" 단계가 변경과 무관한 스토리(`divider`·`required-mark`·
+PR CI `e2e` job(2026-12-20부터 `e2e-extra`)의 "Run Storybook a11y tests" 단계가 변경과 무관한 스토리(`divider`·`required-mark`·
 `AppErrorFallback` 등)에서 `Failed to fetch dynamically imported module …/sb-vitest/deps/*.js`로
 간헐 실패했다. 최근 CI 60회 중 12건이었고, 재실행하면 통과해 "기존 간헐 실패"로 넘겨 왔다
 (2026-09-30 직접 측정: `gh run list --workflow CI --limit 60`에서 재시도한 run 12개를 골라,

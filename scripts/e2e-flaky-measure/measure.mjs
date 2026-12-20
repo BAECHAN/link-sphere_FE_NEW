@@ -1,9 +1,11 @@
 // CI e2e의 첫 시도(run attempt 1) 흔들림을 센다(docs/E2E-FLAKY.md §4·§10). ci.yml run마다 첫 시도의 e2e job 로그를
 // 받아 "Run e2e tests"와 "바뀐 e2e 스펙 반복 실행" 단계의 Playwright 요약 줄(N flaky·N failed·N passed)을 나눠 센다.
+// 2026-12-20부터 앞 단계는 e2e-shard job 여러 개에, 뒤 단계는 e2e-extra job에 있어 합쳐서 센다. 그 전 run은 e2e job
+// 하나에 둘 다 있다.
 //
 //   node scripts/e2e-flaky-measure/measure.mjs --since 2026-11-01T07:27:00Z [--until <ISO>] [--cache <폴더>]
 //
-// gh CLI 로그인이 필요하다. run 하나에 API를 두 번(첫 시도 job 목록, job 로그) 부른다. 받은 결과는 --cache 폴더에
+// gh CLI 로그인이 필요하다. run 하나에 API를 job 목록 한 번과 job마다 로그 한 번 부른다. 받은 결과는 --cache 폴더에
 // run마다 JSON으로 남겨 다시 돌릴 때 건너뛴다(기본은 OS 임시 폴더). 첫 시도 로그는 gh run view --log-failed가 아니라
 // API로 받는다 - 재시도된 run에서 다른 시도의 로그를 줄 수 있다(§9.3).
 
@@ -101,6 +103,31 @@ function seconds(step) {
   return (Date.parse(step.completed_at) - Date.parse(step.started_at)) / 1000;
 }
 
+/** 나눠 돌린 job들의 결론을 하나로 합친다. 하나라도 끝까지 돌지 않았으면 그 결론이다 */
+function combineConclusions(conclusions) {
+  const unfinished = conclusions.filter((conclusion) => !FINISHED.has(conclusion));
+
+  if (conclusions.length === 0 || unfinished.length > 0) {
+    return unfinished[0] ?? null;
+  }
+
+  return conclusions.includes('failure') ? 'failure' : 'success';
+}
+
+function mergeSections(sections) {
+  const merged = { counts: {}, tests: [] };
+
+  for (const { counts, tests } of sections) {
+    for (const [name, count] of Object.entries(counts)) {
+      merged.counts[name] = (merged.counts[name] ?? 0) + count;
+    }
+
+    merged.tests.push(...tests);
+  }
+
+  return merged;
+}
+
 async function measureRun(listed) {
   const file = path.join(args.cache, `${listed.databaseId}.json`);
 
@@ -111,7 +138,9 @@ async function measureRun(listed) {
   const jobs = JSON.parse(
     await gh(['api', `repos/${REPO}/actions/runs/${listed.databaseId}/attempts/1/jobs?per_page=50`])
   );
-  const e2e = jobs.jobs.find((job) => job.name === 'e2e');
+  const stepOf = (job, name) => job?.steps.find((step) => step.name === name);
+  const mainJobs = jobs.jobs.filter((job) => stepOf(job, MAIN_STEP));
+  const repeatJob = jobs.jobs.find((job) => stepOf(job, REPEAT_STEP));
   const row = {
     id: listed.databaseId,
     createdAt: listed.createdAt,
@@ -119,19 +148,33 @@ async function measureRun(listed) {
     title: listed.displayTitle,
   };
 
-  if (e2e) {
-    const mainStep = e2e.steps.find((step) => step.name === MAIN_STEP);
-    const repeatStep = e2e.steps.find((step) => step.name === REPEAT_STEP);
+  if (mainJobs.length > 0) {
+    const repeatStep = stepOf(repeatJob, REPEAT_STEP);
 
     Object.assign(row, {
-      mainConclusion: mainStep?.conclusion ?? null,
+      mainConclusion: combineConclusions(
+        mainJobs.map((job) => stepOf(job, MAIN_STEP)?.conclusion ?? null)
+      ),
       repeatConclusion: repeatStep?.conclusion ?? null,
       repeatSec: seconds(repeatStep),
-      jobSec: seconds(e2e),
+      jobSec: Math.max(...mainJobs.map(seconds)),
     });
 
-    if (FINISHED.has(row.mainConclusion)) {
-      Object.assign(row, parseLog(await gh(['api', `repos/${REPO}/actions/jobs/${e2e.id}/logs`])));
+    // 옛 run은 두 단계가 한 job에 있어 Set으로 같은 로그를 두 번 받지 않는다
+    const logJobs = new Set([
+      ...(FINISHED.has(row.mainConclusion) ? mainJobs : []),
+      ...(FINISHED.has(row.repeatConclusion) ? [repeatJob] : []),
+    ]);
+
+    if (logJobs.size > 0) {
+      const logs = await Promise.all(
+        [...logJobs].map(async (job) =>
+          parseLog(await gh(['api', `repos/${REPO}/actions/jobs/${job.id}/logs`]))
+        )
+      );
+
+      row.main = mergeSections(logs.map((log) => log.main));
+      row.repeat = mergeSections(logs.map((log) => log.repeat));
     }
   }
 
