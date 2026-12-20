@@ -170,6 +170,34 @@ describe('ErrorUtil.resolvePasswordLimitMessage', () => {
   });
 });
 
+describe('ErrorUtil.resolveRateLimitMessage', () => {
+  it('서버가 남은 시간을 주면 다시 할 수 있는 시각을 알린다', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-20T15:37:00+09:00'));
+
+    const error = makeApiError(429);
+
+    error.retryAfterSeconds = 1380;
+
+    expect(ErrorUtil.resolveRateLimitMessage(error)).toBe(
+      '요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 시도해주세요.'
+    );
+
+    vi.useRealTimers();
+  });
+
+  it('남은 시간을 모르면(서버가 바쁨) "잠시 후"로 안내한다', () => {
+    expect(ErrorUtil.resolveRateLimitMessage(makeApiError(429))).toBe(
+      '요청이 많아요. 잠시 후 다시 시도해주세요.'
+    );
+  });
+
+  it('요청 한도(429)가 아니면 null - 호출부가 자기 실패 문구를 고른다', () => {
+    expect(ErrorUtil.resolveRateLimitMessage(makeApiError(500))).toBeNull();
+    expect(ErrorUtil.resolveRateLimitMessage(new NetworkError())).toBeNull();
+  });
+});
+
 describe('ErrorUtil.isServerError', () => {
   it('500대 ApiError는 true다', () => {
     expect(ErrorUtil.isServerError(makeApiError(500))).toBe(true);

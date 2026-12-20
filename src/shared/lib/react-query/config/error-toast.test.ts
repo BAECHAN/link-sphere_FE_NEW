@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ApiError,
   NetworkError,
@@ -76,6 +76,29 @@ describe('resolveErrorToast', () => {
     const decision = resolveErrorToast(error, undefined, QUERY_ERROR_POLICY);
 
     expect(decision).toMatchObject({ silent: false, message: TEXTS.messages.error.rateLimited });
+  });
+
+  it('429에 Retry-After가 있으면 다시 할 수 있는 시각을 알리고, id는 시각이 없을 때와 같다', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-20T15:37:00+09:00'));
+
+    const withoutTime = resolveErrorToast(
+      apiError({ status: 429, code: '429' }),
+      undefined,
+      QUERY_ERROR_POLICY
+    );
+    const error = apiError({ status: 429, code: 'RATE_LIMIT_EXCEEDED' });
+
+    error.retryAfterSeconds = 1380;
+
+    expect(
+      resolveErrorToast(error, { errorMessage: '저장에 실패했어요.' }, MUTATION_ERROR_POLICY)
+    ).toEqual({
+      ...withoutTime,
+      message: '요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 시도해주세요.',
+    });
+
+    vi.useRealTimers();
   });
 
   it('429·EDGE_BLOCKED 안내는 원인별 고정 id를 달아 동시에 여러 요청이 실패해도 하나로 합쳐진다', () => {

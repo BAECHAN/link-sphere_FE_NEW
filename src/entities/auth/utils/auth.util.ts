@@ -166,7 +166,13 @@ export class PasswordUtil {
 
 /** 가입 실패 원인 - 화면에 머물렀으면 message 토스트, 떠났으면 원인별 안내와 버튼(useSignUp) */
 export interface SignUpSubmitErrorResolution {
-  reason: 'duplicateNickname' | 'duplicateEmail' | 'weakPassword' | 'outcomeUnknown' | 'failed';
+  reason:
+    | 'duplicateNickname'
+    | 'duplicateEmail'
+    | 'weakPassword'
+    | 'rateLimited'
+    | 'outcomeUnknown'
+    | 'failed';
   message: string;
 }
 
@@ -201,6 +207,12 @@ export class SignUpUtil {
         reason: 'duplicateEmail',
         message: TEXTS.messages.error.accountCreateFailedDuplicateAccount,
       };
+    }
+
+    const rateLimitMessage = ErrorUtil.resolveRateLimitMessage(error);
+
+    if (rateLimitMessage) {
+      return { reason: 'rateLimited', message: rateLimitMessage };
     }
 
     return { reason: 'failed', message: TEXTS.messages.error.accountCreateFailed };

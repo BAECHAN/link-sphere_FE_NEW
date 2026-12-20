@@ -773,7 +773,10 @@ export const TEXTS = {
       edgeBlocked:
         '요청이 보안 정책에 막혔어요. 내용이 너무 길거나 허용되지 않는 문자가 포함됐을 수 있어요. 짧은 시간에 요청이 많았다면 잠시 후 다시 시도해주세요.',
 
-      // 요청 한도 초과(429) - 앱 레이트리밋(RATE_LIMIT_EXCEEDED)과 Lambda 동시 실행 포화 공통
+      // 요청 한도 초과(429, ErrorUtil.resolveRateLimitMessage) - 앱 레이트리밋(RATE_LIMIT_EXCEEDED)은 풀리는 시각을
+      // 알리고, 남은 시간을 모르는 Lambda 동시 실행 포화는 "잠시 후"로 안내한다
+      rateLimitedUntil: (time: string) =>
+        `요청이 많아 잠시 막혔어요. ${time} 이후에 다시 시도해주세요.`,
       rateLimited: '요청이 많아요. 잠시 후 다시 시도해주세요.',
 
       // 앱 초기화

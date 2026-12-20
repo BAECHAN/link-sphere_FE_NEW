@@ -302,6 +302,31 @@ describe('useUpdateAccountMutation', () => {
     );
   });
 
+  it('저장 요청이 횟수 한도(429)에 걸리면 Retry-After로 다시 할 수 있는 시각을 안내한다', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-20T15:37:00+09:00'));
+    server.use(
+      http.patch(url(API_ENDPOINTS.auth.updateAccount), () =>
+        HttpResponse.json(
+          { status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'too many', timestamp: '' },
+          { status: 429, headers: { 'Retry-After': '1380' } }
+        )
+      )
+    );
+
+    const { result } = renderHook(() => useUpdateAccountMutation(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.mutate({ nickname: 'newNick' });
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(mockToastError).toHaveBeenCalledWith(
+      '요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 시도해주세요.',
+      expect.anything()
+    );
+  });
+
   it('사진 업로드 한도(429)에 걸리면 Retry-After로 다시 할 수 있는 시각을 안내한다', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-20T15:37:00+09:00'));

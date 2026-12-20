@@ -83,6 +83,12 @@ const signupFailed = () =>
 const signupDuplicated = (code: string) => () =>
   HttpResponse.json({ status: 409, code, message: 'Already exists' }, { status: 409 });
 
+const signupRateLimited = () =>
+  HttpResponse.json(
+    { status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'Too many requests' },
+    { status: 429, headers: { 'Retry-After': '1380' } }
+  );
+
 const LEFT_PAGE_FAILURE = TEXTS.messages.error.leftPageFailure;
 
 interface RenderOptions {
@@ -356,6 +362,35 @@ describe('useSignUp - 가입 요청 중 이탈', () => {
       expect(router.state.location.pathname).toBe(LOGIN_PATH);
     }
   );
+
+  // BE는 같은 네트워크에서 1시간에 5번까지만 가입을 받는다
+  it('응답 전에 "나가기"로 떠난 뒤 횟수 한도에 걸리면 다시 할 수 있는 시각을 알린다', async () => {
+    vi.setSystemTime(new Date('2026-12-20T15:37:00+09:00'));
+
+    const errorSpy = vi.spyOn(toast, 'error');
+    const gate = holdSignupResponse(signupRateLimited);
+    const { router, queryClient } = renderSignUp();
+
+    await fillAndSubmit(gate);
+    await tryToLeave(router, 'loginLink');
+    clickConfirmButton(PENDING_TEXTS.confirm);
+
+    expect(await screen.findByTestId('login-page')).toBeInTheDocument();
+
+    await release(gate);
+    await settle(queryClient);
+
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalledWith(
+      LEFT_PAGE_FAILURE.signUpTitle,
+      expect.objectContaining({ id: 'left-page-failure:auth-signup', duration: Infinity })
+    );
+    expect(lastToastOptions(errorSpy)?.action).toMatchObject({ label: TEXTS.buttons.signUpAgain });
+    expectDescriptionLines(
+      lastToastOptions(errorSpy),
+      '요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 시도해주세요.'
+    );
+  });
 
   it('응답 전에 "나가기"로 떠난 뒤 응답을 못 받으면 가입됐는지 모른다고 알린다', async () => {
     const errorSpy = vi.spyOn(toast, 'error');

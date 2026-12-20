@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-19 (§29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-20 (§13의 429 항목만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -1284,9 +1284,11 @@ const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
 - **`EDGE_BLOCKED`**: `meta.errorMessage`보다 먼저 처리한다(순서 고정 — `docs/DECISIONS.md`
   2026-09-06 참고). 그러지 않으면 게시글 등록처럼 `errorMessage`를 쓰는 mutation이 이
   원인을 일반 메시지로 덮어써 사용자가 실제 원인을 알 수 없다.
-- **429(요청 한도 초과)**: `EDGE_BLOCKED`와 같은 이유로 `meta.errorMessage`보다 먼저
-  `TEXTS.messages.error.rateLimited` 토스트를 띄운다. 에러 코드가 아니라 HTTP 상태로 판별한다 —
-  BE 레이트리밋뿐 아니라 앱 에러 코드 없이 오는 Lambda 동시 실행 포화 429도 같은 안내를 받는다.
+- **429(요청 한도 초과)**: `EDGE_BLOCKED`와 같은 이유로 `meta.errorMessage`보다 먼저 전용 토스트를 띄운다. 문구는
+  `ErrorUtil.resolveRateLimitMessage`가 고른다. 응답에 `Retry-After`가 있으면 다시 할 수 있는 시각
+  (`TEXTS.messages.error.rateLimitedUntil`, "오후 4시 이후에"), 없으면 "잠시 후"(`rateLimited`)다. 에러 코드가 아니라
+  HTTP 상태로 판별한다 — BE 레이트리밋뿐 아니라 앱 에러 코드 없이 오는 Lambda 동시 실행 포화 429도 여기서 받는다.
+  직접 토스트를 띄우는 곳(가입, 재설정·인증 메일, 프로필 저장)도 같은 함수를 쓴다(2026-12-20).
   `EDGE_BLOCKED`와 429 토스트는 고정 id(`EDGE_BLOCKED_TOAST_ID`·`RATE_LIMITED_TOAST_ID`)를 달아,
   여러 요청이 함께 실패해도 하나만 보인다(id가 같으면 sonner가 새로 띄우지 않고 갱신한다).
 - **응답을 못 받은 mutation 실패**(`ErrorUtil.isOutcomeUnknown`, 연결 끊김·504): `meta.outcomeUnknownMessage`, 없으면 공용
