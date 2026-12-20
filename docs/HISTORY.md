@@ -1,3 +1,6 @@
+### 2026-12-20 (FE)
+- 인증 서비스 내 가입 및 메일 발송 요청 제한 시, 재시도 가능 시점을 안내하여 사용자 경험 개선 ([#802](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/802))
+
 ### 2026-12-20 (BE)
 - 공통 유틸리티 함수의 명명 규칙 통일 및 테스트 코드 기반의 안정성 확보 ([#292](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/292))
 
