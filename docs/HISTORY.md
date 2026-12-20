@@ -1,3 +1,8 @@
+### 2026-12-20 (BE)
+- FCM 빌드 환경 최적화 및 테스트 안정성 강화
+  - 불필요한 Netty 의존성 제거를 통한 빌드 사이즈 최적화
+  - JSON 파싱 동작에 대한 테스트 코드 고정 및 검증 로직 개선 ([#293](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/293))
+
 ### 2026-12-20 (FE)
 - E2E 테스트 분산 처리 도입을 통한 PR 검사 시간 단축 ([#804](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/804))
 
