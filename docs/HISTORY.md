@@ -1,4 +1,7 @@
 ### 2026-12-20 (BE)
+- 보안 취약점이 발견된 라이브러리 버전 업데이트 및 알림 시스템 구성 ([#287](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/287))
+
+### 2026-12-20 (BE)
 - Lambda 배포 최적화 및 불필요한 클래스 제거
 로그:
 - build(lambda): 배포 JAR에서 쓰지 않는 버전별 클래스를 뺌 ([#285](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/285))
