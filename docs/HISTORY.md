@@ -1,3 +1,6 @@
+### 2026-12-20 (BE)
+- 카테고리 조회 로직 리팩토링: `resolveIds` 메서드를 `findIdsByNameOrSlug`로 변경하여 명시성 및 가독성 개선 ([#294](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/294))
+
 ### 2026-12-20 (FE)
 - 글 및 댓글 데이터 구조의 일관성을 위해 배열 및 조회 함수 명칭을 'List'로 표준화하여 코드 가독성 및 유지보수성 개선
 
