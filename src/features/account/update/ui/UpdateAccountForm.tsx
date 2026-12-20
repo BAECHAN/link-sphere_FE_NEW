@@ -38,6 +38,11 @@ export function UpdateAccountForm() {
     hintText: TEXTS.mypage.nicknameHint,
   });
 
+  // 오류는 렌더마다 먼저 꺼내 둔다 - 아래 || 사슬 안에서만 읽으면 앞 조건이 참인 동안 읽히지 않아 폼이 오류를
+  // 구독하지 않고, 칸을 비울 때 생긴 오류를 풀린 뒤에도 들고 있어 "사용 가능"인데 버튼이 잠겼다
+  // (https://react-hook-form.com/docs/useform/formstate Rules의 논리 연산자 주의)
+  const nicknameError = form.formState.errors.nickname;
+
   const isSaveDisabled =
     isPending ||
     !isDirty ||
@@ -46,7 +51,7 @@ export function UpdateAccountForm() {
     // 닉네임 형식 오류(길이·문자 규칙)까지 포함해서 막는다 - 중복 체크(hasNicknameError)만
     // 보면 형식 오류일 때는 버튼이 멀쩡해 보이는데 눌러도 RHF가 내부적으로 제출을 막아
     // 아무 반응이 없는 것처럼 보였다.
-    !!form.formState.errors.nickname;
+    !!nicknameError;
 
   return (
     <FormProvider {...form}>
