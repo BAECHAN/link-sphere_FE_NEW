@@ -82,10 +82,10 @@ export const prefetchBookmarkFolderList = (queryClient: QueryClient) => {
 };
 
 /**
- * 폴더별 게시글의 키·queryFn·쪽 계산 — hover 미리 받기(prefetchBookmarkFolderPosts)가 채운 캐시를 목록 화면이 그대로
+ * 폴더별 게시글의 키·queryFn·쪽 계산 — hover 미리 받기(prefetchBookmarkFolderPostList)가 채운 캐시를 목록 화면이 그대로
  * 읽으므로 둘이 한곳의 옵션을 쓴다. 따로 적으면 쪽 계산이 어긋나도 같은 키라 조용히 섞여 그 폴더가 첫 쪽에서 끝난다.
  */
-const bookmarkFolderPostsInfiniteOptions = (
+const bookmarkFolderPostListInfiniteOptions = (
   folderKey: BookmarkFolderKey,
   sort?: BookmarkFolderSort,
   search?: string
@@ -93,7 +93,7 @@ const bookmarkFolderPostsInfiniteOptions = (
   infiniteQueryOptions({
     queryKey: bookmarkFolderKeys.posts(folderKey, sort, search),
     queryFn: ({ pageParam }: { pageParam: string | null }) =>
-      bookmarkFolderApi.fetchBookmarkFolderPosts(folderKey, {
+      bookmarkFolderApi.fetchBookmarkFolderPostList(folderKey, {
         cursor: pageParam ?? undefined,
         size: POST_PAGE_SIZE,
         sort,
@@ -103,23 +103,23 @@ const bookmarkFolderPostsInfiniteOptions = (
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 
-export const useBookmarkFolderPostsInfiniteQuery = (
+export const useBookmarkFolderPostListInfiniteQuery = (
   folderKey: BookmarkFolderKey,
   sort?: BookmarkFolderSort,
   search?: string
 ) => {
   return useInfiniteQuery({
-    ...bookmarkFolderPostsInfiniteOptions(folderKey, sort, search),
+    ...bookmarkFolderPostListInfiniteOptions(folderKey, sort, search),
     select: (data) => {
       const seen = new Set<string>();
-      const posts = data.pages
+      const postList = data.pages
         .flatMap((page) => page.content)
         .filter((post) => isFirstOccurrence(post.id, seen));
 
       return {
         pages: data.pages,
         pageParams: data.pageParams,
-        posts,
+        postList,
         correctedSearch: data.pages[0]?.correctedSearch,
       };
     },
@@ -127,10 +127,10 @@ export const useBookmarkFolderPostsInfiniteQuery = (
 };
 
 /**
- * hover 시 폴더 게시글 첫 페이지 미리 로드 — useBookmarkFolderPostsInfiniteQuery 와 같은 옵션. 실패해도
+ * hover 시 폴더 게시글 첫 페이지 미리 로드 — useBookmarkFolderPostListInfiniteQuery 와 같은 옵션. 실패해도
  * 토스트 없이 지워 목록이 열리면 새로 요청한다(prefetchInfiniteQueryQuietly)
  */
-export const prefetchBookmarkFolderPosts = (
+export const prefetchBookmarkFolderPostList = (
   queryClient: QueryClient,
   folderKey: BookmarkFolderKey,
   sort?: BookmarkFolderSort,
@@ -138,7 +138,7 @@ export const prefetchBookmarkFolderPosts = (
 ) => {
   prefetchInfiniteQueryQuietly(
     queryClient,
-    bookmarkFolderPostsInfiniteOptions(folderKey, sort, search)
+    bookmarkFolderPostListInfiniteOptions(folderKey, sort, search)
   );
 };
 

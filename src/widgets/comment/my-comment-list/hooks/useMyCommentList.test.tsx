@@ -102,12 +102,12 @@ function mockMyCommentPages(status: number) {
 
 // MyCommentList.tsx처럼 실패하면 센티넬 대신 다시 시도 버튼을 둔다
 function MyCommentListProbe() {
-  const { comments, hasNextPage, isNextPageFailed, retryNextPage, observerRef } =
+  const { commentList, hasNextPage, isNextPageFailed, retryNextPage, observerRef } =
     useMyCommentList();
 
   return (
     <>
-      <div data-testid="comment-count">{comments.length}</div>
+      <div data-testid="comment-count">{commentList.length}</div>
       {isNextPageFailed && (
         <button type="button" onClick={retryNextPage}>
           retry

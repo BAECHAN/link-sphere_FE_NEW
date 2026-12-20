@@ -121,7 +121,7 @@ React Router의 URL 검색 파라미터(`useSearchParams`)와 TanStack Query의 
   최신순으로 돌린다 — `docs/DECISIONS.md` 2026-11-05) — `viewed`(최근 열람순)는
   개인별 열람 기록(BE `post_views` 테이블) 기준. 한 번도 안 연 글은 항상 맨 뒤. 기록은 상세 화면이 뜰 때만 남고
   카드 hover로는 바뀌지 않는다(`docs/POST.md` "조회 1회의 뜻")
-- `search`: 값이 있을 때만 쿼리에 붙는다(`bookmark-folder.api.ts`의 `fetchBookmarkFolderPosts`)
+- `search`: 값이 있을 때만 쿼리에 붙는다(`bookmark-folder.api.ts`의 `fetchBookmarkFolderPostList`)
 - 폴더 고정·해제(`PUT`/`DELETE …/pin`)는 "뒤집기"가 아니라 "그 상태로 만들기"라 멱등이다(BE #127,
   `docs/DECISIONS.md` 2026-10-13 좋아요·북마크 결정과 같은 형태). 고정해도 폴더의 `updatedAt`은 바뀌지 않는다
 - 폴더 소속 관련 3개 엔드포인트(추가/제거/전체해제)와 북마크 저장·해제(`PUT`/`DELETE`)는 모두
@@ -1087,7 +1087,7 @@ _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오�
 ### 폴더 글 목록 조회가 실패했을 때(2026-11-03, #491)
 
 - **첫 페이지 실패**: 빈 상태("아직 북마크가 없어요.") 대신 피드와 같은 오류 문구(`ErrorState` +
-  `TEXTS.messages.error.fetchPosts`)를 보여준다. 목록 쿼리(`useBookmarkFolderPostsInfiniteQuery`)가 suspense가 아니라
+  `TEXTS.messages.error.fetchPosts`)를 보여준다. 목록 쿼리(`useBookmarkFolderPostListInfiniteQuery`)가 suspense가 아니라
   실패해도 에러 경계로 가지 않고 `data`만 비어, 전에는 `posts.length === 0` 빈 상태로 떨어졌다 — 전역 에러 토스트가
   사라지면 북마크가 하나도 없는 것처럼 보였다. 판정은 `useBookmarkPostList.ts`의 `isFirstPageFailed`(실패했고 데이터가
   없음), 분기는 `BookmarkPostList.tsx`의 빈 상태 분기 바로 앞이다. 피드처럼 다시 시도 버튼은 두지 않는다 — 창
@@ -1098,7 +1098,7 @@ _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오�
   받는다. 스피너 조건이 `isLoading`(받는 중이면서 데이터 없음)이라 멈춘 동안은 거짓이어서 "아직 북마크가 없어요."로
   떨어졌다 — 지금은 `isPending`(데이터 없음)을 쓴다(`useBookmarkPostList.ts`, 2026-11-03 #491 후속).
 - **사이드바 폴더 행 hover 미리 받기 실패**: 토스트 없이 실패한 쿼리를 지우고, 폴더를 열 때 새로 요청한다
-  (`prefetchBookmarkFolderPosts` → `prefetchInfiniteQueryQuietly`, 상세 카드 hover와 같은 방식 — 폴더 글은 열기
+  (`prefetchBookmarkFolderPostList` → `prefetchInfiniteQueryQuietly`, 상세 카드 hover와 같은 방식 — 폴더 글은 열기
   전에 지켜보는 구독자가 없어 이것만으로 조용하다). 전에는 행을 지날 때마다 같은 실패 토스트가 쌓였다.
 - 검증: `useBookmarkPostList.test.tsx`(다음 페이지 실패 뒤 재요청 없음·다시 시도·재조회 대기·첫 페이지 실패 판정·
   오프라인), `bookmark-folder.queries.test.ts` "북마크 hover 미리 받기"(폴더 목록·폴더 글 hover가 실패해도 토스트 0장·

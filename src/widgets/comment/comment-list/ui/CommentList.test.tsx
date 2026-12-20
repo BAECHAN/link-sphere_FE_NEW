@@ -18,7 +18,7 @@ import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { COMMENT_SECTION_HASH } from '@/entities/comment/config/comment.const';
 import { commentKeys } from '@/entities/comment/api/comment.keys';
-import { seedEmptyComments } from '@/entities/comment/api/comment.queries';
+import { seedEmptyCommentList } from '@/entities/comment/api/comment.queries';
 import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
 import { CommentList } from '@/widgets/comment/comment-list/ui/CommentList';
 
@@ -39,7 +39,7 @@ function renderCommentList(queryClient: QueryClient, entry = COMMENT_ENTRY, comm
 const findSkeleton = () => document.querySelector('[aria-busy="true"]');
 
 /** release()를 부를 때까지 댓글 응답을 붙잡아 둔다 */
-function holdCommentResponse(comments = [mockComment]) {
+function holdCommentResponse(commentList = [mockComment]) {
   let release = () => {};
   const released = new Promise<void>((resolve) => {
     release = resolve;
@@ -49,7 +49,7 @@ function holdCommentResponse(comments = [mockComment]) {
     http.get(`${API_BASE_URL}${API_ENDPOINTS.post.postComment(POST_ID)}`, async () => {
       await released;
 
-      return HttpResponse.json({ status: 200, message: 'ok', data: comments, timestamp: '' });
+      return HttpResponse.json({ status: 200, message: 'ok', data: commentList, timestamp: '' });
     })
   );
 
@@ -67,7 +67,7 @@ describe('CommentList 해시 이동', () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse();
 
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     renderCommentList(queryClient);
 
@@ -107,7 +107,7 @@ describe('CommentList 해시 이동', () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse();
 
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY);
 
@@ -124,7 +124,7 @@ describe('CommentList 해시 이동', () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse([]);
 
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY);
 
@@ -148,7 +148,7 @@ describe('CommentList 해시 이동', () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse();
 
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_ENTRY, 1);
 
@@ -168,7 +168,7 @@ describe('CommentList 해시 이동', () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse();
 
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY, 1);
 
@@ -186,7 +186,7 @@ describe('CommentList 심어 둔 빈 목록을 다시 받는 동안', () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse();
 
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY, 3);
 
@@ -215,7 +215,7 @@ describe('CommentList 심어 둔 빈 목록을 다시 받는 동안', () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
 
     holdCommentResponse();
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY, 500);
 
@@ -226,7 +226,7 @@ describe('CommentList 심어 둔 빈 목록을 다시 받는 동안', () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
 
     holdCommentResponse([]);
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY, 0);
 
@@ -238,7 +238,7 @@ describe('CommentList 심어 둔 빈 목록을 다시 받는 동안', () => {
     const queryClient = createTestQueryClient({ gcTime: Infinity });
     const { release } = holdCommentResponse([]);
 
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY, 3);
 
@@ -262,7 +262,7 @@ describe('CommentList 심어 둔 빈 목록을 다시 받는 동안', () => {
         )
       )
     );
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     renderCommentList(queryClient, COMMENT_SECTION_ENTRY, 3);
 
@@ -285,10 +285,10 @@ describe('CommentList 우리 글 링크', () => {
     };
   }
 
-  function renderWithComments(comments: Comment[], entry = `/post/${POST_ID}`) {
+  function renderWithComments(commentList: Comment[], entry = `/post/${POST_ID}`) {
     server.use(
       http.get(`${API_BASE_URL}${API_ENDPOINTS.post.postComment(POST_ID)}`, () =>
-        HttpResponse.json({ status: 200, message: 'ok', data: comments, timestamp: '' })
+        HttpResponse.json({ status: 200, message: 'ok', data: commentList, timestamp: '' })
       )
     );
 
@@ -386,16 +386,16 @@ describe('CommentList 크롤링 중인 링크 카드', () => {
   function mockCommentList(resolve: () => Comment[] | 'fail') {
     server.use(
       http.get(`${API_BASE_URL}${API_ENDPOINTS.post.postComment(POST_ID)}`, () => {
-        const comments = resolve();
+        const commentList = resolve();
 
-        if (comments === 'fail') {
+        if (commentList === 'fail') {
           return HttpResponse.json(
             { status: 500, message: 'fail', timestamp: '' },
             { status: 500 }
           );
         }
 
-        return HttpResponse.json({ status: 200, message: 'ok', data: comments, timestamp: '' });
+        return HttpResponse.json({ status: 200, message: 'ok', data: commentList, timestamp: '' });
       })
     );
   }

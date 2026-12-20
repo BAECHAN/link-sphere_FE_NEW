@@ -412,7 +412,7 @@ Resource Timing을 모았다. 모바일은 CDP `Network.emulateNetworkConditions
   (`widgets/post/post-card/hooks/usePostCard.ts`의 `COMMENTS_PREFETCH_HOVER_DELAY_MS`).
   - **댓글이 0개인 글은 요청하지 않는다**(같은 날 사용자 결정): 운영 공개 글 327개 중 288개(88.1%), 최근 100개 중 97개가 0개라
     대부분 빈 응답을 받고 있었다(2026-11-04 `linksphere-ro` 직접 조회). 피드 응답의 `stats.commentCount`가 0이면 요청 대신 빈 목록을
-    심는다(`entities/comment/api/comment.queries.ts`의 `seedEmptyComments`). 개수와 목록은 둘 다 삭제된 댓글까지 세어 기준이 같다
+    심는다(`entities/comment/api/comment.queries.ts`의 `seedEmptyCommentList`). 개수와 목록은 둘 다 삭제된 댓글까지 세어 기준이 같다
     (BE `CommentRepository.kt`의 `countByPostIdIn`·`findAllByPostIdOrderByCreatedAtAsc`).
   - **심는 값은 오래된 값으로 둔다**: [TanStack Initial Query Data](https://tanstack.com/query/v5/docs/framework/react/guides/initial-query-data)는
     _"원본 쿼리의 `dataUpdatedAt`을 `initialDataUpdatedAt`에 넘기길 권한다"_ (번역)고 쓴다. 카드는 어느 목록에서 왔는지 몰라 원본 시각을

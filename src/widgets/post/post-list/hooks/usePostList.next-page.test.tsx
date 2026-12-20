@@ -89,12 +89,12 @@ function mockPostListPages(status: number) {
 }
 
 function PostListProbe() {
-  const { posts, containerRef, isNextPageFailed, retryNextPage } = usePostList(TEST_GRID);
+  const { postList, containerRef, isNextPageFailed, retryNextPage } = usePostList(TEST_GRID);
 
   return (
     <>
       <div ref={containerRef} data-testid="post-count">
-        {posts.length}
+        {postList.length}
       </div>
       {isNextPageFailed && (
         <button type="button" onClick={retryNextPage}>

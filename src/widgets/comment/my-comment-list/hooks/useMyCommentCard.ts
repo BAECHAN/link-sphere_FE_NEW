@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { prefetchPostDetail } from '@/entities/post/api/post.queries';
-import { prefetchComments } from '@/entities/comment/api/comment.queries';
+import { prefetchCommentList } from '@/entities/comment/api/comment.queries';
 
 /**
  * 내 댓글 카드 hover·focus 때 원글과 그 댓글 목록을 미리 받는다 — 카드를 누르면 항상 원글의
@@ -12,7 +12,7 @@ export const useMyCommentCard = (postId: string) => {
 
   const handlePrefetchDetailWithComments = () => {
     prefetchPostDetail(queryClient, postId);
-    prefetchComments(queryClient, postId);
+    prefetchCommentList(queryClient, postId);
   };
 
   return { handlePrefetchDetailWithComments };

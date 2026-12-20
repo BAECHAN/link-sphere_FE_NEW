@@ -187,14 +187,14 @@ export const useSuspenseFetchPostListQuery = (payload?: PostListPayload) => {
     ...postListInfiniteOptions(payload),
     select: (data) => {
       const seen = new Set<string>();
-      const posts = data.pages
+      const postList = data.pages
         .flatMap((page) => page.content)
         .filter((post) => isFirstOccurrence(post.id, seen));
 
       return {
         pages: data.pages,
         pageParams: data.pageParams,
-        posts,
+        postList,
       };
     },
   });

@@ -175,7 +175,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   같은 조건 계산(`toPostListPayload`)을 써야 키가 같다. 청크를 기다린 뒤 요청하던 직렬 대기를 없앤 것이다
   (2026-10-26, [`PERFORMANCE.md`](./PERFORMANCE.md) "LCP 데이터 요청 시점").
 - **중복 제거**: 같은 쿼리의 `select`가 모든 페이지를 평탄화하면서 이미 본 `id`를 걸러
-  `posts`를 만든다. cursor는 등록·삭제로 밀리지 않지만, 검색 점수처럼 정렬 값이 쪽 사이에 바뀌면 같은 글이 또 올 수 있어
+  `postList`를 만든다. cursor는 등록·삭제로 밀리지 않지만, 검색 점수처럼 정렬 값이 쪽 사이에 바뀌면 같은 글이 또 올 수 있어
   남겼다.
 - **가상화**: `usePostList`(`src/widgets/post/post-list/hooks/usePostList.ts:212-221`)가
   컨테이너 실측 폭으로 열 수(최대 3, 최소 카드 폭 292px)를 정하고, 게시글을 열 수만큼 묶은
@@ -189,7 +189,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   ([`BOOKMARK.md`](./BOOKMARK.md), [`COMMENT.md`](./COMMENT.md)). 판정과 근거는 아래 "다음 페이지 실패 처리".
 - **로딩·빈 상태**: `PostList.tsx`의 `PostList`가 감싼 `AsyncBoundary`가 Suspense 동안
   `DelayedFallback`(500ms 지연) 안의 스켈레톤 6장(`PostCardSkeleton.tsx:64`)을 보여준다.
-  0건이면 `EmptyState`(`PostListContent`의 `posts.length === 0` 분기). 당겨서 새로고침(`usePullToRefresh`)이
+  0건이면 `EmptyState`(`PostListContent`의 `postList.length === 0` 분기). 당겨서 새로고침(`usePullToRefresh`)이
   `refetch`를 부른다.
 - **조회 실패**: 같은 `AsyncBoundary`가 에러 문구(`TEXTS.messages.error.fetchPosts`)를 띄운다.
   검색 조건(q·filter·봇 숨기기)이 바뀌면 에러 상태를 풀고 다시 조회한다(`resetKeys`,
@@ -268,7 +268,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   같은 절).
   - **hover 미리 받기가 실패하면**(2026-11-03, #491 3번): 토스트 없이 실패한 쿼리를 캐시에서 지워, 상세가 열릴 때
     새로 요청한다(`prefetchQueryQuietly`, `src/shared/lib/react-query/prefetch-quietly.ts`). 카드·내 댓글 카드의
-    `prefetchPostDetail`·`prefetchComments`가 쓴다(사이드바 폴더 행 hover도 같은 방식. 북마크 버튼은 닫힌 폴더 창이 목록을
+    `prefetchPostDetail`·`prefetchCommentList`가 쓴다(사이드바 폴더 행 hover도 같은 방식. 북마크 버튼은 닫힌 폴더 창이 목록을
     지켜보고 있어 `meta.silentWhenInactive`를 더한다, [`BOOKMARK.md`](./BOOKMARK.md) "hover 프리페치"). 그 전에는 `prefetchQuery`가 promise 실패만 삼켜 전역 에러
     토스트가 떴다. 계획 단계 측정(설치본 query-core 5.90.16을 메모리에서 실행)으로는 같은 카드 제목 3번 hover에
     3번, 카드 5장을 지나가면 5번이었다. 실패한 쿼리가 캐시에 남아 상세 화면도 다시 요청하지 않고 에러 화면이 됐다.
@@ -279,7 +279,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
     커밋 뒤라(`:48-50`) 그 사이 구독자 수는 0이다. 이때는 지우지 않고 지금처럼 화면이 토스트·에러 화면으로 처리한다.
     `meta` 조건을 빼면 지운 뒤 화면이 같은 요청을 한 번 더 보내 토스트가 두 번 뜬다(테스트로 확인:
     `post.queries.test.ts`의 "미리 받는 중에 상세 화면이 열린 뒤 실패하면", 조건을 빼면 요청 2회로 실패).
-  - 라우트의 `usePrefetchPostDetail`·`usePrefetchComments`는 바꾸지 않았다 — 화면이 곧 붙어 그 화면이 실패를
+  - 라우트의 `usePrefetchPostDetail`·`usePrefetchCommentList`는 바꾸지 않았다 — 화면이 곧 붙어 그 화면이 실패를
     처리한다. 그 실패가 캐시에 남아 다시 들어와도 같은 에러가 뜨던 것은 2026-11-03 화면을 떠날 때 지우도록
     고쳤다(아래 "조회에 실패한 화면에 다시 들어오기").
 - **소유자 액션**(`isOwner`일 때만): 비공개 글이면 자물쇠 버튼(누르면 공개 전환),
@@ -298,7 +298,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   `useSuspenseFetchPostDetailQuery`로 조회한다. 이 쿼리는 `retry: false`다(`post.queries.ts`)
   — 404는 재시도해도 같고 안내 화면만 늦어진다.
 - **미리 받기**: 상세 라우트(`PostDetailRoute`, `src/app/routes/AppRoutes.tsx:266`)가 lazy 페이지 청크를 요청하는
-  같은 렌더에서 게시글(`usePrefetchPostDetail`)과 댓글(`usePrefetchComments`)을 요청한다. 게시글은 상세 조회와
+  같은 렌더에서 게시글(`usePrefetchPostDetail`)과 댓글(`usePrefetchCommentList`)을 요청한다. 게시글은 상세 조회와
   같은 옵션 묶음(`postDetailQueryOptions`)을 써 `retry: false`까지 같다. 진행 중인 요청은 먼저 시작한 쪽 옵션으로
   돌기 때문이다. 카드·내 댓글 hover의 `prefetchPostDetail`도 같은 옵션 묶음을 쓴다(2026-10-27 전에는 `retry`가
   빠져 있어, 지워진 글을 hover 직후 클릭하면 404 안내가 재시도만큼 늦었다). 미리 받기는 캐시에 상태가 있으면
@@ -363,12 +363,12 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 
 **고친 것**: 화면을 떠날 때 데이터 없는 실패 쿼리를 지운다. 다시 들어오면 새로 요청한다.
 
-| 화면    | 떠날 때 부르는 훅                                                              | 부르는 곳                                         |
-| ------- | ------------------------------------------------------------------------------ | ------------------------------------------------- |
-| 상세    | `useRemoveErroredPostDetailOnLeave(id)` → `postRemoveQueries.erroredDetail`    | `PostDetailRoute`(`src/app/routes/AppRoutes.tsx`) |
-| 댓글    | `useRemoveErroredCommentsOnLeave(postId)` → `commentRemoveQueries.erroredList` | 같은 곳                                           |
-| 피드    | `useRemoveErroredPostListsOnLeave()` → `postRemoveQueries.erroredLists`        | `PostList.tsx`의 `PostList`                       |
-| 내 댓글 | `useRemoveErroredMyCommentsOnLeave()` → `commentRemoveQueries.erroredMy`       | `MyCommentList.tsx`의 `MyCommentList`             |
+| 화면    | 떠날 때 부르는 훅                                                                 | 부르는 곳                                         |
+| ------- | --------------------------------------------------------------------------------- | ------------------------------------------------- |
+| 상세    | `useRemoveErroredPostDetailOnLeave(id)` → `postRemoveQueries.erroredDetail`       | `PostDetailRoute`(`src/app/routes/AppRoutes.tsx`) |
+| 댓글    | `useRemoveErroredCommentListOnLeave(postId)` → `commentRemoveQueries.erroredList` | 같은 곳                                           |
+| 피드    | `useRemoveErroredPostListsOnLeave()` → `postRemoveQueries.erroredLists`           | `PostList.tsx`의 `PostList`                       |
+| 내 댓글 | `useRemoveErroredMyCommentListOnLeave()` → `commentRemoveQueries.erroredMy`       | `MyCommentList.tsx`의 `MyCommentList`             |
 
 - **지우는 조건**: `isUnusedFailedQuery`(`src/shared/lib/react-query/unused-failed-query.ts`) — 실패했고, 데이터가 없고,
   보고 있는 화면(관찰자)이 없을 때. 1쪽을 받고 다음 쪽만 실패한 목록은 남긴다 — 돌아오면 1쪽과 "더 불러오지 못했어요."
@@ -761,7 +761,7 @@ _"오류든 성공이든 항상 다시 가져온다"_ (번역)를 실패 경로�
 | `postMutationKeys.updateVisibility(id)` | `['post', 'updateVisibility', id]`  |                                            |
 
 무한 목록 캐시의 원본 shape은 `InfiniteData<PostPageResponse>`(`pages[].content`·`nextCursor`·`correctedSearch`)이고
-`pageParams`는 첫 쪽이 `null`, 그 뒤는 받은 `nextCursor`다. 컴포넌트는 `select`가 덧붙인 `posts`(중복 제거·평탄화)를
+`pageParams`는 첫 쪽이 `null`, 그 뒤는 받은 `nextCursor`다. 컴포넌트는 `select`가 덧붙인 `postList`(중복 제거·평탄화)를
 쓴다(`useSuspenseFetchPostListQuery`의 `select`). 좋아요 롤백은 이 원본 shape을 통째로 복원한다.
 
 ### 다른 엔티티가 post 캐시를 무효화하는 지점
@@ -897,7 +897,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
   토스트 0·쿼리 지움, 그 뒤 상세가 열리면 새로 1회 요청, 미리 받는 중 상세가 열린 뒤 실패하면 지우지 않고 요청
   1회·토스트 1회, 성공하면 캐시를 채움, 404는 재시도 없음("프리페치"). 토스트는 운영과 같은 판정
   (`createQueryClientWithErrorToasts`)으로 센다. 수정 전에는 앞의 둘이 실패했다(직접 실행). 댓글은
-  `comment.queries.test.ts`의 `prefetchComments`(2)가 앞의 둘을 같은 방식으로 본다
+  `comment.queries.test.ts`의 `prefetchCommentList`(2)가 앞의 둘을 같은 방식으로 본다
 - `src/shared/lib/react-query/prefetch-quietly.test.ts`(3, 2026-11-03) — 데이터가 있던 쿼리는 다시 받다 실패해도
   데이터를 두고, 진행 중에 같은 키로 다시 불러도 요청은 1회, 구독 중인 화면이 있으면 지우지 않음
 - 떠날 때 실패 정리(2026-11-03, "조회에 실패한 화면에 다시 들어오기", 직접 실행) —
@@ -1071,11 +1071,11 @@ stretched link로 풀었다(근거·대안 비교는 `docs/DECISIONS.md` 2026-09
 - **`listRoot`** — `['post', 'list']`. 필터 조합마다 다른 목록 캐시를 한 번에 가리키는 접두사 키(§6).
 - **라우트 미리 받기** — 라우트 element(`PostFeedRoute`·`PostDetailRoute`, `src/app/routes/AppRoutes.tsx`)가
   lazy 페이지 청크를 요청하는 같은 렌더에서 그 페이지가 쓸 데이터를 `usePrefetch*` 훅(`usePostFeedPrefetch` →
-  `usePrefetchPostList`, `usePrefetchCategoryOptions`, `usePrefetchPostDetail`, `usePrefetchComments`)으로 먼저 요청하는 것.
+  `usePrefetchPostList`, `usePrefetchCategoryOptions`, `usePrefetchPostDetail`, `usePrefetchCommentList`)으로 먼저 요청하는 것.
   기다리지 않으므로 화면을 멈추지 않고, 청크 안의 suspense 쿼리가 같은 키의 진행 중 요청을 이어받는다.
 - **`prependCreatedPostToFirstPage`** — 새 글을 첫 쪽 맨 앞에 넣고 뒤 쪽을 버리는 함수
   (`post.queries.ts`).
-- **`select`의 `posts`** — 무한 쿼리 페이지들을 평탄화하고 id 중복을 뺀 배열. 컴포넌트는 이것만
+- **`select`의 `postList`** — 무한 쿼리 페이지들을 평탄화하고 id 중복을 뺀 배열. 컴포넌트는 이것만
   쓴다.
 - **행 가상화** — 카드를 열 수만큼 묶은 "행"을 가상화 단위로 삼는 방식. 보이는 행 근처만 DOM에
   남긴다(`useWindowGridVirtualizer`).

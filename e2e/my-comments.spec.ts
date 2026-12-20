@@ -13,7 +13,7 @@ const IMAGE_A = 'https://xyz.supabase.co/storage/v1/object/public/comment-images
 const IMAGE_B = 'https://xyz.supabase.co/storage/v1/object/public/comment-images/c3d4.png';
 
 // BE는 첨부 이미지를 본문 끝에 "한 줄에 URL 하나"로 이어 붙여 저장한다(CommentService.buildFinalContent).
-const myComments: MyComment[] = [
+const myCommentList: MyComment[] = [
   {
     id: 'comment-text-only',
     content: '비슷한 문제를 겪었는데 staleTime을 줄이니까 해결됐어요.',
@@ -46,7 +46,7 @@ async function mockMyCommentsPage(page: Page): Promise<void> {
     (route) =>
       route.fulfill({
         json: wrapResponse({
-          content: myComments,
+          content: myCommentList,
           nextCursor: null,
         }),
       })

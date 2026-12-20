@@ -205,14 +205,14 @@ export const usePostList = (grid: CardGridSpec) => {
     toPostListPayload({ category, nickname, search }, currentFilter, deferredHideBots)
   );
 
-  const posts = data.posts;
+  const postList = data.postList;
   const correctedSearch = data.pages[0]?.correctedSearch;
   const likedFilterLimit = data.pages[0]?.likedFilterLimit ?? null;
 
   const { containerRef, virtualizer, rows, columnCount, remeasureScrollMargin } =
     useWindowGridVirtualizer({
       listId: 'post-feed',
-      items: posts,
+      items: postList,
       getItemId: getPostId,
       minColumnWidth: grid.minColumnWidth,
       maxColumns: grid.maxColumns,
@@ -248,7 +248,7 @@ export const usePostList = (grid: CardGridSpec) => {
   };
 
   return {
-    posts,
+    postList,
     correctedSearch,
     likedFilterLimit,
     isFetchingNextPage,
