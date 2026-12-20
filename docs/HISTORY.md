@@ -1,4 +1,7 @@
 ### 2026-12-20 (FE)
+- 보안 강화를 위해 X-Frame-Options 헤더를 설정하여 외부 사이트의 iframe 임베딩을 차단함 ([#797](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/797))
+
+### 2026-12-20 (FE)
 - 댓글 작성 제한 시 잔여 대기 시간 표시 기능 구현 ([#795](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/795))
 
 ### 2026-12-20 (BE)
