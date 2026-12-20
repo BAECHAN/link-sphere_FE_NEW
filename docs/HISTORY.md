@@ -1,3 +1,6 @@
+### 2026-12-20 (FE)
+- API 요청 제한 시 재시도 가능 시간 안내 기능 추가 ([#798](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/798))
+
 ### 2026-12-20 (BE)
 - AWS Systems Manager Parameter Store를 활용하여 운영 환경의 비밀값 4개를 중앙 관리하도록 구현 ([#291](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/291))
 
