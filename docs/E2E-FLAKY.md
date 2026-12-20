@@ -8,7 +8,7 @@
 > **읽고 나면**: e2e 흔들림이 얼마나 자주, 왜 생기는지, CI가 그것을 어떻게 잡는지, 흔들림이 나면 무엇부터 보고
 > 어디를 고치는지 안다. 이번 대응(#472)이 무엇을 기대하고 언제 다시 확인하는지도 안다.
 >
-> **마지막 검토**: 2026-12-17 (§7의 ESC 항목, §9.1, §9.5, §11만 고치고 더함. 그 전 검토는 2026-11-15)
+> **마지막 검토**: 2026-12-20 (§1 그림, §3·§6·§7의 CI job 이름과 줄 번호, §10의 측정 방법만. 2026-12-17에는 §7의 ESC 항목, §9.1, §9.5, §11만 고치고 더함. 그 전 검토는 2026-11-15)
 
 ## 1. 쉬운 설명
 
@@ -26,11 +26,12 @@ React 앱과 라이브러리는 화면을 그린 **뒤에**(`useEffect`) 기능�
 
 ```mermaid
 flowchart TD
-  PR["PR push"] --> Run["Run e2e tests<br/>전체 1회, 실패하면 2번까지 재시도"]
-  Run -->|"첫 시도부터 통과"| Changed{"PR이 추가·수정한<br/>e2e/*.spec.ts가 있나"}
+  PR["PR push"] --> Run["Run e2e tests (세 대로 나눔)<br/>전체 1회, 실패하면 2번까지 재시도"]
+  PR -->|"동시에"| Changed{"PR이 추가·수정한<br/>e2e/*.spec.ts가 있나"}
+  Run -->|"첫 시도부터 통과"| Green
   Run -->|"재시도로만 통과(flaky)"| Red["e2e 체크 실패<br/>failOnFlakyTests"]
   Run -->|"재시도도 실패"| Red
-  Changed -->|"없음"| Green["e2e 체크 통과<br/>병합 가능"]
+  Changed -->|"없음"| Green["둘 다 통과하면<br/>e2e 체크 통과 · 병합 가능"]
   Changed -->|"있음"| Repeat["바뀐 스펙만 10번 더<br/>재시도 없이"]
   Repeat -->|"한 번이라도 실패"| Red
   Repeat -->|"모두 통과"| Green
@@ -54,7 +55,8 @@ Playwright의 locator·`expect` 자동 대기와 GitHub Actions의 job·step은 
 **기능 자체를 이루는 것**
 
 - **Playwright 1.64.0** — `retries`, `failOnFlakyTests`, `--repeat-each`(같은 테스트를 N번 반복)
-- **GitHub Actions** `ci.yml`의 `e2e` job — "Run e2e tests" 단계와 "바뀐 e2e 스펙 반복 실행" 단계
+- **GitHub Actions** `ci.yml` — `e2e-shard` job 세 개의 "Run e2e tests" 단계와 `e2e-extra` job의 "바뀐 e2e 스펙 반복 실행" 단계
+  (2026-12-20에 나눔. 그 전에는 `e2e` job 하나에 둘 다 있었다)
 - **git diff** — PR이 바꾼 스펙 고르기(PR 병합 커밋의 첫 부모와 비교)
 
 **조사·검증 과정에서 쓴 도구**
@@ -125,14 +127,14 @@ run을 사람이 다시 돌리기 전의 **첫 실행**(run attempt 1)만 센 �
 
 | 값                                   | 위치                                                                                                  | 뜻                                                                         |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `retries: 2`(CI만)                   | `playwright.config.ts:26`                                                                             | 실패한 테스트를 두 번까지 다시 돌린다 — 진단용 트레이스·영상을 남기려는 것 |
-| `failOnFlakyTests`(CI만)             | `playwright.config.ts:30`                                                                             | 재시도로만 통과해도 실패                                                   |
-| `trace`·`video: 'on-first-retry'`    | `playwright.config.ts:34-35`                                                                          | 첫 재시도의 트레이스·영상을 남긴다                                         |
-| `fullyParallel: true`, 워커 미지정   | `playwright.config.ts:22`, 기본값은 설치본 `node_modules/playwright/lib/common/index.js:534`(`"50%"`) | CI에서 워커 2개                                                            |
-| 반복 횟수 10, 재시도 0               | `.github/workflows/ci.yml:342`                                                                        | 바뀐 스펙을 재시도 없이 10번                                               |
-| 반복 대상                            | `.github/workflows/ci.yml:331`                                                                        | `e2e/*.spec.ts` 중 추가·수정·이름 변경된 것(빈 줄만 바뀐 것은 뺀다)        |
-| PR 이벤트에서만                      | `.github/workflows/ci.yml:328`                                                                        | `workflow_dispatch`에서는 건너뛴다                                         |
-| 비교 기준 `HEAD^1`, `fetch-depth: 2` | `.github/workflows/ci.yml:278`                                                                        | PR 병합 커밋의 첫 부모(base)와 비교하려고 커밋 두 개를 받는다              |
+| `retries: 2`(CI만)                   | `playwright.config.ts:27`                                                                             | 실패한 테스트를 두 번까지 다시 돌린다 — 진단용 트레이스·영상을 남기려는 것 |
+| `failOnFlakyTests`(CI만)             | `playwright.config.ts:31`                                                                             | 재시도로만 통과해도 실패                                                   |
+| `trace`·`video: 'on-first-retry'`    | `playwright.config.ts:35-36`                                                                          | 첫 재시도의 트레이스·영상을 남긴다                                         |
+| `fullyParallel: true`, 워커 미지정   | `playwright.config.ts:23`, 기본값은 설치본 `node_modules/playwright/lib/common/index.js:534`(`"50%"`) | CI에서 워커 2개                                                            |
+| 반복 횟수 10, 재시도 0               | `.github/workflows/ci.yml:383`                                                                        | 바뀐 스펙을 재시도 없이 10번                                               |
+| 반복 대상                            | `.github/workflows/ci.yml:372`                                                                        | `e2e/*.spec.ts` 중 추가·수정·이름 변경된 것(빈 줄만 바뀐 것은 뺀다)        |
+| PR 이벤트에서만                      | `.github/workflows/ci.yml:369`                                                                        | `workflow_dispatch`에서는 건너뛴다                                         |
+| 비교 기준 `HEAD^1`, `fetch-depth: 2` | `.github/workflows/ci.yml:323`                                                                        | PR 병합 커밋의 첫 부모(base)와 비교하려고 커밋 두 개를 받는다              |
 
 ## 7. 코드 지도와 자주 하는 수정
 
@@ -141,7 +143,7 @@ run을 사람이 다시 돌리기 전의 **첫 실행**(run attempt 1)만 센 �
 | CI에서 flaky로 빨개진 원인 찾기  | ① 실패한 job의 Playwright 리포트 artifact에서 flaky 테스트와 재시도 트레이스를 본다. ② 첫 시도 로그가 필요하면 `gh api repos/BAECHAN/link-sphere_FE_NEW/actions/jobs/<job id>/logs`로 받는다(§9.3). ③ 로컬 재현은 [`TESTING.md`](./TESTING.md) "CI 연동"의 CPU 감속 방법. ④ §5.2 표로 고칠 곳을 정한다 |
 | 흔들림이 얼마나 잦은지 다시 세기 | `node scripts/e2e-flaky-measure/measure.mjs --since <ISO 시각>`(gh 로그인 필요). 첫 시도 e2e의 flaky·실패 run과 테스트 이름, 반복 단계 실패 수·시간을 출력한다. 기간 나누는 법과 뺀 run은 §4·§10                                                                                                       |
 | 고친 흔들림 기록하기             | 원인·재현·수정은 그 기능 문서의 시행착오 절에 쓰고, 이 문서 §9.1 표에 한 줄을 더한다                                                                                                                                                                                                                   |
-| 반복 횟수 바꾸기                 | `.github/workflows/ci.yml:342`의 `--repeat-each`. 실행당 12%로 흔들리는 테스트라면 원래 1회와 합쳐 10번이면 약 75%, 20번이면 약 93% 확률로 한 번 이상 실패해 드러난다(각 실행이 독립이라고 보고 1 − 0.88^(N+1)로 계산). 대신 그 스펙 실행 시간이 N배로 는다                                            |
+| 반복 횟수 바꾸기                 | `.github/workflows/ci.yml:383`의 `--repeat-each`. 실행당 12%로 흔들리는 테스트라면 원래 1회와 합쳐 10번이면 약 75%, 20번이면 약 93% 확률로 한 번 이상 실패해 드러난다(각 실행이 독립이라고 보고 1 − 0.88^(N+1)로 계산). 대신 그 스펙 실행 시간이 N배로 는다                                            |
 | 반복 단계를 잠시 끄기            | `.github/workflows/ci.yml`의 "바뀐 e2e 스펙 반복 실행" 단계를 지우거나 `if`를 `false`로                                                                                                                                                                                                                |
 | Radix 창을 ESC로 닫는 e2e 쓰기   | `e2e/fixtures/close-with-escape.ts`의 `closeWithEscape`를 쓴다. 창이 받은 ESC인지 보고 아무도 받지 않았을 때만 다시 누른다. 메뉴 항목으로 연 창이면 메뉴가 사라진 뒤 부른다. `pointer-events: auto`를 기다리는 옛 방법은 Radix 1.2.4부터 통하지 않는다(§9.5)                                           |
 
@@ -220,7 +222,7 @@ sequenceDiagram
 전에는 잘못 받을 일이 없다. 그 순서의 1번은 어떤 테스트로도 구분되지 않는다.
 
 CI에서는 이 스펙이 생긴 뒤 첫 시도 37번(11-04~11-06, §4와 같은 로그 방법)에서 한 번도 흔들리지 않았다. 왜 로컬에서만
-나왔는지는 확인하지 못했다. 그래도 고친 이유는 `failOnFlakyTests`([`playwright.config.ts:30`](../playwright.config.ts)) 때문에
+나왔는지는 확인하지 못했다. 그래도 고친 이유는 `failOnFlakyTests`([`playwright.config.ts:31`](../playwright.config.ts)) 때문에
 CI에서 한 번이라도 흔들리면 병합이 막히고, 로컬 전체 실행의 가짜 실패가 진짜 실패를 가릴 수 있어서다.
 
 고친 방법은 `goto('/post', { waitUntil: 'commit' })`로 문서 응답까지만 기다리고 뒤의 `waitForLoadState('load')`를 뺀 것이다.
@@ -283,13 +285,14 @@ CI에서 한 번이라도 흔들리면 병합이 막히고, 로컬 전체 실행
 측정 방법: `gh run list --workflow ci.yml`로 run 목록을 받고, run마다 `gh api .../actions/runs/<id>/attempts/1/jobs`로 첫 시도의
 e2e job을 찾은 뒤 그 로그를 `gh api .../actions/jobs/<id>/logs`로 받아 "Run e2e tests"와 "바뀐 e2e 스펙 반복 실행" 단계의
 요약 줄(`N flaky`·`N failed`·`N passed`)을 센다. 2026-11-01은 1회용 Python으로 쟀고, 2026-11-15부터는 위 스크립트가 같은 일을
-한다. 같은 구간을 1회용 스크립트와 이 스크립트로 각각 재 값이 같았다.
+한다. 같은 구간을 1회용 스크립트와 이 스크립트로 각각 재 값이 같았다. e2e를 여러 job으로 나눈 2026-12-20부터는 그 job들의
+로그를 합쳐서 센다.
 
 **이 방식이 못 잡는 것**
 
 - 앱 코드만 바뀌어 기존 테스트가 흔들리게 된 경우 — 반복 대상은 바뀐 스펙뿐이다. 병합 뒤 `failOnFlakyTests`가 드러낸다.
 - `e2e/mocks/`·`e2e/fixtures/` 같은 공용 헬퍼만 바뀐 경우도 같다.
-- e2e job에는 시간 제한이 없어, 많은 스펙을 한꺼번에 바꾸는 PR이면 반복 단계가 꽤 길어질 수 있다.
+- e2e job들에는 시간 제한이 없어, 많은 스펙을 한꺼번에 바꾸는 PR이면 반복 단계가 꽤 길어질 수 있다.
 - 창이 보이자마자 ESC를 누르는 다른 e2e 4곳은 고치지 않았다(목록은 [`AUTH.md`](./AUTH.md) §10 "같은 위험이 남은 곳").
 
 ## 11. 용어 사전

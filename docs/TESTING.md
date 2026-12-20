@@ -1270,11 +1270,27 @@ flowchart LR
 
 ### CI 연동
 
-`ci.yml`의 `e2e` job이 `check` job과 병렬로 PR마다 자동 실행된다(Chromium 설치 →
-`vite --mode test` 자동 기동(`playwright.config.ts`의 `webServer`) → `pnpm test:e2e`).
-실패하면 `playwright-report/`·`test-results/`(스크린샷·트레이스·영상)가 아티팩트로
-업로드된다 — 다운로드해 `npx playwright show-report`로 그대로 열어보면 CI에서 무엇이
-실패했는지 로컬에서 재현 없이 확인할 수 있다.
+PR마다 `ci.yml`의 job 세 종류가 `check` job과 병렬로 돈다(2026-12-20, 그 전에는 `e2e` job 하나가 차례로 했다).
+
+```mermaid
+flowchart LR
+  S1["e2e-shard (1)"] --> G["e2e<br/>필수 체크"]
+  S2["e2e-shard (2)"] --> G
+  S3["e2e-shard (3)"] --> G
+  X["e2e-extra<br/>Storybook 검사 ·<br/>바뀐 스펙 반복"] --> G
+```
+
+- **`e2e-shard`**: 테스트 전체를 실행 서버 세 대에 나눠 돌린다(Chromium 설치 → `vite --mode test` 자동
+  기동(`playwright.config.ts`의 `webServer`) → `pnpm test:e2e --shard=<번호>/3`). 로컬에서 한 대 몫만 보려면 같은 명령을 쓴다.
+- **`e2e-extra`**: Storybook 테스트와 아래 "바뀐 e2e 스펙 반복 실행"을 한다.
+- **`e2e`**: 위 job이 모두 성공했을 때만 통과한다. main 규칙셋이 보는 이름은 이것 하나다.
+
+대수를 바꾸려면 `e2e-shard`의 `matrix.shard` 목록만 고친다. 세 대로 정한 계산은
+[`plans/2026-12-20-deploy-time-reduction.md`](plans/2026-12-20-deploy-time-reduction.md)에 있다.
+
+실패하면 `playwright-report/`·`test-results/`(스크린샷·트레이스·영상)가 job마다 `playwright-report-<번호>`(또는
+`playwright-report-extra`) 아티팩트로 업로드된다 — 다운로드해 `npx playwright show-report`로 그대로 열어보면 CI에서
+무엇이 실패했는지 로컬에서 재현 없이 확인할 수 있다.
 
 CI에서는 실패한 테스트를 두 번까지 다시 돌린다(`retries: 2`). 다만 **재시도로만 통과한 테스트(flaky)도
 실패로 친다**(`failOnFlakyTests: !!process.env.CI`). 재시도는 트레이스·영상을 남기는 진단용이고, 통과로
@@ -1282,10 +1298,10 @@ CI에서는 실패한 테스트를 두 번까지 다시 돌린다(`retries: 2`).
 (`docs/UNSAVED-CHANGES-GUARD.md` §10). CI에서 flaky로 실패하면 리포트의 "flaky" 표시와 첫 시도의
 트레이스를 보고 원인을 고친다. 재시도 횟수를 늘리거나 skip으로 덮지 않는다.
 
-PR에서는 그 뒤에 **PR이 직접 추가·수정한 스펙만 재시도 없이 10번씩 다시 돌린다**(`ci.yml`의 "바뀐 e2e 스펙
+PR에서는 `e2e-extra` job이 **PR이 직접 추가·수정한 스펙만 재시도 없이 10번씩 다시 돌린다**(`ci.yml`의 "바뀐 e2e 스펙
 반복 실행" 단계, 2026-11-01). `failOnFlakyTests`는 한 번 돌 때 흔들린 것만 잡아서, 가끔만 실패하는 새 테스트는
 그대로 통과해 main에 들어온다. #450이 넣은 `auth-tab-sync.spec.ts`의 두 테스트가 병합 뒤 CI 25회 중 3회 실패했다
-(`docs/AUTH.md` §10 "로그아웃 안내 창이 ESC를 놓쳤다"). 비교 기준은 PR 병합 커밋의 첫 부모(`HEAD^1`)라 이 job의
+(`docs/AUTH.md` §10 "로그아웃 안내 창이 ESC를 놓쳤다"). 비교 기준은 PR 병합 커밋의 첫 부모(`HEAD^1`)라 그 job의
 checkout은 `fetch-depth: 2`다. Playwright의 `--only-changed`는 쓰지 않는다 — 바뀐 파일을 import하는 스펙까지
 고르는데(설치본 1.64.0 `lib/common/index.js`의 `collectAffectedTestFiles`), 거의 모든 스펙이 `texts.ts`를 import해
 문구 하나만 바뀌어도 전체를 10번 반복하게 된다. 그래서 앱 코드만 바뀌어 기존 테스트가 흔들리게 된 경우는 이 단계가
