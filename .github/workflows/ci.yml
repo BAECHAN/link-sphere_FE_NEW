@@ -270,6 +270,25 @@ jobs:
 
           pnpm build:example
 
+      - name: 검사한 코드 기록
+        # 여기까지 왔으면 이 코드는 위 검사를 모두 통과했다. 배포(deploy.yml verify job)가 같은 코드를 다시 검사하지 않게
+        # 코드의 지문을 이름으로 하는 기록을 남긴다. 그래서 이 두 스텝은 job의 맨 끝에 있어야 한다 - 새 검사는 이 위에
+        # 넣는다(src/test/scripts/deploy-workflow.test.ts가 확인한다). 기록에 실패하면 배포가 전부 다시 검사할 뿐이라
+        # PR은 막지 않는다(docs/DEPLOY.md "배포 전 재검사 건너뛰기").
+        id: verified-code
+        continue-on-error: true
+        run: node scripts/verified-code.js --record
+
+      - name: 검사한 코드 기록 올리기
+        if: steps.verified-code.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.verified-code.outputs.name }}
+          path: ${{ steps.verified-code.outputs.file }}
+          retention-days: 7
+          overwrite: true
+
   e2e-shard:
     # e2e 전체를 실행 서버 세 대에 나눠 동시에 돌린다(한 대로는 10분). 대수를 바꾸려면 아래 목록만 고친다 -
     # 나누는 수는 strategy.job-total이 따라간다. 필수 체크는 결과를 모으는 아래 e2e job이다. 대수를 정한 근거는
