@@ -1,3 +1,6 @@
+### 2026-12-20 (BE)
+- 공통 유틸리티 함수의 명명 규칙 통일 및 테스트 코드 기반의 안정성 확보 ([#292](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/292))
+
 ### 2026-12-20 (FE)
 - API 요청 제한 시 재시도 가능 시간 안내 기능 추가 ([#798](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/798))
 
