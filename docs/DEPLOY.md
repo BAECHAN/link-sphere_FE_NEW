@@ -23,6 +23,7 @@
     `scripts/precompress-assets.js`·`scripts/lib/precompress-assets.js`·
     `scripts/check-build-env.js`·`scripts/lib/build-env.js`·
     `scripts/prune-old-assets.js`·`scripts/lib/prune-assets.js`·
+    `scripts/verified-code.js`·`scripts/lib/verified-code.js`(배포 전 재검사 건너뛰기)·
     `infra/cloudfront-functions/**`·`scripts/deploy-cloudfront-functions.js`·
     `scripts/lib/cloudfront-function-deploy.js`(CloudFront Function과 그 배포 스크립트)·
     `.github/workflows/deploy.yml`(자기 파일 — 아래 "액션 버전 관리" 참고) 중
@@ -39,8 +40,10 @@
     - 먼저 `verify` job에서 `pnpm check`(타입 체크·린트·포맷·의존성 검사)와 `pnpm test`가 실행됩니다 —
       하나라도 실패하면 빌드·배포로 넘어가지 않습니다(게이트 상세는
       [CI-CHECK-GATE.md](./CI-CHECK-GATE.md)). 아래 4번부터는 `deploy` job입니다.
+    - PR에서 똑같은 코드가 이미 통과했으면 이 검사를 건너뜁니다(아래 "배포 전 재검사 건너뛰기").
     - 두 job을 나눈 이유는 권한입니다. 테스트는 저장소의 코드를 그대로 실행하므로, AWS OIDC 토큰을 받을 수 있는
-      `deploy` job과 러너를 나눕니다. `verify` job의 권한은 `contents: read`뿐입니다
+      `deploy` job과 러너를 나눕니다. `verify` job의 권한은 `contents: read`와, PR 검사 기록을
+      조회하는 `actions: read`뿐입니다
       ([계획](./plans/2026-11-06-mutation-loop-l2.md)).
 4.  **Build**:
     - `pnpm build`(`package.json`: `tsc -b && vite build && node scripts/inject-csp.js`)로
@@ -144,6 +147,35 @@
       run 결론은 `deploy` job 결과를 따릅니다.
     - 도입 배경: 10번만 있던 시절 첫 실패 이슈(#136)가 원인 수정(#138) 뒤에도 수정 PR과
       연결되지 않아 22일간 열린 채 남았습니다.
+
+### 배포 전 재검사 건너뛰기
+
+2026-12-20부터 PR CI가 통과시킨 코드와 배포할 코드가 똑같으면 `verify` job이 검사를 건너뜁니다. 재검사는 PR 검사 뒤에
+main이 바뀐 채 병합된 경우를 막으려고 두는데, 최근 병합 60건 중 46건은 그 사이 코드가 바뀌지 않았습니다.
+
+```mermaid
+flowchart LR
+  PR["PR CI check job<br/>모든 검사 통과"] -->|"verified-&lt;지문&gt; 기록"| Store["Actions 아티팩트<br/>7일 보관"]
+  Push["main에 병합"] --> Look{"verify job<br/>같은 지문의<br/>기록이 있나"}
+  Store -.->|"이름으로 조회"| Look
+  Look -->|"있음"| Deploy["deploy job"]
+  Look -->|"없음 · 조회 실패 · 수동 실행"| Full["pnpm check · pnpm test"] --> Deploy
+```
+
+- **지문**: 커밋된 모든 파일의 경로·내용·실행 권한(`git ls-tree -r HEAD`)을 줄인 값입니다. 히스토리 봇이 병합마다 고치는
+  `docs/HISTORY.md`만 뺍니다. 검사가 읽지 않는 파일이라 빼도 되고, 넣으면 지문이 늘 달라집니다
+  (`scripts/lib/verified-code.js`의 `IGNORED_PATHS`).
+- **믿는 기록**: 이 저장소의 브랜치에서 돈 실행이 올렸고 만료되지 않은 것만 봅니다. fork의 PR은 `ci.yml`을 고쳐 검사 없이
+  기록만 올릴 수 있기 때문입니다.
+- **건너뛰었는지 보기**: push로 돈 배포 run의 Summary에 이유가 한 줄 나옵니다(수동 실행은 확인하지 않고 바로 전부 검사해서 줄이 없습니다). 건너뛰었으면 근거가 된 PR CI run의 링크도 있습니다.
+- **전부 다시 검사하게 하기**: 아래 "GitHub Actions 수동 재실행"의 `workflow_dispatch`로 실행합니다. 같은 run의 "Re-run"은
+  push로 돈 것이라 기록을 다시 조회합니다.
+- **끄기**: `deploy.yml`의 "이미 검사한 코드인지 확인" 스텝을 지우면 늘 전부 검사합니다(`src/test/scripts/deploy-workflow.test.ts`의
+  "deploy.yml 재검사 건너뛰기"도 함께 지웁니다).
+- **검사를 더할 때**: PR CI의 새 검사는 "검사한 코드 기록" 스텝보다 위에 둡니다. `verify` job에 더하는 검사는 `ci.yml`의 `check`
+  job에도 있어야 합니다. 어기면 위 테스트가 실패합니다.
+
+근거와 기각한 방법은 [계획](./plans/2026-12-20-deploy-time-reduction.md)에 있습니다.
 
 ### GitHub Actions 수동 재실행
 
@@ -1362,7 +1394,7 @@ gh pr merge <새 PR 번호> --squash
 ### 2. 병합 뒤 배포가 도는 조건
 
 - squash 병합은 main push다. revert가 위 "워크플로우 상세 단계" 1번의 경로 필터(`deploy.yml`의 `on.push.paths`) 파일을 하나라도
-  바꾸면 배포가 자동으로 돈다. 앞 배포가 돌고 있으면 취소하지 않고 끝나길 기다린다(`.github/workflows/deploy.yml:31-33`의
+  바꾸면 배포가 자동으로 돈다. 앞 배포가 돌고 있으면 취소하지 않고 끝나길 기다린다(`.github/workflows/deploy.yml:44-46`의
   `cancel-in-progress: false`).
 - 필터 밖 파일만 바뀌었으면 배포가 돌지 않는다. 예: `.nvmrc`는 배포 빌드의 Node 버전을 정하지만(`deploy.yml`의
   `node-version-file`) 필터에 없다. 이때는 병합 뒤 직접 돌린다. 이 절 첫 문단대로 main 최신 커밋을 빌드한다.
@@ -1380,7 +1412,7 @@ gh workflow run "Frontend Deploy (S3 + CloudFront)" --ref main
 
 ### 4. 열려 있던 탭
 
-- 배포는 `assets/`를 지우지 않고(`.github/workflows/deploy.yml:115-133`, `--delete`에서 제외), 옛 자산 정리는 지금 빌드에 없고
+- 배포는 `assets/`를 지우지 않고(`.github/workflows/deploy.yml:188-196`, `--delete`에서 제외), 옛 자산 정리는 지금 빌드에 없고
   마지막 업로드가 7일 넘은 파일만 지운다(`scripts/lib/prune-assets.js:29-36`). 그래서 나쁜 버전을 연 탭은 그 버전의 청크를 계속
   받는다 — 7일 안에 되돌리면 깨지지 않고, 나쁜 코드도 그대로 돈다.
 - 그 탭은 되돌린 배포를 다른 새 배포와 똑같이 알아챈다. 탭으로 돌아올 때(마지막 확인 뒤 5분이 지났으면) 감지하고, 다음 페이지
