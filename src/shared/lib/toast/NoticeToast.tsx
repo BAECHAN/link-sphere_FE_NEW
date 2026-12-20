@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { splitSentences } from '@baechan/ui/lib/text/sentence';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { STACKED_ACTION_CLASS_NAMES } from '@baechan/ui/lib/toast/toast-layout';
 
@@ -51,16 +52,12 @@ export function showNoticeToast({
   action,
 }: NoticeToast) {
   toast[variant](title, {
-    // 마침표 뒤 공백에서 나눈다. lookbehind(`(?<=\.)`)는 빌드 타깃 safari14(vite.config.ts)가 지원하지 않아
-    // esbuild가 new RegExp로 남기고, Safari 16.4 미만에서 SyntaxError가 난다(https://caniuse.com/js-regexp-lookbehind)
-    description: description
-      .replace(/\.\s+/g, '.\n')
-      .split('\n')
-      .map((sentence) => (
-        <span key={sentence} className="block">
-          {sentence}
-        </span>
-      )),
+    // 문장 끝 판정은 공용 함수 한 곳에 있다(packages/ui/src/lib/text/sentence.ts)
+    description: splitSentences(description).map((sentence) => (
+      <span key={sentence} className="block">
+        {sentence}
+      </span>
+    )),
     UNSAFE_classNames: CLASS_NAMES,
     ...(id !== undefined && { id }),
     ...(icon !== undefined && { icon }),

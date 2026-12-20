@@ -4,6 +4,7 @@ import {
   useAlertDialogStore,
 } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { useShallow } from 'zustand/react/shallow';
+import { splitSentences } from '@baechan/ui/lib/text/sentence';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -109,7 +110,7 @@ function AlertDialogItem({ dialog, dismissKey }: AlertDialogItemProps) {
             className={cn('text-center text-fg-neutral font-medium', !title && 'pt-4')}
           >
             {typeof message === 'string' ? (
-              <span className="whitespace-pre-wrap">{message.replace(/([.?])\s+/g, '$1\n')}</span>
+              <span className="whitespace-pre-wrap">{splitSentences(message).join('\n')}</span>
             ) : (
               message
             )}

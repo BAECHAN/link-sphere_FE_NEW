@@ -66,6 +66,40 @@ describe('GlobalAlertDialogs dismissKey', () => {
   });
 });
 
+// 문장 끝 판정은 lib/text/sentence.ts 한 곳에 있다 - 여기서는 확인창이 그 결과를 줄바꿈으로 그리는지만 본다
+describe('GlobalAlertDialogs 문구 줄바꿈', () => {
+  beforeEach(() => {
+    useAlertDialogStore.setState({ dialogs: [] });
+  });
+
+  it('두 문장 문구는 문장 끝에서 줄을 바꾼다', async () => {
+    renderWithUiTexts(<GlobalAlertDialogs />);
+
+    act(() => {
+      useAlertDialogStore
+        .getState()
+        .openConfirm({ message: '정말 삭제할까요? 삭제된 데이터는 복구할 수 없어요.' });
+    });
+
+    const message = await screen.findByText('정말 삭제할까요? 삭제된 데이터는 복구할 수 없어요.');
+
+    expect(message.textContent).toBe('정말 삭제할까요?\n삭제된 데이터는 복구할 수 없어요.');
+    expect(message).toHaveClass('whitespace-pre-wrap');
+  });
+
+  it('한 문장 문구는 그대로 그린다', async () => {
+    renderWithUiTexts(<GlobalAlertDialogs />);
+
+    act(() => {
+      useAlertDialogStore.getState().openConfirm({ message: '이 폴더를 삭제할까요?' });
+    });
+
+    const message = await screen.findByText('이 폴더를 삭제할까요?');
+
+    expect(message.textContent).toBe('이 폴더를 삭제할까요?');
+  });
+});
+
 // 확인창(Confirm)의 모양과 기본 동작은 호출부가 바꿀 수 없다 - 취소 쪽이 왼쪽(DOM에서 앞)이고
 // 초기 포커스를 받으며, Enter·Esc·X는 모두 취소다(docs/FE-ARCHITECTURE.md §10,
 // docs/DECISIONS.md 2026-11-19). 뒤로가기(dismissKey)는 위 describe가 본다. 실제 색과 좌표는
