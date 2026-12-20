@@ -1,3 +1,6 @@
+### 2026-12-20 (FE)
+- E2E 테스트 분산 처리 도입을 통한 PR 검사 시간 단축 ([#804](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/804))
+
 ### 2026-12-20 (BE)
 - 카테고리 조회 로직 리팩토링: `resolveIds` 메서드를 `findIdsByNameOrSlug`로 변경하여 명시성 및 가독성 개선 ([#294](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/294))
 
