@@ -77,6 +77,7 @@ describe('useCreateComment', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -425,6 +426,8 @@ describe('useCreateComment', () => {
   });
 
   it('첨부 이미지까지 복원돼도 안내는 남고, 이미지를 빼면 지운다', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-20T15:37:00+09:00'));
     // 업로드 한도(429)에 걸린 경우 - 복원된 이미지가 미리보기를 다시 만들 때 안내가 지워지면 안 된다
     server.use(
       http.post(url(API_ENDPOINTS.upload.image), () =>
@@ -453,7 +456,7 @@ describe('useCreateComment', () => {
 
     await waitFor(() =>
       expect(result.current.failureMessage).toBe(
-        TEXTS.messages.error.uploadSubmit.register.imageLimitPerHour('약 23분 뒤')
+        TEXTS.messages.error.uploadSubmit.register.imageLimitPerHour('오후 4시 이후에')
       )
     );
     expect(result.current.images).toHaveLength(1);

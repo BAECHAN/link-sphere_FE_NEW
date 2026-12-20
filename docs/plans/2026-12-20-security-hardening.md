@@ -8,6 +8,7 @@
 
 - PR 3, 계획에 없던 변경(보강): 문서 동기화 — `texts-conventions` skill의 문구 키 목록, `docs/COMMENT.md`의 "마지막 검토" 줄과 업로드 한도 설명의 범위, `docs/ONBOARDING.md` 댓글 행의 BE 문서 링크
 - PR 4, 계획에 없던 변경(보강): 문서 동기화 — `docs/SERVICE-GLOSSARY.md`의 "마지막 검토" 줄, `docs/DEPLOY.md` 응답 헤더 정책 예시의 `FrameOptions`
+- 대체됨(일부): docs/plans/2026-12-20-retry-time-as-clock-time.md(#798) — 댓글 한도 안내 "약 N분 뒤"를 다시 할 수 있는 시각으로 바꿨다
 
 <!-- plan-result:end -->
 

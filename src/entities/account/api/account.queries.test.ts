@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { server } from '@/mocks/server';
 import { http, HttpResponse, delay } from 'msw';
@@ -68,6 +68,10 @@ function Wrapper({ children }: { children: ReactNode }) {
 beforeEach(() => {
   queryClient = createTestQueryClient({ gcTime: Infinity });
   useAuthStore.getState().clearAuth();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('useUpdateAccountMutation', () => {
@@ -298,7 +302,9 @@ describe('useUpdateAccountMutation', () => {
     );
   });
 
-  it('사진 업로드 한도(429)에 걸리면 Retry-After로 기다릴 시간을 안내한다', async () => {
+  it('사진 업로드 한도(429)에 걸리면 Retry-After로 다시 할 수 있는 시각을 안내한다', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-20T15:37:00+09:00'));
     server.use(
       http.post(url(API_ENDPOINTS.upload.image), () =>
         HttpResponse.json(
@@ -322,7 +328,7 @@ describe('useUpdateAccountMutation', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(mockToastError).toHaveBeenCalledWith(
-      TEXTS.messages.error.uploadSubmit.save.imageLimitPerHour('약 23분 뒤'),
+      TEXTS.messages.error.uploadSubmit.save.imageLimitPerHour('오후 4시 이후에'),
       expect.anything()
     );
   });

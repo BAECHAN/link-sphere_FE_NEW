@@ -586,6 +586,8 @@ export const TEXTS = {
       unknownError: '알 수 없는 오류가 발생했어요.',
       apiRequestFailed: 'API 요청 실패', // 콘솔 로그 전용 - 톤 규칙 대상 아님
       loginRequired: '로그인이 필요해요.',
+      // 요청 한도가 밤 12시에 풀릴 때의 시각(ErrorUtil.formatRetryTime) - 아래 rateLimitedUntil 등이 받는다
+      midnight: '자정',
       // 회원당 북마크 저장 한도에 닿아 새 북마크를 만들지 못한 경우(409 BOOKMARK_LIMIT_EXCEEDED). 숫자는 BE
       // BookmarkLimits.MAX_BOOKMARKS_PER_MEMBER와 같아야 한다 - 스펙에 실을 자리가 없어 손으로 맞춘다
       bookmarkLimitExceeded:
@@ -624,8 +626,8 @@ export const TEXTS = {
       // 로그인한 채 쓰는 화면용 - 비밀번호 찾기는 로그인한 사람을 돌려보낸다(AppRoutes.tsx GuestGuard)
       currentPasswordLocked: (max: number) =>
         `비밀번호를 ${max}회 틀려 잠겼어요. 로그아웃한 뒤 비밀번호 찾기로 새로 정하면 바로 풀려요.`,
-      passwordLimitedForMinutes: (minutes: number) =>
-        `비밀번호 시도가 많아 잠시 막혔어요. 약 ${minutes}분 뒤 다시 시도해주세요.`,
+      passwordLimitedUntil: (time: string) =>
+        `비밀번호 시도가 많아 잠시 막혔어요. ${time} 이후에 다시 시도해주세요.`,
       logoutError: '로그아웃 처리 중 오류가 발생했어요.',
       tokenRefreshFailed: '토큰 갱신 실패', // 콘솔 로그 전용 - 톤 규칙 대상 아님
       authRestoreFailed: '인증 복원에 실패했어요.',
@@ -655,8 +657,8 @@ export const TEXTS = {
         urlInvalid: '올바른 URL이 아니에요. http:// 또는 https://로 시작하는지 확인해주세요.',
         urlDuplicate: '최근 1시간 안에 같은 링크를 등록했어요. 홈에서 확인해주세요.',
         folderNotFound: '선택한 폴더를 찾을 수 없어요. 폴더를 다시 골라주세요.',
-        rateLimitedIn: (minutes: number) =>
-          `요청이 많아 잠시 막혔어요. 약 ${minutes}분 뒤 다시 시도해주세요.`,
+        rateLimitedUntil: (time: string) =>
+          `요청이 많아 잠시 막혔어요. ${time} 이후에 다시 시도해주세요.`,
         rateLimited: '요청이 많아 잠시 막혔어요. 잠시 후 다시 시도해주세요.',
         network: '인터넷 연결을 확인하고 다시 시도해주세요.',
         timeout:
@@ -705,8 +707,7 @@ export const TEXTS = {
         imageTooManyFrames: (image: string) =>
           `${image} 장면이 너무 많아요. 1,000장면까지 올릴 수 있어요.`,
         // 다시 할 수 있는 때. 아래 한도 문구가 받는다
-        retryInSeconds: (seconds: number) => `약 ${seconds}초 뒤`,
-        retryInMinutes: (minutes: number) => `약 ${minutes}분 뒤`,
+        retryAfterTime: (time: string) => `${time} 이후에`,
         retrySoon: '잠시 후',
         // 10장·30장은 BE ImageUploadController의 BURST_LIMIT·HOURLY_LIMIT과 같은 값이다. 한쪽을 바꾸면 함께 고친다
         register: {
@@ -741,8 +742,8 @@ export const TEXTS = {
       commentSubmit: {
         outcomeUnknown:
           '응답이 늦어 등록됐는지 확인하지 못했어요. 목록을 새로 불러왔으니 먼저 확인해주세요.',
-        rateLimitedIn: (minutes: number) =>
-          `요청이 많아 잠시 막혔어요. 약 ${minutes}분 뒤 다시 시도해주세요.`,
+        rateLimitedUntil: (time: string) =>
+          `요청이 많아 잠시 막혔어요. ${time} 이후에 다시 시도해주세요.`,
         duplicate: '같은 내용을 방금 등록했어요. 목록을 새로 불러왔으니 확인해주세요.',
         postDeleted: '이 글이 삭제돼 댓글을 달 수 없어요.',
         parentDeleted: '답글을 달 댓글이 삭제됐어요.',

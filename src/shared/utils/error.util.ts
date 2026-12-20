@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import {
   ApiError,
   ImageUploadError,
@@ -7,8 +8,13 @@ import {
 } from '@/shared/types/common.type';
 import { TEXTS } from '@/shared/config/texts';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
+import { DateUtil } from '@/shared/utils/date.util';
 
-const SECONDS_PER_MINUTE = 60;
+const MS_PER_SECOND = 1000;
+const MS_PER_MINUTE = 60 * MS_PER_SECOND;
+
+// 응답이 오는 동안 흐른 시간만큼 "지금 + 남은 초"가 실제 풀리는 시각을 넘어간다 - 이만큼은 넘어가도 다음 분으로 올리지 않는다
+const RETRY_TIME_TOLERANCE_MS = 5 * MS_PER_SECOND;
 
 /**
  * 전역 에러 폴백(GlobalErrorFallback, RouteErrorBoundary, AsyncBoundary)이 공유하는
@@ -72,8 +78,8 @@ export class ErrorUtil {
 
   /**
    * 비밀번호 시도가 막힌 실패(로그인·비밀번호 변경·탈퇴의 429)의 안내를 고른다. 연속으로 틀려 잠겼으면 푸는 방법을,
-   * 같은 네트워크에서 시도가 많아 막혔으면 남은 시간을 알린다(일찍 누르면 또 막히므로 올림한다). 429가 아니면 null -
-   * 호출부가 자기 실패 문구를 쓴다.
+   * 같은 네트워크에서 시도가 많아 막혔으면 다시 할 수 있는 시각을 알린다. 429가 아니면 null - 호출부가 자기 실패 문구를
+   * 쓴다.
    * 로그인한 채 쓰는 화면(비밀번호 변경·탈퇴)은 signedIn을 넘긴다 - 비밀번호 찾기는 로그아웃해야 열린다
    */
   static resolvePasswordLimitMessage(
@@ -92,7 +98,7 @@ export class ErrorUtil {
     }
 
     return error.retryAfterSeconds
-      ? texts.passwordLimitedForMinutes(Math.ceil(error.retryAfterSeconds / SECONDS_PER_MINUTE))
+      ? texts.passwordLimitedUntil(ErrorUtil.formatRetryTime(error.retryAfterSeconds))
       : texts.rateLimited;
   }
 
@@ -141,16 +147,16 @@ export class ErrorUtil {
       return texts[action].imageTooLarge(image);
     }
 
+    const when = error.retryAfterSeconds
+      ? texts.retryAfterTime(ErrorUtil.formatRetryTime(error.retryAfterSeconds))
+      : texts.retrySoon;
+
     if (error.reason === 'limitPerMinute') {
-      return texts[action].imageLimitPerMinute(
-        ErrorUtil.formatUploadRetryTime(error.retryAfterSeconds)
-      );
+      return texts[action].imageLimitPerMinute(when);
     }
 
     if (error.reason === 'limitPerHour') {
-      return texts[action].imageLimitPerHour(
-        ErrorUtil.formatUploadRetryTime(error.retryAfterSeconds)
-      );
+      return texts[action].imageLimitPerHour(when);
     }
 
     if (error.reason === 'busy') {
@@ -172,19 +178,19 @@ export class ErrorUtil {
     return null;
   }
 
-  // 안내한 때보다 일찍 누르면 또 막히므로 올림한다. 1분이 안 남았으면 10초 단위, 그보다 길면 분 단위다
-  private static formatUploadRetryTime(retryAfterSeconds: number | undefined): string {
-    const texts = TEXTS.messages.error.uploadSubmit;
+  /**
+   * 요청 한도(429)가 풀리는 시각을 "오후 4시"처럼 바꾼다. 안내는 막힌 순간의 글자 그대로 남아 있어서 남은 시간("약 23분
+   * 뒤")은 곧 틀려지지만 시각은 계속 맞는다(사용자 결정 2026-12-20).
+   * BE 한도는 모두 분 단위로 떨어지는 시각에 풀린다(RateLimitService.floorToWindow). 안내보다 일찍 누르면 또 막히므로
+   * 올림한다. 밤 12시의 "오전 12시"는 낮과 헷갈려 "자정"으로 쓴다
+   */
+  static formatRetryTime(retryAfterSeconds: number): string {
+    const retryAt = dayjs().valueOf() + retryAfterSeconds * MS_PER_SECOND;
+    const unlockAt = Math.ceil((retryAt - RETRY_TIME_TOLERANCE_MS) / MS_PER_MINUTE) * MS_PER_MINUTE;
 
-    if (!retryAfterSeconds) {
-      return texts.retrySoon;
-    }
-
-    const seconds = Math.ceil(retryAfterSeconds / 10) * 10;
-
-    return seconds < SECONDS_PER_MINUTE
-      ? texts.retryInSeconds(seconds)
-      : texts.retryInMinutes(Math.ceil(retryAfterSeconds / SECONDS_PER_MINUTE));
+    return DateUtil.formatTime(unlockAt) === '00:00'
+      ? TEXTS.messages.error.midnight
+      : DateUtil.formatKoreanTime(unlockAt);
   }
 
   /**

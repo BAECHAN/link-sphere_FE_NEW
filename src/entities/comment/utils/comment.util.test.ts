@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import {
   ApiError,
   ImageUploadError,
@@ -48,10 +48,22 @@ function rateLimitError(retryAfterSeconds: number): ApiError {
 }
 
 describe('CommentUtil.resolveSubmitError', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-20T15:37:00+09:00'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it.each([
     [new ImageUploadError('unsupportedType'), UPLOAD.imageUnsupportedType('이 이미지는')],
     [new ImageUploadError('tooLarge'), UPLOAD.register.imageTooLarge('이 이미지는')],
-    [new ImageUploadError('limitPerHour', 1380), UPLOAD.register.imageLimitPerHour('약 23분 뒤')],
+    [
+      new ImageUploadError('limitPerHour', 1380),
+      UPLOAD.register.imageLimitPerHour('오후 4시 이후에'),
+    ],
     [new ImageUploadError('busy'), UPLOAD.register.imageServerBusy],
     [new ImageUploadError('storageUnavailable'), UPLOAD.register.storageUnavailable],
     [new ImageUploadError('network'), UPLOAD.register.network],
@@ -139,13 +151,13 @@ describe('CommentUtil.resolveSubmitError', () => {
   });
 
   it.each(['create', 'reply', 'update'] as const)(
-    '횟수 한도에 걸리면(%s, 429 + Retry-After) 남은 시간을 분으로 올림해 안내한다',
+    '횟수 한도에 걸리면(%s, 429 + Retry-After) 다시 할 수 있는 시각을 안내한다',
     (mode) => {
       expect(CommentUtil.resolveSubmitError(rateLimitError(60), mode)).toBe(
-        '요청이 많아 잠시 막혔어요. 약 1분 뒤 다시 시도해주세요.'
+        '요청이 많아 잠시 막혔어요. 오후 3시 38분 이후에 다시 시도해주세요.'
       );
-      expect(CommentUtil.resolveSubmitError(rateLimitError(61), mode)).toBe(
-        '요청이 많아 잠시 막혔어요. 약 2분 뒤 다시 시도해주세요.'
+      expect(CommentUtil.resolveSubmitError(rateLimitError(1380), mode)).toBe(
+        '요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 시도해주세요.'
       );
     }
   );

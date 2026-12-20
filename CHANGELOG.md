@@ -37,6 +37,14 @@
 
   </details>
 
+- `shared` 요청 한도에 걸리면 남은 시간 대신 다시 할 수 있는 시각을 안내
+  <details><summary>배경·구현</summary>
+
+  안내는 막힌 순간에 만든 글자 그대로 떠 있어서, 10분이 지나도 "약 40분 뒤"로 보였다. 이제 글 등록, 댓글, 이미지 올리기, 비밀번호 시도가 막히면 "오후 4시 이후에 다시 시도해주세요."처럼 시각을 알린다. 1분 안에 풀리는 한도도 시각으로 통일했고, 밤 12시는 "자정"으로 쓴다(사용자 결정). 서버가 남은 시간을 주지 않으면 전처럼 "잠시 후"다. 바로 아래 댓글 한도 항목의 "약 N분 뒤"도 시각으로 바뀌었다. 계획은 [`docs/plans/2026-12-20-retry-time-as-clock-time.md`](docs/plans/2026-12-20-retry-time-as-clock-time.md).
+  (`shared/utils/error.util.ts`, `shared/config/texts.ts`, `entities/post/utils/post.util.ts`, `entities/comment/utils/comment.util.ts`, `docs/AUTH.md`, `docs/POST.md`, `docs/COMMENT.md`, [PR #798](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/798))
+
+  </details>
+
 - `comment` 댓글 횟수 한도에 걸리면 몇 분 뒤에 다시 쓸 수 있는지 안내
   <details><summary>배경·구현</summary>
 

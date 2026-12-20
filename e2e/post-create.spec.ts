@@ -289,7 +289,7 @@ test.describe('게시글 등록', () => {
     await expect(page.getByText(TEXTS.messages.error.postSubmit.urlUnresolvable)).toHaveCount(0);
   });
 
-  test('요청 한도를 넘으면 Retry-After를 분으로 바꿔 버튼 위에 안내한다', async ({ page }) => {
+  test('요청 한도를 넘으면 다시 할 수 있는 시각을 버튼 위에 안내한다', async ({ page }) => {
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.post.base),
       async (route) => {
@@ -309,8 +309,9 @@ test.describe('게시글 등록', () => {
     await page.getByLabel(/^URL/).fill(NEW_URL);
     await page.getByRole('button', { name: TEXTS.post.form.create.submit }).click();
 
+    // 정확한 시각은 단위 테스트(error.util.test.ts)가 본다
     await expect(page.getByRole('alert')).toContainText(
-      TEXTS.messages.error.postSubmit.rateLimitedIn(15)
+      /요청이 많아 잠시 막혔어요\. (자정|(오전|오후) \d+시( \d+분)?) 이후에 다시 시도해주세요\./
     );
   });
 

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { ApiError, type ApiErrorResponse } from '@/shared/types/common.type';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { TEXTS } from '@/shared/config/texts';
@@ -74,11 +74,17 @@ describe('PostUtil.resolveSubmitError', () => {
     });
   });
 
-  it('429는 Retry-After를 분으로 올림해 안내하고, 없으면 "잠시 후"로 안내한다', () => {
+  it('429는 다시 할 수 있는 시각을 안내하고, Retry-After가 없으면 "잠시 후"로 안내한다', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-20T15:45:01+09:00'));
+
     expect(PostUtil.resolveSubmitError(apiError({ status: 429 }, 899), CREATE)).toEqual({
       kind: 'form',
-      message: MESSAGES.rateLimitedIn(15),
+      message: '요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 시도해주세요.',
     });
+
+    vi.useRealTimers();
+
     expect(PostUtil.resolveSubmitError(apiError({ status: 429 }), CREATE)).toEqual({
       kind: 'form',
       message: MESSAGES.rateLimited,

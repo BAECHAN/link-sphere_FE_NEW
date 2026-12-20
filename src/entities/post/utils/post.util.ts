@@ -41,8 +41,6 @@ const URL_FIELD_MESSAGES: Partial<Record<string, string>> = {
   [SERVER_ERROR_CODE.DUPLICATE_POST]: TEXTS.messages.error.postSubmit.urlDuplicate,
 };
 
-const SECONDS_PER_MINUTE = 60;
-
 // 화면 폭이 아니라 주 입력 장치로 정한다 - usePullToRefresh.ts와 같은 이유
 const TOUCH_POINTER_QUERY = '(pointer: coarse)';
 
@@ -95,8 +93,8 @@ export class PostUtil {
       return {
         kind: 'form',
         message: error.retryAfterSeconds
-          ? TEXTS.messages.error.postSubmit.rateLimitedIn(
-              Math.ceil(error.retryAfterSeconds / SECONDS_PER_MINUTE)
+          ? TEXTS.messages.error.postSubmit.rateLimitedUntil(
+              ErrorUtil.formatRetryTime(error.retryAfterSeconds)
             )
           : TEXTS.messages.error.postSubmit.rateLimited,
       };
