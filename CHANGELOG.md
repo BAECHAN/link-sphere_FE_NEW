@@ -37,6 +37,14 @@
 
   </details>
 
+- `comment` 댓글 횟수 한도에 걸리면 몇 분 뒤에 다시 쓸 수 있는지 안내
+  <details><summary>배경·구현</summary>
+
+  서버가 댓글 쓰기를 회원당 1분 5개, 1시간 60개로 제한하기 시작했다(답글과 링크를 다시 읽는 수정도 함께 센다). 지금까지의 안내 "잠시 후 다시 시도해주세요"는 최대 한 시간을 기다려야 하는 때에 맞지 않는다. 이제 글 등록처럼 "요청이 많아 잠시 막혔어요. 약 N분 뒤 다시 시도해주세요."로 남은 시간을 보여 준다. 서버가 바빠 남은 시간을 모를 때는 전과 같다. 계획은 [`docs/plans/2026-12-20-security-hardening.md`](docs/plans/2026-12-20-security-hardening.md).
+  (`entities/comment/utils/comment.util.ts`, `shared/config/texts.ts`, `docs/COMMENT.md`, [PR #795](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/795))
+
+  </details>
+
 ### Fixed
 
 - `shared` 로그인·삭제·공개 전환이 실패하면 처리되지 않은 오류가 남던 문제

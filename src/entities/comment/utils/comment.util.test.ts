@@ -39,6 +39,14 @@ function apiError(overrides: Partial<ApiErrorResponse>): ApiError {
   });
 }
 
+function rateLimitError(retryAfterSeconds: number): ApiError {
+  const error = apiError({ status: 429, code: 'RATE_LIMIT_EXCEEDED' });
+
+  error.retryAfterSeconds = retryAfterSeconds;
+
+  return error;
+}
+
 describe('CommentUtil.resolveSubmitError', () => {
   it.each([
     [new ImageUploadError('unsupportedType'), UPLOAD.imageUnsupportedType('이 이미지는')],
@@ -129,6 +137,18 @@ describe('CommentUtil.resolveSubmitError', () => {
   ])('기존 전역 안내와 같은 원인(%s)은 같은 문구를 쓴다', (error, message) => {
     expect(CommentUtil.resolveSubmitError(error, 'create')).toBe(message);
   });
+
+  it.each(['create', 'reply', 'update'] as const)(
+    '횟수 한도에 걸리면(%s, 429 + Retry-After) 남은 시간을 분으로 올림해 안내한다',
+    (mode) => {
+      expect(CommentUtil.resolveSubmitError(rateLimitError(60), mode)).toBe(
+        '요청이 많아 잠시 막혔어요. 약 1분 뒤 다시 시도해주세요.'
+      );
+      expect(CommentUtil.resolveSubmitError(rateLimitError(61), mode)).toBe(
+        '요청이 많아 잠시 막혔어요. 약 2분 뒤 다시 시도해주세요.'
+      );
+    }
+  );
 
   it('그 외 실패는 서버 message를 노출하지 않고 일반 안내를 쓴다', () => {
     const error = apiError({ status: 500, code: SERVER_ERROR_CODE.INTERNAL_SERVER_ERROR });
