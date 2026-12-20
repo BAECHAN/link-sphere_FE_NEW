@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PasswordUtil, SignUpUtil } from '@/entities/auth/utils/auth.util';
 import { passwordValidationSchema } from '@/entities/auth/model/auth.schema';
 import { ApiError, NetworkError } from '@/shared/types/common.type';
@@ -225,6 +225,30 @@ describe('SignUpUtil.resolveSubmitError', () => {
     expect(SignUpUtil.resolveSubmitError(apiError(400, SERVER_ERROR_CODE.WEAK_PASSWORD))).toEqual({
       reason: 'weakPassword',
       message: TEXTS.validation.passwordWeak,
+    });
+  });
+
+  // BE는 같은 네트워크에서 1시간에 5번까지만 가입을 받는다
+  it('횟수 한도(429)에 걸리면 다시 할 수 있는 시각을 알린다', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-20T15:37:00+09:00'));
+
+    const error = apiError(429, 'RATE_LIMIT_EXCEEDED');
+
+    error.retryAfterSeconds = 1380;
+
+    expect(SignUpUtil.resolveSubmitError(error)).toEqual({
+      reason: 'rateLimited',
+      message: '요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 시도해주세요.',
+    });
+
+    vi.useRealTimers();
+  });
+
+  it('서버가 바빠 남은 시간을 모르는 429면 "잠시 후"로 안내한다', () => {
+    expect(SignUpUtil.resolveSubmitError(apiError(429, '429'))).toEqual({
+      reason: 'rateLimited',
+      message: TEXTS.messages.error.rateLimited,
     });
   });
 

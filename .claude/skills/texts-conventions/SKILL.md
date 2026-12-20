@@ -47,6 +47,7 @@ TEXTS
 ├── messages.success.postCreated / postUpdated / accountUpdated / linkCopied / accountDeleted / bookmarkSavedTo / ...
 ├── messages.error.defaultError / loginFailed / postDeleteFailed / linkCopyFailed / ...
 ├── messages.error.outcomeUnknown / deleteOutcomeUnknown / mailRequestOutcomeUnknown / accountCreateOutcomeUnknown / ... — 응답을 못 받아 결과를 모를 때. "~하지 못했어요"라고 단정하지 않는다(docs/FE-ARCHITECTURE.md §28)
+├── messages.error.rateLimitedUntil(time) / rateLimited — 요청 한도(429) 공용 안내. 직접 고르지 않고 `ErrorUtil.resolveRateLimitMessage`를 쓴다
 ├── messages.error.leftPageFailure.* (signUpTitle, outcomeUnknownTitle, ...) — 폼을 떠난 뒤의 실패 토스트
 ├── messages.error.postSubmit.* (urlUnresolvable, rateLimitedUntil(time), createFailed, updateFailed, ...) — 등록·수정 실패 원인 안내
 ├── messages.error.uploadSubmit.* (imageUnsupportedType(image), imageTooManyFrames(image), register.*, save.* — imageTooLarge(image), imageLimitPerMinute(when), imageLimitPerHour(when), imageServerBusy, imageCheckDelayed, storageUnavailable, network) — 이미지 업로드 단계 실패. 끝맺음을 폼 버튼(등록·저장)에 맞춰 두 벌

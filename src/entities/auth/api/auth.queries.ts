@@ -178,11 +178,12 @@ export const useRequestPasswordResetMutation = () => {
       // [다시 보내기]가 실패해도 화면은 그대로라 이 토스트가 유일한 안내다 - 닫을 때까지 남기고, 같은 id로 쌓이지 않게
       // 한다(첫 제출도 같은 mutation이라 함께, docs/FE-ARCHITECTURE.md §14). 응답을 못 받았으면 메일이 갔을 수 있다
       toast.error(
-        ErrorUtil.resolveFailureMessage(
-          error,
-          TEXTS.messages.error.passwordResetRequestFailed,
-          TEXTS.messages.error.mailRequestOutcomeUnknown
-        ),
+        ErrorUtil.resolveRateLimitMessage(error) ??
+          ErrorUtil.resolveFailureMessage(
+            error,
+            TEXTS.messages.error.passwordResetRequestFailed,
+            TEXTS.messages.error.mailRequestOutcomeUnknown
+          ),
         {
           id: 'password-reset-request-error',
           duration: Infinity,
@@ -297,11 +298,12 @@ export const useRequestEmailVerificationMutation = () => {
       // 성공해도 실패해도 배너가 그대로라 이 토스트가 유일한 안내다 - 닫을 때까지 남기고, 같은 id로 쌓이지 않게
       // 한다(docs/FE-ARCHITECTURE.md §14)
       toast.error(
-        ErrorUtil.resolveFailureMessage(
-          error,
-          TEXTS.messages.error.emailVerificationRequestFailed,
-          TEXTS.messages.error.mailRequestOutcomeUnknown
-        ),
+        ErrorUtil.resolveRateLimitMessage(error) ??
+          ErrorUtil.resolveFailureMessage(
+            error,
+            TEXTS.messages.error.emailVerificationRequestFailed,
+            TEXTS.messages.error.mailRequestOutcomeUnknown
+          ),
         {
           id: 'email-verification-request-error',
           duration: Infinity,

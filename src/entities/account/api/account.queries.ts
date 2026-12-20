@@ -52,8 +52,10 @@ function resolveAccountUpdateErrorMessage(error: unknown): string {
       return TEXTS.messages.error.nicknameDuplicate;
     }
 
-    if (error.status === 429) {
-      return TEXTS.messages.error.rateLimited;
+    const rateLimitMessage = ErrorUtil.resolveRateLimitMessage(error);
+
+    if (rateLimitMessage) {
+      return rateLimitMessage;
     }
 
     // 데모 계정처럼 프로필 수정 권한이 없는 역할(BE MemberRole)

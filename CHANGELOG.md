@@ -45,6 +45,14 @@
 
   </details>
 
+- `auth` 가입·인증 메일·비밀번호 재설정 메일이 한도에 걸리면 다시 할 수 있는 시각을 안내
+  <details><summary>배경·구현</summary>
+
+  서버는 가입을 같은 네트워크에서 1시간에 5번, 메일 요청을 같은 이메일로 1시간에 3번까지만 받는다. 한도에 걸려도 가입은 "계정 생성에 실패했어요.", 메일은 "요청 처리에 실패했어요. 잠시 후 다시 시도해주세요."라고만 해서 막힌 것인지, 언제 풀리는지 알 수 없었다. 이제 #798의 다른 안내처럼 "요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 시도해주세요."로 알린다. 가입 요청 중에 화면을 떠난 뒤 뜨는 안내도 같다. 프로필 저장과 공용 오류 토스트도 서버가 남은 시간을 주면 시각을 보여 주도록 맞췄다. 지금은 두 곳에 남은 시간을 주는 서버 한도가 없어 화면은 그대로다.
+  (`shared/utils/error.util.ts`, `shared/config/texts.ts`, `shared/lib/react-query/config/error-toast.ts`, `entities/auth/utils/auth.util.ts`, `entities/auth/api/auth.queries.ts`, `entities/account/api/account.queries.ts`, `features/auth/signup/hooks/useSignUp.ts`, `docs/AUTH.md`, `docs/FE-ARCHITECTURE.md`, `docs/UNSAVED-CHANGES-GUARD.md`, [PR #802](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/802))
+
+  </details>
+
 - `comment` 댓글 횟수 한도에 걸리면 몇 분 뒤에 다시 쓸 수 있는지 안내
   <details><summary>배경·구현</summary>
 

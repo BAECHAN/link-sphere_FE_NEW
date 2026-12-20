@@ -57,6 +57,22 @@ export class ErrorUtil {
   }
 
   /**
+   * 요청 한도(429)의 안내를 고른다. 서버가 남은 시간을 주면 다시 할 수 있는 시각을, 안 주면(동시 실행 포화) "잠시 후"를
+   * 알린다. 429가 아니면 null - 호출부가 자기 실패 문구를 쓴다
+   */
+  static resolveRateLimitMessage(error: unknown): string | null {
+    if (!(error instanceof ApiError) || error.status !== 429) {
+      return null;
+    }
+
+    const texts = TEXTS.messages.error;
+
+    return error.retryAfterSeconds
+      ? texts.rateLimitedUntil(ErrorUtil.formatRetryTime(error.retryAfterSeconds))
+      : texts.rateLimited;
+  }
+
+  /**
    * 비밀번호가 틀린 실패의 안내를 고른다 - 잠기기 전에 알 수 있게 몇 번째인지 함께 알린다. 잠기지 않는 데모 계정은 BE가
    * 횟수를 주지 않는다. 로그인한 채 쓰는 화면(비밀번호 변경·탈퇴)은 signedIn을 넘긴다 - 로그인과 따로 센다
    */

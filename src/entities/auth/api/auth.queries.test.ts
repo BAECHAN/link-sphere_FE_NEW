@@ -588,4 +588,47 @@ describe('메일 다시 보내기 실패 토스트', () => {
       { id: 'email-verification-request-error', duration: Infinity }
     );
   });
+
+  // BE는 같은 이메일로 1시간에 3번까지만 보낸다
+  it.each([
+    {
+      name: '비밀번호 재설정 메일 요청',
+      useMailMutation: useRequestPasswordResetMutation,
+      endpoint: API_ENDPOINTS.auth.passwordResetRequest,
+      id: 'password-reset-request-error',
+    },
+    {
+      name: '인증 메일 다시 보내기',
+      useMailMutation: useRequestEmailVerificationMutation,
+      endpoint: API_ENDPOINTS.auth.emailVerificationRequest,
+      id: 'email-verification-request-error',
+    },
+  ])(
+    '$name가 횟수 한도(429)에 걸리면 다시 할 수 있는 시각을 안내한다',
+    async ({ useMailMutation, endpoint, id }) => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-12-20T15:37:00+09:00'));
+      server.use(
+        http.post(url(endpoint), () =>
+          HttpResponse.json(
+            { status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'too many', timestamp: '' },
+            { status: 429, headers: { 'Retry-After': '1380' } }
+          )
+        )
+      );
+
+      const { result } = renderHook(() => useMailMutation(), { wrapper: Wrapper });
+
+      act(() => {
+        result.current.mutate({ email: 'user@example.com' });
+      });
+
+      await waitFor(() => expect(result.current.isError).toBe(true));
+      expect(mockToastError).toHaveBeenCalledTimes(1);
+      expect(mockToastError).toHaveBeenCalledWith(
+        '요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 시도해주세요.',
+        { id, duration: Infinity }
+      );
+    }
+  );
 });

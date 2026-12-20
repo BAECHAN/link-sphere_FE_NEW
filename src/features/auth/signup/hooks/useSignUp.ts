@@ -62,6 +62,7 @@ function showSignUpFailedAfterLeaving(
   const descriptionByReason = {
     duplicateNickname: leftPageFailure.signUpDuplicateNickname,
     weakPassword: message,
+    rateLimited: message,
     outcomeUnknown: message,
     failed: leftPageFailure.retryLater,
   };
