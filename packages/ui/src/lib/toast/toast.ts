@@ -1,4 +1,5 @@
 import { toast as sonnerToast, type ExternalToast } from 'sonner';
+import { splitSentences } from '@baechan/ui/lib/text/sentence';
 import {
   INLINE_ACTION_CLASS_NAMES,
   resolveActionLayout,
@@ -64,12 +65,10 @@ const at = (
 };
 
 // 토스트 폭(sonner 기본 356px)에 한 줄 30자 남짓이라 두 문장 문구는 뒷문장 중간에서 줄이 넘어간다.
-// 문장 끝(한글 바로 뒤 . ? !) 다음 공백을 줄바꿈으로 바꿔 문장 끝에서만 줄이 바뀌게 한다 — sonner.tsx의
-// title `whitespace-pre-line`이 있어야 줄바꿈으로 보인다. 한글 뒤로 좁힌 건 닉네임 안내의 "_ . -"·소수점·
-// URL을 건드리지 않으려고, lookbehind 대신 캡처 그룹을 쓴 건 빌드 타깃 safari14가 lookbehind를 지원하지
-// 않아서다(Safari 16.4부터, https://caniuse.com/js-regexp-lookbehind).
+// 문장 사이를 줄바꿈으로 이어 문장 끝에서만 줄이 바뀌게 한다 — sonner.tsx의 title `whitespace-pre-line`이
+// 있어야 줄바꿈으로 보인다. 문장 끝 판정은 lib/text/sentence.ts 한 곳에 있다.
 const breakSentences = (message: ToastMessage): ToastMessage =>
-  typeof message === 'string' ? message.replace(/([가-힣][.?!])\s+/g, '$1\n') : message;
+  typeof message === 'string' ? splitSentences(message).join('\n') : message;
 
 // 줄바꿈을 거친 문구로 배치를 정한다(두 문장 문구는 여기서 두 줄이 된다)
 const build = (

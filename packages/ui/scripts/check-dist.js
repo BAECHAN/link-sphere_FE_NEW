@@ -108,7 +108,7 @@ for (const [subpath, target] of Object.entries(manifest.exports)) {
 //    한 번 연 경로는 주 버전을 올려야 닫을 수 있어, 새 보조 함수나 레시피가 저절로 열리지 않게 여는 것만 적는다
 const CLOSED_SUBPATHS = ['./recipes/*'];
 const OPENED_FILES = {
-  './lib/*': ['toast/toast', 'tailwind/utils', 'types/select-option'],
+  './lib/*': ['toast/toast', 'tailwind/utils', 'types/select-option', 'text/sentence'],
 };
 
 /** 개발용 조건을 빼고, 폴더를 통째로 열지 않는 경로면 `*` 자리에 파일 이름을 넣는다 */

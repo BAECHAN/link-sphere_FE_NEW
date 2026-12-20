@@ -1380,11 +1380,17 @@ Sonner를 직접 import하지 않는다 — ESLint `custom-import/no-sonner-toas
 막는다. 항상 래퍼 `@baechan/ui/lib/toast/toast`의 `toast`를 사용한다 (성공/액션 확인은
 하단, 오류/경고는 상단으로 위치를 분리해서 정책을 캡슐화하고 있다).
 
-래퍼는 문자열 메시지의 문장 끝(한글 바로 뒤 `.` `?` `!`) 다음 공백을 줄바꿈으로 바꾸고, `Toaster`
+래퍼는 문자열 메시지를 문장으로 나눠 문장 사이를 줄바꿈으로 잇고, `Toaster`
 (`packages/ui/src/atoms/sonner.tsx`)의 제목 `whitespace-pre-line`이 그 줄바꿈을 보여준다 — 토스트 폭(356px)이
 좁아 두 문장 문구가 뒷문장 중간에서 줄이 넘어가던 것을 문장 끝에서만 바뀌게 한다. 그래서 문구에 `\n`을
-직접 넣지 않는다. `description`과 ReactNode 메시지는 변환하지 않는다. 같은 파일의 `style={{ fontFamily: 'inherit' }}`는
+직접 넣지 않는다. `description`과 ReactNode 메시지는 변환하지 않는다. `sonner.tsx`의 `style={{ fontFamily: 'inherit' }}`는
 sonner CSS가 layer 밖에서 지정한 시스템 글꼴을 덮어 Pretendard를 물려받게 한다.
+
+문장 끝 판정(한글 바로 뒤 `.` `?` `!` 다음 공백)은 `packages/ui/src/lib/text/sentence.ts`의 `splitSentences` 한 곳에 있다.
+확인창(`packages/ui/src/elements/dialog/alert-dialog/GlobalAlertDialogs.tsx`)과 안내 토스트 설명(`src/shared/lib/toast/NoticeToast.tsx`)도
+같은 함수로 문장을 나눈다 — 자리마다 정규식을 따로 두지 않는다(2026-12-20, 그 전에는 세 곳의 판정이 서로 달랐다.
+[계획](./plans/2026-12-20-sentence-wrap-unify.md)). 한글로 끝나지 않는 문장(숫자·영문·괄호로 끝난 문장) 뒤에서는 나누지 않는다 —
+닉네임 안내의 `_ . -` 같은 기호 나열을 문장 끝으로 잘못 보지 않으려고 좁힌 대가다.
 
 - **에러**: 전역 에러 핸들러가 자동으로 트리거
 - **성공**: `meta.successMessage` 추가 시 자동 트리거

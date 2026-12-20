@@ -21,6 +21,14 @@
 
 ### Changed
 
+- `shared` 토스트·안내 토스트·확인 창의 문장 끝 판정을 함수 하나로 모음
+  <details><summary>배경·구현</summary>
+
+  여러 문장 문구를 문장 끝에서 줄바꿈하는 처리가 토스트 제목, 안내 토스트 설명, 확인 창 세 군데에 따로 있었고 문장 끝을 보는 규칙이 서로 달랐다(느낌표와 한글 뒤 조건은 토스트만, 물음표는 토스트와 확인 창만 봤다). 폼 안 오류 상자에도 같은 처리를 넣기에 앞서 규칙을 `splitSentences` 한 곳으로 모았다. 줄을 바꾸는 방식은 세 자리 모두 그대로다. 확인 창은 이제 느낌표로 끝난 문장 뒤에서도, 안내 토스트는 물음표·느낌표로 끝난 문장 뒤에서도 줄이 바뀐다. 두 자리 모두 한글 바로 뒤가 아닌 마침표·물음표(닉네임 안내의 `_ . -`, 숫자·영문·괄호로 끝난 문장) 뒤에서는 바뀌지 않는다. 지금 화면 문구 가운데 줄바꿈이 달라지는 것은 찾지 못했다(서버가 보내는 문구는 훑지 못했다). 공용 UI 패키지에서는 확인 창의 줄바꿈 자리가 달라질 수 있어 changeset을 주 버전으로 적었고, 이 계획의 줄바꿈 변경은 마지막 단계 뒤 2.0.0으로 모아 낸다(`docs/DECISIONS.md` 2026-12-20). 새 함수는 `@baechan/ui/lib/text/sentence` 경로로 패키지 밖에 열었다. 계획은 `docs/plans/2026-12-20-sentence-wrap-unify.md`의 Phase 1이다.
+  (`packages/ui/src/lib/text/sentence.ts`, `packages/ui/package.json`, `packages/ui/src/lib/toast/toast.ts`, `packages/ui/src/elements/dialog/alert-dialog/GlobalAlertDialogs.tsx`, `shared/lib/toast/NoticeToast.tsx`, [PR #801](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/801))
+
+  </details>
+
 - `bookmark` 새 폴더 만들기가 검색어를 채운 입력칸을 열고 전용 버튼은 뺌
   <details><summary>배경·구현</summary>
 

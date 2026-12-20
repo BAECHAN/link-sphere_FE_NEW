@@ -13,7 +13,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json",
-    "check-pack": "node scripts/check-dist.js && pnpm pack --out node_modules/.tmp/baechan-ui.tgz && publint run node_modules/.tmp/baechan-ui.tgz --strict && attw node_modules/.tmp/baechan-ui.tgz --profile esm-only --exclude-entrypoints styles.css --include-entrypoints atoms/button elements/form/FormInput layouts/AuthLayout lib/toast/toast lib/tailwind/utils lib/types/select-option",
+    "check-pack": "node scripts/check-dist.js && pnpm pack --out node_modules/.tmp/baechan-ui.tgz && publint run node_modules/.tmp/baechan-ui.tgz --strict && attw node_modules/.tmp/baechan-ui.tgz --profile esm-only --exclude-entrypoints styles.css --include-entrypoints atoms/button elements/form/FormInput layouts/AuthLayout lib/toast/toast lib/tailwind/utils lib/types/select-option lib/text/sentence",
     "type-check": "tsc --noEmit",
     "tokens:build": "node scripts/build-tokens.js"
   },
@@ -110,6 +110,10 @@
       "./lib/types/select-option": {
         "types": "./dist/lib/types/select-option.d.ts",
         "default": "./dist/lib/types/select-option.js"
+      },
+      "./lib/text/sentence": {
+        "types": "./dist/lib/text/sentence.d.ts",
+        "default": "./dist/lib/text/sentence.js"
       },
       "./texts/UiTextsProvider": {
         "types": "./dist/texts/UiTextsProvider.d.ts",

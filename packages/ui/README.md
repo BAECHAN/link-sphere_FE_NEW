@@ -103,6 +103,7 @@ export function SaveButton() {
 | `@baechan/ui/lib/toast/toast`         | 토스트를 띄우는 함수 `toast`                      |
 | `@baechan/ui/lib/tailwind/utils`      | 클래스를 합치는 함수 `cn`                         |
 | `@baechan/ui/lib/types/select-option` | 선택지의 타입 `SelectOptionType`                  |
+| `@baechan/ui/lib/text/sentence`       | 문구를 문장으로 나누는 함수 `splitSentences`      |
 | `@baechan/ui/texts/*`                 | 부품이 스스로 보여 주는 글자의 묶음과 Provider    |
 | `@baechan/ui/tokens`                  | 토큰 이름과 값                                    |
 | `@baechan/ui/styles.css`              | 토큰과 애니메이션 CSS                             |
