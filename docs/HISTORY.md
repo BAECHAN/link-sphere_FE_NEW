@@ -1,3 +1,6 @@
+### 2026-12-20 (BE)
+- 멤버 데이터 삭제 기능을 명확하게 표현하기 위해 메서드 명을 `forgetMember`에서 `clearMember`로 리팩토링 ([#295](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/295))
+
 ### 2026-12-20 (FE)
 - 문장 끝 판정 로직을 공통 함수로 추상화하여 코드 재사용성 및 유지보수성 향상
 
