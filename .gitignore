@@ -58,3 +58,5 @@ blob-report/
 
 # === Claude Code 브라우저 검증 녹화본 ===
 .claude/browser-artifacts/
+# Playwright MCP가 이름 없이 저장하는 화면 기록·콘솔 로그. 폴더 안에 자체 .gitignore가 생기지만 Prettier는 루트 .gitignore만 읽는다
+.playwright-mcp/

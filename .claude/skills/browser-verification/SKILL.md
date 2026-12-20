@@ -15,7 +15,7 @@ when_to_use: 커밋하기 전 UI 동작이 바뀐 것을 브라우저로 직접 
 ## 설정
 
 레포 루트 `.mcp.json`이 `--caps=devtools --headless --ignore-https-errors
---viewport-size=1280x800 --output-dir=.claude/browser-artifacts`로 Playwright MCP
+--viewport-size=1280x800`로 Playwright MCP
 서버를 띄운다. `--caps=devtools`가 `browser_start_video`류 도구를 연다. `--headless`라서
 별도 Chrome 창이 뜨지 않는다 — 대신 녹화가 끝난 뒤 파일을 열어서 보여준다("브라우저
 창이 따로 뜨면 정신없다"는 피드백에 따른 선택, 2026-09-10). `--ignore-https-errors`는
@@ -23,6 +23,17 @@ dev 서버가 mkcert 자체서명 HTTPS(`https://localhost:31119`)라서 필요�
 1280x800 데스크톱 고정이다** — 모바일 전용 UI(`BottomTabBar`, `CommentComposer`의 하단 바 등)를
 검증할 때는 녹화 전에 `browser_resize`로 먼저 모바일 크기로 바꾼다, 안 그러면 데스크톱
 화면으로 녹화해놓고 "검증 완료"로 오판하게 된다.
+
+파일이 저장되는 곳은 이름을 주었는지에 따라 다르다. 둘 다 지금 작업 중인 워크트리 안이라 워크트리를 지우면 함께
+지워진다.
+
+| 파일                                                        | 저장되는 곳                              |
+| ----------------------------------------------------------- | ---------------------------------------- |
+| `filename`을 준 영상·스크린샷                               | 워크트리 루트 기준 상대경로              |
+| 이름 없이 생기는 것(페이지 스냅샷 `.yml`, 콘솔 로그 `.log`) | 워크트리 루트의 `.playwright-mcp/`(자동) |
+
+`--output-dir`를 상대경로로 다시 넣지 않는다. MCP 서버는 세션을 시작한 메인 체크아웃에서 뜨므로, 워크트리로 옮긴 뒤에도
+이름 없는 파일이 메인에 쌓인다(2026-12-20, 메인에 파일 970개·61MB가 남아 있어 발견했다. `@playwright/mcp` 0.0.88에서 재현).
 
 ## 언제 녹화하는가
 
@@ -56,7 +67,7 @@ README가 수동 QA용 테스트 계정 대신 데모 계정을 싣게 됐다). 
 1. `pnpm dev`가 안 떠 있으면 먼저 기동 (`https://localhost:31119`, mkcert HTTPS)
 2. `browser_video_show_actions` — 클릭·입력 지점에 오버레이 표시 켜기
 3. `browser_start_video` — 파일명 `verify-<YYYY-MM-DD>-<slug>.webm`,
-   `--output-dir`(`.claude/browser-artifacts/`) 기준 상대경로로 지정
+   폴더까지 붙여 `.claude/browser-artifacts/verify-….webm`으로 지정(이름만 주면 워크트리 루트에 생긴다)
 4. 확인할 흐름을 실제로 조작. 단계가 바뀔 때마다 `browser_video_chapter`로 구간 표시
    (예: "1. 로그인", "2. 게시글 작성", "3. 결과 확인")
    - **여러 항목(결정/버그)을 한 번에 검증할 때는, 사용자에게 제시했던 항목 번호·순서
@@ -173,7 +184,7 @@ ffmpeg -loglevel error -y -sseof -1 -i <영상>.webm -frames:v 1 <영상>-last.p
 
 - `.claude/browser-artifacts/`는 `.gitignore`에 있다 — 레포에 커밋하지 않는다
 - **녹화·스크린샷을 `.claude/browser-artifacts/` 밖으로 옮기지 않는다** — 스크래치패드나
-  `/tmp` 등으로 옮기는 것도 포함. 여기가 이미 gitignore·`--output-dir`로 정해둔 정위치다
+  `/tmp` 등으로 옮기는 것도 포함. 여기가 이미 gitignore로 정해둔 정위치다
   (2026-09-11, 이 규칙이 없어 세션이 결과물을 스크래치패드로 옮겼다가 사용자에게
   "왜 로컬로 보내냐, 원래 워크트리에서 관리하지 않았냐"는 지적을 받았다). 사용자에게
   보여줄 때는 위 "다 만든 뒤"처럼 같은 폴더 안에서 짧은 이름으로 복사해 에디터로 연다
