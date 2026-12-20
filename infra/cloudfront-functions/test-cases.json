@@ -7,7 +7,14 @@
         "uri": "/404.html",
         "expect": {
           "statusCode": 404,
-          "headers": { "cross-origin-embedder-policy": "credentialless" },
+          "headers": {
+            "cross-origin-embedder-policy": "credentialless",
+            "x-frame-options": "DENY",
+            "content-security-policy": "frame-ancestors 'none'",
+            "strict-transport-security": "max-age=31536000; includeSubDomains",
+            "referrer-policy": "strict-origin-when-cross-origin",
+            "x-content-type-options": "nosniff"
+          },
           "absentHeaders": ["vary"]
         }
       },
@@ -15,24 +22,59 @@
         "uri": "/index.html",
         "expect": {
           "statusCode": 200,
-          "headers": { "cross-origin-embedder-policy": "credentialless" },
+          "headers": {
+            "cross-origin-embedder-policy": "credentialless",
+            "x-frame-options": "DENY",
+            "content-security-policy": "frame-ancestors 'none'",
+            "strict-transport-security": "max-age=31536000; includeSubDomains",
+            "referrer-policy": "strict-origin-when-cross-origin",
+            "x-content-type-options": "nosniff"
+          },
           "absentHeaders": ["vary"]
         }
       },
       {
         "uri": "/assets/js/index-abc.js.br",
-        "expect": { "statusCode": 200, "headers": { "vary": "Accept-Encoding" } }
+        "expect": {
+          "statusCode": 200,
+          "headers": { "vary": "Accept-Encoding", "x-content-type-options": "nosniff" },
+          "absentHeaders": [
+            "cross-origin-embedder-policy",
+            "x-frame-options",
+            "content-security-policy",
+            "strict-transport-security",
+            "referrer-policy"
+          ]
+        }
       },
       {
         "uri": "/assets/css/index-abc.css.br",
         "responseHeaders": { "vary": "Origin" },
-        "expect": { "statusCode": 200, "headers": { "vary": "Origin, Accept-Encoding" } }
+        "expect": {
+          "statusCode": 200,
+          "headers": { "vary": "Origin, Accept-Encoding", "x-content-type-options": "nosniff" },
+          "absentHeaders": [
+            "cross-origin-embedder-policy",
+            "x-frame-options",
+            "content-security-policy",
+            "strict-transport-security",
+            "referrer-policy"
+          ]
+        }
       },
       {
         "uri": "/assets/js/index-abc.js",
         "expect": {
           "statusCode": 200,
-          "absentHeaders": ["vary", "cross-origin-embedder-policy"]
+          "headers": { "x-content-type-options": "nosniff" },
+          "absentHeaders": [
+            "vary",
+            "cross-origin-embedder-policy",
+            "x-frame-options",
+            "content-security-policy",
+            "strict-transport-security",
+            "referrer-policy"
+          ]
         }
       }
     ]

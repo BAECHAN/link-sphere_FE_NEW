@@ -1,4 +1,4 @@
-// SPA의 없는 경로에 진짜 404 상태를 주고, 앱 HTML 응답에 COEP 헤더를 붙인다. CloudFront 배포(E1ZZPXFS3GSVZ6)의
+// SPA의 없는 경로에 진짜 404 상태를 주고, 응답에 보안 헤더와 COEP 헤더를 붙인다. CloudFront 배포(E1ZZPXFS3GSVZ6)의
 // **기본(S3) 비헤이비어 viewer-response에만** 연결한다 — /api/* 비헤이비어에는 연결하지 않는다.
 //
 // viewer-request 함수(spa-fallback.js)가 앱 라우트가 아닌 경로를 /404.html(index.html 사본)로
@@ -14,6 +14,11 @@
 // 원인이었다(2026-10-26, docs/PERFORMANCE.md "Best Practices 77점 사례"). credentialless는 no-cors 교차 출처
 // 요청에서 쿠키를 빼고 응답 쿠키도 무시한다(https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy).
 // 문서 응답에만 의미가 있는 헤더라 정적 파일(서비스 워커 스크립트 포함)·/storybook에는 붙이지 않는다.
+//
+// 같은 앱 HTML에 보안 헤더도 붙인다. CloudFront Free 요금제는 Response Headers Policy를 못 써서 여기서 붙인다
+// (docs/DEPLOY.md "CloudFront 응답 헤더 정책"). X-Frame-Options와 frame-ancestors는 다른 사이트가 우리 화면을 iframe으로
+// 띄우지 못하게 한다. 나머지 CSP는 scripts/inject-csp.js의 meta 태그가 정본이라 여기에는 meta로 못 넣는 frame-ancestors만
+// 둔다. HSTS 값은 BE 응답(/api/*)과 같다. nosniff는 스크립트·스타일을 선언한 형식으로만 읽게 하는 헤더라 모든 응답에 붙인다.
 //
 // 사전 압축 사본(/assets/의 .js.br·.css.br, spa-fallback.js가 br을 받는 요청을 여기로 보낸다) 응답에는
 // Vary: Accept-Encoding을 붙인다. 브라우저가 보는 주소는 .br이 없는 원래 주소라, 이 헤더가 없으면 중간 캐시가
@@ -33,8 +38,16 @@ function handler(event) {
     response.statusDescription = 'Not Found';
   }
 
+  response.headers['x-content-type-options'] = { value: 'nosniff' };
+
   if (uri === '/index.html' || uri === '/404.html') {
     response.headers['cross-origin-embedder-policy'] = { value: 'credentialless' };
+    response.headers['x-frame-options'] = { value: 'DENY' };
+    response.headers['content-security-policy'] = { value: "frame-ancestors 'none'" };
+    response.headers['strict-transport-security'] = {
+      value: 'max-age=31536000; includeSubDomains',
+    };
+    response.headers['referrer-policy'] = { value: 'strict-origin-when-cross-origin' };
   }
 
   if (PRECOMPRESSED_COPY.test(uri)) {

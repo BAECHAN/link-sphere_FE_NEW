@@ -4,9 +4,10 @@
 
 ## 구현 결과
 
-> #795 · 2026-12-20 대조 · 이탈 0 · 미구현 0 — Phase 3(PR 3) 기준이고 Phase 4(PR 4)는 시작 전. Phase 1·2(BE #287·#289)의 결과는 BE 저장소의 같은 계획 파일에 있다. 판정 근거(파일:줄)는 PR 본문 "계획 대비 구현"
+> #795·#797 · 2026-12-20 대조 · 이탈 0 · 미구현 0 — Phase 3(PR 3)·Phase 4(PR 4) 기준이다. Phase 1·2(BE #287·#289)의 결과는 BE 저장소의 같은 계획 파일에 있다. 판정 근거(파일:줄)는 PR 본문 "계획 대비 구현"
 
 - PR 3, 계획에 없던 변경(보강): 문서 동기화 — `texts-conventions` skill의 문구 키 목록, `docs/COMMENT.md`의 "마지막 검토" 줄과 업로드 한도 설명의 범위, `docs/ONBOARDING.md` 댓글 행의 BE 문서 링크
+- PR 4, 계획에 없던 변경(보강): 문서 동기화 — `docs/SERVICE-GLOSSARY.md`의 "마지막 검토" 줄, `docs/DEPLOY.md` 응답 헤더 정책 예시의 `FrameOptions`
 
 <!-- plan-result:end -->
 

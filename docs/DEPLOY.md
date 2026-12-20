@@ -904,10 +904,10 @@ Route 53 레코드나 ACM 인증서는 그대로 둬도 무해하다(그냥 안 
 기본(S3) 비헤이비어에 CloudFront Function 두 개가 붙는다. 소스는 이 저장소의
 [`infra/cloudfront-functions/`](../infra/cloudfront-functions/)에 있다.
 
-| Function                   | 이벤트          | 하는 일                                                                                                                                                                                                                                                                                                                       | 소스                                                               |
-| -------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `link-sphere-spa-fallback` | viewer-request  | 앱 라우트 → `/index.html`, 앱 라우트가 아닌 확장자 없는 경로 → `/404.html`, 정적 파일은 통과. 단 `/assets/`의 `.js`·`.css`는 br을 받는 요청이면 주소 끝에 `.br`을 붙임(아래 "사전 brotli 압축"). 링크 미리보기 봇이 글 상세(`/post/<UUID>`)를 GET하면 오리진을 BE로 바꾸고 `/api/og/post/<UUID>`로(아래 "메신저 미리보기 봇") | [`spa-fallback.js`](../infra/cloudfront-functions/spa-fallback.js) |
-| `link-sphere-spa-status`   | viewer-response | `/404.html` 응답의 상태를 404로 바꿈(본문은 그대로라 화면은 앱의 404 페이지). `/index.html`·`/404.html` 응답에 `Cross-Origin-Embedder-Policy: credentialless`를 붙여 외부 썸네일 요청에서 쿠키를 뺌(`docs/PERFORMANCE.md` "Best Practices 77점 사례"). `/assets/`의 `.br` 사본 응답에 `Vary: Accept-Encoding`을 붙임          | [`spa-status.js`](../infra/cloudfront-functions/spa-status.js)     |
+| Function                   | 이벤트          | 하는 일                                                                                                                                                                                                                                                                                                                                                                                                                                     | 소스                                                               |
+| -------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `link-sphere-spa-fallback` | viewer-request  | 앱 라우트 → `/index.html`, 앱 라우트가 아닌 확장자 없는 경로 → `/404.html`, 정적 파일은 통과. 단 `/assets/`의 `.js`·`.css`는 br을 받는 요청이면 주소 끝에 `.br`을 붙임(아래 "사전 brotli 압축"). 링크 미리보기 봇이 글 상세(`/post/<UUID>`)를 GET하면 오리진을 BE로 바꾸고 `/api/og/post/<UUID>`로(아래 "메신저 미리보기 봇")                                                                                                               | [`spa-fallback.js`](../infra/cloudfront-functions/spa-fallback.js) |
+| `link-sphere-spa-status`   | viewer-response | `/404.html` 응답의 상태를 404로 바꿈(본문은 그대로라 화면은 앱의 404 페이지). `/index.html`·`/404.html` 응답에 `Cross-Origin-Embedder-Policy: credentialless`를 붙여 외부 썸네일 요청에서 쿠키를 뺌(`docs/PERFORMANCE.md` "Best Practices 77점 사례"). 같은 응답에 보안 헤더 네 개를, 모든 응답에 `X-Content-Type-Options: nosniff`를 붙임(아래 "CloudFront 응답 헤더 정책"). `/assets/`의 `.br` 사본 응답에 `Vary: Accept-Encoding`을 붙임 | [`spa-status.js`](../infra/cloudfront-functions/spa-status.js)     |
 
 `/404.html`은 `deploy.yml`이 매 배포마다 `dist/index.html`을 복사해 올리는 사본이다. `index.html`과 같은
 `no-cache` 캐시 정책을 쓰고, 배포 검증 단계 4번이 entry 청크가 같은지 확인한다. 경로별 최종 응답은 아래
@@ -1185,7 +1185,23 @@ waf_check "$BODY"
 
 **바꾼 뒤**: 규칙을 바꿨으면 `pnpm check:cloudfront --write`로 스냅샷을 갱신해 같은 PR로 커밋한다(위 "CloudFront 설정 스냅샷과 차이 검사").
 
-## CloudFront 응답 헤더 정책 (적용 시도함 — Free 요금제 제약으로 미적용, 2026-09-29)
+## CloudFront 응답 헤더 정책 (Free 요금제 제약으로 미적용 — 보안 헤더는 Function이 붙임)
+
+**지금(2026-12-20부터)은 viewer-response Function
+[`link-sphere-spa-status`](../infra/cloudfront-functions/spa-status.js)가 보안 헤더를 붙인다.** 코드라서 git에 남고
+`deploy.yml`이 배포한다(위 "CloudFront Function").
+
+| 헤더                                                                       | 붙는 응답                          | 하는 일                                                                                                                                                                                                                                  |
+| -------------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'` | 앱 HTML(`/index.html`·`/404.html`) | 다른 사이트가 우리 화면을 iframe으로 띄우지 못하게 한다(클릭재킹). 값은 [OWASP 안내](https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html)를 따랐다. 우리 화면을 iframe에 넣어야 하면 그 주소만 허용한다 |
+| `Strict-Transport-Security: max-age=31536000; includeSubDomains`           | 앱 HTML                            | 브라우저가 1년 동안 HTTPS로만 접속한다. 값은 BE 응답(`/api/*`)과 같다. 되돌리기 어려운 `preload`는 넣지 않았다                                                                                                                           |
+| `Referrer-Policy: strict-origin-when-cross-origin`                         | 앱 HTML                            | 다른 사이트로 나갈 때 주소의 경로를 빼고 도메인만 보낸다(브라우저 기본값을 명시)                                                                                                                                                         |
+| `X-Content-Type-Options: nosniff`                                          | 이 Function을 지나는 모든 응답     | 스크립트·스타일을 선언한 형식으로만 읽는다. 새 종류의 파일을 올릴 때 `Content-Type`이 틀리면 브라우저가 막을 수 있다                                                                                                                     |
+
+오리진이 400 이상을 주면 Function이 실행되지 않아, 없는 정적 파일의 S3 403에는 이 헤더가 없다. HTML의 나머지 CSP는 아래처럼
+meta 태그가 맡는다.
+
+아래는 Response Headers Policy를 쓰려다 막힌 2026-09-29의 기록과, 요금제를 올렸을 때의 절차다.
 
 인증 시스템 전면 강화 계획(`docs/plans/2026-09-29-oac-lockdown.md` FE Phase 6)에서
 `index.html`에 CSP를 `<meta http-equiv="Content-Security-Policy">` 태그로
@@ -1217,7 +1233,7 @@ Custom response headers policy
   적용하면 이 절을 갱신한다.
 - **Free 요금제에서 응답 헤더를 붙이는 선례는 따로 있다** — 2026-10-26부터 viewer-response Function
   `link-sphere-spa-status`(위 "CloudFront Function" 절)가 앱 HTML 응답에 `Cross-Origin-Embedder-Policy`를
-  붙인다. HSTS 등 이 절의 헤더를 같은 방식으로 붙일 수 있는지는 확인하지 않았다.
+  붙인다. 이 절의 헤더도 2026-12-20부터 같은 방식으로 붙인다(위 표).
 - **meta 태그의 CSP와 중복·충돌 주의**: 브라우저는 meta 태그 CSP와 HTTP 헤더 CSP가
   둘 다 있으면 **더 엄격한 쪽으로 합집합이 아니라 각각 독립적으로 적용**한다(정책이
   여러 개면 전부 통과해야 함) — 그래서 나중에 요금제를 올려 이 절차를 실행할 때도
@@ -1226,6 +1242,9 @@ Custom response headers policy
   않도록).
 
 ### 적용 절차 (Pro 플랜 이상으로 올리면 이대로 실행)
+
+정책을 연결하면 같은 PR에서 `spa-status.js`의 보안 헤더 줄과 `test-cases.json`의 기대값을 함께 뺀다. 같은 헤더를 두 곳에서
+관리하지 않기 위해서다. 아래 예시의 HSTS 기간(2년)은 지금 값(1년)과 다르니 맞춰서 쓴다.
 
 ```bash
 # 1. Response Headers Policy 생성 — HSTS·X-Content-Type-Options·Referrer-Policy는
@@ -1242,6 +1261,7 @@ aws cloudfront create-response-headers-policy --response-headers-policy-config '
       "AccessControlMaxAgeSec": 63072000
     },
     "ContentTypeOptions": { "Override": true },
+    "FrameOptions": { "Override": true, "FrameOption": "DENY" },
     "ReferrerPolicy": { "Override": true, "ReferrerPolicy": "strict-origin-when-cross-origin" },
     "ContentSecurityPolicy": { "Override": true, "ContentSecurityPolicy": "frame-ancestors '\''none'\''" }
   }
