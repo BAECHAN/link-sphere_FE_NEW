@@ -741,6 +741,8 @@ export const TEXTS = {
       commentSubmit: {
         outcomeUnknown:
           '응답이 늦어 등록됐는지 확인하지 못했어요. 목록을 새로 불러왔으니 먼저 확인해주세요.',
+        rateLimitedIn: (minutes: number) =>
+          `요청이 많아 잠시 막혔어요. 약 ${minutes}분 뒤 다시 시도해주세요.`,
         duplicate: '같은 내용을 방금 등록했어요. 목록을 새로 불러왔으니 확인해주세요.',
         postDeleted: '이 글이 삭제돼 댓글을 달 수 없어요.',
         parentDeleted: '답글을 달 댓글이 삭제됐어요.',
