@@ -1,3 +1,8 @@
+### 2026-12-20 (BE)
+- Lambda 배포 최적화 및 불필요한 클래스 제거
+로그:
+- build(lambda): 배포 JAR에서 쓰지 않는 버전별 클래스를 뺌 ([#285](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/285))
+
 ### 2026-12-19 (FE)
 - 확인 이슈 검사 로직 개선: "모두 통과" 상태가 정상적으로 통과 처리되도록 수정 ([#794](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/794))
 
