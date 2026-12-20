@@ -70,7 +70,7 @@ const otherAuthorPost: Post = {
   author: { id: mockOtherAccount.id, nickname: mockOtherAccount.nickname, image: undefined },
 };
 
-const comments: Comment[] = [
+const commentList: Comment[] = [
   {
     ...mockComment,
     content: 'See [the guide](https://example.com/guide) and `code`',
@@ -116,7 +116,7 @@ async function mockPageApis(page: Page) {
   );
   await mockCategoryOptions(page);
   await mockRecordPostView(page);
-  await mockComments(page, comments);
+  await mockComments(page, commentList);
   await mockBookmarkFolderList(page);
 }
 

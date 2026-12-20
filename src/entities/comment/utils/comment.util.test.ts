@@ -219,13 +219,13 @@ describe('CommentUtil.hasPendingLinkPreview', () => {
   });
 
   it('크롤링이 끝난 카드와 링크 없는 댓글뿐이면 false다', () => {
-    const comments = [
+    const commentList = [
       mockComment,
       linkComment('c-1', false, [linkComment('reply-1', false)]),
       { ...mockComment, id: 'c-2', linkMetadata: null },
     ];
 
-    expect(CommentUtil.hasPendingLinkPreview(comments)).toBe(false);
+    expect(CommentUtil.hasPendingLinkPreview(commentList)).toBe(false);
     expect(CommentUtil.hasPendingLinkPreview([])).toBe(false);
   });
 
@@ -253,9 +253,9 @@ describe('CommentUtil.hasOptimisticComment', () => {
   });
 
   it('서버가 돌려준 댓글뿐이면 false다', () => {
-    const comments = [{ ...mockComment, replies: [{ ...mockComment, id: 'reply-1' }] }];
+    const commentList = [{ ...mockComment, replies: [{ ...mockComment, id: 'reply-1' }] }];
 
-    expect(CommentUtil.hasOptimisticComment(comments)).toBe(false);
+    expect(CommentUtil.hasOptimisticComment(commentList)).toBe(false);
     expect(CommentUtil.hasOptimisticComment([])).toBe(false);
   });
 });

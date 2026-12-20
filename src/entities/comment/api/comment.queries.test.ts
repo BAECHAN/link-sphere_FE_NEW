@@ -24,12 +24,12 @@ import type { Comment } from '@/entities/comment/model/comment.schema';
 import { useImageViewerStore } from '@/shared/ui/elements/dialog/image-viewer/imageViewer.store';
 import { forgetUploadedImages } from '@/shared/lib/upload/uploadImageAndGetUrl';
 import {
-  prefetchComments,
-  seedEmptyComments,
+  prefetchCommentList,
+  seedEmptyCommentList,
   useCreateCommentMutation,
   useCreateReplyMutation,
   useDeleteCommentMutation,
-  useSuspenseComments,
+  useSuspenseCommentListQuery,
   useUpdateCommentMutation,
 } from '@/entities/comment/api/comment.queries';
 
@@ -267,7 +267,7 @@ describe('useCreateCommentMutation', () => {
     );
     queryClient.setQueryData(commentKeys.list(POST_ID), []);
     // 무효화가 재조회로 이어지려면 그 쿼리를 보는 화면(관찰자)이 있어야 한다
-    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    renderHook(() => useSuspenseCommentListQuery(POST_ID), { wrapper: Wrapper });
 
     const { result } = renderHook(() => useCreateCommentMutation(POST_ID), { wrapper: Wrapper });
 
@@ -294,7 +294,7 @@ describe('useCreateCommentMutation', () => {
       })
     );
     queryClient.setQueryData(commentKeys.list(POST_ID), []);
-    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    renderHook(() => useSuspenseCommentListQuery(POST_ID), { wrapper: Wrapper });
 
     const { result } = renderHook(() => useCreateCommentMutation(POST_ID), { wrapper: Wrapper });
 
@@ -751,7 +751,7 @@ describe('useDeleteCommentMutation', () => {
         )
       )
     );
-    const { result: comments } = renderHook(() => useSuspenseComments(POST_ID), {
+    const { result: comments } = renderHook(() => useSuspenseCommentListQuery(POST_ID), {
       wrapper: Wrapper,
     });
     const { result } = renderHook(() => useDeleteCommentMutation(POST_ID), { wrapper: Wrapper });
@@ -906,7 +906,7 @@ describe('useDeleteCommentMutation', () => {
 
 // 게시글 카드 💬·내 댓글 카드 hover의 미리 받기 - 화면이 없을 때 실패하면 조용히 지워, 상세 화면이 열릴 때
 // 새로 요청하게 한다(#491 3번)
-describe('prefetchComments', () => {
+describe('prefetchCommentList', () => {
   let commentRequests: number;
   let errorToasts: string[];
 
@@ -949,7 +949,7 @@ describe('prefetchComments', () => {
   it('실패해도 에러 토스트를 띄우지 않고, 실패한 쿼리를 캐시에서 지운다', async () => {
     mockCommentList();
 
-    prefetchComments(queryClient, POST_ID);
+    prefetchCommentList(queryClient, POST_ID);
 
     await waitFor(() => expect(queryClient.isFetching()).toBe(0));
     expect(queryClient.getQueryState(commentKeys.list(POST_ID))).toBeUndefined();
@@ -959,12 +959,12 @@ describe('prefetchComments', () => {
   it('실패한 뒤 댓글 목록이 열리면 새로 요청해 보여 준다', async () => {
     const comments = mockCommentList();
 
-    prefetchComments(queryClient, POST_ID);
+    prefetchCommentList(queryClient, POST_ID);
     await waitFor(() => expect(queryClient.isFetching()).toBe(0));
     comments.recover();
     const requestsBeforeScreen = commentRequests;
 
-    const { result } = renderHook(() => useSuspenseComments(POST_ID), {
+    const { result } = renderHook(() => useSuspenseCommentListQuery(POST_ID), {
       wrapper: ({ children }: { children: ReactNode }) =>
         createElement(
           Wrapper,
@@ -982,15 +982,15 @@ describe('prefetchComments', () => {
   });
 });
 
-describe('seedEmptyComments', () => {
+describe('seedEmptyCommentList', () => {
   // 운영 staleTime - 심은 값이 이 시간 안에도 오래된 값으로 취급되는지 보려면 같은 값이어야 한다
   const PRODUCTION_STALE_TIME_MS = 3 * 60 * 1000;
   let commentRequests: number;
-  let serverComments: Comment[];
+  let serverCommentList: Comment[];
 
   beforeEach(() => {
     commentRequests = 0;
-    serverComments = [];
+    serverCommentList = [];
     queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: PRODUCTION_STALE_TIME_MS });
     server.use(
       http.get(url(API_ENDPOINTS.post.postComment(POST_ID)), () => {
@@ -999,7 +999,7 @@ describe('seedEmptyComments', () => {
         return HttpResponse.json({
           status: 200,
           message: 'ok',
-          data: serverComments,
+          data: serverCommentList,
           timestamp: '',
         });
       })
@@ -1007,7 +1007,7 @@ describe('seedEmptyComments', () => {
   });
 
   it('요청 없이 빈 목록을 오래된 값으로 심는다', () => {
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     const state = queryClient.getQueryState(commentKeys.list(POST_ID));
 
@@ -1019,16 +1019,16 @@ describe('seedEmptyComments', () => {
   it('이미 받은 댓글을 덮어쓰지 않는다', () => {
     queryClient.setQueryData(commentKeys.list(POST_ID), [mockComment]);
 
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     expect(queryClient.getQueryData(commentKeys.list(POST_ID))).toEqual([mockComment]);
   });
 
   it('받는 중인 요청을 건드리지 않아 응답이 그대로 캐시에 들어간다', async () => {
-    serverComments = [mockComment];
+    serverCommentList = [mockComment];
 
-    prefetchComments(queryClient, POST_ID);
-    seedEmptyComments(queryClient, POST_ID);
+    prefetchCommentList(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
     expect(queryClient.getQueryData(commentKeys.list(POST_ID))).toBeUndefined();
     await waitFor(() =>
@@ -1038,10 +1038,10 @@ describe('seedEmptyComments', () => {
   });
 
   it('댓글 목록은 멈추지 않고 빈 목록을 바로 그린 뒤, 한 번 다시 받아 그 사이 달린 댓글을 보여 준다', async () => {
-    serverComments = [mockComment];
-    seedEmptyComments(queryClient, POST_ID);
+    serverCommentList = [mockComment];
+    seedEmptyCommentList(queryClient, POST_ID);
 
-    const { result } = renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    const { result } = renderHook(() => useSuspenseCommentListQuery(POST_ID), { wrapper: Wrapper });
 
     expect(result.current.data).toEqual([]);
     await waitFor(() => expect(result.current.data).toEqual([mockComment]));
@@ -1057,9 +1057,9 @@ describe('seedEmptyComments', () => {
         HttpResponse.json({ status: 500, message: 'fail', timestamp: '' }, { status: 500 })
       )
     );
-    seedEmptyComments(queryClient, POST_ID);
+    seedEmptyCommentList(queryClient, POST_ID);
 
-    const { result } = renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    const { result } = renderHook(() => useSuspenseCommentListQuery(POST_ID), { wrapper: Wrapper });
 
     await waitFor(() => expect(errorToasts).toHaveLength(1));
     expect(result.current.data).toEqual([]);
@@ -1068,7 +1068,7 @@ describe('seedEmptyComments', () => {
 
 // 외부 링크의 크롤링은 등록·수정 응답이 나간 뒤에 끝난다 - 서버가 "크롤링 중"이라고 표시한 카드가 있는 동안만 2초 간격으로
 // 목록을 다시 받는다(docs/COMMENT.md §5 "링크 카드")
-describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
+describe('useSuspenseCommentListQuery - 크롤링 중인 링크 카드', () => {
   // 사용자 결정(2026-11-29): 2초 간격
   const POLL_INTERVAL_MS = 2_000;
   const LONG_ENOUGH_MS = 60_000;
@@ -1096,13 +1096,13 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
     },
   };
   let listRequests: number;
-  let serverComments: Comment[];
+  let serverCommentList: Comment[];
   let isListFailing: boolean;
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     listRequests = 0;
-    serverComments = [pendingLink];
+    serverCommentList = [pendingLink];
     isListFailing = false;
     // 심어 둔 목록을 마운트 때 다시 받지 않아야 주기로 나간 요청만 센다
     queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
@@ -1120,7 +1120,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
         return HttpResponse.json({
           status: 200,
           message: 'ok',
-          data: serverComments,
+          data: serverCommentList,
           timestamp: '',
         });
       })
@@ -1162,7 +1162,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
 
   it('크롤링 중인 카드가 있으면 2초 뒤 다시 받고, 채워진 응답이 오면 멈춘다', async () => {
     queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
-    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    renderHook(() => useSuspenseCommentListQuery(POST_ID), { wrapper: Wrapper });
 
     advance(POLL_INTERVAL_MS - 1);
     expect(listState()?.fetchStatus).toBe('idle');
@@ -1173,7 +1173,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
     expect(listRequests).toBe(1);
 
     // 첫 응답은 아직 크롤링 중이었다 - 다음 주기에 채워진 값을 받는다
-    serverComments = [crawledLink];
+    serverCommentList = [crawledLink];
     advance(POLL_INTERVAL_MS);
     await waitUntil(() => listRequests === 2 && listState()?.fetchStatus === 'idle');
     expect(listState()?.data).toEqual([crawledLink]);
@@ -1185,7 +1185,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
     queryClient.setQueryData(commentKeys.list(POST_ID), [
       { ...mockComment, replies: [pendingLink] },
     ]);
-    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    renderHook(() => useSuspenseCommentListQuery(POST_ID), { wrapper: Wrapper });
 
     advance(POLL_INTERVAL_MS);
 
@@ -1195,9 +1195,9 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
   it.each([
     ['링크 카드가 없으면', [mockComment]],
     ['크롤링이 끝난 카드뿐이면', [crawledLink]],
-  ])('%s 다시 받지 않는다', (_label, comments) => {
-    queryClient.setQueryData(commentKeys.list(POST_ID), comments);
-    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+  ])('%s 다시 받지 않는다', (_label, commentList) => {
+    queryClient.setQueryData(commentKeys.list(POST_ID), commentList);
+    renderHook(() => useSuspenseCommentListQuery(POST_ID), { wrapper: Wrapper });
 
     expectNoRefetchFor(LONG_ENOUGH_MS);
   });
@@ -1207,7 +1207,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
     const tempComment: Comment = { ...mockComment, id: 'temp-1f0c' };
 
     queryClient.setQueryData(commentKeys.list(POST_ID), [tempComment, pendingLink]);
-    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    renderHook(() => useSuspenseCommentListQuery(POST_ID), { wrapper: Wrapper });
 
     expectNoRefetchFor(LONG_ENOUGH_MS);
 
@@ -1239,7 +1239,10 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
     );
     queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
     const { result } = renderHook(
-      () => ({ list: useSuspenseComments(POST_ID), create: useCreateCommentMutation(POST_ID) }),
+      () => ({
+        list: useSuspenseCommentListQuery(POST_ID),
+        create: useCreateCommentMutation(POST_ID),
+      }),
       { wrapper: Wrapper }
     );
 
@@ -1269,7 +1272,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
     queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
     const { result } = renderHook(
       () => ({
-        list: useSuspenseComments(POST_ID),
+        list: useSuspenseCommentListQuery(POST_ID),
         write: useMutation({ retry: false, mutationFn: () => writing }),
       }),
       { wrapper: Wrapper }
@@ -1292,7 +1295,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
   it('다시 받기가 실패하면 멈추고, 받아 둔 목록은 그대로 둔다', async () => {
     isListFailing = true;
     queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
-    const { result } = renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    const { result } = renderHook(() => useSuspenseCommentListQuery(POST_ID), { wrapper: Wrapper });
 
     advance(POLL_INTERVAL_MS);
     await waitUntil(() => listState()?.status === 'error');
@@ -1320,7 +1323,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
 
     isListFailing = true;
     queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
-    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    renderHook(() => useSuspenseCommentListQuery(POST_ID), { wrapper: Wrapper });
 
     advance(POLL_INTERVAL_MS);
     await waitUntil(() => listState()?.status === 'error');
@@ -1333,9 +1336,9 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
   it('카드가 채워진 뒤의 조회 실패는 지금처럼 알린다', async () => {
     const errorToasts = switchToErrorToastClient();
 
-    serverComments = [crawledLink];
+    serverCommentList = [crawledLink];
     queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
-    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    renderHook(() => useSuspenseCommentListQuery(POST_ID), { wrapper: Wrapper });
     advance(POLL_INTERVAL_MS);
     await waitUntil(() => listRequests === 1 && listState()?.fetchStatus === 'idle');
     expect(listState()?.data).toEqual([crawledLink]);
@@ -1352,7 +1355,7 @@ describe('useSuspenseComments - 크롤링 중인 링크 카드', () => {
   it('실패한 뒤 다음 조회가 성공하면 다시 이어 간다', async () => {
     isListFailing = true;
     queryClient.setQueryData(commentKeys.list(POST_ID), [pendingLink]);
-    renderHook(() => useSuspenseComments(POST_ID), { wrapper: Wrapper });
+    renderHook(() => useSuspenseCommentListQuery(POST_ID), { wrapper: Wrapper });
     advance(POLL_INTERVAL_MS);
     await waitUntil(() => listState()?.status === 'error');
 

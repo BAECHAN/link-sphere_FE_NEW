@@ -346,11 +346,11 @@ export const useLikeCommentMutation = (commentId: Comment['id'], postId: Post['i
     onMutate: async (nextLiked) => {
       await queryClient.cancelQueries({ queryKey: commentKeys.list(postId) });
 
-      const previousComments = queryClient.getQueryData<Comment[]>(commentKeys.list(postId));
+      const previousCommentList = queryClient.getQueryData<Comment[]>(commentKeys.list(postId));
 
-      if (previousComments) {
-        const updateCommentsRecursively = (comments: Comment[]): Comment[] => {
-          return comments.map((comment) => {
+      if (previousCommentList) {
+        const updateCommentsRecursively = (commentList: Comment[]): Comment[] => {
+          return commentList.map((comment) => {
             if (comment.id === commentId) {
               if (comment.isLiked === nextLiked) {
                 return comment;
@@ -376,19 +376,19 @@ export const useLikeCommentMutation = (commentId: Comment['id'], postId: Post['i
 
         queryClient.setQueryData<Comment[]>(
           commentKeys.list(postId),
-          updateCommentsRecursively(previousComments)
+          updateCommentsRecursively(previousCommentList)
         );
       }
 
-      return { previousComments };
+      return { previousCommentList };
     },
     onError: (_err, _nextLiked, context) => {
       if (!isLastPendingLike()) {
         return;
       }
 
-      if (context?.previousComments) {
-        queryClient.setQueryData(commentKeys.list(postId), context.previousComments);
+      if (context?.previousCommentList) {
+        queryClient.setQueryData(commentKeys.list(postId), context.previousCommentList);
       }
 
       handleLikeCommentFailure(queryClient, postId);

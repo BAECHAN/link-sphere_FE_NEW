@@ -24,7 +24,7 @@ const OTHER_COMMENT: Comment = {
 };
 const MY_REPLY: Comment = { ...mockComment, id: 'comment-uuid-reply', content: '내 답글' };
 // 좋아요 0개면 "좋아요" 문구가 붙어 동작 줄이 가장 넓다 — 내 댓글(답글 달기·수정·삭제까지)이 넘침을 처음 밟는다
-const COMMENTS: Comment[] = [{ ...mockComment, replies: [MY_REPLY] }, OTHER_COMMENT];
+const COMMENT_LIST: Comment[] = [{ ...mockComment, replies: [MY_REPLY] }, OTHER_COMMENT];
 
 // 좁은 폰에서 내 댓글의 동작 줄이 화면 밖으로 밀려 페이지 전체가 가로로 움직이던 문제(docs/COMMENT.md §5 "내 댓글 메뉴")
 test.describe('모바일 — 댓글 동작 줄', () => {
@@ -35,7 +35,7 @@ test.describe('모바일 — 댓글 동작 줄', () => {
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
     await mockPostDetail(page);
-    await mockComments(page, COMMENTS);
+    await mockComments(page, COMMENT_LIST);
   });
 
   for (const width of [320, 360, 375]) {

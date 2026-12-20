@@ -16,7 +16,7 @@ import { TEXTS } from '@/shared/config/texts';
 // (docs/COMMENT.md §5). 조건별 동작은 CommentForm.test.tsx가 맡는다.
 const COPIED_POST: Post = { ...mockPost, id: 'e2e-copied-post', title: 'E2E Copied Post' };
 const COMMENTED_POST: Post = { ...mockPost, id: 'e2e-commented-post', title: 'E2E Commented Post' };
-const POSTS = [COPIED_POST, COMMENTED_POST];
+const POST_LIST = [COPIED_POST, COMMENTED_POST];
 
 // 헤드리스 Chromium은 클립보드 쓰기 권한이 없으면 공유 버튼의 writeText가 실패해 링크를 기억하지 않는다
 test.use({ permissions: ['clipboard-write'] });
@@ -30,13 +30,14 @@ test.describe('복사한 글 링크를 댓글에 넣기', () => {
     await mockComments(page, []);
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.post.base),
-      (route) => route.fulfill({ json: wrapResponse({ ...mockPostListResponse, content: POSTS }) })
+      (route) =>
+        route.fulfill({ json: wrapResponse({ ...mockPostListResponse, content: POST_LIST }) })
     );
     await page.route(
       (url) => /^\/api\/post\/[^/]+$/.test(url.pathname),
       (route) => {
         const postId = new URL(route.request().url()).pathname.split('/').pop();
-        const post = POSTS.find((candidate) => candidate.id === postId);
+        const post = POST_LIST.find((candidate) => candidate.id === postId);
 
         return post ? route.fulfill({ json: wrapResponse(post) }) : route.abort();
       }

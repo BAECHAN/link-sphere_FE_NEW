@@ -123,9 +123,9 @@ const TEST_GRID: CardGridSpec = {
 };
 
 function PostListProbe() {
-  const { posts } = usePostList(TEST_GRID);
+  const { postList } = usePostList(TEST_GRID);
 
-  return <div data-testid="post-count">{posts.length}</div>;
+  return <div data-testid="post-count">{postList.length}</div>;
 }
 
 function renderPostList(initialEntry: string) {

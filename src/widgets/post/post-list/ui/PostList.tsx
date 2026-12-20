@@ -108,7 +108,7 @@ const PULL_INDICATOR_HEIGHT = 44;
 
 function PostListContent({ renderPost, grid }: PostListProps) {
   const {
-    posts,
+    postList,
     correctedSearch,
     likedFilterLimit,
     isFetchingNextPage,
@@ -130,7 +130,7 @@ function PostListContent({ renderPost, grid }: PostListProps) {
     </div>
   );
 
-  if (posts.length === 0) {
+  if (postList.length === 0) {
     return (
       <>
         {likedFilterNotice}
@@ -181,9 +181,9 @@ function PostListContent({ renderPost, grid }: PostListProps) {
 
       <div ref={containerRef} style={{ position: 'relative', height: virtualizer.getTotalSize() }}>
         {virtualizer.getVirtualItems().map((virtualRow) => {
-          const rowPosts = rows[virtualRow.index];
+          const rowPostList = rows[virtualRow.index];
 
-          if (!rowPosts) {
+          if (!rowPostList) {
             return null;
           }
 
@@ -204,7 +204,7 @@ function PostListContent({ renderPost, grid }: PostListProps) {
                 className={grid.className}
                 style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
               >
-                {rowPosts.map((post) => (
+                {rowPostList.map((post) => (
                   <Fragment key={post.id}>{renderPost(post, virtualRow.index)}</Fragment>
                 ))}
               </div>

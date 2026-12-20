@@ -16,7 +16,7 @@ import { TEXTS } from '@/shared/config/texts';
 // 요청을 없앤 것이다. 카드의 댓글 아이콘은 hover·focus만으로 게시글과 댓글을 미리 받는다. 제목
 // 링크는 카드 전체를 덮어 지나가기만 해도 발동하므로 게시글은 바로 받고, 댓글은 카드에 머물렀을 때만 받는다
 // (usePostCard.ts COMMENTS_PREFETCH_HOVER_DELAY_MS). 댓글이 0개인 글은 hover 때 요청하지 않고 빈 목록을 심어,
-// 상세가 응답을 기다리지 않고 그린 뒤 한 번 다시 받는다(seedEmptyComments).
+// 상세가 응답을 기다리지 않고 그린 뒤 한 번 다시 받는다(seedEmptyCommentList).
 const POST_DETAIL_DELAY_MS = 1000;
 
 interface RequestLog {

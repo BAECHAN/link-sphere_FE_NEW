@@ -4,7 +4,7 @@ import { createElement, type ReactNode } from 'react';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { createTestQueryClient } from '@/test/utils';
 import { commentKeys } from '@/entities/comment/api/comment.keys';
-import { useRemoveErroredMyCommentsOnLeave } from '@/entities/comment/hooks/useRemoveErroredMyCommentsOnLeave';
+import { useRemoveErroredMyCommentListOnLeave } from '@/entities/comment/hooks/useRemoveErroredMyCommentListOnLeave';
 
 let queryClient: QueryClient;
 
@@ -16,13 +16,15 @@ beforeEach(() => {
   queryClient = createTestQueryClient({ gcTime: Infinity });
 });
 
-describe('useRemoveErroredMyCommentsOnLeave', () => {
+describe('useRemoveErroredMyCommentListOnLeave', () => {
   it('떠날 때 실패한 내 댓글 목록을 지운다', async () => {
     await queryClient.prefetchQuery({
       queryKey: commentKeys.myRoot,
       queryFn: () => Promise.reject(new Error('fail')),
     });
-    const { unmount } = renderHook(() => useRemoveErroredMyCommentsOnLeave(), { wrapper: Wrapper });
+    const { unmount } = renderHook(() => useRemoveErroredMyCommentListOnLeave(), {
+      wrapper: Wrapper,
+    });
 
     unmount();
 
@@ -35,7 +37,9 @@ describe('useRemoveErroredMyCommentsOnLeave', () => {
       queryKey: commentKeys.list('failed-post'),
       queryFn: () => Promise.reject(new Error('fail')),
     });
-    const { unmount } = renderHook(() => useRemoveErroredMyCommentsOnLeave(), { wrapper: Wrapper });
+    const { unmount } = renderHook(() => useRemoveErroredMyCommentListOnLeave(), {
+      wrapper: Wrapper,
+    });
 
     unmount();
 

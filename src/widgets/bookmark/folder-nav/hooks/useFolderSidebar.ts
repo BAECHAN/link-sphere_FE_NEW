@@ -2,7 +2,7 @@ import { KeyboardEvent, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
-import { prefetchBookmarkFolderPosts } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
+import { prefetchBookmarkFolderPostList } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import {
   BookmarkFolder,
   BookmarkFolderKey,
@@ -40,7 +40,7 @@ export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => 
   const hasNoSearchResult = folderSearch.isSearching && visibleFolderList?.length === 0;
 
   const prefetchFolder = (folderKey: BookmarkFolderKey) => {
-    prefetchBookmarkFolderPosts(queryClient, folderKey, sort, search);
+    prefetchBookmarkFolderPostList(queryClient, folderKey, sort, search);
   };
 
   // 새 폴더는 목록 맨 끝에 생긴다 — 검색을 풀고 그 줄까지 내려가며, 만들었다고 알린다(docs/BOOKMARK.md §5)

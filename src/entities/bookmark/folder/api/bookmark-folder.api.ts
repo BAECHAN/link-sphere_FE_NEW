@@ -49,7 +49,7 @@ export const bookmarkFolderApi = {
   },
 
   /** 폴더별 게시글 조회 — folderKey: 'all' | 'uncategorized' | UUID */
-  fetchBookmarkFolderPosts: async (
+  fetchBookmarkFolderPostList: async (
     folderKey: BookmarkFolderKey,
     payload: PostListRequest & { sort?: BookmarkFolderSort; search?: string }
   ): Promise<PostListResponse> => {

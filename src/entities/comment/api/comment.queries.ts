@@ -83,26 +83,26 @@ function buildCommentAttemptContent(
 // 임시 댓글을 서버 응답으로 바꾼다. 응답을 못 받아 목록을 다시 불러온 뒤 재시도하면 서버가 돌려준 댓글이 이미
 // 목록에 있다 - 그때는 임시 댓글만 걷어내야 같은 댓글이 둘 보이지 않는다.
 function settleTempComment(
-  comments: Comment[],
+  commentList: Comment[],
   tempId: string | undefined,
   saved: Comment
 ): Comment[] {
-  if (comments.some((comment) => comment.id === saved.id)) {
-    return comments.filter((comment) => comment.id !== tempId);
+  if (commentList.some((comment) => comment.id === saved.id)) {
+    return commentList.filter((comment) => comment.id !== tempId);
   }
 
-  return comments.map((comment) => (comment.id === tempId ? saved : comment));
+  return commentList.map((comment) => (comment.id === tempId ? saved : comment));
 }
 
 // 트리(루트+답글)에서 id가 일치하는 댓글에 patch를 병합한다. PATCH 응답(CommentResponse)은
 // replies/likeCount/isLiked를 항상 기본값으로 내려주므로(BE toCommentResponse), 통째로
 // 치환하면 답글이 사라지거나 좋아요가 리셋된다 - 응답에서 실제로 바뀐 필드만 병합해야 한다.
 function patchCommentRecursively(
-  comments: Comment[],
+  commentList: Comment[],
   targetId: string,
   patch: Partial<Comment>
 ): Comment[] {
-  return comments.map((comment) => {
+  return commentList.map((comment) => {
     if (comment.id === targetId) {
       return { ...comment, ...patch };
     }
@@ -116,8 +116,8 @@ function patchCommentRecursively(
 }
 
 // 트리(루트+답글)에서 id가 일치하는 댓글을 뺀다.
-function removeCommentRecursively(comments: Comment[], targetId: string): Comment[] {
-  return comments
+function removeCommentRecursively(commentList: Comment[], targetId: string): Comment[] {
+  return commentList
     .filter((comment) => comment.id !== targetId)
     .map((comment) =>
       comment.replies.length > 0
@@ -155,7 +155,7 @@ function resolveLinkPreviewRefetchInterval(
 // 사람에게도 뜬다(사용자 결정 2026-11-30, docs/COMMENT.md §5 "링크 카드"). 회색 자리만 접히고 다음에 목록을 받을 때 채워진다
 const SILENT_WHILE_FILLING_LINK_PREVIEW = { manualErrorHandling: true } as const;
 
-export const useSuspenseComments = (postId: string) => {
+export const useSuspenseCommentListQuery = (postId: string) => {
   const queryClient = useQueryClient();
   // 댓글 쓰기만 고르지 않고 앱의 모든 쓰기를 센다 - 댓글 좋아요(interaction)는 성공해도 서버 값으로 화면을 맞추지 않는다
   const isWriting = useIsMutating() > 0;
@@ -167,20 +167,20 @@ export const useSuspenseComments = (postId: string) => {
 
   return useSuspenseQuery({
     queryKey: commentKeys.list(postId),
-    queryFn: () => commentApi.getComments(postId),
+    queryFn: () => commentApi.fetchCommentList(postId),
     refetchInterval: ({ state }) => resolveLinkPreviewRefetchInterval(state, isWriting),
     meta: isFillingLinkPreview ? SILENT_WHILE_FILLING_LINK_PREVIEW : undefined,
   });
 };
 
 /**
- * hover 시 댓글 미리 로드 — useSuspenseComments 와 동일 키/queryFn. 실패해도 토스트 없이 지워 댓글 목록이
+ * hover 시 댓글 미리 로드 — useSuspenseCommentListQuery 와 동일 키/queryFn. 실패해도 토스트 없이 지워 댓글 목록이
  * 열리면 새로 요청한다
  */
-export const prefetchComments = (queryClient: QueryClient, postId: string) => {
+export const prefetchCommentList = (queryClient: QueryClient, postId: string) => {
   prefetchQueryQuietly(queryClient, {
     queryKey: commentKeys.list(postId),
-    queryFn: () => commentApi.getComments(postId),
+    queryFn: () => commentApi.fetchCommentList(postId),
   });
 };
 
@@ -190,7 +190,7 @@ export const prefetchComments = (queryClient: QueryClient, postId: string) => {
  * 5.90.16 query.js:405·:123, queryObserver.js:51·:445-452). 실제 댓글이나 진행 중인 요청을 지우지 않도록 캐시에 상태가
  * 있으면 건드리지 않는다(docs/PERFORMANCE.md "상세 첫 진입 빈 화면").
  */
-export const seedEmptyComments = (queryClient: QueryClient, postId: string) => {
+export const seedEmptyCommentList = (queryClient: QueryClient, postId: string) => {
   if (queryClient.getQueryState(commentKeys.list(postId))) {
     return;
   }
@@ -199,35 +199,35 @@ export const seedEmptyComments = (queryClient: QueryClient, postId: string) => {
 };
 
 /**
- * 렌더 중에 댓글 요청을 시작만 하고 기다리지 않는다 — useSuspenseComments 와 동일 키/queryFn.
+ * 렌더 중에 댓글 요청을 시작만 하고 기다리지 않는다 — useSuspenseCommentListQuery 와 동일 키/queryFn.
  * 게시글을 기다리는 suspense 경계 바깥에서 불러, 게시글이 온 뒤에야 CommentList가 마운트돼
  * 요청하던 순차 요청(워터폴)을 없앤다
  * (https://github.com/tanstack/query/blob/main/docs/framework/react/guides/prefetching.md).
  */
-export const usePrefetchComments = (postId: string) => {
+export const usePrefetchCommentList = (postId: string) => {
   usePrefetchQuery({
     queryKey: commentKeys.list(postId),
-    queryFn: () => commentApi.getComments(postId),
+    queryFn: () => commentApi.fetchCommentList(postId),
   });
 };
 
-export const useSuspenseMyCommentsInfiniteQuery = () => {
+export const useSuspenseMyCommentListInfiniteQuery = () => {
   return useSuspenseInfiniteQuery({
     queryKey: commentKeys.myRoot,
     queryFn: ({ pageParam }: { pageParam: string | null }) =>
-      commentApi.getMyComments({ cursor: pageParam ?? undefined, size: COMMENT_PAGE_SIZE }),
+      commentApi.fetchMyCommentList({ cursor: pageParam ?? undefined, size: COMMENT_PAGE_SIZE }),
     initialPageParam: null,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     select: (data) => {
       const seen = new Set<string>();
-      const comments = data.pages
+      const commentList = data.pages
         .flatMap((page) => page.content)
         .filter((comment) => isFirstOccurrence(comment.id, seen));
 
       return {
         pages: data.pages,
         pageParams: data.pageParams,
-        comments,
+        commentList,
       };
     },
   });
@@ -261,7 +261,7 @@ export const useCreateCommentMutation = (postId: string) => {
     onMutate: async (variables) => {
       await queryClient.cancelQueries({ queryKey: commentKeys.list(postId) });
 
-      const previousComments = queryClient.getQueryData<Comment[]>(commentKeys.list(postId));
+      const previousCommentList = queryClient.getQueryData<Comment[]>(commentKeys.list(postId));
       const blobUrls = (variables.images ?? []).map((file) => URL.createObjectURL(file));
       const tempComment = buildOptimisticComment({
         content: variables.content,
@@ -274,7 +274,7 @@ export const useCreateCommentMutation = (postId: string) => {
         ...old,
       ]);
 
-      return { previousComments, tempId: tempComment.id, blobUrls };
+      return { previousCommentList, tempId: tempComment.id, blobUrls };
     },
     onSuccess: (data, _variables, context) => {
       queryClient.setQueryData<Comment[]>(commentKeys.list(postId), (old = []) =>
@@ -283,8 +283,8 @@ export const useCreateCommentMutation = (postId: string) => {
       handleCommentCreateSuccess(queryClient, postId);
     },
     onError: (error, variables, context) => {
-      if (context?.previousComments) {
-        queryClient.setQueryData(commentKeys.list(postId), context.previousComments);
+      if (context?.previousCommentList) {
+        queryClient.setQueryData(commentKeys.list(postId), context.previousCommentList);
       }
 
       if (CommentUtil.isOutcomeUnknown(error) || CommentUtil.isDuplicate(error)) {
@@ -328,7 +328,7 @@ export const useCreateReplyMutation = (postId: string) => {
     onMutate: async (variables) => {
       await queryClient.cancelQueries({ queryKey: commentKeys.list(postId) });
 
-      const previousComments = queryClient.getQueryData<Comment[]>(commentKeys.list(postId));
+      const previousCommentList = queryClient.getQueryData<Comment[]>(commentKeys.list(postId));
       const blobUrls = (variables.images ?? []).map((file) => URL.createObjectURL(file));
       const tempReply = buildOptimisticComment({
         content: variables.content,
@@ -336,10 +336,10 @@ export const useCreateReplyMutation = (postId: string) => {
         author: variables.author,
       });
 
-      if (previousComments) {
+      if (previousCommentList) {
         queryClient.setQueryData<Comment[]>(
           commentKeys.list(postId),
-          previousComments.map((comment) =>
+          previousCommentList.map((comment) =>
             comment.id === variables.commentId
               ? { ...comment, replies: [...comment.replies, tempReply] }
               : comment
@@ -347,7 +347,7 @@ export const useCreateReplyMutation = (postId: string) => {
         );
       }
 
-      return { previousComments, tempId: tempReply.id, blobUrls };
+      return { previousCommentList, tempId: tempReply.id, blobUrls };
     },
     onSuccess: (data, variables, context) => {
       queryClient.setQueryData<Comment[]>(commentKeys.list(postId), (old = []) =>
@@ -363,8 +363,8 @@ export const useCreateReplyMutation = (postId: string) => {
       handleCommentCreateSuccess(queryClient, postId);
     },
     onError: (error, variables, context) => {
-      if (context?.previousComments) {
-        queryClient.setQueryData(commentKeys.list(postId), context.previousComments);
+      if (context?.previousCommentList) {
+        queryClient.setQueryData(commentKeys.list(postId), context.previousCommentList);
       }
 
       if (CommentUtil.isOutcomeUnknown(error) || CommentUtil.isDuplicate(error)) {
