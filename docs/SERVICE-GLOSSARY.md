@@ -9,7 +9,7 @@
 > **읽고 나면**: 요청 하나가 어떤 서비스를 거치는지 설명할 수 있고, 어떤 용어를 만나도 뜻과 우리가 쓰는 자리, 더 볼 문서를
 > 바로 찾을 수 있다.
 >
-> **마지막 검토**: 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
+> **마지막 검토**: 2026-12-20 (CloudFront Function 항목의 보안 헤더만 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
 
 코드 용어(FSD, 3-Layer API 등)는 [`ONBOARDING.md` §7](./ONBOARDING.md#7-공통-용어)을, 한 기능에만 나오는 말은 그 기능 문서 끝의
 "용어 사전"을 본다.
@@ -140,7 +140,7 @@ flowchart TD
 - **무엇인가**: [AWS 문서](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-functions.html)는 _"JavaScript로 작성하는 경량 함수로, 지연 시간에 민감한 대규모 CDN 사용자 정의에 쓴다"_ (번역)고 쓴다.
 - **우리는**: 함수 2개를 쓴다.
   - `link-sphere-spa-fallback`(요청 때): 앱 경로를 `/index.html`로, 앱 경로가 아닌 확장자 없는 경로를 `/404.html`로 바꾼다.
-  - `link-sphere-spa-status`(응답 때): `/404.html` 응답의 상태를 404로 바꾸고, `/index.html`·`/404.html`에 `Cross-Origin-Embedder-Policy` 헤더를 붙여 외부 썸네일 요청에서 쿠키를 뺀다.
+  - `link-sphere-spa-status`(응답 때): `/404.html` 응답의 상태를 404로 바꾸고, `/index.html`·`/404.html`에 `Cross-Origin-Embedder-Policy` 헤더를 붙여 외부 썸네일 요청에서 쿠키를 뺀다. 다른 사이트의 iframe에 우리 화면이 뜨지 않게 하는 헤더 등 보안 헤더도 붙인다.
 - **없으면**: S3에는 `/post/123` 같은 파일이 없으므로 새로고침이나 링크로 들어온 화면이 깨진다.
 - **정본**: [DEPLOY "CloudFront Function"](./DEPLOY.md#cloudfront-function), 코드 [`infra/cloudfront-functions/`](../infra/cloudfront-functions/)
 

@@ -2,8 +2,8 @@
 // (docs/plans/2026-09-29-oac-lockdown.md FE Phase 6). index.html의 인라인 <script>
 // (src 없는 것, 정확히 2개 - RUM 로더·테마 FOUC 방지 스크립트) 내용을 그대로 SHA256
 // 해시해 script-src 허용 목록에 넣는다. 더 강력하고 meta 태그로 못 넣는 지시어
-// (frame-ancestors 등)는 CloudFront 응답 헤더 정책으로 별도 적용한다(docs/DEPLOY.md
-// "CloudFront 응답 헤더 정책" 절 참고, 이 스크립트의 범위 밖).
+// (frame-ancestors 등)는 CloudFront Function이 응답 헤더로 붙인다
+// (infra/cloudfront-functions/spa-status.js, docs/DEPLOY.md "CloudFront 응답 헤더 정책" 절 참고).
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

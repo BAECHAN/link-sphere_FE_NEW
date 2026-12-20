@@ -231,13 +231,17 @@ describe('spa-status.js (viewer-response)', () => {
   it.each(['/assets/js/index-abc.js.br', '/assets/css/index-abc.css.br'])(
     '사전 압축 사본 %s 응답에는 Vary: Accept-Encoding을 붙인다',
     (uri) => {
-      expect(respond(uri).headers).toEqual({ vary: { value: 'Accept-Encoding' } });
+      expect(respond(uri).headers).toEqual({
+        vary: { value: 'Accept-Encoding' },
+        'x-content-type-options': { value: 'nosniff' },
+      });
     }
   );
 
   it('오리진이 준 Vary가 있으면 지우지 않고 덧붙인다', () => {
     expect(respond('/assets/js/index-abc.js.br', { vary: { value: 'Origin' } }).headers).toEqual({
       vary: { value: 'Origin, Accept-Encoding' },
+      'x-content-type-options': { value: 'nosniff' },
     });
   });
 
@@ -259,12 +263,25 @@ describe('spa-status.js (viewer-response)', () => {
   );
 
   it.each(['/assets/js/index-abc.js', '/firebase-messaging-sw.js', '/storybook/index.html'])(
-    'HTML이 아니거나 앱 밖인 %s는 건드리지 않는다',
+    'HTML이 아니거나 앱 밖인 %s에는 nosniff만 붙인다',
     (uri) => {
       const result = respond(uri);
 
       expect(result.statusCode).toBe(200);
-      expect(result.headers).toEqual({});
+      expect(result.headers).toEqual({ 'x-content-type-options': { value: 'nosniff' } });
+    }
+  );
+
+  it.each(['/index.html', '/404.html'])(
+    '앱 HTML %s에는 다른 사이트의 iframe에 뜨지 않게 하고 HTTPS를 강제하는 헤더를 붙인다',
+    (uri) => {
+      expect(respond(uri).headers).toMatchObject({
+        'x-frame-options': { value: 'DENY' },
+        'content-security-policy': { value: "frame-ancestors 'none'" },
+        'strict-transport-security': { value: 'max-age=31536000; includeSubDomains' },
+        'referrer-policy': { value: 'strict-origin-when-cross-origin' },
+        'x-content-type-options': { value: 'nosniff' },
+      });
     }
   );
 });

@@ -99,7 +99,7 @@ infra/
 └── cloudfront-functions/
     ├── test-cases.json   # 배포 전 test-function 케이스(vitest도 같은 파일을 돌린다)
     ├── spa-fallback.js   # viewer-request: 앱 라우트 → /index.html, 아닌 경로 → /404.html, 미리보기 봇의 글 상세 → BE OG HTML (아래 참고)
-    └── spa-status.js     # viewer-response: /404.html 응답의 상태를 404로, 앱 HTML에 COEP credentialless
+    └── spa-status.js     # viewer-response: /404.html 응답의 상태를 404로, 앱 HTML에 COEP·보안 헤더, 모든 응답에 nosniff
 ```
 
 #### SPA 라우팅 폴백 (CloudFront Function)
@@ -111,7 +111,8 @@ infra/
 `link-sphere-spa-status`가 `/404.html` 응답의 상태만 404로 바꿔, 화면은 앱의 404 페이지 그대로 두고
 HTTP 상태는 진짜 404가 된다(2026-10-05, SPA soft 404 해소). 같은 함수가 앱 HTML(`/index.html`·`/404.html`)
 응답에 `Cross-Origin-Embedder-Policy: credentialless`도 붙여, 외부 og 썸네일 요청에 사용자 쿠키가 실리지 않게
-한다(2026-10-26, [`docs/PERFORMANCE.md`](./PERFORMANCE.md) "Best Practices 77점 사례"). 메신저 링크 미리보기 봇이 글 상세를 GET하면
+한다(2026-10-26, [`docs/PERFORMANCE.md`](./PERFORMANCE.md) "Best Practices 77점 사례"). 다른 사이트의 iframe에 뜨지 않게 하는 헤더 등 보안
+헤더도 이 함수가 붙인다(2026-12-20, [`docs/DEPLOY.md`](./DEPLOY.md) "CloudFront 응답 헤더 정책"). 메신저 링크 미리보기 봇이 글 상세를 GET하면
 `spa-fallback`이 오리진을 BE(Lambda)로 바꿔 그 글의 OG 태그 HTML을 받게 한다 — 이 분기 때문에 `spa-fallback`만 런타임
 `cloudfront-js-2.0`이다(2026-11-20, [`docs/DEPLOY.md`](./DEPLOY.md) "메신저 미리보기 봇"). 소스:
 [`infra/cloudfront-functions/spa-fallback.js`](../infra/cloudfront-functions/spa-fallback.js),

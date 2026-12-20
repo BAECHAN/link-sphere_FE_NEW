@@ -45,6 +45,14 @@
 
   </details>
 
+- `shared` 다른 사이트가 LinkSphere 화면을 iframe으로 띄울 수 없게 함
+  <details><summary>배경·구현</summary>
+
+  화면(HTML) 응답에 막는 헤더가 없어, 다른 사이트가 로그인 화면 등을 자기 페이지에 끼워 넣고 사용자가 모르게 누르게 만들 수 있었다(클릭재킹). 이제 앱 HTML에 `X-Frame-Options: DENY`와 `frame-ancestors 'none'`을 붙여 브라우저가 띄우지 않는다. 함께 HTTPS만 쓰게 하는 헤더(HSTS)와 `Referrer-Policy`를 HTML에, `X-Content-Type-Options: nosniff`를 스크립트·스타일을 포함한 모든 응답에 붙였다. CloudFront 무료 요금제는 응답 헤더 정책을 쓸 수 없어 CloudFront Function이 붙인다. 계획은 [`docs/plans/2026-12-20-security-hardening.md`](docs/plans/2026-12-20-security-hardening.md).
+  (`infra/cloudfront-functions/spa-status.js`, `docs/DEPLOY.md`, [PR #797](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/797))
+
+  </details>
+
 ### Fixed
 
 - `shared` 로그인·삭제·공개 전환이 실패하면 처리되지 않은 오류가 남던 문제
