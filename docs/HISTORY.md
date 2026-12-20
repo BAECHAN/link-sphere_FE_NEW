@@ -1,4 +1,7 @@
 ### 2026-12-20 (BE)
+- 댓글 작성 속도 제한 로직 구현 (회원당 1분 내 5개, 1시간 내 60개 제한) ([#289](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/289))
+
+### 2026-12-20 (BE)
 - 보안 취약점이 발견된 라이브러리 버전 업데이트 및 알림 시스템 구성 ([#287](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/287))
 
 ### 2026-12-20 (BE)
