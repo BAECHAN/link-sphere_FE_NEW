@@ -71,6 +71,13 @@
 
 ### Fixed
 
+- `user` 닉네임을 비우고 새로 쓰면 "사용 가능"인데 저장 버튼이 잠기던 문제
+  <details><summary>배경·구현</summary>
+
+  계정 설정에서 닉네임을 다 지우고(또는 전체 선택 후 한글로) 새로 쓰면, 칸 아래에 "사용 가능한 닉네임이에요."가 떠도 [저장하기]가 눌리지 않았다. 한 글자를 더 쳐야 풀렸다. 저장 버튼 조건이 닉네임 오류를 `||` 사슬 맨 끝에서만 읽어, 입력하는 동안 폼이 오류를 구독하지 않았기 때문이다. 칸을 비울 때 생긴 "2자 이상" 오류가 연달아 한 번 더 나면 오류가 풀린 뒤에도 그 값을 들고 있었다. 오류를 렌더마다 먼저 꺼내 두도록 바꿨다([react-hook-form formState Rules](https://react-hook-form.com/docs/useform/formstate)의 논리 연산자 주의). 계정이 캐시에 있는 상태로 칸을 비우고 영문·한글로 새로 쓰는 컴포넌트 테스트를 더했다. 같은 패턴을 쓰는 다른 폼은 없다. (`features/account/update/ui/UpdateAccountForm.tsx`, `features/account/update/ui/UpdateAccountForm.test.tsx`(신규), [PR #806](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/806))
+
+  </details>
+
 - `shared` 로그인·삭제·공개 전환이 실패하면 처리되지 않은 오류가 남던 문제
   <details><summary>배경·구현</summary>
 
