@@ -1,4 +1,7 @@
 ### 2026-12-21 (FE)
+- E2E 테스트 안정성 강화: 주요 테스트 케이스 11개에 대해 10회 반복 실행 로직을 도입하여 테스트 신뢰도 향상 ([#831](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/831))
+
+### 2026-12-21 (FE)
 - 알림 클릭 시 특정 댓글 위치로 정확히 이동하도록 라우팅 로직 개선 ([#833](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/833))
 
 ### 2026-12-21 (BE)
