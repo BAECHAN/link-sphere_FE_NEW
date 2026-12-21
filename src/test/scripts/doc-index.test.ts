@@ -159,10 +159,23 @@ describe('renderPlanIndex', () => {
     ].filter((plan) => plan !== null);
     const index = renderPlanIndex(plans);
 
-    expect(index.indexOf('## 2026-11 (1)')).toBeLessThan(index.indexOf('## 2026-09 (1)'));
+    expect(index.indexOf('## 2026-11\n')).toBeGreaterThan(-1);
+    expect(index.indexOf('## 2026-11\n')).toBeLessThan(index.indexOf('## 2026-09\n'));
     expect(index).toContain(
       '| 2026-11-03 | [카드 북마크 창 호스트](./plans/2026-11-03-bookmark-host.md) | #500 #505 #511 · 이탈 4 · 미구현 1 | 대체됨(일부) |'
     );
     expect(index).toContain('| 2026-09-08 | [옛 계획](./plans/2026-09-08-old-plan.md) |  |  |');
+  });
+
+  // 개수를 적으면 두 PR이 같은 숫자로 고쳐 충돌 없이 합쳐지고 하나 모자란 채 남는다(#831·#833)
+  it('계획을 하나 더하면 그 계획의 줄만 늘고 다른 줄은 그대로다', () => {
+    const first = parsePlan('2026-12-20-first.md', '# 첫 계획\n');
+    const second = parsePlan('2026-12-21-second.md', '# 둘째 계획\n');
+    const before = renderPlanIndex([first].filter((plan) => plan !== null)).split('\n');
+    const after = renderPlanIndex([first, second].filter((plan) => plan !== null)).split('\n');
+    const added = '| 2026-12-21 | [둘째 계획](./plans/2026-12-21-second.md) |  |  |';
+
+    expect(after).toContain(added);
+    expect(after.filter((line) => line !== added)).toEqual(before);
   });
 });

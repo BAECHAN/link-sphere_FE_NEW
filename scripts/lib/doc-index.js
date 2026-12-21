@@ -205,7 +205,10 @@ function planRow(plan) {
   return `| ${plan.date} | [${escapeCell(plan.title)}](./plans/${plan.fileName}) | ${result} | ${plan.superseded} |`;
 }
 
-/** 월별 표를 최신 달부터 만든다. 달 안에서는 최신 날짜부터, 같은 날짜는 파일 이름순이다. */
+/**
+ * 월별 표를 최신 달부터 만든다. 달 안에서는 최신 날짜부터, 같은 날짜는 파일 이름순이다.
+ * 개수는 적지 않는다. 두 PR이 같은 숫자로 고치면 충돌 없이 합쳐져 틀린 채 남는다(#831·#833).
+ */
 export function renderPlanIndex(plans) {
   const sorted = [...plans].sort(
     (a, b) => b.date.localeCompare(a.date) || a.fileName.localeCompare(b.fileName)
@@ -216,20 +219,14 @@ export function renderPlanIndex(plans) {
     '',
     '> `pnpm docs:index`가 [`docs/plans/`](./plans/)에서 만든 파일이다. 직접 고치지 않는다.',
     '',
-    `계획 ${plans.length}개. "대조"는 계획 파일의 구현 결과 블록에서 읽은 PR 번호와 이탈·미구현 건수다.`,
+    '"대조"는 계획 파일의 구현 결과 블록에서 읽은 PR 번호와 이탈·미구현 건수다.',
     '블록 규칙(2026-11-03) 전의 계획은 비어 있다.',
   ];
 
   for (const month of months) {
     const rows = sorted.filter((plan) => plan.date.startsWith(month));
 
-    lines.push(
-      '',
-      `## ${month} (${rows.length})`,
-      '',
-      '| 날짜 | 계획 | 대조 | 대체 |',
-      '| --- | --- | --- | --- |'
-    );
+    lines.push('', `## ${month}`, '', '| 날짜 | 계획 | 대조 | 대체 |', '| --- | --- | --- | --- |');
     lines.push(...rows.map(planRow));
   }
 
