@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useRemoveErroredNotificationsOnLeave } from '@/entities/notification/hooks/useRemoveErroredNotificationsOnLeave';
 import { useNotificationList } from '@/widgets/notification/notification-list/hooks/useNotificationList';
@@ -25,18 +26,24 @@ export function NotificationList(props: NotificationListProps) {
   return (
     <AsyncBoundary
       loadingFallback={
-        // 뼈대가 나오기 전에도 자리를 잡아 둔다 - 펼침 창이 납작하게 열렸다가 늘어나지 않게 한다
-        <div className="min-h-60">
-          <DelayedFallback>
-            <NotificationListSkeleton />
-          </DelayedFallback>
-        </div>
+        <DelayedFallback>
+          <NotificationListSkeleton />
+        </DelayedFallback>
       }
-      errorFallback={() => <ErrorState>{TEXTS.notification.loadError}</ErrorState>}
+      errorFallback={() => (
+        <CenteredNotice>
+          <ErrorState>{TEXTS.notification.loadError}</ErrorState>
+        </CenteredNotice>
+      )}
     >
       <NotificationListContent {...props} />
     </AsyncBoundary>
   );
+}
+
+/** 높이가 정해진 펼침 창에서는 남는 자리 가운데에, 알림 화면에서는 제목 아래에 안내를 둔다 */
+function CenteredNotice({ children }: { children: ReactNode }) {
+  return <div className="flex grow flex-col justify-center">{children}</div>;
 }
 
 function NotificationListContent(props: NotificationListProps) {
@@ -51,7 +58,11 @@ function NotificationListContent(props: NotificationListProps) {
   } = useNotificationList(props);
 
   if (notifications.length === 0) {
-    return <EmptyState className="text-sm">{TEXTS.notification.empty}</EmptyState>;
+    return (
+      <CenteredNotice>
+        <EmptyState className="text-sm">{TEXTS.notification.empty}</EmptyState>
+      </CenteredNotice>
+    );
   }
 
   return (

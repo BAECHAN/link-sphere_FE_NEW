@@ -20,6 +20,7 @@
 | 2026-12-21 | [계정 설정 닉네임 칸: 형식 오류를 입력을 멈춘 뒤에만 띄우기](./plans/2026-12-21-nickname-error-after-pause.md)                                | #811 · 이탈 0 · 미구현 0                              |              |
 | 2026-12-21 | [서버에 저장하는 알림함](./plans/2026-12-21-notification-inbox.md)                                                                            | #842 · 이탈 1 · 미구현 0                              |              |
 | 2026-12-21 | [알림을 누르면 언제나 새 댓글이 보이게 하기](./plans/2026-12-21-notification-open-comment.md)                                                 | #833 · 이탈 0 · 미구현 1                              |              |
+| 2026-12-21 | [알림 펼침 창 높이 고정과 종 미리 받기](./plans/2026-12-21-notification-popover-height.md)                                                    | #856 · 이탈 0 · 미구현 0                              |              |
 | 2026-12-21 | [비밀번호 칸: 한글이 들어오면 안내하고 보내지 않기, Caps Lock이 켜져 있으면 알리기](./plans/2026-12-21-password-hangul-caps-lock-notice.md)   | #821 · 이탈 2 · 미구현 0                              |              |
 | 2026-12-21 | [배열 값과 목록 함수·훅 이름을 복수형으로 되돌림](./plans/2026-12-21-plural-naming.md)                                                        | #812 · 이탈 0 · 미구현 0                              |              |
 | 2026-12-21 | [조회 훅 이름에서 `Fetch`를 빼고 `usePostDelete`를 `useDeletePost`로 맞춤](./plans/2026-12-21-query-hook-naming.md)                           | #848 · 이탈 1 · 미구현 0                              |              |

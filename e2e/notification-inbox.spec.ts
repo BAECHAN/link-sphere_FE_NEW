@@ -5,8 +5,10 @@ import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockComments } from './mocks/comment.mock';
+import { ENDPOINTS } from './mocks/endpoints';
 import { mockInbox } from './mocks/notification.mock';
 import { mockPostDetail, mockPosts, mockRecordPostView } from './mocks/post.mock';
+import { isApiPath } from './mocks/route-match';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { mockNotification } from '@/mocks/fixtures/notification.fixtures';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
@@ -25,6 +27,7 @@ const NOTIFICATIONS = COMMENTS.map(({ id, content }, index) => ({
   // 최근 두 건만 읽지 않았다
   isRead: index >= 2,
 }));
+const INBOX_HEIGHT = 400;
 const NEW_COMMENT = { ...mockComment, id: 'e2e-new-comment', content: 'Newly arrived comment' };
 
 const bell = (page: Page, count?: number) =>
@@ -37,6 +40,27 @@ const bell = (page: Page, count?: number) =>
 const inbox = (page: Page) => page.getByRole('dialog', { name: TEXTS.notification.pageTitle });
 const unreadRows = (page: Page) =>
   page.getByRole('listitem').filter({ hasText: TEXTS.notification.unread });
+// 열리는 동안 창이 95%에서 커지므로(zoom-in-95) 배율이 섞이지 않는 배치 높이로 잰다
+const inboxHeight = (page: Page) =>
+  inbox(page).evaluate((element) => (element as HTMLElement).offsetHeight);
+
+/** 알림 목록 응답을 붙잡아 둔다. mockInbox 다음에 부르고, 돌려받은 함수로 놓는다 */
+async function holdNotificationList(page: Page) {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+
+  await page.route(
+    (url) => isApiPath(url, ENDPOINTS.notification.base),
+    async (route) => {
+      await released;
+      await route.fallback();
+    }
+  );
+
+  return release;
+}
 
 test.describe('알림함 - 넓은 화면', () => {
   test.beforeEach(async ({ page }) => {
@@ -143,5 +167,74 @@ test.describe('알림함 - 넓은 화면', () => {
     await expect(page.getByText('Listed comment 11', { exact: true })).toBeAttached();
     // Playwright의 Chromium은 푸시를 지원하므로 안내가 없다
     await expect(page.getByText(TEXTS.notification.pushUnsupported)).toHaveCount(0);
+  });
+
+  for (const count of [0, 3, 10]) {
+    test(`알림이 ${count}건이어도 창은 열린 순간부터 목록이 나올 때까지 같은 높이다`, async ({
+      page,
+    }) => {
+      await mockInbox(page, { notifications: NOTIFICATIONS.slice(0, count), unseenCount: 0 });
+      const releaseList = await holdNotificationList(page);
+
+      await page.goto('/post');
+      await bell(page).click();
+      await expect(inbox(page)).toBeVisible();
+      expect(await inboxHeight(page)).toBe(INBOX_HEIGHT);
+
+      await expect(inbox(page).locator('.animate-pulse').first()).toBeVisible();
+      expect(await inboxHeight(page)).toBe(INBOX_HEIGHT);
+
+      releaseList();
+      await expect(inbox(page).locator('.animate-pulse')).toHaveCount(0);
+      await expect(inbox(page).getByRole('listitem')).toHaveCount(count);
+      expect(await inboxHeight(page)).toBe(INBOX_HEIGHT);
+    });
+  }
+
+  test('화면이 창보다 낮으면 창이 줄어 전체 보기까지 화면 안에 보인다', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 360 });
+    await mockInbox(page, { notifications: NOTIFICATIONS, unseenCount: 0 });
+    await page.goto('/post');
+
+    await bell(page).click();
+    await expect(inbox(page).getByRole('listitem')).toHaveCount(10);
+    await expect(inbox(page)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('link', { name: TEXTS.notification.viewAll })).toBeInViewport({
+      ratio: 1,
+    });
+  });
+
+  test('종에 마우스를 올리면 누르기 전에 목록을 한 번 받고, 숫자는 열어야 사라진다', async ({
+    page,
+  }) => {
+    const requests: string[] = [];
+
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+
+      if (isApiPath(url, ENDPOINTS.notification.base)) {
+        requests.push('list');
+      }
+
+      if (isApiPath(url, ENDPOINTS.notification.seen)) {
+        requests.push('seen');
+      }
+    });
+    await mockInbox(page, { notifications: NOTIFICATIONS, unseenCount: 2 });
+    await page.goto('/post');
+
+    const listResponse = page.waitForResponse((response) =>
+      isApiPath(new URL(response.url()), ENDPOINTS.notification.base)
+    );
+
+    await bell(page, 2).hover();
+    await listResponse;
+    await expect(bell(page, 2)).toBeVisible();
+    expect(requests).toEqual(['list']);
+
+    await bell(page, 2).click();
+    await expect(inbox(page).getByRole('listitem')).toHaveCount(10);
+    await expect(bell(page)).toBeVisible();
+    expect(requests).toContain('seen');
   });
 });
