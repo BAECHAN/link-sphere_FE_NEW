@@ -1,4 +1,7 @@
 ### 2026-12-21 (FE)
+- 백엔드 환경 업그레이드(Spring Boot 4.2.1)에 따른 API 명세 및 기술 문서 동기화 ([#810](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/810))
+
+### 2026-12-21 (FE)
 - 폼 내 오류 메시지 레이아웃 개선 ([#808](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/808))
 
 ### 2026-12-21 (BE)
