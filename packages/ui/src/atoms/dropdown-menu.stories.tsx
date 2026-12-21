@@ -313,3 +313,40 @@ const ControlledComponent = () => {
 export const Controlled: Story = {
   render: () => <ControlledComponent />,
 };
+
+const KeepOpenComponent = () => {
+  const [size, setSize] = useState(16);
+
+  const changeSize = (event: Event, next: number) => {
+    event.preventDefault();
+    setSize(next);
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">글자 크기</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-40" align="start">
+        <DropdownMenuLabel>지금 {size}px</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={(event) => changeSize(event, size + 1)}>크게</DropdownMenuItem>
+        <DropdownMenuItem onSelect={(event) => changeSize(event, size - 1)}>작게</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+export const KeepOpen: Story = {
+  render: () => <KeepOpenComponent />,
+  play: async ({ canvas, userEvent }) => {
+    const body = within(document.body);
+
+    await userEvent.click(canvas.getByRole('button', { name: '글자 크기' }));
+    await userEvent.click(await body.findByRole('menuitem', { name: '크게' }));
+    await userEvent.click(body.getByRole('menuitem', { name: '크게' }));
+
+    await expect(body.getByText('지금 18px')).toBeInTheDocument();
+    await expect(body.getByRole('menu')).toHaveAttribute('data-state', 'open');
+  },
+};

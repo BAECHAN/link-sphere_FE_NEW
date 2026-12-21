@@ -60,6 +60,12 @@ import { Bookmark } from 'lucide-react';
 
 <Canvas of={TooltipStories.Aligns} />
 
+### 기다리는 시간
+
+마우스를 올리고 0.7초 뒤에 떠요. `delayDuration`에 밀리초를 넘겨 바꿔요. `Tooltip`에 주면 그 툴팁만, `TooltipProvider`에 주면 안에서 따로 정하지 않은 툴팁이 모두 바뀌어요. 툴팁이 닫히고 0.3초 안에 다른 버튼으로 옮기면 기다리지 않고 바로 떠요.
+
+<Canvas of={TooltipStories.Delays} />
+
 ### 단축키와 함께
 
 단축키가 있는 버튼이면 글 옆에 [Kbd](?path=/docs/shared-ui-atoms-kbd--docs)로 함께 적어요.

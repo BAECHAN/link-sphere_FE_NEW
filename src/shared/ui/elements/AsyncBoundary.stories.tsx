@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { expect } from 'storybook/test';
 import { Button } from '@baechan/ui/atoms/button';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
 
@@ -92,4 +94,51 @@ export const CustomErrorFallback: Story = {
       <AlwaysError />
     </AsyncBoundary>
   ),
+};
+
+// '개발' 폴더만 불러오지 못하는 목록
+function FolderPosts({ folder }: { folder: string }) {
+  if (folder === '개발') {
+    throw new Error('목록 조회 실패');
+  }
+
+  return <p>{folder} 폴더의 글을 모두 불러왔어요.</p>;
+}
+
+function ResetKeysDemo() {
+  const [folder, setFolder] = useState('개발');
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex gap-2">
+        {['개발', '디자인'].map((name) => (
+          <Button
+            key={name}
+            variant={name === folder ? 'default' : 'outline'}
+            size="sm"
+            aria-pressed={name === folder}
+            onClick={() => setFolder(name)}
+          >
+            {name}
+          </Button>
+        ))}
+      </div>
+      <AsyncBoundary
+        resetKeys={[folder]}
+        errorFallback={() => <p className="text-fg-critical">글을 불러오지 못했어요.</p>}
+      >
+        <FolderPosts folder={folder} />
+      </AsyncBoundary>
+    </div>
+  );
+}
+
+export const ResetKeys: Story = {
+  render: () => <ResetKeysDemo />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText('글을 불러오지 못했어요.')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: '디자인' }));
+    await expect(await canvas.findByText(/디자인 폴더의 글을/)).toBeInTheDocument();
+    await expect(canvas.queryByText('글을 불러오지 못했어요.')).toBeNull();
+  },
 };

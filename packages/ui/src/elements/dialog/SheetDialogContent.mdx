@@ -70,6 +70,12 @@ import { SheetDialogContent } from '@baechan/ui/elements/dialog/SheetDialogConte
 
 <Canvas of={SheetDialogContentStories.WithCloseButton} />
 
+### 바깥을 눌러도 닫지 않기
+
+적던 내용이 사라지면 안 되는 창에 `dismissOnOutsideClick={false}`를 줘요. Esc 키와 닫는 버튼으로만 닫혀요.
+
+<Canvas of={SheetDialogContentStories.NoOutsideDismiss} />
+
 ## 가이드라인
 
 - **폰에서도 가운데에 뜨는 게 나은 짧은 창은 `Dialog`를, 꼭 확인받아야 하는 창은 [AlertDialog](?path=/docs/shared-ui-atoms-alertdialog--docs)를 써요.**

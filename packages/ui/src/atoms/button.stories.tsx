@@ -156,3 +156,17 @@ export const InMutedText: Story = {
     );
   },
 };
+
+export const OnColoredBackground: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2 rounded-lg bg-bg-warning-weak p-3 text-sm text-fg-warning-contrast">
+      저장 공간이 거의 찼어요
+      <Button variant="outline" size="sm" className="bg-transparent text-inherit">
+        정리하기
+      </Button>
+      <Button variant="ghost" size="sm" className="text-inherit">
+        나중에
+      </Button>
+    </div>
+  ),
+};

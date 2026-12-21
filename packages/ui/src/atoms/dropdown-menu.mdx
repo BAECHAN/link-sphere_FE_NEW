@@ -92,6 +92,23 @@ import { Button } from '@baechan/ui/atoms/button';
 
 <Canvas of={DropdownMenuStories.RadioGroup} />
 
+### 골라도 닫지 않기
+
+항목을 고르면 메뉴가 닫혀요. 이어서 여러 번 누르는 항목이면 `onSelect`에서 `event.preventDefault()`를 불러 열어 둬요.
+
+```tsx
+<DropdownMenuItem
+  onSelect={(event) => {
+    event.preventDefault();
+    makeBigger();
+  }}
+>
+  크게
+</DropdownMenuItem>
+```
+
+<Canvas of={DropdownMenuStories.KeepOpen} />
+
 ### 한 번 더 펼치기
 
 비슷한 동작이 여럿이면 `DropdownMenuSub`로 묶어 옆에 한 번 더 펼쳐요. 펼치는 항목은 `DropdownMenuSubTrigger`, 펼쳐진 메뉴는 `DropdownMenuSubContent`로 만들어요.

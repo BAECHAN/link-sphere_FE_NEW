@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useEffect } from 'react';
 import { expect, within } from 'storybook/test';
 import { Toaster } from '@baechan/ui/atoms/sonner';
 import { toast } from '@baechan/ui/lib/toast/toast';
@@ -246,6 +247,105 @@ export const OverModal: Story = {
           </Button>
         </DialogContent>
       </Dialog>
+    </div>
+  ),
+};
+
+const UNTIL_CLOSED_ID = 'until-closed';
+
+function DurationDemo() {
+  // 토스트 저장소는 페이지에 하나라, 닫지 않으면 이어서 여는 스토리에도 남는다
+  useEffect(
+    () => () => {
+      toast.dismiss(UNTIL_CLOSED_ID);
+    },
+    []
+  );
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Toaster />
+      <Button variant="outline" onClick={() => toast.success('주소를 복사했어요.')}>
+        기본 (약 4초)
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast.success('북마크를 제거했어요.', {
+            duration: 8000,
+            action: logAction('되돌리기'),
+          })
+        }
+      >
+        8초
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast.error('글을 저장하지 못했어요.', { duration: Infinity, id: UNTIL_CLOSED_ID })
+        }
+      >
+        닫을 때까지
+      </Button>
+    </div>
+  );
+}
+
+export const Duration: Story = {
+  render: () => <DurationDemo />,
+};
+
+const SAVE_TOAST_ID = 'save';
+const SAVED = '저장했어요.';
+
+function LoadingToSuccessDemo() {
+  useEffect(
+    () => () => {
+      toast.dismiss(SAVE_TOAST_ID);
+    },
+    []
+  );
+
+  const save = async () => {
+    toast.loading('저장하고 있어요.', { id: SAVE_TOAST_ID });
+    // 저장 요청 대신 1.5초를 기다린다
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    toast.success(SAVED, { id: SAVE_TOAST_ID });
+  };
+
+  return (
+    <div>
+      <Toaster />
+      <Button variant="outline" onClick={save}>
+        저장
+      </Button>
+    </div>
+  );
+}
+
+export const LoadingToSuccess: Story = {
+  render: () => <LoadingToSuccessDemo />,
+  play: async ({ canvas, userEvent }) => {
+    const body = within(document.body);
+
+    await userEvent.click(canvas.getByRole('button', { name: '저장' }));
+    await expect(await body.findByText('저장하고 있어요.')).toBeInTheDocument();
+    await expect(await body.findByText(SAVED, {}, { timeout: 4000 })).toBeInTheDocument();
+    // 새로 쌓이지 않고 같은 토스트가 바뀐다
+    await expect(body.queryByText('저장하고 있어요.')).toBeNull();
+  },
+};
+
+export const BottomOffset: Story = {
+  render: () => (
+    <div style={{ '--toast-offset-bottom': '80px' } as React.CSSProperties}>
+      <Toaster />
+      <Button variant="outline" onClick={() => toast.success('북마크를 제거했어요.')}>
+        토스트 띄우기
+      </Button>
+      <div className="fixed inset-x-0 bottom-0 flex h-16 items-center justify-center border-t bg-bg-layer-default text-sm">
+        화면 아래에 고정된 막대
+      </div>
     </div>
   ),
 };

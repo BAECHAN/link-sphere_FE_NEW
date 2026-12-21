@@ -60,6 +60,12 @@ import { Button } from '@baechan/ui/atoms/button';
 
 <Canvas of={ButtonStories.Loading} />
 
+### 색을 칠한 바탕 안에서
+
+`outline`과 `ghost`는 어디에 두어도 본문색이에요. `className="text-inherit"`를 넘기면 바탕에 맞춰 정한 글자색을 물려받아요. `outline`은 자기 바탕색이 있어서 `bg-transparent`를 함께 넘겨요. 마우스를 올린 동안에는 본문색으로 돌아와요. 그때도 물려받게 하려면 `hover:text-inherit`를 더해요.
+
+<Canvas of={ButtonStories.OnColoredBackground} />
+
 ### 링크로 쓰기
 
 `asChild`를 주면 `<button>` 대신 안에 넣은 요소가 버튼 모양이 돼요. 주소가 있는 이동은 링크로 만들어야 새 탭으로 열기와 주소 복사가 돼요.
