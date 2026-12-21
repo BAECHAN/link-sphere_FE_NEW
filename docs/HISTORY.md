@@ -1,3 +1,6 @@
+### 2026-12-21 (BE)
+- BookmarkFolder 도메인 모델링 및 명칭 통일 ([#326](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/326))
+
 ### 2026-12-21 (FE)
 - E2E 테스트 안정성 강화: 주요 테스트 케이스 11개에 대해 10회 반복 실행 로직을 도입하여 테스트 신뢰도 향상 ([#831](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/831))
 
