@@ -26,7 +26,7 @@ Messaging) 푸시 알림을 전송하는 기능의 전체 구현 내역과 운�
 뜨는 것과 같은 원리다. **앱을 안 보고 있어도**(백그라운드) 브라우저가 대신
 알림을 띄워주는 역할을 **서비스워커**(Service Worker — 탭이 닫혀 있어도 백그라운드에서
 실행되는 스크립트)가 맡고, **앱을 보고 있을 때는**(포그라운드) 앱이 직접 토스트로
-보여준다. 어느 쪽이든 클릭하면 해당 게시글의 그 댓글 위치로 이동한다(백그라운드에서 함께 뜨는 SDK 알림은 예외, §11.4).
+보여준다. 어느 쪽이든 클릭하면 해당 게시글의 그 댓글 위치로 이동한다(백그라운드에서 함께 뜨는 SDK 알림은 예외, §11.3).
 
 2026-09-29부터는 여기에 "이 기기의 로그인 세션이 살아있는 동안에만 온다"는 조건이
 하나 더 붙었다 — 세션이 죽으면(로그아웃·비밀번호변경·자연만료 등) 그 기기의 등록은
@@ -136,8 +136,9 @@ FE의 함수 이름, `POST /fcm/token`의 `token` 필드, `fcm_tokens.token` 열
 
 - **등록**: `register()`는 FID를 돌려주지 않고 `onRegistered` 콜백으로 넘긴다. 부를 때마다 콜백이 불리고, 나중에 FID가 바뀌면
   SDK가 스스로 다시 등록해 콜백을 또 부른다. 그래서 콜백 안에서 서버에 올린다.
-- **옛 토큰 행**: 앱을 한 번 열면 FID 행이 새로 생기고, 같은 기기의 옛 토큰 행은 다음 발송이 `UNREGISTERED`로 실패할 때 지워진다.
-- **BE**: 지금 쓰는 `addAllTokens`가 이전 기간에는 FID도 받아 FE만 먼저 바꿨다. BE 쪽 전환은 §11.3에 남아 있다.
+- **옛 토큰 행**: 앱을 한 번 열면 FID 행이 새로 생기고, 같은 기기의 옛 토큰 행은 다음 발송이 실패할 때(`UNREGISTERED`·`INVALID_ARGUMENT`) 지워진다.
+- **BE**: `FcmService`가 `addAllFids`로 FID에 보낸다(2026-12-21, BE #315). 이 함수는 옛 토큰을 거부하므로 되돌릴 때는 BE를 먼저 되돌린다.
+  옮긴 순서는 [`2026-12-21-fcm-token-to-fid.md`](./plans/2026-12-21-fcm-token-to-fid.md)에 있다.
 - **로컬에서는 등록되지 않는다**: `localhost`에서는 Firebase Installations가 403(`ACCESS_DENIED`)을 준다. 같은 키로 운영 주소에서는
   200이라 키를 쓸 수 있는 주소가 제한된 것으로 보인다(추정, 2026-12-21 새 Chrome 프로필로 확인).
 
@@ -219,7 +220,7 @@ sequenceDiagram
     Note right of PostOwner: "보러가기" 버튼 클릭 시<br/>navigate('/post/:postId#comment-:commentId')
   else 백그라운드 / 탭 닫힘
     PostOwner->>PostOwner: SW onBackgroundMessage()<br/>→ showNotification()
-    Note right of PostOwner: SDK도 같은 알림을 하나 더 띄움(§11.4)<br/>우리 알림 클릭 시 /post/:postId#comment-:commentId 이동<br/>이미 탭 열려 있으면 focus,<br/>없으면 openWindow
+    Note right of PostOwner: SDK도 같은 알림을 하나 더 띄움(§11.3)<br/>우리 알림 클릭 시 /post/:postId#comment-:commentId 이동<br/>이미 탭 열려 있으면 focus,<br/>없으면 openWindow
   end
 ```
 
@@ -842,14 +843,7 @@ onSuccess: (data) => {
 복구된다는 판단으로 범위 밖에 뒀다(`docs/plans/2026-09-29-fcm-session-binding.md`
 "판단이 필요했던 항목" 참고). 필요해지면 배너 등으로 안내를 추가할 수 있다.
 
-### 11.3. BE는 아직 `addAllTokens`로 보낸다
-
-FE가 FID를 올리기 시작한 뒤(§5 "토큰의 값은 FID다")에도 BE `FcmService.sendToUser`는 deprecated된 `addAllTokens`를 쓴다. 이
-함수는 옛 토큰과 FID를 모두 받지만 `addAllFids`는 옛 토큰을 거부한다. 그래서 살아 있는 세션에 묶인 행 가운데 FE 배포 전에 마지막으로
-갱신된 행(`updated_at`)이 0개가 되고 실제 알림을 한 번 확인한 뒤 바꾼다. 앱을 열 때마다 `updated_at`이 갱신되므로 늦어도 세션 수명인
-7일이면 0이 된다. 계획은 [`2026-12-21-fcm-token-to-fid.md`](./plans/2026-12-21-fcm-token-to-fid.md)에 있다.
-
-### 11.4. 앱을 보고 있지 않을 때 시스템 알림이 두 개 뜬다
+### 11.3. 앱을 보고 있지 않을 때 시스템 알림이 두 개 뜬다
 
 푸시에 `notification`이 들어 있으면 Firebase SDK가 워커에서 시스템 알림을 스스로 하나 띄우는데, 우리
 `onBackgroundMessage`도 `showNotification`으로 같은 내용을 하나 더 띄운다. SDK가 띄운 쪽을 누르면

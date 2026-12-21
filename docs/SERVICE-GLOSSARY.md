@@ -9,7 +9,7 @@
 > **읽고 나면**: 요청 하나가 어떤 서비스를 거치는지 설명할 수 있고, 어떤 용어를 만나도 뜻과 우리가 쓰는 자리, 더 볼 문서를
 > 바로 찾을 수 있다.
 >
-> **마지막 검토**: 2026-12-21 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
+> **마지막 검토**: 2026-12-21 (FCM 항목에서 BE도 FID로 보내게 된 것만 고침). 같은 날 앞서 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
 
 코드 용어(FSD, 3-Layer API 등)는 [`ONBOARDING.md` §7](./ONBOARDING.md#7-공통-용어)을, 한 기능에만 나오는 말은 그 기능 문서 끝의
 "용어 사전"을 본다.
@@ -434,7 +434,7 @@ flowchart TD
 - **무엇인가**: [Firebase 문서](https://firebase.google.com/docs/cloud-messaging)는 _"메시지를 안정적으로 보낼 수 있게 해 주는 크로스 플랫폼 메시징 솔루션"_ (번역)이라고 쓴다. Firebase Cloud Messaging의 줄임말이다.
 - **우리는**: 댓글·답글 웹 푸시에 쓴다. BE는 Admin SDK로 보내고, FE는 `firebase` 패키지와 서비스 워커 `public/firebase-messaging-sw.js`로 받는다.
 - **없으면**: 브라우저를 닫아 둔 사용자는 새 댓글 알림을 받지 못한다.
-- **알아 둘 것**: FE는 `register`를 부르고 `onRegistered` 콜백으로 이 브라우저의 FID(Firebase Installation ID)를 받아 알림 주소로 쓴다. 예전에 쓰던 등록 토큰(`getToken`)은 Firebase가 없애기로 해 2026-12-21에 옮겼다([이전 안내](https://firebase.google.com/docs/cloud-messaging/migrate/tokens-to-fids)). BE는 아직 옛 방식의 발송 함수를 쓴다(FCM-PUSH-NOTIFICATION §11.3).
+- **알아 둘 것**: FE는 `register`를 부르고 `onRegistered` 콜백으로 이 브라우저의 FID(Firebase Installation ID)를 받아 알림 주소로 쓴다. 예전에 쓰던 등록 토큰(`getToken`)은 Firebase가 없애기로 해 2026-12-21에 옮겼다([이전 안내](https://firebase.google.com/docs/cloud-messaging/migrate/tokens-to-fids)). BE도 같은 날 FID로 보내게 바꿨다.
 - **정본**: [FCM-PUSH-NOTIFICATION](./FCM-PUSH-NOTIFICATION.md), 코드 [`fcm.ts`](../src/shared/lib/firebase/fcm.ts)
 
 | 말          | 뜻                                                                            |
