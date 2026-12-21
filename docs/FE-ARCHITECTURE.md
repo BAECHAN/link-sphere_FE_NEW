@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-21 (§4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-21 (§29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -2432,6 +2432,64 @@ flowchart TD
 - **2026-12-19 점검.** 이 기준으로 `src/`·`packages/ui/src` 전체를 훑었다(탐색 에이전트 + 후보 직접 확인). 리듀서 후보는 위 선례 하나였고,
   다른 곳은 상태가 서로 독립이거나 처리기가 두 곳 이하였다. 한 곳에서만 쓰는 훅은 모두 Effect·라우터·React Query·localStorage를 감싸거나
   (예: `useMobileBookmarkFolderList.ts`의 `useCreateFolderCard`는 폴더 생성 요청을 감싼다) 다시 쓰라고 만든 도구라, 옮길 곳은 없었다.
+
+### Zustand 스토어 파일은 어디에 두나 (2026-12-21)
+
+그 스토어를 가져다 쓰는 파일이 어디까지 퍼져 있는가로 정한다. 파일 이름은 어디에 두든 `<이름>.store.ts`다.
+
+| 쓰는 곳                               | 두는 곳                | 예                                                                                                                                     |
+| ------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 한 슬라이스 안에서만                  | 그 슬라이스의 `hooks/` | `src/features/bookmark/toggle/hooks/postBookmarkFolderDialog.store.ts`                                                                 |
+| 여러 슬라이스나 레이어                | `src/shared/store/`    | `auth.store.ts`, `copiedPostLink.store.ts`(widgets가 쓰고 features가 읽는다)                                                           |
+| 공용 UI 부품 하나와 그 부품을 여는 쪽 | 그 부품 파일 옆        | `packages/ui/src/elements/dialog/alert-dialog/alertDialog.store.ts`, `src/shared/ui/elements/dialog/image-viewer/imageViewer.store.ts` |
+
+- **처음에는 슬라이스 안에 둔다.** 다른 슬라이스나 레이어에서도 쓰게 되면 그때 `shared/store/`로 옮긴다.
+- **`shared/store/`에서는 `entities` 타입을 쓸 수 없다.** 위 레이어라 ESLint가 import를 막는다(§1 "레이어 구조"). 옮길 때 글 번호 같은 값은
+  `Post['id']` 대신 `string`으로 적는다(선례: `copiedPostLink.store.ts`).
+- **`model/`이 아니라 `hooks/`인 이유.** [FSD 공식 문서](https://feature-sliced.design/docs/reference/slices-segments)는 `model`을
+  _"데이터 모델: 스키마, 인터페이스, 스토어, 비즈니스 로직"_ (번역)이라고 쓴다. 이 레포는 `model/`을 entities의 스키마·타입에만
+  쓰고 features·widgets에는 두지 않는다. 스토어도 컴포넌트에서 훅(`use<이름>Store`)으로 부르므로 `hooks/`에 둔다.
+- **아직 이 기준과 다른 것.** `sidebar.store.ts`는 `widgets/layout/sidebar`, `hideBots.store.ts`는 `widgets/post/post-list`에서만
+  쓰지만 `shared/store/`에 있다. 동작에는 문제가 없어 옮기지 않았다. 새 스토어는 이 둘을 따라 하지 않는다.
+
+### 한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다 (2026-12-21)
+
+컴포넌트나 훅 하나가 같은 스토어에서 값·함수를 두 개 이상 꺼내면 `useShallow` 한 번으로 묶는다. 하나만 꺼내면 묶지 않는다.
+
+```ts
+import { useShallow } from 'zustand/react/shallow';
+
+// ✅ 두 개 이상 - 한 스토어에서 온 값이라는 것이 모양으로 보인다
+const { hideBots, setHideBots } = useHideBotsStore(
+  useShallow((state) => ({
+    hideBots: state.hideBots,
+    setHideBots: state.setHideBots,
+  }))
+);
+
+// ✅ 하나 - 셀렉터만 쓴다
+const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+// ❌ useShallow 없이 객체를 돌려준다 - 부를 때마다 새 객체라 무한 렌더 오류가 난다
+const { hideBots, setHideBots } = useHideBotsStore((state) => ({
+  hideBots: state.hideBots,
+  setHideBots: state.setHideBots,
+}));
+
+// ❌ 셀렉터 없이 통째로 꺼낸다 - 스토어의 무엇이 바뀌든 다시 그린다
+const { hideBots, setHideBots } = useHideBotsStore();
+```
+
+- **왜 묶나.** 한 줄씩 늘어놓으면 다른 훅 호출과 섞여 어디까지가 같은 스토어인지 안 보인다. 읽기 쉽게 하려는 규칙이지 성능
+  규칙이 아니다. 두 방식 모두 고른 값이 바뀔 때만 다시 그린다.
+- **`useShallow`가 하는 일.** 돌려준 객체의 값을 이전 것과 하나씩 비교해, 모두 같으면 이전 객체를 그대로 준다. 빠뜨리면
+  "Maximum update depth exceeded" 오류가 난다([useShallow 문서](https://zustand.docs.pmnd.rs/reference/hooks/use-shallow)).
+- **묶음 안에서 새 객체나 배열을 만들지 않는다.** 비교는 한 겹만 한다. `{ ids: state.items.map(…) }`처럼 쓰면 `ids`가 매번
+  새 배열이라 같은 오류가 난다. 원본을 꺼내 렌더 중에 계산한다.
+- **다른 의견도 있다.** zustand 관리자는 _"내 취향은 두 줄에 훅 두 개를 쓰는 것이다. 대체로 스타일 문제다"_ (번역,
+  [zustand #685](https://github.com/pmndrs/zustand/issues/685#issuecomment-1277441403))라고 쓴다. 이 레포는 묶는 쪽으로 정했다(사용자 결정).
+- **선례와 남은 곳.** `useAuth.ts`의 `useAuth`, `GlobalAlertDialogs.tsx`가 이 모양이다. 규칙을 정하기 전에 쓴 17곳(16개 파일,
+  2026-12-21에 셈)은 아직 한 줄씩 꺼낸다.
 
 ## 30. 여러 문장 문구 — 넘칠 때만 문장 앞에서 줄을 바꾼다 (`SentenceText`)
 
