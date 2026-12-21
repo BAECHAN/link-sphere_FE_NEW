@@ -174,7 +174,7 @@ async function upload(
 
 // 다섯 장 중 한 장이 거절돼 다시 등록할 때 통과한 네 장을 또 올리지 않는다 - 다시 올리면 1분 한도에 바로 걸린다. 등록에
 // 실패한 폼은 같은 File 객체를 되돌려 받으므로 File을 키로 두면 그 폼 안에서만 다시 쓰이고, 등록에 성공해 폼이 첨부를
-// 비우면 함께 사라진다. BE는 24시간 동안 아무도 안 쓴 이미지를 지우므로(OrphanImageGcService.MIN_AGE) 그보다 일찍 버린다.
+// 비우면 함께 사라진다. BE는 24시간 동안 아무도 안 쓴 이미지를 지우므로(OrphanImageGCService.MIN_AGE) 그보다 일찍 버린다.
 const REUSE_HOURS = 12;
 const uploads = new WeakMap<File, { uploaded: Promise<UploadedImage>; startedAt: dayjs.Dayjs }>();
 
