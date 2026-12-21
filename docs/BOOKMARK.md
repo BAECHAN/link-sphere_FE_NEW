@@ -2539,7 +2539,7 @@ scope를 나눠 써서 `mutationKey` 대신 `scope.id`로 센다(`isLastPendingB
 
 **원인** — CSS 명세는 sticky 상자를 _"위치 상자가 containing block 안에 머무는 한에서"_ 만 옮긴다고 쓴다(번역,
 [CSS Positioned Layout 3 §3.4](https://www.w3.org/TR/css-position-3/#stickypos-insets)). 사이드바의 containing block은
-`BookmarkPage.tsx`의 바깥 줄(`flex gap-6`)이고, 이 줄은 `AppLayout.tsx:71` main의 아래 여백 `md:pb-16`(64px) 위에서 끝난다.
+`BookmarkPage.tsx`의 바깥 줄(`flex gap-6`)이고, 이 줄은 `AppLayout.tsx:79` main의 아래 여백 `md:pb-16`(64px) 위에서 끝난다.
 그런데 사이드바 높이식 `h-[calc(100vh-var(--navbar-height)-2rem)]`(2026-09-21, 위 "폴더가 많을 때..." 항목)은 붙어 있을 때
 아래 여백을 16px로 잡는다. 맨 아래에서는 남는 48px만큼 사이드바가 줄 끝에 밀려 올라갔다. 글이 적으면 내릴 수 있는 거리가
 그 48px뿐이라 조금만 내려도 맨 아래였다.

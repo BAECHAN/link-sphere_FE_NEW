@@ -5,6 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { useAuthStore } from '@/shared/store/auth.store';
+import { notificationKeys } from '@/entities/notification/api/notification.keys';
 import { useNotifiedCommentsStore } from '@/shared/store/notifiedComments.store';
 import { createTestQueryClient } from '@/test/utils';
 import { useFcmForegroundMessage } from '@/app/hooks/useFcmForegroundMessage';
@@ -28,7 +29,7 @@ vi.mock('@/shared/lib/firebase/firebase', () => ({ messaging: {} }));
 
 vi.mock('@baechan/ui/lib/toast/toast', () => ({ toast: vi.fn() }));
 
-const queryClient = createTestQueryClient();
+const queryClient = createTestQueryClient({ gcTime: Infinity });
 
 function Wrapper({ children }: { children: ReactNode }) {
   return createElement(
@@ -120,6 +121,19 @@ describe('useFcmForegroundMessage', () => {
 
     expect(toast).toHaveBeenCalledTimes(1);
     expect(useNotifiedCommentsStore.getState().commentIdsByPost).toEqual({ 'post-1': ['c-9'] });
+  });
+
+  it('알림이 오면 종의 숫자와 알림 목록을 다시 받게 한다', async () => {
+    queryClient.setQueryData(notificationKeys.summary, { unseenCount: 0, unread: [] });
+    queryClient.setQueryData(notificationKeys.list, { pages: [], pageParams: [] });
+    renderHook(() => useHookWithLocation(), { wrapper: Wrapper });
+
+    await waitFor(() => expect(capturedHandler).toBeDefined());
+
+    capturedHandler?.({ data: { type: 'COMMENT', postId: 'post-1', commentId: 'c-9' } });
+
+    expect(queryClient.getQueryState(notificationKeys.summary)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(notificationKeys.list)?.isInvalidated).toBe(true);
   });
 
   it('어느 댓글인지 모르면 기억하지 않는다', async () => {

@@ -24,6 +24,12 @@ export const ENDPOINTS = {
     base: '/post',
     linkPreview: '/link-preview',
   },
+  notification: {
+    base: '/notifications',
+    summary: '/notifications/summary',
+    seen: '/notifications/seen',
+    read: '/notifications/read',
+  },
   bookmark: {
     folders: '/bookmark/folders',
     folderPosts: (folderKey: string) => `/bookmark/folders/${folderKey}/posts`,

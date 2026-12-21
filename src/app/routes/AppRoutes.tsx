@@ -54,6 +54,11 @@ const MyCommentPage = lazy(() =>
 const MyAccountPage = lazy(() =>
   import('@/pages/myaccount/MyAccountPage').then((module) => ({ default: module.MyAccountPage }))
 );
+const NotificationPage = lazy(() =>
+  import('@/pages/notification/NotificationPage').then((module) => ({
+    default: module.NotificationPage,
+  }))
+);
 const SignUpPage = lazy(() =>
   import('@/pages/auth/SignUpPage').then((module) => ({ default: module.SignUpPage }))
 );
@@ -331,6 +336,11 @@ export const appRoutes: RouteObject[] = [
             path: ROUTES_PATHS.MY_ACCOUNT,
             handle: { screenName: TEXTS.accountSettings.title } satisfies RouteHandle,
             element: withSuspense(MyAccountPage),
+          },
+          {
+            path: ROUTES_PATHS.NOTIFICATIONS,
+            handle: { screenName: TEXTS.notification.pageTitle } satisfies RouteHandle,
+            element: withSuspense(NotificationPage),
           },
         ],
       },

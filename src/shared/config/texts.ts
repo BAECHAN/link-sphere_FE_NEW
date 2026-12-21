@@ -489,6 +489,16 @@ export const TEXTS = {
   notification: {
     defaultTitle: '새로운 알림',
     viewAction: '보러가기',
+    pageTitle: '알림',
+    commentTitle: (nickname: string) => `${nickname}님이 댓글을 남겼어요`,
+    replyTitle: (nickname: string) => `${nickname}님이 답글을 남겼어요`,
+    // 점과 굵은 글씨로만 보이는 상태를 화면 낭독기에 알린다
+    unread: '읽지 않음',
+    viewAll: '전체 보기',
+    empty: '아직 알림이 없어요.',
+    loadError: '알림을 불러오는데 실패했어요.',
+    pushUnsupported:
+      '이 브라우저는 새 댓글을 바로 알려드리지 못해요. 새 소식은 이 화면에서 확인해주세요.',
   },
   validation: {
     urlFormat: 'http:// 또는 https://로 시작하는 웹 주소만 등록할 수 있어요.',
@@ -881,6 +891,9 @@ export const TEXTS = {
     homeLink: '홈으로 이동',
     accountMenu: '계정 메뉴',
     accountMenuUnverified: '계정 메뉴 (이메일 인증 필요)',
+    notificationBell: '알림',
+    // 종 위에 보이는 숫자를 그대로 넣는다 - 99를 넘으면 '99+'다
+    notificationBellWithCount: (count: string) => `알림, 새 알림 ${count}`,
     logout: '로그아웃',
     saveEmail: '이메일 저장',
     imageZoomAt: (order: number) => `이미지 ${order} 확대`,

@@ -4,6 +4,7 @@ import { ThemeProvider, useTheme } from 'next-themes';
 import { renderWithProviders, userEvent } from '@/test/utils';
 import { STORAGE_KEYS } from '@/shared/config/storage-keys';
 import { TEXTS } from '@/shared/config/texts';
+import { useAuthStore } from '@/shared/store/auth.store';
 import { Navbar } from '@/widgets/layout/navbar/ui/Navbar';
 
 // sonner.tsx:9가 useTheme()으로 읽는 값은 화면에 안 보이므로, DOM의 .dark와 어긋났던
@@ -25,7 +26,7 @@ function renderNavbar() {
       enableSystem
       storageKey={STORAGE_KEYS.THEME}
     >
-      <Navbar />
+      <Navbar notificationBell={<div data-testid="notification-bell" />} />
       <ThemeProbe />
     </ThemeProvider>,
     { wrapperOptions: { initialEntries: ['/post'] } }
@@ -147,5 +148,19 @@ describe('Navbar — 데스크톱 최근검색 배선', () => {
     const stored = window.localStorage.getItem(STORAGE_KEYS.SEARCH.RECENT);
 
     expect(stored && JSON.parse(stored)).toEqual(['리액트']);
+  });
+});
+
+describe('Navbar — 알림 종', () => {
+  it('로그인했으면 보이고 로그인하지 않았으면 없다', () => {
+    const { unmount } = renderNavbar();
+
+    expect(screen.queryByTestId('notification-bell')).not.toBeInTheDocument();
+    unmount();
+
+    useAuthStore.setState({ isAuthenticated: true });
+    renderNavbar();
+
+    expect(screen.getByTestId('notification-bell')).toBeInTheDocument();
   });
 });

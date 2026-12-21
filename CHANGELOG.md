@@ -11,6 +11,14 @@
 
 ### Added
 
+- `notification` 지난 댓글·답글 알림을 다시 보는 알림함
+  <details><summary>배경·구현</summary>
+
+  댓글 알림은 푸시로만 나가, 토스트나 시스템 알림을 놓치면 무엇이 왔는지 다시 볼 곳이 없었다. 네이버 앱처럼 푸시가 안 되는 브라우저에서는 처음부터 알 수 없었다. 이제 로그인하면 상단 바에 종이 생기고, 새로 온 알림 수가 빨간 숫자로 보인다. 넓은 화면에서는 종 아래로 최근 10건이 펼쳐지고 "전체 보기"로 90일 안의 알림을 모두 본다. 좁은 화면에서는 종이 알림 화면(`/notifications`)으로 간다. 한 줄에 누가, 무슨 말을, 어느 글에, 언제 남겼는지 보이고 누르면 그 댓글로 간다. 숫자는 알림함을 열면 사라지고, 줄의 점은 그 댓글을 볼 때까지 남는다. 알림을 누르지 않고 글에 직접 들어가 봐도 점이 사라진다. 푸시를 띄울 수 없는 브라우저에서는 알림 화면 위에 그 사실을 알린다. BE의 알림 저장([BE PR #328](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/328))이 먼저 배포돼 있어야 한다.
+  (`entities/notification/`(신규), `features/notification/read/`(신규), `widgets/notification/`(신규), `pages/notification/NotificationPage.tsx`(신규), `shared/lib/firebase/push-support.ts`(신규), `app/layouts/app-layout/AppLayout.tsx`, `widgets/layout/navbar/ui/Navbar.tsx`, `widgets/comment/comment-list/ui/CommentList.tsx`, `app/hooks/useFcmForegroundMessage.ts`, `app/hooks/useServiceWorkerMessage.ts`, `infra/cloudfront-functions/spa-fallback.js`, `docs/NOTIFICATION-INBOX.md`(신규), [PR #842](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/842))
+
+  </details>
+
 - `comment` 알림으로 온 새 댓글을 못 봤으면 "새 댓글 N개 보기" 버튼이 남음
   <details><summary>배경·구현</summary>
 

@@ -1,4 +1,4 @@
-import { ReactNode, useLayoutEffect, useRef } from 'react';
+import { ComponentProps, ReactNode, useLayoutEffect, useRef } from 'react';
 import { useMatch } from 'react-router-dom';
 
 import { TEXTS } from '@/shared/config/texts';
@@ -8,12 +8,18 @@ import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { Navbar } from '@/widgets/layout/navbar/ui/Navbar';
 import { Sidebar } from '@/widgets/layout/sidebar/ui/Sidebar';
 import { BottomTabBar } from '@/widgets/layout/bottom-tab-bar/ui/BottomTabBar';
+import { NotificationBell } from '@/widgets/notification/notification-bell/ui/NotificationBell';
+import { NotificationList } from '@/widgets/notification/notification-list/ui/NotificationList';
 import { BackToTopButton } from '@baechan/ui/elements/BackToTopButton';
 import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
 
 interface AppLayoutProps {
   children: ReactNode;
 }
+
+const renderNotificationList: ComponentProps<typeof NotificationBell>['renderNotificationList'] = (
+  props
+) => <NotificationList {...props} />;
 
 export function AppLayout({ children }: Readonly<AppLayoutProps>) {
   const isPostSubmitPage = useMatch(ROUTES_PATHS.POST.SUBMIT) !== null;
@@ -67,7 +73,9 @@ export function AppLayout({ children }: Readonly<AppLayoutProps>) {
     <div className="min-h-screen flex">
       <Sidebar />
       <div className="flex flex-col flex-1 min-w-0">
-        <Navbar />
+        <Navbar
+          notificationBell={<NotificationBell renderNotificationList={renderNotificationList} />}
+        />
         <main
           ref={mainRef}
           className="flex-1 container max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-28 md:py-4 md:pb-16"

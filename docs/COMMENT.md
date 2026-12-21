@@ -10,7 +10,7 @@
 > 원글의 그 댓글로 이동하는 방식, 복사한 글 링크를 입력칸이 제안하는 조건, "새 댓글 N개 보기" 버튼이 뜨는 조건을 이해하고, 상한·장수·캐시 무효화 범위·실패
 > 문구를 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-21 (§5·§6·§8·§11의 "새 댓글 N개 보기"와 알림 항목만. 그 밖은 2026-12-20)
+> **마지막 검토**: 2026-12-21 (§5 "목록에 보인 댓글의 알림은 읽음으로 바꾼다"와, §5·§6·§8·§11의 "새 댓글 N개 보기"와 알림 항목만. 그 밖은 2026-12-20)
 
 게시글 상세(`/post/:id`) 하단의 댓글 섹션과, 내가 쓴 댓글을 모아보는 "내 댓글"
 화면(`/my/comments`)을 다룬다. 게시글 자체(목록·상세·작성)는
@@ -600,7 +600,7 @@ sequenceDiagram
 ### 내 댓글(`/my/comments`)
 
 - `MyCommentPage`(`src/pages/mycomment/MyCommentPage.tsx`) → `MyCommentList` →
-  `useMyCommentList`. 보호 경로다(`src/shared/config/route-paths.ts:46`).
+  `useMyCommentList`. 보호 경로다(`src/shared/config/route-paths.ts:47`).
 - `useSuspenseMyCommentsInfiniteQuery`(comment.queries.ts)가 10개씩 가져온다. 첫 쪽은 `cursor` 없이, 다음 쪽은 직전 응답의
   `nextCursor`로 받고([BE `docs/PAGINATION.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/PAGINATION.md)), `select`에서 쪽 경계 중복 id를 걸러 낸다.
 - 다음 페이지는 목록 끝 감시 요소가 화면 아래 1200px 안에 들어오면 미리 부른다
@@ -681,7 +681,7 @@ sequenceDiagram
 
 - **기다림 줄이기(2026-10-14)** — 게시글을 기다리며 멈추는 `PostDetailContent` 안에 `CommentList`가
   있어, 게시글이 와야 댓글을 요청하는 순차 요청이었다. 두 가지로 줄였다.
-  - 상세 진입: 상세 라우트(`PostDetailRoute`, `src/app/routes/AppRoutes.tsx:266`)가
+  - 상세 진입: 상세 라우트(`PostDetailRoute`, `src/app/routes/AppRoutes.tsx:271`)가
     `usePrefetchComments`(`src/entities/comment/api/comment.queries.ts:206`)를 불러 댓글을
     게시글과 동시에 요청한다. 처음엔 `PostDetailPage`가 경계 바깥에서 불렀다. 2026-10-26부터는 lazy 페이지
     청크도 기다리지 않도록 라우트로 옮겼다([`PERFORMANCE.md`](./PERFORMANCE.md) "LCP 데이터 요청 시점").
@@ -1090,6 +1090,12 @@ flowchart LR
 | **떠 있는 진한 알약** | **채택(사용자 선택)** | navbar 아래에 붙어 중간을 읽을 때도 보인다. 대신 댓글 한 줄의 일부를 가린다 |
 | 떠 있는 흰 알약       | 기각                  | 자리는 같고 덜 띈다                                                         |
 | 목록 위 가로 버튼     | 기각                  | 중간을 읽을 때 보이지 않고, 생길 때 아래 댓글을 민다                        |
+
+### 목록에 보인 댓글의 알림은 읽음으로 바꾼다(2026-12-21)
+
+`CommentList`가 `useReadListedNotifications`를 불러, 화면의 댓글 목록에 있는 댓글·답글의 알림을 읽음으로 바꾼다. 알림을 누르지 않고
+글에 직접 들어왔어도 알림함의 점이 사라진다. "새 댓글 N개 보기"가 떠 있는 동안 그 댓글은 아직 목록에 없으므로 읽음이 되지 않는다.
+안 읽은 알림이 없으면 요청하지 않는다. 확인과 읽음의 차이는 [NOTIFICATION-INBOX.md](./NOTIFICATION-INBOX.md) §5에 있다.
 
 ### 조회 실패 뒤 다시 들어오기(2026-11-03, #491 3번)
 
@@ -1813,7 +1819,7 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
 - **좋아요 실패가 조용하다** — 롤백만 하고 안내가 없으며, 성공 후에도 서버 값으로 다시
   맞추지 않는다. 다른 탭·기기에서 누른 좋아요는 목록이 재조회될 때까지 반영되지 않는다.
 - **"새 댓글 N개 보기"는 푸시 알림을 받는 사람에게만 뜬다** — 글쓴이와, 답글이 달린 댓글을 쓴 사람이다. 글을 보고 있는 모두에게 띄우려면
-  주기적으로 서버에 물어야 해서 넣지 않았다(2026-12-21). 폰에서 오래 뒤에 있던 화면이 워커의 메시지를 받는지도 재지 않았다. 못 받으면
+  주기적으로 서버에 물어야 해서 넣지 않았다(2026-12-21). 푸시가 안 되는 곳에서도 어떤 댓글이 달렸는지는 알림함([NOTIFICATION-INBOX.md](./NOTIFICATION-INBOX.md))에서 볼 수 있다. 폰에서 오래 뒤에 있던 화면이 워커의 메시지를 받는지도 재지 않았다. 못 받으면
   버튼만 안 뜬다.
 - **삭제가 낙관적이지 않다** — 하드 삭제인지 톰스톤인지 BE가 정하므로 응답과 재조회를
   기다린다. 그 사이 반응이 느려 보일 수 있다.

@@ -666,6 +666,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 알림 목록 조회
+     * @description 내 글에 달린 댓글과 내 댓글에 달린 답글의 알림을 최신순으로 cursor·size 로 이어 읽는다. 첫 쪽은 cursor 없이 요청하고, 다음 쪽은 응답의 nextCursor 를 그대로 보낸다. nextCursor 가 null 이면 마지막 쪽이다. 지워진 댓글과 볼 수 없게 된 글의 알림은 나오지 않는다. 90일이 지난 알림은 지워진다. 실패: 400 INVALID_INPUT(잘못된 cursor)
+     */
+    get: operations['getNotifications'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 알림 읽음 처리
+     * @description 넘긴 알림을 읽은 것으로 바꾼다. 확인한 것으로도 바뀐다. 여러 번 보내도 결과가 같고, 내 알림이 아니거나 없는 id 는 무시한다. 실패: 400(ids 가 비었거나 100개를 넘음)
+     */
+    post: operations['markRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/seen': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 알림 확인 처리
+     * @description throughId 의 알림과 그보다 먼저 온 알림을 모두 확인한 것으로 바꾼다. 그 뒤에 온 알림은 그대로다. 여러 번 보내도 결과가 같고, 내 알림이 아니거나 없는 id 면 아무것도 바꾸지 않는다.
+     */
+    post: operations['markSeen'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/summary': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 알림 요약 조회
+     * @description 확인하지 않은 알림 수(unseenCount)와 읽지 않은 알림(unread, 최근 100건까지)을 돌려준다.
+     */
+    get: operations['getSummary'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/og/post/{postId}': {
     parameters: {
       query?: never;
@@ -1034,6 +1114,20 @@ export interface components {
       status: number;
       timestamp: string;
     };
+    ApiResponseNotificationPageResponse: {
+      data: components['schemas']['NotificationPageResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponseNotificationSummaryResponse: {
+      data: components['schemas']['NotificationSummaryResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
     ApiResponsePostBookmarkResponse: {
       data: components['schemas']['PostBookmarkResponse'];
       message: string;
@@ -1202,6 +1296,13 @@ export interface components {
       email: string;
       password: string;
     };
+    MarkNotificationsReadRequest: {
+      ids: string[];
+    };
+    MarkNotificationsSeenRequest: {
+      /** Format: uuid */
+      throughId: string;
+    };
     MyCommentPageResponse: {
       content: components['schemas']['MyCommentResponse'][];
       nextCursor?: string | null;
@@ -1218,6 +1319,37 @@ export interface components {
     };
     NicknameAvailabilityResponse: {
       available: boolean;
+    };
+    NotificationAuthor: {
+      /** Format: uuid */
+      id: string;
+      image?: string | null;
+      nickname: string;
+    };
+    NotificationPageResponse: {
+      content: components['schemas']['NotificationResponse'][];
+      nextCursor?: string | null;
+    };
+    NotificationResponse: {
+      author: components['schemas']['NotificationAuthor'];
+      /** Format: uuid */
+      commentId: string;
+      content: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      id: string;
+      isRead: boolean;
+      /** Format: uuid */
+      postId: string;
+      postTitle: string;
+      /** @enum {string} */
+      type: 'COMMENT' | 'REPLY';
+    };
+    NotificationSummaryResponse: {
+      unread: components['schemas']['UnreadNotification'][];
+      /** Format: int32 */
+      unseenCount: number;
     };
     PasswordResetConfirmRequest: {
       newPassword: string;
@@ -1315,6 +1447,14 @@ export interface components {
     TokenResponse: {
       accessToken: string;
       deletionCancelled: boolean;
+    };
+    UnreadNotification: {
+      /** Format: uuid */
+      commentId: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      postId: string;
     };
     UpdateAccountRequest: {
       image?: string | null;
@@ -2248,6 +2388,97 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ApiResponseLinkPreviewResponse'];
+        };
+      };
+    };
+  };
+  getNotifications: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseNotificationPageResponse'];
+        };
+      };
+    };
+  };
+  markRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MarkNotificationsReadRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseUnit'];
+        };
+      };
+    };
+  };
+  markSeen: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MarkNotificationsSeenRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseUnit'];
+        };
+      };
+    };
+  };
+  getSummary: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseNotificationSummaryResponse'];
         };
       };
     };
