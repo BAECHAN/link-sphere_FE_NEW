@@ -1,8 +1,14 @@
-// 공용 UI 패키지(packages/ui)의 부품 문서(<부품>.mdx)를 판정한다(scripts/check-story-docs.js가 쓴다). 틀과 정한 이유는
-// docs/FE-ARCHITECTURE.md §18 "부품 문서". 판정만 떼어 단위 테스트로 고정한다(src/test/scripts/story-docs.test.ts).
+// 부품 문서(<부품>.mdx)를 판정한다(scripts/check-story-docs.js가 쓴다). 공용 UI 패키지(packages/ui)와 앱(src)의 문서를 함께
+// 보고, 다른 규칙은 isApp으로 가른다. 틀과 정한 이유는 docs/FE-ARCHITECTURE.md §18 "부품 문서". 판정만 떼어 단위 테스트로 고정한다(src/test/scripts/story-docs.test.ts).
 
 /** 제목(# 부품 이름) 아래에 이 순서로 있어야 하는 절 */
 export const DOC_SECTIONS = ['쓰는 법', '예제', '가이드라인', '접근성', '속성'];
+
+/** 앱 쪽 문서에서는 적을 것이 있을 때만 두는 절 */
+const APP_OPTIONAL_SECTION = '접근성';
+
+/** 직접 쓴 문서 없이 자동 문서(autodocs)를 그대로 쓰는 앱 쪽 스토리. 부품이 아니라 토큰 값을 늘어놓은 표라 쓰는 법이 없다 */
+const APP_AUTODOCS_ONLY = ['shared/ui/tokens/DesignTokens'];
 
 /**
  * 속성 표를 만드는 도구(react-docgen-typescript)의 설정. Storybook(.storybook/main.ts)과 검사가 같은 값을 써서
@@ -75,7 +81,7 @@ function findExampleProblems(body) {
   });
 }
 
-function findDocProblems(mdx) {
+function findDocProblems(mdx, isApp) {
   const [title, ...sections] = splitByHeading(mdx);
 
   if (title?.level !== 1 || sections.some(({ level }) => level === 1)) {
@@ -85,9 +91,13 @@ function findDocProblems(mdx) {
   const problems = [];
   const found = sections.map(({ text }) => text);
 
-  if (found.join('|') !== DOC_SECTIONS.join('|')) {
+  const expected = DOC_SECTIONS.filter(
+    (section) => !isApp || section !== APP_OPTIONAL_SECTION || found.includes(section)
+  );
+
+  if (found.join('|') !== expected.join('|')) {
     problems.push(
-      `절은 "${DOC_SECTIONS.join(' → ')}" 순서여야 합니다(지금: ${found.join(' → ') || '없음'})`
+      `절은 "${expected.join(' → ')}" 순서여야 합니다(지금: ${found.join(' → ') || '없음'})`
     );
   }
 
@@ -159,22 +169,27 @@ function findDeprecationProblems({ status, exports }) {
 
 /**
  * 부품마다 문서가 있고 틀을 지켰는지, 문서가 쓰는 이름을 import했는지, 부품이 스스로 정한 속성에 설명이 있는지, 폐기 예정 표시가
- * 태그와 코드에 함께 있는지 본다.
+ * 태그와 코드에 함께 있는지 본다. 앱 쪽 부품(isApp)은 상태를 적지 않으므로 폐기 예정 표시를 보지 않는다.
  */
-export function checkStoryDocs({ components }) {
+export function checkStoryDocs({ components, isApp = false }) {
   const problems = [];
+  const targets = isApp
+    ? components.filter(({ path }) => !APP_AUTODOCS_ONLY.includes(path))
+    : components;
 
-  for (const { path, mdx, status, exports } of components) {
-    problems.push(
-      ...findDeprecationProblems({ status, exports }).map((problem) => `${path}: ${problem}`)
-    );
+  for (const { path, mdx, status, exports } of targets) {
+    if (!isApp) {
+      problems.push(
+        ...findDeprecationProblems({ status, exports }).map((problem) => `${path}: ${problem}`)
+      );
+    }
 
     if (mdx === null) {
       problems.push(`${path}: 옆에 부품 문서(.mdx)가 없습니다`);
       continue;
     }
 
-    problems.push(...findDocProblems(mdx).map((problem) => `${path}: ${problem}`));
+    problems.push(...findDocProblems(mdx, isApp).map((problem) => `${path}: ${problem}`));
     problems.push(
       ...findMissingImports(mdx).map((name) => `${path}: ${name}을(를) import하지 않고 씁니다`)
     );
@@ -192,5 +207,5 @@ export function checkStoryDocs({ components }) {
     }
   }
 
-  return { checked: components.length, problems };
+  return { checked: targets.length, problems };
 }

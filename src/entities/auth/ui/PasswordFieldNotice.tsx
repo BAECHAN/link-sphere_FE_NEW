@@ -6,6 +6,7 @@ export interface PasswordFieldNoticeProps {
   id?: string;
   /** 고쳐야 하는 이유(빨강). 새 비밀번호 칸은 PasswordRequirementList·PasswordConfirmMessage가 대신 그린다 */
   message?: string;
+  /** Caps Lock이 켜져 있다는 안내(회색)를 보여줄지 */
   isCapsLockOn: boolean;
 }
 

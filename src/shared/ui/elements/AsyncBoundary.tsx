@@ -7,6 +7,7 @@ import { ErrorLayout } from '@baechan/ui/layouts/ErrorLayout';
 import { ErrorUtil } from '@/shared/utils/error.util';
 
 export interface AsyncBoundaryProps {
+  /** 데이터를 불러오는 부품. Suspense를 쓰는 조회(useSuspenseQuery 등)여야 로딩 표시가 보인다 */
   children: ReactNode;
   /**
    * 로딩 중 표시할 컴포넌트
@@ -23,8 +24,7 @@ export interface AsyncBoundaryProps {
    */
   onError?: (error: Error, info: ErrorInfo) => void;
   /**
-   * 에러 발생 시 재시도 핸들러
-   * 제공하지 않으면 재시도 버튼 표시
+   * 에러 상태가 풀릴 때 실행할 콜백 - errorFallback의 resetErrorBoundary를 부르거나 resetKeys가 바뀌었을 때
    */
   onReset?: () => void;
   /**

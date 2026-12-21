@@ -5,7 +5,10 @@ import { AppErrorFallback } from '@/shared/ui/elements/AppErrorFallback';
 const meta = {
   title: 'Shared/UI/Elements/AppErrorFallback',
   component: AppErrorFallback,
-  tags: ['autodocs'],
+  parameters: {
+    // 화면 전체를 채우는 부품이라 문서에서는 높이를 정한 iframe에 그린다
+    docs: { story: { inline: false, height: '420px' } },
+  },
 } satisfies Meta<typeof AppErrorFallback>;
 
 /* eslint-disable import/no-default-export */

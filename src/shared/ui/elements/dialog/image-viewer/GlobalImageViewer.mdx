@@ -1,0 +1,40 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as GlobalImageViewerStories from './GlobalImageViewer.stories';
+
+<Meta of={GlobalImageViewerStories} />
+
+# GlobalImageViewer
+
+이미지를 화면 가득 크게 보여 주는 창이에요. 공용 [ImageViewer](?path=/docs/shared-ui-elements-dialog-imageviewer--docs)에 이 앱의 스토어와 뒤로 가기를 이은 것이에요.
+
+<Canvas of={GlobalImageViewerStories.CommentAttachmentIntegration} />
+
+## 쓰는 법
+
+`RootLayout`에 하나 있어요. 새로 두지 않고 `useImageViewer`로 열기만 해요.
+
+```tsx
+import { useImageViewer } from '@/shared/ui/elements/dialog/image-viewer/imageViewer.store';
+
+const { openImageViewer } = useImageViewer();
+
+openImageViewer({ src: user.image, alt: user.nickname });
+```
+
+## 예제
+
+### 여러 장 넘겨 보기
+
+한 댓글에 이미지가 여러 장이면 함께 넘겨 볼 수 있어요. `useImageViewer`는 한 장만 열어요. 여러 장은 스토어의 `setImages`에 이미지 목록과 처음 보일 순서를 담고, `useBackClosableOverlayOpen('imageViewerOpen')`이 준 함수로 창을 열어요. 이전·다음 버튼은 이미지가 가로로 길든 세로로 길든 같은 자리에 있어서 이어서 누를 수 있어요.
+
+<Canvas of={GlobalImageViewerStories.MixedAspectRatioGallery} />
+
+## 가이드라인
+
+- **뒤로 가기로 닫혀요.** 열 때 방문 기록을 하나 쌓아서, 폰에서 뒤로 가기를 눌러도 보던 화면에 그대로 있어요.
+- **댓글의 이미지는 [MarkdownContent](?path=/docs/shared-ui-elements-markdowncontent--docs)가 알아서 열어요.** 따로 잇지 않아요.
+- **창의 모양이나 조작을 바꾸려면 공용 `ImageViewer`를 고쳐요.** 이 부품은 잇는 일만 해요.
+
+## 속성
+
+받는 속성이 없어요.

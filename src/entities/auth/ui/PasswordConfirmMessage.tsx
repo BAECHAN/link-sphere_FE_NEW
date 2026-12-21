@@ -6,6 +6,7 @@ import type { PasswordConfirmStatus } from '@/entities/auth/utils/auth.util';
 export interface PasswordConfirmMessageProps {
   /** 확인 칸의 aria-describedby가 가리키는 id */
   id: string;
+  /** 보여줄 문구. none이면 비워 둔다. PasswordUtil.resolveConfirmStatus가 정한다 */
   status: PasswordConfirmStatus;
 }
 

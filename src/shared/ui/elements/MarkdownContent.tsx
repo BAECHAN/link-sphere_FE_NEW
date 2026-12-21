@@ -10,10 +10,13 @@ import { getTransformedImageUrl, isTransformableImageUrl } from '@/shared/lib/im
 import { isClosedCodeBlock, splitCodeBlocks } from '@/shared/lib/content/codeBlock';
 
 interface MarkdownContentProps {
+  /** 그릴 글. 비어 있으면 아무것도 그리지 않는다 */
   content: string;
+  /** 링크를 새 탭 대신 지금 탭에서 연다 */
   isMobile?: boolean;
   /** 지금 사이트의 글 상세 주소를 새 탭 대신 앱 안에서 연다. 고치는 도중에 보는 폼 미리보기는 지금처럼 새 탭으로 둔다 */
   inAppPostLinks?: boolean;
+  /** 감싸는 요소에 더할 클래스 */
   className?: string;
 }
 

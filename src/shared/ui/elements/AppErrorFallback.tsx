@@ -8,6 +8,7 @@ import { Button } from '@baechan/ui/atoms/button';
 import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 
 interface AppErrorFallbackProps {
+  /** 앱을 멈추게 한 오류. 종류에 따라 새로고침, /500 이동, 안내 화면으로 갈린다 */
   error: unknown;
 }
 

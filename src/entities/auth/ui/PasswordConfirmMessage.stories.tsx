@@ -4,7 +4,6 @@ import { PasswordConfirmMessage } from '@/entities/auth/ui/PasswordConfirmMessag
 const meta = {
   title: 'Entities/Auth/PasswordConfirmMessage',
   component: PasswordConfirmMessage,
-  tags: ['autodocs'],
   decorators: [
     (Story) => (
       <div className="flex w-80 flex-col gap-2">

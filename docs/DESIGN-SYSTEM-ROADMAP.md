@@ -218,7 +218,7 @@ flowchart TB
 4. `find src packages/ui/src -type f \( -iname "*tabs*" -o -iname "*accordion*" -o -iname "*radio*" -o -iname "*slider*" -o -iname "*popover*" -o -iname "*pagination*" -o -iname "*progress*" \)`
    → `popover`의 파일 5개(2026-12-21. 2026-11-18에는 `src`만 재서 결과 없음)
 5. `find src -name "*.stories.tsx"` → 58
-6. `find src packages/ui/src -name "*.mdx"` → 59(부품 문서 58개와 시작하기 1개, 2026-12-21. 2026-12-16에는 55, 2026-11-18에는 `src`만 재서 0)
+6. `find src packages/ui/src -name "*.mdx"` → 67(패키지 부품 문서 58개와 시작하기 1개, 앱 쪽 문서 8개, 2026-12-21. 2026-12-16에는 55, 2026-11-18에는 `src`만 재서 0)
 7. `grep -rlE "^\s*play:" src packages/ui/src --include="*.stories.tsx"` → 15개(모두 `packages/ui/src`, 2026-12-17. 2026-11-18에는 `src`만 재서 1)
 8. `grep -c "jsx-a11y" package.json` → 1, `grep -rln "axe" e2e playwright.config.ts` → `e2e/page-a11y.cases.ts`(2026-12-17. 2026-11-18에는 0과 결과 없음)
 

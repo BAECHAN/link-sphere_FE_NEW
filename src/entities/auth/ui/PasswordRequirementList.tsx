@@ -10,7 +10,9 @@ export interface PasswordRequirementListProps {
   id: string;
   /** 금지 입력·빈 값 제출 문구 줄의 id */
   messageId: string;
+  /** 조건마다의 상태. met은 채움(초록), unmet은 못 채움(빨강), pending은 아직(회색) */
   states: Record<PasswordRequirement, PasswordRequirementState>;
+  /** 쓸 수 없는 이유(빨강). 체크리스트 위에 보인다 */
   message?: string;
 }
 

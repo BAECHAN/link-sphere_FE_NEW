@@ -1,0 +1,71 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { AsyncBoundary } from './AsyncBoundary';
+import * as AsyncBoundaryStories from './AsyncBoundary.stories';
+
+<Meta of={AsyncBoundaryStories} />
+
+# AsyncBoundary
+
+데이터를 불러오는 부분을 감싸서, 기다리는 동안의 화면과 실패했을 때의 화면을 한곳에서 정해요.
+
+<Canvas of={AsyncBoundaryStories.Loading} />
+
+## 쓰는 법
+
+안에 든 부품이 `useSuspenseQuery`나 `useSuspenseInfiniteQuery`로 데이터를 불러오면, 다 받을 때까지 `loadingFallback`이 보여요.
+
+```tsx
+import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
+import { TEXTS } from '@/shared/config/texts';
+import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
+import { ErrorState } from '@baechan/ui/elements/ErrorState';
+
+<AsyncBoundary
+  loadingFallback={
+    <DelayedFallback>
+      <NotificationListSkeleton />
+    </DelayedFallback>
+  }
+  errorFallback={() => <ErrorState>{TEXTS.notification.loadError}</ErrorState>}
+>
+  <NotificationListContent />
+</AsyncBoundary>;
+```
+
+## 예제
+
+### 다 불러왔을 때
+
+안에 든 내용이 그대로 보여요. 감싸는 요소를 따로 그리지 않아서 배치에 영향을 주지 않아요.
+
+<Canvas of={AsyncBoundaryStories.Default} />
+
+### 기본 로딩 표시
+
+`loadingFallback`을 넘기지 않으면 0.5초 뒤에 가운데에서 도는 로딩 표시가 나와요. 들어올 내용의 모양을 모를 때 써요.
+
+<Canvas of={AsyncBoundaryStories.LoadingDefault} />
+
+### 실패 화면 정하기
+
+`errorFallback`에 실패했을 때 보일 화면을 넣어요. 받은 `resetErrorBoundary`를 버튼에 이으면 안의 내용을 다시 그려요. React Query 조회는 다시 그리기만 하면 같은 오류가 또 나와요. 다시 요청하려면 `onReset`에서 실패한 조회를 캐시에서 지워요(예: `usePostListErrorReset`).
+
+<Canvas of={AsyncBoundaryStories.CustomErrorFallback} />
+
+### 기본 실패 화면
+
+`errorFallback`을 넘기지 않으면 화면 높이만큼 큰 오류 화면이 나와요. 페이지의 한 부분만 감쌀 때는 `errorFallback`을 넘겨요.
+
+<Canvas of={AsyncBoundaryStories.ErrorState} story={{ inline: false, height: '420px' }} />
+
+## 가이드라인
+
+- **실패해도 나머지는 볼 수 있게 좁게 감싸요.** 목록만 불러온다면 목록만 감싸요. 넓게 감싸면 목록 하나가 실패해도 화면 전체가 오류로 바뀌어요.
+- **같은 화면에서 조회 조건이 바뀌면 그 값을 `resetKeys`에 넘겨요.** 넘기지 않으면 검색어나 글 번호를 바꿔도 앞의 실패 화면이 남아요. 로그인이나 로그아웃은 넘기지 않아도 알아서 풀려요.
+- **뼈대 화면(`Skeleton`)은 [DelayedFallback](?path=/docs/shared-ui-elements-delayedfallback--docs)으로 감싸 넘겨요.** 금방 끝날 때 깜빡이지 않아요. 기본 로딩 표시는 이미 기다렸다 나와요.
+- **버튼을 눌러 보낸 요청의 실패는 잡지 못해요.** 그리는 중에 난 오류만 잡아요. 등록이나 삭제의 실패는 폼의 오류 글이나 토스트로 알려요.
+- **오류의 `message`를 그대로 보여 주지 않아요.** `ErrorUtil.resolveMessage(error)`로 사용자가 읽을 글을 골라요.
+
+## 속성
+
+<ArgTypes of={AsyncBoundary} />

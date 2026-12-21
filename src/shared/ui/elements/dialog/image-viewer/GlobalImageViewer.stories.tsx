@@ -9,7 +9,11 @@ import { RouterEvents } from '@/shared/lib/router/router-events';
 const meta = {
   title: 'Shared/UI/Elements/Dialog/ImageViewer/GlobalImageViewer',
   component: GlobalImageViewer,
-  tags: ['autodocs'],
+  parameters: {
+    // 문서 페이지에 스토리를 함께 그리면 마지막 스토리의 라우터만 주입된 채로 남아, 앞 스토리의 이미지를 눌러도 다른 창이
+    // 열린다. 스토리마다 iframe으로 그려 나눈다
+    docs: { story: { inline: false, height: '480px' } },
+  },
 } satisfies Meta<typeof GlobalImageViewer>;
 
 /* eslint-disable import/no-default-export */
@@ -35,14 +39,17 @@ function AppLikeRouter({ children }: { children: ReactNode }) {
 /**
  * 실제 댓글 첨부 이미지 소비 지점(MarkdownContent)을 그대로 통합해
  * 클릭 → 열림 → ESC 닫기 흐름을 검증하기 위한 스토리.
- * 로컬 정적 파일을 참조해 네트워크 없이 결정적으로 로드된다.
+ * Storybook과 함께 나가는 정적 파일을 참조해 네트워크 없이 결정적으로 로드된다. 공개 주소는 하위 경로라
+ * 지금 문서의 주소에서 계산한다.
  */
 export const CommentAttachmentIntegration: Story = {
   render: () => (
     <AppLikeRouter>
       <div className="flex flex-col gap-3">
         <GlobalImageViewer />
-        <MarkdownContent content="http://localhost:6006/favicons/android-chrome-512x512.png" />
+        <MarkdownContent
+          content={new URL('favicons/android-chrome-512x512.png', document.baseURI).href}
+        />
       </div>
     </AppLikeRouter>
   ),

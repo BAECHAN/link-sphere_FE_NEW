@@ -4,7 +4,6 @@ import { MarkdownContent } from '@/shared/ui/elements/MarkdownContent';
 const meta = {
   title: 'Shared/UI/Elements/MarkdownContent',
   component: MarkdownContent,
-  tags: ['autodocs'],
   argTypes: {
     content: { control: 'text' },
     isMobile: { control: 'boolean' },
