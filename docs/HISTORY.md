@@ -1,3 +1,7 @@
+### 2026-12-21 (BE)
+- 이벤트 시스템의 일관성 및 유지보수성 향상
+  - 이벤트 명칭, 경로, 핸들러 함수의 네이밍 컨벤션을 표준화하여 코드 가독성 개선 ([#320](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/320))
+
 ### 2026-12-21 (FE)
 - E2E 테스트 최적화: 테스트 스펙이 10개를 초과할 경우 반복 실행 횟수를 2회로 제한하여 CI 빌드 효율성 개선 ([#828](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/828))
 
