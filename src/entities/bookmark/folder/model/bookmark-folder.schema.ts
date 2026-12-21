@@ -21,5 +21,5 @@ export type {
   BookmarkFolder,
   BookmarkFolderListResponse,
   BookmarkFolderPinResponse,
-  BookmarkFoldersResponse,
+  PostBookmarkResponse,
 } from '@/entities/bookmark/folder/model/bookmark-folder.dto';

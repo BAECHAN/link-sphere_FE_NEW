@@ -21,6 +21,8 @@ export type BookmarkFolderListResponse = Omit<
   folders: BookmarkFolder[];
 };
 
-export type BookmarkFoldersResponse = components['schemas']['PostBookmarkResponse'];
+// 북마크 저장·해제와 폴더 추가·제거·비우기 응답 — 요청한 상태와 서버의 실제 폴더 소속(저장은 기존 소속을 유지한다).
+// 저장·해제를 맡은 entities/interaction도 @x로 이 타입을 쓴다
+export type PostBookmarkResponse = components['schemas']['PostBookmarkResponse'];
 
 export type BookmarkFolderPinResponse = components['schemas']['BookmarkFolderPinResponse'];

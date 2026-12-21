@@ -6,8 +6,8 @@ import {
   BookmarkFolderListResponse,
   BookmarkFolderPinResponse,
   BookmarkFolderSort,
-  BookmarkFoldersResponse,
   CreateBookmarkFolderRequest,
+  PostBookmarkResponse,
   UpdateBookmarkFolderRequest,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 
@@ -62,24 +62,21 @@ export const bookmarkFolderApi = {
   },
 
   /** 폴더에 추가 — 북마크가 없으면 자동 생성 (북마크 보장 + 소속 보장) */
-  addBookmarkFolder: async (postId: string, folderId: string): Promise<BookmarkFoldersResponse> => {
+  addBookmarkFolder: async (postId: string, folderId: string): Promise<PostBookmarkResponse> => {
     return await specClient.post('/bookmark/{postId}/folders/{folderId}', {
       path: { postId, folderId },
     });
   },
 
   /** 그 폴더에서만 제거 — 북마크 자체는 유지 (마지막 폴더였어도 미분류로 생존) */
-  removeBookmarkFolder: async (
-    postId: string,
-    folderId: string
-  ): Promise<BookmarkFoldersResponse> => {
+  removeBookmarkFolder: async (postId: string, folderId: string): Promise<PostBookmarkResponse> => {
     return await specClient.delete('/bookmark/{postId}/folders/{folderId}', {
       path: { postId, folderId },
     });
   },
 
   /** 폴더 소속 전부 해제 — 미분류로. 북마크 자체는 건드리지 않음 */
-  clearBookmarkFolders: async (postId: string): Promise<BookmarkFoldersResponse> => {
+  clearBookmarkFolders: async (postId: string): Promise<PostBookmarkResponse> => {
     return await specClient.delete('/bookmark/{postId}/folders', { path: { postId } });
   },
 };

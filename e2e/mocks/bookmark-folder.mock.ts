@@ -6,7 +6,7 @@ import {
 } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import type {
   BookmarkFolder,
-  BookmarkFoldersResponse,
+  PostBookmarkResponse,
   UpdateBookmarkFolderRequest,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { ENDPOINTS } from './endpoints';
@@ -41,7 +41,7 @@ export async function mockBookmarkFolderPosts(page: Page): Promise<void> {
  * useBookmarkFolders.ts:44-47). mockPost/mockBookmarkFolder의 고정 id로 정확히 매칭한다.
  */
 export async function mockAddBookmarkFolder(page: Page): Promise<void> {
-  const data: BookmarkFoldersResponse = {
+  const data: PostBookmarkResponse = {
     postId: mockPost.id,
     isBookmarked: true,
     folderIds: [mockBookmarkFolder.id],

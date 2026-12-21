@@ -3,7 +3,7 @@ import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import type {
   BookmarkFolder,
-  BookmarkFoldersResponse,
+  PostBookmarkResponse,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import type { Post } from '@/entities/post/model/post.schema';
 import { TEXTS } from '@/shared/config/texts';
@@ -88,7 +88,7 @@ export async function mockRemoveFromFolderScene(
       }
 
       removed = true;
-      const data: BookmarkFoldersResponse = {
+      const data: PostBookmarkResponse = {
         postId: removeScenePost.id,
         isBookmarked: true,
         folderIds: [otherFolder.id],

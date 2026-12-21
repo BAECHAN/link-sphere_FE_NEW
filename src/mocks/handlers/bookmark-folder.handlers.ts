@@ -3,7 +3,7 @@ import { http } from '@/mocks/http';
 import { MockEnvelopeUtil } from '@/mocks/mock-envelope.util';
 import type {
   BookmarkFolderPinResponse,
-  BookmarkFoldersResponse,
+  PostBookmarkResponse,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 
 export const bookmarkFolderHandlers = [
@@ -32,7 +32,7 @@ export const bookmarkFolderHandlers = [
 
   // POST /bookmark/{postId}/folders/{folderId} (폴더에 추가)
   http.post('/bookmark/{postId}/folders/{folderId}', ({ params }) => {
-    const data: BookmarkFoldersResponse = {
+    const data: PostBookmarkResponse = {
       postId: params.postId,
       isBookmarked: true,
       folderIds: [params.folderId],
@@ -45,7 +45,7 @@ export const bookmarkFolderHandlers = [
   // 남은 소속이 없으니(folderIds: []) 북마크도 지워진 응답이다
   http.delete('/bookmark/{postId}/folders/{folderId}', ({ params, query }) => {
     const removeBookmarkIfEmpty = query.get('removeBookmarkIfEmpty') === 'true';
-    const data: BookmarkFoldersResponse = {
+    const data: PostBookmarkResponse = {
       postId: params.postId,
       isBookmarked: !removeBookmarkIfEmpty,
       folderIds: [],
@@ -56,7 +56,7 @@ export const bookmarkFolderHandlers = [
 
   // DELETE /bookmark/{postId}/folders (소속 전체 해제)
   http.delete('/bookmark/{postId}/folders', ({ params }) => {
-    const data: BookmarkFoldersResponse = {
+    const data: PostBookmarkResponse = {
       postId: params.postId,
       isBookmarked: true,
       folderIds: [],
