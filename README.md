@@ -217,6 +217,7 @@ features/<도메인>/<액션>/
 - [`docs/MANUAL-CHECK.md`](docs/MANUAL-CHECK.md) — 확인 이슈: 사람이 직접 해 봐야 하는 확인을 체크박스 하나(실패만 댓글로 이유)로 닫는 형식과 검사, 무엇을 보고 못 보는지
 - [`docs/MYPAGE.md`](docs/MYPAGE.md) — 프로필 수정(계정 설정 화면 섹션): 닉네임·아바타 변경, 실패 시 입력값 유지
 - [`docs/NEW-VERSION-RELOAD.md`](docs/NEW-VERSION-RELOAD.md) — 배포 후 새 버전 감지 시 다음 라우트 이동에 맞춰 자동 새로고침
+- [`docs/NOTIFICATION-INBOX.md`](docs/NOTIFICATION-INBOX.md) — 알림함: 상단 종의 숫자와 펼침 창, 알림 화면, 확인(숫자)과 읽음(점)을 따로 세는 방식
 - [`docs/OPENAPI-CODEGEN.md`](docs/OPENAPI-CODEGEN.md) — BE OpenAPI 스펙에서 FE 응답 타입을 생성하고 입력 제약 값을 스펙과 대조: 파이프라인, 드리프트 감지, override 패턴, 계약 테스트
 - [`docs/POST.md`](docs/POST.md) — 게시글: 피드·상세·작성·수정·삭제·공개 토글·좋아요와 mutation별 캐시 전략
 - [`docs/POST-DETAIL-BACK-NAVIGATION.md`](docs/POST-DETAIL-BACK-NAVIGATION.md) — 상세 페이지 돌아가기: 모바일 제거·데스크톱 비sticky, 유입 경로별 라벨

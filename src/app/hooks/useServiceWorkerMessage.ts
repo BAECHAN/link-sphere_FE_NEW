@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { handleNotificationReceived } from '@/entities/notification/api/notification.keys';
 import {
   useOpenNotifiedComment,
   type NotifiedComment,
@@ -29,10 +31,11 @@ function isNotificationReceivedMessage(data: unknown): data is NotificationRecei
  * 서비스 워커(public/firebase-messaging-sw.js)가 이미 열려 있는 화면에 보내는 메시지를 받는다.
  * - 시스템 알림을 눌렀을 때: 그 댓글로 옮긴다. 이동을 화면이 하는 이유는 워커가 자기가 맡지 않은 화면을 이동시킬 수 없고,
  *   같은 글이 열려 있으면 주소 끝만 바꿔 새 댓글을 받지 못하기 때문이다(docs/FCM-PUSH-NOTIFICATION.md §5).
- * - 뒤에 있는 동안 알림이 왔을 때: 어느 댓글인지 기억만 한다. 알림을 누르지 않고 돌아와도 "새 댓글 N개 보기" 버튼이
- *   보인다(docs/COMMENT.md §5).
+ * - 뒤에 있는 동안 알림이 왔을 때: 어느 댓글인지 기억하고 종의 숫자를 다시 센다. 알림을 누르지 않고 돌아와도 "새 댓글
+ *   N개 보기" 버튼이 보인다(docs/COMMENT.md §5).
  */
 export function useServiceWorkerMessage() {
+  const queryClient = useQueryClient();
   const openNotifiedComment = useOpenNotifiedComment();
   const addNotifiedComment = useNotifiedCommentsStore((state) => state.addNotifiedComment);
 
@@ -49,6 +52,7 @@ export function useServiceWorkerMessage() {
           openNotifiedComment(data);
         } else if (isNotificationReceivedMessage(data)) {
           addNotifiedComment(data.postId, data.commentId);
+          handleNotificationReceived(queryClient);
         }
       }
 
@@ -56,6 +60,6 @@ export function useServiceWorkerMessage() {
 
       return () => serviceWorker.removeEventListener('message', handleMessage);
     },
-    [openNotifiedComment, addNotifiedComment]
+    [queryClient, openNotifiedComment, addNotifiedComment]
   );
 }

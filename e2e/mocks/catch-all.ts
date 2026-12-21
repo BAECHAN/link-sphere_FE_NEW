@@ -1,4 +1,8 @@
 import type { Page } from '@playwright/test';
+import { mockEmptyNotificationSummary } from '@/mocks/fixtures/notification.fixtures';
+import { ENDPOINTS } from './endpoints';
+import { isApiPath } from './route-match';
+import { wrapResponse } from './wrap-response';
 
 /**
  * 모든 /api 요청을 막는 안전망. beforeEach에서 가장 먼저 등록한다 — Playwright route는
@@ -13,10 +17,18 @@ import type { Page } from '@playwright/test';
  * `**\/api/**`는 Vite 자체 모듈 경로(예: .../entities/post/api/post.keys.ts)의
  * '/api/'까지 부분 매칭해 모듈 로딩 자체를 막아버렸다(2026-09-10 실측, route-match.ts
  * 참고).
+ *
+ * 알림 요약(GET /notifications/summary)만 온 알림이 없는 응답을 기본으로 준다 — 로그인한 화면이면 상단 종이 늘
+ * 부르는 요청이라, 스펙마다 적게 하면 알림과 상관없는 파일이 모두 바뀐다. 알림을 보는 스펙은 notification.mock.ts로
+ * 덮어쓴다.
  */
 export async function installCatchAll(page: Page): Promise<void> {
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
     (route) => route.abort()
+  );
+  await page.route(
+    (url) => isApiPath(url, ENDPOINTS.notification.summary),
+    (route) => route.fulfill({ json: wrapResponse(mockEmptyNotificationSummary) })
   );
 }

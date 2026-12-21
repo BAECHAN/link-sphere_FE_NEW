@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@baechan/ui/atoms/dropdown-menu';
 import { Spinner } from '@baechan/ui/atoms/spinner';
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { useAccount } from '@/entities/account/hooks/useAccount';
@@ -27,7 +27,12 @@ import { useBackClosableOverlayOpen } from '@/shared/hooks/useBackClosableOverla
 import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 
-export function Navbar() {
+interface NavbarProps {
+  /** 테마 버튼과 계정 메뉴 사이의 알림 종. 로그인했을 때만 그린다. 다른 슬라이스라 위층이 넘긴다(docs/FE-ARCHITECTURE.md §26) */
+  notificationBell: ReactNode;
+}
+
+export function Navbar({ notificationBell }: NavbarProps) {
   const { isAuthenticated } = useAuthStore();
   const { resolvedTheme, setTheme } = useTheme();
 
@@ -111,9 +116,10 @@ export function Navbar() {
             />
           </div>
 
+          {/* 360px보다 좁은 폰(320px 등)에서는 간격을 줄인다 - 그대로 두면 상단 바가 화면보다 넓어 페이지가 가로로 움직인다 */}
           <div
             className={cn(
-              'items-center gap-2 ml-auto',
+              'items-center gap-2 max-[22.5rem]:gap-1 ml-auto',
               isMobileSearchOpen ? 'hidden md:flex' : 'flex'
             )}
           >
@@ -140,6 +146,8 @@ export function Navbar() {
               </span>
             </ToggleButton>
 
+            {isAuthenticated && !isLoggingOut && notificationBell}
+
             {isLoggingOut ? (
               <Button variant="ghost" size="sm" disabled className="ml-2 gap-2">
                 <Spinner className="h-4 w-4 animate-spin" />
@@ -150,7 +158,7 @@ export function Navbar() {
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="relative h-8 w-8 rounded-full ml-2"
+                    className="relative h-8 w-8 rounded-full ml-2 max-[22.5rem]:ml-1"
                     aria-label={
                       account?.emailVerified === false
                         ? TEXTS.ariaLabels.accountMenuUnverified

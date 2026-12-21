@@ -3,7 +3,7 @@
 > 독립 기능 문서(서사형)입니다.
 > 대상 독자: 이 레포의 인증 코드를 처음 보거나, 인증 관련 화면/코드에서 이상한 동작을 발견해 원인을 추적해야 하는 개발자(AI 에이전트 포함).
 > 읽고 나면: 로그인부터 로그아웃까지 상태가 어디에 저장되고 언제 사라지는지, 만료된 토큰이 왜 서로 다른 두 곳에서 두 번 처리되는지, 그중 어느 쪽이 실제 보안 경계인지, 그리고 로그인한 사람도 글을 못 쓸 때가 있는 이유를 설명할 수 있게 됩니다. 비밀번호를 새로 만드는 폼이 입력 중에 언제 무엇을 보여주는지, 비밀번호 칸에 한글이 들어오거나 Caps Lock이 켜져 있으면 어떻게 되는지, 비밀번호 칸에서 붙여넣기를 막지 않는 이유(§8-G), 로그인이 만료되거나 다른 탭에서 로그아웃해도 쓰던 화면에 남는 방식(§8-I)도 여기서 다룹니다.
-> **마지막 검토**: 2026-12-21 (§8-G의 확인 칸 판정, 줄 번호, "한글과 Caps Lock"(실제 키보드 확인 결과 포함)만. 그 전 2026-12-20은 §8-F의 가입·메일 요청 횟수 한도 안내와 §8-K 표의 시도 제한 안내 문구만. 그 전 2026-12-17은 §8-G의 정책 문단과 줄 번호, §8-K "비밀번호를 여러 번 틀려 잠겼을 때", §8-L "쉬운 비밀번호 막기", §11 항목 7만 고치고 더함. 그 전 검토는 2026-11-24)
+> **마지막 검토**: 2026-12-21 (보호 경로 목록에 `/notifications`만. 같은 날 앞서 §8-G의 확인 칸 판정, 줄 번호, "한글과 Caps Lock"(실제 키보드 확인 결과 포함)만. 그 전 2026-12-20은 §8-F의 가입·메일 요청 횟수 한도 안내와 §8-K 표의 시도 제한 안내 문구만. 그 전 2026-12-17은 §8-G의 정책 문단과 줄 번호, §8-K "비밀번호를 여러 번 틀려 잠겼을 때", §8-L "쉬운 비밀번호 막기", §11 항목 7만 고치고 더함. 그 전 검토는 2026-11-24)
 
 ---
 
@@ -106,12 +106,12 @@ flowchart TD
 
 **게이트 C가 클릭 말고도 서는 자리(2026-11-23)**: 피드의 범위 칩(북마크한·좋아요한·내가 작성한·나만 볼 수 있는)은 로그아웃 상태에서 켜려고 누르면 요청 없이 로그인 창을 띄웁니다. 그런데 칩을 켠 채 로그아웃하거나 그 주소로 바로 들어오면 클릭이 없어도 같은 요청이 나갑니다. 그래서 주소에 그 필터가 남은 로그아웃 상태에서는 목록과 미리 받기를 그리지 않고 로그인 안내를 둡니다(`usePostListLoginGate.ts`의 `needsLogin`). 판단 근거는 다른 게이트 C와 같이 클라이언트 상태뿐이고 보안 효과는 없습니다. 동작과 근거는 [`SEARCH.md`](SEARCH.md) §5에 있습니다.
 
-### 라우트 그룹 구성 (`src/app/routes/AppRoutes.tsx`의 `appRoutes`, `:281-411`)
+### 라우트 그룹 구성 (`src/app/routes/AppRoutes.tsx`의 `appRoutes`, `:286-421`)
 
 ```
 RootLayout
 ├─ AppShellLayout (Public Content Group, 인증 게이트 없음 — has-session 플래그가 있으면 복원까지 스피너)   — /, /post, /post/:id
-├─ ProtectedLayout = ProtectedRoute(게이트 A) + AppShellLayout   — /post/submit, /post/edit/:id, /bookmark, /my/comments, /my/account
+├─ ProtectedLayout = ProtectedRoute(게이트 A) + AppShellLayout   — /post/submit, /post/edit/:id, /bookmark, /my/comments, /my/account, /notifications
 ├─ GuestGuard + PublicLayout (Guest Only)   — /auth/login, /auth/sign-up, /auth/forgot-password, /auth/reset-password
 └─ AuthLayout(가드 없음, 로그인·비로그인 공용)   — /auth/verify-email
 ```
@@ -120,7 +120,7 @@ RootLayout
 
 `GuestGuard`(`routes/AppRoutes.tsx`의 `GuestGuard` 함수, `:99-112`)는 반대 방향 가드입니다 — 로그인 상태로 `/auth/login`에 오면 이전 경로(`location.state.from.pathname`) 또는 `HOME`으로 돌려보냅니다.
 
-`/auth/verify-email`은 어느 가드에도 속하지 않고 `routes/AppRoutes.tsx:378-382`에서 `AuthLayout`만 직접 씌워 별도 라우트로 둡니다 — 로그인·비로그인 양쪽 모두 접근 가능해야 하기 때문입니다(로그인 상태면 인증 완료만 안내, 비로그인이면 로그인 유도).
+`/auth/verify-email`은 어느 가드에도 속하지 않고 `routes/AppRoutes.tsx:388-392`에서 `AuthLayout`만 직접 씌워 별도 라우트로 둡니다 — 로그인·비로그인 양쪽 모두 접근 가능해야 하기 때문입니다(로그인 상태면 인증 완료만 안내, 비로그인이면 로그인 유도).
 
 그래서 이 화면(`VerifyEmailStatus.tsx`)은 로그인 여부를 스스로 판단합니다. 기준은 게이트 A와 같은 `useAuthStore.isAuthenticated`이고, 계정 프로필(`useAccount()`의 `account`)은 쓰지 않습니다. 프로필은 로그인한 뒤 `/auth/account`로 따로 받아 오므로, 조회 전이나 조회 실패 때 로그인 사용자가 비로그인으로 보여 "로그인하러 가기" 버튼이 뜹니다(2026-11-03 수정 전 동작). 게이트 밖이라 복원 전에도 렌더되므로, `isAuthResolved`가 될 때까지는 확인 요청이 먼저 끝나도 "확인 중" 화면을 유지하고 버튼을 정하지 않습니다.
 
@@ -1329,7 +1329,7 @@ flowchart TD
 
 | 하고 싶은 것                          | 건드릴 파일                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 새 보호 페이지 추가                   | `route-paths.ts`에 경로 추가 → `route-paths.ts:39-49` `isProtectedPath`에 prefix 추가 → `routes/AppRoutes.tsx`의 Protected Content Group에 라우트 등록                                                                                                                                                                                                                                                                                                                       |
+| 새 보호 페이지 추가                   | `route-paths.ts`에 경로 추가 → `route-paths.ts:40-51` `isProtectedPath`에 prefix 추가 → `routes/AppRoutes.tsx`의 Protected Content Group에 라우트 등록                                                                                                                                                                                                                                                                                                                       |
 | 로그인 필요한 새 액션(버튼) 추가      | `useAuthGuard()`로 액션을 감싸기(§8-D 패턴)                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 로그인 필요한 새 이동(링크) 추가      | `useProtectedNavigate()` 사용, 또는 `nav-items.ts`에 `requiresAuth: true` 항목 추가                                                                                                                                                                                                                                                                                                                                                                                          |
 | 새 401 에러 코드 처리 추가            | `error-code.ts`에 상수 추가 → `client.ts`의 `request()` 401 분기(`response.status === 401`) 또는 `error-toast.ts`의 `resolveErrorToast()`에 분기 추가(그 코드가 재시도 가능한지/즉시 로그아웃인지 먼저 결정)                                                                                                                                                                                                                                                                 |

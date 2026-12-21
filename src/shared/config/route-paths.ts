@@ -20,6 +20,7 @@ const ROUTES_PATHS = {
   BOOKMARK: '/bookmark',
   MY_COMMENTS: '/my/comments',
   MY_ACCOUNT: '/my/account',
+  NOTIFICATIONS: '/notifications',
   VERSION: '/version',
   // Error
   FORBIDDEN: '/403',
@@ -44,7 +45,8 @@ const isProtectedPath = (pathname: string): boolean => {
     pathname.startsWith(editPrefix) ||
     pathname.startsWith(ROUTES_PATHS.BOOKMARK) ||
     pathname.startsWith(ROUTES_PATHS.MY_COMMENTS) ||
-    pathname.startsWith(ROUTES_PATHS.MY_ACCOUNT)
+    pathname.startsWith(ROUTES_PATHS.MY_ACCOUNT) ||
+    pathname.startsWith(ROUTES_PATHS.NOTIFICATIONS)
   );
 };
 

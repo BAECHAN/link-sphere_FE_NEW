@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CommentFormHandle } from '@/features/comment/create/ui/CommentForm';
 import { CommentComposer } from '@/features/comment/create/ui/CommentComposer';
+import { useReadListedNotifications } from '@/features/notification/read/hooks/useReadListedNotifications';
 import { CommentItem } from '@/widgets/comment/comment-list/ui/CommentItem';
 import { CommentListSkeleton } from '@/widgets/comment/comment-list/ui/CommentItemSkeleton';
 import { Comment as PostComment } from '@/entities/comment/model/comment.schema';
@@ -39,6 +40,9 @@ function CommentListContent({ postId, postAuthorId, commentCount }: CommentListP
     comments: sorted,
     refetchComments,
   });
+
+  useReadListedNotifications(sorted);
+
   const isMobile = useIsMobile();
   const location = useLocation();
   const formContainerRef = useRef<HTMLDivElement>(null);

@@ -8,6 +8,7 @@ import { mockCategoryOptions } from './mocks/common.mock';
 import { mockRecordPostView } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
+import { mockInbox } from './mocks/notification.mock';
 import { ENDPOINTS } from './mocks/endpoints';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
@@ -15,8 +16,10 @@ import type { PageA11yRoute } from '@/test/page-a11y-routes';
 import { mockOtherAccount } from '@/mocks/fixtures/account.fixtures';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { mockComment, mockMyCommentListResponse } from '@/mocks/fixtures/comment.fixtures';
+import { mockNotification } from '@/mocks/fixtures/notification.fixtures';
 import { mockPost, mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
 import type { Comment } from '@/entities/comment/model/comment.schema';
+import type { InboxNotification } from '@/entities/notification/model/notification.dto';
 import type { Post } from '@/entities/post/model/post.schema';
 import { STORAGE_KEYS } from '@/shared/config/storage-keys';
 import { TEXTS } from '@/shared/config/texts';
@@ -33,7 +36,7 @@ interface PageA11yCase {
   /** 컴퓨터나 폰 한쪽에만 있는 상태 */
   only?: Screen;
   /**
-   * 화면 전체가 아니라 이 요소만 잰다. 펼친 메뉴에만 쓴다 - 메뉴는 `body` 바로 아래에 그려져, 전체를 재면 영역(landmark)
+   * 화면 전체가 아니라 이 요소만 잰다. 펼친 메뉴와 종 아래 펼침 창에만 쓴다 - 메뉴는 `body` 바로 아래에 그려져, 전체를 재면 영역(landmark)
    * 밖의 내용으로 잡힌다. 메뉴는 영역을 훑어 찾아가는 내용이 아니라 버튼을 눌러야 나오고 초점이 바로 들어가는 것이라
    * 영역에 넣지 않는다. 뒤의 화면은 메뉴를 열지 않은 사례가 전체를 잰다. 연 메뉴만 재는 방법은 Playwright 문서의 예와
    * 같다(https://playwright.dev/docs/accessibility-testing "Configuring axe to scan a specific part of a page")
@@ -42,6 +45,7 @@ interface PageA11yCase {
 }
 
 const OPEN_MENU = '[role="menu"]';
+const OPEN_POPOVER = '[role="dialog"]';
 
 const RECENT_SEARCH = 'recent query';
 
@@ -88,6 +92,12 @@ const comments: Comment[] = [
   { ...mockComment, id: 'comment-uuid-3', isDeleted: true, content: '' },
 ];
 
+// 읽은 줄과 읽지 않은 줄은 글자색이 다르다
+const notifications: InboxNotification[] = [
+  mockNotification,
+  { ...mockNotification, id: 'notification-uuid-2', type: 'REPLY', isRead: true },
+];
+
 async function mockPageApis(page: Page) {
   const posts = {
     ...mockPostListResponse,
@@ -118,6 +128,7 @@ async function mockPageApis(page: Page) {
   await mockRecordPostView(page);
   await mockComments(page, comments);
   await mockBookmarkFolders(page);
+  await mockInbox(page, { notifications, unseenCount: 12 });
 }
 
 async function goToFeed(page: Page) {
@@ -184,6 +195,10 @@ const PAGE_CASES: Record<PageA11yRoute, PageA11yCase> = {
     name: '계정 설정',
     open: (page) =>
       goToTitledPage(page, '/my/account', TEXTS.accountSettings.deleteSectionDescription),
+  },
+  '/notifications': {
+    name: '알림',
+    open: (page) => goToTitledPage(page, '/notifications', mockNotification.content),
   },
   '/auth/login': {
     name: '로그인',
@@ -263,6 +278,18 @@ const STATE_CASES: PageA11yCase[] = [
       await goToFeed(page);
       await page.getByRole('button', { name: TEXTS.ariaLabels.accountMenu }).click();
       await expect(page.getByRole('menuitem', { name: TEXTS.nav.logOut })).toBeVisible();
+    },
+  },
+  {
+    name: '글 목록 - 종 아래 펼침 창',
+    only: 'desktop',
+    scope: OPEN_POPOVER,
+    open: async (page) => {
+      await goToFeed(page);
+      await page
+        .getByRole('button', { name: TEXTS.ariaLabels.notificationBellWithCount('12') })
+        .click();
+      await expect(page.getByText(mockNotification.content).first()).toBeVisible();
     },
   },
   { name: '글 목록 - 글 메뉴', scope: OPEN_MENU, open: openPostMenu },

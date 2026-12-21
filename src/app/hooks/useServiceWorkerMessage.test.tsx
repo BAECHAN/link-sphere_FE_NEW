@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, renderHookWithDataRouter } from '@/test/utils';
+import { notificationKeys } from '@/entities/notification/api/notification.keys';
+import { act, createTestQueryClient, renderHookWithDataRouter } from '@/test/utils';
 import { useNotifiedCommentsStore } from '@/shared/store/notifiedComments.store';
 import { useServiceWorkerMessage } from '@/app/hooks/useServiceWorkerMessage';
 
@@ -46,6 +47,23 @@ describe('useServiceWorkerMessage', () => {
 
     expect(useNotifiedCommentsStore.getState().commentIdsByPost).toEqual({ p1: ['c1'] });
     expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('뒤에 있는 동안 알림이 오면 종의 숫자와 알림 목록을 다시 받게 한다', async () => {
+    const queryClient = createTestQueryClient({ gcTime: Infinity });
+
+    queryClient.setQueryData(notificationKeys.summary, { unseenCount: 0, unread: [] });
+    queryClient.setQueryData(notificationKeys.list, { pages: [], pageParams: [] });
+    renderHookWithDataRouter(() => useServiceWorkerMessage(), { wrapperOptions: { queryClient } });
+
+    await sendFromWorker(container, {
+      type: 'NOTIFICATION_RECEIVED',
+      postId: 'p1',
+      commentId: 'c1',
+    });
+
+    expect(queryClient.getQueryState(notificationKeys.summary)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(notificationKeys.list)?.isInvalidated).toBe(true);
   });
 
   // Firebase SDK도 같은 통로로 메시지를 보낸다(@firebase/messaging index.sw의 sendMessagePayloadInternalToWindows)

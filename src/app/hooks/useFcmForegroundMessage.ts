@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { useNotifiedCommentsStore } from '@/shared/store/notifiedComments.store';
 import { TEXTS } from '@/shared/config/texts';
+import { handleNotificationReceived } from '@/entities/notification/api/notification.keys';
 import { useOpenNotifiedComment } from '@/features/comment/open/hooks/useOpenNotifiedComment';
 
 /**
@@ -12,6 +14,7 @@ import { useOpenNotifiedComment } from '@/features/comment/open/hooks/useOpenNot
  * 포함, docs/plans/2026-09-25-lighthouse-perf.md 참고).
  */
 export function useFcmForegroundMessage() {
+  const queryClient = useQueryClient();
   const openNotifiedComment = useOpenNotifiedComment();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const addNotifiedComment = useNotifiedCommentsStore((state) => state.addNotifiedComment);
@@ -56,6 +59,8 @@ export function useFcmForegroundMessage() {
         if (postId && commentId) {
           addNotifiedComment(postId, commentId);
         }
+
+        handleNotificationReceived(queryClient);
       });
     }
 
@@ -68,5 +73,5 @@ export function useFcmForegroundMessage() {
       cancelled = true;
       unsubscribe?.();
     };
-  }, [openNotifiedComment, addNotifiedComment, isAuthenticated]);
+  }, [queryClient, openNotifiedComment, addNotifiedComment, isAuthenticated]);
 }
