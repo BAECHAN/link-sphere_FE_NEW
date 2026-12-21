@@ -7,7 +7,7 @@ import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-f
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 
-// BookmarkPage.tsx의 모바일 분기(MobileFolderList drill-down)는 데스크톱 뷰포트에서
+// BookmarkPage.tsx의 모바일 분기(MobileBookmarkFolderList drill-down)는 데스크톱 뷰포트에서
 // 전혀 렌더되지 않는 화면이라 mobile-chrome 프로젝트(playwright.config.ts)에서만 돈다.
 test.describe('모바일 — 북마크 폴더 drill-down', () => {
   test.beforeEach(async ({ page }) => {
@@ -23,7 +23,7 @@ test.describe('모바일 — 북마크 폴더 drill-down', () => {
   }) => {
     await page.goto('/bookmark');
 
-    // ?folder가 없으면 MobileFolderList(폴더 목록) 모드 — 데스크톱 FolderSidebar와 달리
+    // ?folder가 없으면 MobileBookmarkFolderList(폴더 목록) 모드 — 데스크톱 BookmarkFolderSidebar와 달리
     // 페이지 제목이 "북마크"(pageTitle)다.
     await expect(
       page.getByRole('heading', { level: 1, name: TEXTS.bookmark.folder.pageTitle })

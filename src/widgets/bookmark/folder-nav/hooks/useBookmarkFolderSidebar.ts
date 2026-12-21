@@ -12,11 +12,11 @@ import { useFolderSections } from '@/widgets/bookmark/folder-nav/hooks/useFolder
 import { useFolderActions } from '@/widgets/bookmark/folder-nav/hooks/useFolderActions';
 import { useCreateFolderForm } from '@/widgets/bookmark/folder-nav/hooks/useCreateFolderForm';
 import { useFollowFocusOnReorder } from '@/widgets/bookmark/folder-nav/hooks/useFollowFocusOnReorder';
-import { useFolderNameSearch } from '@/entities/bookmark/folder/hooks/useFolderNameSearch';
-import { useScrollToCreatedFolder } from '@/entities/bookmark/folder/hooks/useScrollToCreatedFolder';
+import { useBookmarkFolderNameSearch } from '@/entities/bookmark/folder/hooks/useBookmarkFolderNameSearch';
+import { useScrollToCreatedBookmarkFolder } from '@/entities/bookmark/folder/hooks/useScrollToCreatedBookmarkFolder';
 
-/** FolderSidebar(데스크탑 사이드바) 루트 */
-export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => {
+/** BookmarkFolderSidebar(데스크탑 사이드바) 루트 */
+export const useBookmarkFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => {
   const {
     folders,
     uncategorizedCount,
@@ -29,14 +29,14 @@ export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => 
   const folderListRef = useRef<HTMLDivElement>(null);
   // 폴더 이름 검색 — "내 폴더" 목록만 거른다. 전체·미분류·최근 구획은 그대로다(2026-12-07 사용자 선택,
   // docs/BOOKMARK.md §5 "폴더 이름 검색")
-  const folderSearch = useFolderNameSearch(folders);
+  const folderSearch = useBookmarkFolderNameSearch(folders);
   const visibleFolders = folderSearch.filteredFolders;
 
   // 그려진 행(걸러진 목록)의 순서를 넘긴다 — 컨테이너의 직계 자식이 곧 이 행들이다
   const visibleFolderIds = visibleFolders?.map((folder) => folder.id) ?? [];
 
   useFollowFocusOnReorder(folderListRef, visibleFolderIds);
-  const scrollToCreatedFolder = useScrollToCreatedFolder(folderListRef, visibleFolderIds);
+  const scrollToCreatedFolder = useScrollToCreatedBookmarkFolder(folderListRef, visibleFolderIds);
   const hasNoSearchResult = folderSearch.isSearching && visibleFolders?.length === 0;
 
   const prefetchFolder = (folderKey: BookmarkFolderKey) => {

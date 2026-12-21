@@ -133,11 +133,11 @@ flex h-16
   `hover-or-open:`(`globals.css`)을 쓴다.** `DropdownMenuContent`(`packages/ui/src/atoms/dropdown-menu.tsx`)
   등 팝업 콘텐츠는 Portal로 `<body>`에 렌더돼 커서가 메뉴로 들어가는 순간 컨테이너는 더 이상
   `:hover` 상태가 아니게 된다 — 메뉴를 열고 항목 위로 커서를 옮기면 카드가 원래대로 풀리는
-  버그가 이 때문에 생긴다(2026-09-24, `PostCard.tsx`·`FolderSidebar.tsx`에서 실제로 발견). `hover-or-open`은
+  버그가 이 때문에 생긴다(2026-09-24, `PostCard.tsx`·`BookmarkFolderSidebar.tsx`에서 실제로 발견). `hover-or-open`은
   `:hover` 또는 `:has([aria-haspopup][aria-expanded="true"])`를 함께 보므로, 컨테이너 안의
   트리거가 열려 있는 동안에도 스타일이 유지된다. `hover:`처럼 `@media (hover: hover)` 안에서만
   적용되므로 모바일 동작은 바뀌지 않는다. 선례: `src/widgets/post/post-card/ui/PostCard.tsx`,
-  `src/widgets/bookmark/folder-nav/ui/FolderSidebar.tsx` — 둘 다 ⋮ 트리거 + `DropdownMenu` 셸을
+  `src/widgets/bookmark/folder-nav/ui/BookmarkFolderSidebar.tsx` — 둘 다 ⋮ 트리거 + `DropdownMenu` 셸을
   `packages/ui/src/elements/KebabMenu.tsx`(compound 컴포넌트, `hoverReveal` prop으로 부모
   `group` hover/열림 시에만 노출)로 통합해 쓴다.
 

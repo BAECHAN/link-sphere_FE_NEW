@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 
 interface UseFolderNavHiddenGuardParams {
-  /** 이 목록이 보이는 폭 - 사이드바(FolderSidebar)는 넓은 화면, 폴더 카드(MobileFolderList)는 좁은 화면 */
+  /** 이 목록이 보이는 폭 - 사이드바(BookmarkFolderSidebar)는 넓은 화면, 폴더 카드(MobileBookmarkFolderList)는 좁은 화면 */
   shownOn: 'wide' | 'narrow';
   /** 이름 바꾸기 입력에서 포커스가 빠질 때의 저장(useFolderActions의 submitRename) */
   submitRename: () => void;

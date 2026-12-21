@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
-import { useScrollToCreatedFolder } from '@/entities/bookmark/folder/hooks/useScrollToCreatedFolder';
+import { useScrollToCreatedBookmarkFolder } from '@/entities/bookmark/folder/hooks/useScrollToCreatedBookmarkFolder';
 
 let container: HTMLDivElement;
 
@@ -18,7 +18,7 @@ function addRow(id: string) {
 function setup(initialIds: string[]) {
   return renderHook(
     ({ ids, paused }: { ids: string[]; paused?: boolean }) =>
-      useScrollToCreatedFolder({ current: container }, ids, { paused }),
+      useScrollToCreatedBookmarkFolder({ current: container }, ids, { paused }),
     { initialProps: { ids: initialIds } as { ids: string[]; paused?: boolean } }
   );
 }
@@ -32,7 +32,7 @@ afterEach(() => {
   container.remove();
 });
 
-describe('useScrollToCreatedFolder', () => {
+describe('useScrollToCreatedBookmarkFolder', () => {
   it('만든 폴더가 목록에 나타나면 그 줄로 한 번 스크롤한다', () => {
     const first = addRow('a');
     const { result, rerender } = setup(['a']);

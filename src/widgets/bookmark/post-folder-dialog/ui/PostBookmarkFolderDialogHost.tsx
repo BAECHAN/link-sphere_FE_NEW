@@ -13,6 +13,6 @@ function renderBookmarkFolderSelect(props: BookmarkFolderSelectRenderProps) {
  * 카드 북마크 버튼이 여는 폴더 선택 창의 호스트 - RootLayout이 lazy로 하나만 둔다.
  * 창 코드를 진입 청크에서 떼는 경계이기도 하다(LoginDialog와 같은 방식).
  */
-export function PostFolderDialogHost() {
+export function PostBookmarkFolderDialogHost() {
   return <GlobalPostBookmarkFolderDialog renderFolderSelect={renderBookmarkFolderSelect} />;
 }

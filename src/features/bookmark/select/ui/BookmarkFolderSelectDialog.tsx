@@ -464,7 +464,7 @@ function renderFolderIcon(folder: BookmarkFolder) {
 }
 
 interface FolderRowProps {
-  /** 새로 만든 폴더 줄을 찾는 표시(useScrollToCreatedFolder) — "내 폴더" 목록의 줄에만 넘긴다 */
+  /** 새로 만든 폴더 줄을 찾는 표시(useScrollToCreatedBookmarkFolder) — "내 폴더" 목록의 줄에만 넘긴다 */
   folderId?: string;
   icon: React.ReactNode;
   name: string;

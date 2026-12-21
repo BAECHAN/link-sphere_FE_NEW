@@ -2,7 +2,7 @@ import { RefObject, useEffect, useRef, useState } from 'react';
 import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
 
 /**
- * 새로 만든 폴더까지 목록을 스크롤한다 — 저장 창(BookmarkFolderSelectDialog)과 데스크톱 사이드바(FolderSidebar)가 함께
+ * 새로 만든 폴더까지 목록을 스크롤한다 — 저장 창(BookmarkFolderSelectDialog)과 데스크톱 사이드바(BookmarkFolderSidebar)가 함께
  * 쓴다. 새 폴더는 목록 맨 끝에 생겨 폴더가 많으면 화면 밖이었다(docs/BOOKMARK.md §5 "새 폴더를 만든 뒤").
  *
  * 만든 뒤 목록을 다시 받아야 줄이 생기므로, 만든 폴더 id를 기억했다가 목록에 나타나면 한 번만 따라간다. 줄은
@@ -11,7 +11,7 @@ import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
  * @param paused 참이면 따라가지 않고 기다린다 — 화면 키보드가 내려가며 목록 높이가 바뀌는 동안
  * @returns 폴더를 만든 직후 그 id로 부르는 함수
  */
-export function useScrollToCreatedFolder(
+export function useScrollToCreatedBookmarkFolder(
   containerRef: RefObject<HTMLElement | null>,
   folderIds: string[],
   { paused = false }: { paused?: boolean } = {}

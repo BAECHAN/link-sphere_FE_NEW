@@ -3,8 +3,8 @@ import { useFolderSections } from '@/widgets/bookmark/folder-nav/hooks/useFolder
 import { useCreateFolderForm } from '@/widgets/bookmark/folder-nav/hooks/useCreateFolderForm';
 import { useFollowFocusOnReorder } from '@/widgets/bookmark/folder-nav/hooks/useFollowFocusOnReorder';
 
-/** MobileFolderList 루트 */
-export const useMobileFolderList = () => {
+/** MobileBookmarkFolderList 루트 */
+export const useMobileBookmarkFolderList = () => {
   const sections = useFolderSections();
   const folderListRef = useRef<HTMLDivElement>(null);
 

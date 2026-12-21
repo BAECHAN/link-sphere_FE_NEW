@@ -21,12 +21,12 @@ import { BOOKMARK_FOLDER_NAME_MAX_LENGTH } from '@/entities/bookmark/folder/conf
 import {
   useCreateFolderInput,
   useFolderItem,
-  useFolderSidebar,
+  useBookmarkFolderSidebar,
   useInlineCreateFolderInput,
-} from '@/widgets/bookmark/folder-nav/hooks/useFolderSidebar';
+} from '@/widgets/bookmark/folder-nav/hooks/useBookmarkFolderSidebar';
 import { useFolderNavHiddenGuard } from '@/widgets/bookmark/folder-nav/hooks/useFolderNavHiddenGuard';
 
-interface FolderSidebarProps {
+interface BookmarkFolderSidebarProps {
   selectedKey: BookmarkFolderKey;
   onSelect: (key: BookmarkFolderKey) => void;
   sort?: BookmarkFolderSort;
@@ -35,13 +35,13 @@ interface FolderSidebarProps {
 }
 
 /** 데스크탑 — 좌측 폴더 사이드바 */
-export function FolderSidebar({
+export function BookmarkFolderSidebar({
   selectedKey,
   onSelect,
   sort,
   search,
   className,
-}: FolderSidebarProps) {
+}: BookmarkFolderSidebarProps) {
   const {
     folders,
     hasFolders,
@@ -58,7 +58,7 @@ export function FolderSidebar({
     clearSearch,
     showSearch,
     hasNoSearchResult,
-  } = useFolderSidebar(sort, search);
+  } = useBookmarkFolderSidebar(sort, search);
 
   return (
     <aside

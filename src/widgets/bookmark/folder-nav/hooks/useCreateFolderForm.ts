@@ -14,8 +14,8 @@ interface UseCreateFolderFormParams {
 }
 
 /**
- * 폴더 생성 폼 코어 로직 — FolderSidebar(InlineCreateFolderInput)·
- * MobileFolderList(CreateFolderCard)가 공유한다.
+ * 폴더 생성 폼 코어 로직 — BookmarkFolderSidebar(InlineCreateFolderInput)·
+ * MobileBookmarkFolderList(CreateFolderCard)가 공유한다.
  */
 export const useCreateFolderForm = ({ initialName = '', onCreated }: UseCreateFolderFormParams) => {
   const [name, setName] = useState(initialName);
