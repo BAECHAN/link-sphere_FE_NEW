@@ -1,4 +1,9 @@
 ### 2026-12-21 (FE)
+- 알림함 기능 구현 및 기존 알림 내역 조회 지원
+로그:
+- feat(notification): 지난 댓글·답글 알림을 다시 보는 알림함을 더함 ([#842](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/842))
+
+### 2026-12-21 (FE)
 - 북마크 관련 컴포넌트 및 폴더 구조를 BookmarkFolder로 명명하여 일관성 확보 ([#840](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/840))
 
 ### 2026-12-21 (BE)
