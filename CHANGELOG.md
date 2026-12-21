@@ -21,6 +21,14 @@
 
 ### Changed
 
+- `shared` 폼 안 오류 상자가 좁을 때 문장 앞에서 줄을 바꾸고 링크를 한 덩어리로 옮김
+  <details><summary>배경·구현</summary>
+
+  폼 안 오류 상자는 두 문장 문구가 폰에서 문장 중간에 접혔다("요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 / 시도해주세요."). 이제 좁아서 한 줄에 다 들어가지 않을 때만 문장 앞에서 줄이 바뀐다. 넓은 화면에서 한 줄에 들어가던 문구는 그대로 한 줄이다. 문구 끝 링크("홈에서 확인하기")도 중간에서 끊기지 않고 통째로 다음 줄로 간다. 문장 하나를 한 덩어리(`inline-block`)로 묶는 부품 `SentenceText`를 공용 UI 패키지에 더했고(`Experimental`), 오류 상자 `FormAlert`가 문자열로 받은 글을 스스로 이 부품으로 그린다. 그래서 게시글·댓글 폼의 호출부는 고치지 않았다. 넘칠 때만 바꾸는 방식과 링크 묶기는 사용자가 정했다. 토스트·안내 토스트·확인 창은 아직 문장마다 늘 줄을 바꾸고, 실제 화면을 보고 자리마다 정한다. 규칙은 `docs/FE-ARCHITECTURE.md` §30, 계획은 [`docs/plans/2026-12-20-sentence-wrap-unify.md`](docs/plans/2026-12-20-sentence-wrap-unify.md).
+  (`packages/ui/src/atoms/sentence-text.tsx`(신규), `packages/ui/src/elements/FormAlert.tsx`, `docs/FE-ARCHITECTURE.md`, `docs/DECISIONS.md`, [PR #808](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/808))
+
+  </details>
+
 - `shared` 토스트·안내 토스트·확인 창의 문장 끝 판정을 함수 하나로 모음
   <details><summary>배경·구현</summary>
 

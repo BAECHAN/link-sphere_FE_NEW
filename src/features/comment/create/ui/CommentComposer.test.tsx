@@ -338,7 +338,10 @@ describe('CommentComposer — 좁은 화면의 바와 시트', () => {
 
     await waitFor(() => expect(queryInput()).toHaveValue('실패할 댓글'));
     expect(queryCollapsedBar()).not.toBeInTheDocument();
-    expect(screen.getByText(TEXTS.messages.error.commentSubmit.createFailed)).toBeInTheDocument();
+    // 오류 상자는 문구를 문장 조각으로 나눠 그려, 두 문장 문구는 글자로 통째 찾지 못한다(docs/FE-ARCHITECTURE.md §30)
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      TEXTS.messages.error.commentSubmit.createFailed
+    );
   });
 
   // 응답을 기다리는 동안 다음 댓글을 쓰기 시작했다면 그 글도 쓰던 글이다. 등록이 성공해도 시트를 접지 않는다 -

@@ -47,4 +47,20 @@ describe('splitSentences', () => {
   it('빈 문자열은 빈 문자열 하나로 돌려준다', () => {
     expect(splitSentences('')).toEqual(['']);
   });
+
+  // 아래 둘은 받은 글을 다듬지 않는다는 뜻이다. 빈 조각을 그리지 않는 일은 그리는 쪽(SentenceText)이 맡는다
+  it('문장 끝 뒤에 공백만 남으면 빈 조각이 하나 붙는다', () => {
+    expect(splitSentences('가입을 완료했어요. ')).toEqual(['가입을 완료했어요.', '']);
+  });
+
+  it('문장 끝이 아닌 자리의 빈 줄은 빈 조각이 된다', () => {
+    expect(splitSentences('첫 줄\n\n둘째 줄')).toEqual(['첫 줄', '', '둘째 줄']);
+  });
+
+  it('문장 끝 뒤의 줄바꿈은 여러 개여도 공백처럼 문장 사이 하나로 본다', () => {
+    expect(splitSentences('저장하지 못했어요.\n\n잠시 뒤 다시 시도해주세요.')).toEqual([
+      '저장하지 못했어요.',
+      '잠시 뒤 다시 시도해주세요.',
+    ]);
+  });
 });
