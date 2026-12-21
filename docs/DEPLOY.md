@@ -383,11 +383,13 @@ PR 하나(`npm` 그룹)로 묶어 올린다(2026-11-12 도입). 위 절처럼 �
 - **코드 지도**(`/floorplan/`, 2026-11-21): FE·BE 코드를 쉬운 말로 그린 지도(floorplan 플러그인 공유용 내보내기본)를
   [`pages-site/floorplan/index.html`](../pages-site/floorplan/index.html)에 커밋해 두면 "사이트 조립" 단계가
   `pages-site/`를 통째로 복사하면서 함께 올라간다(빌드 단계 없음). README의 스크린샷은 같은 폴더의 `preview.png`다.
-  3.6MB 생성물이라 `.prettierignore`에서 뺐다. 원본(설명·구조 파일)은 저장소 바깥, 이 개발 기계의 세 저장소 상위
+  4.3MB 생성물이라 `.prettierignore`에서 뺐다. 원본(설명·구조 파일)은 저장소 바깥, 이 개발 기계의 세 저장소 상위
   폴더(`floorplan/`)에만 있어 CI가 다시 만들 수 없다 — 갱신은 그 기계에서 지도를 새로 고친 뒤 **비공개 infra 저장소의
   칸을 뺀 설정으로** 빌드·내보내기(`node floorplan/serve.mjs --export`)해 두 파일을 바꾸는 PR로 한다. 내보내기본에는
   질문 창·로컬 경로·보안 점검 목록이 빠지고 파일 이름과 설명은 실린다. 내보낸 HTML을 손으로 고치면 지도 데이터가
-  깨져 "No data"만 보인다(2026-11-21 직접 확인).
+  깨져 "No data"만 보인다(2026-11-21 직접 확인). infra를 뺄 때는 스캔 제외(`ignore`)와 묶음·흐름·안내뿐 아니라
+  `architecture.json`의 시작 파일 목록(`project.entrypoints`)도 지운다. 2026-12-21에 이 목록으로 infra 파일 경로 하나가
+  내보내기본에 실려 다시 내보냈다. 커밋하기 전에 파일에서 `link-sphere-infra/`가 0건인지 센다.
 - **롤백**: 되돌릴 PR을 revert해 main에 병합하면 다시 게시된다. revert가 경로 필터에 걸리지 않으면
   `gh workflow run "Storybook Deploy (GitHub Pages)" --ref main`으로 수동 실행한다(수동 실행은 main 최신 커밋을
   빌드한다). 공개를 멈추려면 저장소 Settings → Pages에서 끄거나 `gh api -X DELETE repos/BAECHAN/link-sphere_FE_NEW/pages`.
