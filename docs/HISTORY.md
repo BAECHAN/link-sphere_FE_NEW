@@ -1,4 +1,9 @@
 ### 2026-12-21 (FE)
+- 북마크 응답 타입 통합 및 코드 리팩토링 ([#838](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/838))
+로그:
+- refactor(bookmark): 북마크 응답 타입 두 개를 PostBookmarkResponse로 합침 ([#838](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/838))
+
+### 2026-12-21 (FE)
 - 알림 기반의 "새 댓글 N개 보기" UI 기능을 추가하여 댓글 가시성 및 사용자 편의성 개선 ([#836](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/836))
 
 ### 2026-12-21 (FE)
