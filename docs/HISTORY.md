@@ -1,3 +1,8 @@
+### 2026-12-21 (BE)
+- FCM 푸시 알림 전송 로직 개선
+로그:
+- refactor(fcm): 푸시 알림을 등록 토큰 대신 FID로 보냄 ([#315](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/315))
+
 ### 2026-12-21 (FE)
 - 이슈 체크박스 도입을 통한 검증 프로세스 효율화 ([#818](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/818))
 
