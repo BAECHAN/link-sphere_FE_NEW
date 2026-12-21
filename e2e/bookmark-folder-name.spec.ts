@@ -107,9 +107,7 @@ test.describe('북마크 폴더 이름 — 줄바꿈 표시와 길이 제한', (
       exact: true,
     });
     const overLength = BOOKMARK_FOLDER_NAME_MAX_LENGTH + 1;
-    const reason = page.getByText(
-      TEXTS.validation.folderNameTooLong(BOOKMARK_FOLDER_NAME_MAX_LENGTH, overLength)
-    );
+    const reason = page.getByText(reasonText);
 
     await input.fill('가'.repeat(overLength));
     await expect(reason).toBeVisible();
@@ -268,38 +266,65 @@ test.describe('북마크 폴더 이름 — 줄바꿈 표시와 길이 제한', (
     await expect(sidebar.getByText(CREATED_NAME, { exact: true })).toBeInViewport({ ratio: 1 });
   });
 
-  // 글자 수(n / 15자)는 입력의 설명(aria-describedby)으로 이어져 포커스할 때 읽힌다(docs/BOOKMARK.md §5 "폴더 이름 글자 수")
-  test('새 폴더 입력은 글자 수가 0부터 늘 보이고 상한을 넘는 순간 숫자도 넘는다', async ({
-    page,
-  }) => {
-    const countText = (length: number) =>
-      `${length} / ${BOOKMARK_FOLDER_NAME_MAX_LENGTH}${TEXTS.bookmark.folder.nameCountSuffix}`;
+  // 상한까지는 숫자도 설명도 없고, 넘는 순간 이유가 입력의 설명(aria-describedby)으로 이어진다(docs/BOOKMARK.md §5 "폴더
+  // 이름이 길 때의 안내")
+  const reasonText = TEXTS.validation.folderNameTooLong(BOOKMARK_FOLDER_NAME_MAX_LENGTH);
 
-    await page.goto('/bookmark');
-    await page.getByRole('button', { name: TEXTS.bookmark.folder.create }).click();
-
-    const input = page.getByPlaceholder(TEXTS.bookmark.folder.namePlaceholder);
-
-    await expect(input).toHaveAccessibleDescription(countText(0));
-    await expect(page.getByText(countText(0), { exact: true })).toBeVisible();
+  async function expectReasonOnlyOverLimit(input: Locator, scope: Locator) {
+    const count = scope.getByText(`/ ${BOOKMARK_FOLDER_NAME_MAX_LENGTH}`);
 
     await input.fill(` ${'가'.repeat(BOOKMARK_FOLDER_NAME_MAX_LENGTH)} `);
-    await expect(input).toHaveAccessibleDescription(countText(BOOKMARK_FOLDER_NAME_MAX_LENGTH));
     await expect(input).toHaveAttribute('aria-invalid', 'false');
+    await expect(input).toHaveAccessibleDescription('');
+    await expect(count).toHaveCount(0);
 
     await input.fill('가'.repeat(BOOKMARK_FOLDER_NAME_MAX_LENGTH + 1));
-    await expect(input).toHaveAccessibleDescription(countText(BOOKMARK_FOLDER_NAME_MAX_LENGTH + 1));
     await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(input).toHaveAccessibleDescription(reasonText);
+    await expect(count).toHaveCount(0);
+
+    // 이유는 입력칸 바로 아래에서 시작한다(FieldMessage의 왼쪽 2px 띄움)
+    const inputBox = await input.boundingBox();
+    const reasonBox = await scope.getByText(reasonText, { exact: true }).boundingBox();
+
+    expect(inputBox).not.toBeNull();
+    expect(reasonBox).not.toBeNull();
+    expect(reasonBox!.y).toBeGreaterThanOrEqual(inputBox!.y + inputBox!.height);
+    expect(Math.abs(reasonBox!.x - inputBox!.x)).toBeLessThanOrEqual(2);
+  }
+
+  test('사이드바 새 폴더 입력은 상한을 넘을 때만 이유를 보인다', async ({ page }) => {
+    await page.goto('/bookmark');
+    const sidebar = page.getByRole('complementary', { name: TEXTS.ariaLabels.bookmarkFolders });
+
+    await sidebar.getByRole('button', { name: TEXTS.bookmark.folder.create }).click();
+    await expectReasonOnlyOverLimit(
+      sidebar.getByPlaceholder(TEXTS.bookmark.folder.namePlaceholder),
+      sidebar
+    );
   });
 
-  test('이름 바꾸기 입력은 글자 수가 지금 이름 길이에서 시작한다', async ({ page }) => {
+  test('사이드바 이름 바꾸기 입력은 상한을 넘을 때만 이유를 보인다', async ({ page }) => {
+    await page.goto('/bookmark');
+    const sidebar = page.getByRole('complementary', { name: TEXTS.ariaLabels.bookmarkFolders });
+
+    await sidebar.locator(`[data-folder-id="${LONG_FOLDER.id}"]`).hover();
+    await sidebar
+      .locator(`[data-folder-id="${LONG_FOLDER.id}"]`)
+      .getByRole('button', { name: TEXTS.ariaLabels.folderMenu })
+      .click();
+    await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
+    await expectReasonOnlyOverLimit(sidebar.getByRole('textbox'), sidebar);
+  });
+
+  test('폴더 제목 이름 바꾸기 입력은 상한을 넘을 때만 이유를 보인다', async ({ page }) => {
     await page.goto(`/bookmark?folder=${LONG_FOLDER.id}`);
-    await page.getByRole('button', { name: TEXTS.bookmark.folder.rename }).click();
+    const header = page.locator('main header');
 
-    const input = page.getByRole('textbox', { name: TEXTS.bookmark.folder.rename });
-
-    await expect(input).toHaveAccessibleDescription(
-      `${[...LONG_NAME].length} / ${BOOKMARK_FOLDER_NAME_MAX_LENGTH}${TEXTS.bookmark.folder.nameCountSuffix}`
+    await header.getByRole('button', { name: TEXTS.bookmark.folder.rename }).click();
+    await expectReasonOnlyOverLimit(
+      header.getByRole('textbox', { name: TEXTS.bookmark.folder.rename }),
+      header
     );
   });
 });

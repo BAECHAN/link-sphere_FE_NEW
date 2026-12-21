@@ -161,7 +161,7 @@ describe('useFolderActions — 이름 변경', () => {
     expect(requested).toBe(false);
     expect(result.current.renaming).toBe(true);
     expect(result.current.name).toBe('가'.repeat(16));
-    expect(result.current.nameError).toBe('폴더 이름은 15자까지 쓸 수 있어요. (지금 16자)');
+    expect(result.current.nameError).toBe('폴더 이름은 15자까지 쓸 수 있어요.');
   });
 
   it('이미 15자를 넘는 예전 이름은 고치지 않고 닫으면 그대로 닫힌다', async () => {

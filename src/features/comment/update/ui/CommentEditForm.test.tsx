@@ -8,6 +8,7 @@ import { mockAccount } from '@/mocks/fixtures/account.fixtures';
 import { accountKeys } from '@/entities/account/api/account.keys';
 import { imageFile, mockUploadApi, UPLOAD_SETTLE } from '@/test/image-upload';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
+import { MAX_COMMENT_CONTENT_HANGUL_CHARS } from '@/entities/comment/config/comment.const';
 import { TEXTS } from '@/shared/config/texts';
 import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
 import { CommentEditForm } from '@/features/comment/update/ui/CommentEditForm';
@@ -118,6 +119,25 @@ describe('CommentEditForm', () => {
 
     // 뺀 이미지는 다 올라간 뒤에 서버에서 지운다 - 기다리지 않으면 그 요청이 다음 테스트의 기록에 섞인다
     await waitFor(() => expect(remove).toHaveBeenCalledTimes(2), UPLOAD_SETTLE);
+  });
+
+  it('상한까지는 글자 수도 안내도 없고, 넘으면 이유와 글자 수가 입력칸의 설명으로 이어진다', () => {
+    renderEditForm();
+
+    const textarea = screen.getByPlaceholderText(TEXTS.comment.form.editPlaceholder);
+    const atLimit = '가'.repeat(MAX_COMMENT_CONTENT_HANGUL_CHARS);
+
+    fireEvent.change(textarea, { target: { value: atLimit } });
+
+    expect(textarea).not.toHaveAccessibleDescription();
+    expect(screen.queryByText(/\/ 2,000/)).not.toBeInTheDocument();
+
+    fireEvent.change(textarea, { target: { value: `${atLimit}가` } });
+
+    expect(textarea).toHaveAccessibleDescription(
+      `${TEXTS.validation.commentContentTooLong} 2,001 / 2,000${TEXTS.comment.form.contentCountSuffix}`
+    );
+    expect(textarea).toBeInvalid();
   });
 
   // Windows·안드로이드 키보드에는 ⌘가 없다 - 사이드바(Sidebar.tsx)처럼 ⌘와 Ctrl을 둘 다 받는다

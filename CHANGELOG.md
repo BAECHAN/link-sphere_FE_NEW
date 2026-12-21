@@ -44,6 +44,22 @@
 
 ### Changed
 
+- `bookmark` 폴더 이름 글자 수를 없애고 15자를 넘으면 입력칸 아래 문구로 알림
+  <details><summary>배경·구현</summary>
+
+  폴더 이름을 쓰는 여섯 곳은 `12 / 15자`를 늘 보였는데, 화면마다 자리가 달라 버튼에 붙어 보였고 넘치면 "(지금 16자)"와 `16 / 15자`가 같은 말을 두 번 했다. 이제 평소에는 아무것도 보이지 않고, 16자가 되면 빨간 테두리와 함께 입력칸 바로 아래에 "폴더 이름은 15자까지 쓸 수 있어요."가 뜬다. 생성·저장 버튼이 막히는 것은 그대로다. 문구는 새 공용 부품 `FieldMessage`로 그리고 `FormField`도 같은 부품을 쓴다. 폼 화면의 모습은 바뀌지 않는다. 고른 이유는 `docs/DECISIONS.md` 2026-12-21에 있다.
+  (`packages/ui/src/elements/FieldMessage.tsx`(신규), `packages/ui/src/elements/form/FormField.tsx`, `widgets/bookmark/folder-nav/`, `features/bookmark/rename/`, `features/bookmark/select/`, `shared/config/texts.ts`, `docs/BOOKMARK.md` §5, [PR #854](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/854))
+
+  </details>
+
+- `comment` 댓글 글자 수를 상한을 넘었을 때만 이유 문구와 함께 보임
+  <details><summary>배경·구현</summary>
+
+  댓글 작성·답글·수정 칸은 `57 / 2,000자 · 한글 기준`을 0부터 늘 보였다. 상한에 닿는 댓글이 드물어, 이제 넘었을 때만 이유 문구와 숫자가 한 줄에 뜬다. 숫자는 얼마나 지워야 하는지 알려 주려고 남겼다. 화면 읽기 프로그램은 전에 숫자만 읽었는데 이제 이유와 숫자를 함께 읽는다. 세는 방법과 제출을 막는 방식은 그대로다.
+  (`features/comment/create/`, `features/comment/update/`, `docs/COMMENT.md` §5, [PR #854](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/854))
+
+  </details>
+
 - `auth` 새 비밀번호 칸의 두 문장 안내가 문장 앞에서 줄이 바뀜
   <details><summary>배경·구현</summary>
 

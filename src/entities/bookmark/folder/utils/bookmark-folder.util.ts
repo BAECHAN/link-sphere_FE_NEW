@@ -43,20 +43,18 @@ export class BookmarkFolderUtil {
   }
 
   // 앞뒤 공백을 뺀 이름을 코드포인트로 센다 — 제출할 때 trim하고, BE도 trim 뒤 codePointCount로
-  // 센다(string.length는 이모지 하나를 2로 센다). 입력 아래 글자 수(n / 15자)와 nameLengthError가 같이 쓴다.
+  // 센다(string.length는 이모지 하나를 2로 센다).
   static nameLength(name: string): number {
     return [...name.trim()].length;
   }
 
   // 상한을 넘으면 입력 아래에 띄울 문구를 돌려준다.
   static nameLengthError(name: string): string | null {
-    const length = BookmarkFolderUtil.nameLength(name);
-
-    if (length <= BOOKMARK_FOLDER_NAME_MAX_LENGTH) {
+    if (BookmarkFolderUtil.nameLength(name) <= BOOKMARK_FOLDER_NAME_MAX_LENGTH) {
       return null;
     }
 
-    return TEXTS.validation.folderNameTooLong(BOOKMARK_FOLDER_NAME_MAX_LENGTH, length);
+    return TEXTS.validation.folderNameTooLong(BOOKMARK_FOLDER_NAME_MAX_LENGTH);
   }
 
   // 이름 저장 실패 문구 — 같은 이름 폴더가 있으면(409) 그 이유를 알린다. 폴더 만들기 2곳과 이름 바꾸기가 같이 쓴다.

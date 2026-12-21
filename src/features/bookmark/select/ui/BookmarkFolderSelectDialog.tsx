@@ -13,11 +13,10 @@ import { Dialog, DialogTitle, DialogDescription } from '@baechan/ui/atoms/dialog
 import { SheetDialogContent } from '@baechan/ui/elements/dialog/SheetDialogContent';
 import { Button } from '@baechan/ui/atoms/button';
 import { Input } from '@baechan/ui/atoms/input';
-import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { SearchInput } from '@baechan/ui/elements/SearchInput';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { Skeleton } from '@baechan/ui/atoms/skeleton';
-import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
+import { FieldMessage } from '@baechan/ui/elements/FieldMessage';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
@@ -31,7 +30,6 @@ import {
 import { useNewFolderInput } from '@/features/bookmark/select/hooks/useNewFolderInput';
 import type { BookmarkFolder } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { BookmarkFolderUtil } from '@/entities/bookmark/folder/utils/bookmark-folder.util';
-import { BOOKMARK_FOLDER_NAME_MAX_LENGTH } from '@/entities/bookmark/folder/config/bookmark-folder.contract';
 
 interface BookmarkFolderSelectDialogProps {
   open: boolean;
@@ -544,8 +542,7 @@ function NewFolderInput({ initialName, onCancel, onCreated }: NewFolderInputProp
     newFolderName,
     setNewFolderName,
     newFolderNameError,
-    newFolderNameLength,
-    newFolderNameCountId,
+    newFolderNameErrorId,
     isCreating,
     handleCreateAndSelect,
   } = useNewFolderInput({ initialName, onCreated });
@@ -553,30 +550,38 @@ function NewFolderInput({ initialName, onCancel, onCreated }: NewFolderInputProp
 
   return (
     <li className="flex flex-col gap-1 px-4 py-2.5" data-pending-grace={isCreating && !showPending}>
-      <div className="flex items-center gap-2">
-        <FolderPlus className="h-4 w-4 shrink-0 text-fg-neutral-muted" />
-        <Input
-          autoFocus
-          enterKeyHint="done"
-          placeholder={TEXTS.bookmark.folder.namePlaceholder}
-          value={newFolderName}
-          onChange={(e) => setNewFolderName(e.target.value)}
-          onKeyDown={(e) => {
-            // IME(한글 등) 조합 중 엔터는 무시. ESC는 Dialog의 onEscapeKeyDown이
-            // 소유한다(BookmarkFolderSelectDialog 참고) — 여기서 또 처리하면 같은 일을 두 번 하게 된다
-            if (e.nativeEvent.isComposing) {
-              return;
-            }
+      {/* 아이콘은 입력·버튼(32px)의 가운데에 맞추고, 이유 문구는 입력칸 왼쪽에 맞춘다 */}
+      <div className="flex items-start gap-2">
+        <FolderPlus className="mt-2 h-4 w-4 shrink-0 text-fg-neutral-muted" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <Input
+            autoFocus
+            enterKeyHint="done"
+            placeholder={TEXTS.bookmark.folder.namePlaceholder}
+            value={newFolderName}
+            onChange={(e) => setNewFolderName(e.target.value)}
+            onKeyDown={(e) => {
+              // IME(한글 등) 조합 중 엔터는 무시. ESC는 Dialog의 onEscapeKeyDown이
+              // 소유한다(BookmarkFolderSelectDialog 참고) — 여기서 또 처리하면 같은 일을 두 번 하게 된다
+              if (e.nativeEvent.isComposing) {
+                return;
+              }
 
-            if (e.key === 'Enter') {
-              handleCreateAndSelect();
-            }
-          }}
-          className="h-8 flex-1"
-          disabled={isCreating}
-          aria-invalid={newFolderNameError !== null}
-          aria-describedby={newFolderNameCountId}
-        />
+              if (e.key === 'Enter') {
+                handleCreateAndSelect();
+              }
+            }}
+            className="h-8"
+            disabled={isCreating}
+            aria-invalid={newFolderNameError !== null}
+            aria-describedby={newFolderNameError ? newFolderNameErrorId : undefined}
+          />
+          {newFolderNameError && (
+            <FieldMessage id={newFolderNameErrorId} variant="error" size="sm">
+              {newFolderNameError}
+            </FieldMessage>
+          )}
+        </div>
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={isCreating}>
           {TEXTS.buttons.cancel}
         </Button>
@@ -593,22 +598,6 @@ function NewFolderInput({ initialName, onCancel, onCreated }: NewFolderInputProp
             TEXTS.bookmark.folder.createSubmit
           )}
         </Button>
-      </div>
-      {/* 글자 수는 입력 아래 줄 오른쪽 — 입력·취소·생성이 한 줄이라 같은 줄에 두면 입력이 221px에서 170px로 준다
-          (393px 폰, 2026-11-04 사용자 선택, docs/BOOKMARK.md §5 "폴더 이름 글자 수"). 넘친 이유는 왼쪽에 둔다 */}
-      <div className="flex items-start gap-2">
-        {newFolderNameError && (
-          <p className="min-w-0 flex-1 text-xs text-fg-critical">
-            <SentenceText>{newFolderNameError}</SentenceText>
-          </p>
-        )}
-        <CharacterCount
-          id={newFolderNameCountId}
-          current={newFolderNameLength}
-          max={BOOKMARK_FOLDER_NAME_MAX_LENGTH}
-          suffix={TEXTS.bookmark.folder.nameCountSuffix}
-          className="ml-auto shrink-0"
-        />
       </div>
     </li>
   );

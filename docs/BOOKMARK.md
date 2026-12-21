@@ -7,7 +7,7 @@
 > **읽고 나면**: 북마크 페이지의 반응형 분기·다중 폴더 소속 모델·"최근 저장한 폴더"
 > 캐시 구조·폴더 고정 순서를 이해하고, 노출 개수나 정렬 옵션 같은 값을 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-21 (화면 부품·훅 이름 8개와 §8 "폴더 이름 글자 수 자리 변경"과 §8·§12 `activeFolderKey`의 줄 번호만. 같은 날 따로 §5·§6의 백엔드 응답 타입 이름. 2026-12-19에는 §5 "창 높이"·"폴더 이름 검색"·"새 폴더를 만든 뒤"·"터치 기기 버튼 44px"·"이름 바꾸기 취소·저장 버튼"과 §7·§8·§9·§11 갱신만. 같은 날 따로 §5 "시트는 카드 밖 호스트가 그린다"의 닫은 뒤 초점과 §6·§8·§9·§11. 그 전 2026-12-07은 §5 "폴더 이름 검색"과 §1·§7·§9·§11 갱신, 같은 날 따로 §5 "북마크 화면에서 링크 공유"와 같은 §5 "링크 등록 폼의 폴더 선택" 끝 문장, §8 코드 지도. 그 전 2026-11-28은 "아이콘 자리 맞춤"의 정렬 트리거 높이 근거 한 문장만. 그 전 2026-11-19는 §5 "폭이 바뀌어도 입력이 남는다"와 §8·§9·§10 갱신만. 그 전 2026-11-18은 §5 "북마크 저장 한도"·§7과 §9·§10·§11의 검색 X 버튼 갱신만. 그 전 2026-11-17은 §5 "폴더 내 검색"과 §8·§9 갱신만. 그 전 2026-11-16은 §5 "뒤로가기로 닫히는 열림 상태"의 "요청 중 뒤로가기"와 §9 갱신만. 그 전 2026-11-10은 같은 절·"창 높이". 전체 검토는 2026-11-06)
+> **마지막 검토**: 2026-12-21 (§5 "폴더 이름이 길 때의 안내"와 그 이름을 가리키는 §5·§8·§9·§11·§12만. 같은 날 앞서 화면 부품·훅 이름 8개와 §8·§12 `activeFolderKey`의 줄 번호만. 같은 날 따로 §5·§6의 백엔드 응답 타입 이름. 2026-12-19에는 §5 "창 높이"·"폴더 이름 검색"·"새 폴더를 만든 뒤"·"터치 기기 버튼 44px"·"이름 바꾸기 취소·저장 버튼"과 §7·§8·§9·§11 갱신만. 같은 날 따로 §5 "시트는 카드 밖 호스트가 그린다"의 닫은 뒤 초점과 §6·§8·§9·§11. 그 전 2026-12-07은 §5 "폴더 이름 검색"과 §1·§7·§9·§11 갱신, 같은 날 따로 §5 "북마크 화면에서 링크 공유"와 같은 §5 "링크 등록 폼의 폴더 선택" 끝 문장, §8 코드 지도. 그 전 2026-11-28은 "아이콘 자리 맞춤"의 정렬 트리거 높이 근거 한 문장만. 그 전 2026-11-19는 §5 "폭이 바뀌어도 입력이 남는다"와 §8·§9·§10 갱신만. 그 전 2026-11-18은 §5 "북마크 저장 한도"·§7과 §9·§10·§11의 검색 X 버튼 갱신만. 그 전 2026-11-17은 §5 "폴더 내 검색"과 §8·§9 갱신만. 그 전 2026-11-16은 §5 "뒤로가기로 닫히는 열림 상태"의 "요청 중 뒤로가기"와 §9 갱신만. 그 전 2026-11-10은 같은 절·"창 높이". 전체 검토는 2026-11-06)
 
 ## 1. 쉬운 설명
 
@@ -681,8 +681,7 @@ PatternFly도 _"내비게이션 항목에는 쓰지 않는다"_ 고 하고, 잘�
   하나를 2로 세므로 쓰지 않는다.
 - 입력 여섯 곳(사이드바·모바일 카드·폴더 선택 창의 새 폴더, 사이드바·모바일 카드·폴더 화면 제목의 이름 변경 — 제목은
   2026-10-28에 더해졌다)이 모두 `BookmarkFolderUtil.nameLengthError`로 검사한다. 넘치면 입력 바로 아래에
-  이유(`TEXTS.validation.folderNameTooLong`, 상한과 지금 길이)를 띄우고 `aria-invalid`를 건다. 2026-11-04부터는 넘기 전에도
-  여섯 곳 모두 글자 수(`n / 15자`)를 늘 보인다(아래 "폴더 이름 글자 수"). 생성 버튼은 막는다 — 이유가 입력 아래에 늘 보이므로 CLAUDE.md의 "disabled만으로 처리하지
+  이유(`TEXTS.validation.folderNameTooLong`, 상한)를 띄우고 `aria-invalid`를 건다(아래 "폴더 이름이 길 때의 안내"). 생성 버튼은 막는다 — 넘친 동안 이유가 입력 아래에 보이므로 CLAUDE.md의 "disabled만으로 처리하지
   않는다" 조건을 충족한다(선례: `CommentForm.tsx`의 댓글 길이 안내). Enter도 보내지 않는다.
 - 이름 변경은 넘친 채로 바깥을 눌러도(blur) 입력을 닫지 않는다. 쓰던 이름이 사라지지 않게 하려는 것이다. Escape는 지금처럼
   원래 이름으로 되돌린다. 이미 15자를 넘는 예전 이름은 고치지 않고 닫으면 요청 없이 그대로 닫힌다.
@@ -958,9 +957,9 @@ Linux 204px 필요)이 393px에서 잘린다. 10-28 결정("14자 이름이 다 
 (부품 토큰 `select.trigger.size.default`) `min-h-11`로 올린다. 카드 ⋮는 카드 모서리(`top-0 right-0`)에 붙여 아이콘이 전보다 4px만 안쪽으로 온다 —
 누르는 자리는 이름 첫 줄 위 4px까지 덮는다. 사이드바 ⋮가 커진 만큼(36→44px) 터치에서는 폴더 이름 칸이 8px 좁다.
 
-**폰 카드 폼을 열면 아래 줄이 24px 밀린다.** 폰 카드의 새 폴더·이름 바꾸기 폼은 아이콘(+ / 북마크·핀)과 글자 수(아래 "폴더
-이름 글자 수")를 한 줄에 두고 그 아래 입력·버튼을 쌓는다. 버튼을 44px로 올리면 폼 카드가 122→138px가 돼 일반 카드(112~114px)보다
-커지고, 폼을 여는 순간 아래 줄 카드가 24px 밀린다(고치기 전 8px). 15자를 넘으면 이유 줄이 생겨 178px다. 이 밀림을 받아들였다
+**폰 카드 폼을 열면 아래 줄이 24px 밀린다.** 폰 카드의 새 폴더·이름 바꾸기 폼은 아이콘(+ / 북마크·핀) 줄 아래에
+입력·버튼을 쌓는다(2026-12-21까지는 아이콘 줄 오른쪽에 글자 수가 있었다). 버튼을 44px로 올리면 폼 카드가 122→138px가 돼 일반 카드(112~114px)보다
+커지고, 폼을 여는 순간 아래 줄 카드가 24px 밀린다(고치기 전 8px). 15자를 넘으면 이유 문구(두 줄)가 생겨 178px다. 이 밀림을 받아들였다
 (사용자 선택, 2026-11-04). 처음에는 폼을 연 동안 아이콘 줄을 빼 110px로 줄이는 안을 골랐는데, 같은 날 먼저 병합된 글자 수(#526)가
 그 줄을 자리로 써 지킬 수 없게 됐다. 높이는 직접 측정이다(Playwright 모킹, 393·360px 같음, 폼을 열기 전후 셋째 카드의 `top`).
 
@@ -972,13 +971,14 @@ Linux 204px 필요)이 393px에서 잘린다. 10-28 결정("14자 이름이 다 
 | 폼 버튼만 28px로 둠                      | 122px        | 8px                   | 기각 — 그 두 버튼이 44px 미만으로 남는다                     |
 | 글자 수를 버튼 줄에, 버튼은 ✕ ✓ 아이콘   | —            | —                     | 기각 — 154px가 필요한데(50 + 44 + 44 + 간격) 안쪽 폭은 133px |
 
-길이를 넘었을 때 [저장]을 누르면 토스트로 알리는 안도 봤지만 두지 않았다. 숫자와 이유 문구가 입력 옆에 늘 보이고, NN/g는 토스트가
+길이를 넘었을 때 [저장]을 누르면 토스트로 알리는 안도 봤지만 두지 않았다. 이유 문구가 입력 아래에 보이고, NN/g는 토스트가
 _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오류 메시지를 구현하기에는 나쁜 방법"_ 이라고 쓴다(번역,
 [NN/g](https://www.nngroup.com/articles/indicators-validations-notifications/)). Material 3도 _"웹에서는 인라인 피드백이 함께 있지
 않으면 저절로 사라지는 스낵바를 쓰지 말라"_ 고 쓴다(번역, [M3 Snackbar](https://m3.material.io/components/snackbar/guidelines)).
 밀림은 사용자가 누른 직후라 web.dev가 _"사용자 조작에 반응해 생긴 이동은 (...) 대체로 괜찮다"_ 고 하는 경우다(번역,
-[web.dev CLS](https://web.dev/articles/cls)). 휴대폰에서 카드 안 대신 아래 시트에서 입력하는 구성은 하지 않기로
-했다(2026-12-19 사용자 결정, #530).
+[web.dev CLS](https://web.dev/articles/cls)). 휴대폰에서 카드 안 대신 아래 시트에서 입력하는 구성은 2026-12-19에
+하지 않기로 했다가(#530) 2026-12-21에 하기로 바꿨다. 카드가 좁아 입력하는 이름이 5자쯤만 보이기 때문이다(`docs/DECISIONS.md`
+2026-12-21). 아직 적용 전이고, 적용하면 이 밀림도 없어진다.
 
 **범위 밖.**
 
@@ -992,37 +992,36 @@ _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오�
 가로·세로 둘 다), `touch-targets.spec.ts`가 마우스 데스크톱에서는 44px 미만 그대로인지, `bookmark-rename-buttons.mobile.spec.ts`가
 편집 중 ←·↕가 숨는지 본다.
 
-### 폴더 이름 글자 수(2026-11-04)
+### 폴더 이름이 길 때의 안내(2026-12-21)
 
-**문제.** 15자 상한(위 "폴더 이름 길이")은 넘었을 때만 "(지금 N자)"로 알렸다. 몇 자까지 쓸 수 있는지는 넘어 봐야 알았다.
-댓글 입력에 글자 수를 늘 보이게 한 같은 날 작업(`docs/COMMENT.md` §5 "입력칸 아래 글자 수")에서 같은 처리가 필요한 곳으로
-폴더 이름 입력 여섯 곳을 함께 골랐다. 상시 표시로 바꾼 근거와 기각한 안은 `docs/DECISIONS.md` 2026-11-04 항목이 정본이다.
+**동작.** 폴더 이름 입력 여섯 곳은 평소에 숫자도 문구도 보이지 않는다. 16자가 되는 순간 빨간 테두리(`aria-invalid`)와 함께
+입력칸 바로 아래에 "폴더 이름은 15자까지 쓸 수 있어요."가 뜨고, 생성·저장 버튼이 막힌다. 15자로 줄이면 모두 사라진다.
 
-**동작.**
+- 문구는 공용 부품 `FieldMessage`(`packages/ui/src/elements/FieldMessage.tsx`, `size="sm"`·`variant="error"`)로 그린다. 닉네임처럼
+  `FormField`를 쓰는 칸도 안에서 같은 부품을 쓴다. 색과 왼쪽 띄움은 같고, 글자만 좁은 자리에 맞춰 작다(12px, `FormField`는 14px).
+- 문구는 입력칸 왼쪽에 맞춘다. 아이콘이 앞에 있는 자리(사이드바 이름 바꾸기, 선택 창 새 폴더)에서도 아이콘 밑이 아니라
+  입력칸 밑에서 시작한다. 그래서 그 줄은 가운데가 아니라 위로 맞추고(`items-start`) 아이콘만 조금 내린다.
+- 세는 법은 `BookmarkFolderUtil.nameLength`(앞뒤 공백을 뺀 코드포인트)다. 앞뒤 공백은 세지 않는다(`" 가 "`는 1).
+- 넘쳤을 때만 입력의 `aria-describedby`가 문구를 가리킨다. id는 훅이 `useId`로 만든 `nameErrorId`다. 치는 도중에 읽어 주는
+  live region은 두지 않았다(키마다 읽으면 소음이다). 입력칸에 다시 들어갈 때 읽는다.
 
-- 여섯 곳 모두 `n / 15자`를 늘 보인다. 새 폴더는 0, 이름 바꾸기는 지금 이름 길이에서 시작한다. 컴포넌트는 댓글과 같은
-  `CharacterCount`(`packages/ui/src/elements/CharacterCount.tsx`), 뒤에 붙는 "자"는 `TEXTS.bookmark.folder.nameCountSuffix`다.
-- 세는 법은 검사와 같다. `BookmarkFolderUtil.nameLength`(앞뒤 공백을 뺀 코드포인트)를 `nameLengthError`도 쓰므로, 숫자가
-  16이 되는 순간 이유 문구가 뜬다. 앞뒤 공백은 세지 않는다(`" 가 "`는 1).
-- 넘으면 숫자 색만 `text-destructive`로 바뀐다. 이유 문구·`aria-invalid`·생성/저장 막기는 그대로다 — 색만으로는 정보를
-  전하지 않는다.
-- 입력의 `aria-describedby`가 숫자를 가리켜 포커스할 때 읽힌다. id는 훅이 `useId`로 만든 `nameCountId`다. 입력하는 동안
-  읽어 주는 live region은 두지 않았다(키마다 읽으면 소음이다).
+**높이.** 넘쳤을 때만 문구만큼 커진다. 한 줄이면 20px, 두 줄이 되는 모바일 카드는 40px이다. 직접 측정이다(Playwright 모킹, 데스크톱 1280px·Pixel 5 393px, 입력·문구·버튼을
+감싼 요소의 `getBoundingClientRect` 높이, 2026-12-21).
 
-**자리.** 자리마다 버튼 배치(위 "이름 바꾸기 취소·저장 버튼")가 달라, 실제 화면에 숫자를 넣어 찍은 시안을 나란히 보고
-사용자가 골랐다(2026-11-04). A는 입력 아래 줄 오른쪽, B는 높이를 늘리지 않는 자리다. 수치는 직접 측정(Playwright 모킹
-화면, 모바일 393px·데스크톱 1280px, 입력·이유·버튼을 감싼 요소의 `getBoundingClientRect` 높이와 입력 `clientWidth`).
+| 자리                                  | 15자  | 16자  | 전(2026-11-04, 글자 수를 늘 보일 때)    |
+| ------------------------------------- | ----- | ----- | --------------------------------------- |
+| 데스크톱 사이드바 새 폴더·이름 바꾸기 | 68px  | 88px  | 68px(숫자가 버튼 줄 왼쪽). 넘치면 104px |
+| 데스크톱 폴더 화면 제목               | 37px  | 57px  | 57px                                    |
+| 모바일 폴더 화면 제목                 | 44px  | 64px  | 64px                                    |
+| 모바일 폴더 선택 창 새 폴더           | 52px  | 72px  | 72px                                    |
+| 모바일 폴더 카드 새 폴더              | 138px | 178px | 138px(숫자가 아이콘 줄). 넘치면 178px   |
 
-| 자리                            | 고른 안                                        | 잰 값(입력 중)                                        | 이유                                                                                                                                 |
-| ------------------------------- | ---------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 사이드바 새 폴더·이름 바꾸기    | **B. 버튼 줄 왼쪽**                            | B 68px(지금과 같음) · A 88px                          | 입력 아래 버튼 줄의 빈 왼쪽을 쓴다. 입력 폭(207·175px)은 두 안이 같다                                                                |
-| 모바일 카드 새 폴더·이름 바꾸기 | **B. 폴더 아이콘 줄 오른쪽**                   | B 122px(같음) · A 146px, 넘칠 때 B 162px · A 194px    | 카드가 좁아(입력 131px) A는 넘침 이유가 숫자 옆으로 밀려 4줄로 접히고 같은 줄 이웃 카드까지 커졌다. 숫자가 입력 위에 오는 것이 단점  |
-| 폴더 선택 창 새 폴더            | **A. 아래 줄 오른쪽**(넘치면 이유 문구 오른쪽) | A 72px · B 52px(같음)                                 | 입력·취소·생성이 한 줄이라 같은 줄(B)에 두면 입력이 221px에서 170px(넘치면 163px)로 준다                                             |
-| 폴더 화면 제목(모바일·데스크톱) | **A. 아래 줄 오른쪽**                          | 모바일 36→56px, 데스크톱 37→57px. B는 데스크톱만 37px | 모바일은 같은 줄에 자리가 없다(입력 223px, 위 "모바일 제목 비교"). 데스크톱 같은 줄(B)은 입력이 446px에서 395px(넘치면 388px)로 준다 |
+모바일 카드만 안쪽 폭이 좁아 문구가 두 줄이 된다.
 
-**제목은 편집하는 동안 헤더가 20px 커진다.** 취소·저장 버튼은 헤더 높이를 지켰는데(위 "모바일 제목 비교"에서 아래 줄
-버튼을 기각한 이유), 글자 수 줄이 그만큼을 다시 쓴다. 헤더가 세로 가운데 맞춤(`items-center`)이라 ←(모바일)와 정렬
-선택(데스크톱)이 약 10px 내려갔다가 편집이 끝나면 돌아온다. 시안에 이 값을 적어 보여 드렸고 사용자가 A를 골랐다.
+**왜 바꿨나.** 2026-11-04부터는 여섯 곳 모두 `n / 15자`를 늘 보였다. 자리마다 빈 곳이 달라 숫자가 버튼 줄, 아이콘 줄, 아래 줄에
+흩어졌고 입력칸이 아니라 버튼에 붙어 보였다. 넘치면 "(지금 16자)"와 `16 / 15자`가 같은 말을 두 번 했다. 기각한 안(칸 안 숫자,
+테두리만, 토스트, 18자부터 띄우기)과 근거는 `docs/DECISIONS.md` 2026-12-21 "글자 수를 늘 보이지 않고 넘쳤을 때 입력칸 아래
+문구로 알린다"가 정본이다.
 
 ### 이미 지워진 폴더·같은 이름 폴더(2026-11-05)
 
@@ -1525,8 +1524,8 @@ src/
 │           │   │                         # "폴더를 삭제했어요."·"이미 삭제된 폴더라 화면을 갱신했어요."는 entity onSuccess(2026-11-05)
 │           │   ├── useFolderNavHiddenGuard.ts # 사이드바·카드가 폭 때문에 숨으면 열린 ⋮ 메뉴를 닫고, 숨으며 빠진
 │           │   │                         # 이름 바꾸기 포커스는 저장하지 않는다(§5 "폭이 바뀌어도 입력이 남는다")
-│           │   └── useCreateFolderForm.ts # 폴더 생성 폼 코어 로직 — 사이드바·모바일 카드 공유. 글자 수
-│           │                              # (nameLength·nameCountId)도 여기서 돌려준다(§5 "폴더 이름 글자 수")
+│           │   └── useCreateFolderForm.ts # 폴더 생성 폼 코어 로직 — 사이드바·모바일 카드 공유. 길이 문구와
+│           │                              # 그 id(nameError·nameErrorId)도 여기서 돌려준다(§5 "폴더 이름이 길 때의 안내")
 │           └── ui/
 │               ├── BookmarkFolderSidebar.tsx    # 데스크탑 사이드바 (전체 행은 숫자 없음).
 │               │                             # "내 폴더" 목록만 자체 스크롤(§10). 생성 폼은
@@ -1544,7 +1543,7 @@ src/
 │   │   │                             # pages와 bookmark 도메인 그룹을 통일
 │   │   ├── rename/
 │   │   │   ├── hooks/
-│   │   │   │   └── useRenameBookmarkFolder.ts # 이름 바꾸기 로직(15자 검사·글자 수·Enter/Esc·저장 중복 방지) —
+│   │   │   │   └── useRenameBookmarkFolder.ts # 이름 바꾸기 로직(15자 검사·Enter/Esc·저장 중복 방지) —
 │   │   │   │                                 # 폴더 화면 제목과 useFolderActions(사이드바·카드)가 같이 쓴다(§5)
 │   │   │   └── ui/
 │   │   │       └── BookmarkFolderTitle.tsx  # 폴더 화면 제목 + 연필(EditButton). 편집 중에는 입력 —
@@ -1554,7 +1553,7 @@ src/
 │   │   │   ├── hooks/
 │   │   │   │   ├── useBookmarkFolderSelect.ts # BookmarkFolderSelectDialog의 로직(조회·생성 입력 펼침·
 │   │   │   │   │                             # 행별 pending 상태 + handleCancelCreate로 취소, 2026-09-21)
-│   │   │   │   ├── useNewFolderInput.ts       # "새 폴더 만들기" 입력값·글자 수·생성 요청. 첫 값은 검색어
+│   │   │   │   ├── useNewFolderInput.ts       # "새 폴더 만들기" 입력값·길이 검사·생성 요청. 첫 값은 검색어
 │   │   │   │   │                             # (§5 "폴더 이름 검색"). 아래 Dialog 파일의 NewFolderInput만
 │   │   │   │   │                             # 쓴다 — 모달 훅에 두면 한 글자마다 모달 본문과 폴더 행
 │   │   │   │   │                             # 전부가 다시 그려졌다(2026-11-03)
@@ -1631,8 +1630,8 @@ src/
 │           │   └── bookmark-folder.contract.test.ts # 위 값 ≡ 스펙 maxLength
 │           ├── utils/
 │           │   ├── bookmark-folder.util.ts      # pickRecentFolders — "최근 저장한 폴더" 선정 로직(§7)
-│           │   │                                # + nameLength(:47)·nameLengthError(:52) — 폴더 이름 글자 수·길이 검사(§5)
-│           │   │                                # + isPinned(:92)·orderPinnedFirst(:99) — 내 폴더 고정 순서(§5, §7)
+│           │   │                                # + nameLength(:47)·nameLengthError(:52) — 폴더 이름 길이 검사(§5)
+│           │   │                                # + isPinned(:90)·orderPinnedFirst(:97) — 내 폴더 고정 순서(§5, §7)
 │           │   └── bookmark-folder.util.test.ts # 임계값·완전 일치 배제·정렬·이름 길이·고정 순수 로직 테스트
 │           └── hooks/
 │               ├── useScrollToCreatedBookmarkFolder.ts # 새로 만든 폴더까지 스크롤 — 저장 창·사이드바가 함께
@@ -1650,8 +1649,8 @@ packages/ui/src/                          # 공용 UI 패키지(@baechan/ui)
 ├── atoms/
 │   └── select.tsx                        # SelectTrigger hideIcon — 모바일 정렬 아이콘이 ▾를 숨길 때
 └── elements/
-    ├── CharacterCount.tsx                # 공용 글자 수(n / 15자) — 폴더 이름 입력 여섯 곳(§5, 댓글과 공용)
     ├── EditButton.tsx                    # 공용 연필 버튼(label을 aria-label·title에 함께) — 폴더 화면 제목
+    ├── FieldMessage.tsx                  # 입력칸 아래 문구 — 폴더 이름 입력 여섯 곳(§5, 댓글·FormField와 공용)
     └── SearchInput.tsx                   # 공통 검색 입력 (아이콘 + 단축키 Kbd)
 ```
 
@@ -1683,7 +1682,7 @@ packages/ui/src/                          # 공용 UI 패키지(@baechan/ui)
 | 이름 바꾸기 동작 변경(Enter·Esc·검사) | `features/bookmark/rename/hooks/useRenameBookmarkFolder.ts` 한 곳 — 폴더 화면 제목과 사이드바·카드(`useFolderActions`)가 같이 바뀐다                                                                                                                                                                                                                                                                                                                                                  |
 | 폴더 화면 편집 입력 모양 변경         | `BookmarkFolderTitle.tsx`의 `Input` `className`. `cn()`이 역할 토큰을 글자 크기로 알아 Input 기본 크기(`md:text-sm`)를 같은 변형(`md:`)끼리 바꾼다(§5 "폴더 화면에서 이름 바꾸기")                                                                                                                                                                                                                                                                                                    |
 | 이름 바꾸기 취소·저장 버튼 위치 변경  | 사이드바 `BookmarkFolderSidebar.tsx` `FolderItem`, 카드 `MobileBookmarkFolderList.tsx` `FolderCard`, 제목 `BookmarkFolderTitle.tsx`. 취소의 `onMouseDown` `preventDefault()`를 빼면 취소가 저장이 된다. 모바일 제목 편집 중 ←·↕ 숨김은 `BookmarkPage.tsx`의 `group-has-[[data-renaming]]/header:hidden`(§5 "이름 바꾸기 취소·저장 버튼")                                                                                                                                              |
-| 폴더 이름 글자 수 자리 변경           | `<CharacterCount>` 여섯 곳: 사이드바 `BookmarkFolderSidebar.tsx:299`·`:491`, 카드 `MobileBookmarkFolderList.tsx:191`·`:317`, 선택 창 `BookmarkFolderSelectDialog.tsx:602`, 제목 `BookmarkFolderTitle.tsx:138`. 세는 법(`nameLength`)을 바꾸면 이유 문구도 바뀐다(§5 "폴더 이름 글자 수")                                                                                                                                                                                              |
+| 폴더 이름 길이 문구 바꾸기            | 글은 `TEXTS.validation.folderNameTooLong`, 자리는 `<FieldMessage>` 여섯 곳: 사이드바 `BookmarkFolderSidebar.tsx:293`·`:484`, 카드 `MobileBookmarkFolderList.tsx:199`·`:320`, 선택 창 `BookmarkFolderSelectDialog.tsx:580`, 제목 `BookmarkFolderTitle.tsx:133`. 세는 법(`nameLength`)을 바꾸면 문구가 뜨는 순간도 바뀐다(§5 "폴더 이름이 길 때의 안내")                                                                                                                                |
 | 터치 버튼 크기 변경                   | 폰은 `BookmarkPage.tsx` 모바일 헤더·`MobileBookmarkFolderList.tsx`의 `size-11`·`h-11`, 사이드바·태블릿은 `md:pointer-fine:`로 마우스에서 되돌린다. e2e `touch-targets*.spec.ts`도 같이(§5 "터치 기기 버튼 44px")                                                                                                                                                                                                                                                                      |
 | 모바일 정렬 점 조건·위치 변경         | `BookmarkPage.tsx` 모바일 분기의 `sort !== 'latest'`와 점 `span`의 `top-[9px] right-[11px] size-[7px]`(10-28 승인 시안의 아이콘 기준 자리를 11-04 44px 상자에 옮긴 값). 기본 정렬을 바꾸면 이 조건도 같이 바꾼다                                                                                                                                                                                                                                                                      |
 | 폴더 선택 창 높이 변경                | `SheetDialogContent.tsx`의 `SHEET_MAX_HEIGHT`(세로 모바일)·`MODAL_MAX_HEIGHT`(중앙 모달). 목록에 상한을 다시 두지 않는다 — 위아래 고정 줄이 더해져 화면을 넘는다(§5 "창 높이"). 바꾸면 `e2e/bookmark-sheet-height.mobile.spec.ts`의 `SHEET_HEIGHT_RATIO`도 맞춘다. 세로 모바일 시트를 다시 내용 높이만큼 띄우려면 `BookmarkFolderSelectDialog.tsx`의 `MOBILE_SHEET_FILL_HEIGHT`와 목록의 `flex-1`을 뺀다. 키보드가 떠 있을 때의 높이는 같은 파일의 `MOBILE_SHEET_KEYBOARD_MAX_HEIGHT` |
@@ -2075,6 +2074,15 @@ e2e 164개(`CI=1`, 재시도 0), `pnpm type-check`·`pnpm lint`·`pnpm check:dep
   더했다. 폰에서 알림이 뜨지 않는 것은 단위 테스트 1건과 폰 e2e가 보고, 둘 다 빼기 전 코드에서 실패했다. 카드 저장 창에는 저장 알림 하나만 뜨는지도 본다.
 - 시트 높이 클래스, 두 화면의 검색어 채우기, 검색 풀기 조건을 일부러 깨면 e2e 3건과 단위 테스트 5건이 실패했다.
 - 실제 화면 키보드로는 확인하지 않았다(§11). 자동 브라우저는 화면 크기를 줄이는 것까지만 흉내 낸다.
+
+**2026-12-21 갱신** — 폴더 이름이 길 때의 안내(§5). 위 2026-11-04 "폴더 이름 글자 수" 기록의 숫자 단언은 이때 새 동작으로 바꿨다.
+
+- 단위 테스트 — `bookmark-folder.util.test.ts`(문구에 지금 길이가 없다), `useCreateFolderForm.test.ts`·
+  `useRenameBookmarkFolder.test.ts`·`useNewFolderInput.test.ts`(15자까지 문구 없음, 16자에 문구), `MobileBookmarkFolderList.test.tsx`
+  (2건 추가)와 `PostCardBookmarkFolderDialog.test.tsx`(평소에는 입력칸 설명이 없고 16자에 문구가 설명으로 이어진다).
+- e2e `bookmark-folder-name.spec.ts` — 사이드바 새 폴더·이름 바꾸기와 폴더 화면 제목에서 같은 것을 본다. 앞뒤 공백을 붙인
+  15자에는 문구가 뜨지 않는다. 고치기 전 코드에서 단위 9건과 이 스펙 4건이 실패했다(설명이 `15 / 15자`로 나왔다).
+- 위 높이 표는 녹화 전용 Playwright 스펙(모킹)으로 쟀다.
 
 ## 10. 시행착오
 
@@ -2661,13 +2669,12 @@ transition이라(`RouterProvider.tsx`의 `v7_startTransition`, react-router 6.30
   - iOS Safari 실기기에서 취소를 탭할 때 `onMouseDown` `preventDefault()`가 blur 저장을 막는지 보지 못했다. Chromium 터치
     에뮬레이션(`tap()`)에서는 막는다. 막지 못하면 취소를 눌러도 바꾸던 이름이 저장된다.
   - 360px 폰의 폴더 화면 제목 입력에서는 14자 이름의 첫 글자가 조금 가려진다(§5 "터치 기기 버튼 44px").
-- 터치 기기 버튼 44px(2026-11-04, §5)에서 남긴 것: 폰 카드 폼을 열면 아래 줄이 24px 밀린다(15자를 넘으면 더). 휴대폰에서는
-  카드 안 대신 아래 시트에서 입력하는 구성은 하지 않기로 했다(2026-12-19 사용자 결정, #530).
-- 폴더 이름 글자 수(2026-11-04, §5)에서 확인하지 못한 것과 남긴 것:
-  - 한국어 VoiceOver·TalkBack이 포커스할 때 `n / 15자` 설명을 어떻게 읽는지 실기기로 듣지 못했다. 자동 검사는
-    접근 가능한 설명(`toHaveAccessibleDescription`)까지만 본다.
-  - 모바일 카드는 숫자가 입력 위(아이콘 줄)에 있어, 입력 아래에 두라는 GOV.UK 권고(`docs/DECISIONS.md` 2026-11-04)와 다르다.
-    높이를 지키려고 사용자가 고른 자리다.
+- 터치 기기 버튼 44px(2026-11-04, §5)에서 남긴 것: 폰 카드 폼을 열면 아래 줄이 24px 밀린다(15자를 넘으면 더). 카드 안 대신
+  아래에서 올라오는 창에서 입력하게 바꾸기로 했고(2026-12-21 사용자 결정) 아직 적용 전이다.
+- 폴더 이름이 길 때의 안내(2026-12-21, §5)에서 남긴 것:
+  - 치는 도중 15자를 넘어도 화면 읽기 프로그램이 바로 알려 주지는 않는다. 입력칸에 다시 들어갈 때 읽는다. 전에도 그랬다.
+  - 한국어 VoiceOver·TalkBack이 문구를 어떻게 읽는지 실기기로 듣지 못했다. 자동 검사는 접근 가능한 설명
+    (`toHaveAccessibleDescription`)까지만 본다.
 - 폴더 내 검색 "다 지우면 바로 해제"(2026-11-17, §5)에서 확인하지 못한 것:
   - 실제 한글 자판 조합(IME)으로 마지막 글자를 지울 때의 동작을 보지 못했다. 자동 브라우저는 조합 입력을 만들지 못한다.
 
@@ -2741,12 +2748,12 @@ transition이라(`RouterProvider.tsx`의 `v7_startTransition`, react-router 6.30
   (`renaming`·`name`·`nameError`)와 `startRename`·`submitRename`·`cancelRename`·`handleRenameKeyDown`을 돌려준다. 폴더 화면
   제목과 `useFolderActions`(사이드바·카드)가 같이 쓴다(§5)
 - **`BookmarkFolderUtil.nameLength`** — `entities/bookmark/folder/utils/bookmark-folder.util.ts`. 폴더 이름을 앞뒤 공백을 뺀
-  코드포인트로 센 길이. 입력 옆 글자 수와 `nameLengthError`(15자 초과 이유 문구)가 같이 쓴다(§5 "폴더 이름 글자 수")
-- **`nameLength` / `nameCountId`** — `useCreateFolderForm`·`useRenameBookmarkFolder`가 돌려주는 값(선택 창의
-  `useNewFolderInput`은 `newFolderNameLength`·`newFolderNameCountId`). 지금 이름의 글자 수와, 글자 수 요소에 붙이고 입력의
-  `aria-describedby`가 가리키는 id(`useId`)다
-- **`CharacterCount`** — `packages/ui/src/elements/CharacterCount.tsx`. `current / max` 뒤에 `suffix`를 붙여 보이고, 넘으면 색만
-  `text-destructive`로 바꾸는 공용 글자 수 요소. 댓글(`docs/COMMENT.md`)과 같이 쓴다
+  코드포인트로 센 길이. `nameLengthError`(15자 초과 이유 문구)가 쓴다(§5 "폴더 이름이 길 때의 안내")
+- **`nameError` / `nameErrorId`** — `useCreateFolderForm`·`useRenameBookmarkFolder`가 돌려주는 값(선택 창의
+  `useNewFolderInput`은 `newFolderNameError`·`newFolderNameErrorId`). 15자를 넘었을 때의 이유 문구(아니면 `null`)와, 문구
+  요소에 붙이고 입력의 `aria-describedby`가 가리키는 id(`useId`)다
+- **`FieldMessage`** — `packages/ui/src/elements/FieldMessage.tsx`. 입력칸 바로 아래에 안내나 고칠 이유를 그리는 공용 부품.
+  댓글(`docs/COMMENT.md`)과 `FormField`도 같이 쓴다
 - **`data-renaming`** — 폴더 화면 제목이 이름 입력을 여는 동안 다는 표시. 모바일 헤더가 이것을 보고 정렬(↕)을 숨긴다(§5
   "이름 바꾸기 취소·저장 버튼")
 - **`BookmarkFolderTitle`** — `features/bookmark/rename/ui/BookmarkFolderTitle.tsx`. 폴더 화면의 `h1` 제목. 실제 폴더면 연필

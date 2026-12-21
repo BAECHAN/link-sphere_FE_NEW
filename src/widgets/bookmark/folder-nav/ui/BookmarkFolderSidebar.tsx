@@ -2,12 +2,11 @@ import { Bookmark, Folder as FolderIcon, Inbox, Loader2, Pin, Plus, RotateCw } f
 import { Button } from '@baechan/ui/atoms/button';
 import { Divider } from '@baechan/ui/atoms/divider';
 import { Input } from '@baechan/ui/atoms/input';
-import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { SearchInput } from '@baechan/ui/elements/SearchInput';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
 import { KebabMenu } from '@baechan/ui/elements/KebabMenu';
-import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
+import { FieldMessage } from '@baechan/ui/elements/FieldMessage';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
 import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
@@ -18,7 +17,6 @@ import {
   BookmarkFolderKey,
   BookmarkFolderSort,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
-import { BOOKMARK_FOLDER_NAME_MAX_LENGTH } from '@/entities/bookmark/folder/config/bookmark-folder.contract';
 import {
   useCreateFolderInput,
   useFolderItem,
@@ -252,8 +250,7 @@ function FolderItem({ folder, selected, onClick, onDeleted, onPrefetch }: Folder
     name,
     setName,
     nameError,
-    nameLength,
-    nameCountId,
+    nameErrorId,
     isUpdating,
     submitRename,
     cancelRename,
@@ -272,42 +269,36 @@ function FolderItem({ folder, selected, onClick, onDeleted, onPrefetch }: Folder
         className="flex flex-col gap-1 px-3 py-1"
         data-pending-grace={isUpdating && !showPending}
       >
-        <div className="flex items-center gap-2">
+        {/* 아이콘은 입력(28px)의 가운데에 맞추고, 이유 문구는 아이콘이 아니라 입력칸 왼쪽에 맞춘다 */}
+        <div className="flex items-start gap-2">
           {isPinned ? (
-            <Pin className="h-4 w-4 text-fg-neutral-muted shrink-0" />
+            <Pin className="mt-1.5 h-4 w-4 text-fg-neutral-muted shrink-0" />
           ) : (
-            <Bookmark className="h-4 w-4 text-fg-neutral-muted shrink-0" />
+            <Bookmark className="mt-1.5 h-4 w-4 text-fg-neutral-muted shrink-0" />
           )}
-          <Input
-            autoFocus
-            enterKeyHint="done"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onBlur={handleRenameBlur}
-            onKeyDown={handleRenameKeyDown}
-            disabled={isUpdating}
-            aria-invalid={nameError !== null}
-            aria-describedby={nameCountId}
-            className="h-7 flex-1"
-          />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <Input
+              autoFocus
+              enterKeyHint="done"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={handleRenameBlur}
+              onKeyDown={handleRenameKeyDown}
+              disabled={isUpdating}
+              aria-invalid={nameError !== null}
+              aria-describedby={nameError ? nameErrorId : undefined}
+              className="h-7"
+            />
+            {nameError && (
+              <FieldMessage id={nameErrorId} variant="error" size="sm">
+                {nameError}
+              </FieldMessage>
+            )}
+          </div>
         </div>
-        {nameError && (
-          <p className="text-xs text-fg-critical">
-            <SentenceText>{nameError}</SentenceText>
-          </p>
-        )}
         {/* 아래 새 폴더 입력과 같은 모양 — 같은 줄이면 입력이 103px로 줄어 14자 이름이 5자만 보이고, 아래 줄은 자리가
             남아 글자로 쓴다(2026-11-04 사용자 선택, docs/BOOKMARK.md §5 "이름 바꾸기 취소·저장 버튼") */}
         <div className="flex justify-end gap-1">
-          {/* 글자 수는 버튼 줄 왼쪽 빈자리 — 줄을 새로 만들지 않아 높이가 그대로다(2026-11-04 사용자 선택,
-              docs/BOOKMARK.md §5 "폴더 이름 글자 수") */}
-          <CharacterCount
-            id={nameCountId}
-            current={nameLength}
-            max={BOOKMARK_FOLDER_NAME_MAX_LENGTH}
-            suffix={TEXTS.bookmark.folder.nameCountSuffix}
-            className="mr-auto self-center"
-          />
           <Button
             type="button"
             variant="ghost"
@@ -460,8 +451,7 @@ function InlineCreateFolderInput({
     name,
     setName,
     nameError,
-    nameLength,
-    nameCountId,
+    nameErrorId,
     isPending,
     submit,
     handleCancel,
@@ -487,23 +477,15 @@ function InlineCreateFolderInput({
         placeholder={TEXTS.bookmark.folder.namePlaceholder}
         disabled={isPending}
         aria-invalid={nameError !== null}
-        aria-describedby={nameCountId}
+        aria-describedby={nameError ? nameErrorId : undefined}
         className="h-7 w-full"
       />
       {nameError && (
-        <p className="text-xs text-fg-critical">
-          <SentenceText>{nameError}</SentenceText>
-        </p>
+        <FieldMessage id={nameErrorId} variant="error" size="sm">
+          {nameError}
+        </FieldMessage>
       )}
       <div className="flex justify-end gap-1">
-        {/* 글자 수는 버튼 줄 왼쪽 빈자리 — 위 이름 바꾸기와 같은 자리(docs/BOOKMARK.md §5 "폴더 이름 글자 수") */}
-        <CharacterCount
-          id={nameCountId}
-          current={nameLength}
-          max={BOOKMARK_FOLDER_NAME_MAX_LENGTH}
-          suffix={TEXTS.bookmark.folder.nameCountSuffix}
-          className="mr-auto self-center"
-        />
         <Button
           type="button"
           variant="ghost"

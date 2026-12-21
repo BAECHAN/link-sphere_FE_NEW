@@ -150,7 +150,7 @@ describe('useNewFolderInput', () => {
       { wrapper: Wrapper }
     );
 
-    expect(result.current.newFolderNameError).toBe(TEXTS.validation.folderNameTooLong(15, 16));
+    expect(result.current.newFolderNameError).toBe(TEXTS.validation.folderNameTooLong(15));
     await act(async () => result.current.handleCreateAndSelect());
     act(() => result.current.setNewFolderName('   '));
     await act(async () => result.current.handleCreateAndSelect());

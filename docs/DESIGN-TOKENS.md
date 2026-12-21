@@ -2,7 +2,7 @@
 
 > `pnpm tokens`가 [`packages/ui/tokens/`](../packages/ui/tokens/)의 원본에서 만든 파일이다. 직접 고치지 않는다.
 
-공용 UI 패키지(`@baechan/ui`)의 토큰 596개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
+공용 UI 패키지(`@baechan/ui`)의 토큰 600개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
 앱 전용 토큰(카테고리·차트·사이드바 등)은 [`src/app/globals.css`](../src/app/globals.css)에 있고 이 표에 없다.
 원본과 생성물이 어떻게 이어지는지, 값을 고치는 순서는
 [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) §5 "토큰 원본과 생성물"에 있다.
@@ -424,23 +424,36 @@ Label(packages/ui/src/atoms/label.tsx)의 부품 토큰. 글자 크기·줄 높�
 | `base.font-weight` | `500`      | 라이트와 같음 |                    |
 | `base.gap`         | `0.5rem`   | 라이트와 같음 |                    |
 
+## 부품 토큰: field-message
+
+FieldMessage(packages/ui/src/elements/FieldMessage.tsx)의 부품 토큰. 입력칸 아래 글 한 줄의 글자와 색이다. 2026-12-21에 form-field의 부위(message)에서 떼어 냈다. FormField 밖의 입력칸도 같은 글을 그리게 하려는 것이다. 당근 SEED의 field 명세는 안내 글을 fg.neutral-subtle, 오류 글을 fg.critical로 둔다. 우리는 오류 글이 같은 이름이고, 안내 글은 지금 화면의 색인 fg.neutral-muted를 가리킨다(우리 의미 색에는 neutral-subtle이 없다). 당근은 안내 글과 오류 글을 부위 둘로 두지만 우리는 한 줄에 둘 중 하나만 그려서 종류(default, success, error)로 나눴다. 성공 글(success)은 당근 명세에 없는 우리 종류다. 크기는 폼의 이름표와 함께 쓰는 14px(default)와, 사이드바나 목록처럼 좁은 자리의 12px(sm)이다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/field-message.tokens.json`](../packages/ui/tokens/components/field-message.tokens.json)
+
+| 토큰                         | 라이트                                                  | 다크                                                    | 설명                                                                 |
+| ---------------------------- | ------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
+| `base.padding-left`          | `0.125rem`                                              | 라이트와 같음                                           | 입력칸 테두리 바로 아래에서 글이 딱 붙어 시작하지 않게 2px 띄운다.   |
+| `size.default.font-size`     | `0.875rem`                                              | 라이트와 같음                                           |                                                                      |
+| `size.default.line-height`   | `1.25rem`                                               | 라이트와 같음                                           |                                                                      |
+| `size.default.font-weight`   | `500`                                                   | 라이트와 같음                                           |                                                                      |
+| `size.default.min-height`    | `1.25rem`                                               | 라이트와 같음                                           | 한 줄 높이. 글이 없어도 자리를 잡아 둘 때 아래 요소가 밀리지 않는다. |
+| `size.sm.font-size`          | `0.75rem`                                               | 라이트와 같음                                           |                                                                      |
+| `size.sm.line-height`        | `1rem`                                                  | 라이트와 같음                                           |                                                                      |
+| `size.sm.font-weight`        | `400`                                                   | 라이트와 같음                                           |                                                                      |
+| `size.sm.min-height`         | `1rem`                                                  | 라이트와 같음                                           |                                                                      |
+| `variant.default.foreground` | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)`     | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)`     |                                                                      |
+| `variant.success.foreground` | `--bui-color-fg-positive` → `oklch(0.543 0.194 142)`    | `--bui-color-fg-positive` → `oklch(0.749 0.155 152)`    |                                                                      |
+| `variant.error.foreground`   | `--bui-color-fg-critical` → `oklch(0.577 0.245 27.325)` | `--bui-color-fg-critical` → `oklch(0.704 0.191 22.216)` |                                                                      |
+
 ## 부품 토큰: form-field
 
-FormField(packages/ui/src/elements/form/FormField.tsx)의 부품 토큰. 부위는 라벨·입력칸·안내 글을 세로로 쌓는 틀(root)과 입력칸 아래 안내 글(message)이다. 당근 SEED의 field 명세는 안내 글을 fg.neutral-subtle, 오류 글을 fg.critical로 둔다. 우리는 오류 글이 같은 이름이고, 안내 글은 지금 화면의 색인 fg.neutral-muted를 가리킨다(우리 의미 색에는 neutral-subtle이 없다). 당근은 안내 글과 오류 글을 부위 둘로 두지만 우리는 한 줄에 둘 중 하나만 그려서 부위 하나에 종류(default, success, error)로 나눴다. 성공 글(success)은 당근 명세에 없는 우리 종류다. error는 쓰는 쪽이 고르는 값이 아니라 검증 오류가 있을 때 부품이 고른다. 라벨은 Label, 필수 표시는 RequiredMark의 부품 토큰이 맡는다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+FormField(packages/ui/src/elements/form/FormField.tsx)의 부품 토큰. 라벨·입력칸·안내 글을 세로로 쌓는 틀(root)의 간격만 둔다. 라벨은 Label, 필수 표시는 RequiredMark, 입력칸 아래 안내 글은 FieldMessage의 부품 토큰이 맡는다(안내 글은 2026-12-21에 field-message로 옮겼다). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
 
 원본: [`components/form-field.tokens.json`](../packages/ui/tokens/components/form-field.tokens.json)
 
-| 토큰                                 | 라이트                                                  | 다크                                                    | 설명                                                                 |
-| ------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
-| `root.base.gap`                      | `0.5rem`                                                | 라이트와 같음                                           | 라벨, 입력칸, 안내 글 사이.                                          |
-| `message.base.font-size`             | `0.875rem`                                              | 라이트와 같음                                           |                                                                      |
-| `message.base.line-height`           | `1.25rem`                                               | 라이트와 같음                                           |                                                                      |
-| `message.base.font-weight`           | `500`                                                   | 라이트와 같음                                           |                                                                      |
-| `message.base.min-height`            | `1.25rem`                                               | 라이트와 같음                                           | 한 줄 높이. 글이 없어도 자리를 잡아 둘 때 아래 요소가 밀리지 않는다. |
-| `message.base.padding-left`          | `0.125rem`                                              | 라이트와 같음                                           | 입력칸 테두리 바로 아래에서 글이 딱 붙어 시작하지 않게 2px 띄운다.   |
-| `message.variant.default.foreground` | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)`     | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)`     |                                                                      |
-| `message.variant.success.foreground` | `--bui-color-fg-positive` → `oklch(0.543 0.194 142)`    | `--bui-color-fg-positive` → `oklch(0.749 0.155 152)`    |                                                                      |
-| `message.variant.error.foreground`   | `--bui-color-fg-critical` → `oklch(0.577 0.245 27.325)` | `--bui-color-fg-critical` → `oklch(0.704 0.191 22.216)` |                                                                      |
+| 토큰            | 라이트   | 다크          | 설명                        |
+| --------------- | -------- | ------------- | --------------------------- |
+| `root.base.gap` | `0.5rem` | 라이트와 같음 | 라벨, 입력칸, 안내 글 사이. |
 
 ## 부품 토큰: character-count
 

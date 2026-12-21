@@ -49,27 +49,25 @@ describe('useCreateFolderForm', () => {
     act(() => result.current.setName('가'.repeat(16)));
     await act(async () => result.current.submit());
 
-    expect(result.current.nameError).toBe('폴더 이름은 15자까지 쓸 수 있어요. (지금 16자)');
+    expect(result.current.nameError).toBe('폴더 이름은 15자까지 쓸 수 있어요.');
     expect(requested).toBe(false);
     expect(onCreated).not.toHaveBeenCalled();
     expect(result.current.name).toBe('가'.repeat(16));
   });
 
-  it('글자 수는 0에서 시작하고, 상한을 넘는 순간이 nameError와 같다', () => {
+  it('앞뒤 공백을 뺀 15자까지는 이유가 없고, 16자부터 바로 생긴다', () => {
     const { result } = renderHook(() => useCreateFolderForm({ onCreated: vi.fn() }), {
       wrapper: Wrapper,
     });
 
-    expect(result.current.nameLength).toBe(0);
+    expect(result.current.nameError).toBeNull();
 
     act(() => result.current.setName(` ${'가'.repeat(15)} `));
 
-    expect(result.current.nameLength).toBe(15);
     expect(result.current.nameError).toBeNull();
 
     act(() => result.current.setName('가'.repeat(16)));
 
-    expect(result.current.nameLength).toBe(16);
     expect(result.current.nameError).not.toBeNull();
   });
 
@@ -96,7 +94,6 @@ describe('useCreateFolderForm', () => {
 
     expect(requestedBody).toEqual({ name: '새 폴더' });
     expect(result.current.name).toBe('');
-    expect(result.current.nameLength).toBe(0);
     expect(onCreated).toHaveBeenCalledTimes(1);
   });
 
@@ -250,7 +247,6 @@ describe('useCreateFolderForm', () => {
     );
 
     expect(result.current.name).toBe('제주도');
-    expect(result.current.nameLength).toBe(3);
   });
 
   it('로그인 만료로 끝나면 실패 토스트를 띄우지 않는다(안내는 만료 정리가 맡는다)', async () => {

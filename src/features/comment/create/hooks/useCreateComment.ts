@@ -139,8 +139,9 @@ export function useCreateComment({
 
   const isOverLimit = getUtf8ByteLength(contentValue) > MAX_COMMENT_CONTENT_BYTES;
   // 입력칸 아래 글자 수 - 상한을 넘는 시점은 isOverLimit과 같다(comment.const.ts의 MAX_COMMENT_CONTENT_HANGUL_CHARS 주석).
-  // id는 입력칸 aria-describedby용이다(https://react.dev/reference/react/useId)
+  // 넘었을 때만 이유 문구와 함께 보인다. id 둘은 입력칸 aria-describedby용이다(https://react.dev/reference/react/useId)
   const contentLength = CommentUtil.countHangulEquivalentChars(contentValue);
+  const contentErrorId = useId();
   const contentCountId = useId();
 
   const hasInput = contentValue.trim().length > 0 || images.length > 0;
@@ -276,6 +277,7 @@ export function useCreateComment({
     contentValue,
     isOverLimit,
     contentLength,
+    contentErrorId,
     contentCountId,
     // 쓰던 글이나 첨부가 있는가 - 좁은 화면에서 시트를 접어도 되는지 CommentComposer가 본다
     hasInput,

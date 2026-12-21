@@ -14,7 +14,7 @@ import { Input } from '@baechan/ui/atoms/input';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
 import { KebabMenu } from '@baechan/ui/elements/KebabMenu';
-import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
+import { FieldMessage } from '@baechan/ui/elements/FieldMessage';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
 import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
@@ -24,7 +24,6 @@ import {
   BookmarkFolder,
   BookmarkFolderKey,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
-import { BOOKMARK_FOLDER_NAME_MAX_LENGTH } from '@/entities/bookmark/folder/config/bookmark-folder.contract';
 import { useFolderActions } from '@/widgets/bookmark/folder-nav/hooks/useFolderActions';
 import { useFolderNavHiddenGuard } from '@/widgets/bookmark/folder-nav/hooks/useFolderNavHiddenGuard';
 import {
@@ -160,8 +159,7 @@ function FolderCard({ folder, onSelect }: FolderCardProps) {
     name,
     setName,
     nameError,
-    nameLength,
-    nameCountId,
+    nameErrorId,
     isUpdating,
     submitRename,
     cancelRename,
@@ -180,21 +178,11 @@ function FolderCard({ folder, onSelect }: FolderCardProps) {
         className="rounded-lg border bg-bg-layer-default p-3 flex flex-col gap-2"
         data-pending-grace={isUpdating && !showPending}
       >
-        {/* 글자 수는 아이콘 줄 오른쪽 — 아래 줄에 두면 좁은 카드에서 넘침 이유가 숫자 옆으로 밀려 4줄로 접히고,
-            2열 격자라 옆 카드까지 커진다(2026-11-04 사용자 선택, docs/BOOKMARK.md §5 "폴더 이름 글자 수") */}
-        <div className="flex items-center justify-between gap-2">
-          {isPinned ? (
-            <Pin className="h-5 w-5 text-fg-neutral-muted" />
-          ) : (
-            <Bookmark className="h-5 w-5 text-fg-neutral-muted" />
-          )}
-          <CharacterCount
-            id={nameCountId}
-            current={nameLength}
-            max={BOOKMARK_FOLDER_NAME_MAX_LENGTH}
-            suffix={TEXTS.bookmark.folder.nameCountSuffix}
-          />
-        </div>
+        {isPinned ? (
+          <Pin className="h-5 w-5 text-fg-neutral-muted" />
+        ) : (
+          <Bookmark className="h-5 w-5 text-fg-neutral-muted" />
+        )}
         <Input
           autoFocus
           enterKeyHint="done"
@@ -204,10 +192,14 @@ function FolderCard({ folder, onSelect }: FolderCardProps) {
           onKeyDown={handleRenameKeyDown}
           disabled={isUpdating}
           aria-invalid={nameError !== null}
-          aria-describedby={nameCountId}
+          aria-describedby={nameError ? nameErrorId : undefined}
           className="h-8"
         />
-        {nameError && <p className="text-xs text-fg-critical">{nameError}</p>}
+        {nameError && (
+          <FieldMessage id={nameErrorId} variant="error" size="sm">
+            {nameError}
+          </FieldMessage>
+        )}
         <div className="flex gap-2">
           <Button
             type="button"
@@ -295,8 +287,7 @@ function CreateFolderCard() {
     name,
     setName,
     nameError,
-    nameLength,
-    nameCountId,
+    nameErrorId,
     isPending,
     submit,
     handleCancel,
@@ -311,16 +302,7 @@ function CreateFolderCard() {
         className="rounded-lg border bg-bg-layer-default p-3 flex flex-col gap-2"
         data-pending-grace={isPending && !showPending}
       >
-        {/* 글자 수는 아이콘 줄 오른쪽 — 위 이름 바꾸기 카드와 같은 자리(docs/BOOKMARK.md §5 "폴더 이름 글자 수") */}
-        <div className="flex items-center justify-between gap-2">
-          <Plus className="h-5 w-5 text-fg-neutral-muted" />
-          <CharacterCount
-            id={nameCountId}
-            current={nameLength}
-            max={BOOKMARK_FOLDER_NAME_MAX_LENGTH}
-            suffix={TEXTS.bookmark.folder.nameCountSuffix}
-          />
-        </div>
+        <Plus className="h-5 w-5 text-fg-neutral-muted" />
         <Input
           autoFocus
           enterKeyHint="done"
@@ -331,10 +313,14 @@ function CreateFolderCard() {
           placeholder={TEXTS.bookmark.folder.namePlaceholder}
           disabled={isPending}
           aria-invalid={nameError !== null}
-          aria-describedby={nameCountId}
+          aria-describedby={nameError ? nameErrorId : undefined}
           className="h-8"
         />
-        {nameError && <p className="text-xs text-fg-critical">{nameError}</p>}
+        {nameError && (
+          <FieldMessage id={nameErrorId} variant="error" size="sm">
+            {nameError}
+          </FieldMessage>
+        )}
         {/* 버튼을 가로로 나열한다 — 세로 스택은 카드 높이가 늘어 grid row 전체가
             커지고 옆 FolderCard까지 함께 늘어난다 */}
         <div className="flex gap-2">

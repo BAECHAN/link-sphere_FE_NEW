@@ -102,9 +102,9 @@ describe('BookmarkFolderUtil', () => {
       expect(BookmarkFolderUtil.nameLengthError('W'.repeat(15))).toBeNull();
     });
 
-    it('16자부터는 상한과 지금 길이를 담은 문구를 돌려준다', () => {
+    it('16자부터는 상한을 담은 문구를 돌려준다', () => {
       expect(BookmarkFolderUtil.nameLengthError('React 공부 자료 모음집 정리')).toBe(
-        '폴더 이름은 15자까지 쓸 수 있어요. (지금 18자)'
+        '폴더 이름은 15자까지 쓸 수 있어요.'
       );
     });
 
