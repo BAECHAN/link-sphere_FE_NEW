@@ -1,3 +1,6 @@
+### 2026-12-21 (BE)
+- Spring Boot 4 마이그레이션에 따른 컴파일 경고 해결 및 빌드 안정성 강화를 위한 경고 시 빌드 오류 설정 적용 ([#307](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/307))
+
 ### 2026-12-21 (FE)
 - 닉네임 입력 유효성 검사 로직 최적화 ([#811](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/811))
   - 닉네임 형식 오류 메시지 노출 시점을 입력 중이 아닌 입력 종료 후로 변경하여 사용자 경험 개선
