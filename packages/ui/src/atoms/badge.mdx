@@ -51,19 +51,6 @@ import { Badge } from '@baechan/ui/atoms/badge';
 | `informative` | 새 기능, 진행 중처럼 좋고 나쁨이 없이 알릴 상태 |
 | 적지 않음     | 분류, 태그, 글쓴이처럼 상태가 아닌 것           |
 
-### `destructive`에서 옮기기
-
-`variant="destructive"`는 2.0.0에서 없어져요. 그때까지는 지금과 똑같이 보여요. `tone="critical"`로 바꿔 주세요. 어두운 테마에서는
-바탕이 더 밝아지고 글자가 어두워져요.
-
-```tsx
-// 전
-<Badge variant="destructive">거절됨</Badge>
-
-// 후
-<Badge tone="critical">거절됨</Badge>
-```
-
 ### 아이콘
 
 아이콘을 글자 앞에 넣으면 크기와 간격이 맞춰져요.

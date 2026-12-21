@@ -9,7 +9,7 @@ const meta = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'secondary', 'destructive', 'outline'],
+      options: ['default', 'secondary', 'outline'],
     },
     tone: {
       control: 'select',
@@ -32,14 +32,6 @@ export const Secondary: Story = {
   args: {
     variant: 'secondary',
     children: '개발',
-  },
-};
-
-// 2.0.0에서 없앨 종류다. 그때까지 모양이 그대로인지 보려고 남겨 둔다(docs/DESIGN-SYSTEM-OPERATIONS.md)
-export const Destructive: Story = {
-  args: {
-    variant: 'destructive',
-    children: '거절됨',
   },
 };
 
