@@ -2,9 +2,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { useAuthStore } from '@/shared/store/auth.store';
-import { useFcmForegroundMessage } from '@/shared/lib/firebase/useFcmForegroundMessage';
+import { createTestQueryClient } from '@/test/utils';
+import { useFcmForegroundMessage } from '@/app/hooks/useFcmForegroundMessage';
 
 type MessageHandler = (payload: {
   notification?: { title?: string; body?: string };
@@ -25,8 +27,14 @@ vi.mock('@/shared/lib/firebase/firebase', () => ({ messaging: {} }));
 
 vi.mock('@baechan/ui/lib/toast/toast', () => ({ toast: vi.fn() }));
 
+const queryClient = createTestQueryClient();
+
 function Wrapper({ children }: { children: ReactNode }) {
-  return createElement(MemoryRouter, { initialEntries: ['/post'] }, children);
+  return createElement(
+    QueryClientProvider,
+    { client: queryClient },
+    createElement(MemoryRouter, { initialEntries: ['/post'] }, children)
+  );
 }
 
 function useHookWithLocation() {

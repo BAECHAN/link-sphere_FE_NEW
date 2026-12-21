@@ -76,3 +76,10 @@ export const handleCommentUpdateSuccess = (queryClient: QueryClient, postId: Pos
   commentInvalidateQueries.list(queryClient, postId);
   commentInvalidateQueries.my(queryClient);
 };
+
+// 댓글 알림을 눌러 그 글로 갈 때 - 받아 둔 목록에는 방금 달린 댓글이 없고, 3분(staleTime) 안이면 다시 받지도 않는다.
+// 피드·"내 댓글" 목록은 눌러서 보려는 화면이 아니라 다시 받지 않는다.
+export const handleCommentNotificationOpen = (queryClient: QueryClient, postId: Post['id']) => {
+  commentInvalidateQueries.list(queryClient, postId);
+  postInvalidateQueries.detail(queryClient, postId);
+};

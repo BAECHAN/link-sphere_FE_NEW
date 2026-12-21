@@ -10,7 +10,7 @@
 > 원글의 그 댓글로 이동하는 방식, 복사한 글 링크를 입력칸이 제안하는 조건을 이해하고, 상한·장수·캐시 무효화 범위·실패
 > 문구를 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-20
+> **마지막 검토**: 2026-12-21 (§11의 알림 항목만. 그 밖은 2026-12-20)
 
 게시글 상세(`/post/:id`) 하단의 댓글 섹션과, 내가 쓴 댓글을 모아보는 "내 댓글"
 화면(`/my/comments`)을 다룬다. 게시글 자체(목록·상세·작성)는
@@ -1210,7 +1210,7 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 좋아요 낙관적 반영              | `src/entities/interaction/api/interaction.queries.ts`의 `useLikeCommentMutation`, 실패 무효화는 `interaction.keys.ts`                                                                                             |
 | API·이미지 업로드               | `src/entities/comment/api/comment.api.ts`                                                                                                                                                                         |
 | 쿼리·낙관적 업데이트            | `src/entities/comment/api/comment.queries.ts`(파일 전체 — `buildOptimisticComment`부터 `useUpdateCommentMutation`까지)                                                                                            |
-| 키·무효화 핸들러                | `src/entities/comment/api/comment.keys.ts:4-54`                                                                                                                                                                   |
+| 키·무효화 핸들러                | `src/entities/comment/api/comment.keys.ts:4-85`                                                                                                                                                                   |
 | 바이트 스키마·전송량 추정       | `src/entities/comment/model/comment.schema.ts:8-15`, `comment.util.ts`의 `estimateCommentPayloadBytes`                                                                                                            |
 | 실패 원인 판정                  | `comment.util.ts`의 `isOutcomeUnknown`·`resolveSubmitError`, `error.util.ts`의 `ErrorUtil`                                                                                                                        |
 | 한글 기준 글자 수·카운터        | `comment.util.ts`의 `countHangulEquivalentChars`, `packages/ui/src/elements/CharacterCount.tsx`의 `CharacterCount`                                                                                                |
@@ -1764,11 +1764,6 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
 
 기록만 하고 고치지 않은 것들이다.
 
-- **받는 사람이 이미 그 게시글을 보고 있으면 알림의 댓글로 스크롤되지 않을 수 있다** — 푸시 알림은
-  2026-10-02부터 `#comment-<id>`를 붙여 이동해 "내 댓글"과 같은 해시 스크롤을 탄다. 다만 같은
-  게시글 화면에 있던 중이면 댓글 목록 캐시에 새 댓글이 아직 없어 대상 요소를 못 찾고 조용히
-  넘어간다(아래 "해시 대상이 없으면" 항목과 같은 원인). 푸시 자체는
-  [`FCM-PUSH-NOTIFICATION.md`](./FCM-PUSH-NOTIFICATION.md).
 - **좋아요 실패가 조용하다** — 롤백만 하고 안내가 없으며, 성공 후에도 서버 값으로 다시
   맞추지 않는다. 다른 탭·기기에서 누른 좋아요는 목록이 재조회될 때까지 반영되지 않는다.
 - **삭제가 낙관적이지 않다** — 하드 삭제인지 톰스톤인지 BE가 정하므로 응답과 재조회를

@@ -7,7 +7,7 @@
 > **읽고 나면**: 토큰 등록/해제부터 알림 클릭 시 딥링크까지 전체 경로를 이해하고,
 > 새 알림 타입을 추가하거나 배포 관련 문제를 진단할 수 있다.
 >
-> **마지막 검토**: 2026-12-21 (알림이 두 개 뜨는 문제를 고치며 닿은 §3·§5·§6·§8·§9·§11.3, FID 이전에 닿는 §5·§9·§11·§12와, §5의 BE 인증 방식·발송 실패 로그·BE 설정만. 전체 검토는
+> **마지막 검토**: 2026-12-21 (알림을 눌러도 새 댓글이 안 보이는 문제와 알림이 두 개 뜨는 문제를 고치며 닿은 §1·§3·§5·§6·§8·§9·§10·§11, FID 이전에 닿는 §5·§9·§11·§12와, §5의 BE 인증 방식·발송 실패 로그·BE 설정만. 전체 검토는
 > 2026-10-27)
 
 댓글·답글 작성 시 포스트 작성자 또는 원댓글 작성자에게 FCM(Firebase Cloud
@@ -26,7 +26,7 @@ Messaging) 푸시 알림을 전송하는 기능의 전체 구현 내역과 운�
 뜨는 것과 같은 원리다. **앱을 안 보고 있어도**(백그라운드) 브라우저가 대신
 알림을 띄워주는 역할을 **서비스워커**(Service Worker — 탭이 닫혀 있어도 백그라운드에서
 실행되는 스크립트)가 맡고, **앱을 보고 있을 때는**(포그라운드) 앱이 직접 토스트로
-보여준다. 어느 쪽이든 클릭하면 해당 게시글의 그 댓글 위치로 이동한다(백그라운드에서 함께 뜨는 SDK 알림은 예외, §11.3).
+보여준다. 어느 쪽이든 누르면 앱이 그 글의 댓글을 새로 받고 그 댓글 위치로 이동한다.
 
 2026-09-29부터는 여기에 "이 기기의 로그인 세션이 살아있는 동안에만 온다"는 조건이
 하나 더 붙었다 — 세션이 죽으면(로그아웃·비밀번호변경·자연만료 등) 그 기기의 등록은
@@ -98,7 +98,8 @@ React 훅·Service Worker의 기본 개념(탭이 닫혀도 백그라운드에�
   있다). 같이 적혀 있던 `vite-plugin-compression`은 2026-10-14 제거했다(§10.1)
 
 **구현·검증 과정에서 쓴 도구**: Vitest — 포그라운드 "보러가기" 클릭 이동 경로
-(`useFcmForegroundMessage.test.tsx`), 서비스 워커가 띄우는 알림과 클릭(`firebase-sw.test.ts`), 토큰 등록 시 권한을 묻는지/묻지 않는지(`fcm.test.ts`,
+(`useFcmForegroundMessage.test.tsx`), 서비스 워커가 띄우는 알림과 클릭(`firebase-sw.test.ts`), 누른 뒤 새 댓글로 가는지
+(`useOpenNotifiedComment.test.tsx`, `useNotificationClickMessage.test.tsx`, e2e `notification-open-comment.spec.ts`), 토큰 등록 시 권한을 묻는지/묻지 않는지(`fcm.test.ts`,
 `useAuth.test.tsx`, `auth.queries.test.ts`). 발송 경로 자체는 자동화 테스트가 없다 — §9 참고.
 
 ## 4. 왜 만들었나
@@ -202,10 +203,10 @@ sequenceDiagram
 
   alt 루트 댓글 AND 작성자 ≠ 포스트 작성자
     Job->>Job: sendCommentNotification(postAuthorId, postId, commentId)
-    Note right of Job: title: "새로운 댓글"<br/>body: "회원님의 게시글에 새 댓글이 달렸어요."<br/>data: { type, postId, commentId }
+    Note right of Job: title: "새로운 댓글"<br/>body: "회원님의 게시글에 새 댓글이 달렸어요."<br/>data: { title, body, type, postId, commentId }
   else 답글 AND 작성자 ≠ 원댓글 작성자
     Job->>Job: sendReplyNotification(parentCommentAuthorId, postId, commentId)
-    Note right of Job: title: "새로운 답글"<br/>body: "회원님의 댓글에 새 답글이 달렸어요."<br/>data: { type, postId, commentId }
+    Note right of Job: title: "새로운 답글"<br/>body: "회원님의 댓글에 새 답글이 달렸어요."<br/>data: { title, body, type, postId, commentId }
   end
 
   Job->>TokenDB: deleteStaleTokensForUser(userId)
@@ -217,23 +218,34 @@ sequenceDiagram
 
   alt 포그라운드 (탭 열려 있음)
     PostOwner->>PostOwner: onMessage() → toast
-    Note right of PostOwner: "보러가기" 버튼 클릭 시<br/>navigate('/post/:postId#comment-:commentId')
+    Note right of PostOwner: "보러가기" 버튼 클릭 시<br/>댓글을 새로 받고 /post/:postId#comment-:commentId로 이동
   else 백그라운드 / 탭 닫힘
     PostOwner->>PostOwner: SW onBackgroundMessage()<br/>→ showNotification()
-    Note right of PostOwner: SDK도 같은 알림을 하나 더 띄움(§11.3)<br/>우리 알림 클릭 시 /post/:postId#comment-:commentId 이동<br/>이미 탭 열려 있으면 focus,<br/>없으면 openWindow
+    Note right of PostOwner: 알림 클릭 시<br/>열린 화면이 있으면 그 화면에 메시지를 보내고 focus<br/>→ 화면이 "보러가기"와 같은 일을 한다<br/>없으면 openWindow로 그 댓글 주소를 연다
   end
 ```
 
-§6 상태 모델에 `data` 페이로드(`{type, postId, commentId}`)의 전체 계약을
+§6 상태 모델에 `data` 페이로드(`{title, body, type, postId, commentId}`)의 전체 계약을
 정리했다 — 이 다이어그램의 Note에 흩어져 있는 필드들이 그 표의 근거다.
+
+**제목·내용을 `notification`이 아니라 `data`에 담는 이유** — 메시지에 `notification`이 있으면 앱을 보고 있지 않을 때 Firebase
+SDK가 시스템 알림을 스스로 하나 띄운다(`@firebase/messaging` 0.13.3 `index.sw.cjs`의 `onPush`). 우리 `onBackgroundMessage`도 하나를
+띄우므로 댓글 하나에 알림이 두 개가 되고, SDK가 띄운 쪽은 BE가 링크를 보내지 않아 눌러도 닫히기만 한다. 2026-12-21까지 실제로
+그랬고, BE가 `notification`을 빼서 고쳤다(#825,
+[BE #318](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/318)). FE가 `data`에 없을 때 `notification`을 읽는 것은 BE를 되돌려도
+제목이 비지 않게 하려는 것이다.
 
 ### FE 구현
 
 ```
 src/shared/lib/firebase/
 ├── firebase.ts                  # Firebase 앱 초기화 + messaging 인스턴스
-├── fcm.ts                       # 토큰 등록(fcm.api.ts 호출)·기기 토큰 해제 함수
-└── useFcmForegroundMessage.ts   # 포그라운드 메시지 수신 훅
+└── fcm.ts                       # 토큰 등록(fcm.api.ts 호출)·기기 토큰 해제 함수
+
+src/app/hooks/
+├── useFcmForegroundMessage.ts      # 포그라운드 메시지 수신 훅
+├── useNotificationClickMessage.ts  # 시스템 알림을 눌렀다는 서비스 워커의 메시지를 듣는 훅
+└── useOpenNotifiedComment.ts       # 댓글을 새로 받고 그 댓글로 이동(위 두 훅이 함께 쓴다)
 
 src/shared/api/
 └── fcm.api.ts                   # POST /fcm/token(등록) 호출 (apiClient 경유)
@@ -345,7 +357,7 @@ accessToken이 없으면 조용히 return하는 구조라 같은 이유로 요�
 
 ```typescript
 export function useFcmForegroundMessage() {
-  const navigate = useNavigate();
+  const openNotifiedComment = useOpenNotifiedComment();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   useEffect(() => {
@@ -373,15 +385,13 @@ export function useFcmForegroundMessage() {
         const body = payload.data?.body ?? payload.notification?.body ?? '';
         const postId = payload.data?.postId;
         const commentId = payload.data?.commentId;
-        // "내 댓글"에서 들어올 때와 같은 해시(CommentList의 해시 스크롤·강조)를 붙여 그 댓글로 보낸다
-        const commentHash = commentId ? `#comment-${commentId}` : '';
 
         toast(title, {
           description: body,
           ...(postId && {
             action: {
               label: TEXTS.notification.viewAction,
-              onClick: () => navigate(`/post/${postId}${commentHash}`),
+              onClick: () => openNotifiedComment({ postId, commentId }),
             },
           }),
         });
@@ -397,11 +407,24 @@ export function useFcmForegroundMessage() {
       cancelled = true;
       unsubscribe?.();
     };
-  }, [navigate, isAuthenticated]);
+  }, [openNotifiedComment, isAuthenticated]);
 }
 ```
 
-이 훅은 `RootLayout`에서 최상단에 마운트한다 — 호출은 앱 전체에서 한 번뿐이지만,
+**알림이 알려 준 댓글로 가기**(`useOpenNotifiedComment.ts`)
+
+토스트의 "보러가기"와 시스템 알림이 같은 함수를 부른다. 그 글의 댓글 목록과 상세를 새로 받게 하고
+(`src/entities/comment/api/comment.keys.ts`의 `handleCommentNotificationOpen`) `#comment-<id>`로 이동한다. 새로 받지 않으면 3분(전역
+`staleTime`) 안에 받아 둔 목록이 그대로 보여 새 댓글이 없다. 댓글이 이동보다 늦게 도착해도 `CommentList`가 그때 스크롤하고
+강조한다([`COMMENT.md`](./COMMENT.md) "해시 이동").
+
+- **새로 받는 때는 알림을 누를 때다**(2026-12-21 사용자 결정). 알림이 오는 순간에 받으면 최신 댓글이 맨 위에 붙어, 읽던 댓글이
+  밀린다.
+- **보고 있던 글이면** 방문 기록을 쌓지 않고 맨 위로 올리지도 않는다([`FE-ARCHITECTURE.md`](./FE-ARCHITECTURE.md) §25). 쓰던
+  댓글은 남고, 크게 보던 이미지는 닫힌다. 이미지 창이 쓰던 방문 기록 칸만 바뀌므로 그때는 뒤로가기가 같은 글을 한 번 거친다.
+- **다른 화면에서 글을 쓰던 중이면** 앱의 이탈 확인 창이 먼저 뜬다([`UNSAVED-CHANGES-GUARD.md`](./UNSAVED-CHANGES-GUARD.md)).
+
+`useFcmForegroundMessage`는 `RootLayout`에서 최상단에 마운트한다 — 호출은 앱 전체에서 한 번뿐이지만,
 실제 FCM 구독은 위 설명대로 로그인 상태에서만 활성화된다. `RootLayout`은 이 훅
 하나만 쓰는 게 아니라 여러 전역 관심사(저장하지 않은 입력 가드, 쓰는 중 회원 변경 처리(`docs/AUTH.md` §8-I), 앱 버전 체크·새
 버전 리로드, 로그인 모달, 이미지 뷰어, 알림창)를 함께 마운트하는 자리다.
@@ -427,6 +450,7 @@ const LoginDialog = lazy(() =>
 
 export function RootLayout() {
   useFcmForegroundMessage();
+  useNotificationClickMessage();
   useUnsavedChangesGuard();
   useLeaveOnMemberChange();
   useAppVersionCheck();
@@ -492,12 +516,11 @@ messaging?.onBackgroundMessage((payload) => {
   );
 });
 
-// 알림 클릭 → 해당 포스트 페이지의 그 댓글 위치로 이동
+// 알림 클릭 → 열린 화면이 있으면 어느 댓글인지 알리고, 없으면 그 댓글 주소를 연다
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const data = event.notification.data ?? {};
-  const postId = data.postId;
-  const commentHash = data.commentId ? `#comment-${data.commentId}` : '';
+  const { postId, commentId } = event.notification.data ?? {};
+  const commentHash = commentId ? `#comment-${commentId}` : '';
   const targetUrl = postId
     ? `${self.location.origin}/post/${postId}${commentHash}`
     : self.location.origin;
@@ -506,7 +529,9 @@ self.addEventListener('notificationclick', (event) => {
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-          client.navigate(targetUrl);
+          if (postId) {
+            client.postMessage({ type: 'NOTIFICATION_CLICK', postId, commentId });
+          }
           return client.focus(); // 이미 탭이 열려 있으면 포커스
         }
       }
@@ -515,6 +540,13 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 ```
+
+**열린 화면을 워커가 직접 이동시키지 않는 이유** — `client.navigate`는 워커가 맡지 않은 화면(워커가 설치되기 전에 열린 화면)에서
+거절된다([Service Workers 명세](https://w3c.github.io/ServiceWorker/#dom-windowclient-navigate)). 처음 알림을 켠 화면이 바로 이
+경우다. 같은 글이 열려 있으면 이동은 되지만 주소 끝(해시)만 바뀌어 새 댓글을 받지 않는다. 그래서 워커는 메시지만 보내고, 이동은
+화면의 `useNotificationClickMessage`가 한다. Firebase SDK도 맡지 않은 화면까지 찾아 같은 통로로 메시지를 보내므로
+(`@firebase/messaging` 0.13.3 `index.sw.cjs`의 `sendMessagePayloadInternalToWindows`) 이 훅은 `type`이 `NOTIFICATION_CLICK`인
+것만 받는다. 겪은 일은 §10.9에 있다.
 
 ### BE 구현
 
@@ -632,12 +664,12 @@ FCM 메시지의 `data` 페이로드는 이 기능 전체를 관통하는 계약
 `FcmNotificationService`의 `mapOf(...)`에 흩어져 등장하지만 한 곳에 정리된 적이
 없었다.
 
-| 필드           | 값                     | 만드는 곳                        | 쓰는 곳                                                                                                      |
-| -------------- | ---------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `type`         | `'COMMENT' \| 'REPLY'` | `FcmNotificationService`(BE)     | FE 앱은 안 씀. SW는 `commentId`가 없을 때만 알림 `tag`로 쓴다                                                |
-| `postId`       | 게시글 UUID 문자열     | 〃                               | FE `onMessage`/SW `notificationclick` — `/post/{postId}` 딥링크                                              |
-| `commentId`    | 댓글 UUID 문자열       | 〃                               | 딥링크 해시 `#comment-{commentId}`(2026-10-02~), SW의 알림 `tag`(2026-12-21~, 댓글마다 알림이 하나씩 남는다) |
-| `title`·`body` | 알림 제목·내용         | 아직 없음(BE가 옮길 예정, §11.3) | FE `onMessage`/SW — `notification`의 것보다 먼저 읽는다                                                      |
+| 필드           | 값                     | 만드는 곳                    | 쓰는 곳                                                                                                      |
+| -------------- | ---------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `type`         | `'COMMENT' \| 'REPLY'` | `FcmNotificationService`(BE) | FE 앱은 안 씀. SW는 `commentId`가 없을 때만 알림 `tag`로 쓴다                                                |
+| `postId`       | 게시글 UUID 문자열     | 〃                           | FE `useOpenNotifiedComment`/SW `notificationclick` — `/post/{postId}` 딥링크                                 |
+| `commentId`    | 댓글 UUID 문자열       | 〃                           | 딥링크 해시 `#comment-{commentId}`(2026-10-02~), SW의 알림 `tag`(2026-12-21~, 댓글마다 알림이 하나씩 남는다) |
+| `title`·`body` | 알림 제목·내용         | `FcmService.sendToUser`(BE)  | FE `onMessage`/SW — `notification`의 것보다 먼저 읽는다                                                      |
 
 FE 쪽에서 토큰 등록에 필요한 상태는 `useAuthStore`(Zustand)의 `accessToken`
 필드 하나뿐이다 — `getAccessTokenFromStore()`(`fcm.ts`)가 React 렌더 사이클과
@@ -669,7 +701,7 @@ FE 쪽에서 토큰 등록에 필요한 상태는 `useAuthStore`(Zustand)의 `ac
 | 하고 싶은 것                         | 방법                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 새 알림 타입 추가(예: 좋아요 알림)   | BE `FcmNotificationService`에 `send*Notification` 함수 추가 + `data.type` 값 추가, FE 앱은 `type`을 안 쓰므로 기본적으로 손댈 곳 없음(딥링크만 되면 됨, SW는 `commentId`를, 없으면 `type`을 알림 `tag`로 쓴다 — `commentId` 없는 새 타입은 같은 타입끼리 소리 없이 대체되고, `commentId`를 실으면(예: 댓글 좋아요) 그 댓글의 기존 알림을 대체하니 `tag`를 따로 정한다). 새 본문에도 닉네임·컨텐츠 내용을 넣지 않는다(§5 "왜 이렇게 바뀌었나") |
-| 알림 클릭 시 이동 경로 변경          | FE `useFcmForegroundMessage.ts`(포그라운드)와 `public/firebase-messaging-sw.js`의 `notificationclick`(백그라운드) **둘 다** 고쳐야 한다 — 한쪽만 고치면 포그라운드/백그라운드 동작이 갈린다                                                                                                                                                                                                                                                   |
+| 알림 클릭 시 이동 경로 변경          | FE `src/app/hooks/useOpenNotifiedComment.ts`를 고치면 토스트와 시스템 알림이 함께 바뀐다. 열린 화면이 없을 때 여는 주소는 `public/firebase-messaging-sw.js`의 `notificationclick`에 따로 있으니 같이 고친다                                                                                                                                                                                                                                   |
 | 알림 문구 변경                       | `TEXTS.notification.*`(`shared/config/texts.ts`), BE의 `title`/`body` 리터럴(`FcmNotificationService.kt`)                                                                                                                                                                                                                                                                                                                                     |
 | 세션 바인딩 기준(family_id) 조정     | BE `FcmTokenRepository.deleteStaleTokensForUser`의 EXISTS 서브쿼리 조건                                                                                                                                                                                                                                                                                                                                                                       |
 | 새 로그인 이벤트에도 FCM 재등록 추가 | FE에서 그 이벤트의 성공 콜백에 추가한다. 로그인 직후처럼 알림 권한을 물어도 되는 시점이면 묻는 `void requestAndRegisterFcmToken()`(선례: 로그인), 그 외에는 묻지 않는 `void reregisterFcmTokenIfGranted()`(선례: 비밀번호 변경·세션 복원)                                                                                                                                                                                                     |
@@ -679,7 +711,7 @@ FE 쪽에서 토큰 등록에 필요한 상태는 `useAuthStore`(Zustand)의 `ac
 
 브라우저 `Notification` 권한, 실제 Service Worker 등록, 실제 FCM 인프라가
 필요한 발송 경로 자체는 자동화 테스트가 없다 — 배포 환경에서 수동으로 검증하며
-실제로 발견한 문제 6건이 §10 시행착오에 원인·해결과 함께 기록돼 있다. 2026-09-29
+실제로 발견한 문제들이 §10 시행착오에 원인·해결과 함께 기록돼 있다. 2026-09-29
 세션 바인딩 도입으로 BE `FcmTokenServiceTest`(신규)가 토큰 등록(upsert)·
 `FcmTokenService`의 유닛 테스트를 커버하기 시작했다. BE에는 그 밖에 `FcmTokenControllerTest`(등록·해제
 응답과 회원 id 위임)와 `FcmServiceIntegrationTest`(토큰 정리가 DB 오류로 실패해도 같은 후처리 잡의
@@ -691,7 +723,11 @@ FE 테스트:
 - `useFcmForegroundMessage.test.tsx`(#297) — 포그라운드 "보러가기" 클릭 이동 경로를 `commentId` 유무
   두 케이스로 검증한다. 2026-12-21부터는 제목·내용이 `data`에만 있어도 토스트에 나오는지도 본다.
 - `firebase-sw.test.ts` — 서비스 워커를 가짜 전역으로 실행해, 제목·내용을 `data`에서 먼저 읽는지, 댓글마다 알림이 따로 남는지,
-  알림이 뜰 때까지 워커가 기다리는지, 누르면 그 댓글로 가는지 본다.
+  알림이 뜰 때까지 워커가 기다리는지, 누르면 열린 화면에 어느 댓글인지 알리는지, 열린 화면이 없으면 그 댓글 주소를 여는지 본다.
+- `useOpenNotifiedComment.test.tsx` — 그 글의 댓글 목록과 상세만 다시 받게 하는지, 보고 있던 글이면 방문 기록을 쌓지 않는지 본다.
+- `useNotificationClickMessage.test.tsx` — 워커의 메시지를 받아 이동하고, Firebase SDK의 메시지나 모양이 다른 메시지는 무시하는지 본다.
+- e2e `notification-open-comment.spec.ts` — 댓글을 받아 둔 뒤 새 댓글이 달린 상태에서 워커의 메시지를 흉내 내, 그 글을 보고 있을
+  때와 피드에 있을 때 모두 새 댓글이 화면 안에 보이는지 본다.
 - `fcm.test.ts`(#418) — `reregisterFcmTokenIfGranted`가 권한 미결정·거부·`Notification` 없는 브라우저에서는
   묻지도 등록하지도 않고, 허용한 기기만 묻지 않고 재등록하는지, 로그인 경로(`requestAndRegisterFcmToken`)는
   여전히 권한을 묻는지 본다. 2026-12-21부터는 FID가 바뀌면 새 값도 올리는지, 로그아웃한 뒤에는 올리지 않는지, 서버 등록·해제
@@ -826,6 +862,26 @@ onSuccess: (data) => {
 2026-09-09 감사에서 `src/shared/lib/firebase/fcm.ts`가 raw `fetch()`로 BE를 직접 호출해 "API 호출은 `.api.ts`에서만" 규칙을
 어기고 있는 것을 찾았다. 같은 날 `src/shared/api/fcm.api.ts`로 옮겼다. 지금 BE API 호출에는 예외가 없다.
 
+### 10.9. 알림을 눌러도 앱만 앞으로 오거나 새 댓글이 안 보임 (2026-12-21)
+
+**증상**: 삼성 인터넷에서 앱을 뒤로 보내고 시스템 알림을 누르면 앱만 앞으로 오고 댓글로 가지 않았다. 토스트의 "보러가기"는
+이동은 했지만 새 댓글이 없어 새로고침해야 보였다.
+
+**원인**: 실제 Chrome에 운영과 같은 워커를 올리고 워커 안에서 클릭 이벤트를 일으켜 재현했다. 삼성 인터넷에서 무엇에 걸렸는지는
+직접 재지 않았다.
+
+| 열려 있던 화면                 | 고치기 전 결과                                                                               |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| 워커가 설치되기 전에 열린 화면 | `client.navigate`가 거절됨(`This service worker is not the client's active service worker.`) |
+| 워커가 설치된 뒤 다시 연 화면  | 그 댓글 주소로 이동(페이지 전체를 새로 엶)                                                   |
+| 그 글이 이미 열린 화면         | 주소 끝만 바뀌고 댓글을 새로 받지 않음                                                       |
+
+"보러가기"는 이동만 하고 댓글을 새로 받게 하지 않아, 3분 안에 받아 둔 목록이 그대로 보였다.
+
+**해결**: 이동을 화면이 맡고, 이동할 때 댓글을 새로 받게 했다(§5 "알림이 알려 준 댓글로 가기", "열린 화면을 워커가 직접 이동시키지
+않는 이유"). `clients.claim()`으로 워커가 열린 화면을 바로 맡게 하는 안은 거절만 풀리고, 같은 글이 열려 있을 때 예전 댓글이 남아
+고르지 않았다. 고친 뒤 위 세 경우와 이미지를 크게 보는 중, 댓글을 쓰는 중, 새 글을 쓰는 중을 실제 Chrome에서 다시 확인했다.
+
 ## 11. 남은 것
 
 > 2026-09-29 기준 이미 해결된 과거 항목(FCM 발송 동기 실행·`DELETE /fcm/token`
@@ -851,18 +907,14 @@ onSuccess: (data) => {
 복구된다는 판단으로 범위 밖에 뒀다(`docs/plans/2026-09-29-fcm-session-binding.md`
 "판단이 필요했던 항목" 참고). 필요해지면 배너 등으로 안내를 추가할 수 있다.
 
-### 11.3. 앱을 보고 있지 않을 때 시스템 알림이 두 개 뜬다
+### 11.3. 앱 안 브라우저에서는 알림이 오지 않을 수 있음
 
-푸시에 `notification`이 들어 있으면 Firebase SDK가 워커에서 시스템 알림을 스스로 하나 띄우는데, 우리
-`onBackgroundMessage`도 `showNotification`으로 같은 내용을 하나 더 띄운다. SDK가 띄운 쪽을 누르면
-알림이 닫히기만 하고 앱이 열리지 않는 구조다. SDK의 클릭 처리기가 먼저 실행돼 우리 `notificationclick`으로 넘기지 않는데, BE는
-SDK가 열 링크를 보내지 않기 때문이다(`@firebase/messaging` 0.13.3 `index.sw.cjs`의 `onNotificationClick`, 클릭은 코드로만 확인).
-우리가 띄운 쪽은 그 댓글로 이동한다. 2026-12-21 FID 이전을 실제 Chrome에서 확인하다 발견했고, 두 개가 뜨는 것은 워커 11.0.0에서도
-12.19.0에서도 같았다.
-
-고치는 중이다. BE가 제목·내용을 `data`에 담고 `notification`을 빼면 우리가 띄우는 하나만 남는다. FE는 `data`를 먼저 읽고 없으면
-`notification`을 읽게 먼저 바꿨고(#825), BE가 바뀔 때까지는 두 개가 뜬다. 계획은
-[`2026-12-21-duplicate-system-notification.md`](./plans/2026-12-21-duplicate-system-notification.md)에 있다.
+네이버 앱에서 연 화면에는 알림이 오지 않는다(2026-12-21 사용자 확인. 그 로그인에는 알림 등록 기록도 없었다). 앱이 웹 화면을 Android
+WebView로 띄우면 웹 푸시를 쓸 수 없다. MDN 호환성 자료는 WebView Android가
+[`PushManager`](https://developer.mozilla.org/en-US/docs/Web/API/PushManager#browser_compatibility)와
+[`Notification`](https://developer.mozilla.org/en-US/docs/Web/API/Notification#browser_compatibility)을 지원하지 않는다고 적는다.
+네이버 앱이 WebView를 쓰는지는 확인하지 않았다(추정). 우리 코드로는 풀 수 없어, 이런 곳에서 어떻게 안내할지는 서버에 저장하는
+알림함을 만들 때 정한다.
 
 ## 12. 용어 사전
 

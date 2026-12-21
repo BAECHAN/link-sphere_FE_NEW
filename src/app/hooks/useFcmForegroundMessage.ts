@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { TEXTS } from '@/shared/config/texts';
+import { useOpenNotifiedComment } from '@/app/hooks/useOpenNotifiedComment';
 
 /**
  * Firebase SDK를 로그인 상태에서만 동적 import하는 이유: 비로그인 방문자는 FCM 토큰을
@@ -11,7 +11,7 @@ import { TEXTS } from '@/shared/config/texts';
  * 포함, docs/plans/2026-09-25-lighthouse-perf.md 참고).
  */
 export function useFcmForegroundMessage() {
-  const navigate = useNavigate();
+  const openNotifiedComment = useOpenNotifiedComment();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   useEffect(() => {
@@ -39,15 +39,13 @@ export function useFcmForegroundMessage() {
         const body = payload.data?.body ?? payload.notification?.body ?? '';
         const postId = payload.data?.postId;
         const commentId = payload.data?.commentId;
-        // "내 댓글"에서 들어올 때와 같은 해시(CommentList의 해시 스크롤·강조)를 붙여 그 댓글로 보낸다
-        const commentHash = commentId ? `#comment-${commentId}` : '';
 
         toast(title, {
           description: body,
           ...(postId && {
             action: {
               label: TEXTS.notification.viewAction,
-              onClick: () => navigate(`/post/${postId}${commentHash}`),
+              onClick: () => openNotifiedComment({ postId, commentId }),
             },
           }),
         });
@@ -63,5 +61,5 @@ export function useFcmForegroundMessage() {
       cancelled = true;
       unsubscribe?.();
     };
-  }, [navigate, isAuthenticated]);
+  }, [openNotifiedComment, isAuthenticated]);
 }

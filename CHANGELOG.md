@@ -126,6 +126,22 @@
 
 ### Fixed
 
+- `comment` 시스템 알림을 누르면 앱만 앞으로 오고 그 댓글로 가지 않던 문제
+  <details><summary>배경·구현</summary>
+
+  앱을 뒤로 보내고 시스템 알림을 누르면 앱만 앞으로 올 때가 있었다. 서비스 워커(탭이 닫혀 있어도 도는 스크립트)가 열린 화면을 직접 이동시켰는데, 워커가 설치되기 전에 열린 화면은 브라우저가 그 이동을 거절한다. 이제 워커는 열린 화면에 어느 댓글인지만 알리고 이동은 화면이 한다. 페이지를 통째로 다시 열지 않아, 같은 글에 쓰던 댓글이 남고 새 글을 쓰는 중이면 앱의 확인 창이 먼저 뜬다. 새 서비스 워커는 앱을 한 번 열고 모두 닫았다 다시 열면 적용된다.
+  (`public/firebase-messaging-sw.js`, `app/hooks/useNotificationClickMessage.ts`(신규), `app/hooks/useOpenNotifiedComment.ts`(신규), `docs/FCM-PUSH-NOTIFICATION.md`, [PR #833](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/833))
+
+  </details>
+
+- `comment` 알림의 "보러가기"로 가도 새 댓글이 보이지 않던 문제
+  <details><summary>배경·구현</summary>
+
+  댓글 목록은 받은 뒤 3분 동안 다시 받지 않는데, "보러가기"는 이동만 했다. 그래서 방금 본 글이면 알림이 알려 준 댓글이 목록에 없었고 새로고침해야 보였다. 이제 누르면 그 글의 댓글과 상세를 새로 받고, 도착하면 그 댓글로 스크롤해 강조한다. 이미 그 글을 보고 있을 때도 같다. 알림이 오는 순간에는 받지 않는다. 최신 댓글이 맨 위에 붙어 읽던 댓글이 밀리기 때문이다.
+  (`app/hooks/useOpenNotifiedComment.ts`(신규), `app/hooks/useFcmForegroundMessage.ts`(`shared/lib/firebase`에서 옮김), `entities/comment/api/comment.keys.ts`, `e2e/notification-open-comment.spec.ts`(신규), [PR #833](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/833))
+
+  </details>
+
 - `user` 닉네임을 비우고 새로 쓰면 "사용 가능"인데 저장 버튼이 잠기던 문제
   <details><summary>배경·구현</summary>
 
