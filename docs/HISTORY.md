@@ -1,3 +1,6 @@
+### 2026-12-21 (BE)
+- 잡(Job) 실행 함수 명칭을 직관적인 역할 중심으로 리팩토링하고, 단위 테스트를 추가하여 안정성 확보 ([#303](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/303))
+
 ### 2026-12-21 (FE)
 - 백엔드 환경 업그레이드(Spring Boot 4.2.1)에 따른 API 명세 및 기술 문서 동기화 ([#810](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/810))
 
