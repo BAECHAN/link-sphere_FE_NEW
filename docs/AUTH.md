@@ -2,8 +2,8 @@
 
 > 독립 기능 문서(서사형)입니다.
 > 대상 독자: 이 레포의 인증 코드를 처음 보거나, 인증 관련 화면/코드에서 이상한 동작을 발견해 원인을 추적해야 하는 개발자(AI 에이전트 포함).
-> 읽고 나면: 로그인부터 로그아웃까지 상태가 어디에 저장되고 언제 사라지는지, 만료된 토큰이 왜 서로 다른 두 곳에서 두 번 처리되는지, 그중 어느 쪽이 실제 보안 경계인지, 그리고 로그인한 사람도 글을 못 쓸 때가 있는 이유를 설명할 수 있게 됩니다. 비밀번호를 새로 만드는 폼이 입력 중에 언제 무엇을 보여주는지와 비밀번호 칸에서 붙여넣기를 막지 않는 이유(§8-G), 로그인이 만료되거나 다른 탭에서 로그아웃해도 쓰던 화면에 남는 방식(§8-I)도 여기서 다룹니다.
-> **마지막 검토**: 2026-12-20 (§8-F의 가입·메일 요청 횟수 한도 안내와 §8-K 표의 시도 제한 안내 문구만. 그 전 2026-12-17은 §8-G의 정책 문단과 줄 번호, §8-K "비밀번호를 여러 번 틀려 잠겼을 때", §8-L "쉬운 비밀번호 막기", §11 항목 7만 고치고 더함. 그 전 검토는 2026-11-24)
+> 읽고 나면: 로그인부터 로그아웃까지 상태가 어디에 저장되고 언제 사라지는지, 만료된 토큰이 왜 서로 다른 두 곳에서 두 번 처리되는지, 그중 어느 쪽이 실제 보안 경계인지, 그리고 로그인한 사람도 글을 못 쓸 때가 있는 이유를 설명할 수 있게 됩니다. 비밀번호를 새로 만드는 폼이 입력 중에 언제 무엇을 보여주는지, 비밀번호 칸에 한글이 들어오거나 Caps Lock이 켜져 있으면 어떻게 되는지, 비밀번호 칸에서 붙여넣기를 막지 않는 이유(§8-G), 로그인이 만료되거나 다른 탭에서 로그아웃해도 쓰던 화면에 남는 방식(§8-I)도 여기서 다룹니다.
+> **마지막 검토**: 2026-12-21 (§8-G의 확인 칸 판정, 줄 번호, "한글과 Caps Lock"만. 그 전 2026-12-20은 §8-F의 가입·메일 요청 횟수 한도 안내와 §8-K 표의 시도 제한 안내 문구만. 그 전 2026-12-17은 §8-G의 정책 문단과 줄 번호, §8-K "비밀번호를 여러 번 틀려 잠겼을 때", §8-L "쉬운 비밀번호 막기", §11 항목 7만 고치고 더함. 그 전 검토는 2026-11-24)
 
 ---
 
@@ -854,7 +854,7 @@ FE가 하는 일은 거절 안내뿐입니다. 세 mutation이 `manualErrorHandl
   즉시 문구로 알립니다.
 - 확인 칸 아래 **한 줄**. 일치하면 즉시 초록 "비밀번호가 일치해요."(닉네임·이메일 "사용
   가능"과 같은 톤), 불일치는 늦게 — 확인 칸 글자 수가 비밀번호만큼 되거나 칸을 벗어나야
-  빨강이 됩니다.
+  빨강이 됩니다. 한글·이모지는 비밀번호 칸처럼 치는 즉시 알립니다(2026-12-21).
 
 조합 규칙·8~64자·출력 가능 ASCII만이라는 정책은 이때 바뀌지 않았습니다 — `auth.schema.ts`의 `passwordValidationSchema`와 BE
 `member/MemberDTO.kt`(가입 `SignupRequest`)·`auth/AuthDTO.kt`(변경·재설정 요청) 그대로입니다. 2026-12-17에 쉬운 비밀번호를 막는
@@ -868,11 +868,11 @@ FE가 하는 일은 거절 안내뿐입니다. 세 mutation이 `manualErrorHandl
 
 | 역할            | 위치                                                                                                                                                                                              |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 판정(순수 함수) | `src/entities/auth/utils/auth.util.ts`의 `PasswordUtil` — `checkRequirements`(`:56`), `findViolation`(`:66`), `isWeak`(`:83`), `resolveRequirementStates`(`:109`), `resolveConfirmStatus`(`:136`) |
+| 판정(순수 함수) | `src/entities/auth/utils/auth.util.ts`의 `PasswordUtil` — `checkRequirements`(`:60`), `findViolation`(`:70`), `isWeak`(`:87`), `resolveRequirementStates`(`:113`), `resolveConfirmStatus`(`:141`) |
 | 상태·연결(훅)   | `src/entities/auth/hooks/usePasswordFieldsFeedback.ts` — 확인 칸 포커스·latch(렌더 중 `setIsConfirmLatched` 조정), 비밀번호 칸의 `deps`(`passwordInputProps`)                                     |
-| 표시            | `src/entities/auth/ui/PasswordRequirementList.tsx`, `src/entities/auth/ui/PasswordConfirmMessage.tsx`                                                                                             |
+| 표시            | `src/entities/auth/ui/PasswordRequirementList.tsx`, `src/entities/auth/ui/PasswordConfirmMessage.tsx`, `src/entities/auth/ui/PasswordFieldNotice.tsx`(Caps Lock)                                  |
 | shared 확장     | `packages/ui/src/elements/form/FormInputPassword.tsx`의 `register` `deps` 옵션, `packages/ui/src/elements/form/FormField.tsx:40`(`hideErrorMessage`)                                              |
-| 길이 상수       | `src/entities/auth/config/auth.contract.ts`(BE와 같은 값, `auth.contract.test.ts`가 스펙과 대조)                                                                                                  |
+| 길이·문자 상수  | `src/entities/auth/config/auth.contract.ts`(BE와 같은 값, `auth.contract.test.ts`가 스펙과 대조)                                                                                                  |
 
 **확인 칸 판정**(`PasswordUtil.resolveConfirmStatus`, `auth.util.test.ts`의 표와 1:1):
 
@@ -882,7 +882,9 @@ flowchart TD
   E -->|예| R{"제출했나"}
   R -->|예| REQ["빨강: 비밀번호를 입력해주세요."]
   R -->|아니오| N1["표시 없음 · latch 해제"]
-  E -->|아니오| P{"제출 전인데<br/>비밀번호 칸이 비었나"}
+  E -->|아니오| H{"한글·이모지가 있나"}
+  H -->|예| NA["빨강: 비밀번호에는 한글이나 이모지를 사용할 수 없어요.<br/>영문 자판인지 확인해주세요."]
+  H -->|아니오| P{"제출 전인데<br/>비밀번호 칸이 비었나"}
   P -->|예| N0["표시 없음"]
   P -->|아니오| J{"판정 가능?<br/>제출함 · latch · 포커스 없음<br/>· 길이 ≥ 비밀번호 길이"}
   J -->|아니오| N2["표시 없음"]
@@ -901,8 +903,9 @@ flowchart TD
 비밀번호 칸에 `deps: [확인 칸]`을 걸어 확인 칸도 함께 재검증합니다. 도입 전 동작 재현과 수정
 확인은 `FormInputPassword.test.tsx`의 deps 유무 두 케이스입니다.
 
-**규칙 단일 출처**: 체크리스트 판정(`PasswordUtil`)과 zod 스키마는 따로 쓰였습니다. 스키마는
-확정된 정책 코드라 그대로 두고, `auth.util.test.ts`가 `PasswordUtil.isValid(v)`와
+**규칙 단일 출처**: 체크리스트 판정(`PasswordUtil`)과 zod 스키마는 따로 쓰였습니다. 쓸 수 있는 문자(ASCII)만
+2026-12-21부터 상수 하나(`auth.contract.ts`의 `PASSWORD_ASCII_PATTERN`)를 함께 쓰고, 그 상수가 BE 스펙과 같은지는
+`auth.contract.test.ts`가 봅니다. 조합 규칙은 스키마가 확정된 정책 코드라 그대로 두고, `auth.util.test.ts`가 `PasswordUtil.isValid(v)`와
 `passwordValidationSchema.safeParse(v).success`를 441개 입력(길이 9종 × 문자 조합 7종 × 끼워 넣는
 문자 7종)으로 전수 비교합니다. 체크리스트의 "특수문자"는 스키마의 `[^a-zA-Z0-9]`와 달리 한글·
 이모지를 치지 않습니다 — 치면 한글을 칠 때 ✓와 ASCII 위반 문구가 동시에 뜹니다. ASCII만
@@ -952,6 +955,63 @@ flowchart TD
 
 배치 시안(A 2열 · B 세로 · C 가로 한 줄)은 Artifact 미리보기
 (https://claude.ai/artifact/7msbwHbj9WtYc5ni5jycLq)로 나란히 보고 C를 골랐습니다.
+
+**한글과 Caps Lock — 로그인·탈퇴를 포함한 비밀번호 칸 전체** (2026-12-21 사용자 결정, 계획
+[`docs/plans/2026-12-21-password-hangul-caps-lock-notice.md`](plans/2026-12-21-password-hangul-caps-lock-notice.md)):
+비밀번호를 치다 한글 자판이 섞이면(`qlalf…`를 `ㅂlalf…`로) 점으로 가려져 알아채기 어렵습니다. 그 전까지 로그인·현재 비밀번호·탈퇴
+칸은 비었는지만 봐서, 이유 없이 "틀린 비밀번호"가 되고 연속 5번이면 계정이 잠겼습니다(§8-K).
+
+```mermaid
+flowchart TD
+  K["비밀번호 칸에 글자를 침"] --> H{"한글·이모지가 있나"}
+  H -->|예| R["빨강: 한글이나 이모지를 사용할 수 없어요<br/>Caps Lock 안내는 숨김"]
+  R --> S1["제출해도 요청을 보내지 않음<br/>잠금 횟수 그대로"]
+  H -->|아니오| C{"Caps Lock이 켜져 있나"}
+  C -->|예| N["회색: Caps Lock이 켜져 있어요."]
+  C -->|아니오| E["안내 없음"]
+  N --> S2["제출하면 요청을 보냄"]
+  E --> S2
+```
+
+- **한글은 막습니다.** 새 비밀번호는 출력 가능 ASCII만 받으므로 한글이 섞인 값은 틀린 값입니다. 스키마
+  (`auth.schema.ts`의 `loginPasswordSchema`, `account.schema.ts`의 `deleteAccountSchema`)가 제출을 막습니다. ASCII 제한이 생긴
+  2026-09-28 전에 한글로 만든 비밀번호가 있다면 로그인할 수 없고, 비밀번호 찾기로 새로 정해야 합니다(알고 정한 것입니다).
+- **Caps Lock은 알리기만 합니다.** 서버가 대소문자를 구분하므로 틀리기 쉽지만, 대문자가 맞는 비밀번호일 수 있어 오류 색을 쓰지
+  않고 제출도 막지 않습니다. "일치하지 않아요" 같은 다른 오류와는 함께 보입니다. 원인이 Caps Lock일 수 있어서입니다.
+- **Caps Lock 안내는 첫 키부터 뜹니다.** 웹페이지는 키를 눌러야 상태를 알 수 있습니다. Mac Chrome은 비밀번호 칸에 자체 표시도 띄워
+  함께 보일 수 있습니다.
+- **Caps Lock 안내는 한 폼에서 마지막으로 친 칸에만 보입니다**(2026-12-21 사용자 결정). Caps Lock은 칸이 아니라 키보드의 상태입니다.
+  칸마다 따로 두면 비밀번호와 확인 칸에 안내가 둘 다 남고, 끈 뒤에도 앞 칸에는 켜졌다고 남습니다. 그래서 상태를 폼마다 하나만
+  둡니다.
+- **칸을 벗어나도 안내를 지우지 않습니다.** 처음에는 지웠는데, 마우스로 [로그인]을 누르는 순간 칸을 벗어나 안내 줄이 사라지고 버튼이
+  14px 올라가, 버튼 아래쪽(높이의 80% 지점)을 누른 클릭이 빗나갔습니다(2026-12-21, Playwright 마우스로 직접 측정). 포커스된 칸에만
+  보이게 해도 같은 일이 생깁니다. 그래서 비밀번호 칸에서 다음 키를 칠 때 다시 읽습니다. `e2e/login.spec.ts`가 이 클릭을 지킵니다.
+  대신 비밀번호 변경에 성공해 칸이 비워진 뒤에도 안내는 다음 키를 칠 때까지 남습니다(코드로만 확인).
+
+| 역할                                   | 위치                                                                                                                 |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 쓸 수 있는 문자                        | `src/entities/auth/config/auth.contract.ts`의 `PASSWORD_ASCII_PATTERN`. account 엔티티는 `auth/@x/account.ts`로 읽음 |
+| 이미 있는 비밀번호를 묻는 칸(3칸)의 훅 | `src/entities/auth/hooks/useCurrentPasswordFeedback.ts` — 로그인·현재 비밀번호·탈퇴                                  |
+| 새 비밀번호와 확인 칸(6칸)의 훅        | `src/entities/auth/hooks/usePasswordFieldsFeedback.ts`                                                               |
+| Caps Lock 상태                         | `src/entities/auth/hooks/useCapsLock.ts` — 켜진 채로 마지막에 친 칸의 이름. 폼마다 하나                              |
+| 표시                                   | `src/entities/auth/ui/PasswordFieldNotice.tsx`                                                                       |
+
+국내 서비스의 공개 PC 로그인 화면은 이렇습니다(2026-12-21 직접 확인. 한글과 Caps Lock 신호를 프로그램으로 넣고, 전송은 모두 차단했습니다).
+
+| 서비스                                                             | 한글을 쳤을 때 | 로그인을 누르면                                     | Caps Lock 안내 |
+| ------------------------------------------------------------------ | -------------- | --------------------------------------------------- | -------------- |
+| [네이버](https://nid.naver.com/nidlogin.login)                     | 바로 안내      | 서버로 보냄                                         | 있음           |
+| [카카오계정](https://accounts.kakao.com/login/)                    | 안내 없음      | 보내지 않음("입력한 비밀번호가 올바르지 않습니다.") | 없음           |
+| 토스페이먼츠·토스 비즈니스·토스플레이스(휴대폰 앱은 확인하지 못함) | 안내 없음      | 서버로 보냄                                         | 없음           |
+| 이 앱                                                              | 바로 안내      | 보내지 않음                                         | 있음           |
+
+| 채택하지 않은 대안             | 이유                                                                                                                                                                                                                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 영문으로 자동 변환             | 한글 자판에서는 `A`와 `a`가 모두 `ㅁ`이라 대문자를 되살릴 수 없음                                                                                                                                                                                                                          |
+| 한글이 아예 안 쳐지게          | 점으로 가려져 글자가 빠진 것을 모름                                                                                                                                                                                                                                                        |
+| 안내만 하고 보내기             | 그대로 누르면 잠금 횟수가 늘어남                                                                                                                                                                                                                                                           |
+| 포커스된 칸에만 Caps Lock 안내 | 버튼을 누르는 순간 사라져 버튼이 움직이고 클릭이 빗나감. Chrome은 Mac에서 이렇게 하지만 칸 안에 그려 화면이 밀리지 않음([Chromium 소스](https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/core/html/forms/password_input_type.cc)의 `CapsLockStateMayHaveChanged`) |
+| 마우스를 뗀 뒤 안내 지움       | 마우스를 누르고 있는지 지켜보는 코드가 늘고, 클릭 직후 버튼이 움직이는 것은 그대로임                                                                                                                                                                                                       |
 
 **붙여넣기·복사와 눈(표시) 버튼 — 로그인·탈퇴를 포함한 비밀번호 칸 전체**: 비밀번호 칸은 로그인 1·
 가입 2·재설정 2·변경 3·탈퇴 1, 모두 9칸이고 전부 `FormInputPassword` → `PasswordInput`을 거칩니다.
@@ -1274,7 +1334,8 @@ flowchart TD
 | 새 입력 폼 추가(로그인이 풀려도 남게) | `useUnsavedChanges`로 이탈 확인창에 입력을 등록한다 — `applySessionExpired`·`reflectSignOutFromElsewhere`가 이 등록(`hasUnsavedChanges()`)을 보고 그 화면에 둘지 정한다. 제출은 `useAuthGuard()`로 감싸고(로그인이 풀린 채 누르면 보내지 않고 그 이유의 로그인 창), 저장 실패가 `ErrorUtil.isSessionExpired(error)`면 입력만 남기고 끝내며, 폼 안 안내는 `useSignedOutNotice(쓰는 중)`의 값을 그 폼의 안내 자리에 우선으로 넣는다(§8-I)                                      |
 | 그 화면에 둘 상황 추가·변경           | 표시는 `auth.store.ts`의 `expireSession`·`clearLocalAuthInPlace`(같은 `set()`에서 토큰과 함께), 로그인 창 열기는 `auth.util.ts`의 `openSignInDialogInPlace`, 문구는 `TEXTS.auth.guard`와 `loginDialog.store.ts`의 `SIGNED_OUT_IN_PLACE_DIALOG_STATE`(§8-I)                                                                                                                                                                                                                   |
 | 비밀번호 조건 추가·변경               | 정책(`auth.schema.ts`·`auth.contract.ts`의 길이, BE `PasswordPattern.kt`의 정규식과 `MemberDTO.kt`·`AuthDTO.kt`의 `@Size`)과 체크리스트(`auth.util.ts`의 `REQUIREMENT_TESTS`, `auth.const.ts`의 `PASSWORD_REQUIREMENTS`, `TEXTS.auth.password.requirements`)를 함께 — 한쪽만 바꾸면 `auth.util.test.ts`의 차등 비교가 실패한다(§8-G). BE를 먼저 바꿔 배포하면 FE `pnpm codegen:fetch` 뒤 `auth.contract.test.ts`가 스펙과 다른 값을 가리킨다(`docs/OPENAPI-CODEGEN.md` §5-6) |
-| 비밀번호를 새로 만드는 폼 추가        | `usePasswordFieldsFeedback(form, { password, confirm })`의 반환값을 `FormInputPassword` 두 개와 `PasswordRequirementList`·`PasswordConfirmMessage`에 펼친다(호출은 `useSignUp.ts`, 펼치는 곳은 `SignUpForm.tsx`의 `passwordFeedback` 참고, §8-G)                                                                                                                                                                                                                             |
+| 비밀번호를 새로 만드는 폼 추가        | `usePasswordFieldsFeedback(form, { password, confirm })`의 반환값을 `FormInputPassword` 두 개와 `PasswordRequirementList`·`PasswordConfirmMessage`, 칸마다 하나씩 두는 `PasswordFieldNotice`에 펼친다(호출은 `useSignUp.ts`, 펼치는 곳은 `SignUpForm.tsx`의 `passwordFeedback` 참고, §8-G)                                                                                                                                                                                   |
+| 이미 있는 비밀번호를 묻는 칸 추가     | `useCurrentPasswordFeedback(form, name, useCapsLock())`의 반환값을 `FormInputPassword`와 `PasswordFieldNotice`에 펼치고(`LoginForm.tsx` 참고), 스키마에 `PASSWORD_ASCII_PATTERN` 검사를 넣는다(§8-G)                                                                                                                                                                                                                                                                         |
 
 ---
 

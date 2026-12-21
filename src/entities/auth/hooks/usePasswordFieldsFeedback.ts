@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { useWatch, type FieldValues, type Path, type UseFormReturn } from 'react-hook-form';
+import { useCapsLock } from '@/entities/auth/hooks/useCapsLock';
 import { PasswordUtil, type PasswordViolation } from '@/entities/auth/utils/auth.util';
 import { TEXTS } from '@/shared/config/texts';
 
@@ -25,8 +26,8 @@ const VIOLATION_MESSAGE: Record<PasswordViolation, string> = {
  * 에러를 만들지 않으니 "입력 중엔 지적하지 않는다"가 자연히 지켜지고, 제출 후 비밀번호를 고치면
  * deps가 확인 칸 RHF 에러까지 다시 검증해 준다.
  *
- * 반환값은 FormInputPassword 두 개와 PasswordRequirementList·PasswordConfirmMessage에 그대로
- * 펼쳐 넘긴다(SignUpForm.tsx 참고).
+ * 반환값은 FormInputPassword 두 개와 PasswordRequirementList·PasswordConfirmMessage, 칸마다 하나씩 두는
+ * PasswordFieldNotice(Caps Lock 안내)에 그대로 펼쳐 넘긴다(SignUpForm.tsx 참고).
  *
  * 이메일을 알면(가입은 같은 폼의 칸, 변경은 로그인한 계정) email로 넘긴다 - 이메일이 들어간 비밀번호를 입력 중에 알린다.
  */
@@ -39,6 +40,8 @@ export function usePasswordFieldsFeedback<T extends FieldValues>(
   const listId = `${idPrefix}-requirements`;
   const passwordMessageId = `${idPrefix}-password-message`;
   const confirmMessageId = `${idPrefix}-confirm-message`;
+
+  const capsLock = useCapsLock();
 
   // RHF의 touched는 한 번 켜지면 계속 켜져 있어 "지금 확인 칸을 벗어나 있는가"를 알 수 없다 -
   // 빈 확인 칸을 Tab으로 지나간 뒤 첫 글자를 치자마자 불일치가 뜨지 않도록 포커스를 따로 본다
@@ -86,7 +89,8 @@ export function usePasswordFieldsFeedback<T extends FieldValues>(
         : undefined;
   const isPasswordInvalid =
     violation !== null || isWeak || Object.values(requirementStates).includes('unmet');
-  const isConfirmInvalid = confirmStatus === 'mismatch' || confirmStatus === 'required';
+  const isConfirmInvalid =
+    confirmStatus === 'mismatch' || confirmStatus === 'required' || confirmStatus === 'nonAscii';
 
   const markWeakPassword = () => {
     form.setError(fields.password, {
@@ -96,12 +100,20 @@ export function usePasswordFieldsFeedback<T extends FieldValues>(
   };
 
   return {
+    /** 같은 폼에 현재 비밀번호 칸이 있으면 useCurrentPasswordFeedback에 넘긴다 */
+    capsLock,
     markWeakPassword,
     passwordInputProps: {
+      ...capsLock.getInputProps(fields.password),
       deps: [fields.confirm],
       hideErrorMessage: true,
       'aria-describedby': `${passwordMessageId} ${listId}`,
       'aria-invalid': isPasswordInvalid,
+    },
+    // 한글이 있으면 Caps Lock 안내는 숨긴다(useCurrentPasswordFeedback과 같은 규칙). 폼의 비밀번호 칸에서 키를 칠 때만
+    // 바뀌고 aria-live가 읽어 주므로 aria-describedby로는 잇지 않는다
+    passwordNoticeProps: {
+      isCapsLockOn: capsLock.capsLockField === fields.password && violation !== 'nonAscii',
     },
     requirementListProps: {
       id: listId,
@@ -110,11 +122,15 @@ export function usePasswordFieldsFeedback<T extends FieldValues>(
       message: passwordMessage,
     },
     confirmInputProps: {
+      ...capsLock.getInputProps(fields.confirm),
       hideErrorMessage: true,
       'aria-describedby': confirmMessageId,
       'aria-invalid': isConfirmInvalid,
       onFocus: () => setIsConfirmFocused(true),
       onBlur: () => setIsConfirmFocused(false),
+    },
+    confirmNoticeProps: {
+      isCapsLockOn: capsLock.capsLockField === fields.confirm && confirmStatus !== 'nonAscii',
     },
     confirmMessageProps: {
       id: confirmMessageId,

@@ -6,3 +6,7 @@
 // 나눠 둔다. 스키마가 스펙 규칙(길이 범위 + 패턴)과 같은 판정을 하는지는 auth.contract.test.ts의 차등 테스트가 보증한다.
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 64;
+
+// 비밀번호에 쓸 수 있는 문자(출력 가능 ASCII). 새 비밀번호는 스펙 패턴이 이 문자만 받고, 이미 있는 비밀번호를 묻는
+// 칸(로그인·현재 비밀번호·탈퇴)도 이 밖의 문자가 있으면 보내지 않는다(docs/AUTH.md §8-G)
+export const PASSWORD_ASCII_PATTERN = /^[\x20-\x7E]*$/;

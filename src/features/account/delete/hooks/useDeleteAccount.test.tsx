@@ -69,4 +69,38 @@ describe('useDeleteAccount', () => {
       expect(LocalStorageUtil.getItem<string>(STORAGE_KEYS.AUTH.EPOCH)).toMatch(/^out:/)
     );
   });
+
+  // 막힌 제출은 기다릴 신호가 없다. 고쳐서 다시 제출한 요청까지 받고 나서 요청이 그 하나뿐인지 본다
+  it('비밀번호에 한글이 섞였으면 탈퇴를 요청하지 않고, 고치면 요청한다', async () => {
+    const requestBodies: unknown[] = [];
+
+    server.use(
+      http.post(url(API_ENDPOINTS.auth.deleteAccount), async ({ request }) => {
+        requestBodies.push(await request.json());
+
+        return HttpResponse.json(
+          { status: 200, message: 'ok', data: null, timestamp: new Date().toISOString() },
+          { status: 200 }
+        );
+      })
+    );
+
+    const { result } = renderHook(() => useDeleteAccount(), { wrapper: Wrapper });
+
+    const submitWith = async (password: string) => {
+      act(() => {
+        result.current.form.setValue('password', password, { shouldDirty: true });
+      });
+
+      await act(async () => {
+        await result.current.onSubmit();
+      });
+    };
+
+    await submitWith('ㅡyPassword1!');
+    await submitWith('myPassword1!');
+
+    await waitFor(() => expect(requestBodies).toContainEqual({ password: 'myPassword1!' }));
+    expect(requestBodies).toEqual([{ password: 'myPassword1!' }]);
+  });
 });

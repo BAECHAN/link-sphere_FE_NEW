@@ -3,6 +3,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import { useLoginMutation } from '@/entities/auth/api/auth.queries';
+import { useCapsLock } from '@/entities/auth/hooks/useCapsLock';
+import { useCurrentPasswordFeedback } from '@/entities/auth/hooks/useCurrentPasswordFeedback';
 import { loginSchema } from '@/entities/auth/model/auth.schema';
 import * as z from 'zod/mini';
 import { LocalStorageUtil } from '@/shared/utils/storage.util';
@@ -29,6 +31,7 @@ interface UseLoginReturn {
   form: UseFormReturn<LoginFormInput>;
   onSubmit: (data: LoginFormInput) => Promise<void>;
   isPending: boolean;
+  passwordFeedback: ReturnType<typeof useCurrentPasswordFeedback>;
 }
 
 // 회원가입 화면(이메일 중복 확인 또는 가입 성공)에서 넘어올 때 함께 실리는 이메일 -
@@ -52,6 +55,7 @@ export function useLogin({ onInputDirtyChange }: UseLoginOptions = {}): UseLogin
   });
 
   const { mutateAsync: login, isPending } = useLoginMutation();
+  const passwordFeedback = useCurrentPasswordFeedback(form, 'password', useCapsLock());
 
   // formState는 프록시라 렌더 중에 읽어야 변경을 구독한다. "이메일 저장" 체크박스는
   // 닫혀도 잃는 입력이 아니라 제외한다.
@@ -102,5 +106,6 @@ export function useLogin({ onInputDirtyChange }: UseLoginOptions = {}): UseLogin
     form,
     onSubmit,
     isPending,
+    passwordFeedback,
   };
 }

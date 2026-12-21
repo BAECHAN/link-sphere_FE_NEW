@@ -11,6 +11,13 @@
 
 ### Added
 
+- `auth` 비밀번호 칸에 한글이 섞이면 알리고 보내지 않으며 Caps Lock도 알림
+  <details><summary>배경·구현</summary>
+
+  로그인·현재 비밀번호·탈퇴 칸은 비었는지만 봐서, `qlalf…`를 치려다 `ㅂlalf…`처럼 한글이 섞이면 이유 없이 "틀린 비밀번호"가 되고 연속 5번이면 계정이 잠겼다. 새 비밀번호는 영문·숫자·특수문자만 받아 한글이 섞인 값은 틀린 값이므로, 이제 치는 즉시 "비밀번호에는 한글이나 이모지를 사용할 수 없어요. 영문 자판인지 확인해주세요."를 띄우고 제출해도 요청을 보내지 않는다(잠금 횟수도 늘지 않는다). 가입·재설정·변경의 비밀번호 확인 칸도 "일치하지 않아요" 대신 이 이유를 알린다. Caps Lock이 켜진 채로 치면 "Caps Lock이 켜져 있어요."를 회색으로 알리기만 하고 제출은 막지 않는다. 대문자가 맞는 비밀번호일 수 있어서다. 비밀번호 칸이 여럿인 폼에서는 마지막으로 친 칸에만 보이고, 칸을 벗어나도 남는다. 벗어날 때 지우면 로그인 버튼이 14px 움직여 버튼 아래쪽을 누른 클릭이 빗나갔다. 2026-09-28 전에 한글로 만든 비밀번호가 있다면 비밀번호 찾기로 새로 정해야 한다. (`entities/auth/config/auth.contract.ts`, `entities/auth/model/auth.schema.ts`, `entities/auth/utils/auth.util.ts`, `entities/auth/@x/account.ts`(신규), `entities/auth/hooks/useCapsLock.ts`(신규), `entities/auth/hooks/useCurrentPasswordFeedback.ts`(신규), `entities/auth/hooks/usePasswordFieldsFeedback.ts`, `entities/auth/ui/PasswordFieldNotice.tsx`(신규), `entities/auth/ui/PasswordConfirmMessage.tsx`, `entities/account/model/account.schema.ts`, `shared/config/texts.ts`, `docs/AUTH.md` §8-G, [PR #821](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/821))
+
+  </details>
+
 - `post` PC 헤더 검색에서 치는 동안 맞는 최근 검색어를 보여 주고 키보드 조작을 안내
   <details><summary>배경·구현</summary>
 

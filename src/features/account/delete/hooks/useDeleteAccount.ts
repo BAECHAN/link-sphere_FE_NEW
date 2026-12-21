@@ -2,6 +2,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { deleteAccountSchema, DeleteAccount } from '@/entities/account/model/account.schema';
 import { useDeleteAccountMutation } from '@/entities/account/api/account.queries';
+import { useCapsLock } from '@/entities/auth/hooks/useCapsLock';
+import { useCurrentPasswordFeedback } from '@/entities/auth/hooks/useCurrentPasswordFeedback';
 import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { TEXTS } from '@/shared/config/texts';
 
@@ -15,6 +17,7 @@ export function useDeleteAccount() {
   });
 
   const { mutate: deleteAccount, isPending } = useDeleteAccountMutation();
+  const passwordFeedback = useCurrentPasswordFeedback(form, 'password', useCapsLock());
   const { openConfirm } = useAlertDialog();
 
   // 비밀번호 재입력(신원 확인) + 확인 다이얼로그(오클릭 방지) 이중 방어 - 성공하면
@@ -30,5 +33,5 @@ export function useDeleteAccount() {
     });
   });
 
-  return { form, onSubmit, isPending };
+  return { form, onSubmit, isPending, passwordFeedback };
 }

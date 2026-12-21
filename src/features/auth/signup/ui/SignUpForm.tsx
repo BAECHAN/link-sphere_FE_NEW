@@ -16,6 +16,7 @@ import { useSignUp } from '@/features/auth/signup/hooks/useSignUp';
 import { useAvailabilityMessage } from '@/shared/hooks/useAvailabilityMessage';
 import { FormInput } from '@baechan/ui/elements/form/FormInput';
 import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
+import { PasswordFieldNotice } from '@/entities/auth/ui/PasswordFieldNotice';
 import { PasswordRequirementList } from '@/entities/auth/ui/PasswordRequirementList';
 import { PasswordConfirmMessage } from '@/entities/auth/ui/PasswordConfirmMessage';
 import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
@@ -121,7 +122,10 @@ export const SignUpForm = () => {
                   placeholder={TEXTS.placeholders.password}
                   {...passwordFeedback.passwordInputProps}
                   belowInput={
-                    <PasswordRequirementList {...passwordFeedback.requirementListProps} />
+                    <>
+                      <PasswordFieldNotice {...passwordFeedback.passwordNoticeProps} />
+                      <PasswordRequirementList {...passwordFeedback.requirementListProps} />
+                    </>
                   }
                 />
                 <FormInputPassword
@@ -131,7 +135,12 @@ export const SignUpForm = () => {
                   disabled={isPending}
                   placeholder={TEXTS.placeholders.confirmPassword}
                   {...passwordFeedback.confirmInputProps}
-                  belowInput={<PasswordConfirmMessage {...passwordFeedback.confirmMessageProps} />}
+                  belowInput={
+                    <>
+                      <PasswordFieldNotice {...passwordFeedback.confirmNoticeProps} />
+                      <PasswordConfirmMessage {...passwordFeedback.confirmMessageProps} />
+                    </>
+                  }
                 />
                 <Button className="w-full h-11" disabled={isSubmitDisabled}>
                   {showPending ? TEXTS.auth.signup.signingUp : TEXTS.auth.signup.signUp}

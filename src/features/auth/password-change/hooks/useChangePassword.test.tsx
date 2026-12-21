@@ -26,6 +26,49 @@ describe('useChangePassword', () => {
     useAuthStore.setState({ isAuthenticated: false });
   });
 
+  // 막힌 제출은 기다릴 신호가 없다. 고쳐서 다시 제출한 요청까지 받고 나서 요청이 그 하나뿐인지 본다
+  it('현재 비밀번호에 한글이 섞였으면 요청하지 않고, 고치면 요청한다', async () => {
+    const requestBodies: unknown[] = [];
+
+    server.use(
+      http.patch(url(API_ENDPOINTS.auth.changePassword), async ({ request }) => {
+        requestBodies.push(await request.json());
+
+        return HttpResponse.json(
+          {
+            status: 200,
+            message: 'ok',
+            data: { accessToken: 'new-token' },
+            timestamp: new Date().toISOString(),
+          },
+          { status: 200 }
+        );
+      })
+    );
+
+    const { result } = renderHook(() => useChangePassword(), { wrapper: Wrapper });
+
+    const submitWith = async (currentPassword: string) => {
+      act(() => {
+        result.current.form.setValue('currentPassword', currentPassword, { shouldDirty: true });
+        result.current.form.setValue('newPassword', 'newPassword1!', { shouldDirty: true });
+        result.current.form.setValue('confirmPassword', 'newPassword1!', { shouldDirty: true });
+      });
+
+      await act(async () => {
+        await result.current.onSubmit();
+      });
+    };
+
+    await submitWith('ㅐldPassword1!');
+    await submitWith('oldPassword1!');
+
+    await waitFor(() => expect(result.current.form.getValues('currentPassword')).toBe(''));
+    expect(requestBodies).toEqual([
+      { currentPassword: 'oldPassword1!', newPassword: 'newPassword1!' },
+    ]);
+  });
+
   it('제출하면 현재/새 비밀번호만 보내고(confirmPassword 제외) 성공 시 폼을 리셋한다', async () => {
     let requestBody: unknown;
 

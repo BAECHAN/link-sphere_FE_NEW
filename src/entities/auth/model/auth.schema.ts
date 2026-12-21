@@ -1,7 +1,7 @@
 import * as z from 'zod/mini';
 import { TEXTS } from '@/shared/config/texts';
 import { nicknameValidationSchema, emailValidationSchema } from '@/entities/account/@x/auth';
-import { PASSWORD_MAX_LENGTH } from '@/entities/auth/config/auth.contract';
+import { PASSWORD_ASCII_PATTERN, PASSWORD_MAX_LENGTH } from '@/entities/auth/config/auth.contract';
 import { PasswordUtil } from '@/entities/auth/utils/auth.util';
 
 // 서버(SignupRequest.password, docs/plans/2026-09-28-auth-hardening.md Phase 5)와 동일한
@@ -12,7 +12,7 @@ export const passwordValidationSchema = z
   .check(
     z.regex(/^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{8,}$/, TEXTS.validation.passwordRegex),
     z.maxLength(PASSWORD_MAX_LENGTH, TEXTS.validation.passwordMaxLength),
-    z.regex(/^[\x20-\x7E]*$/, TEXTS.validation.passwordAsciiOnly)
+    z.regex(PASSWORD_ASCII_PATTERN, TEXTS.validation.passwordAsciiOnly)
   );
 
 // 새로 정하는 비밀번호만 쉬운 것을 막는다. passwordValidationSchema에 넣지 않은 이유는 그 스키마가 BE 스펙의 길이·조합
@@ -25,7 +25,14 @@ const newPasswordNotWeak = (email?: string) =>
 
 // 로그인 비밀번호는 회원가입 강도 규칙을 재검증하지 않는다 - 이미 가입된 계정의 비밀번호가
 // 그 사이 규칙이 바뀌어 더 이상 매칭 안 될 수 있고, 어차피 맞는지 틀린지는 서버가 판단한다.
-const loginPasswordSchema = z.string().check(z.minLength(1, TEXTS.validation.passwordRequired));
+// 한글·이모지만 예외로 막는다 - 지금 규칙으로는 틀린 값이라, 보내면 이유 없이 실패하고 잠금 횟수가 는다. 2026-09-28 전에
+// 한글로 만든 비밀번호는 비밀번호 찾기로 새로 정해야 한다(docs/AUTH.md §8-G).
+const loginPasswordSchema = z
+  .string()
+  .check(
+    z.minLength(1, TEXTS.validation.passwordRequired),
+    z.regex(PASSWORD_ASCII_PATTERN, TEXTS.validation.passwordAsciiOnly)
+  );
 
 // ==================== 1. Domain Model Schema ====================
 

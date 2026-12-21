@@ -188,6 +188,7 @@ export const TEXTS = {
         special: '특수문자',
       },
       confirmMatch: '비밀번호가 일치해요.',
+      capsLockOn: 'Caps Lock이 켜져 있어요.',
     },
   },
   nav: {
@@ -496,7 +497,8 @@ export const TEXTS = {
     passwordRequired: '비밀번호를 입력해주세요.',
     passwordRegex: '비밀번호는 8자 이상, 영문, 숫자, 특수문자 조합으로 입력해주세요.',
     passwordMaxLength: '비밀번호는 64자 이하로 입력해주세요.',
-    passwordAsciiOnly: '비밀번호에는 한글이나 이모지를 사용할 수 없어요.',
+    passwordAsciiOnly:
+      '비밀번호에는 한글이나 이모지를 사용할 수 없어요. 영문 자판인지 확인해주세요.',
     passwordWeak: '추측하기 쉬운 비밀번호예요. 연속된 글자, 이메일, 흔한 단어는 피해주세요.',
     passwordMismatch: '비밀번호가 일치하지 않아요.',
     tokenRequired: '유효하지 않은 링크예요. 다시 요청해주세요.',

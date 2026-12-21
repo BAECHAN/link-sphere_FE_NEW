@@ -35,3 +35,7 @@ export const Mismatch: Story = {
 export const Required: Story = {
   args: { status: 'required' },
 };
+
+export const NonAscii: Story = {
+  args: { status: 'nonAscii' },
+};

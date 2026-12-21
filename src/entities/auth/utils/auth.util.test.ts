@@ -194,6 +194,14 @@ describe('PasswordUtil.resolveConfirmStatus', () => {
     ['제출 후 다시 입력', { ...base, confirm: 'A', isSubmitted: true }, 'mismatch'],
     ['비밀번호보다 확인 칸을 먼저 입력', { ...base, password: '', confirm: 'abc' }, 'none'],
     ['자동완성이 두 칸을 채움(포커스 없음)', { ...base, confirm: PW, isFocused: false }, 'match'],
+    ['한글은 아직 짧아도 바로 알림', { ...base, confirm: 'ㅁ' }, 'nonAscii'],
+    ['한글은 불일치보다 먼저', { ...base, confirm: 'ㅁbcdef1!', isLatched: true }, 'nonAscii'],
+    [
+      '두 칸에 같은 한글을 쳐도 일치가 아님',
+      { ...base, password: 'ㅁbcdef1!', confirm: 'ㅁbcdef1!' },
+      'nonAscii',
+    ],
+    ['비밀번호 칸이 비어도 한글은 알림', { ...base, password: '', confirm: 'ㅁ' }, 'nonAscii'],
   ] as const)('%s', (_, input, expected) => {
     expect(PasswordUtil.resolveConfirmStatus(input)).toBe(expected);
   });

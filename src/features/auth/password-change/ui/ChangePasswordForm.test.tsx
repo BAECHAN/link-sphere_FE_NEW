@@ -34,4 +34,41 @@ describe('ChangePasswordForm', () => {
 
     expect(screen.getByText(TEXTS.auth.password.confirmMatch)).toBeInTheDocument();
   });
+
+  it.each([
+    ['현재 비밀번호', TEXTS.labels.currentPassword],
+    ['새 비밀번호', TEXTS.labels.newPassword],
+    ['비밀번호 확인', TEXTS.labels.confirmPassword],
+  ])('%s 칸에 한글과 Caps Lock 안내가 뜬다', async (_, label) => {
+    const user = userEvent.setup();
+
+    renderWithProviders(<ChangePasswordForm />);
+
+    const input = screen.getByLabelText(`${label}*`);
+
+    await user.type(input, 'ㅂ');
+    expect(input).toHaveAccessibleDescription(
+      expect.stringContaining(TEXTS.validation.passwordAsciiOnly)
+    );
+
+    await user.clear(input);
+    await user.keyboard('{CapsLock}Q');
+    expect(screen.getByText(TEXTS.auth.password.capsLockOn)).toBeInTheDocument();
+  });
+
+  it('현재 비밀번호와 새 비밀번호를 모두 Caps Lock을 켠 채로 쳐도 안내는 하나만 보인다', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(<ChangePasswordForm />);
+
+    await user.click(screen.getByLabelText(`${TEXTS.labels.currentPassword}*`));
+    await user.keyboard('{CapsLock}Q');
+    await user.click(screen.getByLabelText(`${TEXTS.labels.newPassword}*`));
+    await user.keyboard('Q');
+
+    expect(screen.getAllByText(TEXTS.auth.password.capsLockOn)).toHaveLength(1);
+    expect(
+      screen.getByLabelText(`${TEXTS.labels.currentPassword}*`)
+    ).not.toHaveAccessibleDescription();
+  });
 });

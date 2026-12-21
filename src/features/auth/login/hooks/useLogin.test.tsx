@@ -286,6 +286,31 @@ describe('useLogin', () => {
       expect(LocalStorageUtil.getItem<string>(SAVED_KEY)).toBe('user@example.com');
     });
 
+    // 새 비밀번호는 한글을 받지 않는다. 보내면 이유 없이 실패하고 잠금 횟수만 는다
+    it('비밀번호에 한글이 섞였으면 요청을 보내지 않는다', async () => {
+      const onRequest = vi.fn();
+
+      server.use(
+        http.post('/auth/login', () => {
+          onRequest();
+
+          return MockEnvelopeUtil.json(mockLoginResponse);
+        })
+      );
+      const { result } = renderLogin();
+
+      act(() => {
+        result.current.login.form.setValue('email', 'user@example.com');
+        result.current.login.form.setValue('password', 'ㅂlalfqjsgh1!');
+      });
+
+      await act(async () => {
+        await result.current.login.form.handleSubmit(result.current.login.onSubmit)();
+      });
+
+      expect(onRequest).not.toHaveBeenCalled();
+    });
+
     it('로그인에 실패하면 처리되지 않은 rejection 없이 끝나고 이메일을 저장하거나 지우지 않는다', async () => {
       LocalStorageUtil.setItem(SAVED_KEY, 'old@example.com');
       server.use(

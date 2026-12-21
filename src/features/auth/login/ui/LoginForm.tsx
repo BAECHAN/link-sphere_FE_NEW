@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@baechan/ui/atoms/button';
 import { FormProvider } from 'react-hook-form';
+import { PasswordFieldNotice } from '@/entities/auth/ui/PasswordFieldNotice';
 import { useLogin } from '@/features/auth/login/hooks/useLogin';
 import { FormInput } from '@baechan/ui/elements/form/FormInput';
 import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
@@ -20,7 +21,7 @@ interface LoginFormProps {
  * 페이지 chrome(Card/센터링)은 LoginPage가, 모달 chrome은 LoginDialog가 담당한다.
  */
 export const LoginForm = ({ onInputDirtyChange }: LoginFormProps = {}) => {
-  const { form, onSubmit, isPending } = useLogin({ onInputDirtyChange });
+  const { form, onSubmit, isPending, passwordFeedback } = useLogin({ onInputDirtyChange });
   const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
 
   return (
@@ -44,6 +45,8 @@ export const LoginForm = ({ onInputDirtyChange }: LoginFormProps = {}) => {
           label={TEXTS.labels.password}
           required
           disabled={isPending}
+          {...passwordFeedback.inputProps}
+          belowInput={<PasswordFieldNotice {...passwordFeedback.noticeProps} />}
         />
         <div className="flex items-center justify-between">
           <FormCheckbox name="saveEmail" label={TEXTS.ariaLabels.saveEmail} disabled={isPending} />
