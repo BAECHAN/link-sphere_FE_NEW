@@ -322,7 +322,7 @@ flowchart TB
 | member      | —                        | MemberService                           | Repository만 사용                                                                                                                   |
 | upload      | ImageUploadController    | ImageUploadService                      | 이미지 업로드(격리 S3에서 검사한 뒤 공개)                                                                                           |
 | infra/fcm   | FcmTokenController       | FcmTokenService, FcmNotificationService | FCM 토큰 등록/해제, 댓글·답글 알림 발송. `domain/`이 아니라 `infra/`에 위치                                                         |
-| infra/mail  | —                        | MailService                             | AWS SES로 비밀번호 재설정·이메일 인증 메일 발송(BE `docs/DEPLOY.md` §9). 컨트롤러 없음, AuthController에서 호출                     |
+| infra/mail  | —                        | MailClient                              | AWS SES로 비밀번호 재설정·이메일 인증 메일 발송(BE `docs/DEPLOY.md` §9). 컨트롤러 없음, AuthController에서 호출                     |
 | feed        | —                        | FeedCrawlService                        | 컨트롤러 없음 — EventBridge cron(4일 1회)가 직접 호출. RSS 피드를 봇 계정 명의로 게시글 등록, 상세는 BE 저장소 `docs/DEPLOY.md` 8장 |
 
 ### BE 스택·설정 요약

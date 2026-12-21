@@ -9,7 +9,7 @@
 > **읽고 나면**: 요청 하나가 어떤 서비스를 거치는지 설명할 수 있고, 어떤 용어를 만나도 뜻과 우리가 쓰는 자리, 더 볼 문서를
 > 바로 찾을 수 있다.
 >
-> **마지막 검토**: 2026-12-21 (FCM 항목에서 BE도 FID로 보내게 된 것만 고침). 같은 날 앞서 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
+> **마지막 검토**: 2026-12-21 (Gemini·SES 항목의 BE 클래스 이름만 고침). 같은 날 앞서 (FCM 항목에서 BE도 FID로 보내게 된 것만 고침). 같은 날 앞서 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
 
 코드 용어(FSD, 3-Layer API 등)는 [`ONBOARDING.md` §7](./ONBOARDING.md#7-공통-용어)을, 한 기능에만 나오는 말은 그 기능 문서 끝의
 "용어 사전"을 본다.
@@ -418,7 +418,7 @@ flowchart TD
 **글을 읽고 요약·태그를 달아 주는 Google의 AI다.** 프로젝트가 쓰는 유일한 AI 제공자다.
 
 - **무엇인가**: [Gemini API 임베딩 문서](https://aistudio.google.com/docs/embeddings)는 콘텐츠의 임베딩을 생성하는 모델을 제공하며, 이를 의미 기반 검색·분류·클러스터링에 쓴다고 설명한다.
-- **우리는**: BE `GeminiService.kt`가 REST로 직접 호출한다. `generateContent`로 요약·태그를, `embedContent`로 임베딩을 만든다. 모델 이름은 그 파일이 정본이다. FE의 `history.yml`도 커밋 이력을 정리할 때 Gemini를 쓴다.
+- **우리는**: BE `GeminiClient.kt`가 REST로 직접 호출한다. `generateContent`로 요약·태그를, `embedContent`로 임베딩을 만든다. 모델 이름은 그 파일이 정본이다. FE의 `history.yml`도 커밋 이력을 정리할 때 Gemini를 쓴다.
 - **없으면**: 새 글의 AI 요약·태그·의미 검색이 멈춘다.
 - **알아 둘 것**: [공식 문서](https://aistudio.google.com/docs)는 2026년 6월 기준 Interactions API가 기본 인터페이스이고 generateContent API는 _"레거시로 간주된다"_ (번역)고 쓴다. 지원은 계속되고 종료 날짜는 적혀 있지 않다(2026-11-07 확인).
 - **정본**: [BE AI-ASYNC-PROCESSING](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/AI-ASYNC-PROCESSING.md)
@@ -457,7 +457,7 @@ flowchart TD
 **우리 도메인 이름으로 메일을 보내는 AWS 서비스다.**
 
 - **무엇인가**: [AWS 문서](https://docs.aws.amazon.com/ses/latest/dg/Welcome.html)는 _"사용자 자신의 이메일 주소와 도메인으로 이메일을 보내고 받을 수 있게 해 주는, 쉽고 비용 효율적인 이메일 플랫폼"_ (번역)이라고 쓴다.
-- **우리는**: BE `MailService`가 비밀번호 재설정과 이메일 인증 메일을 `noreply@linksphere.click`으로 보낸다.
+- **우리는**: BE `MailClient`가 비밀번호 재설정과 이메일 인증 메일을 `noreply@linksphere.click`으로 보낸다.
 - **없으면**: 비밀번호를 찾을 수 없고 이메일 인증을 끝낼 수 없다.
 - **정본**: [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 9장
 
