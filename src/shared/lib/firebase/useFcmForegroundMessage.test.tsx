@@ -84,4 +84,19 @@ describe('useFcmForegroundMessage', () => {
       expect(result.current.hash).toBe('');
     });
   });
+
+  it('제목과 내용이 data에만 있어도 토스트에 보여 준다', async () => {
+    renderHook(() => useHookWithLocation(), { wrapper: Wrapper });
+
+    await waitFor(() => expect(capturedHandler).toBeDefined());
+
+    capturedHandler?.({
+      data: { title: '새로운 댓글', body: '새 댓글이 달렸어요.', postId: 'post-1' },
+    });
+
+    expect(toast).toHaveBeenCalledWith(
+      '새로운 댓글',
+      expect.objectContaining({ description: '새 댓글이 달렸어요.' })
+    );
+  });
 });

@@ -33,8 +33,10 @@ export function useFcmForegroundMessage() {
       }
 
       unsubscribe = onMessage(messaging, (payload) => {
-        const title = payload.notification?.title ?? TEXTS.notification.defaultTitle;
-        const body = payload.notification?.body ?? '';
+        // 서비스 워커(public/firebase-messaging-sw.js)와 같은 순서로 읽는다
+        const title =
+          payload.data?.title ?? payload.notification?.title ?? TEXTS.notification.defaultTitle;
+        const body = payload.data?.body ?? payload.notification?.body ?? '';
         const postId = payload.data?.postId;
         const commentId = payload.data?.commentId;
         // "내 댓글"에서 들어올 때와 같은 해시(CommentList의 해시 스크롤·강조)를 붙여 그 댓글로 보낸다

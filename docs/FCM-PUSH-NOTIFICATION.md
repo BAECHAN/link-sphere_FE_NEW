@@ -7,7 +7,7 @@
 > **읽고 나면**: 토큰 등록/해제부터 알림 클릭 시 딥링크까지 전체 경로를 이해하고,
 > 새 알림 타입을 추가하거나 배포 관련 문제를 진단할 수 있다.
 >
-> **마지막 검토**: 2026-12-21 (FID 이전에 닿는 §5·§9·§11·§12와, §5의 BE 인증 방식·발송 실패 로그·BE 설정만. 전체 검토는
+> **마지막 검토**: 2026-12-21 (알림이 두 개 뜨는 문제를 고치며 닿은 §3·§5·§6·§8·§9·§11.3, FID 이전에 닿는 §5·§9·§11·§12와, §5의 BE 인증 방식·발송 실패 로그·BE 설정만. 전체 검토는
 > 2026-10-27)
 
 댓글·답글 작성 시 포스트 작성자 또는 원댓글 작성자에게 FCM(Firebase Cloud
@@ -98,7 +98,7 @@ React 훅·Service Worker의 기본 개념(탭이 닫혀도 백그라운드에�
   있다). 같이 적혀 있던 `vite-plugin-compression`은 2026-10-14 제거했다(§10.1)
 
 **구현·검증 과정에서 쓴 도구**: Vitest — 포그라운드 "보러가기" 클릭 이동 경로
-(`useFcmForegroundMessage.test.tsx`)와 토큰 등록 시 권한을 묻는지/묻지 않는지(`fcm.test.ts`,
+(`useFcmForegroundMessage.test.tsx`), 서비스 워커가 띄우는 알림과 클릭(`firebase-sw.test.ts`), 토큰 등록 시 권한을 묻는지/묻지 않는지(`fcm.test.ts`,
 `useAuth.test.tsx`, `auth.queries.test.ts`). 발송 경로 자체는 자동화 테스트가 없다 — §9 참고.
 
 ## 4. 왜 만들었나
@@ -367,8 +367,10 @@ export function useFcmForegroundMessage() {
       }
 
       unsubscribe = onMessage(messaging, (payload) => {
-        const title = payload.notification?.title ?? TEXTS.notification.defaultTitle;
-        const body = payload.notification?.body ?? '';
+        // 서비스 워커(public/firebase-messaging-sw.js)와 같은 순서로 읽는다
+        const title =
+          payload.data?.title ?? payload.notification?.title ?? TEXTS.notification.defaultTitle;
+        const body = payload.data?.body ?? payload.notification?.body ?? '';
         const postId = payload.data?.postId;
         const commentId = payload.data?.commentId;
         // "내 댓글"에서 들어올 때와 같은 해시(CommentList의 해시 스크롤·강조)를 붙여 그 댓글로 보낸다
@@ -475,16 +477,19 @@ const messaging = hasConfig ? firebase.messaging() : null;
 // 설정이 없으면 messaging이 null - 옵셔널 체이닝이 없으면 SW 스크립트가 여기서 죽어
 // 아래 notificationclick 리스너도 등록되지 않는다
 messaging?.onBackgroundMessage((payload) => {
-  const { title, body } = payload.notification ?? {};
   const data = payload.data ?? {};
 
-  self.registration.showNotification(title ?? '새로운 알림', {
-    body: body ?? '',
-    icon: '/favicons/android-chrome-192x192.png',
-    badge: '/favicons/favicon-32x32.png',
-    data: data,
-    tag: data.type ?? 'notification',
-  });
+  // Promise를 돌려줘야 SDK가 알림이 뜰 때까지 기다린다
+  return self.registration.showNotification(
+    data.title ?? payload.notification?.title ?? '새로운 알림',
+    {
+      body: data.body ?? payload.notification?.body ?? '',
+      icon: '/favicons/android-chrome-192x192.png',
+      badge: '/favicons/favicon-32x32.png',
+      data: data,
+      tag: data.commentId ?? data.type ?? 'notification', // 댓글마다 알림이 하나씩 남는다
+    }
+  );
 });
 
 // 알림 클릭 → 해당 포스트 페이지의 그 댓글 위치로 이동
@@ -627,11 +632,12 @@ FCM 메시지의 `data` 페이로드는 이 기능 전체를 관통하는 계약
 `FcmNotificationService`의 `mapOf(...)`에 흩어져 등장하지만 한 곳에 정리된 적이
 없었다.
 
-| 필드        | 값                     | 만드는 곳                    | 쓰는 곳                                                              |
-| ----------- | ---------------------- | ---------------------------- | -------------------------------------------------------------------- |
-| `type`      | `'COMMENT' \| 'REPLY'` | `FcmNotificationService`(BE) | FE 앱은 안 씀. SW가 알림 `tag`로 써서 같은 타입 알림은 서로 대체된다 |
-| `postId`    | 게시글 UUID 문자열     | 〃                           | FE `onMessage`/SW `notificationclick` — `/post/{postId}` 딥링크      |
-| `commentId` | 댓글 UUID 문자열       | 〃                           | 딥링크 해시 `#comment-{commentId}`(2026-10-02~)                      |
+| 필드           | 값                     | 만드는 곳                        | 쓰는 곳                                                                                                      |
+| -------------- | ---------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `type`         | `'COMMENT' \| 'REPLY'` | `FcmNotificationService`(BE)     | FE 앱은 안 씀. SW는 `commentId`가 없을 때만 알림 `tag`로 쓴다                                                |
+| `postId`       | 게시글 UUID 문자열     | 〃                               | FE `onMessage`/SW `notificationclick` — `/post/{postId}` 딥링크                                              |
+| `commentId`    | 댓글 UUID 문자열       | 〃                               | 딥링크 해시 `#comment-{commentId}`(2026-10-02~), SW의 알림 `tag`(2026-12-21~, 댓글마다 알림이 하나씩 남는다) |
+| `title`·`body` | 알림 제목·내용         | 아직 없음(BE가 옮길 예정, §11.3) | FE `onMessage`/SW — `notification`의 것보다 먼저 읽는다                                                      |
 
 FE 쪽에서 토큰 등록에 필요한 상태는 `useAuthStore`(Zustand)의 `accessToken`
 필드 하나뿐이다 — `getAccessTokenFromStore()`(`fcm.ts`)가 React 렌더 사이클과
@@ -660,14 +666,14 @@ FE 쪽에서 토큰 등록에 필요한 상태는 `useAuthStore`(Zustand)의 `ac
 
 ### 자주 하는 수정
 
-| 하고 싶은 것                         | 방법                                                                                                                                                                                                                                                                                                                                                  |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 새 알림 타입 추가(예: 좋아요 알림)   | BE `FcmNotificationService`에 `send*Notification` 함수 추가 + `data.type` 값 추가, FE 앱은 `type`을 안 쓰므로 기본적으로 손댈 곳 없음(딥링크만 되면 됨, SW는 `type`을 알림 `tag`로만 씀 — 새 타입은 기존 타입 알림을 대체하지 않는다). 새 본문에도 닉네임·컨텐츠 내용을 넣지 않는다(§5 "왜 이렇게 바뀌었나")                                          |
-| 알림 클릭 시 이동 경로 변경          | FE `useFcmForegroundMessage.ts`(포그라운드)와 `public/firebase-messaging-sw.js`의 `notificationclick`(백그라운드) **둘 다** 고쳐야 한다 — 한쪽만 고치면 포그라운드/백그라운드 동작이 갈린다                                                                                                                                                           |
-| 알림 문구 변경                       | `TEXTS.notification.*`(`shared/config/texts.ts`), BE의 `title`/`body` 리터럴(`FcmNotificationService.kt`)                                                                                                                                                                                                                                             |
-| 세션 바인딩 기준(family_id) 조정     | BE `FcmTokenRepository.deleteStaleTokensForUser`의 EXISTS 서브쿼리 조건                                                                                                                                                                                                                                                                               |
-| 새 로그인 이벤트에도 FCM 재등록 추가 | FE에서 그 이벤트의 성공 콜백에 추가한다. 로그인 직후처럼 알림 권한을 물어도 되는 시점이면 묻는 `void requestAndRegisterFcmToken()`(선례: 로그인), 그 외에는 묻지 않는 `void reregisterFcmTokenIfGranted()`(선례: 비밀번호 변경·세션 복원)                                                                                                             |
-| VAPID 키 로테이션                    | Firebase Console에서 재발급 → `VITE_FIREBASE_VAPID_KEY` GitHub Secret·로컬 `.env` 갱신 → 재배포(Secret만 바꾸면 `deploy.yml`이 돌지 않으므로 `gh workflow run "Frontend Deploy (S3 + CloudFront)" --ref main`) → 운영에서 알림 등록 확인. 키 교체 순서는 새 값 반영 → 재배포 → 운영 확인 → 옛 값 삭제다(공통 지침 "안전·권한", 어긋났던 사례는 §10.7) |
+| 하고 싶은 것                         | 방법                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 새 알림 타입 추가(예: 좋아요 알림)   | BE `FcmNotificationService`에 `send*Notification` 함수 추가 + `data.type` 값 추가, FE 앱은 `type`을 안 쓰므로 기본적으로 손댈 곳 없음(딥링크만 되면 됨, SW는 `commentId`를, 없으면 `type`을 알림 `tag`로 쓴다 — `commentId` 없는 새 타입은 같은 타입끼리 소리 없이 대체되고, `commentId`를 실으면(예: 댓글 좋아요) 그 댓글의 기존 알림을 대체하니 `tag`를 따로 정한다). 새 본문에도 닉네임·컨텐츠 내용을 넣지 않는다(§5 "왜 이렇게 바뀌었나") |
+| 알림 클릭 시 이동 경로 변경          | FE `useFcmForegroundMessage.ts`(포그라운드)와 `public/firebase-messaging-sw.js`의 `notificationclick`(백그라운드) **둘 다** 고쳐야 한다 — 한쪽만 고치면 포그라운드/백그라운드 동작이 갈린다                                                                                                                                                                                                                                                   |
+| 알림 문구 변경                       | `TEXTS.notification.*`(`shared/config/texts.ts`), BE의 `title`/`body` 리터럴(`FcmNotificationService.kt`)                                                                                                                                                                                                                                                                                                                                     |
+| 세션 바인딩 기준(family_id) 조정     | BE `FcmTokenRepository.deleteStaleTokensForUser`의 EXISTS 서브쿼리 조건                                                                                                                                                                                                                                                                                                                                                                       |
+| 새 로그인 이벤트에도 FCM 재등록 추가 | FE에서 그 이벤트의 성공 콜백에 추가한다. 로그인 직후처럼 알림 권한을 물어도 되는 시점이면 묻는 `void requestAndRegisterFcmToken()`(선례: 로그인), 그 외에는 묻지 않는 `void reregisterFcmTokenIfGranted()`(선례: 비밀번호 변경·세션 복원)                                                                                                                                                                                                     |
+| VAPID 키 로테이션                    | Firebase Console에서 재발급 → `VITE_FIREBASE_VAPID_KEY` GitHub Secret·로컬 `.env` 갱신 → 재배포(Secret만 바꾸면 `deploy.yml`이 돌지 않으므로 `gh workflow run "Frontend Deploy (S3 + CloudFront)" --ref main`) → 운영에서 알림 등록 확인. 키 교체 순서는 새 값 반영 → 재배포 → 운영 확인 → 옛 값 삭제다(공통 지침 "안전·권한", 어긋났던 사례는 §10.7)                                                                                         |
 
 ## 9. 검증 결과
 
@@ -683,7 +689,9 @@ FE 쪽에서 토큰 등록에 필요한 상태는 `useAuthStore`(Zustand)의 `ac
 FE 테스트:
 
 - `useFcmForegroundMessage.test.tsx`(#297) — 포그라운드 "보러가기" 클릭 이동 경로를 `commentId` 유무
-  두 케이스로 검증한다.
+  두 케이스로 검증한다. 2026-12-21부터는 제목·내용이 `data`에만 있어도 토스트에 나오는지도 본다.
+- `firebase-sw.test.ts` — 서비스 워커를 가짜 전역으로 실행해, 제목·내용을 `data`에서 먼저 읽는지, 댓글마다 알림이 따로 남는지,
+  알림이 뜰 때까지 워커가 기다리는지, 누르면 그 댓글로 가는지 본다.
 - `fcm.test.ts`(#418) — `reregisterFcmTokenIfGranted`가 권한 미결정·거부·`Notification` 없는 브라우저에서는
   묻지도 등록하지도 않고, 허용한 기기만 묻지 않고 재등록하는지, 로그인 경로(`requestAndRegisterFcmToken`)는
   여전히 권한을 묻는지 본다. 2026-12-21부터는 FID가 바뀌면 새 값도 올리는지, 로그아웃한 뒤에는 올리지 않는지, 서버 등록·해제
@@ -850,7 +858,11 @@ onSuccess: (data) => {
 알림이 닫히기만 하고 앱이 열리지 않는 구조다. SDK의 클릭 처리기가 먼저 실행돼 우리 `notificationclick`으로 넘기지 않는데, BE는
 SDK가 열 링크를 보내지 않기 때문이다(`@firebase/messaging` 0.13.3 `index.sw.cjs`의 `onNotificationClick`, 클릭은 코드로만 확인).
 우리가 띄운 쪽은 그 댓글로 이동한다. 2026-12-21 FID 이전을 실제 Chrome에서 확인하다 발견했고, 두 개가 뜨는 것은 워커 11.0.0에서도
-12.19.0에서도 같았다. 아직 고치지 않았다.
+12.19.0에서도 같았다.
+
+고치는 중이다. BE가 제목·내용을 `data`에 담고 `notification`을 빼면 우리가 띄우는 하나만 남는다. FE는 `data`를 먼저 읽고 없으면
+`notification`을 읽게 먼저 바꿨고(#825), BE가 바뀔 때까지는 두 개가 뜬다. 계획은
+[`2026-12-21-duplicate-system-notification.md`](./plans/2026-12-21-duplicate-system-notification.md)에 있다.
 
 ## 12. 용어 사전
 
