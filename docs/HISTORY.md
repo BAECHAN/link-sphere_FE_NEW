@@ -1,3 +1,7 @@
+### 2026-12-21 (FE)
+- 시스템 알림 로직 개선 및 데이터 바인딩 최적화
+  - 댓글별 개별 알림 발송 로직 적용 및 데이터 소스 연동 최적화 ([#825](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/825))
+
 ### 2026-12-21 (BE)
 - @Service와 @Component의 명명 규칙을 표준화하고, 잘못 적용된 빈(Bean) 설정을 수정하여 코드 일관성 및 의존성 주입 구조 개선 ([#317](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/317))
 
