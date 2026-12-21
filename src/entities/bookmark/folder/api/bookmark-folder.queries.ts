@@ -333,7 +333,7 @@ export const useSetBookmarkFolderPinMutation = (folderId: string) => {
         bookmarkFolderKeys.list
       );
 
-      // 이미 고정이면 처음 시각을 유지한다 — 서버(setFolderPinned)와 같아야 고정 묶음 순서가 흔들리지 않는다
+      // 이미 고정이면 처음 시각을 유지한다 — 서버(setBookmarkFolderPinned)와 같아야 고정 묶음 순서가 흔들리지 않는다
       patchFolderPinnedAt(queryClient, folderId, (pinnedAt) =>
         nextPinned ? (pinnedAt ?? dayjs().format()) : null
       );

@@ -31,7 +31,7 @@ export const SERVER_ERROR_CODE = {
   // URL 코드 분리 이전 BE가 보내던 코드 - 배포 순서가 어긋난 경우에 대비해 같은 안내로 받는다
   INVALID_INPUT: 'INVALID_INPUT',
   FOLDER_NOT_FOUND: 'FOLDER_NOT_FOUND',
-  // 같은 회원에게 같은 이름의 폴더가 이미 있음(BE DuplicateFolderNameException, 409)
+  // 같은 회원에게 같은 이름의 폴더가 이미 있음(BE DuplicateBookmarkFolderNameException, 409)
   DUPLICATE_FOLDER_NAME: 'DUPLICATE_FOLDER_NAME',
   // 회원당 북마크 저장 한도(10,000개)에 닿음 - 북마크 저장·폴더 담기·북마크와 함께 글 등록(BE BookmarkLimitExceededException, 409)
   BOOKMARK_LIMIT_EXCEEDED: 'BOOKMARK_LIMIT_EXCEEDED',
