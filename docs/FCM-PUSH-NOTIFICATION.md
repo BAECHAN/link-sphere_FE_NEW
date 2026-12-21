@@ -7,7 +7,8 @@
 > **읽고 나면**: 토큰 등록/해제부터 알림 클릭 시 딥링크까지 전체 경로를 이해하고,
 > 새 알림 타입을 추가하거나 배포 관련 문제를 진단할 수 있다.
 >
-> **마지막 검토**: 2026-12-21 (FID 이전에 닿는 §5·§9·§11·§12만. 전체 검토는 2026-10-27)
+> **마지막 검토**: 2026-12-21 (FID 이전에 닿는 §5·§9·§11·§12와, §5의 BE 인증 방식·발송 실패 로그·BE 설정만. 전체 검토는
+> 2026-10-27)
 
 댓글·답글 작성 시 포스트 작성자 또는 원댓글 작성자에게 FCM(Firebase Cloud
 Messaging) 푸시 알림을 전송하는 기능의 전체 구현 내역과 운영 중 마주친 삽질
@@ -518,7 +519,8 @@ BE는 별도 git 저장소(`link-sphere_BE_NEW`)라 아래 스니펫은 **작성
 ```
 src/main/kotlin/com/example/linksphere/
 ├── infra/fcm/
-│   ├── FcmConfig.kt              # Firebase Admin SDK 초기화
+│   ├── FcmConfig.kt              # Firebase Admin SDK 초기화(운영은 키 없이, 로컬은 키 파일로 인증)
+│   ├── AwsWorkloadIdentity.kt    # AWS 역할의 신분으로 Google에 인증
 │   ├── FcmService.kt             # sendToUser() - stale 토큰 정리 + 실제 FCM 발송
 │   ├── FcmNotificationService.kt # 알림 타입별 메시지 조립(닉네임·본문 없는 일반 문구)
 │   ├── FcmTokenController.kt     # POST /fcm/token, POST /fcm/token/deletion
@@ -535,8 +537,11 @@ src/main/kotlin/com/example/linksphere/
 > `global/common/SecurityUtils.kt`(BE 인증 개편의 일부)와도 맞물려 있다 - FCM
 > 전용 코드는 아니지만 `getSessionFamilyId()`를 통해 이 기능이 의존한다.
 
-Firebase Admin SDK 초기화(`FcmConfig.kt`)는 서비스 계정 키 파일이 없으면(로컬
-개발 등) 경고만 남기고 조용히 skip한다. `fcm_tokens` 테이블은 `token`에 `UNIQUE`
+Firebase Admin SDK 초기화(`FcmConfig.kt`)는 환경에 따라 인증 방식을 고른다. 운영은 서비스
+계정 키 없이 Lambda가 가진 AWS 역할의 신분으로 Google에 인증한다(2026-12-21부터, BE #304).
+로컬은 키 파일을 읽고, 파일이 없으면 경고만 남기고 알림을 끈다.
+
+`fcm_tokens` 테이블은 `token`에 `UNIQUE`
 제약을 걸어 중복 저장을 DB 레벨에서 막고, `platform`(`WEB`/`ANDROID`/`IOS`
 고려 설계, 현재는 `WEB`만 사용)과 `session_family_id`(nullable, §6 상태 모델)를
 갖는다.
@@ -547,7 +552,9 @@ DO UPDATE`로 upsert한다 - 같은 토큰이 이미 있으면(기기 재사용�
 `deleteStaleTokensForUser`로 그 유저의 죽은 회전 계열에 묶인 토큰(레거시 NULL
 포함)을 지우고, 남은 토큰만 `MulticastMessage`로 동시 발송한다(최대 500개,
 멀티 디바이스). 응답 중 `UNREGISTERED`/`INVALID_ARGUMENT` 에러(만료된 토큰)는
-그 후에도 자동으로 DB에서 삭제한다.
+그 후에도 자동으로 DB에서 삭제한다. 그 밖의 이유로 실패하면(예: Google이 인증을 거절)
+토큰은 두고 `[FCM] Send failed for a reason other than an invalid token` 경고 로그에 이유를
+남긴다.
 
 알림을 보내지 않는 경우:
 
@@ -577,9 +584,15 @@ DO UPDATE`로 upsert한다 - 같은 토큰이 이미 있으면(기기 재사용�
 GitHub Actions에서는 `secrets.*`로 주입한다(`.github/workflows/deploy.yml` 참고). 하나라도 비면 배포가 빌드 전에 멈춘다
 ([DEPLOY.md](./DEPLOY.md) "빌드에 넣는 환경 변수").
 
-**BE 환경변수/설정** — `application.yml`의 `firebase.service-account-key-path:
-classpath:firebase-service-account.json`. 키 파일은 Firebase Console > 프로젝트
-설정 > 서비스 계정 > 새 비공개 키 생성에서 발급받고 `.gitignore`에 추가한다.
+**BE 환경변수/설정** — 운영과 로컬이 다르다.
+
+- **운영**: 환경변수 `FIREBASE_PROJECT_ID`, `FIREBASE_WORKLOAD_IDENTITY_AUDIENCE`,
+  `FIREBASE_WORKLOAD_IDENTITY_SERVICE_ACCOUNT_EMAIL`을 비공개 저장소 `link-sphere-infra`의 코드에
+  적는다. 비밀이 아닌 식별자다. 동작과 Google 쪽 등록 명령은
+  [BE `docs/DEPLOY.md` 4-2](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md)가 정본이다.
+- **로컬**: `application.yml`의 `firebase.service-account-key-path:
+classpath:firebase-service-account.json`. 키 파일은 Firebase Console > 프로젝트 설정 > 서비스 계정 >
+  새 비공개 키 생성에서 발급받는다. BE `.gitignore`에 있어 커밋되지 않고, 배포하는 JAR에도 담기지 않는다.
 
 **Service Worker S3 배포 설정** — 반드시 지켜야 하는 조건이 있다(왜 필요한지는
 §10.1·§10.2 시행착오 참고):
