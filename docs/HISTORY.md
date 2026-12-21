@@ -1,4 +1,7 @@
 ### 2026-12-21 (FE)
+- 북마크 폴더 연동을 위한 백엔드 API 스펙 변경 사항 반영 ([#834](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/834))
+
+### 2026-12-21 (FE)
 - 계획 색인 UI 최적화: 개수 표시 제거 ([#835](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/835))
 
 ### 2026-12-21 (BE)
