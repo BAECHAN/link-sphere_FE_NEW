@@ -23,9 +23,9 @@ import {
   recordPostView,
   useCreatePostMutation,
   useDeletePostMutation,
-  useFetchPostDetailQuery,
+  usePostDetailQuery,
   usePrefetchPostDetail,
-  useSuspenseFetchPostDetailQuery,
+  useSuspensePostDetailQuery,
   useUpdatePostMutation,
   useUpdatePostVisibilityMutation,
 } from '@/entities/post/api/post.queries';
@@ -921,7 +921,7 @@ describe('usePrefetchPostDetail', () => {
     );
 
     renderHook(() => usePrefetchPostDetail(POST_ID), { wrapper: Wrapper });
-    const { result } = renderHook(() => useSuspenseFetchPostDetailQuery(POST_ID), {
+    const { result } = renderHook(() => useSuspensePostDetailQuery(POST_ID), {
       wrapper: ({ children }: { children: ReactNode }) =>
         createElement(Wrapper, null, createElement(Suspense, { fallback: null }, children)),
     });
@@ -1011,7 +1011,7 @@ describe('prefetchPostDetail', () => {
     detail.recover();
     const requestsBeforeScreen = detailRequests;
 
-    const { result } = renderHook(() => useSuspenseFetchPostDetailQuery(POST_ID), {
+    const { result } = renderHook(() => useSuspensePostDetailQuery(POST_ID), {
       wrapper: SuspenseWrapper,
     });
 
@@ -1024,7 +1024,7 @@ describe('prefetchPostDetail', () => {
     mockPostDetail({ delayMs: 100 });
 
     prefetchPostDetail(queryClient, POST_ID);
-    renderHook(() => useSuspenseFetchPostDetailQuery(POST_ID), { wrapper: SuspenseWrapper });
+    renderHook(() => useSuspensePostDetailQuery(POST_ID), { wrapper: SuspenseWrapper });
 
     await screen.findByText('detail-error');
     expect(detailRequests).toBe(1);
@@ -1193,7 +1193,7 @@ describe('recordPostView', () => {
 
     mockViewRecord();
     queryClient.setQueryData(DETAIL_KEY, receivedPost);
-    renderHook(() => useFetchPostDetailQuery(POST_ID), { wrapper: Wrapper });
+    renderHook(() => usePostDetailQuery(POST_ID), { wrapper: Wrapper });
     await waitFor(() => expect(detail.requests()).toBe(1));
 
     await recordPostView(queryClient, POST_ID);

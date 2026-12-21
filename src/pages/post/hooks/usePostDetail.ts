@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavigationType, useLocation, useNavigationType, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { recordPostView, useSuspenseFetchPostDetailQuery } from '@/entities/post/api/post.queries';
+import { recordPostView, useSuspensePostDetailQuery } from '@/entities/post/api/post.queries';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 import { useGoBack } from '@/shared/hooks/useGoBack';
@@ -74,7 +74,7 @@ function useBackLabel(): string {
 
 export function usePostDetail() {
   const { id } = useParams<{ id: string }>();
-  const { data: post } = useSuspenseFetchPostDetailQuery(id || '');
+  const { data: post } = useSuspensePostDetailQuery(id || '');
   const goBack = useGoBack(ROUTES_PATHS.POST.ROOT);
   const backLabel = useBackLabel();
   const queryClient = useQueryClient();

@@ -1,5 +1,5 @@
 import { useUpdatePostMutation } from '@/entities/post/api/post.queries';
-import { useFetchPostDetailQuery } from '@/entities/post/api/post.queries';
+import { usePostDetailQuery } from '@/entities/post/api/post.queries';
 import { UpdatePost, updatePostSchema } from '@/entities/post/model/post.schema';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { useGoBack } from '@/shared/hooks/useGoBack';
@@ -52,7 +52,7 @@ function showSubmitError(
 
 export function useUpdatePost(postId: string) {
   const goBack = useGoBack(ROUTES_PATHS.POST.ROOT);
-  const { data: post, isLoading } = useFetchPostDetailQuery(postId);
+  const { data: post, isLoading } = usePostDetailQuery(postId);
   const { account } = useAccount();
   const { mutateAsync: updatePost, isPending: isUpdating } = useUpdatePostMutation(postId);
 

@@ -1,4 +1,4 @@
-import { useFetchCategoryOptionQuery } from '@/entities/category/api/category.queries';
+import { useCategoryOptionsQuery } from '@/entities/category/api/category.queries';
 
 /**
  * 카테고리 옵션 목록 — 등록·수정 폼의 관심 분야 체크박스와 목록 검색 카드의 @카테고리 칩이
@@ -6,7 +6,7 @@ import { useFetchCategoryOptionQuery } from '@/entities/category/api/category.qu
  * 호출부마다 `?? []`를 반복하지 않게 한다.
  */
 export function useCategoryOptions() {
-  const { data } = useFetchCategoryOptionQuery();
+  const { data } = useCategoryOptionsQuery();
 
   return {
     categoryOptions: data ?? [],

@@ -9,7 +9,7 @@ import { LikeCommentButton } from '@/features/comment/like/ui/LikeCommentButton'
 import { CommentForm } from '@/features/comment/create/ui/CommentForm';
 import { CommentEditForm } from '@/features/comment/update/ui/CommentEditForm';
 import { MessageSquare, Pencil, Trash } from 'lucide-react';
-import { useFetchAccountQuery } from '@/entities/account/api/account.queries';
+import { useAccountQuery } from '@/entities/account/api/account.queries';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { TEXTS } from '@/shared/config/texts';
 import { ActionButton } from '@baechan/ui/elements/ActionButton';
@@ -109,7 +109,7 @@ function CommentItemBase({
   isListFetchFailed,
   depth = 0,
 }: CommentItemProps) {
-  const { data: account } = useFetchAccountQuery();
+  const { data: account } = useAccountQuery();
   const isMobile = useIsMobile();
   const [isReplying, setIsReplying] = useState(false);
   const [isEditing, setIsEditing] = useState(false);

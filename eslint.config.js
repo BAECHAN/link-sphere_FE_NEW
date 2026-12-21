@@ -211,6 +211,24 @@ const RESTRICTED_SYNTAX_NO_LOCAL_SIDE_EFFECT_IMPORT = [
   },
 ];
 
+// [금지] 조회 훅 이름에 Fetch를 넣거나, 더 불러오는 훅 이름에서 Infinite를 빼기
+// 이유: 문서에만 적은 표준(useFetch<Entity>Query)이 지켜지지 않아 이름이 6 대 6으로 갈렸다(2026-12-21 사용자 결정,
+// docs/FE-ARCHITECTURE.md §18 "조회 훅 이름 각주"). 더 불러오는 훅은 data의 모양(pages)이 달라 이름으로 구분한다.
+// 렌더 중 미리 받기(usePrefetch<Entity>)는 usePrefetchInfiniteQuery를 부르므로 대상이 아니다.
+const RESTRICTED_SYNTAX_QUERY_HOOK_NAME = [
+  {
+    selector: ':matches(VariableDeclarator, FunctionDeclaration)[id.name=/^use(Suspense)?Fetch/]',
+    message:
+      '조회 훅 이름에 Fetch를 넣지 마세요 — use<대상>Query, useSuspense<대상>Query로 짓습니다(예: usePostDetailQuery, docs/FE-ARCHITECTURE.md §18). fetch는 요청을 보내는 API 함수(fetchPostDetail)에만 씁니다.',
+  },
+  {
+    selector:
+      ':matches(VariableDeclarator, FunctionDeclaration)[id.name=/^use/]:not([id.name=/InfiniteQuery$/]):has(CallExpression[callee.name=/^use(Suspense)?InfiniteQuery$/])',
+    message:
+      '더 불러오는 조회 훅은 이름을 InfiniteQuery로 끝내세요(예: useSuspensePostsInfiniteQuery, docs/FE-ARCHITECTURE.md §18) — 돌려주는 data의 모양이 한 번에 읽는 훅과 다릅니다.',
+  },
+];
+
 // [금지] 창 폭(innerWidth·outerWidth) 직접 읽기 — 아래 no-restricted-properties·globals 블록이 쓴다
 const VIEWPORT_WIDTH_MESSAGE =
   '창 폭을 px로 읽어 판정하지 마세요. matchMedia에 @/shared/config/const의 MOBILE_MEDIA_QUERY·DESKTOP_MEDIA_QUERY를 쓰세요 — 브라우저 기본 글꼴 크기를 바꾼 사용자에게서 Tailwind(rem)와 갈립니다. 폭 판정이 아닌 측정이면 그 줄에 eslint-disable-next-line과 이유를 다세요.';
@@ -322,7 +340,7 @@ const customQueryRulesPlugin = {
     //       JSX만 렌더링" — 조회 위치를 hooks/로 고정한다. no-direct-query-import는
     //       @tanstack/react-query 직접 import만 막아, entity가 감싼 *.queries 훅 호출은
     //       문서 규칙으로만 남아 있었다(2026-09-09 조사에서 features 2건 확인 —
-    //       CreatePostForm.tsx/UpdatePostForm.tsx가 useFetchCategoryOptionQuery를 UI에서
+    //       CreatePostForm.tsx/UpdatePostForm.tsx가 useCategoryOptionsQuery를 UI에서
     //       직접 호출 중이었다).
     'no-entity-query-import-outside-hooks': {
       meta: {
@@ -1414,6 +1432,7 @@ export default [
         ...RESTRICTED_SYNTAX_COMMON,
         ...RESTRICTED_SYNTAX_NO_NATIVE_DATE,
         ...RESTRICTED_SYNTAX_NO_STALE_RELATIVE_TIME,
+        ...RESTRICTED_SYNTAX_QUERY_HOOK_NAME,
         ...RESTRICTED_SYNTAX_NO_REGEXP_LOOKBEHIND,
         ...RESTRICTED_SYNTAX_NO_RAW_BACK_HANDLING,
         ...RESTRICTED_SYNTAX_NO_RAW_HTML,
