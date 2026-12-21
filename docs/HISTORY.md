@@ -1,4 +1,7 @@
 ### 2026-12-21 (BE)
+- FCM 인증 방식 개선: 서비스 계정 키 파일 의존성을 제거하고 AWS IAM 역할을 활용한 인증 환경 구축 ([#304](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/304))
+
+### 2026-12-21 (BE)
 - 잡(Job) 실행 함수 명칭을 직관적인 역할 중심으로 리팩토링하고, 단위 테스트를 추가하여 안정성 확보 ([#303](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/303))
 
 ### 2026-12-21 (FE)
