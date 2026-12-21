@@ -1,3 +1,6 @@
+### 2026-12-21 (FE)
+- 비밀번호 입력 시 한글 입력 제한 및 Caps Lock 활성화 상태 알림 기능 구현 ([#821](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/821))
+
 ### 2026-12-21 (BE)
 - 이름 속 두 글자 약어 대문자 표기 규칙 적용 ([#316](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/316))
 
