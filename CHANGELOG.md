@@ -44,6 +44,14 @@
 
 ### Changed
 
+- `auth` 새 비밀번호 칸의 두 문장 안내가 문장 앞에서 줄이 바뀜
+  <details><summary>배경·구현</summary>
+
+  가입·재설정·변경의 새 비밀번호 칸 아래 두 문장 안내("비밀번호에는 한글이나 이모지를 사용할 수 없어요. 영문 자판인지 확인해주세요.", "추측하기 쉬운 비밀번호예요. …")는 칸 폭에 다 들어가지 않아 폰과 PC 모두에서 문장 중간에 줄이 넘어갔다. 바로 아래 비밀번호 확인 칸은 같은 문구를 문장 앞에서 바꿔 서로 달랐다. 이제 비밀번호 칸도 한 줄에 다 들어가지 않을 때만 문장 앞에서 줄이 바뀐다. [PR #821](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/821)에서 요청 범위 밖이라 남겨 둔 자리다. 문구가 문장마다 나뉘어 그려져, 문구를 통째로 찾던 단위 테스트는 입력칸의 접근성 설명으로 확인하게 바꿨다.
+  (`entities/auth/ui/PasswordRequirementList.tsx`, `entities/auth/hooks/usePasswordFieldsFeedback.test.tsx`, [PR #849](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/849))
+
+  </details>
+
 - `shared` 앱을 보고 있지 않을 때 뜨는 알림이 댓글마다 하나씩 남음
   <details><summary>배경·구현</summary>
 

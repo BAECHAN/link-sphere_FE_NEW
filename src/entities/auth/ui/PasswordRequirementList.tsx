@@ -1,4 +1,5 @@
 import { Check, Circle, X, type LucideIcon } from 'lucide-react';
+import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { TEXTS } from '@/shared/config/texts';
 import { PASSWORD_REQUIREMENTS, type PasswordRequirement } from '@/entities/auth/config/auth.const';
@@ -47,7 +48,7 @@ export function PasswordRequirementList({
         aria-live="polite"
         className="text-sm font-medium text-fg-critical pl-0.5 empty:sr-only"
       >
-        {message}
+        {message && <SentenceText>{message}</SentenceText>}
       </p>
       <ul id={id} className="flex flex-wrap gap-x-3 gap-y-1 pl-0.5">
         {PASSWORD_REQUIREMENTS.map((requirement) => {
