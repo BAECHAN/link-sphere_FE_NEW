@@ -7,7 +7,7 @@
 > **읽고 나면**: 북마크 페이지의 반응형 분기·다중 폴더 소속 모델·"최근 저장한 폴더"
 > 캐시 구조·폴더 고정 순서를 이해하고, 노출 개수나 정렬 옵션 같은 값을 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-19 (§5 "창 높이"·"폴더 이름 검색"·"새 폴더를 만든 뒤"·"터치 기기 버튼 44px"·"이름 바꾸기 취소·저장 버튼"과 §7·§8·§9·§11 갱신만. 같은 날 따로 §5 "시트는 카드 밖 호스트가 그린다"의 닫은 뒤 초점과 §6·§8·§9·§11. 그 전 2026-12-07은 §5 "폴더 이름 검색"과 §1·§7·§9·§11 갱신, 같은 날 따로 §5 "북마크 화면에서 링크 공유"와 같은 §5 "링크 등록 폼의 폴더 선택" 끝 문장, §8 코드 지도. 그 전 2026-11-28은 "아이콘 자리 맞춤"의 정렬 트리거 높이 근거 한 문장만. 그 전 2026-11-19는 §5 "폭이 바뀌어도 입력이 남는다"와 §8·§9·§10 갱신만. 그 전 2026-11-18은 §5 "북마크 저장 한도"·§7과 §9·§10·§11의 검색 X 버튼 갱신만. 그 전 2026-11-17은 §5 "폴더 내 검색"과 §8·§9 갱신만. 그 전 2026-11-16은 §5 "뒤로가기로 닫히는 열림 상태"의 "요청 중 뒤로가기"와 §9 갱신만. 그 전 2026-11-10은 같은 절·"창 높이". 전체 검토는 2026-11-06)
+> **마지막 검토**: 2026-12-21 (§5·§6의 백엔드 응답 타입 이름만. 2026-12-19에는 §5 "창 높이"·"폴더 이름 검색"·"새 폴더를 만든 뒤"·"터치 기기 버튼 44px"·"이름 바꾸기 취소·저장 버튼"과 §7·§8·§9·§11 갱신만. 같은 날 따로 §5 "시트는 카드 밖 호스트가 그린다"의 닫은 뒤 초점과 §6·§8·§9·§11. 그 전 2026-12-07은 §5 "폴더 이름 검색"과 §1·§7·§9·§11 갱신, 같은 날 따로 §5 "북마크 화면에서 링크 공유"와 같은 §5 "링크 등록 폼의 폴더 선택" 끝 문장, §8 코드 지도. 그 전 2026-11-28은 "아이콘 자리 맞춤"의 정렬 트리거 높이 근거 한 문장만. 그 전 2026-11-19는 §5 "폭이 바뀌어도 입력이 남는다"와 §8·§9·§10 갱신만. 그 전 2026-11-18은 §5 "북마크 저장 한도"·§7과 §9·§10·§11의 검색 X 버튼 갱신만. 그 전 2026-11-17은 §5 "폴더 내 검색"과 §8·§9 갱신만. 그 전 2026-11-16은 §5 "뒤로가기로 닫히는 열림 상태"의 "요청 중 뒤로가기"와 §9 갱신만. 그 전 2026-11-10은 같은 절·"창 높이". 전체 검토는 2026-11-06)
 
 ## 1. 쉬운 설명
 
@@ -107,7 +107,7 @@ React Router의 URL 검색 파라미터(`useSearchParams`)와 TanStack Query의 
 | `POST`   | `/bookmark/folders`                                     | 폴더 생성(`sort_order = max+1`)                                                                                                                                                    |
 | `PATCH`  | `/bookmark/folders/{id}`                                | 폴더 이름 수정                                                                                                                                                                     |
 | `DELETE` | `/bookmark/folders/{id}`                                | 폴더 삭제(**이 폴더에만 있던** 북마크만 미분류로 — 다른 폴더에도 있으면 유지)                                                                                                      |
-| `PUT`    | `/bookmark/folders/{id}/pin`                            | 폴더 고정(이미 고정이면 처음 고정한 시각 유지). 응답 `{ id, pinnedAt }`(`FolderPinResponse`, 2026-10-26)                                                                           |
+| `PUT`    | `/bookmark/folders/{id}/pin`                            | 폴더 고정(이미 고정이면 처음 고정한 시각 유지). 응답 `{ id, pinnedAt }`(`BookmarkFolderPinResponse`, 2026-10-26)                                                                   |
 | `DELETE` | `/bookmark/folders/{id}/pin`                            | 고정 해제(이미 해제면 그대로). 응답은 위와 같고 `pinnedAt`이 `null`                                                                                                                |
 | `GET`    | `/bookmark/folders/{key}/posts?cursor&size&sort&search` | 폴더별 게시글 조회(검색 포함). 첫 쪽은 `cursor` 없이, 다음 쪽은 응답의 `nextCursor`로                                                                                              |
 | `POST`   | `/bookmark/{postId}/folders/{folderId}`                 | 폴더에 추가(북마크 없으면 자동 생성)                                                                                                                                               |
@@ -126,7 +126,7 @@ React Router의 URL 검색 파라미터(`useSearchParams`)와 TanStack Query의 
   `docs/DECISIONS.md` 2026-10-13 좋아요·북마크 결정과 같은 형태). 고정해도 폴더의 `updatedAt`은 바뀌지 않는다
 - 폴더 소속 관련 3개 엔드포인트(추가/제거/전체해제)와 북마크 저장·해제(`PUT`/`DELETE`)는 모두
   **멱등** — 이미 그 상태여도 200을 반환한다. 응답은 다섯 엔드포인트 공통으로
-  `{ postId, isBookmarked, folderIds }`(`BookmarkFoldersResponse`)
+  `{ postId, isBookmarked, folderIds }`(`PostBookmarkResponse`)
 - 저장·해제는 2026-10-13 토글(`POST /post/{postId}/bookmark`)에서 바뀌었다 — 토글은 서버가 "지금의 반대"를
   정해, 다른 기기에서 이미 해제한 북마크를 낡은 화면에서 "제거"하면 되살아났다(§10). 옛 POST 토글은 호출 로그가
   0건인 것을 확인하고 2026-10-14 BE에서 지웠다(BE #92)
@@ -1376,7 +1376,7 @@ bookmarkFolderMutationKeys.pin(folderId); // ['folder', 'pin', folderId] — mut
 나열했으나 둘 다 틀렸다 — `bookmark-folder.schema.ts`에는 `BookmarkFolder`용 Zod
 스키마가 없고(생성/수정 요청 스키마 `createBookmarkFolderSchema`만 있다), 응답
 타입 `BookmarkFolder`는 `bookmark-folder.dto.ts`에서 BE OpenAPI 스펙 생성 타입
-(`components['schemas']['FolderResponse']`, `shared/api/generated/openapi.gen.ts`)에
+(`components['schemas']['BookmarkFolderResponse']`, `shared/api/generated/openapi.gen.ts`)에
 얇은 alias를 씌운 타입이다. `schema.ts`는 이 타입을 재수출(`export type { BookmarkFolder, ... }`)만
 한다. 런타임 파싱(`.parse()`)도 하지 않으므로 애초에 Zod 스키마가 아니다.
 
@@ -1389,19 +1389,19 @@ bookmarkFolderMutationKeys.pin(folderId); // ['folder', 'pin', folderId] — mut
 | `lastUsedAt`    | `string \| null`(optional) | 이 폴더에 마지막으로 저장한 시각(ISO 문자열). 한 번도 저장 안 됐으면 `null` |
 | `pinnedAt`      | `string \| null`(optional) | 고정한 시각(ISO 문자열, UTC). 고정 안 했으면 `null`(2026-10-26)             |
 
-고정·해제 응답은 `BookmarkFolderPinResponse`(`{ id, pinnedAt }`, 같은 파일)다. 단건 `FolderResponse`를 돌려주지 않는
+고정·해제 응답은 `BookmarkFolderPinResponse`(`{ id, pinnedAt }`, 같은 파일)다. 단건 `BookmarkFolderResponse`를 돌려주지 않는
 이유: 생성·수정 응답의 `lastUsedAt`은 항상 `null`이라, 그걸로 목록 캐시의 폴더를 덮으면 최근 구획 순서가 깨진다.
 낙관적 갱신은 `pinnedAt`만 바꾸고 이미 고정이면 처음 시각을 유지한다. 낙관적 값(`dayjs().format()`)과
 서버 값은 둘 다 시간대가 붙어 있어 브라우저가 어느 나라에 있든 같은 기준으로 비교된다(2026-12-16 전에는 서버 값에
 시간대가 없어 한국 밖에서 몇 시간 어긋날 수 있었다).
 
-`createdAt`/`updatedAt` 필드 자체가 없다 — BE `FolderResponse`에 그 필드가 없다.
+`createdAt`/`updatedAt` 필드 자체가 없다 — BE `BookmarkFolderResponse`에 그 필드가 없다.
 타입이 이미 `string`으로 선언돼 있어 "타입은 Date인데 런타임은 문자열"이라는 괴리는
 지금은 없다 — 다만 여전히 `Date` 메서드를 직접 호출하지 말고 `dayjs(value)`로
 감싸야 한다(CLAUDE.md의 `new Date()`/`.getTime()` 금지 규칙,
 `entities/bookmark/folder/utils/bookmark-folder.util.ts`의 `pickRecentFolders` 참고).
 BE 스펙도 `lastUsedAt`을 optional + null 허용으로 표기하고(`shared/api/generated/openapi.json`의
-`FolderResponse`, #139 이후 — #419로 스펙이 OpenAPI 3.1이 된 뒤로는 `nullable: true` 대신
+`BookmarkFolderResponse`, #139 이후 — #419로 스펙이 OpenAPI 3.1이 된 뒤로는 `nullable: true` 대신
 `"type": ["string", "null"]`), 런타임은 Jackson `JsonInclude.ALWAYS`라 키가 항상 있고 값이
 `null`로 온다 — `bookmark-folder.dto.ts`의 타입 넓히기는 이제 생성 타입과 같은 모양이다(파일 상단 주석 참고).
 

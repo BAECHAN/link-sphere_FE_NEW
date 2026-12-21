@@ -63,10 +63,48 @@
         "required": ["data", "message", "status", "timestamp"],
         "type": "object"
       },
-      "ApiResponseBookmarkFoldersResponse": {
+      "ApiResponseBookmarkFolderListResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/BookmarkFoldersResponse"
+            "$ref": "#/components/schemas/BookmarkFolderListResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["data", "message", "status", "timestamp"],
+        "type": "object"
+      },
+      "ApiResponseBookmarkFolderPinResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BookmarkFolderPinResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["data", "message", "status", "timestamp"],
+        "type": "object"
+      },
+      "ApiResponseBookmarkFolderResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BookmarkFolderResponse"
           },
           "message": {
             "type": "string"
@@ -143,63 +181,6 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/EmailAvailabilityResponse"
-          },
-          "message": {
-            "type": "string"
-          },
-          "status": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "timestamp": {
-            "type": "string"
-          }
-        },
-        "required": ["data", "message", "status", "timestamp"],
-        "type": "object"
-      },
-      "ApiResponseFolderListResponse": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/FolderListResponse"
-          },
-          "message": {
-            "type": "string"
-          },
-          "status": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "timestamp": {
-            "type": "string"
-          }
-        },
-        "required": ["data", "message", "status", "timestamp"],
-        "type": "object"
-      },
-      "ApiResponseFolderPinResponse": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/FolderPinResponse"
-          },
-          "message": {
-            "type": "string"
-          },
-          "status": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "timestamp": {
-            "type": "string"
-          }
-        },
-        "required": ["data", "message", "status", "timestamp"],
-        "type": "object"
-      },
-      "ApiResponseFolderResponse": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/FolderResponse"
           },
           "message": {
             "type": "string"
@@ -339,6 +320,25 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/NicknameAvailabilityResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["data", "message", "status", "timestamp"],
+        "type": "object"
+      },
+      "ApiResponsePostBookmarkResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PostBookmarkResponse"
           },
           "message": {
             "type": "string"
@@ -501,24 +501,63 @@
         "required": ["processedCount"],
         "type": "object"
       },
-      "BookmarkFoldersResponse": {
+      "BookmarkFolderListResponse": {
         "properties": {
-          "folderIds": {
+          "folders": {
             "items": {
-              "format": "uuid",
-              "type": "string"
+              "$ref": "#/components/schemas/BookmarkFolderResponse"
             },
             "type": "array"
           },
-          "isBookmarked": {
-            "type": "boolean"
-          },
-          "postId": {
-            "format": "uuid",
-            "type": "string"
+          "uncategorizedCount": {
+            "format": "int32",
+            "type": "integer"
           }
         },
-        "required": ["folderIds", "isBookmarked", "postId"],
+        "required": ["folders", "uncategorizedCount"],
+        "type": "object"
+      },
+      "BookmarkFolderPinResponse": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pinnedAt": {
+            "format": "date-time",
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["id"],
+        "type": "object"
+      },
+      "BookmarkFolderResponse": {
+        "properties": {
+          "bookmarkCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "type": ["string", "null"]
+          },
+          "name": {
+            "type": "string"
+          },
+          "pinnedAt": {
+            "format": "date-time",
+            "type": ["string", "null"]
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": ["bookmarkCount", "id", "name", "sortOrder"],
         "type": "object"
       },
       "CategoryResponse": {
@@ -630,6 +669,16 @@
         ],
         "type": "object"
       },
+      "CreateBookmarkFolderRequest": {
+        "properties": {
+          "name": {
+            "maxLength": 15,
+            "type": "string"
+          }
+        },
+        "required": ["name"],
+        "type": "object"
+      },
       "CreateCommentRequest": {
         "properties": {
           "content": {
@@ -644,16 +693,6 @@
             "type": ["array", "null"]
           }
         },
-        "type": "object"
-      },
-      "CreateFolderRequest": {
-        "properties": {
-          "name": {
-            "maxLength": 15,
-            "type": "string"
-          }
-        },
-        "required": ["name"],
         "type": "object"
       },
       "DeleteAccountRequest": {
@@ -704,65 +743,6 @@
           }
         },
         "required": ["email"],
-        "type": "object"
-      },
-      "FolderListResponse": {
-        "properties": {
-          "folders": {
-            "items": {
-              "$ref": "#/components/schemas/FolderResponse"
-            },
-            "type": "array"
-          },
-          "uncategorizedCount": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": ["folders", "uncategorizedCount"],
-        "type": "object"
-      },
-      "FolderPinResponse": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "pinnedAt": {
-            "format": "date-time",
-            "type": ["string", "null"]
-          }
-        },
-        "required": ["id"],
-        "type": "object"
-      },
-      "FolderResponse": {
-        "properties": {
-          "bookmarkCount": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "lastUsedAt": {
-            "format": "date-time",
-            "type": ["string", "null"]
-          },
-          "name": {
-            "type": "string"
-          },
-          "pinnedAt": {
-            "format": "date-time",
-            "type": ["string", "null"]
-          },
-          "sortOrder": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": ["bookmarkCount", "id", "name", "sortOrder"],
         "type": "object"
       },
       "ImageUploadRequest": {
@@ -927,6 +907,26 @@
           }
         },
         "required": ["email"],
+        "type": "object"
+      },
+      "PostBookmarkResponse": {
+        "properties": {
+          "folderIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "isBookmarked": {
+            "type": "boolean"
+          },
+          "postId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": ["folderIds", "isBookmarked", "postId"],
         "type": "object"
       },
       "PostCreateRequest": {
@@ -1215,7 +1215,7 @@
         },
         "type": "object"
       },
-      "UpdateFolderRequest": {
+      "UpdateBookmarkFolderRequest": {
         "properties": {
           "name": {
             "maxLength": 15,
@@ -1842,13 +1842,13 @@
     },
     "/bookmark/folders": {
       "get": {
-        "operationId": "getFolders",
+        "operationId": "getBookmarkFolders",
         "responses": {
           "200": {
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseFolderListResponse"
+                  "$ref": "#/components/schemas/ApiResponseBookmarkFolderListResponse"
                 }
               }
             },
@@ -1860,12 +1860,12 @@
       },
       "post": {
         "description": "HTTP 상태와 본문 status 모두 201 이다. 실패: 400 INVALID_INPUT(이름 공백·15자 초과) · 409 DUPLICATE_FOLDER_NAME",
-        "operationId": "createFolder",
+        "operationId": "createBookmarkFolder",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateFolderRequest"
+                "$ref": "#/components/schemas/CreateBookmarkFolderRequest"
               }
             }
           },
@@ -1876,7 +1876,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseFolderResponse"
+                  "$ref": "#/components/schemas/ApiResponseBookmarkFolderResponse"
                 }
               }
             },
@@ -1890,7 +1890,7 @@
     "/bookmark/folders/{folderId}": {
       "delete": {
         "description": "폴더 소속만 지워지고 북마크 자체(다른 폴더 소속분)는 유지된다. 실패: 404 FOLDER_NOT_FOUND · 403 FORBIDDEN(남의 폴더)",
-        "operationId": "deleteFolder",
+        "operationId": "deleteBookmarkFolder",
         "parameters": [
           {
             "in": "path",
@@ -1919,7 +1919,7 @@
       },
       "patch": {
         "description": "실패: 404 FOLDER_NOT_FOUND · 403 FORBIDDEN(남의 폴더) · 400 INVALID_INPUT(이름 공백·15자 초과) · 409 DUPLICATE_FOLDER_NAME",
-        "operationId": "updateFolder",
+        "operationId": "updateBookmarkFolder",
         "parameters": [
           {
             "in": "path",
@@ -1935,7 +1935,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateFolderRequest"
+                "$ref": "#/components/schemas/UpdateBookmarkFolderRequest"
               }
             }
           },
@@ -1946,7 +1946,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseFolderResponse"
+                  "$ref": "#/components/schemas/ApiResponseBookmarkFolderResponse"
                 }
               }
             },
@@ -1960,7 +1960,7 @@
     "/bookmark/folders/{folderId}/pin": {
       "delete": {
         "description": "고정 안 된 상태여도 200 이다(멱등). 실패: 404 FOLDER_NOT_FOUND · 403 FORBIDDEN(남의 폴더)",
-        "operationId": "deleteFolderPin",
+        "operationId": "deleteBookmarkFolderPin",
         "parameters": [
           {
             "in": "path",
@@ -1977,7 +1977,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseFolderPinResponse"
+                  "$ref": "#/components/schemas/ApiResponseBookmarkFolderPinResponse"
                 }
               }
             },
@@ -1989,7 +1989,7 @@
       },
       "put": {
         "description": "이미 고정된 상태여도 200 이다(멱등). 처음 고정한 시각을 유지한다 — 고정 구획은 이 시각 오름차순이다. 실패: 404 FOLDER_NOT_FOUND · 403 FORBIDDEN(남의 폴더)",
-        "operationId": "putFolderPin",
+        "operationId": "putBookmarkFolderPin",
         "parameters": [
           {
             "in": "path",
@@ -2006,7 +2006,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseFolderPinResponse"
+                  "$ref": "#/components/schemas/ApiResponseBookmarkFolderPinResponse"
                 }
               }
             },
@@ -2101,7 +2101,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseBookmarkFoldersResponse"
+                  "$ref": "#/components/schemas/ApiResponsePostBookmarkResponse"
                 }
               }
             },
@@ -2150,7 +2150,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseBookmarkFoldersResponse"
+                  "$ref": "#/components/schemas/ApiResponsePostBookmarkResponse"
                 }
               }
             },
@@ -2188,7 +2188,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseBookmarkFoldersResponse"
+                  "$ref": "#/components/schemas/ApiResponsePostBookmarkResponse"
                 }
               }
             },
@@ -2896,7 +2896,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseBookmarkFoldersResponse"
+                  "$ref": "#/components/schemas/ApiResponsePostBookmarkResponse"
                 }
               }
             },
@@ -2925,7 +2925,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseBookmarkFoldersResponse"
+                  "$ref": "#/components/schemas/ApiResponsePostBookmarkResponse"
                 }
               }
             },

@@ -356,13 +356,13 @@ export interface paths {
       cookie?: never;
     };
     /** 내 폴더 목록 조회 */
-    get: operations['getFolders'];
+    get: operations['getBookmarkFolders'];
     put?: never;
     /**
      * 북마크 폴더 생성
      * @description HTTP 상태와 본문 status 모두 201 이다. 실패: 400 INVALID_INPUT(이름 공백·15자 초과) · 409 DUPLICATE_FOLDER_NAME
      */
-    post: operations['createFolder'];
+    post: operations['createBookmarkFolder'];
     delete?: never;
     options?: never;
     head?: never;
@@ -383,14 +383,14 @@ export interface paths {
      * 북마크 폴더 삭제
      * @description 폴더 소속만 지워지고 북마크 자체(다른 폴더 소속분)는 유지된다. 실패: 404 FOLDER_NOT_FOUND · 403 FORBIDDEN(남의 폴더)
      */
-    delete: operations['deleteFolder'];
+    delete: operations['deleteBookmarkFolder'];
     options?: never;
     head?: never;
     /**
      * 북마크 폴더 이름 수정
      * @description 실패: 404 FOLDER_NOT_FOUND · 403 FORBIDDEN(남의 폴더) · 400 INVALID_INPUT(이름 공백·15자 초과) · 409 DUPLICATE_FOLDER_NAME
      */
-    patch: operations['updateFolder'];
+    patch: operations['updateBookmarkFolder'];
     trace?: never;
   };
   '/bookmark/folders/{folderId}/pin': {
@@ -405,13 +405,13 @@ export interface paths {
      * 북마크 폴더 고정
      * @description 이미 고정된 상태여도 200 이다(멱등). 처음 고정한 시각을 유지한다 — 고정 구획은 이 시각 오름차순이다. 실패: 404 FOLDER_NOT_FOUND · 403 FORBIDDEN(남의 폴더)
      */
-    put: operations['putFolderPin'];
+    put: operations['putBookmarkFolderPin'];
     post?: never;
     /**
      * 북마크 폴더 고정 해제
      * @description 고정 안 된 상태여도 200 이다(멱등). 실패: 404 FOLDER_NOT_FOUND · 403 FORBIDDEN(남의 폴더)
      */
-    delete: operations['deleteFolderPin'];
+    delete: operations['deleteBookmarkFolderPin'];
     options?: never;
     head?: never;
     patch?: never;
@@ -936,8 +936,22 @@ export interface components {
       status: number;
       timestamp: string;
     };
-    ApiResponseBookmarkFoldersResponse: {
-      data: components['schemas']['BookmarkFoldersResponse'];
+    ApiResponseBookmarkFolderListResponse: {
+      data: components['schemas']['BookmarkFolderListResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponseBookmarkFolderPinResponse: {
+      data: components['schemas']['BookmarkFolderPinResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponseBookmarkFolderResponse: {
+      data: components['schemas']['BookmarkFolderResponse'];
       message: string;
       /** Format: int32 */
       status: number;
@@ -966,27 +980,6 @@ export interface components {
     };
     ApiResponseEmailAvailabilityResponse: {
       data: components['schemas']['EmailAvailabilityResponse'];
-      message: string;
-      /** Format: int32 */
-      status: number;
-      timestamp: string;
-    };
-    ApiResponseFolderListResponse: {
-      data: components['schemas']['FolderListResponse'];
-      message: string;
-      /** Format: int32 */
-      status: number;
-      timestamp: string;
-    };
-    ApiResponseFolderPinResponse: {
-      data: components['schemas']['FolderPinResponse'];
-      message: string;
-      /** Format: int32 */
-      status: number;
-      timestamp: string;
-    };
-    ApiResponseFolderResponse: {
-      data: components['schemas']['FolderResponse'];
       message: string;
       /** Format: int32 */
       status: number;
@@ -1036,6 +1029,13 @@ export interface components {
     };
     ApiResponseNicknameAvailabilityResponse: {
       data: components['schemas']['NicknameAvailabilityResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponsePostBookmarkResponse: {
+      data: components['schemas']['PostBookmarkResponse'];
       message: string;
       /** Format: int32 */
       status: number;
@@ -1092,11 +1092,29 @@ export interface components {
       /** Format: int32 */
       processedCount: number;
     };
-    BookmarkFoldersResponse: {
-      folderIds: string[];
-      isBookmarked: boolean;
+    BookmarkFolderListResponse: {
+      folders: components['schemas']['BookmarkFolderResponse'][];
+      /** Format: int32 */
+      uncategorizedCount: number;
+    };
+    BookmarkFolderPinResponse: {
       /** Format: uuid */
-      postId: string;
+      id: string;
+      /** Format: date-time */
+      pinnedAt?: string | null;
+    };
+    BookmarkFolderResponse: {
+      /** Format: int32 */
+      bookmarkCount: number;
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      lastUsedAt?: string | null;
+      name: string;
+      /** Format: date-time */
+      pinnedAt?: string | null;
+      /** Format: int32 */
+      sortOrder: number;
     };
     CategoryResponse: {
       /** Format: int64 */
@@ -1130,12 +1148,12 @@ export interface components {
       linkMetadata?: components['schemas']['LinkMetadata'] | null;
       replies: components['schemas']['CommentResponse'][];
     };
+    CreateBookmarkFolderRequest: {
+      name: string;
+    };
     CreateCommentRequest: {
       content?: string | null;
       images?: string[] | null;
-    };
-    CreateFolderRequest: {
-      name: string;
     };
     DeleteAccountRequest: {
       password: string;
@@ -1152,30 +1170,6 @@ export interface components {
     EmailVerificationRequest: {
       /** Format: email */
       email: string;
-    };
-    FolderListResponse: {
-      folders: components['schemas']['FolderResponse'][];
-      /** Format: int32 */
-      uncategorizedCount: number;
-    };
-    FolderPinResponse: {
-      /** Format: uuid */
-      id: string;
-      /** Format: date-time */
-      pinnedAt?: string | null;
-    };
-    FolderResponse: {
-      /** Format: int32 */
-      bookmarkCount: number;
-      /** Format: uuid */
-      id: string;
-      /** Format: date-time */
-      lastUsedAt?: string | null;
-      name: string;
-      /** Format: date-time */
-      pinnedAt?: string | null;
-      /** Format: int32 */
-      sortOrder: number;
     };
     ImageUploadRequest: {
       contentType: string;
@@ -1232,6 +1226,12 @@ export interface components {
     PasswordResetRequest: {
       /** Format: email */
       email: string;
+    };
+    PostBookmarkResponse: {
+      folderIds: string[];
+      isBookmarked: boolean;
+      /** Format: uuid */
+      postId: string;
     };
     PostCreateRequest: {
       bookmark?: boolean;
@@ -1320,7 +1320,7 @@ export interface components {
       image?: string | null;
       nickname?: string | null;
     };
-    UpdateFolderRequest: {
+    UpdateBookmarkFolderRequest: {
       name: string;
     };
     UserSummary: {
@@ -1764,7 +1764,7 @@ export interface operations {
       };
     };
   };
-  getFolders: {
+  getBookmarkFolders: {
     parameters: {
       query?: never;
       header?: never;
@@ -1779,12 +1779,12 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponseFolderListResponse'];
+          '*/*': components['schemas']['ApiResponseBookmarkFolderListResponse'];
         };
       };
     };
   };
-  createFolder: {
+  createBookmarkFolder: {
     parameters: {
       query?: never;
       header?: never;
@@ -1793,7 +1793,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['CreateFolderRequest'];
+        'application/json': components['schemas']['CreateBookmarkFolderRequest'];
       };
     };
     responses: {
@@ -1803,12 +1803,12 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponseFolderResponse'];
+          '*/*': components['schemas']['ApiResponseBookmarkFolderResponse'];
         };
       };
     };
   };
-  deleteFolder: {
+  deleteBookmarkFolder: {
     parameters: {
       query?: never;
       header?: never;
@@ -1830,7 +1830,7 @@ export interface operations {
       };
     };
   };
-  updateFolder: {
+  updateBookmarkFolder: {
     parameters: {
       query?: never;
       header?: never;
@@ -1841,7 +1841,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['UpdateFolderRequest'];
+        'application/json': components['schemas']['UpdateBookmarkFolderRequest'];
       };
     };
     responses: {
@@ -1851,12 +1851,12 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponseFolderResponse'];
+          '*/*': components['schemas']['ApiResponseBookmarkFolderResponse'];
         };
       };
     };
   };
-  putFolderPin: {
+  putBookmarkFolderPin: {
     parameters: {
       query?: never;
       header?: never;
@@ -1873,12 +1873,12 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponseFolderPinResponse'];
+          '*/*': components['schemas']['ApiResponseBookmarkFolderPinResponse'];
         };
       };
     };
   };
-  deleteFolderPin: {
+  deleteBookmarkFolderPin: {
     parameters: {
       query?: never;
       header?: never;
@@ -1895,7 +1895,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponseFolderPinResponse'];
+          '*/*': components['schemas']['ApiResponseBookmarkFolderPinResponse'];
         };
       };
     };
@@ -1944,7 +1944,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponseBookmarkFoldersResponse'];
+          '*/*': components['schemas']['ApiResponsePostBookmarkResponse'];
         };
       };
     };
@@ -1967,7 +1967,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponseBookmarkFoldersResponse'];
+          '*/*': components['schemas']['ApiResponsePostBookmarkResponse'];
         };
       };
     };
@@ -1992,7 +1992,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponseBookmarkFoldersResponse'];
+          '*/*': components['schemas']['ApiResponsePostBookmarkResponse'];
         };
       };
     };
@@ -2462,7 +2462,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponseBookmarkFoldersResponse'];
+          '*/*': components['schemas']['ApiResponsePostBookmarkResponse'];
         };
       };
     };
@@ -2484,7 +2484,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponseBookmarkFoldersResponse'];
+          '*/*': components['schemas']['ApiResponsePostBookmarkResponse'];
         };
       };
     };

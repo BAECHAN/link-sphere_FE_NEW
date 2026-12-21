@@ -9,7 +9,7 @@
 > BE 스펙이 바뀌면 무슨 일이 일어나는지, BE nullable 정보가 왜 가끔 유실되는지, BE 입력 제약 값(길이·개수·패턴)을
 > FE가 어떻게 맞추는지(§5-6) 알게 된다.
 >
-> 마지막 검토: 2026-11-12
+> 마지막 검토: 2026-12-21 (§5-6 표의 폴더 이름 줄만. 그 전 2026-11-12)
 
 ## 1. 쉬운 설명
 
@@ -348,7 +348,7 @@ flowchart TD
 | ----------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------- |
 | 닉네임 2~20자·허용 문자 | `entities/account/config/account.contract.ts` `NICKNAME_*`             | `signup`·`updateAccount` > `nickname` > `minLength`·`maxLength`·`pattern`                       | DTO `@Size`·`@Pattern`                 |
 | 비밀번호 8~64자·패턴    | `entities/auth/config/auth.contract.ts` `PASSWORD_MIN/MAX_LENGTH`      | `signup` > `password`, `changePassword`·`confirmPasswordReset` > `newPassword` > 같은 세 키워드 | DTO `@Size`, `PasswordPattern.REGEXP`  |
-| 폴더 이름 15자          | `entities/bookmark/folder/config/bookmark-folder.contract.ts`          | `createFolder`·`updateFolder` > `name` > `maxLength`                                            | `BookmarkFolderLimits.MAX_NAME_LENGTH` |
+| 폴더 이름 15자          | `entities/bookmark/folder/config/bookmark-folder.contract.ts`          | `createBookmarkFolder`·`updateBookmarkFolder` > `name` > `maxLength`                            | `BookmarkFolderLimits.MAX_NAME_LENGTH` |
 | 댓글 이미지 5장         | `entities/comment/config/comment.contract.ts` `MAX_COMMENT_IMAGES`     | `createComment`·`createReply`·`updateComment` > `images` > `maxItems`                           | `CommentLimits.MAX_IMAGES`             |
 | 댓글 본문 6,000바이트   | `entities/comment/config/comment.const.ts` `MAX_COMMENT_CONTENT_BYTES` | 같은 세 요청 > `content` > `x-max-bytes`                                                        | `CommentLimits.MAX_CONTENT_BYTES`      |
 

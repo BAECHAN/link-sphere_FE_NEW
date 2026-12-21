@@ -71,7 +71,7 @@ function createResponseGate() {
   return { wait, release };
 }
 
-// PUT/DELETE /post/{id}/bookmark 성공 응답(BookmarkFoldersResponse). 204로 두면 apiClient가 {}로
+// PUT/DELETE /post/{id}/bookmark 성공 응답(PostBookmarkResponse). 204로 두면 apiClient가 {}로
 // 바꿔 onSuccess가 folderIds를 undefined로 덮으므로 실제 BE처럼 JSON을 돌려준다.
 const bookmarkResponse = (isBookmarked: boolean, folderIds: string[] = []) =>
   HttpResponse.json(

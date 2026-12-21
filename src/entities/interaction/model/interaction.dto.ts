@@ -13,4 +13,4 @@ export type PostLikeResponse = Schemas['PostLikeResponse'];
 export type CommentLikeResponse = Schemas['CommentLikeResponse'];
 
 // PUT/DELETE /post/{postId}/bookmark 응답 — 요청한 상태와 서버의 실제 폴더 소속(PUT은 기존 소속을 유지한다)
-export type PostBookmarkResponse = Schemas['BookmarkFoldersResponse'];
+export type PostBookmarkResponse = Schemas['PostBookmarkResponse'];
