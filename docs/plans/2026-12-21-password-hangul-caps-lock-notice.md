@@ -12,6 +12,7 @@
 - 계획에 없던 변경(보강): Caps Lock 안내가 떠 있을 때 로그인 버튼 아래쪽을 눌러도 요청이 나가는지 보는 e2e
 - 계획에 없던 변경(보강): 가입·재설정 폼의 안내 연결 테스트, 확인 칸 문구의 한글 스토리
 - 계획에 없던 변경(보강): 문서 동기화 — `docs/FE-ARCHITECTURE.md`, `docs/TESTING.md`, `docs/UNSAVED-CHANGES-GUARD.md`, `docs/AUTH.md`의 "자주 하는 수정" 표, `texts-conventions` skill
+- 배포 뒤 확인: 실제 키보드로 안내가 뜨고 사라지는 것을 사용자가 확인함(#826). 첫 답은 배포 전에 열어 둔 창에서 본 실패였고 새로고침하니 떴다(`docs/MANUAL-CHECK.md` §10.4)
 
 <!-- plan-result:end -->
 
