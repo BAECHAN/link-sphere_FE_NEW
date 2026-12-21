@@ -1,4 +1,7 @@
 ### 2026-12-21 (FE)
+- 백엔드 명명 규칙 변경에 따른 프로젝트 내부 문서 및 주석 업데이트 ([#824](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/824))
+
+### 2026-12-21 (FE)
 - 비밀번호 입력 시 한글 입력 제한 및 Caps Lock 활성화 상태 알림 기능 구현 ([#821](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/821))
 
 ### 2026-12-21 (BE)
