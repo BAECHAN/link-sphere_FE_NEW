@@ -1,3 +1,6 @@
+### 2026-12-21 (FE)
+- 공용 UI 패키지 2.0.0 버전 업데이트 및 배포 완료 ([#816](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/816))
+
 ### 2026-12-21 (BE)
 - 공통 유틸리티 함수 네이밍 리팩토링 ([#308](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/308))
 
