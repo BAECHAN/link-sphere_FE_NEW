@@ -28,8 +28,8 @@ if (hasConfig) {
 const messaging = hasConfig ? firebase.messaging() : null;
 
 // 백그라운드 메시지 수신 → 시스템 알림 표시
-// 제목·내용은 data에서 먼저 읽는다. 메시지에 notification이 있으면 Firebase SDK도 알림을 하나 띄워 두 개가 되므로 BE가 data로
-// 옮기는 중이다(docs/FCM-PUSH-NOTIFICATION.md §11.3)
+// 제목·내용은 data에서 먼저 읽는다. 메시지에 notification이 있으면 Firebase SDK도 알림을 하나 띄워 두 개가 되므로 BE는 data로만
+// 보낸다(docs/FCM-PUSH-NOTIFICATION.md §5)
 messaging?.onBackgroundMessage((payload) => {
   const data = payload.data ?? {};
 
@@ -47,14 +47,14 @@ messaging?.onBackgroundMessage((payload) => {
   return self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
-// 알림 클릭 시 해당 포스트 페이지의 그 댓글 위치로 이동
-// (#comment-<id> 해시는 "내 댓글"에서 들어올 때와 같은 CommentList의 해시 스크롤·강조를 탄다)
+// 알림을 누르면 그 댓글로 간다. 열려 있는 화면이 있으면 워커는 어느 댓글인지 알리기만 하고 이동은 화면이 한다
+// (src/app/hooks/useNotificationClickMessage.ts). client.navigate는 워커가 맡지 않은 화면에서 거절되고, 같은 글이 열려 있으면
+// 주소 끝만 바꿔 새 댓글을 받지 못한다(docs/FCM-PUSH-NOTIFICATION.md §5)
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
-  const data = event.notification.data ?? {};
-  const postId = data.postId;
-  const commentHash = data.commentId ? `#comment-${data.commentId}` : '';
+  const { postId, commentId } = event.notification.data ?? {};
+  const commentHash = commentId ? `#comment-${commentId}` : '';
   const targetUrl = postId
     ? `${self.location.origin}/post/${postId}${commentHash}`
     : self.location.origin;
@@ -63,7 +63,9 @@ self.addEventListener('notificationclick', (event) => {
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-          client.navigate(targetUrl);
+          if (postId) {
+            client.postMessage({ type: 'NOTIFICATION_CLICK', postId, commentId });
+          }
 
           return client.focus();
         }

@@ -17,6 +17,13 @@ interface ShownNotification {
   options: { body: string; tag: string; data: Record<string, string> };
 }
 
+interface OpenWindow {
+  url: string;
+  focus: () => Promise<void>;
+  postMessage: (message: unknown) => void;
+  navigate: (url: string) => Promise<void>;
+}
+
 interface ClickEvent {
   notification: { data: Record<string, string>; close: () => void };
   waitUntil: (work: Promise<unknown>) => void;
@@ -26,7 +33,7 @@ interface ClickEvent {
  * 서비스 워커는 export가 없는 평문 JS다. 내용을 읽어 가짜 전역(self·firebase·clients)을 넣고 실행한다
  * (cloudfront-functions.test.ts의 loadHandler와 같은 방식).
  */
-function loadWorker() {
+function loadWorker(openWindows: OpenWindow[] = []) {
   const shown: ShownNotification[] = [];
   const openWindow = vi.fn(async (_url: string) => null);
   let onBackground: (payload: PushPayload) => unknown = () => undefined;
@@ -61,7 +68,7 @@ function loadWorker() {
       },
     }),
   };
-  const clients = { matchAll: async () => [], openWindow };
+  const clients = { matchAll: async () => openWindows, openWindow };
 
   const runWorker = new Function('self', 'firebase', 'clients', 'importScripts', workerCode) as (
     ...globals: unknown[]
@@ -84,6 +91,15 @@ function loadWorker() {
 
       await Promise.all(works);
     },
+  };
+}
+
+function makeOpenWindow(path: string) {
+  return {
+    url: `${ORIGIN}${path}`,
+    focus: vi.fn(async () => undefined),
+    postMessage: vi.fn(),
+    navigate: vi.fn(async () => undefined),
   };
 }
 
@@ -158,5 +174,43 @@ describe('푸시 알림 서비스 워커', () => {
     await worker.click(worker.shown[0]?.options.data ?? {});
 
     expect(worker.openWindow).toHaveBeenCalledWith(`${ORIGIN}/post/p1#comment-c1`);
+  });
+
+  // 워커가 맡지 않은 화면(워커보다 먼저 열린 화면)은 navigate가 거절되고, 같은 글이면 주소 끝만 바뀌어 예전 댓글이 남는다
+  // (Service Workers 명세 4.2.11). 그래서 이동은 화면(앱)이 한다
+  describe('열린 화면이 있으면', () => {
+    it('그 화면에 어느 댓글인지 알리고 앞으로 가져온다', async () => {
+      const appWindow = makeOpenWindow('/post');
+      const { click } = loadWorker([appWindow]);
+
+      await click({ type: 'COMMENT', postId: 'p1', commentId: 'c1' });
+
+      expect(appWindow.postMessage).toHaveBeenCalledWith({
+        type: 'NOTIFICATION_CLICK',
+        postId: 'p1',
+        commentId: 'c1',
+      });
+      expect(appWindow.focus).toHaveBeenCalledTimes(1);
+    });
+
+    it('워커가 화면을 직접 이동시키지도, 새 창을 열지도 않는다', async () => {
+      const appWindow = makeOpenWindow('/post/p1');
+      const { click, openWindow } = loadWorker([appWindow]);
+
+      await click({ type: 'COMMENT', postId: 'p1', commentId: 'c1' });
+
+      expect(appWindow.navigate).not.toHaveBeenCalled();
+      expect(openWindow).not.toHaveBeenCalled();
+    });
+
+    it('글 정보가 없는 알림이면 앞으로 가져오기만 한다', async () => {
+      const appWindow = makeOpenWindow('/post');
+      const { click } = loadWorker([appWindow]);
+
+      await click({});
+
+      expect(appWindow.postMessage).not.toHaveBeenCalled();
+      expect(appWindow.focus).toHaveBeenCalledTimes(1);
+    });
   });
 });

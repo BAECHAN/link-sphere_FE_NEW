@@ -235,7 +235,7 @@ sequenceDiagram
 3. 여는 버튼이 여럿이고 그리는 쪽이 따로면, 버튼은 `useBackClosableOverlayOpen(키)`만 쓴다. 훅을 쓸 수 없는
    자리에서 칸을 직접 넣어야 하면 `state`를 `createBackClosableOverlayState(키)`로 만든다 — 키를 리터럴로 적으면
    린트가 막는다.
-4. 그리는 쪽이 `lazy` 컴포넌트면 자체 `<Suspense fallback={null}>` 안에 둔다(`RootLayout.tsx:57-62`). react.dev는
+4. 그리는 쪽이 `lazy` 컴포넌트면 자체 `<Suspense fallback={null}>` 안에 둔다(`RootLayout.tsx:59-64`). react.dev는
    외부 스토어 값으로 렌더를 suspend하는 것을 권하지 않는다 — 스토어 변경은 transition으로 표시할 수 없어
    _"가장 가까운 Suspense fallback을 띄워, 이미 그려진 내용을 로딩 스피너로 바꾼다"_ (번역,
    [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore#caveats)). 감싸지 않으면 그 fallback이
@@ -417,7 +417,7 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
 | 등록부에 키만 더하면 막히는가                                   | 등록부에 키 하나를 잠깐 더하면 `pnpm type-check`가 `e2e/back-closable-overlay.cases.ts:138`에서 실패한다. 확인하고 되돌렸다                                                                                                                                                                                                     |
 | Storybook 브라우저 테스트(`pnpm test:storybook`)                | 58개 파일 209건 통과. 이미지 확대 창 스토리가 `MemoryRouter` 아래에서는 열리지 않아 앱과 같은 라우터 주입으로 바꿨다                                                                                                                                                                                                            |
 | 정적 검사                                                       | `pnpm type-check`, `pnpm lint`, `pnpm check:deps`, `pnpm check:docs`, `pnpm format:check` 통과                                                                                                                                                                                                                                  |
-| 열릴 때 그리는 쪽이 멈출 수 있는가(코드로 확인)                 | 네 요소를 그리는 컴포넌트와 그 슬라이스에 지연 로딩(`lazy`)·`useSuspense…`가 없다. 로그인 창만 `RootLayout.tsx:18-21`에서 지연 로딩되고, 페이지와 다른 `Suspense fallback={null}`(`:57-59`) 안이라 늦게 와도 페이지를 가리지 않는다                                                                                             |
+| 열릴 때 그리는 쪽이 멈출 수 있는가(코드로 확인)                 | 네 요소를 그리는 컴포넌트와 그 슬라이스에 지연 로딩(`lazy`)·`useSuspense…`가 없다. 로그인 창만 `RootLayout.tsx:19-23`에서 지연 로딩되고, 페이지와 다른 `Suspense fallback={null}`(`:59-61`) 안이라 늦게 와도 페이지를 가리지 않는다                                                                                             |
 | PR의 CI(첫 push)                                                | `e2e` 잡 실패 — 340건 통과, 1건 건너뜀, 1건이 재시도로만 통과(`e2e/auth-tab-sync.spec.ts`의 "로그인 없이 창을 닫고 계속 쓰다 …"). 원인은 로그인 창이 뜬 직후 `ProtectedRoute`가 아직 그것을 모르는 사이였다(10장). 고친 뒤 다시 올렸다                                                                                          |
 | 단위 `ProtectedRoute.test.tsx`                                  | 17건. "페이지를 다시 그리기 전에 로그인 없이 창을 닫아도 피드로 보낸다"를 더했다. `ProtectedRoute.tsx`만 고치기 전으로 되돌리면 이 1건만 실패한다                                                                                                                                                                               |
 | CPU를 늦춘 재현(임시 스펙, 커밋하지 않음)                       | 쓰는 중 다른 탭 로그아웃 → 로그인 창이 뜨자마자 Esc. 고치기 전: 1배는 이탈 확인창이 뜨고 4·6·12·20배는 뜨지 않는다. 고친 뒤: 1·4·6·20배 × 대기 0·100·1000ms 12칸 모두 뜬다                                                                                                                                                      |

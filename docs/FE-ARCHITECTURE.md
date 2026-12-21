@@ -175,6 +175,8 @@ src/
 │   ├── globals.css               # 앱 전용 토큰(카테고리·사이드바 등) + 패키지 토큰 CSS import
 │   ├── hooks/                    # useLeaveOnMemberChange — 다른 회원으로 바뀌면 쓰는 중이거나 보호 화면일 때
 │   │                             # 쓰던 글을 버리고 /post로(RootLayout에서 1회 호출, AUTH.md §8-I)
+│   │                             # useFcmForegroundMessage·useNotificationClickMessage — 앱 안 알림 토스트와 시스템 알림
+│   │                             # 클릭을 받는다. 둘 다 useOpenNotifiedComment로 댓글을 새로 받고 이동(FCM-PUSH-NOTIFICATION.md §5)
 │   ├── providers/                # AuthProvider, QueryProvider, RouterProvider, ThemeProvider,
 │   │                             # UiTextsProvider(공용 UI 부품이 스스로 넣는 글자를 TEXTS에서 뽑아 넘긴다)
 │   ├── routes/                   # 라우트 설정, ProtectedRoute, RouteErrorBoundary
