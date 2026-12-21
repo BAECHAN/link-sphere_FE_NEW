@@ -1,3 +1,6 @@
+### 2026-12-21 (BE)
+- @Service와 @Component의 명명 규칙을 표준화하고, 잘못 적용된 빈(Bean) 설정을 수정하여 코드 일관성 및 의존성 주입 구조 개선 ([#317](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/317))
+
 ### 2026-12-21 (FE)
 - 백엔드 명명 규칙 변경에 따른 프로젝트 내부 문서 및 주석 업데이트 ([#824](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/824))
 
