@@ -28,6 +28,7 @@ export type TokenGroup =
   | 'dialog'
   | 'alert-dialog'
   | 'dropdown-menu'
+  | 'popover'
   | 'tooltip'
   | 'kbd'
   | 'badge'
@@ -57,7 +58,7 @@ export interface DesignToken {
   name: string;
   /** 글자 역할(text)에서만 값이 있다. 한 역할이 글자 크기, 줄 높이, 두께로 나뉜다 */
   part: 'font-size' | 'line-height' | 'font-weight' | null;
-  /** 부품 토큰(button, input, textarea, select, checkbox, switch, label, form-field, character-count, required-mark, dialog, alert-dialog, dropdown-menu, tooltip, kbd, badge, featured-icon, form-alert, callout, skeleton, spinner, empty-state, error-state, sonner, card, avatar, divider, labeled-divider, link-thumbnail, action-chip, filter-chip, drop-target-overlay, image-attachment-previews)은 CSS로 내보내지 않아 이 변수가 없다. 레시피(src/recipes)의 클래스나 변수 목록으로만 쓴다 */
+  /** 부품 토큰(button, input, textarea, select, checkbox, switch, label, form-field, character-count, required-mark, dialog, alert-dialog, dropdown-menu, popover, tooltip, kbd, badge, featured-icon, form-alert, callout, skeleton, spinner, empty-state, error-state, sonner, card, avatar, divider, labeled-divider, link-thumbnail, action-chip, filter-chip, drop-target-overlay, image-attachment-previews)은 CSS로 내보내지 않아 이 변수가 없다. 레시피(src/recipes)의 클래스나 변수 목록으로만 쓴다 */
   cssVar: string;
   /** CSS에 적힌 값(부품 토큰은 CSS에 적히지 않고 같은 꼴로만 적는다). 다른 토큰을 가리키면 var(--...)다 */
   value: string;
@@ -192,6 +193,11 @@ export const TOKEN_GROUPS = [
     id: 'dropdown-menu',
     description:
       'DropdownMenu(packages/ui/src/atoms/dropdown-menu.tsx)의 부품 토큰(라이트). 부위는 목록(content), 항목(item), 체크·라디오 항목(indicator-item), 하위 메뉴를 여는 항목(sub-trigger), 묶음 이름(label), 구분선(separator), 단축키 글자(shortcut)다. 목록의 종류는 뿌리 목록(root)과 하위 목록(sub)이고 그림자만 다르다. 항목의 종류는 보통(default)과 위험(destructive)이다. 키보드나 포인터로 고른 항목의 글자는 옛 보조 글자 이름에서 fg.neutral로 합쳤다(라이트 gray.900에서 gray.950, 2026-11-28 게이트 5 ①). 구분선은 배경 칠에서 1px 위 테두리로 바꿨다(화면 그대로, 게이트 5 ③마). 당근 SEED의 menu 명세도 목록을 bg.layer-floating과 그림자 s3으로 두고, menu-item 명세는 눌린 항목 바탕을 bg.transparent-pressed, 글자를 fg.neutral(위험 항목은 fg.critical)로 둔다. 당근과 다른 점: 당근은 묶음 이름을 fg.neutral-subtle, 구분선을 stroke.neutral-muted로 두는데 우리 의미 색에는 둘이 없어 묶음 이름은 색을 적지 않고(본문 글자) 구분선은 stroke.neutral-weak다. 위험 항목의 고른 바탕(위험 채움의 10%, 다크 20%)은 당근 명세에 없는 우리 값이다. 배치, 아이콘 크기 고정, 최소 폭, 겹침 순서, 움직임, Radix 속성으로 거는 꺼짐 흐림은 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
+  },
+  {
+    id: 'popover',
+    description:
+      'Popover(packages/ui/src/atoms/popover.tsx)의 부품 토큰. 부위는 펼친 창 하나다. 바탕, 글자, 테두리, 반경, 그림자는 DropdownMenu의 목록(content)과 같은 의미 토큰을 가리킨다. 둘 다 버튼 옆에 뜨는 같은 층이라서다. 여백만 다르다. 메뉴는 항목이 자기 여백을 가져 0.25rem이고, 여기는 글과 입력이 바로 놓여 1rem이다. 폭, 높이 상한, 겹침 순서, 움직임은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'tooltip',
@@ -5355,6 +5361,97 @@ export const TOKENS = [
     darkDescription: null,
   },
   {
+    id: 'popover.base.background',
+    group: 'popover',
+    name: 'base-background',
+    part: null,
+    cssVar: '--bui-popover-base-background',
+    value: 'var(--bui-color-bg-layer-floating)',
+    resolved: 'oklch(1 0 0)',
+    darkValue: null,
+    darkResolved: 'oklch(0.205 0 0)',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'popover.base.foreground',
+    group: 'popover',
+    name: 'base-foreground',
+    part: null,
+    cssVar: '--bui-popover-base-foreground',
+    value: 'var(--bui-color-fg-neutral)',
+    resolved: 'oklch(0.145 0 0)',
+    darkValue: null,
+    darkResolved: 'oklch(0.985 0 0)',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'popover.base.border-color',
+    group: 'popover',
+    name: 'base-border-color',
+    part: null,
+    cssVar: '--bui-popover-base-border-color',
+    value: 'var(--bui-color-stroke-neutral-weak)',
+    resolved: 'oklch(0.922 0 0)',
+    darkValue: null,
+    darkResolved: 'oklch(1 0 0 / 10%)',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'popover.base.border-width',
+    group: 'popover',
+    name: 'base-border-width',
+    part: null,
+    cssVar: '--bui-popover-base-border-width',
+    value: '1px',
+    resolved: '1px',
+    darkValue: null,
+    darkResolved: '1px',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'popover.base.radius',
+    group: 'popover',
+    name: 'base-radius',
+    part: null,
+    cssVar: '--bui-popover-base-radius',
+    value: 'var(--radius-md)',
+    resolved: '0.5rem',
+    darkValue: null,
+    darkResolved: '0.5rem',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'popover.base.shadow',
+    group: 'popover',
+    name: 'base-shadow',
+    part: null,
+    cssVar: '--bui-popover-base-shadow',
+    value: 'var(--shadow-s3)',
+    resolved: '0px 4px 6px -1px oklch(0 0 0 / 10%), 0px 2px 4px -2px oklch(0 0 0 / 10%)',
+    darkValue: null,
+    darkResolved: '0px 4px 6px -1px oklch(0 0 0 / 10%), 0px 2px 4px -2px oklch(0 0 0 / 10%)',
+    description: null,
+    darkDescription: null,
+  },
+  {
+    id: 'popover.base.padding',
+    group: 'popover',
+    name: 'base-padding',
+    part: null,
+    cssVar: '--bui-popover-base-padding',
+    value: '1rem',
+    resolved: '1rem',
+    darkValue: null,
+    darkResolved: '1rem',
+    description: null,
+    darkDescription: null,
+  },
+  {
     id: 'tooltip.base.background',
     group: 'tooltip',
     name: 'base-background',
@@ -8081,6 +8178,7 @@ export const COMPONENT_TOKEN_GROUPS = [
   'dialog',
   'alert-dialog',
   'dropdown-menu',
+  'popover',
   'tooltip',
   'kbd',
   'badge',

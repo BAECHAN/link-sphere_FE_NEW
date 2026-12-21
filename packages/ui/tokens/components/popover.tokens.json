@@ -1,0 +1,41 @@
+{
+  "popover": {
+    "$description": "Popover(packages/ui/src/atoms/popover.tsx)의 부품 토큰. 부위는 펼친 창 하나다. 바탕, 글자, 테두리, 반경, 그림자는 DropdownMenu의 목록(content)과 같은 의미 토큰을 가리킨다. 둘 다 버튼 옆에 뜨는 같은 층이라서다. 여백만 다르다. 메뉴는 항목이 자기 여백을 가져 0.25rem이고, 여기는 글과 입력이 바로 놓여 1rem이다. 폭, 높이 상한, 겹침 순서, 움직임은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.",
+    "base": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.bg.layer-floating}"
+      },
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.fg.neutral}"
+      },
+      "border-color": {
+        "$type": "color",
+        "$value": "{color.stroke.neutral-weak}"
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{radius.md}"
+      },
+      "shadow": {
+        "$type": "shadow",
+        "$value": "{shadow.s3}"
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 > `pnpm tokens`가 [`packages/ui/tokens/`](../packages/ui/tokens/)의 원본에서 만든 파일이다. 직접 고치지 않는다.
 
-공용 UI 패키지(`@baechan/ui`)의 토큰 589개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
+공용 UI 패키지(`@baechan/ui`)의 토큰 596개(범용 토큰과 부품 토큰)와 값을 정한 이유다.
 앱 전용 토큰(카테고리·차트·사이드바 등)은 [`src/app/globals.css`](../src/app/globals.css)에 있고 이 표에 없다.
 원본과 생성물이 어떻게 이어지는지, 값을 고치는 순서는
 [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) §5 "토큰 원본과 생성물"에 있다.
@@ -572,6 +572,22 @@ DropdownMenu(packages/ui/src/atoms/dropdown-menu.tsx)의 부품 토큰(라이트
 | `shortcut.base.foreground`                   | `--bui-color-fg-neutral-muted` → `oklch(0.542 0 0)`                                          | `--bui-color-fg-neutral-muted` → `oklch(0.708 0 0)`                        |                                                                                                                                          |
 | `shortcut.base.font-size`                    | `0.75rem`                                                                                    | 라이트와 같음                                                              |                                                                                                                                          |
 | `shortcut.base.line-height`                  | `1rem`                                                                                       | 라이트와 같음                                                              |                                                                                                                                          |
+
+## 부품 토큰: popover
+
+Popover(packages/ui/src/atoms/popover.tsx)의 부품 토큰. 부위는 펼친 창 하나다. 바탕, 글자, 테두리, 반경, 그림자는 DropdownMenu의 목록(content)과 같은 의미 토큰을 가리킨다. 둘 다 버튼 옆에 뜨는 같은 층이라서다. 여백만 다르다. 메뉴는 항목이 자기 여백을 가져 0.25rem이고, 여기는 글과 입력이 바로 놓여 1rem이다. 폭, 높이 상한, 겹침 순서, 움직임은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.
+
+원본: [`components/popover.tokens.json`](../packages/ui/tokens/components/popover.tokens.json)
+
+| 토큰                | 라이트                                                                                     | 다크                                                     | 설명 |
+| ------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------- | ---- |
+| `base.background`   | `--bui-color-bg-layer-floating` → `oklch(1 0 0)`                                           | `--bui-color-bg-layer-floating` → `oklch(0.205 0 0)`     |      |
+| `base.foreground`   | `--bui-color-fg-neutral` → `oklch(0.145 0 0)`                                              | `--bui-color-fg-neutral` → `oklch(0.985 0 0)`            |      |
+| `base.border-color` | `--bui-color-stroke-neutral-weak` → `oklch(0.922 0 0)`                                     | `--bui-color-stroke-neutral-weak` → `oklch(1 0 0 / 10%)` |      |
+| `base.border-width` | `1px`                                                                                      | 라이트와 같음                                            |      |
+| `base.radius`       | `--radius-md` → `0.5rem`                                                                   | 라이트와 같음                                            |      |
+| `base.shadow`       | `--shadow-s3` → `0px 4px 6px -1px oklch(0 0 0 / 10%), 0px 2px 4px -2px oklch(0 0 0 / 10%)` | 라이트와 같음                                            |      |
+| `base.padding`      | `1rem`                                                                                     | 라이트와 같음                                            |      |
 
 ## 부품 토큰: tooltip
 

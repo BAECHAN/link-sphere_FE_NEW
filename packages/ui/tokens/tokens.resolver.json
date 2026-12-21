@@ -29,6 +29,7 @@
         { "$ref": "components/dialog.tokens.json" },
         { "$ref": "components/alert-dialog.tokens.json" },
         { "$ref": "components/dropdown-menu.tokens.json" },
+        { "$ref": "components/popover.tokens.json" },
         { "$ref": "components/tooltip.tokens.json" },
         { "$ref": "components/kbd.tokens.json" },
         { "$ref": "components/badge.tokens.json" },
