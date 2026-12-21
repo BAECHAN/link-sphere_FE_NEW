@@ -15,6 +15,8 @@ export interface ManualCheckComment {
   url: string;
   authorAssociation: string;
   userType: string;
+  login?: string;
+  updatedAt?: string;
 }
 
 export interface ManualCheckAnswer {
@@ -34,6 +36,9 @@ export interface ManualCheckEvaluation {
   rejected: { url: string; reason: string }[];
   missing: number[];
   failed: number[];
+  /** 상태 댓글의 체크박스로 답한 통과. 누르지 않았거나 세지 않으면 null */
+  tick: { url: string; at: string; build: string | null } | null;
+  liveBuild: string | null;
 }
 
 export interface ManualCheckEvent {
@@ -60,6 +65,7 @@ export function evaluateIssue(input: {
   comments: ManualCheckComment[];
   checkBuild: (typed: string, required: string) => string | null;
   checkRequiredBuild?: (required: string) => string | null;
+  liveBuild?: string | null;
 }): ManualCheckEvaluation;
 export function decideActions(
   evaluation: ManualCheckEvaluation,

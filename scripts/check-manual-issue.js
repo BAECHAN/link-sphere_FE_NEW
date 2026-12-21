@@ -3,7 +3,8 @@
 //
 // `node scripts/check-manual-issue.js --evaluate <이슈 JSON> <댓글 NDJSON>`
 //   manual-check.yml이 이슈와 댓글을 API로 받아 넘긴다. 판정과 워크플로가 할 일을 GITHUB_OUTPUT에 쓴다
-//   (로컬에서는 표준 출력으로 보여 준다). 이벤트는 EVENT_NAME·EVENT_ACTION·REMOVED_LABEL 환경변수로 받는다.
+//   (로컬에서는 표준 출력으로 보여 준다). 이벤트는 EVENT_NAME·EVENT_ACTION·REMOVED_LABEL, 지금 운영에 배포된
+//   커밋은 LIVE_BUILD 환경변수로 받는다.
 //
 // 판정 규칙은 lib/manual-check.js, 왜 이 검사가 있는지는 docs/MANUAL-CHECK.md.
 import { execFileSync } from 'node:child_process';
@@ -86,6 +87,13 @@ function checkBuild(typed, required) {
   return null;
 }
 
+/** 지금 운영에 배포된 커밋. 워크플로가 읽지 못했거나 커밋 값이 아니면 null */
+function readLiveBuild() {
+  const value = process.env.LIVE_BUILD ?? '';
+
+  return /^[0-9a-f]{40}$/.test(value) ? value : null;
+}
+
 function checkBodyFile(bodyFile) {
   const { problems, requiredBuild } = parseIssueBody(fs.readFileSync(bodyFile, 'utf8'));
   const buildProblem = requiredBuild ? findRequiredBuildProblem(requiredBuild) : null;
@@ -164,6 +172,7 @@ function evaluate(issueFile, commentsFile) {
     comments: readComments(commentsFile),
     checkBuild,
     checkRequiredBuild: findRequiredBuildProblem,
+    liveBuild: readLiveBuild(),
   });
   const actions = decideActions(evaluation, {
     name: process.env.EVENT_NAME ?? '',
