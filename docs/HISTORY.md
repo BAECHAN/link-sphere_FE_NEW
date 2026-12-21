@@ -1,3 +1,6 @@
+### 2026-12-21 (BE)
+- 공통 유틸리티 함수 네이밍 리팩토링 ([#308](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/308))
+
 ### 2026-12-21 (FE)
 - 배지(Badge) 컴포넌트의 variant="destructive" 옵션 제거를 통해 UI 디자인 시스템을 최적화함 ([#815](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/815))
 
