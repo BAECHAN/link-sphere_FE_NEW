@@ -33,7 +33,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ notificationBell }: NavbarProps) {
-  const { isAuthenticated } = useAuthStore();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { resolvedTheme, setTheme } = useTheme();
 
   const { account } = useAccount();

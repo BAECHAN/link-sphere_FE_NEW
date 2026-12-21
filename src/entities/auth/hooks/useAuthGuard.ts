@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { useLoginDialogStore } from '@/shared/store/loginDialog.store';
 import { useBackClosableOverlayOpen } from '@/shared/hooks/useBackClosableOverlay';
@@ -26,10 +27,18 @@ interface AuthGuardOptions {
  * 풀렸을 때 뜬 창과 같은 창이라, 닫은 뒤 어느 폼에서 제출하든 같은 창이 다시 뜬다.
  */
 export function useAuthGuard() {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const signedOutInPlaceReason = useAuthStore((state) => state.signedOutInPlace?.reason);
-  const setLoginOnSuccess = useLoginDialogStore((state) => state.setOnSuccess);
-  const setPendingAction = useLoginDialogStore((state) => state.setPendingAction);
+  const { isAuthenticated, signedOutInPlaceReason } = useAuthStore(
+    useShallow((state) => ({
+      isAuthenticated: state.isAuthenticated,
+      signedOutInPlaceReason: state.signedOutInPlace?.reason,
+    }))
+  );
+  const { setLoginOnSuccess, setPendingAction } = useLoginDialogStore(
+    useShallow((state) => ({
+      setLoginOnSuccess: state.setOnSuccess,
+      setPendingAction: state.setPendingAction,
+    }))
+  );
   const openLoginDialog = useBackClosableOverlayOpen('loginDialogOpen');
 
   return useCallback(

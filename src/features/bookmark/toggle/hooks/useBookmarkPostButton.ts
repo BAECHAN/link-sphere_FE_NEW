@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useShallow } from 'zustand/react/shallow';
 import { prefetchBookmarkFolders } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import { useAuthGuard } from '@/entities/auth/hooks/useAuthGuard';
 import { useAuthStore } from '@/shared/store/auth.store';
@@ -30,10 +31,14 @@ export function useBookmarkPostButton({
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const guard = useAuthGuard();
   const openOverlay = useBackClosableOverlayOpen(POST_BOOKMARK_FOLDER_DIALOG_KEY);
-  const setTarget = usePostBookmarkFolderDialogStore((state) => state.setTarget);
-  const setOrigin = usePostBookmarkFolderDialogStore((state) => state.setOrigin);
-  const syncTarget = usePostBookmarkFolderDialogStore((state) => state.syncTarget);
-  const isTarget = usePostBookmarkFolderDialogStore((state) => state.target?.postId === postId);
+  const { setTarget, setOrigin, syncTarget, isTarget } = usePostBookmarkFolderDialogStore(
+    useShallow((state) => ({
+      setTarget: state.setTarget,
+      setOrigin: state.setOrigin,
+      syncTarget: state.syncTarget,
+      isTarget: state.target?.postId === postId,
+    }))
+  );
 
   useLayoutEffect(
     function syncLatestStateToDialog() {

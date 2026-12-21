@@ -1,5 +1,6 @@
 import { useEffect, useRef, useLayoutEffect } from 'react';
 import { useBlocker, useLocation, type BlockerFunction } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import {
   getPendingSubmitTexts,
   hasUnsavedChanges,
@@ -61,8 +62,12 @@ function handleBeforeUnload(e: BeforeUnloadEvent) {
 export function useUnsavedChangesGuard() {
   // useAlertDialog()는 호출할 때마다 openConfirm을 새 함수로 감싸 반환해 effect 의존성으로 쓰면
   // 재실행을 반복한다. store의 액션 자체는 참조가 안정적이므로 셀렉터로 직접 가져온다.
-  const openConfirm = useAlertDialogStore((state) => state.openConfirm);
-  const cancelAlertDialog = useAlertDialogStore((state) => state.cancelAlertDialog);
+  const { openConfirm, cancelAlertDialog } = useAlertDialogStore(
+    useShallow((state) => ({
+      openConfirm: state.openConfirm,
+      cancelAlertDialog: state.cancelAlertDialog,
+    }))
+  );
   const blocker = useBlocker(shouldBlockNavigation);
   const { pathname } = useLocation();
 

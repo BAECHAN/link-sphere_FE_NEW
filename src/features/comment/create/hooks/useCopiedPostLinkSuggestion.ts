@@ -1,5 +1,6 @@
 import { useState, type FocusEvent } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+import { useShallow } from 'zustand/react/shallow';
 import { useCopiedPostLinkStore } from '@/shared/store/copiedPostLink.store';
 
 interface UseCopiedPostLinkSuggestionOptions {
@@ -18,8 +19,12 @@ export function useCopiedPostLinkSuggestion({
   form,
   contentValue,
 }: UseCopiedPostLinkSuggestionOptions) {
-  const copiedPostLink = useCopiedPostLinkStore((state) => state.copiedPostLink);
-  const clearCopiedPostLink = useCopiedPostLinkStore((state) => state.clearCopiedPostLink);
+  const { copiedPostLink, clearCopiedPostLink } = useCopiedPostLinkStore(
+    useShallow((state) => ({
+      copiedPostLink: state.copiedPostLink,
+      clearCopiedPostLink: state.clearCopiedPostLink,
+    }))
+  );
   // 입력칸에 포커스한 뒤 아직 글자를 입력하지 않았고 포커스가 입력칸·제안 밖으로 나가지 않은 동안만 제안한다
   const [isOffering, setIsOffering] = useState(false);
 

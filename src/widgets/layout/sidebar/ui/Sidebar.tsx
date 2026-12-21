@@ -5,6 +5,7 @@ import { Slot } from '@radix-ui/react-slot';
 import { Button } from '@baechan/ui/atoms/button';
 import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
 import { Link, useLocation } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { WIDE_MEDIA_QUERY } from '@/shared/config/const';
@@ -156,7 +157,15 @@ function SidebarHeader({
 }
 
 export function Sidebar() {
-  const { isOpen, toggle, open, close: collapse } = useSidebarStore(); // 데스크톱 접힘/펼침 상태
+  // 데스크톱 접힘/펼침 상태
+  const { isOpen, toggle, open, collapse } = useSidebarStore(
+    useShallow((state) => ({
+      isOpen: state.isOpen,
+      toggle: state.toggle,
+      open: state.open,
+      collapse: state.close,
+    }))
+  );
   // 모바일 드로어는 뒤로가기로 닫혀야 하므로 히스토리 엔트리로 관리한다 (데스크톱 접힘 상태와는 별개)
   const { isOpen: isMobileOpen, close } = useBackClosableOverlay('sidebarOpen');
   // 백드롭에 건 배경 스크롤 잠금(RemoveScroll)이 드로어 패널 안쪽 스크롤은 허용하도록

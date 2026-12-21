@@ -4,6 +4,7 @@ import { FeaturedIcon } from '@baechan/ui/atoms/featured-icon';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, XCircle } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { useConfirmEmailVerification } from '@/features/auth/email-verification/hooks/useConfirmEmailVerification';
 import { useAuthStore } from '@/shared/store/auth.store';
@@ -13,8 +14,12 @@ export const VerifyEmailStatus = () => {
   const { status: confirmStatus } = useConfirmEmailVerification();
   // 로그인 여부는 계정 프로필(useAccount)이 아니라 로그인 플래그로 정한다 - 프로필은 로그인 뒤에 따로 받아 와
   // 조회 전·실패 때 비로그인으로 보인다. 이 화면은 인증 게이트 밖이라, 복원이 끝날 때까지는 확인 중으로 둔다
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const isAuthResolved = useAuthStore((state) => state.isAuthResolved);
+  const { isAuthenticated, isAuthResolved } = useAuthStore(
+    useShallow((state) => ({
+      isAuthenticated: state.isAuthenticated,
+      isAuthResolved: state.isAuthResolved,
+    }))
+  );
   const status = isAuthResolved ? confirmStatus : 'pending';
 
   return (

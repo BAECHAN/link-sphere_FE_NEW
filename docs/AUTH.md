@@ -593,7 +593,7 @@ setAuthResolved(true); // :68 성공/실패/미시도 무관 항상
 | `pendingAction` | navigate하지 **않는** 재개 액션                                   | `useAuthGuard` (opt-in일 때만)                  | 먼저 `close()`로 직접 닫고, 그 닫힘이 반영된 뒤에 실행                       |
 
 ```ts
-// useAuthGuard.ts:37-57 요지 (액션형: 좋아요·북마크·댓글·글/댓글 저장)
+// useAuthGuard.ts:46-66 요지 (액션형: 좋아요·북마크·댓글·글/댓글 저장)
 if (isAuthenticated) {
   action();
   return;

@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { ImageViewer } from '@baechan/ui/elements/dialog/image-viewer/ImageViewer';
 import { useImageViewerStore } from '@/shared/ui/elements/dialog/image-viewer/imageViewer.store';
 import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
@@ -7,10 +8,14 @@ import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
  * RootLayout에 배치하여 사용합니다 (히스토리 훅이 라우터 컨텍스트를 필요로 함).
  */
 export function GlobalImageViewer() {
-  const images = useImageViewerStore((state) => state.images);
-  const currentIndex = useImageViewerStore((state) => state.currentIndex);
-  const next = useImageViewerStore((state) => state.next);
-  const prev = useImageViewerStore((state) => state.prev);
+  const { images, currentIndex, next, prev } = useImageViewerStore(
+    useShallow((state) => ({
+      images: state.images,
+      currentIndex: state.currentIndex,
+      next: state.next,
+      prev: state.prev,
+    }))
+  );
   const { isOpen, close } = useBackClosableOverlay('imageViewerOpen');
 
   return (

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useShallow } from 'zustand/react/shallow';
 import { authApi } from '@/entities/auth/api/auth.api';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { ApiError } from '@/shared/types/common.type';
@@ -33,8 +34,12 @@ import { AuthEpochUtil } from '@/shared/utils/auth-epoch.util';
 import { IdempotencyKeyUtil } from '@/shared/utils/idempotency-key.util';
 
 export const useLoginMutation = () => {
-  const setAuth = useAuthStore((state) => state.setAuth);
-  const markAuthSynced = useAuthStore((state) => state.markAuthSynced);
+  const { setAuth, markAuthSynced } = useAuthStore(
+    useShallow((state) => ({
+      setAuth: state.setAuth,
+      markAuthSynced: state.markAuthSynced,
+    }))
+  );
   const queryClient = useQueryClient();
 
   return useMutation({

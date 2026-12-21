@@ -23,6 +23,7 @@ import { noStoryNameRule } from './scripts/lib/no-story-name-rule.js';
 import { noUseClientRule } from './scripts/lib/no-use-client-rule.js';
 import { scopeMutationAuthEpochRule } from './scripts/lib/scope-mutation-auth-epoch-rule.js';
 import { semanticColorKindRule } from './scripts/lib/semantic-color-kind-rule.js';
+import { groupStoreSelectorsRule } from './scripts/lib/store-selector-rule.js';
 import { classNameLastRule, cvaVariantKeysRule } from './scripts/lib/ui-api-rule.js';
 import { APP_ONLY_UI_FILES, noAppImportInGenericUiRule } from './scripts/lib/ui-boundary-rule.js';
 
@@ -1634,6 +1635,21 @@ export default [
     plugins: { 'custom-query-rules': customQueryRulesPlugin },
     rules: {
       'custom-query-rules/mutation-retry-declared': 'error',
+    },
+  },
+
+  // ============================================================
+  // [필수] 한 Zustand 스토어에서 두 개 이상 꺼내면 useShallow로 한 번에 묶는다
+  // 이유: 한 줄씩 꺼내면 여러 값이 같은 스토어에서 왔다는 것이 드러나지 않는다(docs/FE-ARCHITECTURE.md §29,
+  //       2026-12-21 사용자 결정). 셀렉터 없이 통째로 꺼내기와 useShallow 없이 새 객체·배열을 돌려주기도 함께 막는다.
+  //       useShallow 안에서 map 등으로 새 배열을 만드는 것은 잡지 못한다.
+  // ============================================================
+  {
+    files: ['src/**/*.{ts,tsx}', 'packages/ui/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}', '**/*.stories.{ts,tsx}', 'src/test/**', 'src/mocks/**'],
+    plugins: { 'custom-zustand': { rules: { 'group-store-selectors': groupStoreSelectorsRule } } },
+    rules: {
+      'custom-zustand/group-store-selectors': 'error',
     },
   },
 
