@@ -78,55 +78,59 @@ test.describe('로그인 상태 — 게시글을 북마크 폴더에 저장', ()
     await mockAddBookmarkFolder(page);
   });
 
-  test('북마크 버튼 클릭 → 폴더 선택 → 저장 후 모달이 닫히고 아이콘이 북마크 상태로 바뀐다', async ({
-    page,
-  }) => {
-    await setupStatefulBookmarkRoutes(page);
+  test(
+    '북마크 버튼 클릭 → 폴더 선택 → 저장 후 모달이 닫히고 아이콘이 북마크 상태로 바뀐다',
+    { tag: '@critical' },
+    async ({ page }) => {
+      await setupStatefulBookmarkRoutes(page);
 
-    // 계정 조회(GET /auth/account)가 실제로 모킹 응답을 받았는지 확인한다. 캐치올에
-    // 막히면(abort) 이 요청은 'response' 이벤트 없이 'requestfailed'로 끝나서 아래
-    // waitForResponse가 타임아웃으로 실패한다 — 토스트가 뜬 뒤에야 사라지는 타이밍에
-    // 기대는 .not.toBeVisible() 방식은 스냅샷 시점이 토스트보다 빨라 조용히 통과해버리는
-    // 걸 실측해서(2026-09-10) 네트워크 응답 자체를 기다리는 방식으로 바꿨다.
-    const accountResponse = page.waitForResponse((res) => res.url().includes('/auth/account'));
+      // 계정 조회(GET /auth/account)가 실제로 모킹 응답을 받았는지 확인한다. 캐치올에
+      // 막히면(abort) 이 요청은 'response' 이벤트 없이 'requestfailed'로 끝나서 아래
+      // waitForResponse가 타임아웃으로 실패한다 — 토스트가 뜬 뒤에야 사라지는 타이밍에
+      // 기대는 .not.toBeVisible() 방식은 스냅샷 시점이 토스트보다 빨라 조용히 통과해버리는
+      // 걸 실측해서(2026-09-10) 네트워크 응답 자체를 기다리는 방식으로 바꿨다.
+      const accountResponse = page.waitForResponse((res) => res.url().includes('/auth/account'));
 
-    await page.goto('/post');
+      await page.goto('/post');
 
-    // has-session 플래그가 있어 AppShellLayout이 /auth/refresh 완료까지 스피너를
-    // 띄운다(AppShellLayout.tsx:19-21) — refresh가 성공하면 accessToken이 zustand
-    // 메모리에 세팅되고(auth.store.ts) 목록이 렌더된다.
-    await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
+      // has-session 플래그가 있어 AppShellLayout이 /auth/refresh 완료까지 스피너를
+      // 띄운다(AppShellLayout.tsx:19-21) — refresh가 성공하면 accessToken이 zustand
+      // 메모리에 세팅되고(auth.store.ts) 목록이 렌더된다.
+      await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
 
-    await accountResponse;
+      await accountResponse;
 
-    // 북마크 버튼(아직 미북마크 상태라 name은 '북마크 저장', BookmarkPostButton.tsx:45)
-    await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
+      // 북마크 버튼(아직 미북마크 상태라 name은 '북마크 저장', BookmarkPostButton.tsx:45)
+      await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
 
-    const folderDialog = page.getByRole('dialog');
+      const folderDialog = page.getByRole('dialog');
 
-    await expect(folderDialog).toBeVisible();
+      await expect(folderDialog).toBeVisible();
 
-    // handleBookmarkFolderChangeSuccess가 postInvalidateQueries.list()도 호출해 목록을
-    // 재조회한다 — 낙관적 업데이트가 그 재조회로 되돌아가지 않고 그대로 유지되는지
-    // 확인하려면 이 재조회 응답 자체를 기다려야 한다(setupStatefulBookmarkRoutes 참고).
-    const listRefetch = page.waitForResponse(
-      (res) => new URL(res.url()).pathname === '/api/post' && res.status() === 200
-    );
+      // handleBookmarkFolderChangeSuccess가 postInvalidateQueries.list()도 호출해 목록을
+      // 재조회한다 — 낙관적 업데이트가 그 재조회로 되돌아가지 않고 그대로 유지되는지
+      // 확인하려면 이 재조회 응답 자체를 기다려야 한다(setupStatefulBookmarkRoutes 참고).
+      const listRefetch = page.waitForResponse(
+        (res) => new URL(res.url()).pathname === '/api/post' && res.status() === 200
+      );
 
-    // useOpenClickGuard(dialog.tsx의 DialogContent — 2026-09-29부터 모든 모달에 공통 적용)가
-    // 모달이 뜬 직후 DOUBLE_CLICK_GUARD_MS 동안의 클릭을 더블클릭 관통으로 보고 무시한다 —
-    // 이 가드는 클릭 자체를 삼키므로 waitForResponse 같은 관측 가능한 이벤트로 대체할 수
-    // 없다(account-update.spec.ts:29의 "waitForTimeout 대신 waitForResponse" 원칙에 대한
-    // 명시적 예외).
-    await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+      // useOpenClickGuard(dialog.tsx의 DialogContent — 2026-09-29부터 모든 모달에 공통 적용)가
+      // 모달이 뜬 직후 DOUBLE_CLICK_GUARD_MS 동안의 클릭을 더블클릭 관통으로 보고 무시한다 —
+      // 이 가드는 클릭 자체를 삼키므로 waitForResponse 같은 관측 가능한 이벤트로 대체할 수
+      // 없다(account-update.spec.ts:29의 "waitForTimeout 대신 waitForResponse" 원칙에 대한
+      // 명시적 예외).
+      await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
 
-    // 폴더 행 탭 = 즉시 저장(PostCardBookmarkFolderDialog.tsx) — 저장 성공 후 모달이 닫힌다
-    await folderDialog.getByRole('button', { name: mockBookmarkFolder.name }).click();
-    await expect(folderDialog).not.toBeVisible();
+      // 폴더 행 탭 = 즉시 저장(PostCardBookmarkFolderDialog.tsx) — 저장 성공 후 모달이 닫힌다
+      await folderDialog.getByRole('button', { name: mockBookmarkFolder.name }).click();
+      await expect(folderDialog).not.toBeVisible();
 
-    await listRefetch;
-    await expect(page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkChange })).toBeVisible();
-  });
+      await listRefetch;
+      await expect(
+        page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkChange })
+      ).toBeVisible();
+    }
+  );
 });
 
 test.describe('북마크 화면에서 링크 공유', () => {

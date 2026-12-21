@@ -197,57 +197,59 @@ test.describe('로그인 만료', () => {
     await expect(page.getByText(TEXTS.messages.error.signedOutBeforeSave)).toHaveCount(0);
   });
 
-  test('보호 화면(/post/submit)에서 등록할 때 만료되면 그 자리에 로그인 창을 띄우고, 다시 로그인하면 입력한 그대로 등록한다', async ({
-    page,
-  }) => {
-    await mockAccountQuery(page);
-    let postCreates = 0;
+  test(
+    '보호 화면(/post/submit)에서 등록할 때 만료되면 그 자리에 로그인 창을 띄우고, 다시 로그인하면 입력한 그대로 등록한다',
+    { tag: '@critical' },
+    async ({ page }) => {
+      await mockAccountQuery(page);
+      let postCreates = 0;
 
-    await page.route(
-      (url) => isApiPath(url, ENDPOINTS.post.base),
-      (route) => {
-        if (route.request().method() !== 'POST') {
-          return route.fulfill({ json: wrapResponse(mockPostListResponse) });
+      await page.route(
+        (url) => isApiPath(url, ENDPOINTS.post.base),
+        (route) => {
+          if (route.request().method() !== 'POST') {
+            return route.fulfill({ json: wrapResponse(mockPostListResponse) });
+          }
+
+          postCreates += 1;
+
+          if (postCreates === 1) {
+            return fulfillUnauthorized(route, SERVER_ERROR_CODE.TOKEN_EXPIRED);
+          }
+
+          return route.fulfill({ json: wrapResponse(NEW_POST) });
         }
+      );
 
-        postCreates += 1;
+      await page.goto('/post/submit');
+      // URL 필드는 필수 표시(*)가 붙어 접근 가능한 이름이 "URL*"가 된다 - 앞부분만 고정해서 매칭한다
+      const urlInput = page.getByLabel(/^URL/);
 
-        if (postCreates === 1) {
-          return fulfillUnauthorized(route, SERVER_ERROR_CODE.TOKEN_EXPIRED);
-        }
+      await urlInput.fill(NEW_URL);
+      await page.getByRole('button', { name: TEXTS.post.form.create.submit }).click();
 
-        return route.fulfill({ json: wrapResponse(NEW_POST) });
-      }
-    );
+      const dialog = page.getByRole('dialog', { name: TEXTS.auth.guard.expired.title });
 
-    await page.goto('/post/submit');
-    // URL 필드는 필수 표시(*)가 붙어 접근 가능한 이름이 "URL*"가 된다 - 앞부분만 고정해서 매칭한다
-    const urlInput = page.getByLabel(/^URL/);
+      await expect(dialog).toBeVisible();
+      await expect(page).toHaveURL(/\/post\/submit$/);
+      await expectNoErrorToast(page);
+      await expect(page.getByText(TEXTS.messages.error.signedOutBeforeSave)).toBeVisible();
 
-    await urlInput.fill(NEW_URL);
-    await page.getByRole('button', { name: TEXTS.post.form.create.submit }).click();
+      await signInFromDialog(page, dialog);
 
-    const dialog = page.getByRole('dialog', { name: TEXTS.auth.guard.expired.title });
+      await expect(page).toHaveURL(/\/post\/submit$/);
+      await expect(urlInput).toHaveValue(NEW_URL);
+      await expect(page.getByText(TEXTS.messages.error.signedOutBeforeSave)).toHaveCount(0);
 
-    await expect(dialog).toBeVisible();
-    await expect(page).toHaveURL(/\/post\/submit$/);
-    await expectNoErrorToast(page);
-    await expect(page.getByText(TEXTS.messages.error.signedOutBeforeSave)).toBeVisible();
+      await page.getByRole('button', { name: TEXTS.post.form.create.submit }).click();
 
-    await signInFromDialog(page, dialog);
-
-    await expect(page).toHaveURL(/\/post\/submit$/);
-    await expect(urlInput).toHaveValue(NEW_URL);
-    await expect(page.getByText(TEXTS.messages.error.signedOutBeforeSave)).toHaveCount(0);
-
-    await page.getByRole('button', { name: TEXTS.post.form.create.submit }).click();
-
-    await expect(page).toHaveURL(/\/post$/);
-    expect(postCreates).toBe(2);
-    await expect(page.getByRole('alertdialog', { name: TEXTS.unsavedChanges.title })).toHaveCount(
-      0
-    );
-  });
+      await expect(page).toHaveURL(/\/post$/);
+      expect(postCreates).toBe(2);
+      await expect(page.getByRole('alertdialog', { name: TEXTS.unsavedChanges.title })).toHaveCount(
+        0
+      );
+    }
+  );
 });
 
 // 앱을 열 때 지난번 로그인이 끝나 있었다 = 세션 플래그(auth.fixture)가 있는데 부트스트랩 refresh부터 401로 거절된다

@@ -37,51 +37,53 @@ test.describe('게시글 등록', () => {
     await expect(page.getByLabel(/^URL/)).toBeFocused();
   });
 
-  test('등록을 제출하면 버튼이 "등록 중..."으로 바뀌고, 응답이 온 뒤 /post로 이동하며 저장하지 않은 변경 가드가 뜨지 않는다', async ({
-    page,
-  }) => {
-    await page.route(
-      (url) => isApiPath(url, ENDPOINTS.post.base),
-      async (route) => {
-        if (route.request().method() === 'POST') {
-          // 응답을 지연시켜, 응답 전에는 폼에 머물며 진행 라벨을 보여주는지 확인할 틈을 만든다.
-          await new Promise((resolve) => setTimeout(resolve, 800));
+  test(
+    '등록을 제출하면 버튼이 "등록 중..."으로 바뀌고, 응답이 온 뒤 /post로 이동하며 저장하지 않은 변경 가드가 뜨지 않는다',
+    { tag: '@critical' },
+    async ({ page }) => {
+      await page.route(
+        (url) => isApiPath(url, ENDPOINTS.post.base),
+        async (route) => {
+          if (route.request().method() === 'POST') {
+            // 응답을 지연시켜, 응답 전에는 폼에 머물며 진행 라벨을 보여주는지 확인할 틈을 만든다.
+            await new Promise((resolve) => setTimeout(resolve, 800));
 
-          return route.fulfill({ json: wrapResponse(NEW_POST) });
+            return route.fulfill({ json: wrapResponse(NEW_POST) });
+          }
+
+          return route.fulfill({ json: wrapResponse(mockPostListResponse) });
         }
+      );
 
-        return route.fulfill({ json: wrapResponse(mockPostListResponse) });
-      }
-    );
+      await page.goto('/post/submit');
+      // URL 필드는 필수 표시(*)가 붙어 접근 가능한 이름이 "URL*"가 된다 - 앞부분만 고정해서 매칭한다.
+      await expect(page.getByLabel(/^URL/)).toBeVisible();
 
-    await page.goto('/post/submit');
-    // URL 필드는 필수 표시(*)가 붙어 접근 가능한 이름이 "URL*"가 된다 - 앞부분만 고정해서 매칭한다.
-    await expect(page.getByLabel(/^URL/)).toBeVisible();
+      await page.getByLabel(/^URL/).fill(NEW_URL);
+      const submitButton = page.getByRole('button', { name: TEXTS.post.form.create.submit });
 
-    await page.getByLabel(/^URL/).fill(NEW_URL);
-    const submitButton = page.getByRole('button', { name: TEXTS.post.form.create.submit });
+      await expect(submitButton).toBeEnabled();
 
-    await expect(submitButton).toBeEnabled();
+      const created = page.waitForResponse(
+        (res) => new URL(res.url()).pathname === '/api/post' && res.request().method() === 'POST'
+      );
 
-    const created = page.waitForResponse(
-      (res) => new URL(res.url()).pathname === '/api/post' && res.request().method() === 'POST'
-    );
+      await submitButton.click();
 
-    await submitButton.click();
+      // 응답 전: 폼에 머물고 버튼이 진행 라벨로 바뀐다(useCreatePost.ts - 응답 대기).
+      await expect(page.getByRole('button', { name: TEXTS.common.submitting })).toBeDisabled();
+      await expect(page).toHaveURL(/\/post\/submit$/);
 
-    // 응답 전: 폼에 머물고 버튼이 진행 라벨로 바뀐다(useCreatePost.ts - 응답 대기).
-    await expect(page.getByRole('button', { name: TEXTS.common.submitting })).toBeDisabled();
-    await expect(page).toHaveURL(/\/post\/submit$/);
+      const createdRequestBody = (await created).request().postDataJSON();
 
-    const createdRequestBody = (await created).request().postDataJSON();
+      expect(createdRequestBody.url).toBe(NEW_URL);
 
-    expect(createdRequestBody.url).toBe(NEW_URL);
-
-    // 응답 후: /post로 이동하고, clearNow()가 blocker를 풀어 이탈 확인창이 뜨지 않는다 - 제목으로
-    // 고르지 않는다: 요청 중 확인창(unsavedChanges.pending)은 제목이 달라 잘못 떠도 놓친다.
-    await expect(page).toHaveURL(/\/post$/);
-    await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  });
+      // 응답 후: /post로 이동하고, clearNow()가 blocker를 풀어 이탈 확인창이 뜨지 않는다 - 제목으로
+      // 고르지 않는다: 요청 중 확인창(unsavedChanges.pending)은 제목이 달라 잘못 떠도 놓친다.
+      await expect(page).toHaveURL(/\/post$/);
+      await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    }
+  );
 
   test('등록이 실패하면 이동하지 않고 입력한 URL이 그대로 남는다', async ({ page }) => {
     await page.route(

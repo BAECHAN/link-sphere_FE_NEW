@@ -20,20 +20,24 @@ test.describe('로그아웃', () => {
     await mockPosts(page);
   });
 
-  test('비보호 페이지(/post)에서 로그아웃하면 URL은 그대로다', async ({ page }) => {
-    await page.goto('/post');
-    await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
+  test(
+    '비보호 페이지(/post)에서 로그아웃하면 URL은 그대로다',
+    { tag: '@critical' },
+    async ({ page }) => {
+      await page.goto('/post');
+      await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
 
-    await page.getByRole('button', { name: TEXTS.ariaLabels.accountMenu }).click();
-    await page.getByRole('menuitem', { name: TEXTS.nav.logOut }).click();
+      await page.getByRole('button', { name: TEXTS.ariaLabels.accountMenu }).click();
+      await page.getByRole('menuitem', { name: TEXTS.nav.logOut }).click();
 
-    // handleLogout이 700ms 지연 후 실제 로그아웃을 수행한다(Navbar.tsx:52-57) —
-    // 그동안 이 스피너 버튼이 아바타 자리를 대신한다.
-    await expect(page.getByText(TEXTS.nav.loggingOut)).toBeVisible();
+      // handleLogout이 700ms 지연 후 실제 로그아웃을 수행한다(Navbar.tsx:52-57) —
+      // 그동안 이 스피너 버튼이 아바타 자리를 대신한다.
+      await expect(page.getByText(TEXTS.nav.loggingOut)).toBeVisible();
 
-    await expect(page.getByRole('button', { name: TEXTS.nav.logIn })).toBeVisible();
-    await expect(page).toHaveURL(/\/post$/);
-  });
+      await expect(page.getByRole('button', { name: TEXTS.nav.logIn })).toBeVisible();
+      await expect(page).toHaveURL(/\/post$/);
+    }
+  );
 
   test('보호 페이지(/bookmark)에서 로그아웃하면 /post로 이동한다', async ({ page }) => {
     // isProtectedPath(route-paths.ts:28-35)가 /bookmark 접두사를 보호 경로로 판별해

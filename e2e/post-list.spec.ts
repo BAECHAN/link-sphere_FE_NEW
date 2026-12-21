@@ -17,7 +17,7 @@ test.describe('비로그인 방문자 — 게시글 목록 조회 → 검색 →
     await mockComments(page);
   });
 
-  test('목록에서 게시글을 검색하고 상세로 진입한다', async ({ page }) => {
+  test('목록에서 게시글을 검색하고 상세로 진입한다', { tag: '@critical' }, async ({ page }) => {
     await page.goto('/post');
 
     // has-session 플래그가 없어 /auth/refresh 자체가 호출되지 않는다

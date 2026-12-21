@@ -21,7 +21,7 @@ test.describe('로그인 폼 제출', () => {
     await installCatchAll(page);
   });
 
-  test('성공하면 /post로 이동하고 목록이 렌더된다', async ({ page }) => {
+  test('성공하면 /post로 이동하고 목록이 렌더된다', { tag: '@critical' }, async ({ page }) => {
     // 로그인 성공 후 실제 화면 전환은 mutation이 아니라 GuestGuard가 담당한다
     // (auth.queries.ts:22-32에 navigate 없음, GuestGuard가 isAuthenticated를 보고
     // '/' → RootRedirect → '/post'로 리다이렉트, useLogin.ts § 조사 결과).
