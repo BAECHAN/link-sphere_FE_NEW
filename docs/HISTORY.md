@@ -1,4 +1,7 @@
 ### 2026-12-21 (FE)
+- 버튼 컴포넌트 내 Popover 기능 구현을 통해 UI 확장성 개선 ([#839](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/839))
+
+### 2026-12-21 (FE)
 - 북마크 응답 타입 통합 및 코드 리팩토링 ([#838](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/838))
 로그:
 - refactor(bookmark): 북마크 응답 타입 두 개를 PostBookmarkResponse로 합침 ([#838](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/838))
