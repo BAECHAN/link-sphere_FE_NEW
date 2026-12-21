@@ -1,4 +1,7 @@
 ### 2026-12-21 (FE)
+- 이슈 체크박스 도입을 통한 검증 프로세스 효율화 ([#818](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/818))
+
+### 2026-12-21 (FE)
 - 푸시 알림 식별자를 등록 토큰에서 FID(Firebase Installation ID)로 변경하여 알림 시스템의 안정성 및 효율성 개선 ([#819](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/819))
 
 ### 2026-12-21 (BE)
