@@ -1234,10 +1234,10 @@ export interface components {
       email: string;
     };
     PostCreateRequest: {
-      bookmark: boolean;
+      bookmark?: boolean;
       categoryIds?: number[] | null;
       folderIds?: string[] | null;
-      isPrivate: boolean;
+      isPrivate?: boolean;
       title?: string | null;
       url: string;
     };
@@ -1303,7 +1303,7 @@ export interface components {
       isPrivate: boolean;
     };
     RegisterFcmTokenRequest: {
-      platform: string;
+      platform?: string;
       token: string;
     };
     SignupRequest: {
