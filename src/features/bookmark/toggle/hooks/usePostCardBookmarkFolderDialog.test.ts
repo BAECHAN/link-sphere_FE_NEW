@@ -14,7 +14,7 @@ import { useAuthStore } from '@/shared/store/auth.store';
 import { usePostCardBookmarkFolderDialog } from '@/features/bookmark/toggle/hooks/usePostCardBookmarkFolderDialog';
 import type {
   BookmarkFolder,
-  BookmarkFoldersResponse,
+  PostBookmarkResponse,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 
 // 토스트 "보기"가 어느 폴더로 보내는지 확인한다
@@ -72,7 +72,7 @@ function envelope(data: unknown) {
   return HttpResponse.json({ status: 200, message: 'ok', data, timestamp: '' }, { status: 200 });
 }
 
-function foldersResponse(isBookmarked: boolean, folderIds: string[]): BookmarkFoldersResponse {
+function foldersResponse(isBookmarked: boolean, folderIds: string[]): PostBookmarkResponse {
   return { postId: POST_ID, isBookmarked, folderIds };
 }
 

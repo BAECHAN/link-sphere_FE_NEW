@@ -9,7 +9,7 @@
 > BE 스펙이 바뀌면 무슨 일이 일어나는지, BE nullable 정보가 왜 가끔 유실되는지, BE 입력 제약 값(길이·개수·패턴)을
 > FE가 어떻게 맞추는지(§5-6) 알게 된다.
 >
-> 마지막 검토: 2026-12-21 (§5-6 표의 폴더 이름 줄만. 그 전 2026-11-12)
+> 마지막 검토: 2026-12-21 (§5-6 표의 폴더 이름 줄과 §6 표의 `bookmark-folder`·`interaction` 줄만. 그 전 2026-11-12)
 
 ## 1. 쉬운 설명
 
@@ -402,11 +402,11 @@ flowchart TD
 | ----------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `category`        | `CategoryOption`                                                                                         | 재수출만(2줄)                                                                                                                |
 | `auth`            | `LoginResponse`                                                                                          | `loginSchema`/`createAccountSchema` 외 비밀번호 재설정·변경, 이메일 인증 스키마(폼), `passwordValidationSchema`(재사용 검증) |
-| `bookmark-folder` | `BookmarkFolder`/`BookmarkFolderListResponse`/`BookmarkFoldersResponse`                                  | `createBookmarkFolderSchema`/`bookmarkFolderSortEnum`(폼)                                                                    |
+| `bookmark-folder` | `BookmarkFolder`/`BookmarkFolderListResponse`/`PostBookmarkResponse`                                     | `createBookmarkFolderSchema`/`bookmarkFolderSortEnum`(폼)                                                                    |
 | `comment`         | `Comment`/`MyComment`/`MyCommentListResponse`                                                            | `commentContentFormSchema`(폼)                                                                                               |
 | `account`         | `Account`                                                                                                | `updateAccountSchema`/`deleteAccountSchema`(폼), `nicknameValidationSchema`/`emailValidationSchema`(재사용 검증)             |
 | `post`            | `Post`/`PostListResponse`/`PostListRequest`/`CreatePostResponse`/`LinkPreview`/`UpdatePostRequest`(요청) | `createPostSchema`/`updatePostSchema`(폼)                                                                                    |
-| `interaction`     | `PostLikeResponse`/`CommentLikeResponse`/`PostBookmarkResponse`                                          | `.schema.ts` 없음 — 소비 파일이 `.dto.ts`를 직접 import(§5-4 예외)                                                           |
+| `interaction`     | `PostLikeResponse`/`CommentLikeResponse`                                                                 | `.schema.ts` 없음 — 소비 파일이 `.dto.ts`를 직접 import(§5-4 예외)                                                           |
 
 override가 있는 타입(원본 대신 `Omit<...> & {...}`로 재정의한 것)은 `src/shared/api/generated/openapi.gen.ts`를
 직접 읽지 않고 아래 §8 표에서 파일:줄로 찾는다.

@@ -17,7 +17,7 @@ import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import type { Post } from '@/entities/post/model/post.schema';
 import type {
   BookmarkFolder,
-  BookmarkFoldersResponse,
+  PostBookmarkResponse,
   BookmarkFolderListResponse,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import {
@@ -36,7 +36,7 @@ import {
 
 const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
 
-const okResponse = (data: BookmarkFoldersResponse) =>
+const okResponse = (data: PostBookmarkResponse) =>
   HttpResponse.json({ status: 200, message: 'ok', data, timestamp: '' }, { status: 200 });
 
 // setQueryData로 캐시를 심고 나중에 getQueryData로 검증하므로 gcTime: Infinity가 필요하다

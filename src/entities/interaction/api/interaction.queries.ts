@@ -6,10 +6,7 @@ import {
   handleLikePostFailure,
   handleLikeCommentFailure,
 } from '@/entities/interaction/api/interaction.keys';
-import type {
-  PostBookmarkResponse,
-  PostLikeResponse,
-} from '@/entities/interaction/model/interaction.dto';
+import type { PostLikeResponse } from '@/entities/interaction/model/interaction.dto';
 import { postKeys, Post, PostListResponse } from '@/entities/post/@x/interaction';
 import { commentKeys, Comment } from '@/entities/comment/@x/interaction';
 import {
@@ -19,6 +16,7 @@ import {
   isLastPendingBookmarkMutation,
   resolveCurrentBookmarkState,
   BookmarkFolderListResponse,
+  PostBookmarkResponse,
 } from '@/entities/bookmark/folder/@x/interaction';
 import { assertMutationAuthEpochUnchanged } from '@/shared/lib/react-query/config/mutation-auth-epoch';
 import { shouldRetryIdempotentMutation } from '@/shared/lib/react-query/config/retry-policy';

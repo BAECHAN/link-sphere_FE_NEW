@@ -7,4 +7,7 @@ export {
   isLastPendingBookmarkMutation,
 } from '@/entities/bookmark/folder/api/bookmark-folder.keys';
 export { resolveCurrentBookmarkState } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
-export type { BookmarkFolderListResponse } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
+export type {
+  BookmarkFolderListResponse,
+  PostBookmarkResponse,
+} from '@/entities/bookmark/folder/model/bookmark-folder.schema';

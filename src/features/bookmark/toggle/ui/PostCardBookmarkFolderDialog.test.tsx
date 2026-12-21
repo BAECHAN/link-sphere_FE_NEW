@@ -15,7 +15,7 @@ import {
 import { BookmarkFolderSelectDialog } from '@/features/bookmark/select/ui/BookmarkFolderSelectDialog';
 import { bookmarkFolderKeys } from '@/entities/bookmark/folder/api/bookmark-folder.keys';
 import type {
-  BookmarkFoldersResponse,
+  PostBookmarkResponse,
   BookmarkFolderListResponse,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 
@@ -106,7 +106,7 @@ beforeEach(() => {
   );
 });
 
-function bookmarkFoldersResponse(folderIds: string[]): BookmarkFoldersResponse {
+function bookmarkFoldersResponse(folderIds: string[]): PostBookmarkResponse {
   return { postId: POST_ID, isBookmarked: true, folderIds };
 }
 

@@ -1,9 +1,9 @@
 import { specClient } from '@/shared/api/spec-client';
 import type {
   CommentLikeResponse,
-  PostBookmarkResponse,
   PostLikeResponse,
 } from '@/entities/interaction/model/interaction.dto';
+import type { PostBookmarkResponse } from '@/entities/bookmark/folder/@x/interaction';
 
 // 좋아요는 토글(POST)이 아니라 원하는 상태를 보낸다 — PUT은 좋아요, DELETE는 취소이고 같은
 // 요청을 여러 번 보내도 결과가 같다(멱등). 근거: docs/plans/2026-10-13-like-concurrency.md
