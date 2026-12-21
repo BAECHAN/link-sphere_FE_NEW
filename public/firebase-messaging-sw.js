@@ -5,8 +5,9 @@
 // 쿼리로 넘기고(src/shared/lib/firebase/fcm.ts의 buildServiceWorkerUrl), 여기서 읽는다.
 // 예전엔 값을 평문으로 적어 공개 레포에 커밋했다(2026-10-03 제거, #301 노출 수습).
 
-importScripts('https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/11.0.0/firebase-messaging-compat.js');
+// 버전은 package.json의 firebase와 같아야 한다(src/test/scripts/firebase-sw-version.test.ts가 확인한다)
+importScripts('https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/12.19.0/firebase-messaging-compat.js');
 
 const configParams = new URL(self.location.href).searchParams;
 const firebaseConfig = {

@@ -434,20 +434,20 @@ flowchart TD
 - **무엇인가**: [Firebase 문서](https://firebase.google.com/docs/cloud-messaging)는 _"메시지를 안정적으로 보낼 수 있게 해 주는 크로스 플랫폼 메시징 솔루션"_ (번역)이라고 쓴다. Firebase Cloud Messaging의 줄임말이다.
 - **우리는**: 댓글·답글 웹 푸시에 쓴다. BE는 Admin SDK로 보내고, FE는 `firebase` 패키지와 서비스 워커 `public/firebase-messaging-sw.js`로 받는다.
 - **없으면**: 브라우저를 닫아 둔 사용자는 새 댓글 알림을 받지 못한다.
-- **알아 둘 것**: FE는 `getToken`으로 토큰을 받는다. [공식 문서](https://firebase.google.com/docs/cloud-messaging/js/client)는 이 토큰 API를 deprecated로 표시하고 _"향후 릴리스에서 제거될 예정"_ (번역)이라며 `register`와 Firebase Installation ID를 대체로 안내한다. 설치된 firebase 12.10.0의 공개 타입에는 `register`·`onRegistered`가 아직 없다(2026-11-07 확인).
+- **알아 둘 것**: FE는 `register`를 부르고 `onRegistered` 콜백으로 이 브라우저의 FID(Firebase Installation ID)를 받아 알림 주소로 쓴다. 예전에 쓰던 등록 토큰(`getToken`)은 Firebase가 없애기로 해 2026-12-21에 옮겼다([이전 안내](https://firebase.google.com/docs/cloud-messaging/migrate/tokens-to-fids)). BE는 아직 옛 방식의 발송 함수를 쓴다(FCM-PUSH-NOTIFICATION §11.3).
 - **정본**: [FCM-PUSH-NOTIFICATION](./FCM-PUSH-NOTIFICATION.md), 코드 [`fcm.ts`](../src/shared/lib/firebase/fcm.ts)
 
-| 말          | 뜻                                                                       |
-| ----------- | ------------------------------------------------------------------------ |
-| 서비스 워커 | 페이지가 닫혀 있어도 브라우저가 뒤에서 돌리는 스크립트. HTTPS에서만 동작 |
-| FCM 토큰    | 이 브라우저로 알림을 보내기 위한 주소. BE가 `fcm_tokens`에 저장한다      |
+| 말          | 뜻                                                                            |
+| ----------- | ----------------------------------------------------------------------------- |
+| 서비스 워커 | 페이지가 닫혀 있어도 브라우저가 뒤에서 돌리는 스크립트. HTTPS에서만 동작      |
+| FCM 토큰    | 이 브라우저로 알림을 보내기 위한 주소(값은 FID). BE가 `fcm_tokens`에 저장한다 |
 
 ### VAPID
 
 **웹 푸시를 보내는 서버가 자기가 누구인지 밝히는 키 쌍이다.**
 
 - **무엇인가**: [RFC 8292](https://datatracker.ietf.org/doc/html/rfc8292)는 _"애플리케이션 서버가 푸시 서비스에 자신을 자발적으로 식별할 수 있는 방법"_ (번역)을 정의한다.
-- **우리는**: FE가 빌드할 때 `VITE_FIREBASE_VAPID_KEY`로 받아 `getToken`에 넘긴다.
+- **우리는**: FE가 빌드할 때 `VITE_FIREBASE_VAPID_KEY`로 받아 `register`에 넘긴다.
 - **없으면**: 브라우저가 푸시 구독을 만들 수 없어 알림 토큰을 받지 못한다.
 - **알아 둘 것**: 공개용 키지만 파일에 넣거나 커밋하기 전에 사용자에게 묻는다. `.env.example`에 실제 값을 넣었다가 키를 교체한 일이 있었다(#301).
 - **정본**: [FCM-PUSH-NOTIFICATION](./FCM-PUSH-NOTIFICATION.md)

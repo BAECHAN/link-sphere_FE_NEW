@@ -36,7 +36,7 @@ function buildCsp(scriptHashes) {
     `default-src 'self'`,
     `script-src 'self' ${scriptHashes.join(' ')} https://client.rum.us-east-1.amazonaws.com`,
     // dataplane.rum은 RUM 전송, link-sphere-upload-quarantine은 이미지를 올리는 격리 S3 버킷(infra lib/image-upload.ts)이다.
-    // firebaseinstallations·fcmregistrations는 로그인 직후 호출되는 firebase/messaging의 getToken()이
+    // firebaseinstallations·fcmregistrations는 로그인 직후 호출되는 firebase/messaging의 register()가
     // SDK 내부에서 직접 부르는 Firebase Installations/FCM 등록 API 도메인이다
     // (Firebase Web SDK 공식 동작 - https://firebase.google.com/docs/cloud-messaging/js/client
     // 는 이 도메인을 명시하진 않지만, SDK 소스에서 고정된 엔드포인트다). 빠지면
