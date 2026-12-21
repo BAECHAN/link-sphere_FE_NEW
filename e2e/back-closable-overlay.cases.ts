@@ -90,6 +90,21 @@ const BACK_CLOSABLE_OVERLAY_CASES = {
     overlay: (page) => page.getByRole('dialog'),
     closeOnScreen: closeDialogWithX,
   },
+  bookmarkFolderNameSheetOpen: {
+    name: '폰 폴더 목록의 새 폴더 창',
+    narrowScreenOnly: true,
+    goToScreen: async (page) => {
+      await mockBookmarkFolders(page);
+      await page.goto('/bookmark');
+      await expect(page.getByRole('button', { name: TEXTS.bookmark.folder.new })).toBeVisible();
+    },
+    open: (page) => page.getByRole('button', { name: TEXTS.bookmark.folder.new }).click(),
+    overlay: (page) => page.getByRole('dialog', { name: TEXTS.bookmark.folder.create }),
+    closeOnScreen: async (page) => {
+      await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+      await page.getByRole('dialog').getByRole('button', { name: TEXTS.buttons.cancel }).click();
+    },
+  },
   sidebarOpen: {
     name: '폰의 왼쪽 메뉴',
     narrowScreenOnly: true,

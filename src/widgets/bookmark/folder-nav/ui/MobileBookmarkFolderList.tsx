@@ -3,21 +3,16 @@ import {
   ChevronRight,
   Folder as FolderIcon,
   Inbox,
-  Loader2,
   Pin,
   Plus,
   RotateCw,
 } from 'lucide-react';
 import { Button } from '@baechan/ui/atoms/button';
 import { Divider } from '@baechan/ui/atoms/divider';
-import { Input } from '@baechan/ui/atoms/input';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
 import { KebabMenu } from '@baechan/ui/elements/KebabMenu';
-import { FieldMessage } from '@baechan/ui/elements/FieldMessage';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
-import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
-import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
 import {
@@ -26,10 +21,8 @@ import {
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { useFolderActions } from '@/widgets/bookmark/folder-nav/hooks/useFolderActions';
 import { useFolderNavHiddenGuard } from '@/widgets/bookmark/folder-nav/hooks/useFolderNavHiddenGuard';
-import {
-  useCreateFolderCard,
-  useMobileBookmarkFolderList,
-} from '@/widgets/bookmark/folder-nav/hooks/useMobileBookmarkFolderList';
+import { useMobileBookmarkFolderList } from '@/widgets/bookmark/folder-nav/hooks/useMobileBookmarkFolderList';
+import { BookmarkFolderNameSheet } from '@/widgets/bookmark/folder-nav/ui/BookmarkFolderNameSheet';
 
 interface MobileBookmarkFolderListProps {
   onSelect: (key: BookmarkFolderKey) => void;
@@ -46,6 +39,7 @@ export function MobileBookmarkFolderList({ onSelect, className }: MobileBookmark
     isPending,
     isFolderListFailed,
     retryFolderList,
+    nameSheet,
   } = useMobileBookmarkFolderList();
 
   return (
@@ -74,7 +68,12 @@ export function MobileBookmarkFolderList({ onSelect, className }: MobileBookmark
           </h2>
           <div className="grid grid-cols-2 gap-3">
             {recentFolders.map((folder) => (
-              <FolderCard key={`recent-${folder.id}`} folder={folder} onSelect={onSelect} />
+              <FolderCard
+                key={`recent-${folder.id}`}
+                folder={folder}
+                onSelect={onSelect}
+                onRename={nameSheet.openRename}
+              />
             ))}
           </div>
         </section>
@@ -108,13 +107,28 @@ export function MobileBookmarkFolderList({ onSelect, className }: MobileBookmark
             {/* 고정·해제로 옮겨 간 카드를 useFollowFocusOnReorder가 부드럽게 따라가도록 브라우저 스크롤 고정을 끈다 */}
             <div ref={folderListRef} className="grid grid-cols-2 gap-3 [overflow-anchor:none]">
               {folders?.map((folder) => (
-                <FolderCard key={folder.id} folder={folder} onSelect={onSelect} />
+                <FolderCard
+                  key={folder.id}
+                  folder={folder}
+                  onSelect={onSelect}
+                  onRename={nameSheet.openRename}
+                />
               ))}
-              <CreateFolderCard />
+              <CreateFolderCard onCreate={nameSheet.openCreate} />
             </div>
           </>
         )}
       </section>
+
+      {/* 새 폴더·이름 바꾸기 창은 목록에 하나만 둔다 — 카드는 열기만 한다 */}
+      {nameSheet.hasTarget && (
+        <BookmarkFolderNameSheet
+          open={nameSheet.isOpen}
+          onClose={nameSheet.close}
+          folder={nameSheet.folder}
+          formKey={nameSheet.openCount}
+        />
+      )}
     </div>
   );
 }
@@ -147,91 +161,14 @@ function FixedRow({ icon, label, count, onClick }: FixedRowProps) {
 interface FolderCardProps {
   folder: BookmarkFolder;
   onSelect: (key: BookmarkFolderKey) => void;
+  onRename: (folder: BookmarkFolder) => void;
 }
 
-function FolderCard({ folder, onSelect }: FolderCardProps) {
-  const {
-    isPinned,
-    queuePinToggle,
-    handleMenuCloseAutoFocus,
-    renaming,
-    startRename,
-    name,
-    setName,
-    nameError,
-    nameErrorId,
-    isUpdating,
-    submitRename,
-    cancelRename,
-    handleRenameKeyDown,
-    handleDelete,
-  } = useFolderActions({ folder });
-  const showPending = useDelayedLoading(isUpdating, MUTATION_PROGRESS_DELAY_MS);
-  const { menuOpen, setMenuOpen, handleRenameBlur } = useFolderNavHiddenGuard({
-    shownOn: 'narrow',
-    submitRename,
+function FolderCard({ folder, onSelect, onRename }: FolderCardProps) {
+  const { isPinned, queuePinToggle, handleMenuCloseAutoFocus, handleDelete } = useFolderActions({
+    folder,
   });
-
-  if (renaming) {
-    return (
-      <div
-        className="rounded-lg border bg-bg-layer-default p-3 flex flex-col gap-2"
-        data-pending-grace={isUpdating && !showPending}
-      >
-        {isPinned ? (
-          <Pin className="h-5 w-5 text-fg-neutral-muted" />
-        ) : (
-          <Bookmark className="h-5 w-5 text-fg-neutral-muted" />
-        )}
-        <Input
-          autoFocus
-          enterKeyHint="done"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onBlur={handleRenameBlur}
-          onKeyDown={handleRenameKeyDown}
-          disabled={isUpdating}
-          aria-invalid={nameError !== null}
-          aria-describedby={nameError ? nameErrorId : undefined}
-          className="h-8"
-        />
-        {nameError && (
-          <FieldMessage id={nameErrorId} variant="error" size="sm">
-            {nameError}
-          </FieldMessage>
-        )}
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-11 flex-1"
-            // 누르는 순간 입력에서 포커스가 빠지면 blur 저장(submitRename)이 취소보다 먼저 나간다 —
-            // 포커스 이동을 막는다(docs/BOOKMARK.md §5 "이름 바꾸기 취소·저장 버튼")
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={cancelRename}
-            disabled={isUpdating}
-          >
-            {TEXTS.buttons.cancel}
-          </Button>
-          <Button
-            size="sm"
-            onClick={submitRename}
-            disabled={!name.trim() || nameError !== null || isUpdating}
-            className="h-11 flex-1"
-          >
-            {showPending ? (
-              <span className="animate-in fade-in duration-d4">
-                <Loader2 className="size-4 animate-spin" />
-              </span>
-            ) : (
-              TEXTS.bookmark.folder.renameSubmit
-            )}
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  const { menuOpen, setMenuOpen } = useFolderNavHiddenGuard({ shownOn: 'narrow' });
 
   // scroll-mt — 고정·해제로 옮겨 간 카드를 화면이 따라갈 때 상단바 뒤에 숨지 않게 한다(CommentList.tsx와 같은 방식)
   return (
@@ -271,7 +208,9 @@ function FolderCard({ folder, onSelect }: FolderCardProps) {
         <DropdownMenuItem onClick={queuePinToggle}>
           {isPinned ? TEXTS.bookmark.folder.unpin : TEXTS.bookmark.folder.pin}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={startRename}>{TEXTS.bookmark.folder.rename}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onRename(folder)}>
+          {TEXTS.bookmark.folder.rename}
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={handleDelete} className="text-fg-critical">
           {TEXTS.buttons.delete}
         </DropdownMenuItem>
@@ -280,88 +219,12 @@ function FolderCard({ folder, onSelect }: FolderCardProps) {
   );
 }
 
-function CreateFolderCard() {
-  const {
-    creating,
-    startCreating,
-    name,
-    setName,
-    nameError,
-    nameErrorId,
-    isPending,
-    submit,
-    handleCancel,
-    handleKeyDown,
-    handleBlur,
-  } = useCreateFolderCard();
-  const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
-
-  if (creating) {
-    return (
-      <div
-        className="rounded-lg border bg-bg-layer-default p-3 flex flex-col gap-2"
-        data-pending-grace={isPending && !showPending}
-      >
-        <Plus className="h-5 w-5 text-fg-neutral-muted" />
-        <Input
-          autoFocus
-          enterKeyHint="done"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onBlur={handleBlur}
-          onKeyDown={handleKeyDown}
-          placeholder={TEXTS.bookmark.folder.namePlaceholder}
-          disabled={isPending}
-          aria-invalid={nameError !== null}
-          aria-describedby={nameError ? nameErrorId : undefined}
-          className="h-8"
-        />
-        {nameError && (
-          <FieldMessage id={nameErrorId} variant="error" size="sm">
-            {nameError}
-          </FieldMessage>
-        )}
-        {/* 버튼을 가로로 나열한다 — 세로 스택은 카드 높이가 늘어 grid row 전체가
-            커지고 옆 FolderCard까지 함께 늘어난다 */}
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-11 flex-1"
-            // 입력이 빈 상태로 취소를 누르면 mousedown이 blur를 먼저 발생시켜 폼이
-            // 언마운트되고 click이 유실된다(handleBlur가 !name && !isPending일 때
-            // setCreating(false)를 호출). 포커스 이동 자체를 막아 이 경합을 없앤다.
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={handleCancel}
-            disabled={isPending}
-          >
-            {TEXTS.buttons.cancel}
-          </Button>
-          <Button
-            size="sm"
-            onClick={submit}
-            disabled={!name.trim() || nameError !== null || isPending}
-            className="h-11 flex-1"
-          >
-            {showPending ? (
-              <span className="animate-in fade-in duration-d4">
-                <Loader2 className="size-4 animate-spin" />
-              </span>
-            ) : (
-              TEXTS.bookmark.folder.createSubmit
-            )}
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
+function CreateFolderCard({ onCreate }: { onCreate: () => void }) {
   return (
     <Button
       type="button"
       variant="ghost"
-      onClick={startCreating}
+      onClick={onCreate}
       className="h-auto flex-col items-stretch justify-start gap-2 rounded-lg border border-dashed bg-bg-layer-default p-3 active:bg-bg-transparent-pressed text-fg-neutral-muted"
     >
       <Plus className="h-5 w-5" />

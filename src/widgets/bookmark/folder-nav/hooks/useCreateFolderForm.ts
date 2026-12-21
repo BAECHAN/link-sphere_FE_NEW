@@ -9,13 +9,13 @@ import { BookmarkFolderUtil } from '@/entities/bookmark/folder/utils/bookmark-fo
 interface UseCreateFolderFormParams {
   /** 처음 채울 이름 — 사이드바에서 폴더 이름을 검색하다 열면 그 검색어다 */
   initialName?: string;
-  /** 생성 성공 직후 실행 — 데스크탑은 입력 닫기(onClose), 모바일은 입력 폼 접기(setCreating(false)) */
+  /** 생성 성공 직후 실행 — 데스크탑은 입력 닫기(onClose), 모바일은 창 닫기 */
   onCreated: (folder: BookmarkFolder) => void;
 }
 
 /**
  * 폴더 생성 폼 코어 로직 — BookmarkFolderSidebar(InlineCreateFolderInput)·
- * MobileBookmarkFolderList(CreateFolderCard)가 공유한다.
+ * BookmarkFolderNameSheet(모바일 새 폴더 창)가 공유한다.
  */
 export const useCreateFolderForm = ({ initialName = '', onCreated }: UseCreateFolderFormParams) => {
   const [name, setName] = useState(initialName);
@@ -42,7 +42,7 @@ export const useCreateFolderForm = ({ initialName = '', onCreated }: UseCreateFo
     try {
       const folder = await createFolder({ name: trimmed });
 
-      setName('');
+      // 이름은 비우지 않는다 - 두 화면 모두 여기서 입력이 닫히고, 비우면 창이 내려가는 동안 안내 글자가 비친다
       onCreated(folder);
     } catch (error) {
       if (ErrorUtil.isSessionExpired(error)) {

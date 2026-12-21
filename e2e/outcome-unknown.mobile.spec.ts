@@ -12,6 +12,7 @@ import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { mockPost, mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 const NEW_TITLE = '수정된 제목';
 const NEW_NICKNAME = '새로운닉';
@@ -187,6 +188,8 @@ test.describe('모바일 — 응답을 못 받은 쓰기 요청', () => {
     const input = page.getByPlaceholder(TEXTS.bookmark.folder.namePlaceholder);
 
     await input.fill(NEW_FOLDER_NAME);
+    // 창은 열린 직후의 누르기를 삼킨다(useOpenClickGuard) - 브라우저는 Enter 제출도 저장 버튼의 click으로 보낸다
+    await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await input.press('Enter');
 
     await expect(page.getByRole('button', { name: NEW_FOLDER_NAME })).toBeVisible();

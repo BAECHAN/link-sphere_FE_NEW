@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { onlineManager } from '@tanstack/react-query';
 import { http, HttpResponse } from 'msw';
-import { renderWithProviders, userEvent } from '@/test/utils';
+import { renderWithDataRouter, userEvent } from '@/test/utils';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { mockBookmarkFolderListResponse } from '@/mocks/fixtures/bookmark-folder.fixtures';
@@ -18,7 +18,7 @@ const serverError = () =>
   );
 
 function renderMobileBookmarkFolderList() {
-  return renderWithProviders(<MobileBookmarkFolderList onSelect={vi.fn()} />, {
+  return renderWithDataRouter(<MobileBookmarkFolderList onSelect={vi.fn()} />, {
     wrapperOptions: { initialEntries: ['/bookmark'] },
   });
 }
@@ -39,7 +39,7 @@ describe('MobileBookmarkFolderList — 폴더 이름 길이 안내', () => {
     expect(document.body).not.toHaveTextContent('/ 15');
   }
 
-  it('새 폴더 카드', async () => {
+  it('새 폴더 창', async () => {
     const user = userEvent.setup();
 
     renderMobileBookmarkFolderList();
@@ -51,7 +51,7 @@ describe('MobileBookmarkFolderList — 폴더 이름 길이 안내', () => {
     );
   });
 
-  it('이름 바꾸기 카드', async () => {
+  it('이름 바꾸기 창', async () => {
     const user = userEvent.setup();
 
     renderMobileBookmarkFolderList();

@@ -11,6 +11,7 @@ import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 // 태블릿을 세로로 들면(갤럭시 탭 S6 Lite 세로 약 800px) 폭은 md 이상이라 데스크톱 배치지만 입력은 터치다.
 // 넓힌 터치 타깃은 폭이 아니라 주 입력이 마우스일 때만 되돌리고(md:pointer-fine:min-h-0), hover로만
@@ -164,19 +165,26 @@ test.describe('폰 세로 폭 — 북마크 페이지 버튼', () => {
     await mockBookmarkFolderPosts(page);
   });
 
-  test('폴더 카드 ⋮와 카드의 새 폴더·이름 바꾸기 버튼이 44px 이상이다', async ({ page }) => {
+  test('폴더 카드 ⋮와 새 폴더·이름 바꾸기 창의 버튼이 44px 이상이다', async ({ page }) => {
     await page.goto('/bookmark');
     const menuButton = page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu });
 
     await expectIconTouchTargets(menuButton);
 
     await page.getByRole('button', { name: TEXTS.bookmark.folder.new }).click();
-    await expectTouchTargets(formButtons(page.locator('main'), TEXTS.bookmark.folder.createSubmit));
+    await expectTouchTargets(
+      formButtons(page.getByRole('dialog'), TEXTS.bookmark.folder.createSubmit)
+    );
+    // 창은 열린 직후의 누르기를 삼킨다(useOpenClickGuard)
+    await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await page.getByRole('button', { name: TEXTS.buttons.cancel }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
 
     await menuButton.click();
     await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
-    await expectTouchTargets(formButtons(page.locator('main'), TEXTS.bookmark.folder.renameSubmit));
+    await expectTouchTargets(
+      formButtons(page.getByRole('dialog'), TEXTS.bookmark.folder.renameSubmit)
+    );
   });
 
   test('폴더 화면 헤더의 ←·연필·↕와 제목 편집 ✕ ✓가 44px 이상이다', async ({ page }) => {

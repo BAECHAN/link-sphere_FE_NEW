@@ -8,13 +8,16 @@ import { BookmarkFolderUtil } from '@/entities/bookmark/folder/utils/bookmark-fo
 
 interface UseRenameBookmarkFolderParams {
   folder: BookmarkFolder;
+  /** 저장에 성공했거나 바뀐 것이 없어 이름 바꾸기가 끝났을 때 - 입력을 창으로 띄운 쪽이 창을 닫는다 */
+  onFinished?: () => void;
 }
 
 /**
- * 폴더 이름 바꾸기 — 사이드바 행·모바일 카드(useFolderActions)와 폴더 화면 제목(BookmarkFolderTitle)이 공유한다.
- * Enter·blur는 저장, Escape는 원래 이름으로 되돌린다(docs/BOOKMARK.md §5 "폴더 화면에서 이름 바꾸기").
+ * 폴더 이름 바꾸기 — 사이드바 행(useFolderActions), 폴더 화면 제목(BookmarkFolderTitle), 폰 폴더 이름 창
+ * (BookmarkFolderNameSheet)이 공유한다. 사이드바와 제목은 Enter·blur로 저장하고 Escape로 원래 이름으로 되돌린다
+ * (docs/BOOKMARK.md §5 "폴더 화면에서 이름 바꾸기"). 창은 저장 버튼과 Enter로만 저장한다.
  */
-export const useRenameBookmarkFolder = ({ folder }: UseRenameBookmarkFolderParams) => {
+export const useRenameBookmarkFolder = ({ folder, onFinished }: UseRenameBookmarkFolderParams) => {
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(folder.name);
   const { mutateAsync: updateFolder, isPending: isUpdating } = useUpdateBookmarkFolderMutation(
@@ -42,6 +45,7 @@ export const useRenameBookmarkFolder = ({ folder }: UseRenameBookmarkFolderParam
     if (!next || next === folder.name) {
       setRenaming(false);
       setName(folder.name);
+      onFinished?.();
 
       return;
     }
@@ -57,6 +61,7 @@ export const useRenameBookmarkFolder = ({ folder }: UseRenameBookmarkFolderParam
     try {
       await updateFolder({ name: next });
       setRenaming(false);
+      onFinished?.();
     } catch (error) {
       if (ErrorUtil.isSessionExpired(error)) {
         return;
