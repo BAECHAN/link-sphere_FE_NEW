@@ -7,7 +7,7 @@
 > **읽고 나면**: 토큰 등록/해제부터 알림 클릭 시 딥링크까지 전체 경로를 이해하고,
 > 새 알림 타입을 추가하거나 배포 관련 문제를 진단할 수 있다.
 >
-> **마지막 검토**: 2026-12-17 (§5 "배포 설정"의 FE 환경변수만. 그 전 검토는 2026-10-27)
+> **마지막 검토**: 2026-12-21 (FID 이전에 닿는 §5·§9·§11·§12만. 전체 검토는 2026-10-27)
 
 댓글·답글 작성 시 포스트 작성자 또는 원댓글 작성자에게 FCM(Firebase Cloud
 Messaging) 푸시 알림을 전송하는 기능의 전체 구현 내역과 운영 중 마주친 삽질
@@ -25,7 +25,7 @@ Messaging) 푸시 알림을 전송하는 기능의 전체 구현 내역과 운�
 뜨는 것과 같은 원리다. **앱을 안 보고 있어도**(백그라운드) 브라우저가 대신
 알림을 띄워주는 역할을 **서비스워커**(Service Worker — 탭이 닫혀 있어도 백그라운드에서
 실행되는 스크립트)가 맡고, **앱을 보고 있을 때는**(포그라운드) 앱이 직접 토스트로
-보여준다. 어느 쪽이든 클릭하면 해당 게시글의 그 댓글 위치로 이동한다.
+보여준다. 어느 쪽이든 클릭하면 해당 게시글의 그 댓글 위치로 이동한다(백그라운드에서 함께 뜨는 SDK 알림은 예외, §11.4).
 
 2026-09-29부터는 여기에 "이 기기의 로그인 세션이 살아있는 동안에만 온다"는 조건이
 하나 더 붙었다 — 세션이 죽으면(로그아웃·비밀번호변경·자연만료 등) 그 기기의 등록은
@@ -88,7 +88,7 @@ React 훅·Service Worker의 기본 개념(탭이 닫혀도 백그라운드에�
 
 **기능 자체를 이루는 것**
 
-- **Firebase Cloud Messaging(Web SDK)** — 토큰 발급·포그라운드 메시지 수신
+- **Firebase Cloud Messaging(Web SDK)** — FID 등록·포그라운드 메시지 수신
 - **Service Worker**(`public/firebase-messaging-sw.js`) — 백그라운드/탭 종료
   상태에서 시스템 알림 표시
 - **Firebase Admin SDK**(BE) — 서버에서 특정 사용자에게 푸시 발송
@@ -126,6 +126,20 @@ FCM 토큰은 원래 로그인 세션과 완전히 분리된 수명주기를 가
 
 근거·대안 비교의 전체 기록은 [`docs/plans/2026-09-29-fcm-session-binding.md`](./plans/2026-09-29-fcm-session-binding.md)에 있다.
 
+### 토큰의 값은 FID다 (2026-12-21)
+
+이 문서와 코드에서 "FCM 토큰"은 **이 브라우저로 알림을 보내기 위한 주소**를 뜻한다. 2026-12-21부터 그 값은 Firebase 등록 토큰이
+아니라 **FID**(Firebase Installation ID, 앱이 설치된 브라우저마다 붙는 고유 번호)다. Firebase가 등록 토큰 API(`getToken`·
+`deleteToken`)를 deprecated로 표시했기 때문이다([이전 안내](https://firebase.google.com/docs/cloud-messaging/migrate/tokens-to-fids)).
+FE의 함수 이름, `POST /fcm/token`의 `token` 필드, `fcm_tokens.token` 열은 그대로 두었다.
+
+- **등록**: `register()`는 FID를 돌려주지 않고 `onRegistered` 콜백으로 넘긴다. 부를 때마다 콜백이 불리고, 나중에 FID가 바뀌면
+  SDK가 스스로 다시 등록해 콜백을 또 부른다. 그래서 콜백 안에서 서버에 올린다.
+- **옛 토큰 행**: 앱을 한 번 열면 FID 행이 새로 생기고, 같은 기기의 옛 토큰 행은 다음 발송이 `UNREGISTERED`로 실패할 때 지워진다.
+- **BE**: 지금 쓰는 `addAllTokens`가 이전 기간에는 FID도 받아 FE만 먼저 바꿨다. BE 쪽 전환은 §11.3에 남아 있다.
+- **로컬에서는 등록되지 않는다**: `localhost`에서는 Firebase Installations가 403(`ACCESS_DENIED`)을 준다. 같은 키로 운영 주소에서는
+  200이라 키를 쓸 수 있는 주소가 제한된 것으로 보인다(추정, 2026-12-21 새 Chrome 프로필로 확인).
+
 ### 토큰 라이프사이클
 
 ```mermaid
@@ -146,8 +160,9 @@ sequenceDiagram
   end
   FE->>FE: navigator.serviceWorker.register('/firebase-messaging-sw.js?apiKey=…&appId=…')
   FE->>FE: await navigator.serviceWorker.ready (활성 워커 대기)
-  FE->>FE: getToken(messaging, { vapidKey, serviceWorkerRegistration })
-  FE->>BE: POST /fcm/token { token, platform: "WEB" } (X-Access-Token 헤더 포함)
+  FE->>FE: onRegistered(messaging, 콜백) 뒤 register(messaging, { vapidKey, serviceWorkerRegistration })
+  FE->>FE: 콜백으로 FID를 받음
+  FE->>BE: POST /fcm/token { token: FID, platform: "WEB" } (X-Access-Token 헤더 포함)
   BE->>BE: SessionAuthenticationFilter가 access 토큰 → familyId 판정
   BE->>DB: INSERT ... ON CONFLICT(token) DO UPDATE user_id, session_family_id
   BE-->>FE: 200 OK
@@ -157,7 +172,7 @@ sequenceDiagram
   FE->>BE: POST /auth/logout
   BE->>SessDB: 그 세션 계열 revoked_at 채움
   FE->>FE: auth 상태 비움(accessToken = null)
-  FE->>FE: deleteToken(messaging) - 이 기기 토큰 무효화
+  FE->>FE: 알림을 허용한 기기면 unregister(messaging) - 이 기기의 FCM 등록 해제
   Note right of DB: 서버 DELETE는 보내지 않는다(accessToken이 이미 없다) -<br/>fcm_tokens 행은 폐기된 계열에 묶여 발송 대상에서 빠지고<br/>다음 "발송 흐름"(아래)에서 정리된다
 
   Note over User,DB: 세션이 자연 만료·비밀번호변경 등으로 죽는 경우(로그아웃 아님)
@@ -203,7 +218,7 @@ sequenceDiagram
     Note right of PostOwner: "보러가기" 버튼 클릭 시<br/>navigate('/post/:postId#comment-:commentId')
   else 백그라운드 / 탭 닫힘
     PostOwner->>PostOwner: SW onBackgroundMessage()<br/>→ showNotification()
-    Note right of PostOwner: 클릭 시 /post/:postId#comment-:commentId 이동<br/>이미 탭 열려 있으면 focus,<br/>없으면 openWindow
+    Note right of PostOwner: SDK도 같은 알림을 하나 더 띄움(§11.4)<br/>우리 알림 클릭 시 /post/:postId#comment-:commentId 이동<br/>이미 탭 열려 있으면 focus,<br/>없으면 openWindow
   end
 ```
 
@@ -299,8 +314,10 @@ async function registerTokenToServer(token: string): Promise<void> {
 ```
 
 토큰 해제(`unregisterFcmToken`)는 로그아웃(`auth.queries.ts`의 `useLogoutMutation`)이
-auth 상태를 비운 **뒤** 백그라운드로 호출되고, Firebase SDK의 `deleteToken()`으로 이
-기기의 토큰만 무효화한다. 서버 해제 API(`POST /fcm/token/deletion`)는 보내지 않는다 — 이 시점엔
+auth 상태를 비운 **뒤** 백그라운드로 호출되고, Firebase SDK의 `unregister()`로 이
+기기의 FCM 등록만 해제한다. FID는 남아 다시 로그인하면 같은 값으로 등록된다. 알림을 허용하지 않은 기기에서는
+부르지 않는다 — `unregister()`는 등록한 적이 없어도 삭제 요청을 보내기 때문이다. 허용했다가 거둔 기기는 Firebase 등록이
+남지만, 서버 행이 폐기된 세션에 묶여 있어 발송되지 않는다. 예전의 `deleteToken`과 달리 브라우저의 푸시 구독은 해지하지 않는다. 서버 해제 API(`POST /fcm/token/deletion`)는 보내지 않는다 — 이 시점엔
 요청에 실을 accessToken이 이미 없고, 서버의 `fcm_tokens` 행은 로그아웃으로 폐기된
 세션 계열에 묶여 있어 발송 대상에서 빠진 뒤 다음 발송 직전에 BE가 지운다(§5
 "알림 발송 흐름"). 2026-10-05 전에는 서버 삭제 코드(`deleteTokenFromServer`)가 있었지만,
@@ -441,12 +458,13 @@ Service Worker가 `self.location`에서 읽어 초기화한다. 값이 하나라
 (2026-03-02부터). 브라우저에 내려가는 값이라도 레포에 대놓고 올리는 것과는 다르다는 판단으로
 쿼리 주입으로 바꾸고, 교체 가능한 값은 새로 발급한다 — VAPID 키는 2026-10-02에 교체했고, apiKey·appId(웹 앱)도 교체를 마쳤다(#301 노출 수습, 경위는 §10.7).
 등록 URL이 바뀌면 브라우저가 Service Worker를 새로 설치하는데, 설치 직후엔 활성 워커가 없어
-구독이 실패하므로 `navigator.serviceWorker.ready`를 기다린 등록으로 `getToken`을 부른다.
+구독이 실패하므로 `navigator.serviceWorker.ready`를 기다린 등록으로 `register`를 부른다.
 
 ```javascript
 // compat 버전을 importScripts로 로드(ES Module 불가 — §12 용어 사전)
-importScripts('https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/11.0.0/firebase-messaging-compat.js');
+// 버전은 package.json의 firebase와 같아야 한다(firebase-sw-version.test.ts가 확인)
+importScripts('https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/12.19.0/firebase-messaging-compat.js');
 
 const params = new URL(self.location.href).searchParams;
 // apiKey·authDomain·projectId·messagingSenderId·appId를 쿼리에서 읽어 initializeApp
@@ -654,7 +672,9 @@ FE 테스트:
   두 케이스로 검증한다.
 - `fcm.test.ts`(#418) — `reregisterFcmTokenIfGranted`가 권한 미결정·거부·`Notification` 없는 브라우저에서는
   묻지도 등록하지도 않고, 허용한 기기만 묻지 않고 재등록하는지, 로그인 경로(`requestAndRegisterFcmToken`)는
-  여전히 권한을 묻는지 본다.
+  여전히 권한을 묻는지 본다. 2026-12-21부터는 FID가 바뀌면 새 값도 올리는지, 로그아웃한 뒤에는 올리지 않는지, 서버 등록·해제
+  실패를 삼키는지, 알림을 허용한 기기만 해제하는지도 본다.
+- `firebase-sw-version.test.ts` — 서비스 워커가 불러오는 Firebase 버전이 `package.json`과 같은지 본다.
 - `useAuth.test.tsx`·`auth.queries.test.ts`(#418) — 세션 복원·비밀번호 변경이 권한을 묻지 않는
   재등록(`reregisterFcmTokenIfGranted`)만 부르는지 본다.
 
@@ -809,8 +829,26 @@ onSuccess: (data) => {
 복구된다는 판단으로 범위 밖에 뒀다(`docs/plans/2026-09-29-fcm-session-binding.md`
 "판단이 필요했던 항목" 참고). 필요해지면 배너 등으로 안내를 추가할 수 있다.
 
+### 11.3. BE는 아직 `addAllTokens`로 보낸다
+
+FE가 FID를 올리기 시작한 뒤(§5 "토큰의 값은 FID다")에도 BE `FcmService.sendToUser`는 deprecated된 `addAllTokens`를 쓴다. 이
+함수는 옛 토큰과 FID를 모두 받지만 `addAllFids`는 옛 토큰을 거부한다. 그래서 살아 있는 세션에 묶인 행 가운데 FE 배포 전에 마지막으로
+갱신된 행(`updated_at`)이 0개가 되고 실제 알림을 한 번 확인한 뒤 바꾼다. 앱을 열 때마다 `updated_at`이 갱신되므로 늦어도 세션 수명인
+7일이면 0이 된다. 계획은 [`2026-12-21-fcm-token-to-fid.md`](./plans/2026-12-21-fcm-token-to-fid.md)에 있다.
+
+### 11.4. 앱을 보고 있지 않을 때 시스템 알림이 두 개 뜬다
+
+푸시에 `notification`이 들어 있으면 Firebase SDK가 워커에서 시스템 알림을 스스로 하나 띄우는데, 우리
+`onBackgroundMessage`도 `showNotification`으로 같은 내용을 하나 더 띄운다. SDK가 띄운 쪽을 누르면
+알림이 닫히기만 하고 앱이 열리지 않는 구조다. SDK의 클릭 처리기가 먼저 실행돼 우리 `notificationclick`으로 넘기지 않는데, BE는
+SDK가 열 링크를 보내지 않기 때문이다(`@firebase/messaging` 0.13.3 `index.sw.cjs`의 `onNotificationClick`, 클릭은 코드로만 확인).
+우리가 띄운 쪽은 그 댓글로 이동한다. 2026-12-21 FID 이전을 실제 Chrome에서 확인하다 발견했고, 두 개가 뜨는 것은 워커 11.0.0에서도
+12.19.0에서도 같았다. 아직 고치지 않았다.
+
 ## 12. 용어 사전
 
+- **FID** — Firebase Installation ID. 앱이 설치된 브라우저마다 Firebase가 붙이는 22자 고유 번호. 2026-12-21부터 알림을 보내는
+  주소로 쓴다(§5 "토큰의 값은 FID다")
 - **`vapidKey`** — Web Push의 VAPID(Voluntary Application Server Identification)
   공개 키. FCM이 이 서버가 발송을 요청할 자격이 있는지 확인하는 데 쓴다.
   `VITE_FIREBASE_VAPID_KEY` 환경변수(§5 "배포 설정")

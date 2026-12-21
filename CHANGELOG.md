@@ -21,6 +21,14 @@
 
 ### Changed
 
+- `shared` 푸시 알림을 받는 기기 주소를 Firebase 등록 토큰에서 FID로 바꿈
+  <details><summary>배경·구현</summary>
+
+  Firebase가 등록 토큰(`getToken`·`deleteToken`)을 없애기로 해, 대신 쓰라는 FID(Firebase Installation ID, 앱이 설치된 브라우저마다 붙는 고유 번호)로 옮겼다. 화면과 알림 권한을 묻는 시점은 그대로다. 이미 알림을 받던 기기는 앱을 한 번 열면 조용히 새 주소로 다시 등록되고, 서버에 남은 옛 주소는 다음 알림을 보낼 때 지워진다. API 필드(`POST /fcm/token`의 `token`)는 그대로라 BE 배포가 필요 없다. 11.0.0에 머물러 있던 서비스 워커의 Firebase도 앱과 같은 12.19.0으로 올리고, 둘이 다시 벌어지면 실패하는 테스트를 더했다. 알림을 허용하지 않은 기기는 로그아웃할 때 Firebase 해제 요청을 보내지 않는다.
+  (`shared/lib/firebase/fcm.ts`, `shared/lib/firebase/fcm.test.ts`, `public/firebase-messaging-sw.js`, `src/test/scripts/firebase-sw-version.test.ts`(신규), `docs/FCM-PUSH-NOTIFICATION.md`, [PR #819](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/819))
+
+  </details>
+
 - `shared` 토스트의 짧은 두 문장 문구가 한 줄에 들어가면 줄을 바꾸지 않음
   <details><summary>배경·구현</summary>
 

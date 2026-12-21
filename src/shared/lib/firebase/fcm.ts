@@ -22,8 +22,12 @@ function buildServiceWorkerUrl(): string {
 }
 
 /**
- * 브라우저 알림 권한을 요청하고 FCM 토큰을 서버에 등록합니다.
+ * 브라우저 알림 권한을 요청하고 이 기기의 FCM 토큰을 서버에 등록합니다.
  * 로그인 성공 직후 호출하세요.
+ *
+ * 2026-12-21부터 "FCM 토큰"의 값은 Firebase가 없애기로 한 등록 토큰이 아니라 FID(Firebase Installation ID, 앱이 설치된
+ * 브라우저마다 붙는 고유 번호)다. 함수 이름과 API 필드(`token`)는 그대로 두었다
+ * (https://firebase.google.com/docs/cloud-messaging/migrate/tokens-to-fids, docs/FCM-PUSH-NOTIFICATION.md §5).
  */
 export async function requestAndRegisterFcmToken(): Promise<void> {
   await registerFcmToken(() => Notification.requestPermission());
@@ -43,12 +47,16 @@ export async function requestAndRegisterFcmToken(): Promise<void> {
  * requestAndRegisterFcmToken이 묻는다. 권한이 없으면 Firebase SDK도 불러오지 않는다.
  */
 export async function reregisterFcmTokenIfGranted(): Promise<void> {
-  // 보안 컨텍스트가 아니거나 알림을 지원하지 않는 브라우저에는 Notification 자체가 없다.
-  if (!('Notification' in window) || Notification.permission !== 'granted') {
+  if (!isNotificationGranted()) {
     return;
   }
 
   await registerFcmToken(async () => Notification.permission);
+}
+
+function isNotificationGranted(): boolean {
+  // 보안 컨텍스트가 아니거나 알림을 지원하지 않는 브라우저에는 Notification 자체가 없다.
+  return 'Notification' in window && Notification.permission === 'granted';
 }
 
 /**
@@ -69,7 +77,7 @@ async function registerFcmToken(
   // SDK 청크 로드 실패도 아래 catch로 잡는다 - 호출부가 void로 부르므로 여기서 놓치면 처리되지
   // 않은 rejection이 된다(새로고침 여부는 main.tsx의 vite:preloadError 리스너가 정한다)
   try {
-    const [{ getToken }, { messaging }] = await Promise.all([
+    const [{ onRegistered, register }, { messaging }] = await Promise.all([
       import('firebase/messaging'),
       import('@/shared/lib/firebase/firebase'),
     ]);
@@ -91,25 +99,27 @@ async function registerFcmToken(
     await navigator.serviceWorker.register(buildServiceWorkerUrl());
     const serviceWorkerRegistration = await navigator.serviceWorker.ready;
 
-    const token = await getToken(messaging, {
+    // register()는 FID를 돌려주지 않고 콜백으로 넘긴다. 부를 때마다 불리고, 나중에 FID가 바뀌면 SDK가 스스로 다시 등록해
+    // 또 부른다. SDK가 콜백을 기다리지 않아, 서버 등록 실패는 아래 catch가 아니라 여기서 잡는다.
+    onRegistered(messaging, (fid) => {
+      registerTokenToServer(fid).catch((error) => {
+        console.error('[FCM] Error registering FCM token to server:', error);
+      });
+    });
+
+    await register(messaging, {
       vapidKey: VAPID_KEY,
       serviceWorkerRegistration,
     });
-
-    if (!token) {
-      console.warn('[FCM] Failed to get FCM token');
-
-      return;
-    }
-
-    await registerTokenToServer(token);
   } catch (error) {
     console.error('[FCM] Error requesting FCM token:', error);
   }
 }
 
 /**
- * 로그아웃 시 이 기기의 FCM 토큰을 무효화합니다(Firebase `deleteToken`).
+ * 로그아웃 시 이 기기의 FCM 등록을 해제합니다(Firebase `unregister`). FID 자체는 그대로 남아, 다시 로그인하면 같은 값으로
+ * 등록된다. 알림을 허용하지 않은 기기에서는 부르지 않는다 - unregister()는 등록한 적이 없어도 삭제 요청을 보낸다. 허용했다가
+ * 거둔 기기는 Firebase 등록이 남지만 아래 이유로 발송되지 않는다.
  *
  * 서버의 fcm_tokens 행은 FE가 지우지 않는다 - 로그아웃(auth.queries.ts의 useLogoutMutation)은
  * 이 함수보다 먼저 auth 상태를 비워 DELETE를 보낼 accessToken이 남아 있지 않다. 그 행은
@@ -118,7 +128,11 @@ async function registerFcmToken(
  * docs/FCM-PUSH-NOTIFICATION.md §5).
  */
 export async function unregisterFcmToken(): Promise<void> {
-  const [{ deleteToken }, { messaging }] = await Promise.all([
+  if (!isNotificationGranted()) {
+    return;
+  }
+
+  const [{ unregister }, { messaging }] = await Promise.all([
     import('firebase/messaging'),
     import('@/shared/lib/firebase/firebase'),
   ]);
@@ -128,7 +142,7 @@ export async function unregisterFcmToken(): Promise<void> {
   }
 
   try {
-    await deleteToken(messaging);
+    await unregister(messaging);
   } catch (error) {
     console.error('[FCM] Error unregistering FCM token:', error);
   }
