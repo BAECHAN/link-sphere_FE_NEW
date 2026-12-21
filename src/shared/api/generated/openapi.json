@@ -958,7 +958,7 @@
             "type": "string"
           }
         },
-        "required": ["bookmark", "isPrivate", "url"],
+        "required": ["url"],
         "type": "object"
       },
       "PostLikeResponse": {
@@ -1161,7 +1161,7 @@
             "type": "string"
           }
         },
-        "required": ["platform", "token"],
+        "required": ["token"],
         "type": "object"
       },
       "SignupRequest": {
