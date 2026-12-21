@@ -1,3 +1,4 @@
 {
-  "tailwindCSS.classFunctions": ["cn", "cva"]
+  "tailwindCSS.classFunctions": ["cn", "cva"],
+  "tailwindCSS.lint.suggestCanonicalClasses": "ignore"
 }
