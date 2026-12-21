@@ -375,7 +375,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   행이 그대로 보인다(지우면 1쪽부터 다시 받는다). 검색 조건을 바꿀 때 부르는 `erroredLists`(위 "조회 실패")도 이
   조건으로 바꿨다. 그 전에는 `status === 'error'`만 봐서 1쪽이 있는 목록까지 지웠다(#491 6번).
 - **훅은 에러 경계 밖에서 부른다**: 경계 안쪽 컴포넌트는 렌더 중에 에러를 던져 effect가 붙지 않는다.
-- **상세에서 다른 상세로 갈 때**(알림 토스트 클릭, `useFcmForegroundMessage.ts:48`): 상세 컴포넌트가 그대로 남아 에러
+- **상세에서 다른 상세로 갈 때**(알림 토스트 클릭, `useFcmForegroundMessage.ts:50`): 상세 컴포넌트가 그대로 남아 에러
   경계가 리셋되지 않아, 앞 글의 에러 화면이 다음 글에도 남았다(`PostDetailPage.test.tsx` "조회 실패 뒤 다른 글로
   이동" 2건으로 재현). `PostDetailPage`·`CommentList`의 `AsyncBoundary`에 `resetKeys`로 글 id를 넘긴다. 댓글 테스트는
   운영 라우터처럼 이동을 transition으로 감싼다(`v7_startTransition`, `RouterProvider.tsx:27`). 감싸지 않으면 다음 글을

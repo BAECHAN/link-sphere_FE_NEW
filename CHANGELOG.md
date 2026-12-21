@@ -28,6 +28,14 @@
 
 ### Changed
 
+- `shared` 앱을 보고 있지 않을 때 뜨는 알림이 댓글마다 하나씩 남음
+  <details><summary>배경·구현</summary>
+
+  우리가 띄우는 시스템 알림은 종류(댓글·답글)가 같으면 새 알림이 앞 알림을 소리 없이 바꿨다. 이제 댓글마다 따로 남고, 누르면 각각 그 댓글로 간다. 우리가 띄우는 알림은 같은 메시지가 두 번 와도 하나만 남는다. 알림이 뜨기 전에 서비스 워커(탭이 닫혀 있어도 도는 스크립트)가 끝나지 않게도 했다. 댓글 하나에 알림이 두 개 뜨는 문제(Firebase가 하나, 우리가 하나)를 고치는 첫 단계이기도 하다. 제목과 내용을 `data`에서 먼저 읽게 해 두었고, BE가 거기에 담아 보내면 하나만 뜬다. 그때까지는 지금처럼 두 개가 뜬다. 계획은 [`docs/plans/2026-12-21-duplicate-system-notification.md`](docs/plans/2026-12-21-duplicate-system-notification.md).
+  (`public/firebase-messaging-sw.js`, `shared/lib/firebase/useFcmForegroundMessage.ts`, `src/test/scripts/firebase-sw.test.ts`(신규), `docs/FCM-PUSH-NOTIFICATION.md`, [PR #825](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/825))
+
+  </details>
+
 - `shared` 푸시 알림을 받는 기기 주소를 Firebase 등록 토큰에서 FID로 바꿈
   <details><summary>배경·구현</summary>
 

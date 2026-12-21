@@ -28,20 +28,23 @@ if (hasConfig) {
 const messaging = hasConfig ? firebase.messaging() : null;
 
 // 백그라운드 메시지 수신 → 시스템 알림 표시
+// 제목·내용은 data에서 먼저 읽는다. 메시지에 notification이 있으면 Firebase SDK도 알림을 하나 띄워 두 개가 되므로 BE가 data로
+// 옮기는 중이다(docs/FCM-PUSH-NOTIFICATION.md §11.3)
 messaging?.onBackgroundMessage((payload) => {
-  const { title, body } = payload.notification ?? {};
   const data = payload.data ?? {};
 
-  const notificationTitle = title ?? '새로운 알림';
+  const notificationTitle = data.title ?? payload.notification?.title ?? '새로운 알림';
   const notificationOptions = {
-    body: body ?? '',
+    body: data.body ?? payload.notification?.body ?? '',
     icon: '/favicons/android-chrome-192x192.png',
     badge: '/favicons/favicon-32x32.png',
     data: data,
-    tag: data.type ?? 'notification',
+    // 같은 tag의 알림은 앞의 것을 소리 없이 바꾼다. 댓글마다 하나씩 남기려고 댓글 id를 쓴다
+    tag: data.commentId ?? data.type ?? 'notification',
   };
 
-  self.registration.showNotification(notificationTitle, notificationOptions);
+  // SDK가 이 Promise를 기다려, 알림이 뜨기 전에 워커가 끝나지 않는다
+  return self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
 // 알림 클릭 시 해당 포스트 페이지의 그 댓글 위치로 이동
