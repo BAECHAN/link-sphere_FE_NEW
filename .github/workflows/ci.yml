@@ -385,7 +385,9 @@ jobs:
         # 스펙이 texts.ts를 import해 문구 하나만 바뀌어도 전체를 반복하게 되므로 쓰지 않는다
         # (docs/TESTING.md "CI 연동"). 빈 줄만 바뀐 스펙은 테스트 내용이 그대로라 뺀다 - #758이 스펙 78개에
         # 빈 줄을 넣어 3,030번을 돌게 됐다. --no-renames는 이름을 바꾼 파일을 새 파일로 세게 한다.
-        # 바뀐 스펙이 10개를 넘으면 2번만 돌린다 - #812가 스펙 73개를 고쳐 이 스텝만 48분 54초 걸렸다.
+        # 바뀐 스펙이 10개를 넘으면 2번만 돌린다 - #812가 스펙 73개를 고쳐 이 스텝만 48분 54초 걸렸다. 다만
+        # 고장 나면 핵심 기능을 못 쓰는 테스트(@critical)는 그때도 10번을 지킨다. --pass-with-no-tests는 바뀐
+        # 스펙에 @critical이 하나도 없을 때 실패하지 않게 한다.
         if: github.event_name == 'pull_request'
         run: |
           mapfile -t specs < <(
@@ -398,15 +400,15 @@ jobs:
             exit 0
           fi
 
-          repeat=10
-
-          if [ ${#specs[@]} -gt 10 ]; then
-            repeat=2
-          fi
-
-          printf '반복 실행할 스펙 %d개, %d번씩:\n' "${#specs[@]}" "$repeat"
+          printf '반복 실행할 스펙 %d개:\n' "${#specs[@]}"
           printf '  %s\n' "${specs[@]}"
-          pnpm test:e2e "${specs[@]}" --repeat-each="$repeat" --retries=0
+
+          if [ ${#specs[@]} -le 10 ]; then
+            pnpm test:e2e "${specs[@]}" --repeat-each=10 --retries=0
+          else
+            pnpm test:e2e "${specs[@]}" --grep @critical --pass-with-no-tests --repeat-each=10 --retries=0
+            pnpm test:e2e "${specs[@]}" --grep-invert @critical --repeat-each=2 --retries=0
+          fi
 
       - name: Upload Playwright report
         if: failure()

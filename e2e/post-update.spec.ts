@@ -53,54 +53,56 @@ test.describe('게시글 수정', () => {
     );
   });
 
-  test('목록 ⋮ → 수정 → 제출 → 폼에서 "수정 중..." → 응답 후 목록 복귀, 새 제목 반영', async ({
-    page,
-  }) => {
-    await page.goto('/post');
-    await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
+  test(
+    '목록 ⋮ → 수정 → 제출 → 폼에서 "수정 중..." → 응답 후 목록 복귀, 새 제목 반영',
+    { tag: '@critical' },
+    async ({ page }) => {
+      await page.goto('/post');
+      await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
 
-    await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
-    // handleNavigateToEdit는 e.preventDefault() 후 PUSH 이동한다(usePostCard.ts) — 이
-    // 진입 방식이어야 제출 후 goBack()이 POP으로 목록에 복귀한다(직접 goto라면 replace).
-    await page.getByRole('menuitem', { name: TEXTS.post.card.edit }).click();
-    await expect(page).toHaveURL(new RegExp(`/post/edit/${mockPost.id}$`));
+      await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
+      // handleNavigateToEdit는 e.preventDefault() 후 PUSH 이동한다(usePostCard.ts) — 이
+      // 진입 방식이어야 제출 후 goBack()이 POP으로 목록에 복귀한다(직접 goto라면 replace).
+      await page.getByRole('menuitem', { name: TEXTS.post.card.edit }).click();
+      await expect(page).toHaveURL(new RegExp(`/post/edit/${mockPost.id}$`));
 
-    // 준비 게이트 — ProtectedRoute의 토큰 만료 판정으로 인한 한 틱의 스피너와, 폼
-    // reset(resetFormWithFetchedPost)이 fill을 덮어쓰는 레이스를 동시에 막는다.
-    const titleInput = page.getByLabel(TEXTS.post.form.update.titleLabel);
+      // 준비 게이트 — ProtectedRoute의 토큰 만료 판정으로 인한 한 틱의 스피너와, 폼
+      // reset(resetFormWithFetchedPost)이 fill을 덮어쓰는 레이스를 동시에 막는다.
+      const titleInput = page.getByLabel(TEXTS.post.form.update.titleLabel);
 
-    await expect(titleInput).toHaveValue(mockPost.title);
+      await expect(titleInput).toHaveValue(mockPost.title);
 
-    // URL 필드는 절대 건드리지 않는다 — clearDerivedFieldsOnUrlChange가 제목·카테고리를 비운다.
-    await titleInput.fill(NEW_TITLE);
+      // URL 필드는 절대 건드리지 않는다 — clearDerivedFieldsOnUrlChange가 제목·카테고리를 비운다.
+      await titleInput.fill(NEW_TITLE);
 
-    const patched = page.waitForResponse(
-      (res) =>
-        /^\/api\/post\/[^/]+$/.test(new URL(res.url()).pathname) &&
-        res.request().method() === 'PATCH'
-    );
-    const listRefetch = page.waitForResponse(
-      (res) => new URL(res.url()).pathname === '/api/post' && res.status() === 200
-    );
+      const patched = page.waitForResponse(
+        (res) =>
+          /^\/api\/post\/[^/]+$/.test(new URL(res.url()).pathname) &&
+          res.request().method() === 'PATCH'
+      );
+      const listRefetch = page.waitForResponse(
+        (res) => new URL(res.url()).pathname === '/api/post' && res.status() === 200
+      );
 
-    await page.getByRole('button', { name: TEXTS.post.form.update.update }).click();
+      await page.getByRole('button', { name: TEXTS.post.form.update.update }).click();
 
-    // 응답 전: 수정 폼에 머물고 버튼이 진행 라벨로 바뀐다(useUpdatePost.ts - 응답 대기).
-    await expect(page.getByRole('button', { name: TEXTS.common.updating })).toBeDisabled();
-    await expect(page).toHaveURL(new RegExp(`/post/edit/${mockPost.id}$`));
+      // 응답 전: 수정 폼에 머물고 버튼이 진행 라벨로 바뀐다(useUpdatePost.ts - 응답 대기).
+      await expect(page.getByRole('button', { name: TEXTS.common.updating })).toBeDisabled();
+      await expect(page).toHaveURL(new RegExp(`/post/edit/${mockPost.id}$`));
 
-    await patched;
-    // 응답 후: 목록(POP)으로 복귀한다.
-    await expect(page).toHaveURL(/\/post$/);
-    await expect(page.getByRole('link', { name: NEW_TITLE })).toBeVisible();
-    await expect(page.getByText(TEXTS.messages.success.postUpdated)).toBeVisible();
+      await patched;
+      // 응답 후: 목록(POP)으로 복귀한다.
+      await expect(page).toHaveURL(/\/post$/);
+      await expect(page.getByRole('link', { name: NEW_TITLE })).toBeVisible();
+      await expect(page.getByText(TEXTS.messages.success.postUpdated)).toBeVisible();
 
-    // direct patch 후에도 invalidate가 돌아 목록 GET이 한 번 더 나간다 — post-delete와
-    // 달리 "재조회 0건"은 주장할 수 없다. 이 재조회 응답도 새 제목을 담고 있어야 한다.
-    const listBody = await (await listRefetch).json();
+      // direct patch 후에도 invalidate가 돌아 목록 GET이 한 번 더 나간다 — post-delete와
+      // 달리 "재조회 0건"은 주장할 수 없다. 이 재조회 응답도 새 제목을 담고 있어야 한다.
+      const listBody = await (await listRefetch).json();
 
-    expect(listBody.data.content[0].title).toBe(NEW_TITLE);
-  });
+      expect(listBody.data.content[0].title).toBe(NEW_TITLE);
+    }
+  );
 
   test('응답이 끊기면 한 번 더 보내고, 저장되면 실패 안내 없이 목록으로 돌아간다', async ({
     page,

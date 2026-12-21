@@ -82,7 +82,10 @@ function parseLog(text) {
     const summary = line.match(SUMMARY_LINE);
 
     if (summary) {
-      result[section].counts[summary[2]] = Number(summary[1]);
+      // 반복 단계는 @critical과 나머지를 따로 돌려 요약 줄이 두 번 나올 수 있다
+      const { counts } = result[section];
+
+      counts[summary[2]] = (counts[summary[2]] ?? 0) + Number(summary[1]);
       listing = summary[2] === 'flaky' || summary[2] === 'failed';
       continue;
     }

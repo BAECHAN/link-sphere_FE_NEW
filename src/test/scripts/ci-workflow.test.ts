@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { jobsOf, readWorkflow } from '@/test/workflow-jobs';
 
@@ -43,6 +45,7 @@ describe('ci.yml e2e 나누기', () => {
 
 // 고친 스펙이 많으면 10번씩 돌리는 데 50분 가까이 걸린다(docs/TESTING.md "CI 연동"). 스텝의 셸을 그대로 실행하되
 // 바뀐 파일을 읽는 mapfile과 Playwright를 부르는 pnpm만 가짜로 바꿔, 스펙 수마다 몇 번 도는지 본다.
+// 많을 때는 고장 나면 핵심 기능을 못 쓰는 테스트(@critical)만 10번을 지킨다.
 describe('ci.yml 바뀐 e2e 스펙 반복 실행', () => {
   const step = (jobsOf(readWorkflow('ci.yml')).get('e2e-extra') ?? '')
     .split(/^ {6}- /m)
@@ -54,21 +57,41 @@ describe('ci.yml 바뀐 e2e 스펙 반복 실행', () => {
     const fakes = `mapfile() { specs=(${specs.join(' ')}); }\npnpm() { echo "pnpm $*"; }\n`;
     const output = execFileSync('bash', ['-e', '-c', fakes + script], { encoding: 'utf8' });
 
-    return { specs, command: output.split('\n').find((line) => line.startsWith('pnpm ')) };
+    return {
+      run: `pnpm test:e2e ${specs.join(' ')}`,
+      commands: output.split('\n').filter((line) => line.startsWith('pnpm ')),
+    };
   };
 
-  it.each([
-    [1, 10],
-    [10, 10],
-    [11, 2],
-    [73, 2],
-  ])('고친 스펙이 %i개면 모두 %i번씩 재시도 없이 돌린다', (count, repeat) => {
-    const { specs, command } = runWith(count);
+  it.each([1, 10])('고친 스펙이 %i개면 모두 10번씩 재시도 없이 돌린다', (count) => {
+    const { run, commands } = runWith(count);
 
-    expect(command).toBe(`pnpm test:e2e ${specs.join(' ')} --repeat-each=${repeat} --retries=0`);
+    expect(commands).toEqual([`${run} --repeat-each=10 --retries=0`]);
   });
 
+  it.each([11, 73])(
+    '고친 스펙이 %i개면 @critical을 10번씩 먼저, 나머지를 2번씩 재시도 없이 돌린다',
+    (count) => {
+      const { run, commands } = runWith(count);
+
+      expect(commands).toEqual([
+        `${run} --grep @critical --pass-with-no-tests --repeat-each=10 --retries=0`,
+        `${run} --grep-invert @critical --repeat-each=2 --retries=0`,
+      ]);
+    }
+  );
+
   it('고친 스펙이 없으면 돌리지 않는다', () => {
-    expect(runWith(0).command).toBeUndefined();
+    expect(runWith(0).commands).toEqual([]);
+  });
+
+  it('@critical은 15개까지만 붙인다(늘수록 반복이 다시 길어진다)', () => {
+    const e2eDir = path.resolve(__dirname, '../../../e2e');
+    const tags = readdirSync(e2eDir)
+      .filter((name) => name.endsWith('.spec.ts'))
+      .flatMap((name) => readFileSync(path.join(e2eDir, name), 'utf8').match(/@critical/g) ?? []);
+
+    expect(tags.length).toBeGreaterThan(0);
+    expect(tags.length).toBeLessThanOrEqual(15);
   });
 });
