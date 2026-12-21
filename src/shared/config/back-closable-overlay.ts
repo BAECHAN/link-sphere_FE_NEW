@@ -9,6 +9,8 @@ export type BackClosableOverlayKey =
   | 'bookmarkFolderDialogOpen'
   /** 글 등록 폼의 폴더 선택 창 */
   | 'postCreateBookmarkFolderOpen'
+  /** 폰 폴더 목록의 새 폴더·이름 바꾸기 창 */
+  | 'bookmarkFolderNameSheetOpen'
   /** 폰의 왼쪽 메뉴 */
   | 'sidebarOpen'
   /** 로그인 창 */

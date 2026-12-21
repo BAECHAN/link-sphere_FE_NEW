@@ -7,17 +7,20 @@ import { mockBookmarkFolderPosts, mockBookmarkFolderRename } from './mocks/bookm
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import type { UpdateBookmarkFolderRequest } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { TEXTS } from '@/shared/config/texts';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 const NEW_NAME = '프론트엔드 자료';
 
-async function openCardRename(page: Page) {
+/** 창은 열린 직후의 누르기를 삼킨다(useOpenClickGuard) - 관측할 이벤트가 없어 그 시간만큼 기다린다 */
+async function openSheetRename(page: Page) {
   await page.goto('/bookmark');
   await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
   await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
 
-  const input = page.getByRole('textbox');
+  const input = page.getByRole('dialog').getByRole('textbox');
 
   await expect(input).toHaveValue(mockBookmarkFolder.name);
+  await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
 
   return input;
 }
@@ -34,8 +37,8 @@ async function openTitleRename(page: Page) {
 }
 
 // 모바일 북마크 페이지(BookmarkPage.tsx 모바일 분기)의 취소·저장 버튼은 손가락으로 누른다 — tap()으로 터치 이벤트부터
-// 보내, 터치에서도 취소의 포커스 이동 막기(onMouseDown preventDefault)가 blur 저장을 막는지 본다(docs/BOOKMARK.md §5
-// "이름 바꾸기 취소·저장 버튼"). iOS Safari 실기기는 따로 확인한다
+// 보내, 터치에서도 폴더 화면 제목의 취소가 blur 저장을 막는지(onMouseDown preventDefault) 본다(docs/BOOKMARK.md §5
+// "이름 바꾸기 취소·저장 버튼"). 폴더 이름 창은 포커스가 빠져도 저장하지 않는다. iOS Safari 실기기는 따로 확인한다
 test.describe('모바일 — 북마크 폴더 이름 바꾸기 취소·저장 버튼', () => {
   let patchBodies: UpdateBookmarkFolderRequest[] = [];
 
@@ -47,10 +50,10 @@ test.describe('모바일 — 북마크 폴더 이름 바꾸기 취소·저장 �
     patchBodies = await mockBookmarkFolderRename(page, [mockBookmarkFolder]);
   });
 
-  test('폴더 카드의 취소를 누르면 원래 이름으로 돌아가고 저장 요청을 보내지 않는다', async ({
+  test('폴더 이름 창의 취소를 누르면 원래 이름으로 돌아가고 저장 요청을 보내지 않는다', async ({
     page,
   }) => {
-    const input = await openCardRename(page);
+    const input = await openSheetRename(page);
 
     await input.fill(NEW_NAME);
 
@@ -61,8 +64,8 @@ test.describe('모바일 — 북마크 폴더 이름 바꾸기 취소·저장 �
     expect(patchBodies).toEqual([]);
   });
 
-  test('폴더 카드의 저장을 누르면 바꾼 이름을 저장한다', async ({ page }) => {
-    const input = await openCardRename(page);
+  test('폴더 이름 창의 저장을 누르면 바꾼 이름을 저장한다', async ({ page }) => {
+    const input = await openSheetRename(page);
 
     await input.fill(NEW_NAME);
 

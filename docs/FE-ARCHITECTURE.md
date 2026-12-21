@@ -920,9 +920,9 @@ const onDelete = (id: string) => {
 </div>
 ```
 
-댓글 작성/수정 폼, 새 폴더 만들기(데스크톱·모바일) 4곳이 이미 이 순서(ghost 취소 왼쪽, 채움 확정
-오른쪽)를 예외 없이 쓴다. 단 모바일 새 폴더(`MobileBookmarkFolderList.tsx`)는 `justify-end` 대신 두 버튼을
-`flex-1`로 나눠 폭을 채운다.
+댓글 작성/수정 폼, 새 폴더 만들기(데스크톱·모바일) 4곳이 이미 이 순서(취소 왼쪽, 채움 확정
+오른쪽)를 예외 없이 쓴다. 단 모바일 새 폴더 창(`BookmarkFolderNameSheet.tsx`)은 취소가 `secondary`이고, `justify-end` 대신
+두 버튼을 `flex-1`로 나눠 폭을 채운다.
 
 **데스크톱·모바일을 다르게 두지 않는 이유**: 확인/생성처럼 사람들이 가장 많이 고를
 버튼을 오른쪽에 두는 건 macOS·iOS([Apple HIG](https://developer.apple.com/design/human-interface-guidelines/alerts) —
@@ -2015,10 +2015,10 @@ CommentUtil.estimateCommentPayloadBytes(content, existingImageUrls, pendingImage
 Enter가 제출·확정으로 이어지는 필드 중 **뒤에 다른 입력칸이 없는 경우(단일 입력
 지점)** 에만 단다:
 
-| 상황                                  | 값         | 예시                                                                                                                   |
-| ------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 검색                                  | `"search"` | `NavbarSearch.tsx`, `MobileNavbarSearch.tsx`, `BookmarkSearch.tsx`                                                     |
-| 이름 확정(폴더 생성·이름변경, 닉네임) | `"done"`   | `BookmarkFolderSidebar.tsx`, `MobileBookmarkFolderList.tsx`, `BookmarkFolderSelectDialog.tsx`, `UpdateAccountForm.tsx` |
+| 상황                                  | 값         | 예시                                                                                                                  |
+| ------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 검색                                  | `"search"` | `NavbarSearch.tsx`, `MobileNavbarSearch.tsx`, `BookmarkSearch.tsx`                                                    |
+| 이름 확정(폴더 생성·이름변경, 닉네임) | `"done"`   | `BookmarkFolderSidebar.tsx`, `BookmarkFolderNameSheet.tsx`, `BookmarkFolderSelectDialog.tsx`, `UpdateAccountForm.tsx` |
 
 로그인·회원가입·글 등록/수정 제목처럼 **뒤에 다른 필드가 있는 다중 필드 폼에는 달지
 않는다** — 아래 Android 주의 참고. 댓글 textarea처럼 Enter가 실제로 줄바꿈인 곳도
@@ -2450,7 +2450,7 @@ flowchart TD
   쓴다. 상태가 두세 개라도 서로 독립이거나 바꾸는 처리기가 한두 곳이면 `useState`로 충분하다.
 - **2026-12-19 점검.** 이 기준으로 `src/`·`packages/ui/src` 전체를 훑었다(탐색 에이전트 + 후보 직접 확인). 리듀서 후보는 위 선례 하나였고,
   다른 곳은 상태가 서로 독립이거나 처리기가 두 곳 이하였다. 한 곳에서만 쓰는 훅은 모두 Effect·라우터·React Query·localStorage를 감싸거나
-  (예: `useMobileBookmarkFolderList.ts`의 `useCreateFolderCard`는 폴더 생성 요청을 감싼다) 다시 쓰라고 만든 도구라, 옮길 곳은 없었다.
+  (예: `useCreateFolderForm.ts`는 폴더 생성 요청을 감싼다) 다시 쓰라고 만든 도구라, 옮길 곳은 없었다.
 
 ### Zustand 스토어 파일은 어디에 두나 (2026-12-21)
 

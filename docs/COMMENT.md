@@ -1707,7 +1707,7 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
 
 - **조합 중 `keydown`을 무시한다(기각)** — MDN [keydown event](https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event)가
   _"조합의 일부인 keydown 이벤트를 모두 무시하려면 이렇게 한다"_ (번역)며 보여 주는 방식이고, 이 레포의 입력란 `keydown`
-  핸들러 다섯 곳(`src/features/bookmark/rename/hooks/useRenameBookmarkFolder.ts:85` 등)이 이미 쓴다(대화상자의 Escape 처리 두
+  핸들러 다섯 곳(`src/features/bookmark/rename/hooks/useRenameBookmarkFolder.ts:88` 등)이 이미 쓴다(대화상자의 Escape 처리 두
   곳은 따로 센다). 측정상 `keydown`이 한 번뿐이라, 이렇게 하면 ⌘+Enter를 두 번 눌러야 등록된다.
 - **비우기를 타이머로 늦춘다(기각)** — 확정 글자가 타이머보다 먼저 온다는 보장이 없다. 측정한 1~2ms는 한 환경의 값이다.
 - **조합을 강제로 끝내고 제출한다(기각, 시험하지 않음)** — 칸 ③에서 입력란을 비운 뒤에도 확정 글자가 들어왔다. `keydown`을

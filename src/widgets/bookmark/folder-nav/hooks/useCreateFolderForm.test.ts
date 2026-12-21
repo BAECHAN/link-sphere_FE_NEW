@@ -71,7 +71,7 @@ describe('useCreateFolderForm', () => {
     expect(result.current.nameError).not.toBeNull();
   });
 
-  it('이름을 넣고 제출하면 POST가 나가고 입력이 비워지며 onCreated가 호출된다', async () => {
+  it('이름을 넣고 제출하면 POST가 나가고 onCreated가 호출되며, 닫히는 동안 보일 이름은 그대로 둔다', async () => {
     let requestedBody: unknown;
 
     server.use(
@@ -93,7 +93,7 @@ describe('useCreateFolderForm', () => {
     await act(async () => result.current.submit());
 
     expect(requestedBody).toEqual({ name: '새 폴더' });
-    expect(result.current.name).toBe('');
+    expect(result.current.name).toBe('  새 폴더  ');
     expect(onCreated).toHaveBeenCalledTimes(1);
   });
 

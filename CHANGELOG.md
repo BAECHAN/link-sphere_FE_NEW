@@ -44,6 +44,14 @@
 
 ### Changed
 
+- `bookmark` 폰에서 새 폴더·이름 바꾸기를 카드 안 대신 아래에서 올라오는 창에서 함
+  <details><summary>배경·구현</summary>
+
+  폰의 폴더 카드 안에서 이름을 쓰면 글자 자리가 86px이라 5자쯤만 보였고, 입력이 열리며 아래 카드가 24px 밀렸다. 이제 "새 폴더" 카드나 ⋮의 "이름 수정"을 누르면 아래에서 창이 올라온다. 이름 자리가 261px이라 15자가 다 보이고 뒤의 카드는 움직이지 않는다. 창은 화면 키보드 바로 위에 붙는다. 취소, 바깥 누르기, 뒤로가기, Esc는 모두 저장하지 않고 닫는다. 카드 안에서 바꾸던 때는 바깥을 누르면 저장됐다. 넓은 화면의 사이드바와 폴더 제목은 바깥을 누르면 저장하는 동작 그대로다. 2026-12-19에 아래 창으로 옮기지 않기로 한 결정(#530)을 뒤집었고 이유는 `docs/DECISIONS.md` 2026-12-21에 있다.
+  (`widgets/bookmark/folder-nav/ui/BookmarkFolderNameSheet.tsx`(신규), `widgets/bookmark/folder-nav/hooks/useBookmarkFolderNameSheet.ts`(신규), `shared/hooks/useKeyboardInset.ts`(신규), `widgets/bookmark/folder-nav/ui/MobileBookmarkFolderList.tsx`, `features/bookmark/rename/hooks/useRenameBookmarkFolder.ts`, `shared/config/back-closable-overlay.ts`, `docs/BOOKMARK.md` §5, [PR #858](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/858))
+
+  </details>
+
 - `bookmark` 폴더 이름 글자 수를 없애고 15자를 넘으면 입력칸 아래 문구로 알림
   <details><summary>배경·구현</summary>
 

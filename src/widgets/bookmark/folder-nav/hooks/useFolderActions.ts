@@ -19,7 +19,7 @@ interface UseFolderActionsParams {
 
 /**
  * 폴더 고정(pin) + 이름변경(rename) + 삭제(delete) 로직 — BookmarkFolderSidebar(FolderItem)·MobileBookmarkFolderList(FolderCard)가 공유한다.
- * 이름변경은 폴더 화면 제목과 함께 쓰는 features 훅(useRenameBookmarkFolder)을 그대로 돌려준다.
+ * 이름변경은 폴더 화면 제목과 함께 쓰는 features 훅(useRenameBookmarkFolder)을 그대로 돌려준다. 모바일은 창에서 바꿔 쓰지 않는다.
  * 고정 실패 토스트·롤백은 mutation이 소유한다(useSetBookmarkFolderPinMutation).
  */
 export const useFolderActions = ({ folder, onBeforeDelete }: UseFolderActionsParams) => {

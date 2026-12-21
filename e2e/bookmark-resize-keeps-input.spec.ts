@@ -103,16 +103,16 @@ test.describe('북마크 — 창 폭이 바뀌어도 쓰던 입력이 남는다'
       await expect(folderSidebar(page).locator('input')).toHaveValue(NEW_FOLDER_DRAFT);
     });
 
-    test('폴더 카드 목록의 새 폴더 입력에 쓰던 이름이 넓혔다 좁히면 남아 있다', async ({
-      page,
-    }) => {
+    // 창은 목록 밖에 떠 있어 폭이 바뀌어도 숨지 않는다 - 넓으면 가운데 창이 된다
+    test('새 폴더 창에 쓰던 이름이 넓혀도·다시 좁혀도 남아 있다', async ({ page }) => {
       await page.setViewportSize(NARROW);
       await page.goto('/bookmark');
       await page.getByRole('button', { name: TEXTS.bookmark.folder.new }).click();
       await newFolderInput(page).fill(NEW_FOLDER_DRAFT);
 
       await page.setViewportSize(WIDE);
-      await expect(folderSidebar(page)).toBeVisible();
+      await expect(newFolderInput(page)).toBeInViewport();
+      await expect(newFolderInput(page)).toHaveValue(NEW_FOLDER_DRAFT);
 
       await page.setViewportSize(NARROW);
       await expect(newFolderInput(page)).toHaveValue(NEW_FOLDER_DRAFT);
@@ -140,20 +140,21 @@ test.describe('북마크 — 창 폭이 바뀌어도 쓰던 입력이 남는다'
       expect(patchBodies).toEqual([]);
     });
 
-    test('폴더 카드에서 바꾸던 이름이 넓혔다 좁히면 입력에 남고, 저장되지 않는다', async ({
+    test('이름 바꾸기 창에 쓰던 이름이 넓혀도·다시 좁혀도 남고, 저장되지 않는다', async ({
       page,
     }) => {
       await page.setViewportSize(NARROW);
       await page.goto('/bookmark');
       await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
       await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
-      await page.getByRole('textbox').fill(RENAME_DRAFT);
+      await renameInput(page).fill(RENAME_DRAFT);
 
       await page.setViewportSize(WIDE);
-      await expect(folderSidebar(page)).toBeVisible();
+      await expect(renameInput(page)).toBeInViewport();
+      await expect(renameInput(page)).toHaveValue(RENAME_DRAFT);
 
       await page.setViewportSize(NARROW);
-      await expect(page.getByRole('textbox')).toHaveValue(RENAME_DRAFT);
+      await expect(renameInput(page)).toHaveValue(RENAME_DRAFT);
       expect(patchBodies).toEqual([]);
     });
 
