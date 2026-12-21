@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { jobsOf, readWorkflow } from '@/test/workflow-jobs';
 
@@ -37,5 +38,37 @@ describe('ci.yml e2e 나누기', () => {
     expect(shard).toContain(
       'pnpm test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}\n'
     );
+  });
+});
+
+// 고친 스펙이 많으면 10번씩 돌리는 데 50분 가까이 걸린다(docs/TESTING.md "CI 연동"). 스텝의 셸을 그대로 실행하되
+// 바뀐 파일을 읽는 mapfile과 Playwright를 부르는 pnpm만 가짜로 바꿔, 스펙 수마다 몇 번 도는지 본다.
+describe('ci.yml 바뀐 e2e 스펙 반복 실행', () => {
+  const step = (jobsOf(readWorkflow('ci.yml')).get('e2e-extra') ?? '')
+    .split(/^ {6}- /m)
+    .find((text) => text.startsWith('name: 바뀐 e2e 스펙 반복 실행'));
+  const script = step?.split(/^ {8}run: \|$/m)[1] ?? '';
+
+  const runWith = (count: number) => {
+    const specs = Array.from({ length: count }, (_, index) => `e2e/${index}.spec.ts`);
+    const fakes = `mapfile() { specs=(${specs.join(' ')}); }\npnpm() { echo "pnpm $*"; }\n`;
+    const output = execFileSync('bash', ['-e', '-c', fakes + script], { encoding: 'utf8' });
+
+    return { specs, command: output.split('\n').find((line) => line.startsWith('pnpm ')) };
+  };
+
+  it.each([
+    [1, 10],
+    [10, 10],
+    [11, 2],
+    [73, 2],
+  ])('고친 스펙이 %i개면 모두 %i번씩 재시도 없이 돌린다', (count, repeat) => {
+    const { specs, command } = runWith(count);
+
+    expect(command).toBe(`pnpm test:e2e ${specs.join(' ')} --repeat-each=${repeat} --retries=0`);
+  });
+
+  it('고친 스펙이 없으면 돌리지 않는다', () => {
+    expect(runWith(0).command).toBeUndefined();
   });
 });
