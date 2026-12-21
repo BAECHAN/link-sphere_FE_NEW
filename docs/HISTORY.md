@@ -1,3 +1,6 @@
+### 2026-12-21 (FE)
+- 북마크 관련 컴포넌트 및 폴더 구조를 BookmarkFolder로 명명하여 일관성 확보 ([#840](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/840))
+
 ### 2026-12-21 (BE)
 - 댓글 및 답글 알림 저장 기능 구현 (90일 보관 정책 적용) 및 알림 조회 API 신규 개발 ([#328](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/328))
 
