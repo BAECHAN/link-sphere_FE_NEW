@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import type { QueryClient } from '@tanstack/react-query';
 import { server } from '@/mocks/server';
@@ -20,6 +20,8 @@ import { COMMENT_SECTION_HASH } from '@/entities/comment/config/comment.const';
 import { commentKeys } from '@/entities/comment/api/comment.keys';
 import { seedEmptyComments } from '@/entities/comment/api/comment.queries';
 import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
+import { useAuthStore } from '@/shared/store/auth.store';
+import { useNotifiedCommentsStore } from '@/shared/store/notifiedComments.store';
 import { CommentList } from '@/widgets/comment/comment-list/ui/CommentList';
 
 const POST_ID = mockPost.id;
@@ -451,5 +453,220 @@ describe('CommentList 크롤링 중인 링크 카드', () => {
 
     await waitFor(() => expect(findPlaceholder(card)).not.toBeInTheDocument());
     expect(card).toHaveTextContent(EXTERNAL_URL);
+  });
+});
+
+describe('CommentList 새 댓글 N개 보기 버튼', () => {
+  const NEW_COMMENT: Comment = {
+    ...mockComment,
+    id: 'new-comment',
+    content: '방금 달린 댓글',
+    createdAt: '2025-01-02T00:00:00.000Z',
+  };
+  const { showNew } = TEXTS.comment.list;
+  const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView);
+
+  const findButton = (count: number) => screen.findByRole('button', { name: showNew(count) });
+  const queryButton = () => screen.queryByRole('button', { name: /새 댓글/ });
+  const notify = (commentId: string, postId = POST_ID) =>
+    act(() => useNotifiedCommentsStore.getState().addNotifiedComment(postId, commentId));
+
+  function respondWith(resolve: () => Comment[] | 'fail') {
+    let requestCount = 0;
+
+    server.use(
+      http.get(`${API_BASE_URL}${API_ENDPOINTS.post.postComment(POST_ID)}`, () => {
+        requestCount += 1;
+        const comments = resolve();
+
+        return comments === 'fail'
+          ? HttpResponse.json({ status: 500, message: 'fail', timestamp: '' }, { status: 500 })
+          : HttpResponse.json({ status: 200, message: 'ok', data: comments, timestamp: '' });
+      })
+    );
+
+    return { getRequestCount: () => requestCount };
+  }
+
+  /** 받아 둔 댓글이 하나 있는 글을 보고 있다. 그 뒤 서버에 무엇이 있는지는 테스트마다 정한다 */
+  function renderWatchedPost(resolve: () => Comment[] | 'fail') {
+    const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
+
+    queryClient.setQueryData(commentKeys.list(POST_ID), [mockComment]);
+    const { getRequestCount } = respondWith(resolve);
+
+    renderCommentList(queryClient, `/post/${POST_ID}`);
+
+    return { queryClient, getRequestCount };
+  }
+
+  beforeEach(() => {
+    useNotifiedCommentsStore.setState({ commentIdsByPost: {} });
+    scrollIntoView.mockClear();
+  });
+
+  afterEach(() => {
+    useAuthStore.setState({ isAuthenticated: false });
+  });
+
+  it('목록에 없는 댓글이 알려지면 그 수를 적은 버튼이 뜨고, 목록은 저절로 다시 받지 않는다', async () => {
+    const { getRequestCount } = renderWatchedPost(() => [NEW_COMMENT, mockComment]);
+
+    expect(queryButton()).not.toBeInTheDocument();
+
+    notify(NEW_COMMENT.id);
+    expect(await findButton(1)).toBeInTheDocument();
+
+    // 같은 알림이 두 번 와도 한 번만 센다
+    notify(NEW_COMMENT.id);
+    notify('another-comment');
+    expect(await findButton(2)).toBeInTheDocument();
+    expect(getRequestCount()).toBe(0);
+  });
+
+  it('이미 보이는 댓글·답글이나 다른 글의 알림에는 한순간도 뜨지 않는다', async () => {
+    const { queryClient } = renderWatchedPost(() => []);
+
+    act(() => {
+      queryClient.setQueryData(commentKeys.list(POST_ID), [
+        { ...mockComment, replies: [{ ...mockComment, id: 'shown-reply' }] },
+      ]);
+    });
+
+    await waitFor(() => expect(document.querySelector('#comment-shown-reply')).toBeInTheDocument());
+
+    // 떴다가 바로 지워지는 깜빡임까지 잡으려고 화면에 붙은 요소를 모두 모은다
+    const observer = new MutationObserver(() => {});
+
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    notify(mockComment.id);
+    notify('shown-reply');
+    notify(NEW_COMMENT.id, 'another-post');
+
+    const addedTexts = observer
+      .takeRecords()
+      .flatMap(({ addedNodes }) => Array.from(addedNodes, (node) => node.textContent));
+
+    expect(addedTexts).toEqual([]);
+    expect(queryButton()).not.toBeInTheDocument();
+  });
+
+  it('누르면 댓글을 한 번 새로 받아 가장 최근에 온 댓글로 스크롤하고 사라진다', async () => {
+    const { getRequestCount } = renderWatchedPost(() => [
+      { ...NEW_COMMENT, id: 'second-new', content: '둘째 새 댓글' },
+      NEW_COMMENT,
+      mockComment,
+    ]);
+
+    notify(NEW_COMMENT.id);
+    notify('second-new');
+    fireEvent.click(await findButton(2));
+
+    expect(await screen.findByText(NEW_COMMENT.content)).toBeInTheDocument();
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+    expect(scrollIntoView.mock.contexts[0]).toBe(document.querySelector('#comment-second-new'));
+    expect(queryButton()).not.toBeInTheDocument();
+    expect(getRequestCount()).toBe(1);
+  });
+
+  it('새 답글도 누르면 그 답글로 간다', async () => {
+    const reply = { ...NEW_COMMENT, id: 'new-reply', content: '방금 달린 답글' };
+
+    renderWatchedPost(() => [{ ...mockComment, replies: [reply] }]);
+
+    notify(reply.id);
+    fireEvent.click(await findButton(1));
+
+    expect(await screen.findByText(reply.content)).toBeInTheDocument();
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+    expect(scrollIntoView.mock.contexts[0]).toBe(document.querySelector('#comment-new-reply'));
+    expect(queryButton()).not.toBeInTheDocument();
+  });
+
+  it('받기에 실패하면 남아 있어 다시 누를 수 있다', async () => {
+    let isFailing = true;
+
+    renderWatchedPost(() => (isFailing ? 'fail' : [NEW_COMMENT, mockComment]));
+
+    notify(NEW_COMMENT.id);
+    const button = await findButton(1);
+
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    await waitFor(() => expect(button).toHaveAttribute('aria-busy', 'false'));
+    expect(button).toBeInTheDocument();
+
+    isFailing = false;
+    fireEvent.click(button);
+
+    expect(await screen.findByText(NEW_COMMENT.content)).toBeInTheDocument();
+    expect(queryButton()).not.toBeInTheDocument();
+  });
+
+  it('받는 동안 좋아요를 눌러 목록 요청이 취소되면, 아직 못 봤으므로 남아 있다', async () => {
+    useAuthStore.setState({ isAuthenticated: true });
+    const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
+
+    queryClient.setQueryData(commentKeys.list(POST_ID), [mockComment]);
+    const { release } = holdCommentResponse([NEW_COMMENT, mockComment]);
+
+    renderCommentList(queryClient, `/post/${POST_ID}`);
+
+    notify(NEW_COMMENT.id);
+    const button = await findButton(1);
+
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('button', { name: /좋아요/ }));
+
+    await waitFor(() => expect(button).toHaveAttribute('aria-busy', 'false'));
+    expect(screen.queryByText(NEW_COMMENT.content)).not.toBeInTheDocument();
+    expect(button).toBeInTheDocument();
+
+    release();
+    fireEvent.click(button);
+
+    expect(await screen.findByText(NEW_COMMENT.content)).toBeInTheDocument();
+    expect(queryButton()).not.toBeInTheDocument();
+  });
+
+  it('그 사이 지워진 댓글이면 눌러서 받은 뒤 사라진다', async () => {
+    renderWatchedPost(() => [mockComment]);
+
+    notify(NEW_COMMENT.id);
+    fireEvent.click(await findButton(1));
+
+    await waitFor(() => expect(queryButton()).not.toBeInTheDocument());
+  });
+
+  it('한 번 보인 댓글은 나중에 삭제돼도 다시 뜨지 않는다', async () => {
+    const { queryClient } = renderWatchedPost(() => []);
+    const setComments = (comments: Comment[]) =>
+      act(() => void queryClient.setQueryData(commentKeys.list(POST_ID), comments));
+
+    notify(NEW_COMMENT.id);
+    expect(await findButton(1)).toBeInTheDocument();
+
+    setComments([NEW_COMMENT, mockComment]);
+    await waitFor(() => expect(queryButton()).not.toBeInTheDocument());
+
+    setComments([mockComment]);
+    await waitFor(() => expect(screen.queryByText(NEW_COMMENT.content)).not.toBeInTheDocument());
+    expect(queryButton()).not.toBeInTheDocument();
+  });
+
+  it('그 사이 내 댓글을 등록해도 아직 못 본 댓글의 버튼은 남는다', async () => {
+    const { queryClient } = renderWatchedPost(() => []);
+
+    notify(NEW_COMMENT.id);
+    act(() => {
+      queryClient.setQueryData(commentKeys.list(POST_ID), [
+        { ...mockComment, id: 'temp-mine', content: '내가 쓴 댓글' },
+        mockComment,
+      ]);
+    });
+
+    expect(await screen.findByText('내가 쓴 댓글')).toBeInTheDocument();
+    expect(await findButton(1)).toBeInTheDocument();
   });
 });

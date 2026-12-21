@@ -8,7 +8,7 @@ import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/Rout
 import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 import { useFcmForegroundMessage } from '@/app/hooks/useFcmForegroundMessage';
 import { useLeaveOnMemberChange } from '@/app/hooks/useLeaveOnMemberChange';
-import { useNotificationClickMessage } from '@/app/hooks/useNotificationClickMessage';
+import { useServiceWorkerMessage } from '@/app/hooks/useServiceWorkerMessage';
 import { useScreenTitle } from '@/app/hooks/useScreenTitle';
 
 // 비로그인 방문자 대다수는 한 번도 열지 않는 모달이라 초기 번들에서 뺀다(form-vendor
@@ -36,7 +36,7 @@ const PostFolderDialogHost = lazy(() =>
  */
 export function RootLayout() {
   useFcmForegroundMessage();
-  useNotificationClickMessage();
+  useServiceWorkerMessage();
   useUnsavedChangesGuard();
   // 쓰는 중에 다른 회원으로 바뀌면 쓰던 글을 버리고 피드로 간다(로그인이 풀려도 쓰던 화면에 두기 때문)
   useLeaveOnMemberChange();

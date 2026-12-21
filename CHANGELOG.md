@@ -11,6 +11,14 @@
 
 ### Added
 
+- `comment` 알림으로 온 새 댓글을 못 봤으면 "새 댓글 N개 보기" 버튼이 남음
+  <details><summary>배경·구현</summary>
+
+  보고 있던 글에 새 댓글이 달리면 토스트만 몇 초 떴다가 사라져, 놓치면 새로고침하기 전까지 알 수 없었다. 이제 알림으로 온 댓글이 화면의 목록에 없으면 댓글 목록 위에 버튼이 뜨고, 누르면 새로 받아 그 댓글로 간다. 저절로 끼워 넣으면 맨 위를 읽을 때 화면이 103px 밀려서, 누를 때 받는다. 앱이 뒤에 있을 때 온 알림을 누르지 않고 돌아와도, 다른 화면에 있다가 그 글로 다시 들어가도 뜬다. 푸시 알림을 받는 사람(글쓴이, 답글이 달린 댓글을 쓴 사람)에게만 뜬다.
+  (`shared/store/notifiedComments.store.ts`(신규), `widgets/comment/comment-list/hooks/useNewCommentNotice.ts`(신규), `widgets/comment/comment-list/ui/NewCommentsButton.tsx`(신규), `app/hooks/useServiceWorkerMessage.ts`, `public/firebase-messaging-sw.js`, `docs/COMMENT.md`, [PR #836](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/836))
+
+  </details>
+
 - `auth` 비밀번호 칸에 한글이 섞이면 알리고 보내지 않으며 Caps Lock도 알림
   <details><summary>배경·구현</summary>
 

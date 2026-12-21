@@ -6,7 +6,9 @@ import { CommentItem } from '@/widgets/comment/comment-list/ui/CommentItem';
 import { CommentListSkeleton } from '@/widgets/comment/comment-list/ui/CommentItemSkeleton';
 import { Comment as PostComment } from '@/entities/comment/model/comment.schema';
 import { COMMENT_SECTION_HASH } from '@/entities/comment/config/comment.const';
+import { NewCommentsButton } from '@/widgets/comment/comment-list/ui/NewCommentsButton';
 import { useCommentList } from '@/widgets/comment/comment-list/hooks/useCommentList';
+import { useNewCommentNotice } from '@/widgets/comment/comment-list/hooks/useNewCommentNotice';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
 import { Divider } from '@baechan/ui/atoms/divider';
 import { EmptyState } from '@baechan/ui/elements/EmptyState';
@@ -30,7 +32,13 @@ function CommentListContent({ postId, postAuthorId, commentCount }: CommentListP
     isSeeded,
     isAwaitingComments,
     isLastFetchFailed,
+    refetchComments,
   } = useCommentList(postId, commentCount);
+  const { newCommentCount, isOpeningNewComments, showNewComments } = useNewCommentNotice({
+    postId,
+    comments: sorted,
+    refetchComments,
+  });
   const isMobile = useIsMobile();
   const location = useLocation();
   const formContainerRef = useRef<HTMLDivElement>(null);
@@ -161,7 +169,14 @@ function CommentListContent({ postId, postAuthorId, commentCount }: CommentListP
           {!isMobile && <Divider className="mt-6" />}
         </div>
 
-        <div className="space-y-6">
+        <div className="relative space-y-6">
+          {newCommentCount > 0 && (
+            <NewCommentsButton
+              count={newCommentCount}
+              isLoading={isOpeningNewComments}
+              onClick={showNewComments}
+            />
+          )}
           {!isEmpty ? (
             sorted.map((comment: PostComment) => (
               <CommentItem

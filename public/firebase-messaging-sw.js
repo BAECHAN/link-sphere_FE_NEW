@@ -43,12 +43,33 @@ messaging?.onBackgroundMessage((payload) => {
     tag: data.commentId ?? data.type ?? 'notification',
   };
 
-  // SDK가 이 Promise를 기다려, 알림이 뜨기 전에 워커가 끝나지 않는다
-  return self.registration.showNotification(notificationTitle, notificationOptions);
+  // SDK가 이 Promise를 기다려, 알림이 뜨고 화면에 알리기 전에 워커가 끝나지 않는다
+  return Promise.all([
+    self.registration.showNotification(notificationTitle, notificationOptions),
+    tellOpenWindows(data),
+  ]);
 });
 
+// 뒤에 있는 화면에도 어느 댓글이 왔는지 알린다. SDK는 보이는 화면이 하나도 없으면 워커에만 알려 주므로, 알림을 누르지 않고
+// 돌아온 화면은 새 댓글이 온 것을 모른다(src/app/hooks/useServiceWorkerMessage.ts). 알리지 못해도 알림은 떠야 해서 실패는 기록만 한다
+async function tellOpenWindows({ postId, commentId }) {
+  if (!postId || !commentId) {
+    return;
+  }
+
+  try {
+    const clientList = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+
+    for (const client of clientList) {
+      client.postMessage({ type: 'NOTIFICATION_RECEIVED', postId, commentId });
+    }
+  } catch (error) {
+    console.error('[FCM] Error telling open windows about a notification:', error);
+  }
+}
+
 // 알림을 누르면 그 댓글로 간다. 열려 있는 화면이 있으면 워커는 어느 댓글인지 알리기만 하고 이동은 화면이 한다
-// (src/app/hooks/useNotificationClickMessage.ts). client.navigate는 워커가 맡지 않은 화면에서 거절되고, 같은 글이 열려 있으면
+// (src/app/hooks/useServiceWorkerMessage.ts). client.navigate는 워커가 맡지 않은 화면에서 거절되고, 같은 글이 열려 있으면
 // 주소 끝만 바꿔 새 댓글을 받지 못한다(docs/FCM-PUSH-NOTIFICATION.md §5)
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

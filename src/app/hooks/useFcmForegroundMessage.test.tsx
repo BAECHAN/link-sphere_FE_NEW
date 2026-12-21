@@ -5,6 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { useAuthStore } from '@/shared/store/auth.store';
+import { useNotifiedCommentsStore } from '@/shared/store/notifiedComments.store';
 import { createTestQueryClient } from '@/test/utils';
 import { useFcmForegroundMessage } from '@/app/hooks/useFcmForegroundMessage';
 
@@ -56,6 +57,7 @@ describe('useFcmForegroundMessage', () => {
     capturedHandler = undefined;
     vi.mocked(toast).mockClear();
     useAuthStore.setState({ isAuthenticated: true });
+    useNotifiedCommentsStore.setState({ commentIdsByPost: {} });
   });
 
   afterEach(() => {
@@ -106,5 +108,27 @@ describe('useFcmForegroundMessage', () => {
       '새로운 댓글',
       expect.objectContaining({ description: '새 댓글이 달렸어요.' })
     );
+  });
+
+  // "새 댓글 N개 보기" 버튼이 이 기록을 본다(docs/COMMENT.md §5)
+  it('토스트를 띄우며 어느 글의 어느 댓글인지 기억한다', async () => {
+    renderHook(() => useHookWithLocation(), { wrapper: Wrapper });
+
+    await waitFor(() => expect(capturedHandler).toBeDefined());
+
+    capturedHandler?.({ data: { type: 'COMMENT', postId: 'post-1', commentId: 'c-9' } });
+
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(useNotifiedCommentsStore.getState().commentIdsByPost).toEqual({ 'post-1': ['c-9'] });
+  });
+
+  it('어느 댓글인지 모르면 기억하지 않는다', async () => {
+    renderHook(() => useHookWithLocation(), { wrapper: Wrapper });
+
+    await waitFor(() => expect(capturedHandler).toBeDefined());
+
+    capturedHandler?.({ data: { postId: 'post-1' } });
+
+    expect(useNotifiedCommentsStore.getState().commentIdsByPost).toEqual({});
   });
 });

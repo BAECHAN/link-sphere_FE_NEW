@@ -44,6 +44,11 @@ export class CommentUtil {
     );
   }
 
+  /** 목록(답글 포함)에 있는 댓글의 id */
+  static collectIds(comments: Comment[]): string[] {
+    return comments.flatMap((comment) => [comment.id, ...CommentUtil.collectIds(comment.replies)]);
+  }
+
   /** 목록(답글 포함)에 서버 응답을 기다리는 임시 댓글(comment.queries.ts의 buildOptimisticComment)이 있는가 */
   static hasOptimisticComment(comments: Comment[]): boolean {
     return comments.some(
