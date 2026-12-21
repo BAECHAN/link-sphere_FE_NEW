@@ -32,23 +32,22 @@ describe('useRenameBookmarkFolder', () => {
     expect(result.current.name).toBe('사이드바에서 바꾼 이름');
   });
 
-  it('글자 수는 지금 이름 길이에서 시작하고, 취소하면 그 길이로 돌아간다', () => {
+  it('상한을 넘으면 이유가 생기고, 취소하면 원래 이름으로 돌아가 이유도 사라진다', () => {
     const { result } = renderHook(() => useRenameBookmarkFolder({ folder: mockBookmarkFolder }), {
       wrapper: Wrapper,
     });
 
     act(() => result.current.startRename());
 
-    expect(result.current.nameLength).toBe([...mockBookmarkFolder.name].length);
+    expect(result.current.nameError).toBeNull();
 
     act(() => result.current.setName('가'.repeat(16)));
 
-    expect(result.current.nameLength).toBe(16);
     expect(result.current.nameError).not.toBeNull();
 
     act(() => result.current.cancelRename());
 
-    expect(result.current.nameLength).toBe([...mockBookmarkFolder.name].length);
+    expect(result.current.name).toBe(mockBookmarkFolder.name);
     expect(result.current.nameError).toBeNull();
   });
 });

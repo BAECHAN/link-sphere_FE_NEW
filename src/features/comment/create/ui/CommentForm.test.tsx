@@ -8,6 +8,7 @@ import {
   waitFor,
   waitRenderingEachStep,
 } from '@/test/utils';
+import { MAX_COMMENT_CONTENT_HANGUL_CHARS } from '@/entities/comment/config/comment.const';
 import { TEXTS } from '@/shared/config/texts';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { useAuthStore } from '@/shared/store/auth.store';
@@ -196,23 +197,27 @@ describe('CommentForm', () => {
     ).toHaveFocus();
   });
 
-  it('입력칸 아래 한글 기준 글자 수가 0부터 보이고, 입력칸의 설명으로 읽힌다', async () => {
-    const user = userEvent.setup();
-
+  it('상한까지는 글자 수도 안내도 없고, 넘으면 이유와 글자 수가 입력칸의 설명으로 이어진다', () => {
     renderCommentForm();
 
     const textarea = screen.getByPlaceholderText(TEXTS.comment.form.commentPlaceholder);
+    const atLimit = '가'.repeat(MAX_COMMENT_CONTENT_HANGUL_CHARS);
+
+    expect(textarea).not.toHaveAccessibleDescription();
+
+    fireEvent.change(textarea, { target: { value: atLimit } });
+
+    expect(textarea).not.toHaveAccessibleDescription();
+    expect(textarea).toBeValid();
+    expect(screen.queryByText(/\/ 2,000/)).not.toBeInTheDocument();
+
+    // 영어는 3바이트가 한글 1자 몫이다 - 4바이트를 더하면 2자가 넘는다
+    fireEvent.change(textarea, { target: { value: `${atLimit}abcd` } });
 
     expect(textarea).toHaveAccessibleDescription(
-      `0 / 2,000${TEXTS.comment.form.contentCountSuffix}`
+      `${TEXTS.validation.commentContentTooLong} 2,002 / 2,000${TEXTS.comment.form.contentCountSuffix}`
     );
-
-    // 영어는 3바이트가 한글 1자 몫이다
-    await user.type(textarea, 'abcd');
-
-    expect(textarea).toHaveAccessibleDescription(
-      `2 / 2,000${TEXTS.comment.form.contentCountSuffix}`
-    );
+    expect(textarea).toBeInvalid();
   });
 
   it.each([

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { onlineManager } from '@tanstack/react-query';
 import { http, HttpResponse } from 'msw';
 import { renderWithProviders, userEvent } from '@/test/utils';
@@ -22,6 +22,55 @@ function renderMobileBookmarkFolderList() {
     wrapperOptions: { initialEntries: ['/bookmark'] },
   });
 }
+
+describe('MobileBookmarkFolderList — 폴더 이름 길이 안내', () => {
+  /** 상한까지는 설명이 없고, 넘는 순간 이유가 입력의 설명으로 이어지고 버튼이 막히는지 본다 */
+  function expectReasonOnlyOverLimit(input: HTMLElement, submit: HTMLElement) {
+    fireEvent.change(input, { target: { value: '가'.repeat(15) } });
+    expect(input).not.toHaveAccessibleDescription();
+    expect(input).toBeValid();
+    expect(submit).toBeEnabled();
+    expect(document.body).not.toHaveTextContent('/ 15');
+
+    fireEvent.change(input, { target: { value: '가'.repeat(16) } });
+    expect(input).toHaveAccessibleDescription(TEXTS.validation.folderNameTooLong(15));
+    expect(input).toBeInvalid();
+    expect(submit).toBeDisabled();
+    expect(document.body).not.toHaveTextContent('/ 15');
+  }
+
+  it('새 폴더 카드', async () => {
+    const user = userEvent.setup();
+
+    renderMobileBookmarkFolderList();
+    await user.click(await screen.findByRole('button', { name: TEXTS.bookmark.folder.new }));
+
+    expectReasonOnlyOverLimit(
+      screen.getByPlaceholderText(TEXTS.bookmark.folder.namePlaceholder),
+      screen.getByRole('button', { name: TEXTS.bookmark.folder.createSubmit })
+    );
+  });
+
+  it('이름 바꾸기 카드', async () => {
+    const user = userEvent.setup();
+
+    renderMobileBookmarkFolderList();
+
+    const [menu] = await screen.findAllByRole('button', { name: TEXTS.ariaLabels.folderMenu });
+
+    if (!menu) {
+      throw new Error('폴더 메뉴가 없다');
+    }
+
+    await user.click(menu);
+    await user.click(await screen.findByRole('menuitem', { name: TEXTS.bookmark.folder.rename }));
+
+    expectReasonOnlyOverLimit(
+      await screen.findByRole('textbox'),
+      screen.getByRole('button', { name: TEXTS.bookmark.folder.renameSubmit })
+    );
+  });
+});
 
 describe('MobileBookmarkFolderList — 폴더 목록을 받지 못했을 때', () => {
   it('"내 폴더" 아래에 안내와 다시 시도를 두고, 새 폴더 카드는 그대로 둔다', async () => {

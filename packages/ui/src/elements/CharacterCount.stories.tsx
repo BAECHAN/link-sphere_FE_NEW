@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
+import { FieldMessage } from '@baechan/ui/elements/FieldMessage';
 import { Textarea } from '@baechan/ui/atoms/textarea';
 
 const meta = {
@@ -37,7 +38,9 @@ export const BesideReason: Story = {
   args: { current: 2016 },
   render: (args) => (
     <div className="flex items-start gap-2">
-      <p className="min-w-0 flex-1 text-xs text-fg-critical">댓글은 2,000자까지 쓸 수 있어요.</p>
+      <FieldMessage variant="error" size="sm" className="min-w-0 flex-1">
+        댓글은 2,000자까지 쓸 수 있어요.
+      </FieldMessage>
       <CharacterCount {...args} className="ml-auto shrink-0" />
     </div>
   ),

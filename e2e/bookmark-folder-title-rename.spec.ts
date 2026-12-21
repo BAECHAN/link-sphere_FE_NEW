@@ -93,9 +93,7 @@ test.describe('북마크 폴더 화면 — 제목에서 이름 바꾸기', () =>
     await input.press('Enter');
 
     await expect(
-      header.getByText(
-        TEXTS.validation.folderNameTooLong(BOOKMARK_FOLDER_NAME_MAX_LENGTH, tooLong.length)
-      )
+      header.getByText(TEXTS.validation.folderNameTooLong(BOOKMARK_FOLDER_NAME_MAX_LENGTH))
     ).toBeVisible();
     await expect(input).toBeVisible();
     await expect(input).toHaveAttribute('aria-invalid', 'true');

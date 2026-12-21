@@ -10,6 +10,7 @@ import { FormAlert } from '@baechan/ui/elements/FormAlert';
 import { TooltipWrapper } from '@baechan/ui/elements/TooltipWrapper';
 import { DropTargetOverlay } from '@baechan/ui/elements/DropTargetOverlay';
 import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
+import { FieldMessage } from '@baechan/ui/elements/FieldMessage';
 import { LinkThumbnail } from '@baechan/ui/atoms/link-thumbnail';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
@@ -39,6 +40,7 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
     canSubmit,
     isOverLimit,
     contentLength,
+    contentErrorId,
     contentCountId,
     failureMessage,
     imagePreviewUrls,
@@ -106,7 +108,7 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
         <Textarea
           aria-invalid={showValidationHighlight || isOverLimit}
           aria-label={TEXTS.ariaLabels.commentEditInput}
-          aria-describedby={contentCountId}
+          aria-describedby={isOverLimit ? `${contentErrorId} ${contentCountId}` : undefined}
           autoFocus
           className="min-h-[80px] text-sm"
           placeholder={TEXTS.comment.form.editPlaceholder}
@@ -130,20 +132,21 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
           }}
         />
       </div>
-      <div className="flex items-start gap-2">
-        {isOverLimit && (
-          <p className="min-w-0 flex-1 text-xs text-fg-critical">
+      {/* 넘었을 때만 이유와 글자 수를 함께 보인다 — CommentForm과 같다 */}
+      {isOverLimit && (
+        <div className="flex items-start gap-2">
+          <FieldMessage id={contentErrorId} variant="error" size="sm" className="min-w-0 flex-1">
             {TEXTS.validation.commentContentTooLong}
-          </p>
-        )}
-        <CharacterCount
-          id={contentCountId}
-          current={contentLength}
-          max={MAX_COMMENT_CONTENT_HANGUL_CHARS}
-          suffix={TEXTS.comment.form.contentCountSuffix}
-          className="ml-auto shrink-0"
-        />
-      </div>
+          </FieldMessage>
+          <CharacterCount
+            id={contentCountId}
+            current={contentLength}
+            max={MAX_COMMENT_CONTENT_HANGUL_CHARS}
+            suffix={TEXTS.comment.form.contentCountSuffix}
+            className="shrink-0"
+          />
+        </div>
+      )}
       {contentValue && (
         <div className="rounded-md border bg-bg-neutral-muted/20 p-3 text-sm">
           <p className="text-xs text-fg-neutral-muted mb-1.5">{TEXTS.comment.form.preview}</p>

@@ -10,7 +10,7 @@
 > 원글의 그 댓글로 이동하는 방식, 복사한 글 링크를 입력칸이 제안하는 조건, "새 댓글 N개 보기" 버튼이 뜨는 조건을 이해하고, 상한·장수·캐시 무효화 범위·실패
 > 문구를 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-21 (§5 "목록에 보인 댓글의 알림은 읽음으로 바꾼다"와, §5·§6·§8·§11의 "새 댓글 N개 보기"와 알림 항목만. 그 밖은 2026-12-20)
+> **마지막 검토**: 2026-12-21 (§5 "입력칸 아래 글자 수"와 그 내용을 적은 §1·§5·§6·§8·§9·§12만. 같은 날 앞서 §5 "목록에 보인 댓글의 알림은 읽음으로 바꾼다"와, §5·§6·§8·§11의 "새 댓글 N개 보기"와 알림 항목만. 그 밖은 2026-12-20)
 
 게시글 상세(`/post/:id`) 하단의 댓글 섹션과, 내가 쓴 댓글을 모아보는 "내 댓글"
 화면(`/my/comments`)을 다룬다. 게시글 자체(목록·상세·작성)는
@@ -27,8 +27,8 @@
 
 - **보내기 전에 크기를 잰다** — CloudFront 앞단의 WAF(웹 방화벽)가 8,192바이트를 넘는
   요청을 앱에 닿기도 전에 막는다. 그래서 FE가 미리 본문 바이트(6,000B)와 실제 전송
-  바이트(7,500B)를 두 번 잰다(§5 "길이 상한"). 본문 상한은 입력칸 아래에 `57 / 2,000자 · 한글 기준`처럼
-  늘 보인다.
+  바이트(7,500B)를 두 번 잰다(§5 "길이 상한"). 본문 상한을 넘으면 입력칸 아래에 이유와
+  `2,015 / 2,000자 · 한글 기준`이 뜬다.
 - **이미지는 본문의 일부다** — 첨부 이미지는 **고르는 순간** 스토리지에 올리기 시작하고, BE가 그 공개
   URL을 본문 끝에 한 줄씩 이어붙여 저장한다. 글을 쓰는 동안 올리기와 검사가 끝나 등록할 때 기다리지 않는다.
   별도 이미지 테이블이 없다(§5 "이미지").
@@ -207,8 +207,10 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
 놓친다. 그래서 실제 전송될 JSON과 같은 모양을 만들어 다시 잰다. 아직 업로드 전인
 이미지는 URL을 모르므로 200바이트 자리표시자로 채운다(`src/entities/comment/utils/comment.util.ts`의 `estimateCommentPayloadBytes`).
 
-**입력칸 아래 글자 수(2026-11-04)** — 작성·답글·수정 폼은 입력칸 바로 아래 오른쪽에 본문 상한까지 얼마나 썼는지를
-`57 / 2,000자 · 한글 기준`처럼 0부터 늘 보인다(모바일·데스크톱 같음). 전에는 넘었을 때만 안내 문구가 나왔다.
+**입력칸 아래 글자 수(2026-11-04, 2026-12-21부터 넘칠 때만)** — 작성·답글·수정 폼은 평소에 숫자도 문구도 보이지 않는다. 본문
+상한을 넘으면 입력칸 바로 아래에 이유(왼쪽)와 `2,015 / 2,000자 · 한글 기준`(오른쪽)이 함께 뜬다(모바일·데스크톱 같음). 2026-11-04
+부터 12-21까지는 숫자를 0부터 늘 보였다. 상한에 닿는 댓글이 드물고, 폴더 이름 입력에서 숫자를 뺀 것과 맞췄다. 숫자까지 없애지 않은
+것은 2,000자라 얼마나 지워야 하는지 알 수 없기 때문이다(`docs/DECISIONS.md` 2026-12-21).
 
 - **한글 기준으로 센다** — 상한이 글자가 아니라 바이트라, 숫자는 `ceil(UTF-8 바이트 ÷ 3)`이다
   (`CommentUtil.countHangulEquivalentChars`). 한글은 1자에 1씩, 영어·숫자·공백은 3자에 1씩, 이모지는 2씩 오른다.
@@ -217,15 +219,15 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
   3,389자였다). 판단 근거는 `docs/DECISIONS.md` 2026-11-04.
 - **넘는 순간이 규칙과 같다** — `ceil(b ÷ 3) > 2,000`은 `b > 6,000`과 같다. 바이트 상한이 3의 배수일 때만
   성립하므로 상한을 바꿀 때 3의 배수로 둔다(`comment.util.test.ts`의 경계 동치 테스트가 지킨다).
-- **넘으면 색만 바뀐다** — 숫자가 `text-muted-foreground`에서 `text-destructive`로 바뀌고, 이유는 왼쪽의 기존
-  문구(`TEXTS.validation.commentContentTooLong`)가 말한다. 색만으로 뜻을 전하지 않기 위해서다. 제출 차단·
-  `aria-invalid`·토스트는 그대로다.
-- **화면 읽기 프로그램** — 입력칸의 `aria-describedby`가 카운터를 가리켜(id는 `useId`), 포커스할 때 숫자를 읽는다.
-  키 입력마다 읽게 하는 live region은 두지 않았다.
+- **이유는 문구가 말한다** — 왼쪽 문구(`TEXTS.validation.commentContentTooLong`)는 공용 부품 `FieldMessage`로 그린다. 숫자만
+  빨갛게 해서 뜻을 전하지 않는다. 제출 차단·`aria-invalid`·토스트는 그대로다.
+- **화면 읽기 프로그램** — 넘쳤을 때만 입력칸의 `aria-describedby`가 문구와 숫자를 차례로 가리켜(id는 `useId`), 포커스할 때
+  이유와 숫자를 읽는다. 2026-12-21 전에는 숫자만 가리켰다. 키 입력마다 읽게 하는 live region은 두지 않았다.
 - **전송 상한은 반영하지 않는다** — 줄바꿈·이미지까지 더한 7,500B는 제출 때만 잰다. 그래서 카운터는 상한 안인데
   제출이 `commentPayloadTooLarge`로 막히는 경우가 있다(§11).
 
-컴포넌트는 `packages/ui/src/elements/CharacterCount.tsx`(문구·색만 담당, 세는 방법은 부르는 쪽이 정한다)다.
+숫자는 `packages/ui/src/elements/CharacterCount.tsx`(문구·색만 담당, 세는 방법은 부르는 쪽이 정한다), 문구는
+`packages/ui/src/elements/FieldMessage.tsx`다.
 
 **왜 6,000B인가** — 이미지 URL 5개(약 650B)와 JSON 봉투를 더해도 8,192B 벽 안에 여유 있게 들어가도록
 잡은 값이다(`src/entities/comment/config/comment.const.ts:4-14` 주석). 7,500B는 그 벽 대비 약 700B 여유를 둔
@@ -811,20 +813,20 @@ flowchart TD
 - 작성 칸은 댓글 목록의 `space-y-6` 형제 목록 **밖**에 둔다(CommentList.tsx `CommentListContent`의 제목 칸 안, 이유를
   적은 주석 아래). 좁은 화면의 바·시트는 `fixed`라 자리를 차지하지 않는데, 형제 목록 안에 두면 그려졌다 사라질 때마다
   24px 레이아웃이 흔들린다(§10).
-- 펼친 시트에도 입력칸 아래 글자 수 줄(§5 "입력칸 아래 글자 수")이 늘 있어 시트가 24px(글자 16px + 간격 8px) 높다.
-  토스트 자리는 `ResizeObserver`가 시트 높이를 따라 다시 잡는다(2026-11-04 직접 측정: 빈 시트 229px → 토스트 자리
-  237px, 입력 뒤 288px → 296px, 늘 시트 높이 + 8px).
+- 상한을 넘으면 입력칸 아래에 문구와 숫자 줄(§5 "입력칸 아래 글자 수")이 생겨 시트가 24px(글자 16px + 간격 8px) 높아진다.
+  토스트 자리는 `ResizeObserver`가 시트 높이를 따라 다시 잡는다(2026-11-04 직접 측정: 늘 시트 높이 + 8px). 시트 높이는 빈 칸
+  165px, 짧은 글 226px, 넘쳤을 때 461px다(2026-12-21 직접 측정, 모킹, 393×727).
 - 펼친 시트는 화면의 70%를 넘지 않고, 그 안의 입력칸은 40%에서 멈춘다(아래 "시트 높이").
 
 ### 입력칸 아래 순서 — 첨부와 버튼은 한 줄(2026-11-20)
 
-작성·답글·수정 폼은 입력칸 아래를 이 순서로 그린다: 글자 수 → 미리보기 → 첨부 썸네일 → 실패 안내 → **도구 줄**(왼쪽 이미지
+작성·답글·수정 폼은 입력칸 아래를 이 순서로 그린다: 넘침 문구와 글자 수(넘쳤을 때만) → 미리보기 → 첨부 썸네일 → 실패 안내 → **도구 줄**(왼쪽 이미지
 첨부 버튼, 오른쪽 취소·등록). 전에는 첨부 버튼과 취소·등록 버튼이 줄을 하나씩 차지해 폼이 40px 더 높았다(§9 "입력칸 아래
 도구 줄").
 
 - 도구 줄은 왼쪽에 내용을 바꾸는 도구, 오른쪽에 마무리 동작을 둔다. 첨부는 `ghost`, 등록은 기본 버튼이라 모양이 다르고 양 끝에
   떨어져 있다.
-- 글자 수는 입력칸 바로 아래 그대로다(`docs/DECISIONS.md` 2026-11-04 "길이 상한이 있는 입력에 글자 수를 늘 보인다"). 글자 수까지
+- 넘침 문구와 글자 수는 입력칸 바로 아래에 둔다(`docs/DECISIONS.md` 2026-12-21, 자리는 2026-11-04 결정). 글자 수까지
   도구 줄에 넣는 안과, 글자 수와 첨부를 한 줄에 두는 안은 사용자가 고르지 않았다(비교:
   [`plans/2026-11-19-comment-form-toolbar-row.md`](./plans/2026-11-19-comment-form-toolbar-row.md)).
 - 썸네일은 도구 줄 위에 둔다. 첨부 버튼 아래(왼쪽 칸)에 두면 좁은 화면에서 취소·등록 버튼 폭만큼 좁아진다. 그래서 공용 부품을
@@ -850,7 +852,7 @@ flowchart TD
 
 ### 모바일 시트 높이 — 시트 70%, 입력칸 40%(2026-11-04)
 
-**긴 댓글을 넣어도 펼친 시트가 화면 안에 있고, 글자 수·넘침 안내·등록 버튼이 늘 보인다.** 입력칸은 화면 높이의 40%에서
+**긴 댓글을 넣어도 펼친 시트가 화면 안에 있고, 넘침 안내와 글자 수·등록 버튼이 가려지지 않는다.** 입력칸은 화면 높이의 40%에서
 멈추고 그 안에서 스크롤한다. 미리보기를 펼치거나 이미지를 붙여 그래도 길어지면, 시트가 70%에서 멈추고 안쪽이 스크롤된다.
 
 - **전에는** 입력칸(`Textarea`)이 `field-sizing-content`로 내용만큼 커지는데 최대 높이가 없었고, 시트에도 없었다. 직접
@@ -1155,7 +1157,8 @@ flowchart LR
 ### 폼 훅 반환값
 
 `useCreateComment`·`useUpdateComment`는 `form`·`onSubmit`·`contentValue`·`isOverLimit`·
-`contentLength`(한글 기준 글자 수)·`contentCountId`(입력칸 `aria-describedby`와 카운터 `id`를 잇는 `useId` 값)·
+`contentLength`(한글 기준 글자 수)·`contentErrorId`·`contentCountId`(넘쳤을 때 입력칸 `aria-describedby`와 문구·카운터 `id`를
+잇는 `useId` 값)·
 `failureMessage`(버튼 위 실패 안내, 없으면 `null`)와 첨부 핸들러 묶음을 돌려준다. `useUpdateComment`만 `canSubmit`(빈 입력·요청 중이면
 `false`)을 직접 계산해 준다. `useCreateComment`만 `hasInput`(쓰던 글이나 첨부가 있는가)을 돌려준다 — 이탈 확인 등록에 쓰는
 값과 같고, `useCommentComposer`가 좁은 화면 시트를 펼쳐 둘지 볼 때 쓴다(§5 "작성 칸 하나, 배치 둘"). 원본 시그니처는 각
@@ -1274,27 +1277,27 @@ flowchart LR
 
 ### 자주 하는 수정
 
-| 하고 싶은 것                        | 방법                                                                                                                                                                                                                                                                                                                 |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 이미지 장수 변경                    | BE `CommentLimits.MAX_IMAGES`를 먼저 바꿔 배포하고, FE codegen 뒤 `comment.contract.ts`의 `MAX_COMMENT_IMAGES`를 맞춘다. 늘리면 7,500B 전송 상한 안에 들어가는지 다시 계산                                                                                                                                           |
-| 본문 길이 상한 변경                 | BE `CommentLimits.MAX_CONTENT_BYTES`를 먼저 바꿔 배포하고, FE codegen 뒤 `comment.const.ts`의 `MAX_COMMENT_CONTENT_BYTES`와 `TEXTS.validation.commentContentTooLong`을 한 커밋에서 맞춘다(§7 "함께 바꿔야 하는 값"). WAF 8,192B를 넘기는 값은 불가(`.claude/CLAUDE.md` WAF 항목)                                     |
-| 답글 깊이 늘리기                    | BE 변경이 먼저다 — BE `CommentService.kt`가 답글에 대한 답글을 "Max Depth 1"로 거절한다(답글 등록의 Depth Check). FE도 `CommentItem.tsx:125`의 `depth < 1`만으로는 안 되고, `useCreateReplyMutation`이 루트의 `replies`만 찾으므로(comment.queries.ts의 `useCreateReplyMutation` `onMutate`·`onSuccess`) 함께 고친다 |
-| 루트 정렬을 오래된순으로            | `useCommentList.ts`의 `sorted` 비교 순서를 뒤집는다. 낙관적 삽입 위치(맨 앞)도 함께 맞춘다                                                                                                                                                                                                                           |
-| 무효화 범위 조정                    | `comment.keys.ts`의 `handleComment*Success`만 고친다(feature 훅에서 직접 무효화 금지)                                                                                                                                                                                                                                |
-| 해시 이동 정렬·강조 시간            | `CommentList.tsx`의 `scrollToHashedComment`(`block`·강조 `setTimeout` 시간·페이드 `duration-*`), 도착 여백은 `CommentItem.tsx:136`                                                                                                                                                                                   |
-| 실패 문구 바꾸기                    | `texts.ts`의 `messages.error.commentSubmit`(본 요청)·`uploadSubmit`(업로드 단계, 등록·저장 두 벌). 새 원인을 나누려면 `CommentUtil.resolveSubmitError`에 분기를 더한다                                                                                                                                               |
-| 글자 수 문구·자리 바꾸기            | 숫자 뒤 문구는 `TEXTS.comment.form.contentCountSuffix`, 자리는 `CommentForm.tsx`·`CommentEditForm.tsx`의 `<CharacterCount>`를 감싼 줄(두 폼을 함께 고친다). 세는 방법은 `CommentUtil.countHangulEquivalentChars`                                                                                                     |
-| 모바일 시트 높이 바꾸기             | `CommentComposer.tsx`의 `SHEET_MAX_HEIGHT`(시트)·`SHEET_TEXTAREA_MAX_HEIGHT`(입력칸). 입력칸 상한을 올리면 2,001자에서 글자 수·등록 버튼이 시트 밖으로 밀리는지 `e2e/comment-sheet-height.mobile.spec.ts`로 확인한다(§5 "시트 높이")                                                                                 |
-| 새 댓글 버튼 문구·모양·자리 변경    | 문구는 `TEXTS.comment.list.showNew`, 모양과 자리는 `NewCommentsButton.tsx`. 자리를 차지하게 바꾸면 읽던 댓글이 밀린다(`e2e/new-comments-button.spec.ts`가 잡는다)                                                                                                                                                    |
-| 링크 넣기 문구·모양 변경            | 문구는 `TEXTS.comment.form.insertCopiedLink`·`insertCopiedLinkUntitled`, 색·크기·자리는 `CommentForm.tsx`의 `{suggestedLink && …}` 블록. 색을 바꾸면 라이트·다크 글자 대비를 다시 잰다(§5 "복사한 글 링크 넣기"의 시안 표)                                                                                           |
-| 링크 넣기 제안 조건 변경            | `useCopiedPostLinkSuggestion.ts`의 `suggestedLink` 식과 `handleContentFocus`·`handleContentInput`·`handleSuggestionAreaBlur`. 버튼의 `onMouseDown`을 빼면 Safari에서 클릭 전에 버튼이 사라진다(§5)                                                                                                                   |
-| 링크 기억 대상·범위 변경            | 무엇을 기억할지는 `usePostCard.ts`의 `rememberCopiedLink`, 어디에 둘지는 `copiedPostLink.store.ts`. 새로고침 뒤에도 남기려면 스토어에 `persist`가 필요한데, 탭 안에서만 기억하기로 한 사용자 결정(§5)을 먼저 다시 묻는다                                                                                             |
-| 좋아요 실패 시 안내 추가            | `useLikeCommentMutation`의 `meta.manualErrorHandling`을 빼면 전역 토스트가 뜬다                                                                                                                                                                                                                                      |
-| 모바일 상세에도 맨 위로             | `AppLayout.tsx`에서 상세일 때 붙는 `max-md:hidden`을 뺀다. 버튼이 하단 댓글 바·댓글의 수정·삭제를 가리지 않는지 먼저 확인한다(§5 "맨 위로 버튼")                                                                                                                                                                     |
-| 링크 카드 다시 받는 간격 변경       | `comment.const.ts`의 `COMMENT_LINK_PREVIEW_REFETCH_INTERVAL_MS`. `comment.queries.test.ts`의 `POLL_INTERVAL_MS`는 사용자가 정한 값을 따로 적어 둔 것이라 함께 고친다                                                                                                                                                 |
-| 다시 받는 최대 시간 변경            | BE `CommentService.kt`의 `LINK_PREVIEW_PENDING_WINDOW`만 고친다. FE는 표시만 본다(§5 "링크 카드 채우기")                                                                                                                                                                                                             |
-| 크롤링 중 썸네일 자리 바꾸기·없애기 | `CommentItem.tsx`의 `LinkCard`에서 `isAwaitingPreview` 분기. 없애면 `useCommentList`의 `isLastFetchFailed`와 `CommentItem`의 `isListFetchFailed` 속성도 함께 지운다. 높이를 바꾸면 썸네일(16:9)과 어긋나 채워질 때 아래 댓글이 움직인다                                                                              |
-| 테스트 실행                         | `npx vitest run src/entities/comment src/features/comment`, e2e는 `pnpm test:e2e e2e/comment.spec.ts`(링크 카드 채우기는 `e2e/comment-link-preview-pending.spec.ts`)                                                                                                                                                 |
+| 하고 싶은 것                        | 방법                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 이미지 장수 변경                    | BE `CommentLimits.MAX_IMAGES`를 먼저 바꿔 배포하고, FE codegen 뒤 `comment.contract.ts`의 `MAX_COMMENT_IMAGES`를 맞춘다. 늘리면 7,500B 전송 상한 안에 들어가는지 다시 계산                                                                                                                                             |
+| 본문 길이 상한 변경                 | BE `CommentLimits.MAX_CONTENT_BYTES`를 먼저 바꿔 배포하고, FE codegen 뒤 `comment.const.ts`의 `MAX_COMMENT_CONTENT_BYTES`와 `TEXTS.validation.commentContentTooLong`을 한 커밋에서 맞춘다(§7 "함께 바꿔야 하는 값"). WAF 8,192B를 넘기는 값은 불가(`.claude/CLAUDE.md` WAF 항목)                                       |
+| 답글 깊이 늘리기                    | BE 변경이 먼저다 — BE `CommentService.kt`가 답글에 대한 답글을 "Max Depth 1"로 거절한다(답글 등록의 Depth Check). FE도 `CommentItem.tsx:125`의 `depth < 1`만으로는 안 되고, `useCreateReplyMutation`이 루트의 `replies`만 찾으므로(comment.queries.ts의 `useCreateReplyMutation` `onMutate`·`onSuccess`) 함께 고친다   |
+| 루트 정렬을 오래된순으로            | `useCommentList.ts`의 `sorted` 비교 순서를 뒤집는다. 낙관적 삽입 위치(맨 앞)도 함께 맞춘다                                                                                                                                                                                                                             |
+| 무효화 범위 조정                    | `comment.keys.ts`의 `handleComment*Success`만 고친다(feature 훅에서 직접 무효화 금지)                                                                                                                                                                                                                                  |
+| 해시 이동 정렬·강조 시간            | `CommentList.tsx`의 `scrollToHashedComment`(`block`·강조 `setTimeout` 시간·페이드 `duration-*`), 도착 여백은 `CommentItem.tsx:136`                                                                                                                                                                                     |
+| 실패 문구 바꾸기                    | `texts.ts`의 `messages.error.commentSubmit`(본 요청)·`uploadSubmit`(업로드 단계, 등록·저장 두 벌). 새 원인을 나누려면 `CommentUtil.resolveSubmitError`에 분기를 더한다                                                                                                                                                 |
+| 글자 수 문구·자리 바꾸기            | 숫자 뒤 문구는 `TEXTS.comment.form.contentCountSuffix`, 넘침 문구는 `TEXTS.validation.commentContentTooLong`, 자리와 보이는 조건(`isOverLimit`)은 `CommentForm.tsx`·`CommentEditForm.tsx`의 `<FieldMessage>`와 `<CharacterCount>`를 감싼 줄(두 폼을 함께 고친다). 세는 방법은 `CommentUtil.countHangulEquivalentChars` |
+| 모바일 시트 높이 바꾸기             | `CommentComposer.tsx`의 `SHEET_MAX_HEIGHT`(시트)·`SHEET_TEXTAREA_MAX_HEIGHT`(입력칸). 입력칸 상한을 올리면 2,001자에서 글자 수·등록 버튼이 시트 밖으로 밀리는지 `e2e/comment-sheet-height.mobile.spec.ts`로 확인한다(§5 "시트 높이")                                                                                   |
+| 새 댓글 버튼 문구·모양·자리 변경    | 문구는 `TEXTS.comment.list.showNew`, 모양과 자리는 `NewCommentsButton.tsx`. 자리를 차지하게 바꾸면 읽던 댓글이 밀린다(`e2e/new-comments-button.spec.ts`가 잡는다)                                                                                                                                                      |
+| 링크 넣기 문구·모양 변경            | 문구는 `TEXTS.comment.form.insertCopiedLink`·`insertCopiedLinkUntitled`, 색·크기·자리는 `CommentForm.tsx`의 `{suggestedLink && …}` 블록. 색을 바꾸면 라이트·다크 글자 대비를 다시 잰다(§5 "복사한 글 링크 넣기"의 시안 표)                                                                                             |
+| 링크 넣기 제안 조건 변경            | `useCopiedPostLinkSuggestion.ts`의 `suggestedLink` 식과 `handleContentFocus`·`handleContentInput`·`handleSuggestionAreaBlur`. 버튼의 `onMouseDown`을 빼면 Safari에서 클릭 전에 버튼이 사라진다(§5)                                                                                                                     |
+| 링크 기억 대상·범위 변경            | 무엇을 기억할지는 `usePostCard.ts`의 `rememberCopiedLink`, 어디에 둘지는 `copiedPostLink.store.ts`. 새로고침 뒤에도 남기려면 스토어에 `persist`가 필요한데, 탭 안에서만 기억하기로 한 사용자 결정(§5)을 먼저 다시 묻는다                                                                                               |
+| 좋아요 실패 시 안내 추가            | `useLikeCommentMutation`의 `meta.manualErrorHandling`을 빼면 전역 토스트가 뜬다                                                                                                                                                                                                                                        |
+| 모바일 상세에도 맨 위로             | `AppLayout.tsx`에서 상세일 때 붙는 `max-md:hidden`을 뺀다. 버튼이 하단 댓글 바·댓글의 수정·삭제를 가리지 않는지 먼저 확인한다(§5 "맨 위로 버튼")                                                                                                                                                                       |
+| 링크 카드 다시 받는 간격 변경       | `comment.const.ts`의 `COMMENT_LINK_PREVIEW_REFETCH_INTERVAL_MS`. `comment.queries.test.ts`의 `POLL_INTERVAL_MS`는 사용자가 정한 값을 따로 적어 둔 것이라 함께 고친다                                                                                                                                                   |
+| 다시 받는 최대 시간 변경            | BE `CommentService.kt`의 `LINK_PREVIEW_PENDING_WINDOW`만 고친다. FE는 표시만 본다(§5 "링크 카드 채우기")                                                                                                                                                                                                               |
+| 크롤링 중 썸네일 자리 바꾸기·없애기 | `CommentItem.tsx`의 `LinkCard`에서 `isAwaitingPreview` 분기. 없애면 `useCommentList`의 `isLastFetchFailed`와 `CommentItem`의 `isListFetchFailed` 속성도 함께 지운다. 높이를 바꾸면 썸네일(16:9)과 어긋나 채워질 때 아래 댓글이 움직인다                                                                                |
+| 테스트 실행                         | `npx vitest run src/entities/comment src/features/comment`, e2e는 `pnpm test:e2e e2e/comment.spec.ts`(링크 카드 채우기는 `e2e/comment-link-preview-pending.spec.ts`)                                                                                                                                                   |
 
 ## 9. 검증 결과
 
@@ -1379,6 +1382,12 @@ e2e(이번에 다시 돌리지 않았다, 파일 기준):
   등록 시 토스트), 데스크톱(2,000은 기본 색, `a` 하나 더 → 2,001), 답글(0 → 10), 수정(8 → 12), 다크 모드 모바일.
   카운터 오른쪽 끝이 입력칸 오른쪽 끝과 맞는 것(모바일 377px, 데스크톱 1208px)과 시트 토스트 자리(§5 "작성 칸 하나,
   배치 둘")를 `getBoundingClientRect`로 쟀다.
+
+2026-12-21에 숫자와 문구를 넘칠 때만 보이게 바꾸며 다시 확인했다.
+
+- 단위 테스트 `CommentForm.test.tsx`·`CommentEditForm.test.tsx`: 상한 안에서는 숫자가 없고 입력칸 설명도 없다. 넘으면 입력칸
+  설명이 문구와 숫자를 차례로 읽는다. 고치기 전 코드에서 실패하는 것을 먼저 봤다. 위의 "처음 `0 / 2,000…`" 단언은 이때 바꿨다.
+- 브라우저 녹화(모킹, 393×727): 짧은 글에서는 입력칸 바로 아래가 미리보기이고, 넘치면 문구와 숫자가 한 줄에 놓인다.
 
 모바일 시트 높이(§5)는 2026-11-04 직접 실행했다.
 
@@ -1941,7 +1950,9 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
 - **한글 기준 글자 수** — 본문 UTF-8 바이트를 3으로 나눠 올린 값(`CommentUtil.countHangulEquivalentChars`). 한글만 쓰면
   실제 글자 수와 같고, 상한(2,000자, `MAX_COMMENT_CONTENT_HANGUL_CHARS`)을 넘는 순간이 바이트 상한을 넘는 순간과 같다.
 - **`CharacterCount`** — `n / 상한` 문구와 넘었을 때의 색만 맡는 공용 카운터(`packages/ui/src/elements/CharacterCount.tsx`).
-  무엇을 세는지는 부르는 쪽이 정한다.
+  무엇을 세는지는 부르는 쪽이 정한다. 댓글 폼은 상한을 넘었을 때만 그린다(§5 "입력칸 아래 글자 수").
+- **`FieldMessage`** — 입력칸 바로 아래에 안내나 고칠 이유를 그리는 공용 부품(`packages/ui/src/elements/FieldMessage.tsx`).
+  넘침 문구에 쓴다.
 - **`EDGE_BLOCKED`** — 앱이 아니라 CloudFront/WAF가 막은 403을 FE가 구분하려고 만든 에러
   코드. JSON이 아닌 403 응답이 그 신호다.
 - **조합(composition)·IME** — 한글처럼 여러 키로 한 글자를 만드는 입력에서, 입력기(IME, Input Method Editor)가 글자를 아직
@@ -1998,7 +2009,8 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
   §11 낙관적 업데이트
 - [`DECISIONS.md`](./DECISIONS.md) — 2026-08-10(이미지 다중 첨부), 2026-09-06(403·WAF,
   `space-y` 흔들림), 2026-09-13(`z-scrim`), 2026-09-14(돌아가기 라벨·로그아웃 캐시),
-  2026-09-19(가상화 범위 밖), 2026-10-06(실패 안내 분류·위치), 2026-11-04(글자 수 상시 표시·한글 기준)
+  2026-09-19(가상화 범위 밖), 2026-10-06(실패 안내 분류·위치), 2026-11-04(한글 기준 글자 수),
+  2026-12-21(글자 수는 넘칠 때만)
 - [`ONBOARDING.md`](./ONBOARDING.md) — FE·BE 전체 길잡이
 - BE [`docs/plans/2026-11-19-comment-post-link-preview.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/plans/2026-11-19-comment-post-link-preview.md) —
   우리 글 링크 카드를 글에서 읽게 한 계획(§5 "링크 카드")

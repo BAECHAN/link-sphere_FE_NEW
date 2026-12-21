@@ -23,10 +23,8 @@ export const useCreateFolderForm = ({ initialName = '', onCreated }: UseCreateFo
   const submittingRef = useRef(false);
   // 입력하는 동안 바로 아래에 이유를 띄우고(생성 버튼도 막는다), 제출도 막는다
   const nameError = BookmarkFolderUtil.nameLengthError(name);
-  // 입력 아래 글자 수(n / 15자) - nameError와 같은 셈법이라 넘는 시점이 같다.
-  // id는 입력 aria-describedby용이다(https://react.dev/reference/react/useId)
-  const nameLength = BookmarkFolderUtil.nameLength(name);
-  const nameCountId = useId();
+  // 이유 문구의 id - 넘었을 때만 입력의 aria-describedby가 가리킨다(https://react.dev/reference/react/useId)
+  const nameErrorId = useId();
 
   const submit = async () => {
     if (submittingRef.current || isPending) {
@@ -66,8 +64,7 @@ export const useCreateFolderForm = ({ initialName = '', onCreated }: UseCreateFo
     name,
     setName,
     nameError,
-    nameLength,
-    nameCountId,
+    nameErrorId,
     isPending,
     submit,
   };

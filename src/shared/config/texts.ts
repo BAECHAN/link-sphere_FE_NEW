@@ -437,8 +437,6 @@ export const TEXTS = {
       rename: '이름 수정',
       renameSubmit: '저장',
       namePlaceholder: '새 폴더 이름',
-      // 이름 글자 수(0 / 15) 뒤에 붙는다 - 앞뒤 공백을 뺀 코드포인트로 센다(BookmarkFolderUtil.nameLength)
-      nameCountSuffix: '자',
       sortPlaceholder: '정렬',
       // 폴더 화면 머리의 등록 화면 입구 - 메뉴·피드의 같은 화면 입구(nav.submit, post.list.submit)와 같은 이름. 폰에서는 ＋
       // 아이콘만 보여 이 글자가 버튼 이름(aria-label)이 된다
@@ -520,8 +518,7 @@ export const TEXTS = {
     nicknameLength: '2자 이상 20자 이하로 입력해주세요.',
     nicknameCharset: '한글·영문·숫자·_ . -만 사용해주세요.',
     folderNameRequired: '폴더 이름을 입력해주세요.',
-    folderNameTooLong: (max: number, current: number) =>
-      `폴더 이름은 ${max}자까지 쓸 수 있어요. (지금 ${current}자)`,
+    folderNameTooLong: (max: number) => `폴더 이름은 ${max}자까지 쓸 수 있어요.`,
     categoryNameRequired: '카테고리 이름을 입력해주세요.',
     invalidIdFormat: '유효하지 않은 ID 형식이에요.',
     commentOrImageRequired: '내용 또는 이미지를 추가해주세요.',

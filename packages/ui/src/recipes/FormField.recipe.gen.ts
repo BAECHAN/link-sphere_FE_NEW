@@ -7,12 +7,4 @@ export const FORM_FIELD_RECIPE = {
   root: {
     base: 'gap-2',
   },
-  message: {
-    base: 'text-[0.875rem] leading-[1.25rem] font-medium min-h-5 pl-0.5',
-    variant: {
-      default: 'text-fg-neutral-muted',
-      success: 'text-fg-positive',
-      error: 'text-fg-critical',
-    },
-  },
 } as const;

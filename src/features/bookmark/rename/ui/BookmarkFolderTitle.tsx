@@ -5,12 +5,10 @@ import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { Button } from '@baechan/ui/atoms/button';
 import { Input } from '@baechan/ui/atoms/input';
-import { SentenceText } from '@baechan/ui/atoms/sentence-text';
-import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
+import { FieldMessage } from '@baechan/ui/elements/FieldMessage';
 import { EditButton } from '@baechan/ui/elements/EditButton';
 import { BookmarkFolder } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { BOOKMARK_FOLDER_TITLE_ID } from '@/entities/bookmark/folder/config/bookmark-folder.const';
-import { BOOKMARK_FOLDER_NAME_MAX_LENGTH } from '@/entities/bookmark/folder/config/bookmark-folder.contract';
 import { useRenameBookmarkFolder } from '@/features/bookmark/rename/hooks/useRenameBookmarkFolder';
 
 // 카드가 모두 빠져 목록이 비면 북마크 창을 닫은 뒤 초점이 제목으로 온다(bookmark-return-focus.util.ts). -1이라 Tab으로는
@@ -60,8 +58,7 @@ function RenameableTitle({ folder, className, titleClassName }: RenameableTitleP
     name,
     setName,
     nameError,
-    nameLength,
-    nameCountId,
+    nameErrorId,
     isUpdating,
     submitRename,
     cancelRename,
@@ -91,7 +88,7 @@ function RenameableTitle({ folder, className, titleClassName }: RenameableTitleP
             disabled={isUpdating}
             aria-label={TEXTS.bookmark.folder.rename}
             aria-invalid={nameError !== null}
-            aria-describedby={nameCountId}
+            aria-describedby={nameError ? nameErrorId : undefined}
             // 모바일은 카드와 같은 기본 입력 — 칸이 좁아 제목 크기로는 긴 이름 앞이 잘린다(docs/BOOKMARK.md §5).
             // 데스크톱은 제목 크기 그대로 둔다(cn이 Input의 md:text-sm을 이 토큰으로 바꾼다).
             // pr-3 — 지우기 버튼을 안 쓰니 그 자리(pr-8)를 비워 두지 않는다. 비워 두면 ✕ ✓ 옆에서 14자 이름이 넘친다
@@ -132,22 +129,11 @@ function RenameableTitle({ folder, className, titleClassName }: RenameableTitleP
             )}
           </Button>
         </div>
-        {/* 글자 수는 입력 아래 줄 오른쪽 — 같은 줄은 14자 이름이 가려져 자리가 없다. 편집하는 동안 헤더가 한 줄
-            커진다(2026-11-04 사용자 선택, docs/BOOKMARK.md §5 "폴더 이름 글자 수"). 넘친 이유는 왼쪽에 둔다 */}
-        <div className="flex items-start gap-2">
-          {nameError && (
-            <p className="min-w-0 flex-1 text-xs text-fg-critical">
-              <SentenceText>{nameError}</SentenceText>
-            </p>
-          )}
-          <CharacterCount
-            id={nameCountId}
-            current={nameLength}
-            max={BOOKMARK_FOLDER_NAME_MAX_LENGTH}
-            suffix={TEXTS.bookmark.folder.nameCountSuffix}
-            className="ml-auto shrink-0"
-          />
-        </div>
+        {nameError && (
+          <FieldMessage id={nameErrorId} variant="error" size="sm">
+            {nameError}
+          </FieldMessage>
+        )}
       </div>
     );
   }

@@ -124,9 +124,7 @@ test.describe('북마크 폴더 이름 바꾸기 — 취소·저장 버튼', () 
     await input.fill(tooLong);
     await expect(save).toBeDisabled();
     await expect(
-      header.getByText(
-        TEXTS.validation.folderNameTooLong(BOOKMARK_FOLDER_NAME_MAX_LENGTH, tooLong.length)
-      )
+      header.getByText(TEXTS.validation.folderNameTooLong(BOOKMARK_FOLDER_NAME_MAX_LENGTH))
     ).toBeVisible();
 
     await input.fill(NEW_NAME);

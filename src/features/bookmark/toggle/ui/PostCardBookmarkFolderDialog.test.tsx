@@ -1152,13 +1152,11 @@ describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', (
 
     await user.click(screen.getByRole('button', { name: TEXTS.bookmark.folder.create }));
 
-    expect(screen.getByPlaceholderText(TEXTS.bookmark.folder.namePlaceholder)).toHaveValue(
-      longQuery
-    );
-    // 두 문장 문구는 문장마다 나뉘어 그려져 getByText로 통째로 찾지 못한다(docs/FE-ARCHITECTURE.md §30)
-    expect(screen.getByRole('dialog')).toHaveTextContent(
-      TEXTS.validation.folderNameTooLong(15, 16)
-    );
+    const input = screen.getByPlaceholderText(TEXTS.bookmark.folder.namePlaceholder);
+
+    expect(input).toHaveValue(longQuery);
+    expect(input).toHaveAccessibleDescription(TEXTS.validation.folderNameTooLong(15));
+    expect(input).toBeInvalid();
     expect(screen.getByRole('button', { name: TEXTS.bookmark.folder.createSubmit })).toBeDisabled();
   });
 

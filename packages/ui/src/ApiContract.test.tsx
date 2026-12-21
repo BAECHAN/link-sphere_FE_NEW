@@ -346,6 +346,7 @@ const ASSEMBLY_CONTRACTS: Record<string, AssemblyContract> = {
   DelayedFallback: { ...CLASS_NAME_ONLY, props: { delay: 0, children: 'loading' } },
   EmptyState: { ...CLASS_NAME_ONLY, props: { children: 'empty' } },
   ErrorState: { ...CLASS_NAME_ONLY, props: { children: 'error' } },
+  FieldMessage: { ...CLASS_NAME_ONLY, props: { children: 'message' } },
   FormAlert: { ...CLASS_NAME_ONLY, props: { children: 'alert' } },
   FormCheckbox: { ...CLASS_NAME_ONLY, wrap: inForm, props: { name: 'field', label: 'label' } },
   FormField: { ...CLASS_NAME_ONLY, wrap: inForm, props: { name: 'field' } },

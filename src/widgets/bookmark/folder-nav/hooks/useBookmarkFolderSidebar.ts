@@ -105,14 +105,13 @@ export const useInlineCreateFolderInput = (
   onClose: () => void,
   { initialName, onCreated }: UseInlineCreateFolderInputOptions = {}
 ) => {
-  const { name, setName, nameError, nameLength, nameCountId, isPending, submit } =
-    useCreateFolderForm({
-      initialName,
-      onCreated: (folder) => {
-        onClose();
-        onCreated?.(folder);
-      },
-    });
+  const { name, setName, nameError, nameErrorId, isPending, submit } = useCreateFolderForm({
+    initialName,
+    onCreated: (folder) => {
+      onClose();
+      onCreated?.(folder);
+    },
+  });
 
   const handleCancel = () => {
     setName('');
@@ -144,8 +143,7 @@ export const useInlineCreateFolderInput = (
     name,
     setName,
     nameError,
-    nameLength,
-    nameCountId,
+    nameErrorId,
     isPending,
     submit,
     handleCancel,

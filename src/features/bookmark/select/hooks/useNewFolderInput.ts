@@ -21,10 +21,8 @@ interface UseNewFolderInputParams {
 export function useNewFolderInput({ initialName = '', onCreated }: UseNewFolderInputParams) {
   const [newFolderName, setNewFolderName] = useState(initialName);
   const newFolderNameError = BookmarkFolderUtil.nameLengthError(newFolderName);
-  // 입력 아래 글자 수(n / 15자) - newFolderNameError와 같은 셈법이라 넘는 시점이 같다.
-  // id는 입력 aria-describedby용이다(https://react.dev/reference/react/useId)
-  const newFolderNameLength = BookmarkFolderUtil.nameLength(newFolderName);
-  const newFolderNameCountId = useId();
+  // 이유 문구의 id - 넘었을 때만 입력의 aria-describedby가 가리킨다(https://react.dev/reference/react/useId)
+  const newFolderNameErrorId = useId();
   const { mutateAsync: createFolder, isPending: isCreating } = useCreateBookmarkFolderMutation();
   const submittingRef = useRef(false);
 
@@ -65,8 +63,7 @@ export function useNewFolderInput({ initialName = '', onCreated }: UseNewFolderI
     newFolderName,
     setNewFolderName,
     newFolderNameError,
-    newFolderNameLength,
-    newFolderNameCountId,
+    newFolderNameErrorId,
     isCreating,
     handleCreateAndSelect,
   };

@@ -1,6 +1,7 @@
 import { get, useFormState, type FieldError } from 'react-hook-form';
 import { Label } from '@baechan/ui/atoms/label';
 import { RequiredMark } from '@baechan/ui/atoms/required-mark';
+import { FieldMessage } from '@baechan/ui/elements/FieldMessage';
 import type { ReactNode } from 'react';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { FORM_FIELD_RECIPE } from '@baechan/ui/recipes/FormField.recipe.gen';
@@ -64,7 +65,7 @@ export const FormField = ({
   // 검증 오류가 있으면 쓰는 쪽이 고른 종류보다 오류 색이 먼저다
   const messageVariant = visibleError ? 'error' : descriptionVariant;
 
-  // 간격과 안내 글의 글자·색은 부품 토큰(form-field.tokens.json)의 FORM_FIELD_RECIPE, 여기에는 세로로 쌓는 배치만 둔다
+  // 간격은 부품 토큰(form-field.tokens.json)의 FORM_FIELD_RECIPE, 안내 글의 모양은 FieldMessage, 여기에는 세로로 쌓는 배치만 둔다
   return (
     <div className={cn('flex flex-col', FORM_FIELD_RECIPE.root.base, className)}>
       {label && (
@@ -77,17 +78,9 @@ export const FormField = ({
       )}
       {children}
       {(message || reserveDescriptionSpace) && (
-        // 왼쪽 2px 띄움(부품 토큰) - 입력칸 테두리 바로 아래 텍스트가 딱 붙어 시작하면 살짝
-        // 답답해 보인다는 지적으로 추가(비밀번호 재설정 화면 검토 중 발견)
-        <p
-          id={getFormFieldMessageId(name)}
-          className={cn(
-            FORM_FIELD_RECIPE.message.base,
-            FORM_FIELD_RECIPE.message.variant[messageVariant]
-          )}
-        >
+        <FieldMessage id={getFormFieldMessageId(name)} variant={messageVariant}>
           {message}
-        </p>
+        </FieldMessage>
       )}
     </div>
   );
