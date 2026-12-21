@@ -5,7 +5,7 @@ import { useSearchParamsDraft } from '@/shared/hooks/useSearchParamsDraft';
 import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 import { LOADING_INDICATOR_DELAY_MS } from '@baechan/ui/lib/config/timing';
-import { useSuspenseFetchPostListQuery } from '@/entities/post/api/post.queries';
+import { useSuspenseFetchPostsQuery } from '@/entities/post/api/post.queries';
 import { postRemoveQueries } from '@/entities/post/api/post.keys';
 import { extractSearchTags, parseSearchQuery } from '@/widgets/post/post-list/utils/search-parser';
 import { toPostListPayload } from '@/widgets/post/post-list/utils/post-list-payload';
@@ -185,7 +185,7 @@ export const usePostListApplying = () => {
 
 /**
  * 게시글 목록 데이터와 무한 스크롤 로직을 포함하는 훅
- * useSuspenseFetchPostListQuery를 호출하므로 사용하는 컴포넌트가 Suspense에 의해 정지될 수 있습니다.
+ * useSuspenseFetchPostsQuery를 호출하므로 사용하는 컴포넌트가 Suspense에 의해 정지될 수 있습니다.
  * grid는 그리는 카드의 치수 - 카드를 넘기는 페이지가 함께 정한다(docs/FE-ARCHITECTURE.md §26).
  */
 export const usePostList = (grid: CardGridSpec) => {
@@ -201,18 +201,18 @@ export const usePostList = (grid: CardGridSpec) => {
     failureReason,
     refetch,
     isRefetching,
-  } = useSuspenseFetchPostListQuery(
+  } = useSuspenseFetchPostsQuery(
     toPostListPayload({ category, nickname, search }, currentFilter, deferredHideBots)
   );
 
-  const postList = data.postList;
+  const posts = data.posts;
   const correctedSearch = data.pages[0]?.correctedSearch;
   const likedFilterLimit = data.pages[0]?.likedFilterLimit ?? null;
 
   const { containerRef, virtualizer, rows, columnCount, remeasureScrollMargin } =
     useWindowGridVirtualizer({
       listId: 'post-feed',
-      items: postList,
+      items: posts,
       getItemId: getPostId,
       minColumnWidth: grid.minColumnWidth,
       maxColumns: grid.maxColumns,
@@ -248,7 +248,7 @@ export const usePostList = (grid: CardGridSpec) => {
   };
 
   return {
-    postList,
+    posts,
     correctedSearch,
     likedFilterLimit,
     isFetchingNextPage,

@@ -3,7 +3,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
 import { ENDPOINTS } from './mocks/endpoints';
@@ -19,7 +19,7 @@ test.describe('목록 조회 실패', () => {
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
   });
 
   test('피드 다음 페이지가 429로 실패하면 같은 요청을 다시 보내지 않고, 다시 시도로 받는다', async ({

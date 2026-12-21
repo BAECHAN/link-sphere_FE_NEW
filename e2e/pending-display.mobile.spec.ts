@@ -3,7 +3,7 @@ import { describePendingDisplay } from './pending-display.cases';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
-import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
 import { ENDPOINTS } from './mocks/endpoints';
@@ -17,7 +17,7 @@ test.describe('요청 중 표시(모바일 폴더 카드) — 0.5초 안에 끝�
     await installCatchAll(page);
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await mockBookmarkFolderPosts(page);
   });
 

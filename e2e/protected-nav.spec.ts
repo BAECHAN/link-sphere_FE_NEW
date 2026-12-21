@@ -3,8 +3,8 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockLoginSuccess } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
-import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
+import { mockPosts } from './mocks/post.mock';
+import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
@@ -19,11 +19,11 @@ test.describe('보호 라우트 네비게이션 가드', () => {
   test.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockLoginSuccess(page);
     // 로그인 성공 직후 Navbar가 GET /auth/account를 자동 호출한다(login.spec.ts와 동일 이유).
     await mockAccountQuery(page);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await mockBookmarkFolderPosts(page);
   });
 

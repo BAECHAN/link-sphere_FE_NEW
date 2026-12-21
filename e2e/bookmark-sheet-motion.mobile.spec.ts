@@ -4,8 +4,8 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
-import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
+import { mockPosts } from './mocks/post.mock';
+import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { TEXTS } from '@/shared/config/texts';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
@@ -24,7 +24,7 @@ interface ExitSample {
 }
 
 async function openSheet(page: Page) {
-  await mockPostList(page);
+  await mockPosts(page);
   await page.goto('/post');
   await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -90,7 +90,7 @@ test.describe('모바일 북마크 폴더 시트 — 딤과 시트가 함께 닫
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
   });
 
   test('딤과 시트가 같은 시간·곡선으로 끝나고, 시트는 흐려지거나 줄지 않고 아래로 밀린다', async ({

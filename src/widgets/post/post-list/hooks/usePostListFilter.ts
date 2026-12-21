@@ -36,7 +36,7 @@ function computeAppliedFilterCount(
  * flushSync로 즉시 반영하는 낙관적 미러를 따로 둔다(봇 숨기기 store는 갱신이 바로 반영돼 미러가 없다).
  */
 export const usePostListFilter = () => {
-  const { categoryOptionList } = useCategoryOptions();
+  const { categoryOptions } = useCategoryOptions();
   const { searchQuery, currentFilter, toggleSearchTag, toggleFilter, turnFilterOn, clearSearch } =
     usePostListParams();
   const { pathname } = useLocation();
@@ -154,7 +154,7 @@ export const usePostListFilter = () => {
     optimisticFilters
   );
 
-  const toggleCategoryTagInSearch = (category: (typeof categoryOptionList)[number]) => {
+  const toggleCategoryTagInSearch = (category: (typeof categoryOptions)[number]) => {
     // 새 q는 정지 구간의 pending까지 반영해 toggleSearchTag가 계산한다. 그 값을 받아야 해서
     // 범위 칩과 달리 URL 갱신이 먼저 나가지만, 미러는 flushSync라 transition과 섞이지 않고
     // 바로 반영된다.
@@ -176,7 +176,7 @@ export const usePostListFilter = () => {
   };
 
   return {
-    categoryOptionList,
+    categoryOptions,
     selectedCategories,
     toggleCategoryTagInSearch,
     isClickedBookmark,

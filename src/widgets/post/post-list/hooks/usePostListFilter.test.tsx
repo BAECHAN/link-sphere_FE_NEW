@@ -142,7 +142,7 @@ describe('usePostListFilter', () => {
     const { latest } = renderFilter('/');
 
     await waitFor(() => {
-      expect(latest.current.categoryOptionList).toEqual([
+      expect(latest.current.categoryOptions).toEqual([
         { label: '백엔드', value: '1' },
         { label: '프론트', value: '2' },
       ]);

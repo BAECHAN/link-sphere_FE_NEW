@@ -1,7 +1,7 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostListPaged, mockPostDetail, pagedPostTitle } from './mocks/post.mock';
+import { mockPostsPaged, mockPostDetail, pagedPostTitle } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 
@@ -38,7 +38,7 @@ test.describe('피드 가상 스크롤(모바일 1열) — 뒤로가기 시 스�
   test.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostListPaged(page, { total: TOTAL_POSTS });
+    await mockPostsPaged(page, { total: TOTAL_POSTS });
     await mockPostDetail(page);
     await mockComments(page, []);
   });

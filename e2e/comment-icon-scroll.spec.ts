@@ -4,9 +4,9 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostListWithCommentCount } from './mocks/post.mock';
+import { mockPostsWithCommentCount } from './mocks/post.mock';
 import { holdComments, mockComments } from './mocks/comment.mock';
-import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
@@ -92,7 +92,7 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostListWithCommentCount(page, COMMENT_COUNT);
+    await mockPostsWithCommentCount(page, COMMENT_COUNT);
     await mockTallPostDetail(page);
   });
 
@@ -127,7 +127,7 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
   test('피드·상세 숫자가 모두 옛값(0)이어도 댓글이 도착하면 작성 폼이 navbar 바로 아래로 온다', async ({
     page,
   }) => {
-    await mockPostListWithCommentCount(page, 0);
+    await mockPostsWithCommentCount(page, 0);
     await page.goto('/post');
     await commentIconLink(page).click();
 
@@ -142,7 +142,7 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
     const heading = page.locator('h2', { hasText: TEXTS.comment.list.heading });
     const skeleton = page.locator('[aria-busy="true"]');
 
-    await mockPostListWithCommentCount(page, 0);
+    await mockPostsWithCommentCount(page, 0);
     await mockPostDetailWithCommentCount(page, COMMENT_COUNT);
     const releaseComments = await holdComments(page, makeComments());
 
@@ -171,7 +171,7 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
 
   // 북마크 픽스처는 숫자가 0이라 위 테스트처럼 옛값인 글을 지난다
   test('북마크 페이지에서 눌러도 같다', async ({ page }) => {
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await mockBookmarkFolderPosts(page);
     await page.goto('/bookmark');
     await commentIconLink(page).click();
@@ -230,7 +230,7 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
   });
 
   test('도착 후 오버레이를 열었다 닫아도 폼으로 다시 끌려가지 않는다', async ({ page }) => {
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await page.goto('/post');
     await commentIconLink(page).click();
     await expectArrivedAtCommentForm(page);

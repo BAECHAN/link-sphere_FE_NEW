@@ -7,7 +7,7 @@ import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockRecordPostView } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
-import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { ENDPOINTS } from './mocks/endpoints';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
@@ -70,7 +70,7 @@ const otherAuthorPost: Post = {
   author: { id: mockOtherAccount.id, nickname: mockOtherAccount.nickname, image: undefined },
 };
 
-const commentList: Comment[] = [
+const comments: Comment[] = [
   {
     ...mockComment,
     content: 'See [the guide](https://example.com/guide) and `code`',
@@ -116,8 +116,8 @@ async function mockPageApis(page: Page) {
   );
   await mockCategoryOptions(page);
   await mockRecordPostView(page);
-  await mockComments(page, commentList);
-  await mockBookmarkFolderList(page);
+  await mockComments(page, comments);
+  await mockBookmarkFolders(page);
 }
 
 async function goToFeed(page: Page) {

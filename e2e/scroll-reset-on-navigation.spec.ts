@@ -20,7 +20,7 @@ import {
 // 목록 내용이 그대로면 가드 없이도 0이 되므로(직접 확인), 조건이 바뀌면 "더 짧지만 여전히 긴
 // 다른 목록"을 돌려줘 실제 필터링과 같은 상황을 만든다.
 
-function fulfillPostList(route: Route, isFiltered: boolean): Promise<void> {
+function fulfillPosts(route: Route, isFiltered: boolean): Promise<void> {
   const count = isFiltered ? 18 : 30;
   // 걸러진 글은 설명을 길게 줘 행 높이가 추정치와 달라지게 한다 — 가상화 보정은 새 행의 실측
   // 높이가 추정치와 다를 때만 일어나서, 모든 글이 같은 내용이면 가드 없이도 통과해 버린다(직접 확인).
@@ -56,7 +56,7 @@ test.describe('URL이 바뀌면 가상 스크롤 목록도 맨 위부터 보여�
   test('피드 중간에서 헤더 검색을 제출하면 결과를 맨 위부터 보여준다', async ({ page }) => {
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.post.base),
-      (route) => fulfillPostList(route, new URL(route.request().url()).searchParams.has('search'))
+      (route) => fulfillPosts(route, new URL(route.request().url()).searchParams.has('search'))
     );
 
     await page.goto('/post');
@@ -84,7 +84,7 @@ test.describe('URL이 바뀌면 가상 스크롤 목록도 맨 위부터 보여�
     );
     await page.route(
       (url) => /^\/api\/bookmark\/folders\/[^/]+\/posts$/.test(url.pathname),
-      (route) => fulfillPostList(route, route.request().url().includes(mockBookmarkFolder.id))
+      (route) => fulfillPosts(route, route.request().url().includes(mockBookmarkFolder.id))
     );
 
     await page.goto('/bookmark');

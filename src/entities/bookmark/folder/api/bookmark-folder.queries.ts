@@ -59,33 +59,33 @@ function isFirstOccurrence(id: string, seen: Set<string>): boolean {
 // 덮어써도 남는다
 const BOOKMARK_FOLDER_LIST_META = { silentWhenInactive: true };
 
-export const useBookmarkFolderListQuery = (options?: { enabled?: boolean }) => {
+export const useBookmarkFoldersQuery = (options?: { enabled?: boolean }) => {
   return useQuery({
     queryKey: bookmarkFolderKeys.list,
-    queryFn: bookmarkFolderApi.fetchBookmarkFolderList,
+    queryFn: bookmarkFolderApi.fetchBookmarkFolders,
     enabled: options?.enabled ?? true,
     meta: BOOKMARK_FOLDER_LIST_META,
   });
 };
 
 /**
- * hover 시 폴더 목록 미리 로드 — useBookmarkFolderListQuery 와 동일 키/queryFn/meta. 창이 닫혀 있는 동안 실패하면
+ * hover 시 폴더 목록 미리 로드 — useBookmarkFoldersQuery 와 동일 키/queryFn/meta. 창이 닫혀 있는 동안 실패하면
  * 토스트 없이 끝나고, 창이 열리면 새로 요청한다(데이터 없는 실패라 stale). 지켜보는 창이 없으면 실패한 쿼리를
  * 지운다(prefetchQueryQuietly)
  */
-export const prefetchBookmarkFolderList = (queryClient: QueryClient) => {
+export const prefetchBookmarkFolders = (queryClient: QueryClient) => {
   prefetchQueryQuietly(queryClient, {
     queryKey: bookmarkFolderKeys.list,
-    queryFn: bookmarkFolderApi.fetchBookmarkFolderList,
+    queryFn: bookmarkFolderApi.fetchBookmarkFolders,
     meta: BOOKMARK_FOLDER_LIST_META,
   });
 };
 
 /**
- * 폴더별 게시글의 키·queryFn·쪽 계산 — hover 미리 받기(prefetchBookmarkFolderPostList)가 채운 캐시를 목록 화면이 그대로
+ * 폴더별 게시글의 키·queryFn·쪽 계산 — hover 미리 받기(prefetchBookmarkFolderPosts)가 채운 캐시를 목록 화면이 그대로
  * 읽으므로 둘이 한곳의 옵션을 쓴다. 따로 적으면 쪽 계산이 어긋나도 같은 키라 조용히 섞여 그 폴더가 첫 쪽에서 끝난다.
  */
-const bookmarkFolderPostListInfiniteOptions = (
+const bookmarkFolderPostsInfiniteOptions = (
   folderKey: BookmarkFolderKey,
   sort?: BookmarkFolderSort,
   search?: string
@@ -93,7 +93,7 @@ const bookmarkFolderPostListInfiniteOptions = (
   infiniteQueryOptions({
     queryKey: bookmarkFolderKeys.posts(folderKey, sort, search),
     queryFn: ({ pageParam }: { pageParam: string | null }) =>
-      bookmarkFolderApi.fetchBookmarkFolderPostList(folderKey, {
+      bookmarkFolderApi.fetchBookmarkFolderPosts(folderKey, {
         cursor: pageParam ?? undefined,
         size: POST_PAGE_SIZE,
         sort,
@@ -103,23 +103,23 @@ const bookmarkFolderPostListInfiniteOptions = (
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 
-export const useBookmarkFolderPostListInfiniteQuery = (
+export const useBookmarkFolderPostsInfiniteQuery = (
   folderKey: BookmarkFolderKey,
   sort?: BookmarkFolderSort,
   search?: string
 ) => {
   return useInfiniteQuery({
-    ...bookmarkFolderPostListInfiniteOptions(folderKey, sort, search),
+    ...bookmarkFolderPostsInfiniteOptions(folderKey, sort, search),
     select: (data) => {
       const seen = new Set<string>();
-      const postList = data.pages
+      const posts = data.pages
         .flatMap((page) => page.content)
         .filter((post) => isFirstOccurrence(post.id, seen));
 
       return {
         pages: data.pages,
         pageParams: data.pageParams,
-        postList,
+        posts,
         correctedSearch: data.pages[0]?.correctedSearch,
       };
     },
@@ -127,10 +127,10 @@ export const useBookmarkFolderPostListInfiniteQuery = (
 };
 
 /**
- * hover 시 폴더 게시글 첫 페이지 미리 로드 — useBookmarkFolderPostListInfiniteQuery 와 같은 옵션. 실패해도
+ * hover 시 폴더 게시글 첫 페이지 미리 로드 — useBookmarkFolderPostsInfiniteQuery 와 같은 옵션. 실패해도
  * 토스트 없이 지워 목록이 열리면 새로 요청한다(prefetchInfiniteQueryQuietly)
  */
-export const prefetchBookmarkFolderPostList = (
+export const prefetchBookmarkFolderPosts = (
   queryClient: QueryClient,
   folderKey: BookmarkFolderKey,
   sort?: BookmarkFolderSort,
@@ -138,7 +138,7 @@ export const prefetchBookmarkFolderPostList = (
 ) => {
   prefetchInfiniteQueryQuietly(
     queryClient,
-    bookmarkFolderPostListInfiniteOptions(folderKey, sort, search)
+    bookmarkFolderPostsInfiniteOptions(folderKey, sort, search)
   );
 };
 
@@ -170,7 +170,7 @@ export const useCreateBookmarkFolderMutation = () => {
           error instanceof ApiError &&
           error.code === SERVER_ERROR_CODE.DUPLICATE_FOLDER_NAME
         ) {
-          const { folders } = await bookmarkFolderApi.fetchBookmarkFolderList();
+          const { folders } = await bookmarkFolderApi.fetchBookmarkFolders();
           const created = folders.find((folder) => folder.name === payload.name);
 
           if (created) {

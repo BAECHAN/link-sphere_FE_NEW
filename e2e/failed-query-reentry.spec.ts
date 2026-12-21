@@ -5,8 +5,8 @@ import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockComments } from './mocks/comment.mock';
-import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
-import { mockPostDetail, mockPostList } from './mocks/post.mock';
+import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
+import { mockPostDetail, mockPosts } from './mocks/post.mock';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
@@ -73,10 +73,10 @@ test.describe('조회에 실패한 화면에 다시 들어오기', () => {
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
     await mockComments(page);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await mockBookmarkFolderPosts(page);
     await page.route(isMyComments, (route) =>
       route.fulfill({

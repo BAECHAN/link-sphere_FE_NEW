@@ -3,7 +3,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostListPaged, mockPostDetail, pagedPostTitle } from './mocks/post.mock';
+import { mockPostsPaged, mockPostDetail, pagedPostTitle } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { TEXTS } from '@/shared/config/texts';
 
@@ -16,7 +16,7 @@ test.describe('모바일 — 드롭다운 메뉴 스크롤 허용·스크롤 시
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostListPaged(page, { total: 40 });
+    await mockPostsPaged(page, { total: 40 });
     await mockPostDetail(page);
     await mockComments(page, []);
 

@@ -3,7 +3,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList, mockPostDetail, mockDeletePost } from './mocks/post.mock';
+import { mockPosts, mockPostDetail, mockDeletePost } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
@@ -21,7 +21,7 @@ test.describe('게시글 삭제', () => {
     // isOwner 판정(usePostCard.ts)에 필수 — account.id === mockPost.author.id라 소유자로 간주된다.
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
     // 댓글 자체는 이 스펙의 검증 대상이 아니다(like.spec.ts와 동일 패턴).
     await mockComments(page, []);
@@ -251,7 +251,7 @@ test.describe('게시글 삭제', () => {
   }) => {
     let deleteCount = 0;
 
-    // LIFO라 beforeEach의 mockDeletePost·mockPostList보다 먼저 탄다
+    // LIFO라 beforeEach의 mockDeletePost·mockPosts보다 먼저 탄다
     await page.route(
       (url) => /^\/api\/post\/[^/]+$/.test(url.pathname),
       (route) => {

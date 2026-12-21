@@ -23,7 +23,7 @@ interface RequestLog {
   postListResponseAt?: number;
 }
 
-async function mockDelayedPostList(page: Page, log: RequestLog): Promise<void> {
+async function mockDelayedPosts(page: Page, log: RequestLog): Promise<void> {
   await page.route(
     (url) => isApiPath(url, ENDPOINTS.post.base),
     async (route) => {
@@ -78,7 +78,7 @@ test.describe('피드 카테고리 칩 요청 시점', () => {
     log = { categoryRequests: 0 };
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockDelayedPostList(page, log);
+    await mockDelayedPosts(page, log);
     logCategoryRequests(page, log);
   });
 

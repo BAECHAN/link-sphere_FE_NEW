@@ -4,7 +4,7 @@ import { createElement, type ReactNode } from 'react';
 import { QueryClientProvider, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { createTestQueryClient } from '@/test/utils';
 import { postKeys } from '@/entities/post/api/post.keys';
-import { useRemoveErroredPostListsOnLeave } from '@/entities/post/hooks/useRemoveErroredPostListsOnLeave';
+import { useRemoveErroredPostsOnLeave } from '@/entities/post/hooks/useRemoveErroredPostsOnLeave';
 import { mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
 import type { PostListResponse } from '@/entities/post/model/post.schema';
 
@@ -21,13 +21,13 @@ beforeEach(() => {
   queryClient = createTestQueryClient({ gcTime: Infinity });
 });
 
-describe('useRemoveErroredPostListsOnLeave', () => {
+describe('useRemoveErroredPostsOnLeave', () => {
   it('떠날 때 첫 쪽부터 실패한 목록을 지운다', async () => {
     await queryClient.prefetchQuery({
       queryKey: FAILED_KEY,
       queryFn: () => Promise.reject(new Error('fail')),
     });
-    const { unmount } = renderHook(() => useRemoveErroredPostListsOnLeave(), { wrapper: Wrapper });
+    const { unmount } = renderHook(() => useRemoveErroredPostsOnLeave(), { wrapper: Wrapper });
 
     unmount();
 
@@ -48,7 +48,7 @@ describe('useRemoveErroredPostListsOnLeave', () => {
         queryFn: () => Promise.reject(new Error('fail')),
       })
       .catch(() => undefined);
-    const { unmount } = renderHook(() => useRemoveErroredPostListsOnLeave(), { wrapper: Wrapper });
+    const { unmount } = renderHook(() => useRemoveErroredPostsOnLeave(), { wrapper: Wrapper });
 
     unmount();
 

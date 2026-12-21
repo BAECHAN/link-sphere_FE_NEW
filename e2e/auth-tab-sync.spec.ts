@@ -5,8 +5,8 @@ import { mockAuthRefresh, mockLoginSuccess } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockComments } from './mocks/comment.mock';
-import { mockPostDetail, mockPostList, mockRecordPostView } from './mocks/post.mock';
-import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
+import { mockPostDetail, mockPosts, mockRecordPostView } from './mocks/post.mock';
+import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { ENDPOINTS } from './mocks/endpoints';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
@@ -34,8 +34,8 @@ async function installMocks(page: Page) {
   await mockLoginSuccess(page);
   await mockAccountQuery(page);
   await mockCategoryOptions(page);
-  await mockPostList(page);
-  await mockBookmarkFolderList(page);
+  await mockPosts(page);
+  await mockBookmarkFolders(page);
   await mockBookmarkFolderPosts(page);
 }
 
@@ -268,7 +268,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     return { writingTab, feedTab };
   }
 
-  /** 등록 요청은 성공하고, 목록 조회는 그대로 둔다(mockPostList와 같은 경로) */
+  /** 등록 요청은 성공하고, 목록 조회는 그대로 둔다(mockPosts와 같은 경로) */
   async function mockPostCreate(page: Page) {
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.post.base),

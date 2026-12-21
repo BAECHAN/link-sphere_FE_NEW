@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList, mockPostDetail } from './mocks/post.mock';
+import { mockPosts, mockPostDetail } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
@@ -12,7 +12,7 @@ test.describe('비로그인 방문자 — 게시글 목록 조회 → 검색 →
     // 실행되므로(LIFO), 아래에서 등록하는 구체적인 mock*이 이 캐치올을 덮어쓴다.
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
     await mockComments(page);
   });

@@ -11,7 +11,7 @@ import { wrapResponse } from './wrap-response';
  * pathname만 보므로(URL.pathname은 쿼리스트링을 포함하지 않는다) `?q=...` 같은
  * 검색어가 붙어도 그대로 매칭된다.
  */
-export async function mockPostList(page: Page): Promise<void> {
+export async function mockPosts(page: Page): Promise<void> {
   await page.route(
     (url) => isApiPath(url, ENDPOINTS.post.base),
     (route) => route.fulfill({ json: wrapResponse(mockPostListResponse) })
@@ -22,10 +22,7 @@ export async function mockPostList(page: Page): Promise<void> {
  * GET /post (목록) — 카드의 commentCount만 지정한다. 이 값으로 hover 때 댓글을 요청할지 빈 목록을 심을지가
  * 갈린다(usePostCard.ts). 픽스처 그대로(0)에 실제 댓글을 목으로 주면 "피드 숫자가 옛값인 글"이 된다.
  */
-export async function mockPostListWithCommentCount(
-  page: Page,
-  commentCount: number
-): Promise<void> {
+export async function mockPostsWithCommentCount(page: Page, commentCount: number): Promise<void> {
   const post = { ...mockPost, stats: { ...mockPost.stats, commentCount } };
 
   await page.route(
@@ -34,7 +31,7 @@ export async function mockPostListWithCommentCount(
   );
 }
 
-/** n번째 목 게시글의 제목. mockPostListPaged와 그걸 쓰는 스펙이 같은 함수로 카드를 찾는다. */
+/** n번째 목 게시글의 제목. mockPostsPaged와 그걸 쓰는 스펙이 같은 함수로 카드를 찾는다. */
 export function pagedPostTitle(index: number): string {
   return `E2E Post ${String(index).padStart(3, '0')}`;
 }
@@ -55,9 +52,9 @@ function pagedPost(index: number): Post {
 /**
  * GET /post (목록) — page 쿼리를 실제로 읽어 페이지마다 다른 content를 돌려준다.
  * 가상 스크롤 검증은 "화면 밖에 글이 수백 개 있다"는 상황 자체가 대상이라, 항상 같은
- * 1개짜리 응답을 주는 mockPostList로는 만들 수 없다.
+ * 1개짜리 응답을 주는 mockPosts로는 만들 수 없다.
  *
- * ⚠️ predicate가 mockPostList와 완전히 같다 — 같은 스펙에서 둘을 함께 등록하면 LIFO로
+ * ⚠️ predicate가 mockPosts와 완전히 같다 — 같은 스펙에서 둘을 함께 등록하면 LIFO로
  * 나중에 등록한 쪽만 살아남는다(위 installCatchAll 관례와 동일한 이유). 스펙마다 둘 중
  * 하나만 쓴다.
  *
@@ -65,7 +62,7 @@ function pagedPost(index: number): Post {
  * 오직 이 값만 보고 다음 페이지 유무를 판단하므로, 틀리면 마지막 페이지 이후에도 요청이
  * 계속 나가거나(항상 값이 있음) 스크롤이 조기에 멈춘다(항상 null).
  */
-export async function mockPostListPaged(
+export async function mockPostsPaged(
   page: Page,
   { total, size = POST_PAGE_SIZE }: { total: number; size?: number }
 ): Promise<void> {

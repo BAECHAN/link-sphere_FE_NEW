@@ -4,9 +4,9 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList, mockPostDetail } from './mocks/post.mock';
+import { mockPosts, mockPostDetail } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
-import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
@@ -61,10 +61,10 @@ test.describe('태블릿 세로 폭 — 터치 타깃과 hover 메뉴', () => {
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
     await mockComments(page, [mockComment]);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await mockBookmarkFolderPosts(page);
   });
 
@@ -160,7 +160,7 @@ test.describe('폰 세로 폭 — 북마크 페이지 버튼', () => {
     await installCatchAll(page);
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await mockBookmarkFolderPosts(page);
   });
 

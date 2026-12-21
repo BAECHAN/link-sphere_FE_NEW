@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostListPaged } from './mocks/post.mock';
+import { mockPostsPaged } from './mocks/post.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 
@@ -47,7 +47,7 @@ for (const c of CASES) {
       await installCatchAll(page);
       await mockCategoryOptions(page);
       // 맨 위로 버튼이 뜰 만큼(300px 넘게) 스크롤할 수 있도록 글을 넉넉히 둔다
-      await mockPostListPaged(page, { total: 20 });
+      await mockPostsPaged(page, { total: 20 });
       await page.emulateMedia({ reducedMotion: c.reducedMotion });
       await page.goto('/post');
     });

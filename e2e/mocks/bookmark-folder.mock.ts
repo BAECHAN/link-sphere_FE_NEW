@@ -17,7 +17,7 @@ import { wrapResponse } from './wrap-response';
  * GET /bookmark/folders — 폴더 선택 모달이 열릴 때만 조회한다
  * (open=true일 때만 enabled, useBookmarkFolderSelect.ts:34).
  */
-export async function mockBookmarkFolderList(page: Page): Promise<void> {
+export async function mockBookmarkFolders(page: Page): Promise<void> {
   await page.route(
     (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
     (route) => route.fulfill({ json: wrapResponse(mockBookmarkFolderListResponse) })

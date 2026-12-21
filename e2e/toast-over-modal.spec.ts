@@ -4,8 +4,8 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh, mockLoginFailure, mockLoginSuccess } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
-import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
+import { mockPosts } from './mocks/post.mock';
+import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { isApiPath } from './mocks/route-match';
 import { ENDPOINTS } from './mocks/endpoints';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
@@ -33,7 +33,7 @@ baseTest.describe('로그인 모달 위의 토스트', () => {
   baseTest.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockLoginFailure(page, 'invalid password');
   });
 
@@ -76,8 +76,8 @@ authTest.describe('로그인 상태 — 모달·확인창·메뉴 위의 토스�
     // isOwner(자물쇠 버튼 렌더)에 필수
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
-    await mockBookmarkFolderList(page);
+    await mockPosts(page);
+    await mockBookmarkFolders(page);
     await page.route(
       (url) => /^\/api\/post\/[^/]+\/visibility$/.test(url.pathname),
       (route) =>
@@ -189,7 +189,7 @@ authTest.describe('로그인 만료 안내 — 로그인 모달이 열린 동안
     await mockLoginSuccess(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   authTest(

@@ -804,11 +804,11 @@ describe('useLikePostMutation', () => {
     };
   }
 
-  function seedLikeList(postList: Post[]) {
+  function seedLikeList(posts: Post[]) {
     const seededList: InfiniteData<PostListResponse> = {
       pages: [
         {
-          content: postList,
+          content: posts,
           nextCursor: null,
         },
       ],
@@ -1453,11 +1453,11 @@ describe('useLikeCommentMutation', () => {
         return new HttpResponse(null, { status: 204 });
       })
     );
-    const seededCommentList = [
+    const seededComments = [
       { id: COMMENT_ID, isLiked: false, likeCount: 2, replies: [] },
     ] as unknown as Comment[];
 
-    queryClient.setQueryData(commentKeys.list(POST_ID), seededCommentList);
+    queryClient.setQueryData(commentKeys.list(POST_ID), seededComments);
     const readComment = () => queryClient.getQueryData<Comment[]>(commentKeys.list(POST_ID))?.[0];
 
     const { result } = renderHook(() => useLikeCommentMutation(COMMENT_ID, POST_ID), {

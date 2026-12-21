@@ -161,15 +161,15 @@ function isFirstOccurrence(id: string, seen: Set<string>): boolean {
 type PostListPayload = Pick<PostListRequest, 'search' | 'category' | 'filter' | 'nickname'>;
 
 /**
- * 목록 조회의 키·queryFn·페이지 계산 — 라우트의 미리 받기(usePrefetchPostList)가 채운 캐시를 목록
- * 화면(useSuspenseFetchPostListQuery)이 그대로 읽으므로 둘이 한곳의 옵션을 쓴다. 따로 적으면
+ * 목록 조회의 키·queryFn·페이지 계산 — 라우트의 미리 받기(usePrefetchPosts)가 채운 캐시를 목록
+ * 화면(useSuspenseFetchPostsQuery)이 그대로 읽으므로 둘이 한곳의 옵션을 쓴다. 따로 적으면
  * initialPageParam·getNextPageParam이 어긋나도 같은 키라 조용히 섞인다.
  */
-const postListInfiniteOptions = (payload?: PostListPayload) =>
+const postsInfiniteOptions = (payload?: PostListPayload) =>
   infiniteQueryOptions({
     queryKey: postKeys.list(payload),
     queryFn: ({ pageParam }: { pageParam: string | null }) => {
-      return postApi.fetchPostList({
+      return postApi.fetchPosts({
         cursor: pageParam ?? undefined,
         size: POST_PAGE_SIZE,
         search: payload?.search,
@@ -182,19 +182,19 @@ const postListInfiniteOptions = (payload?: PostListPayload) =>
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 
-export const useSuspenseFetchPostListQuery = (payload?: PostListPayload) => {
+export const useSuspenseFetchPostsQuery = (payload?: PostListPayload) => {
   return useSuspenseInfiniteQuery({
-    ...postListInfiniteOptions(payload),
+    ...postsInfiniteOptions(payload),
     select: (data) => {
       const seen = new Set<string>();
-      const postList = data.pages
+      const posts = data.pages
         .flatMap((page) => page.content)
         .filter((post) => isFirstOccurrence(post.id, seen));
 
       return {
         pages: data.pages,
         pageParams: data.pageParams,
-        postList,
+        posts,
       };
     },
   });
@@ -206,8 +206,8 @@ export const useSuspenseFetchPostListQuery = (payload?: PostListPayload) => {
  * suspense 쿼리가 그대로 이어받는다
  * (https://github.com/tanstack/query/blob/main/docs/framework/react/guides/prefetching.md).
  */
-export const usePrefetchPostList = (payload?: PostListPayload) => {
-  usePrefetchInfiniteQuery(postListInfiniteOptions(payload));
+export const usePrefetchPosts = (payload?: PostListPayload) => {
+  usePrefetchInfiniteQuery(postsInfiniteOptions(payload));
 };
 
 export const useFetchPostDetailQuery = (postId: string) => {

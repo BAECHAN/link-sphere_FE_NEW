@@ -9,6 +9,6 @@ export function useCategoryOptions() {
   const { data } = useFetchCategoryOptionQuery();
 
   return {
-    categoryOptionList: data ?? [],
+    categoryOptions: data ?? [],
   };
 }

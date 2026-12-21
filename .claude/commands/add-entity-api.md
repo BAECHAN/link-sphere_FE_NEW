@@ -10,6 +10,7 @@ Parse:
 
 - Domain: first word (kebab-case)
 - Entity: remaining words (kebab-case → derive PascalCase for type names)
+- `<Entities>`: the PascalCase plural of the entity (`Tag` → `Tags`). Arrays and the functions·hooks that fetch a list use the plural, not a `List` suffix (FE-ARCHITECTURE §18)
 
 ## Before creating files
 
@@ -38,7 +39,7 @@ export const <entity>Api = {
   create<Entity>: async (payload: Create<Entity>): Promise<<Entity>> =>
     specClient.post('/<entity-path>', { body: payload }),
 
-  fetch<Entity>List: async (): Promise<<Entity>[]> => specClient.get('/<entity-path>'),
+  fetch<Entities>: async (): Promise<<Entity>[]> => specClient.get('/<entity-path>'),
 
   fetch<Entity>: async (id: string): Promise<<Entity>> =>
     specClient.get('/<entity-path>/{id}', { path: { id } }),
@@ -131,10 +132,10 @@ export const useCreate<Entity>Mutation = () => {
   });
 };
 
-export const useFetch<Entity>ListQuery = () =>
+export const useFetch<Entities>Query = () =>
   useQuery({
     queryKey: <entity>Keys.listRoot,
-    queryFn: () => <entity>Api.fetch<Entity>List(),
+    queryFn: () => <entity>Api.fetch<Entities>(),
   });
 
 export const useFetch<Entity>Query = (id: string) =>

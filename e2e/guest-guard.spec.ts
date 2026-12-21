@@ -3,11 +3,11 @@ import { test as authTest } from './fixtures/auth.fixture';
 import { closeWithEscape } from './fixtures/close-with-escape';
 import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList, mockPostDetail } from './mocks/post.mock';
+import { mockPosts, mockPostDetail } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { mockAuthRefresh, mockLoginSuccess } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
-import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { ENDPOINTS } from './mocks/endpoints';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
@@ -26,7 +26,7 @@ test.describe('비로그인 인증 가드 — 요청 없이 로그인 모달만 
   test.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   test('좋아요 버튼 클릭 → 로그인 모달, POST /like 요청 없음', async ({ page }) => {
@@ -89,7 +89,7 @@ test.describe('비로그인 인증 가드 — 요청 없이 로그인 모달만 
   }) => {
     await mockLoginSuccess(page);
     await mockAccountQuery(page);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
 
     await page.goto('/post');
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).click();
@@ -172,7 +172,7 @@ function isLoginOnly(filter: string | null) {
 }
 
 /** GET /post — 받은 요청의 filter·토큰 유무를 기록하고, 토큰 없는 개인 필터 요청은 401로 거절한다 */
-async function mockPostListRejectingGuestScope(page: Page): Promise<PostListRequest[]> {
+async function mockPostsRejectingGuestScope(page: Page): Promise<PostListRequest[]> {
   const requests: PostListRequest[] = [];
 
   await page.route(
@@ -237,7 +237,7 @@ test.describe('비로그인 범위 칩 — 요청 없이 로그인을 유도한�
     await mockCategoryOptions(page);
     await mockLoginSuccess(page);
     await mockAccountQuery(page);
-    requests = await mockPostListRejectingGuestScope(page);
+    requests = await mockPostsRejectingGuestScope(page);
   });
 
   test('꺼진 범위 칩 클릭 → 로그인 창, 칩·주소는 그대로이고 개인 필터 요청 없음', async ({
@@ -322,7 +322,7 @@ authTest.describe('범위 칩을 켠 채 로그인이 풀리거나, 로그인 �
     await mockLoginSuccess(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    requests = await mockPostListRejectingGuestScope(page);
+    requests = await mockPostsRejectingGuestScope(page);
   });
 
   /** 칩을 켠 채(로그인 상태) 들어와 로그아웃한다 - 로그아웃이 끝나면 목록 자리가 로그인 안내로 바뀐다 */

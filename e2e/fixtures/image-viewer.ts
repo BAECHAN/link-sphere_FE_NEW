@@ -3,7 +3,7 @@ import { installCatchAll } from '../mocks/catch-all';
 import { mockAuthRefresh } from '../mocks/auth.mock';
 import { mockAccountQuery } from '../mocks/account.mock';
 import { mockCategoryOptions } from '../mocks/common.mock';
-import { mockPostList } from '../mocks/post.mock';
+import { mockPosts } from '../mocks/post.mock';
 import { mockComments } from '../mocks/comment.mock';
 import { wrapResponse } from '../mocks/wrap-response';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
@@ -20,7 +20,7 @@ export async function mockDetailWithImageComment(page: Page) {
   await mockAuthRefresh(page);
   await mockAccountQuery(page);
   await mockCategoryOptions(page);
-  await mockPostList(page);
+  await mockPosts(page);
   // 맨 위로 버튼이 나오게 300px 넘게 내릴 수 있는 길이로 만든다
   await page.route(
     (url) => /^\/api\/post\/[^/]+$/.test(url.pathname),

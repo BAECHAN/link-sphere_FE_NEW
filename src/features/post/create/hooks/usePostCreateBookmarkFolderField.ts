@@ -5,8 +5,8 @@ import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
 import {
-  prefetchBookmarkFolderList,
-  useBookmarkFolderListQuery,
+  prefetchBookmarkFolders,
+  useBookmarkFoldersQuery,
 } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import type { BookmarkFolder } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import type { CreatePost } from '@/entities/post/model/post.schema';
@@ -55,15 +55,15 @@ export function usePostCreateBookmarkFolderField() {
   // BookmarkFolderSelectDialog 내부 호출과 같은 쿼리 키라 요청·캐시가 공유된다.
   // 폴더를 골라 둔 채 들어왔으면(북마크 화면의 [링크 공유]) 열기 전에도 받는다 - 등록 화면에서 새로고침해 캐시가
   // 없으면 이름을 못 찾아 "미분류"로 보인다
-  const { data } = useBookmarkFolderListQuery({ enabled: open || folderIds.length > 0 });
-  const folderList = Array.isArray(data?.folders) ? data.folders : [];
+  const { data } = useBookmarkFoldersQuery({ enabled: open || folderIds.length > 0 });
+  const folders = Array.isArray(data?.folders) ? data.folders : [];
 
   // 트리거 hover/focus 때 목록을 미리 받아, 열 때 로딩 골격 없이 바로 보이게 한다(카드
   // 북마크 버튼의 useBookmarkPostButton과 같은 방식). 화면 진입 시점에 받지 않는 건 북마크를
   // 안 쓰고 등록만 하는 경우에도 매번 요청이 나가서다(docs/BOOKMARK.md §5). /post/submit은
   // ProtectedRoute 아래라 카드 버튼과 달리 로그인 여부를 따로 확인하지 않는다.
   const handlePrefetch = () => {
-    prefetchBookmarkFolderList(queryClient);
+    prefetchBookmarkFolders(queryClient);
   };
 
   const applySelection = (nextBookmark: boolean, nextFolderIds: string[]) => {
@@ -121,7 +121,7 @@ export function usePostCreateBookmarkFolderField() {
     setOpen(false);
   };
 
-  const selectedFolderNames = folderList
+  const selectedFolderNames = folders
     .filter((folder) => folderIds.includes(folder.id))
     .map((folder) => folder.name);
 

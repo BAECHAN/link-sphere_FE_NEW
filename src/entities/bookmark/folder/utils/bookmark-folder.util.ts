@@ -15,29 +15,29 @@ import { ErrorUtil } from '@/shared/utils/error.util';
 // 이상이면 "내 폴더"가 최근 구획(3개 고정 상한)보다 항상 많아 완전 일치가
 // 구조적으로 불가능하다(2026-09-21).
 function wouldDuplicateMyFoldersSection(
-  usedFolderList: BookmarkFolder[],
-  folderList: BookmarkFolder[]
+  usedFolders: BookmarkFolder[],
+  folders: BookmarkFolder[]
 ): boolean {
   return (
-    usedFolderList.length < RECENT_BOOKMARK_FOLDER_COUNT ||
-    folderList.length === RECENT_BOOKMARK_FOLDER_COUNT
+    usedFolders.length < RECENT_BOOKMARK_FOLDER_COUNT ||
+    folders.length === RECENT_BOOKMARK_FOLDER_COUNT
   );
 }
 
 export class BookmarkFolderUtil {
-  // bookmarkFolderApi.fetchBookmarkFolderList는 specClient.get('/bookmark/folders')로
+  // bookmarkFolderApi.fetchBookmarkFolders는 specClient.get('/bookmark/folders')로
   // 캐싱만 할 뿐 런타임 파싱을 하지 않는다 — lastUsedAt은 타입(string | null) 그대로 BE가 보낸
   // ISO 문자열이고, 정렬 비교는 dayjs(value)로 감싸서 한다.
-  static pickRecentFolders(folderList: BookmarkFolder[]): BookmarkFolder[] {
-    const usedFolderList = folderList.filter(
+  static pickRecentFolders(folders: BookmarkFolder[]): BookmarkFolder[] {
+    const usedFolders = folders.filter(
       (folder) => folder.lastUsedAt !== null && folder.lastUsedAt !== undefined
     );
 
-    if (wouldDuplicateMyFoldersSection(usedFolderList, folderList)) {
+    if (wouldDuplicateMyFoldersSection(usedFolders, folders)) {
       return [];
     }
 
-    return [...usedFolderList]
+    return [...usedFolders]
       .sort((a, b) => dayjs(b.lastUsedAt).valueOf() - dayjs(a.lastUsedAt).valueOf())
       .slice(0, RECENT_BOOKMARK_FOLDER_COUNT);
   }
@@ -79,12 +79,12 @@ export class BookmarkFolderUtil {
   }
 
   // 받은 순서를 그대로 두고 맞는 폴더만 남긴다. 공백뿐인 검색어는 거르지 않는다.
-  static filterByName(folderList: BookmarkFolder[], query: string): BookmarkFolder[] {
+  static filterByName(folders: BookmarkFolder[], query: string): BookmarkFolder[] {
     if (!BookmarkFolderUtil.normalizeName(query)) {
-      return folderList;
+      return folders;
     }
 
-    return folderList.filter((folder) => BookmarkFolderUtil.matchesName(folder.name, query));
+    return folders.filter((folder) => BookmarkFolderUtil.matchesName(folder.name, query));
   }
 
   // pinnedAt은 lastUsedAt처럼 BE가 null로 보낸다(JsonInclude.ALWAYS). 옛 캐시·픽스처엔 키가 없을 수 있어
@@ -96,15 +96,15 @@ export class BookmarkFolderUtil {
   // "내 폴더" 정렬 — 고정한 폴더를 맨 위로 올린다. 고정한 순서(pinnedAt 오름차순)라 새로 고정한 폴더는 고정 묶음
   // 아래에 붙고 이미 고정한 폴더의 자리는 흔들리지 않는다. 같은 시각이면 sortOrder를 따르고, 고정하지 않은 폴더는
   // 받은 순서 그대로다(docs/BOOKMARK.md §5).
-  static orderPinnedFirst(folderList: BookmarkFolder[]): BookmarkFolder[] {
-    const pinnedFolderList = folderList
+  static orderPinnedFirst(folders: BookmarkFolder[]): BookmarkFolder[] {
+    const pinnedFolders = folders
       .filter((folder) => BookmarkFolderUtil.isPinned(folder))
       .sort(
         (a, b) =>
           dayjs(a.pinnedAt).valueOf() - dayjs(b.pinnedAt).valueOf() || a.sortOrder - b.sortOrder
       );
-    const unpinnedFolderList = folderList.filter((folder) => !BookmarkFolderUtil.isPinned(folder));
+    const unpinnedFolders = folders.filter((folder) => !BookmarkFolderUtil.isPinned(folder));
 
-    return [...pinnedFolderList, ...unpinnedFolderList];
+    return [...pinnedFolders, ...unpinnedFolders];
   }
 }

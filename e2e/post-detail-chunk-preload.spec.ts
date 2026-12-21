@@ -4,7 +4,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockComments } from './mocks/comment.mock';
 import { ENDPOINTS } from './mocks/endpoints';
-import { mockPostDetail, mockPostList } from './mocks/post.mock';
+import { mockPostDetail, mockPosts } from './mocks/post.mock';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockPost, mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
@@ -29,8 +29,8 @@ function watchDetailModule(page: Page) {
   return state;
 }
 
-/** 첫 카드에 썸네일을 단다. mockPostList와 조건이 같아 나중에 등록한 이쪽이 이긴다(LIFO) */
-async function mockPostListWithThumbnail(page: Page): Promise<void> {
+/** 첫 카드에 썸네일을 단다. mockPosts와 조건이 같아 나중에 등록한 이쪽이 이긴다(LIFO) */
+async function mockPostsWithThumbnail(page: Page): Promise<void> {
   await page.route(
     (url) => isApiPath(url, ENDPOINTS.post.base),
     (route) =>
@@ -77,14 +77,14 @@ async function openFeedAndSettle(page: Page): Promise<void> {
 test.beforeEach(async ({ page }) => {
   await installCatchAll(page);
   await mockCategoryOptions(page);
-  await mockPostList(page);
+  await mockPosts(page);
   await mockPostDetail(page);
   await mockComments(page);
 });
 
 test.describe('마우스 기기', () => {
   test('피드를 열어 두기만 해서는 상세 페이지 코드를 받지 않는다', async ({ page }) => {
-    await mockPostListWithThumbnail(page);
+    await mockPostsWithThumbnail(page);
     await serveThumbnail(page);
     const detailModule = watchDetailModule(page);
 
@@ -98,7 +98,7 @@ test.describe('터치 기기', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 393, height: 851 } });
 
   test('첫 썸네일이 그려지기 전에는 받지 않고, 그려지면 미리 받는다', async ({ page }) => {
-    await mockPostListWithThumbnail(page);
+    await mockPostsWithThumbnail(page);
     const releaseThumbnail = await holdThumbnail(page);
     const detailModule = watchDetailModule(page);
 
@@ -129,7 +129,7 @@ test.describe('터치 기기', () => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
     });
-    await mockPostListWithThumbnail(page);
+    await mockPostsWithThumbnail(page);
     await serveThumbnail(page);
     const detailModule = watchDetailModule(page);
 

@@ -4,7 +4,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList, mockPostDetail } from './mocks/post.mock';
+import { mockPosts, mockPostDetail } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
@@ -24,7 +24,7 @@ test.describe('저장하지 않은 변경 가드', () => {
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
     // '나가기' 후 목록 착지 확인 + 최초 진입 양쪽에 쓰인다.
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
     // 댓글이 있으면 CommentItem마다 별도 dirty 키가 등록돼 실패 원인이 흐려진다.
     await mockComments(page, []);

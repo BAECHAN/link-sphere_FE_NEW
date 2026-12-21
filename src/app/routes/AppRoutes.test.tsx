@@ -37,7 +37,7 @@ function findRoute(routes: RouteObject[], path: string): RouteObject | undefined
 }
 
 /** 목록 요청마다 filter 값을 기록하고 빈 목록으로 응답한다 */
-function mockPostList(): (string | null)[] {
+function mockPosts(): (string | null)[] {
   const filters: (string | null)[] = [];
 
   server.use(
@@ -96,7 +96,7 @@ beforeEach(() => {
 
 describe('피드 라우트 — 목록 미리 받기', () => {
   it('로그아웃 상태에서 주소에 로그인 전용 범위 필터가 있으면 목록을 미리 요청하지 않는다', async () => {
-    const filters = mockPostList();
+    const filters = mockPosts();
 
     renderFeedRoute('?filter=isPrivate');
     await screen.findByTestId('feed-page');
@@ -107,7 +107,7 @@ describe('피드 라우트 — 목록 미리 받기', () => {
   });
 
   it('로그아웃 상태여도 로그인 전용 범위 필터가 없으면 목록을 미리 요청한다', async () => {
-    const filters = mockPostList();
+    const filters = mockPosts();
 
     renderFeedRoute('');
 
@@ -116,7 +116,7 @@ describe('피드 라우트 — 목록 미리 받기', () => {
 
   it('로그인 상태면 로그인 전용 범위 필터를 붙여 목록을 미리 요청한다', async () => {
     useAuthStore.getState().setAuth('token');
-    const filters = mockPostList();
+    const filters = mockPosts();
 
     renderFeedRoute('?filter=isPrivate');
 

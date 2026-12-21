@@ -121,7 +121,7 @@ React Router의 URL 검색 파라미터(`useSearchParams`)와 TanStack Query의 
   최신순으로 돌린다 — `docs/DECISIONS.md` 2026-11-05) — `viewed`(최근 열람순)는
   개인별 열람 기록(BE `post_views` 테이블) 기준. 한 번도 안 연 글은 항상 맨 뒤. 기록은 상세 화면이 뜰 때만 남고
   카드 hover로는 바뀌지 않는다(`docs/POST.md` "조회 1회의 뜻")
-- `search`: 값이 있을 때만 쿼리에 붙는다(`bookmark-folder.api.ts`의 `fetchBookmarkFolderPostList`)
+- `search`: 값이 있을 때만 쿼리에 붙는다(`bookmark-folder.api.ts`의 `fetchBookmarkFolderPosts`)
 - 폴더 고정·해제(`PUT`/`DELETE …/pin`)는 "뒤집기"가 아니라 "그 상태로 만들기"라 멱등이다(BE #127,
   `docs/DECISIONS.md` 2026-10-13 좋아요·북마크 결정과 같은 형태). 고정해도 폴더의 `updatedAt`은 바뀌지 않는다
 - 폴더 소속 관련 3개 엔드포인트(추가/제거/전체해제)와 북마크 저장·해제(`PUT`/`DELETE`)는 모두
@@ -252,7 +252,7 @@ JSX만, 호스트는 아래 "시트는 카드 밖 호스트가 그린다(2026-11
   2026-11-10에 다시 실행해 보지는 않았다).
 - **hover 프리페치**: 전에는 모달이 열려야(`enabled: open`) `GET /bookmark/folders`를 시작해,
   작게 뜬 모달이 목록이 들어오며 늘어났다. 지금은 아이콘의 `onMouseEnter`·`onFocus`에서
-  `prefetchBookmarkFolderList`(`bookmark-folder.queries.ts`, `useBookmarkFolderListQuery`와 같은
+  `prefetchBookmarkFolders`(`bookmark-folder.queries.ts`, `useBookmarkFoldersQuery`와 같은
   키·queryFn)를 부른다. 비로그인이면 401이 `clearAll` + 로그인 화면 이동(`client.ts`)으로 이어지므로
   로그인 상태에서만 부른다. staleTime(3분) 안에서는 재요청하지 않는다. 미리 받기가 실패해도 창이 닫혀 있으면
   토스트를 띄우지 않고, 창이 열릴 때 목록 자리 골격부터 다시 요청해 그때 실패하면 토스트를 띄운다(2026-11-03
@@ -561,7 +561,7 @@ Shneiderman(1994)](https://dl.acm.org/doi/10.1145/174630.174632)의 split menu
 (`FolderSidebar`·`MobileFolderList`)은 페이지 방문 내내 떠 있어 "다시 열기" 같은 세션
 경계가 아예 없다 — 그 화면에서까지 순서를 얼리면 폴더에 저장해도 새로고침 전까지
 반영되지 않는 버그가 된다(2026-09-21, §10). 그래서 이 두 화면은 스냅샷 없이 매 렌더
-최신 `folderList`로 다시 계산한다. 모달의 스냅샷 로직은
+최신 `folders`로 다시 계산한다. 모달의 스냅샷 로직은
 `entities/bookmark/folder/hooks/useRecentBookmarkFolders.ts`가, 선정 로직(노출 조건
 포함)은 `entities/bookmark/folder/utils/bookmark-folder.util.ts`의 `pickRecentFolders`가
 공통으로 담당한다 — 상시 화면은 이 `pickRecentFolders`를 직접 호출해 스냅샷 단계를
@@ -1087,7 +1087,7 @@ _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오�
 ### 폴더 글 목록 조회가 실패했을 때(2026-11-03, #491)
 
 - **첫 페이지 실패**: 빈 상태("아직 북마크가 없어요.") 대신 피드와 같은 오류 문구(`ErrorState` +
-  `TEXTS.messages.error.fetchPosts`)를 보여준다. 목록 쿼리(`useBookmarkFolderPostListInfiniteQuery`)가 suspense가 아니라
+  `TEXTS.messages.error.fetchPosts`)를 보여준다. 목록 쿼리(`useBookmarkFolderPostsInfiniteQuery`)가 suspense가 아니라
   실패해도 에러 경계로 가지 않고 `data`만 비어, 전에는 `posts.length === 0` 빈 상태로 떨어졌다 — 전역 에러 토스트가
   사라지면 북마크가 하나도 없는 것처럼 보였다. 판정은 `useBookmarkPostList.ts`의 `isFirstPageFailed`(실패했고 데이터가
   없음), 분기는 `BookmarkPostList.tsx`의 빈 상태 분기 바로 앞이다. 피드처럼 다시 시도 버튼은 두지 않는다 — 창
@@ -1098,7 +1098,7 @@ _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오�
   받는다. 스피너 조건이 `isLoading`(받는 중이면서 데이터 없음)이라 멈춘 동안은 거짓이어서 "아직 북마크가 없어요."로
   떨어졌다 — 지금은 `isPending`(데이터 없음)을 쓴다(`useBookmarkPostList.ts`, 2026-11-03 #491 후속).
 - **사이드바 폴더 행 hover 미리 받기 실패**: 토스트 없이 실패한 쿼리를 지우고, 폴더를 열 때 새로 요청한다
-  (`prefetchBookmarkFolderPostList` → `prefetchInfiniteQueryQuietly`, 상세 카드 hover와 같은 방식 — 폴더 글은 열기
+  (`prefetchBookmarkFolderPosts` → `prefetchInfiniteQueryQuietly`, 상세 카드 hover와 같은 방식 — 폴더 글은 열기
   전에 지켜보는 구독자가 없어 이것만으로 조용하다). 전에는 행을 지날 때마다 같은 실패 토스트가 쌓였다.
 - 검증: `useBookmarkPostList.test.tsx`(다음 페이지 실패 뒤 재요청 없음·다시 시도·재조회 대기·첫 페이지 실패 판정·
   오프라인), `bookmark-folder.queries.test.ts` "북마크 hover 미리 받기"(폴더 목록·폴더 글 hover가 실패해도 토스트 0장·
@@ -1448,7 +1448,7 @@ RootLayout 호스트가 어느 글의 창을 그릴지 담는 Zustand 스토어�
 보여주게 된다. 이전엔 별도 상수(`MIN_BOOKMARK_FOLDER_COUNT_TO_SHOW_RECENT = 6`)로 이
 경우를 가렸는데, 그 "6"이라는 값 자체가 코드 주석 한 줄이 유일한 근거였고
 `docs/DECISIONS.md`에도 비교·확정한 항목이 없어 **출처 미상**이었다. 지금은 그 상수를
-없애고 `folderList.length === RECENT_BOOKMARK_FOLDER_COUNT`일 때만 예외로 숨긴다 —
+없애고 `folders.length === RECENT_BOOKMARK_FOLDER_COUNT`일 때만 예외로 숨긴다 —
 NN/g [The Same Link Twice on the Same Page](https://www.nngroup.com/articles/duplicate-links/)의
 _"사용자는 두 항목이 중복이라는 걸 모르기 때문에 결국 둘 다 훑어보게 되고, 분석량이
 사실상 두 배가 된다"_(번역)는 근거를 따른다. 폴더가 4개 이상이면 본 목록이 최근
@@ -1616,7 +1616,7 @@ src/
 │       └── folder/
 │           ├── api/
 │           │   ├── bookmark-folder.api.ts     # 폴더 CRUD + 고정·해제 + 소속 추가/제거/전체해제 + 폴더별 게시글 API
-│           │   ├── bookmark-folder.queries.ts # useBookmarkFolderListQuery, mutations (낙관적
+│           │   ├── bookmark-folder.queries.ts # useBookmarkFoldersQuery, mutations (낙관적
 │           │   │                             # 갱신 공용 헬퍼 포함). 고정·해제는
 │           │   │                             # useSetBookmarkFolderPinMutation(:310, §5)
 │           │   └── bookmark-folder.keys.ts    # §6 쿼리 키 + cross-invalidation
@@ -2086,7 +2086,7 @@ e2e 164개(`CI=1`, 재시도 0), `pnpm type-check`·`pnpm lint`·`pnpm check:dep
 재방문 시엔 stale 캐시로 곧장 확정돼버려 뒤이은 refetch 결과가 반영되지 않았다.
 
 수정: 스냅샷 대상을 **폴더 id 목록만**으로 좁히고(순서는 고정, `bookmarkCount` 등
-값은 매 렌더 최신 `folderList`에서 재조회 — §6 상태 모델의 "id 목록만 스냅샷" 서술이
+값은 매 렌더 최신 `folders`에서 재조회 — §6 상태 모델의 "id 목록만 스냅샷" 서술이
 이 결과다), 스냅샷 시점을 `isFetching`이 꺼지는 순간(재검증 완료 후)으로 옮겼다.
 더불어 `useDeletePostMutation`에만 없던 낙관적 폴더 카운트 감소를 다른 북마크 변경
 mutation과 동일한 패턴으로 추가해, invalidate 응답을 기다리는 동안의 순간적인 stale
@@ -2226,7 +2226,7 @@ URLSearchParams 인스턴스를 `.set()`/`.delete()`로 직접 고쳐 썼다. �
 지점은 **전체 폴더가 정확히 3개**일 때뿐이었다(4개부터는 본 목록이 항상 더 많아
 완전 일치가 구조적으로 불가능). 이 완전 일치 케이스는 NN/g의 중복 콘텐츠 연구로
 직접 뒷받침된다(§7 인용 참고) — 그래서 별도 "최소 전체 폴더 수" 상수를 두는 대신,
-`pickRecentFolders`에 `folderList.length === RECENT_BOOKMARK_FOLDER_COUNT`일 때만
+`pickRecentFolders`에 `folders.length === RECENT_BOOKMARK_FOLDER_COUNT`일 때만
 숨기는 조건 하나로 대체했다. 이제 "저장 이력 3개 이상"이면서 "폴더 총수가 3이
 아닌" 경우 상단 구획이 뜬다 — 이전보다 훨씬 이른 폴더 개수(4개)에서부터 노출된다.
 

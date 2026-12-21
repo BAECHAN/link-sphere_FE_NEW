@@ -7,9 +7,9 @@ import { wrapResponse } from './mocks/wrap-response';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList, mockPostDetail } from './mocks/post.mock';
+import { mockPosts, mockPostDetail } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
-import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { mockPost, mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
@@ -26,10 +26,10 @@ test.describe('로그인 상태 — 북마크 폴더 모달 열림·닫힘', () 
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
     await mockComments(page, []);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
   });
 
   test('열린 직후 바깥 클릭으로는 닫히지 않는다 — <Dialog open={false}>로 미리 마운트된 모달에서도 가드가 열린 시점부터 잰다', async ({
@@ -195,7 +195,7 @@ test.describe('로그인 상태 — 좁은 화면의 폴더 저장 토스트', (
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
       (route) =>
@@ -287,8 +287,8 @@ test.describe('로그인 상태 — 북마크 저장 한도 안내', () => {
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
-    await mockBookmarkFolderList(page);
+    await mockPosts(page);
+    await mockBookmarkFolders(page);
     await mockBookmarkFolderPosts(page);
   });
 
@@ -417,7 +417,7 @@ test.describe('로그인 상태 — 폴더 이름 검색', () => {
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     // 행 글자는 이름과 개수가 이어 붙어("폴더 1" + "1") 숫자로 끝나는 이름은 서로 겹친다 - 글자만 쓴 이름을 둔다
     const names = ['개발', '디자인', '읽을거리', '여행 계획', '요리', '음악'];
     const folders = [...names, ...names.map((name) => `${name} 모음`)].map((name, index) => ({

@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { usePrefetchPostList } from '@/entities/post/api/post.queries';
+import { usePrefetchPosts } from '@/entities/post/api/post.queries';
 import { parseSearchQuery } from '@/widgets/post/post-list/utils/search-parser';
 import { toPostListPayload } from '@/widgets/post/post-list/utils/post-list-payload';
 import { useHideBotsStore } from '@/shared/store/hideBots.store';
@@ -16,7 +16,7 @@ export function usePostFeedPrefetch() {
   const [searchParams] = useSearchParams();
   const hideBots = useHideBotsStore((state) => state.hideBots);
 
-  usePrefetchPostList(
+  usePrefetchPosts(
     toPostListPayload(
       parseSearchQuery(searchParams.get('q') || ''),
       searchParams.get('filter') || undefined,

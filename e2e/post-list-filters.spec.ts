@@ -4,7 +4,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
+import { mockPosts } from './mocks/post.mock';
 import { TEXTS } from '@/shared/config/texts';
 import { STORAGE_KEYS } from '@/shared/config/storage-keys';
 
@@ -39,7 +39,7 @@ test.describe('검색 필터 cross-layer — URL·localStorage·API 파라미터
   test.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   test('봇 글 숨기기 스위치는 URL을 건드리지 않고 API 파라미터만 바꾼다', async ({ page }) => {
@@ -77,7 +77,7 @@ authTest.describe('검색 필터 cross-layer — 범위 칩(로그인 상태)', 
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   authTest('기본 상태엔 filter가 없고, 범위 칩을 켜면 그 값만 실린다', async ({ page }) => {

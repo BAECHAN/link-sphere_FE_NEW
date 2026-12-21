@@ -3,14 +3,14 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostDetail, mockPostList } from './mocks/post.mock';
+import { mockPostDetail, mockPosts } from './mocks/post.mock';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 
 // 터치 기기에는 hover가 없지만 탭하면 브라우저가 mouseenter를 함께 보내 카드의 미리 받기가 돈다. 그래서 댓글이 0개인
-// 글(목록 픽스처가 0개다)은 탭해도 데스크톱처럼 빈 목록이 심겨, 상세가 댓글 응답을 기다리지 않는다(seedEmptyCommentList).
+// 글(목록 픽스처가 0개다)은 탭해도 데스크톱처럼 빈 목록이 심겨, 상세가 댓글 응답을 기다리지 않는다(seedEmptyComments).
 test('댓글이 0개인 글을 탭하면 댓글 응답을 기다리지 않고 상세를 그린 뒤 한 번 다시 받는다', async ({
   page,
 }) => {
@@ -18,7 +18,7 @@ test('댓글이 0개인 글을 탭하면 댓글 응답을 기다리지 않고 �
   await mockAuthRefresh(page);
   await mockAccountQuery(page);
   await mockCategoryOptions(page);
-  await mockPostList(page);
+  await mockPosts(page);
   await mockPostDetail(page);
 
   let commentRequests = 0;

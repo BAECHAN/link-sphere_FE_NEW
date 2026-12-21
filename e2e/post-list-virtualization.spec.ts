@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostListPaged } from './mocks/post.mock';
+import { mockPostsPaged } from './mocks/post.mock';
 
 // 초기 자동 로드(약 30개, 뷰포트에 걸치는 행 + overscan + PREFETCH_ROW_LOOKAHEAD를 넘기려면
 // 여러 페이지가 이어서 당겨진다 - usePostList.ts 참고)보다 훨씬 커야 "무한스크롤이 돌긴
@@ -36,7 +36,7 @@ test.describe('피드 가상 스크롤 — DOM 절감 증명', () => {
   test.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostListPaged(page, { total: TOTAL_POSTS });
+    await mockPostsPaged(page, { total: TOTAL_POSTS });
   });
 
   test('많이 스크롤해도 렌더된 카드·DOM 노드가 일정 범위로 유지되고, 위/아래 행이 서로 교체된다', async ({

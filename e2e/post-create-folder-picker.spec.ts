@@ -3,8 +3,8 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
-import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
+import { mockPosts } from './mocks/post.mock';
+import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 import { ENDPOINTS } from './mocks/endpoints';
@@ -25,8 +25,8 @@ test.describe('등록 폼 — 북마크 폴더 선택 모달 뒤로가기', () =
     // /post/submit은 ProtectedLayout — 인증 판정에 필수
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
-    await mockBookmarkFolderList(page);
+    await mockPosts(page);
+    await mockBookmarkFolders(page);
   });
 
   test('모달이 열린 채 뒤로가기를 누르면 모달만 닫히고, 입력·선택은 그대로다', async ({ page }) => {

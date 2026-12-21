@@ -8,7 +8,7 @@ import {
   mockAccountUpdateConflict,
 } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
+import { mockPosts } from './mocks/post.mock';
 import { isApiPath } from './mocks/route-match';
 import { ENDPOINTS } from './mocks/endpoints';
 import { TEXTS } from '@/shared/config/texts';
@@ -22,7 +22,7 @@ test.describe('프로필 수정(계정 설정 화면 섹션) 실패 경로', () 
     await mockAccountQuery(page);
     await mockNicknameAvailability(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   // 닉네임 변경 → 저장까지의 공통 준비 단계. 500ms 디바운스가 끝나고 중복 검사 응답이

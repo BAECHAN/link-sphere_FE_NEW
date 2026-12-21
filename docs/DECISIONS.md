@@ -6,6 +6,50 @@
 
 ---
 
+## 2026-12-21 — 배열·목록 함수 이름: `List` 접미사를 버리고 복수형으로 되돌린다
+
+`docs/FE-ARCHITECTURE.md` §18의 `<entity>List` 규칙을 뒤집은 기록이다. 그 규칙은 2026-09-08 각주로 생겼고, 아래
+"2026-09-09 — 엔티티 파일명 접두사" 항목의 결정 5가 폴더에 적용했고, 2026-12-20 #803이 글·댓글로 넓혔다. 바꾼 이름의 표는
+[계획](./plans/2026-12-21-plural-naming.md), 지금 규칙은 §18 "배열 이름 각주"가 정본이다.
+
+**배경**
+
+- 서버 응답 필드는 `folders`인데 받는 변수는 `folderList`였다. 조회 함수도 `fetchPostList`처럼 `List`가 붙어 한 화면의 코드에
+  두 방식이 섞였다.
+- #803으로 글·댓글까지 `List`로 맞춘 다음 날, 풀스택 예제와 공식 문서가 어떻게 쓰는지 조사했다(아래 근거).
+
+**결정** (사용자 결정, 2026-12-21 대화와 질문 카드. Claude 추천은 "값만 복수형, 함수는 `List` 유지"였고 채택되지 않았다)
+
+| 항목                        | 고른 것                                                    | 버린 것                                                                                                     |
+| --------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 배열 값                     | 복수형(`folders`, `posts`, `comments`)                     | `<entity>List` 유지 — 서버 필드, 이미 복수형인 백엔드 변수와 계속 다르다                                    |
+| 목록을 가져오는 함수·훅     | 복수형(`fetchPosts`, `useBookmarkFoldersQuery`)            | 함수만 `List` 유지(Claude 추천) — 값과 함수가 다른 방식이 되어 "통일이 안 된다"는 문제가 남는다             |
+| 테스트의 가짜 목록 함수     | 복수형(`mockPosts`)                                        | 그대로 두기 — 이미 복수형인 `mockComments`와 섞인 채 남는다                                                 |
+| 화면 부품·응답 타입·캐시 키 | 그대로(`PostList`, `PostListResponse`, `postKeys.lists()`) | 함께 바꾸기 — 화면의 "목록"은 배열이 아니라 화면 요소이고, 타입은 백엔드 스키마 이름과 묶여 있다(따로 계획) |
+
+**근거** (2026-12-21에 저장소를 내려받아 `git grep`으로 셌다)
+
+- [vercel/commerce](https://github.com/vercel/commerce)·[vercel/next-learn](https://github.com/vercel/next-learn): 배열 값은
+  `products`·`invoices`, 함수는 `getProduct`/`getProducts`다. commerce의 ts·tsx 145개에 `…List` 함수·변수는 0개이고 화면 부품만
+  `FilterList`·`CollectionList`다.
+- [React "Reusing Logic with Custom Hooks"](https://react.dev/learn/reusing-logic-with-custom-hooks): 훅 이름 규칙은 `use` + 대문자뿐이고,
+  예시는 `useData`로 받은 값을 `cities`라 부른다.
+- [TanStack/query](https://github.com/TanStack/query) 문서·예제: 훅은 `useTodos`·`useItems`이고 `use…List`는 0개다. 조회 함수는
+  `fetchPosts`(19곳)·`getPosts`(17곳)가 많지만 `fetchTodoList`(16곳)도 있다. `List`가 틀린 이름은 아니고 이 저장소가 복수형을 고른 것이다.
+- [.NET 설계 지침 "Names of Type Members"](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/names-of-type-members):
+  컬렉션 속성은 `List`·`Collection`을 붙인 단수형 대신 복수형으로 이름 짓게 한다.
+
+**대가**
+
+- 하나짜리와 여러 개짜리가 `s` 한 글자로 갈린다(`folder` / `folders`).
+- 서버 필드와 변수가 같은 이름이 된다(`const folders = data.folders`). 의도한 것이다.
+- #803 다음 날 같은 이름을 다시 바꿨다.
+
+**다시 볼 조건**: `s` 한 글자 차이로 값을 잘못 쓴 버그가 실제로 나오면 다시 본다.
+
+**상태**: 적용 완료(#812). 백엔드도 같은 계획의 BE #308(2026-12-21 병합)에서 여러 개짜리 함수의 `List`·`Map` 접미사를 복수형으로
+되돌렸다. 정본은 [BE `docs/BE-ARCHITECTURE.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/BE-ARCHITECTURE.md) §3 "함수 이름"이다.
+
 ## 2026-12-21 — 확인 창은 문장마다 줄을 바꾼다 (여러 문장 문구의 예외)
 
 아래 "여러 문장 문구는 넘칠 때만 문장 앞에서 줄을 바꾼다"가 약속한 대로, 실제 부품 미리보기를 보고 자리마다 정한 결과 가운데

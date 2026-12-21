@@ -12,7 +12,7 @@ import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
 
 // 관심 분야 목록은 이 테스트가 보는 URL·제목 칸과 무관하다(UpdatePostForm.test.tsx와 같은 이유)
 vi.mock('@/entities/category/hooks/useCategoryOptions', () => ({
-  useCategoryOptions: () => ({ categoryOptionList: [] }),
+  useCategoryOptions: () => ({ categoryOptions: [] }),
 }));
 
 const { movedToTitle, urlOnly } = TEXTS.post.form.sharedText;

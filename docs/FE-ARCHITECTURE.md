@@ -738,7 +738,7 @@ hook에서 직접 mutation을 써도 된다(아래 "뮤테이션 예외" 참고)
 // 관리·로컬 필터 병합·가상 스크롤 기반 다음 페이지 prefetch까지 포함해 이 예시보다 훨씬 복잡하다.
 export function useExampleWidget(filter: EntityFilter) {
   const { data, isFetchingNextPage, hasNextPage, fetchNextPage } =
-    useSuspenseFetchEntityListQuery(filter);
+    useSuspenseFetchEntitiesQuery(filter);
 
   const items = data?.pages.flatMap((page) => page.content) ?? [];
 
@@ -1620,7 +1620,7 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
 | 컴포넌트 파일                 | PascalCase.tsx                                                                                                                                                                                                                                                                                                                                                                                               | `CreatePostForm.tsx`                             |
 | Feature 훅                    | `use<FeatureName>.ts`                                                                                                                                                                                                                                                                                                                                                                                        | `useCreatePost.ts`                               |
 | Mutation 훅                   | `use<Action><Entity>Mutation`                                                                                                                                                                                                                                                                                                                                                                                | `useCreatePostMutation`                          |
-| Query 훅                      | `useFetch<Entity>Query` (표준). 기존 코드엔 `use<Entity>ListQuery`(`useBookmarkFolderListQuery`), `useSuspense<Entity>ListQuery`(`useSuspenseCommentListQuery`), `use<Entity>InfiniteQuery`(`useBookmarkFolderPostListInfiniteQuery`)도 있다 — 새로 만들 땐 표준형을 쓴다                                                                                                                                    | `useFetchPostDetailQuery`                        |
+| Query 훅                      | `useFetch<Entity>Query` (표준). 기존 코드엔 `use<Entities>Query`(`useBookmarkFoldersQuery`), `useSuspense<Entities>Query`(`useSuspenseCommentsQuery`), `use<Entities>InfiniteQuery`(`useBookmarkFolderPostsInfiniteQuery`)도 있다 — 새로 만들 땐 표준형을 쓴다                                                                                                                                               | `useFetchPostDetailQuery`                        |
 | 미리 받기(prefetch)           | 렌더 중에 요청을 시작만 하는 훅(`usePrefetchQuery`·`usePrefetchInfiniteQuery`)은 `usePrefetch<Entity>`, hover 등 이벤트에서 `queryClient`를 인자로 받아 부르는 함수는 `prefetch<Entity>` — 둘 다 같은 `.queries.ts`에 둔다                                                                                                                                                                                   | `usePrefetchPostDetail`, `prefetchPostDetail`    |
 | 쿼리 키 객체                  | `<entity>Keys`                                                                                                                                                                                                                                                                                                                                                                                               | `postKeys`                                       |
 | Invalidate 헬퍼               | `<entity>InvalidateQueries`                                                                                                                                                                                                                                                                                                                                                                                  | `postInvalidateQueries`                          |
@@ -1632,17 +1632,22 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
 | 응답 타입 파일 (Layer 0)      | `<entity>.dto.ts` — BE 생성 타입 alias                                                                                                                                                                                                                                                                                                                                                                       | `post.dto.ts`                                    |
 | TS 타입                       | 스키마와 동일 (PascalCase)                                                                                                                                                                                                                                                                                                                                                                                   | `Post`, `CreatePost`                             |
 | `config/` 파일                | `<entity>.const.ts`(그 밖의 값), `<entity>.contract.ts`(BE와 같아야 하는 입력 제약 값, §9) — `api/`·`model/`·`utils/`와 같은 `<entity>.<역할>.ts` 규칙(`const.ts` 단독 금지, `shared/config/const.ts`처럼 도메인이 없는 전역 설정은 예외). `<entity>`는 **엔티티명**이지 디렉터리 세그먼트명이 아니다 — 그룹 폴더(`entities/bookmark/folder/`) 아래에서도 파일 접두사는 엔티티명(`bookmark-folder`)을 따른다 | `bookmark-folder.const.ts`, `post.const.ts`      |
-| `<Entity>[]` 배열 변수/반환값 | `<entity>List` — 지역변수·훅 반환 필드·구조분해값이 실제로 배열일 때. 아래 각주의 예외 2가지는 대상 아님                                                                                                                                                                                                                                                                                                     | `folderList`                                     |
+| `<Entity>[]` 배열 변수/반환값 | 복수형(`<entities>`) — 지역변수·인자·훅 반환 필드·구조분해값이 실제로 배열일 때. 그 목록을 가져오는 함수·훅도 복수형이다(`fetch<Entities>`). `List`가 남는 곳은 아래 각주                                                                                                                                                                                                                                    | `folders`, `posts`, `recentFolders`              |
 | 창·오버레이 식별자            | 창 자체(컴포넌트·훅·스토어·타입·경로·히스토리 키)는 `Dialog`, 뒤를 조작 불가로 만드는 성질은 `modal`, alert/confirm 확인창은 `AlertDialog`, 작업을 끊지 않는 안내는 `Alert`(`FormAlert`). 식별자에만 적용하고 한국어 산문의 "모달"은 허용 — 아래 각주                                                                                                                                                        | `LoginDialog`, `modal={false}`, `useAlertDialog` |
 | 작은 라벨·칩 식별자           | 누를 수 없으면 `Badge`, 누를 수 있으면 `*Chip`(상태를 켜고 끄면 `FilterChip`, 동작을 실행하면 `ActionChip`). `Tag`는 컴포넌트 이름으로 쓰지 않는다 — 아래 각주                                                                                                                                                                                                                                               | `Badge`, `FilterChip`, `ActionChip`              |
 
-**`<entity>List` 각주** (2026-09-08) — "단수/복수"가 아니라 "배열인가 아닌가"로
-가른다. BE 응답 계약과 매핑된 이름(`BookmarkFolderListResponse`, `useBookmarkFolderListQuery`,
-`fetchBookmarkFolderList`, `<entity>Keys.list` 등 — `bookmark-folder.dto.ts`의
-`BookmarkFolderListResponse`가 BE `FolderListResponse` 스키마를 가리키는 alias 참고)과, 배열이 아니라 동작·응답 객체·불리언이라
-복수형이 그 자체로 맞는 이름(`BookmarkFoldersResponse`,
-`useBookmarkFolders`, `wasInFolders`, `clearBookmarkFolders`, `postFolders`
-엔드포인트 등)은 이 규칙 대상이 아니다 — 그대로 복수형을 쓴다.
+**배열 이름 각주** (2026-12-21, 2026-09-08의 `<entity>List` 규칙을 뒤집음) — 배열 값과 그 목록을 서버에서 가져오는 함수·훅은
+복수형으로 쓴다(`folders`, `fetchPosts`, `useBookmarkFoldersQuery`, 테스트의 `mockPosts`). `<Entities>`는 엔티티 이름의
+복수형이다(`Post` → `Posts`). 서버 응답 필드와 같은 이름이 되는 것(`const folders = data.folders`)은 의도한 것이다.
+`List`는 배열이 아닌 것에만 남는다.
+
+- 화면 부품과 그 훅: `PostList`, `CommentList`, `usePostList`
+- 응답·요청 타입과 그 객체: `PostListResponse`, `mockPostListResponse`, `previousFolderList`(`bookmark-folder.dto.ts`의
+  `BookmarkFolderListResponse`는 BE `FolderListResponse` 스키마를 가리키는 alias다)
+- 캐시 키: `<entity>Keys.list`, `postKeys.lists()`
+- 화면 상태와 문구 키: `isFolderListFailed`, `backToList`
+
+고른 이유와 버린 안은 `docs/DECISIONS.md` 2026-12-21 "배열·목록 함수 이름" 항목에 있다.
 
 **`Dialog`·`modal`·`AlertDialog` 각주** (2026-09-30, `Alert` 계열 이름은 2026-11-06 정정) — 세 단어는 동의어가 아니라 층위가 다르다.
 Radix `Dialog` 기반 창을 코드에서 `*Modal`·`*Dialog`로 섞어 부르던 것을 이 기준으로

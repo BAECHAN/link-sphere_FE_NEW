@@ -53,7 +53,7 @@ test.describe('북마크 페이지 — 창을 연 카드가 목록에서 빠진 
   test('다음 카드의 북마크 버튼으로 가서 바로 이어서 정리할 수 있다', async ({ page }) => {
     await mockRemoveFromFolderScene(page, {
       fail: false,
-      postList: [removeScenePost, secondPost, thirdPost],
+      posts: [removeScenePost, secondPost, thirdPost],
     });
     await page.goto(`/bookmark?folder=${removeSceneFolder.id}`);
 
@@ -72,7 +72,7 @@ test.describe('북마크 페이지 — 창을 연 카드가 목록에서 빠진 
   test('마지막 카드였으면 이전 카드의 북마크 버튼으로 간다', async ({ page }) => {
     await mockRemoveFromFolderScene(page, {
       fail: false,
-      postList: [secondPost, thirdPost, removeScenePost],
+      posts: [secondPost, thirdPost, removeScenePost],
     });
     await page.goto(`/bookmark?folder=${removeSceneFolder.id}`);
 
@@ -107,7 +107,7 @@ test.describe('북마크 페이지 — 창을 연 카드가 목록에서 빠진 
   test('빼기가 실패해 카드가 돌아왔으면 그 카드의 북마크 버튼으로 간다', async ({ page }) => {
     await mockRemoveFromFolderScene(page, {
       fail: true,
-      postList: [removeScenePost, secondPost, thirdPost],
+      posts: [removeScenePost, secondPost, thirdPost],
     });
     await page.goto(`/bookmark?folder=${removeSceneFolder.id}`);
 

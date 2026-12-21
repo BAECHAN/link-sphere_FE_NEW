@@ -4,7 +4,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList, mockPostDetail, mockDeletePost } from './mocks/post.mock';
+import { mockPosts, mockPostDetail, mockDeletePost } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
@@ -25,7 +25,7 @@ authTest.describe('확인창(Confirm) — 바깥 클릭으로 닫히지 않는�
     // isOwner 판정에 필수 — account.id === mockPost.author.id라 소유자로 간주된다
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
     await mockComments(page, []);
     await mockDeletePost(page);
@@ -64,7 +64,7 @@ baseTest.describe('로그인 모달 — 입력이 있을 때만 바깥 클릭으
   baseTest.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   async function openLoginDialog(page: import('@playwright/test').Page) {

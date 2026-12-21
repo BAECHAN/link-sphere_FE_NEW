@@ -2,7 +2,7 @@ import { KeyboardEvent, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
-import { prefetchBookmarkFolderPostList } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
+import { prefetchBookmarkFolderPosts } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import {
   BookmarkFolder,
   BookmarkFolderKey,
@@ -18,9 +18,9 @@ import { useScrollToCreatedFolder } from '@/entities/bookmark/folder/hooks/useSc
 /** FolderSidebar(데스크탑 사이드바) 루트 */
 export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => {
   const {
-    folderList,
+    folders,
     uncategorizedCount,
-    recentFolderList,
+    recentFolders,
     isPending,
     isFolderListFailed,
     retryFolderList,
@@ -29,18 +29,18 @@ export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => 
   const folderListRef = useRef<HTMLDivElement>(null);
   // 폴더 이름 검색 — "내 폴더" 목록만 거른다. 전체·미분류·최근 구획은 그대로다(2026-12-07 사용자 선택,
   // docs/BOOKMARK.md §5 "폴더 이름 검색")
-  const folderSearch = useFolderNameSearch(folderList);
-  const visibleFolderList = folderSearch.filteredFolderList;
+  const folderSearch = useFolderNameSearch(folders);
+  const visibleFolders = folderSearch.filteredFolders;
 
   // 그려진 행(걸러진 목록)의 순서를 넘긴다 — 컨테이너의 직계 자식이 곧 이 행들이다
-  const visibleFolderIds = visibleFolderList?.map((folder) => folder.id) ?? [];
+  const visibleFolderIds = visibleFolders?.map((folder) => folder.id) ?? [];
 
   useFollowFocusOnReorder(folderListRef, visibleFolderIds);
   const scrollToCreatedFolder = useScrollToCreatedFolder(folderListRef, visibleFolderIds);
-  const hasNoSearchResult = folderSearch.isSearching && visibleFolderList?.length === 0;
+  const hasNoSearchResult = folderSearch.isSearching && visibleFolders?.length === 0;
 
   const prefetchFolder = (folderKey: BookmarkFolderKey) => {
-    prefetchBookmarkFolderPostList(queryClient, folderKey, sort, search);
+    prefetchBookmarkFolderPosts(queryClient, folderKey, sort, search);
   };
 
   // 새 폴더는 목록 맨 끝에 생긴다 — 검색을 풀고 그 줄까지 내려가며, 만들었다고 알린다(docs/BOOKMARK.md §5)
@@ -51,9 +51,9 @@ export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => 
   };
 
   return {
-    folderList: visibleFolderList,
+    folders: visibleFolders,
     // "내 폴더" 라벨은 걸러진 결과가 없어도 남는다 — 검색칸이 그 아래에 있다
-    hasFolders: (folderList?.length ?? 0) > 0,
+    hasFolders: (folders?.length ?? 0) > 0,
     folderListRef,
     searchQuery: folderSearch.query,
     setSearchQuery: folderSearch.setQuery,
@@ -61,7 +61,7 @@ export const useFolderSidebar = (sort?: BookmarkFolderSort, search?: string) => 
     showSearch: folderSearch.showSearch,
     hasNoSearchResult,
     uncategorizedCount,
-    recentFolderList,
+    recentFolders,
     isPending,
     isFolderListFailed,
     retryFolderList,
