@@ -1,4 +1,7 @@
 ### 2026-12-21 (BE)
+- 보안 강화를 위해 배포 설정 및 CI/CD 워크플로에서 Firebase 서비스 계정 키를 제거하고 보안 환경 설정을 최적화함 ([#311](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/311))
+
+### 2026-12-21 (BE)
 - 코드 가독성 향상을 위해 불분명한 변수명을 명확하게 수정하고, 핵심 로직의 의미를 기술 문서에 명시하여 유지보수성 개선 ([#310](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/310))
 
 ### 2026-12-21 (FE)
