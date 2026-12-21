@@ -1,4 +1,7 @@
 ### 2026-12-21 (FE)
+- 배지(Badge) 컴포넌트의 variant="destructive" 옵션 제거를 통해 UI 디자인 시스템을 최적화함 ([#815](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/815))
+
+### 2026-12-21 (FE)
 - 토스트 컴포넌트 텍스트 레이아웃 개선: 짧은 두 문장 구성 시 한 줄로 표시되도록 스타일 최적화 ([#814](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/814))
 
 ### 2026-12-21 (BE)
