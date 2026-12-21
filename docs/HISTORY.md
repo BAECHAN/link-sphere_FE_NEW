@@ -1,4 +1,7 @@
 ### 2026-12-21 (FE)
+- 알림 기반의 "새 댓글 N개 보기" UI 기능을 추가하여 댓글 가시성 및 사용자 편의성 개선 ([#836](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/836))
+
+### 2026-12-21 (FE)
 - 설계 결정 색인(ADR) 내 개수 표시 로직 제거 및 문서화 최적화 ([#837](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/837))
 
 ### 2026-12-21 (FE)
