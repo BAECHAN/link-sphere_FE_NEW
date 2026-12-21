@@ -38,6 +38,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@baechan/ui/atoms/avatar';
 
 <Canvas of={AvatarStories.Fallback} />
 
+### 글자를 늦게 띄우기
+
+`AvatarFallback`에 `delayMs`를 주면 그 시간이 지난 뒤에 글자가 나와요. 그 전에 사진이 오면 글자는 나오지 않아요. 아래는 둘 다 사진을 받지 못한 모습이에요.
+
+<Canvas of={AvatarStories.FallbackDelay} />
+
 ### 크기
 
 기본은 32px이에요. `Avatar`의 `className`에 `size-12`처럼 적어 바꿔요.

@@ -1,13 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { GlobalAlertDialogs } from '@baechan/ui/elements/dialog/alert-dialog/GlobalAlertDialogs';
-import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
+import {
+  useAlertDialog,
+  useAlertDialogStore,
+} from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { Button } from '@baechan/ui/atoms/button';
 
 const meta = {
   title: 'Shared/UI/Elements/Dialog/AlertDialog/GlobalAlertDialogs',
   component: GlobalAlertDialogs,
   tags: ['ready'],
+  // 창 목록은 페이지에 하나인 저장소에 있다 - 앞 스토리에서 연 창이 다음 스토리에 남지 않게 비운다
+  beforeEach: () => {
+    useAlertDialogStore.setState({ dialogs: [] });
+  },
 } satisfies Meta<typeof GlobalAlertDialogs>;
 
 /* eslint-disable import/no-default-export */
@@ -134,4 +142,41 @@ function MultipleAlertDialogsDemo() {
 
 export const MultipleAlertDialogs: Story = {
   render: () => <MultipleAlertDialogsDemo />,
+};
+
+function DismissOnScreenChangeDemo() {
+  const { openConfirm } = useAlertDialog();
+  const [screen, setScreen] = useState('글 목록');
+
+  const openThenLeave = () => {
+    openConfirm({
+      title: '글을 삭제할까요?',
+      message: '2초 뒤에 화면이 바뀌면 이 창도 닫혀요.',
+      confirmText: '삭제',
+    });
+    // 뒤로 가기 대신 2초 뒤에 화면을 바꾼다
+    setTimeout(() => setScreen(screen === '글 목록' ? '글 상세' : '글 목록'), 2000);
+  };
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <GlobalAlertDialogs dismissKey={screen} />
+      <p>지금 화면: {screen}</p>
+      <Button variant="outline" onClick={openThenLeave}>
+        창을 열고 2초 뒤에 화면 바꾸기
+      </Button>
+    </div>
+  );
+}
+
+export const DismissOnScreenChange: Story = {
+  render: () => <DismissOnScreenChangeDemo />,
+  play: async ({ canvas, userEvent }) => {
+    const body = within(document.body);
+
+    await userEvent.click(canvas.getByRole('button', { name: /화면 바꾸기/ }));
+    await expect(await body.findByRole('alertdialog')).toBeInTheDocument();
+    await waitFor(() => expect(body.queryByRole('alertdialog')).toBeNull(), { timeout: 4000 });
+    await expect(canvas.getByText('지금 화면: 글 상세')).toBeInTheDocument();
+  },
 };

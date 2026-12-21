@@ -10,6 +10,9 @@ import {
 } from '@baechan/ui/atoms/dialog';
 import { SheetDialogContent } from '@baechan/ui/elements/dialog/SheetDialogContent';
 import { Button } from '@baechan/ui/atoms/button';
+import { Input } from '@baechan/ui/atoms/input';
+import { Label } from '@baechan/ui/atoms/label';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 const meta = {
   title: 'Shared/UI/Elements/Dialog/SheetDialogContent',
@@ -147,4 +150,39 @@ export const MobileBottomSheetClose: Story = {
       </SheetDialogContent>
     </Dialog>
   ),
+};
+
+export const NoOutsideDismiss: Story = {
+  args: {
+    isMobile: true,
+  },
+  render: (args) => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">폴더 만들기</Button>
+      </DialogTrigger>
+      <SheetDialogContent isMobile={args.isMobile} dismissOnOutsideClick={false} showCloseButton>
+        <DialogHeader className="p-4">
+          <DialogTitle>폴더 만들기</DialogTitle>
+          <DialogDescription>시트 바깥을 눌러도 적던 이름이 사라지지 않아요.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-2 p-4 pt-0">
+          <Label htmlFor="folder-name">폴더 이름</Label>
+          <Input id="folder-name" />
+        </div>
+      </SheetDialogContent>
+    </Dialog>
+  ),
+  play: async (context) => {
+    await openByTrigger(context);
+
+    const dialog = within(document.body).getByRole('dialog');
+    const overlay = dialog.previousElementSibling;
+
+    await expect(overlay).not.toBeNull();
+    // 연 직후의 클릭은 이 속성과 상관없이 무시되므로(useOpenClickGuard) 그 시간이 지난 뒤에 누른다
+    await new Promise((resolve) => setTimeout(resolve, DOUBLE_CLICK_GUARD_MS + 100));
+    await context.userEvent.click(overlay as Element);
+    await expect(dialog).toHaveAttribute('data-state', 'open');
+  },
 };

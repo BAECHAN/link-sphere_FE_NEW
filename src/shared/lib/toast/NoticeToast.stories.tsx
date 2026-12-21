@@ -289,3 +289,64 @@ export const NoticeLeftPageFailure: Story = {
     </div>
   ),
 };
+
+const NOTICE_UNTIL_CLOSED_ID = 'notice-until-closed';
+
+function NoticeDurationDemo() {
+  // 닫지 않으면 이어서 여는 스토리에도 남는다
+  useEffect(
+    () => () => {
+      toast.dismiss(NOTICE_UNTIL_CLOSED_ID);
+    },
+    []
+  );
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Toaster />
+      <Button
+        variant="outline"
+        onClick={() =>
+          showNoticeToast({
+            variant: 'info',
+            title: NOTICE.infoTitle,
+            description: NOTICE.description,
+          })
+        }
+      >
+        안내 - 기본 (약 4초)
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          showNoticeToast({
+            variant: 'info',
+            title: NOTICE.infoTitle,
+            description: NOTICE.description,
+            duration: 8000,
+          })
+        }
+      >
+        안내 - 8초
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          showNoticeToast({
+            variant: 'info',
+            title: NOTICE.infoTitle,
+            description: NOTICE.description,
+            duration: Infinity,
+            id: NOTICE_UNTIL_CLOSED_ID,
+          })
+        }
+      >
+        안내 - 닫을 때까지
+      </Button>
+    </div>
+  );
+}
+
+export const NoticeDuration: Story = {
+  render: () => <NoticeDurationDemo />,
+};

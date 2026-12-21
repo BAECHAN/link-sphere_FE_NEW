@@ -58,6 +58,12 @@ import { ErrorState } from '@baechan/ui/elements/ErrorState';
 
 <Canvas of={AsyncBoundaryStories.ErrorState} story={{ inline: false, height: '420px' }} />
 
+### 조건이 바뀌면 다시 그리기
+
+`resetKeys`에 폴더 이름이나 검색어처럼 조회 조건이 되는 값을 넘겨요. 값이 바뀌면 실패 화면이 풀리고 안의 내용을 다시 그려요. 아래에서 "디자인"을 누르면 실패 화면이 사라져요.
+
+<Canvas of={AsyncBoundaryStories.ResetKeys} />
+
 ## 가이드라인
 
 - **실패해도 나머지는 볼 수 있게 좁게 감싸요.** 목록만 불러온다면 목록만 감싸요. 넓게 감싸면 목록 하나가 실패해도 화면 전체가 오류로 바뀌어요.

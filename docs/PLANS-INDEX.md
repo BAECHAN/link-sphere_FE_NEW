@@ -24,6 +24,7 @@
 | 2026-12-21 | [비밀번호 칸: 한글이 들어오면 안내하고 보내지 않기, Caps Lock이 켜져 있으면 알리기](./plans/2026-12-21-password-hangul-caps-lock-notice.md)   | #821 · 이탈 2 · 미구현 0                              |              |
 | 2026-12-21 | [배열 값과 목록 함수·훅 이름을 복수형으로 되돌림](./plans/2026-12-21-plural-naming.md)                                                        | #812 · 이탈 0 · 미구현 0                              |              |
 | 2026-12-21 | [조회 훅 이름에서 `Fetch`를 빼고 `usePostDelete`를 `useDeletePost`로 맞춤](./plans/2026-12-21-query-hook-naming.md)                           | #848 · 이탈 1 · 미구현 0                              |              |
+| 2026-12-21 | [Storybook 문서에 빠진 동작 예제 11개 더하기](./plans/2026-12-21-storybook-behavior-examples.md)                                              | #861 · 이탈 0 · 미구현 0                              |              |
 | 2026-12-21 | [Storybook 문서의 빠진 설명과 예제 채우기](./plans/2026-12-21-storybook-docs-fill.md)                                                         | #855 #857 · 이탈 1 · 미구현 0                         |              |
 | 2026-12-21 | [한 스토어에서 두 개 이상 꺼내는 코드를 `useShallow`로 묶고 린트로 막기](./plans/2026-12-21-zustand-selector-grouping.md)                     | #846 · 이탈 1 · 미구현 0                              |              |
 | 2026-12-20 | [배포와 PR 검사 시간 줄이기 (재검사 생략, e2e 나누기)](./plans/2026-12-20-deploy-time-reduction.md)                                           | #804 #805 · 이탈 0 · 미구현 0                         |              |

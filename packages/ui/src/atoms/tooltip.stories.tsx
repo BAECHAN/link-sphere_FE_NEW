@@ -123,3 +123,24 @@ export const WithLongContent: Story = {
     </Tooltip>
   ),
 };
+
+export const Delays: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-2 pt-12">
+      {(
+        [
+          [0, '바로'],
+          [700, '0.7초 (기본)'],
+          [1500, '1.5초'],
+        ] as const
+      ).map(([delayDuration, label]) => (
+        <Tooltip key={label} delayDuration={delayDuration}>
+          <TooltipTrigger asChild>
+            <Button variant="outline">{label}</Button>
+          </TooltipTrigger>
+          <TooltipContent>툴팁이 떴어요</TooltipContent>
+        </Tooltip>
+      ))}
+    </div>
+  ),
+};

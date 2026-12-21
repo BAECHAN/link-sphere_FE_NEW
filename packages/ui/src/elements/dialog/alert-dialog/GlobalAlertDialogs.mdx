@@ -71,6 +71,21 @@ openConfirm({
   story={{ inline: false, height: '360px' }}
 />
 
+### 화면이 바뀌면 닫기
+
+`dismissKey`에 넘긴 값이 바뀌면 열려 있던 창이 취소로 닫혀요. 라우터를 쓰면 화면마다 달라지는 값을 넘겨요.
+
+```tsx
+const location = useLocation();
+
+<GlobalAlertDialogs dismissKey={location.key} />;
+```
+
+<Canvas
+  of={GlobalAlertDialogsStories.DismissOnScreenChange}
+  story={{ inline: false, height: '360px' }}
+/>
+
 ## 가이드라인
 
 - **저장했다는 안내처럼 대답이 필요 없는 말은 토스트로 해요.** 창은 닫을 때까지 다른 일을 못 하게 막아요.
