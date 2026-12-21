@@ -1,6 +1,8 @@
-import { createElement } from 'react';
+import { createElement, isValidElement, type ReactElement } from 'react';
+import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast as sonnerToast } from 'sonner';
+import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import {
   INLINE_ACTION_CLASS_NAMES,
@@ -19,23 +21,38 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
+/** sonner에 넘어간 문구를 그려 문장 조각(inline-block)의 글자를 돌려준다 */
+function renderedPieces(message: unknown) {
+  const { container } = render(message as ReactElement);
+
+  return [...container.querySelectorAll('.inline-block')].map((piece) => piece.textContent);
+}
+
+// 두 문장 이상이면 문장 조각 부품으로 넘겨, 한 줄에 다 안 들어갈 때만 문장 앞에서 줄이 바뀐다
+// (docs/FE-ARCHITECTURE.md §30)
 describe('toast 문장 줄바꿈', () => {
-  it('두 문장이면 문장 끝 공백을 줄바꿈으로 바꾼다', () => {
+  it('두 문장이면 원래 문구를 문장 조각 부품으로 감싸 넘긴다', () => {
     toast.info(TWO_SENTENCES);
 
-    expect(sonnerToast.info).toHaveBeenCalledWith(
-      '로그인이 만료됐어요.\n다시 로그인하면 이어서 이용할 수 있어요.',
-      expect.anything()
-    );
+    const [message] = vi.mocked(sonnerToast.info).mock.calls[0] ?? [];
+
+    expect(isValidElement(message) && message.type).toBe(SentenceText);
+    expect(renderedPieces(message)).toEqual([
+      '로그인이 만료됐어요.',
+      '다시 로그인하면 이어서 이용할 수 있어요.',
+    ]);
   });
 
-  it('세 문장 이상이면 문장마다 바꾸고, 물음표로 끝난 문장도 바꾼다', () => {
+  it('세 문장 이상이면 문장마다 조각이 되고, 물음표로 끝난 문장도 나뉜다', () => {
     toast.error('정말 나갈까요? 입력한 내용이 사라져요. 다시 확인해주세요.');
 
-    expect(sonnerToast.error).toHaveBeenCalledWith(
-      '정말 나갈까요?\n입력한 내용이 사라져요.\n다시 확인해주세요.',
-      expect.anything()
-    );
+    const [message] = vi.mocked(sonnerToast.error).mock.calls[0] ?? [];
+
+    expect(renderedPieces(message)).toEqual([
+      '정말 나갈까요?',
+      '입력한 내용이 사라져요.',
+      '다시 확인해주세요.',
+    ]);
   });
 
   it('한 문장이면 그대로 둔다', () => {
@@ -55,13 +72,15 @@ describe('toast 문장 줄바꿈', () => {
     expect(sonnerToast.error).toHaveBeenCalledWith(message, expect.anything());
   });
 
-  it('URL이 든 문장도 한글 뒤 마침표에서만 바꾼다', () => {
+  it('URL이 든 문장도 한글 뒤 마침표에서만 나눈다', () => {
     toast.error('올바른 URL이 아니에요. http:// 또는 https://로 시작하는지 확인해주세요.');
 
-    expect(sonnerToast.error).toHaveBeenCalledWith(
-      '올바른 URL이 아니에요.\nhttp:// 또는 https://로 시작하는지 확인해주세요.',
-      expect.anything()
-    );
+    const [message] = vi.mocked(sonnerToast.error).mock.calls[0] ?? [];
+
+    expect(renderedPieces(message)).toEqual([
+      '올바른 URL이 아니에요.',
+      'http:// 또는 https://로 시작하는지 확인해주세요.',
+    ]);
   });
 
   it('문자열이 아닌 메시지(ReactNode)는 그대로 넘긴다', () => {
@@ -75,10 +94,10 @@ describe('toast 문장 줄바꿈', () => {
   it('위치 정책과 호출자 옵션 병합은 그대로다', () => {
     toast.success('가입을 완료했어요. 메일함에서 인증 링크를 확인해주세요.', { id: 'dedup' });
 
-    expect(sonnerToast.success).toHaveBeenCalledWith(
-      '가입을 완료했어요.\n메일함에서 인증 링크를 확인해주세요.',
-      { position: 'bottom-center', id: 'dedup' }
-    );
+    expect(sonnerToast.success).toHaveBeenCalledWith(expect.anything(), {
+      position: 'bottom-center',
+      id: 'dedup',
+    });
   });
 });
 

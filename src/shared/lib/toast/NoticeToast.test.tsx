@@ -1,7 +1,8 @@
-import { isValidElement, type ReactElement, type ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast as sonnerToast, type ExternalToast } from 'sonner';
 import { showNoticeToast } from '@/shared/lib/toast/NoticeToast';
+import { render } from '@/test/utils';
 import { STACKED_ACTION_CLASS_NAMES } from '@baechan/ui/lib/toast/toast-layout';
 
 // sonner는 src/test/setup.ts에서 모킹돼 있어, sonner에 넘어간 인자를 그대로 확인할 수 있다
@@ -91,15 +92,16 @@ describe('showNoticeToast', () => {
     expect(lastOptions('info')).not.toHaveProperty('action');
   });
 
-  it('설명은 문장마다 한 줄로 나눈다', () => {
+  it('설명은 문장 조각으로 그려 넘칠 때만 문장 앞에서 줄이 바뀐다', () => {
     showNoticeToast({ variant: 'error', title: TITLE, description: DESCRIPTION });
 
-    const lines = lastOptions('error').description as ReactNode[];
+    const { container } = render(lastOptions('error').description as ReactElement);
+    const pieces = [...container.querySelectorAll('.inline-block')].map(
+      (piece) => piece.textContent
+    );
 
-    expect(lines.every((line) => isValidElement(line))).toBe(true);
-    expect(
-      lines.map((line) => (line as ReactElement<{ children: string }>).props.children)
-    ).toEqual(['첫 문장이에요.', '둘째 문장이에요.']);
+    expect(pieces).toEqual(['첫 문장이에요.', '둘째 문장이에요.']);
+    expect(container).toHaveTextContent(DESCRIPTION);
   });
 
   it('버튼이 없어도 닫기 X 오른쪽 위·아이콘 제목 줄 배치와 제목·설명 글자 모양을 입힌다', () => {

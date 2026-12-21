@@ -21,6 +21,14 @@
 
 ### Changed
 
+- `shared` 토스트의 짧은 두 문장 문구가 한 줄에 들어가면 줄을 바꾸지 않음
+  <details><summary>배경·구현</summary>
+
+  토스트와 안내 토스트(제목 + 설명)는 두 문장이면 늘 문장마다 줄을 바꿔, "요청이 많아요. 잠시 후 다시 시도해주세요."처럼 한 줄에 들어가는 문구도 두 줄이었다. 이제 폼 안 오류 상자와 같이 한 줄에 다 안 들어갈 때만 문장 앞에서 줄이 바뀐다. 실제 문구로 찍어 견주니 짧은 두 문장 4개가 폰·데스크톱 모두 한 줄이 됐고(토스트 높이 73px → 54px), 긴 두 문장과 안내 토스트는 지금과 같았다. 버튼 자리(두 문장 이상이면 글 아래)는 그대로다. 확인 창은 가운데 정렬이라 질문과 결과가 한 줄씩 놓이는 지금 방식을 남겼다(사용자 결정, `docs/DECISIONS.md` 2026-12-21).
+  (`packages/ui/src/lib/toast/toast.ts`, `packages/ui/src/lib/toast/toast-layout.ts`, `packages/ui/src/atoms/sonner.tsx`, `src/shared/lib/toast/NoticeToast.tsx`, `docs/FE-ARCHITECTURE.md` §14·§30, [PR #814](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/814))
+
+  </details>
+
 - `user` 닉네임 형식 오류를 치는 중이 아니라 입력을 멈춘 뒤에만 띄움
   <details><summary>배경·구현</summary>
 

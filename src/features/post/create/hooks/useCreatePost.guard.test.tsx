@@ -19,6 +19,7 @@ import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import { toast } from '@baechan/ui/lib/toast/toast';
+import { splitSentences } from '@baechan/ui/lib/text/sentence';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { useAuthStore } from '@/shared/store/auth.store';
@@ -222,11 +223,11 @@ function lastToastOptions(errorSpy: { mock: { calls: unknown[][] } }) {
   return errorSpy.mock.calls.at(-1)?.[1] as ToastOptions;
 }
 
-/** 설명은 문장마다 한 줄로 그린다 - 문장 하나하나가 자기 줄(요소)에 있는지 본다 */
+/** 설명은 문장 조각으로 그린다 - 문장 하나하나가 자기 조각(요소)에 있는지 본다 */
 function expectDescriptionLines(options: ToastOptions, text: string) {
   const { container } = render(<div>{options?.description as ReactNode}</div>);
 
-  for (const sentence of text.split(/(?<=\.)\s+/)) {
+  for (const sentence of splitSentences(text)) {
     expect(within(container).getByText(sentence)).toBeInTheDocument();
   }
 }

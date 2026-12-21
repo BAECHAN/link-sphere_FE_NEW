@@ -44,8 +44,6 @@ const Toaster = ({ ...props }: ToasterProps) => {
           closeButtonAriaLabel: uiTexts.common.close,
           classNames: {
             toast: 'group toast group-[.toaster]:shadow-s4 flex items-center gap-2',
-            // 래퍼(lib/toast/toast.ts)가 문장 끝에 넣은 줄바꿈을 그대로 보여준다
-            title: 'whitespace-pre-line',
             closeButton:
               'group-[.toast]:!relative group-[.toast]:!left-auto group-[.toast]:!top-auto group-[.toast]:!transform-none group-[.toast]:ml-auto group-[.toast]:order-last group-[.toast]:static group-[.toast]:border-none group-[.toast]:bg-transparent',
           },

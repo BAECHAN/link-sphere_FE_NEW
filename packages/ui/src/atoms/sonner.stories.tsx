@@ -146,9 +146,12 @@ export const StackedAction: Story = {
   render: () => <ToastSamples samples={STACKED_ACTIONS} />,
 };
 
-// 래퍼(packages/ui/src/lib/toast/toast.ts)가 문장 끝에서 줄을 바꾼다 - 두 문장은 문장마다 한 줄,
-// 한 줄보다 긴 문장(마지막 버튼)은 그 문장 안에서만 다시 줄이 바뀐다
+const SHORT_TWO_SENTENCES = '요청이 많아요. 잠시 후 다시 시도해주세요.';
+
+// 래퍼(packages/ui/src/lib/toast/toast.ts)가 두 문장 이상인 문구를 문장 조각으로 그린다 - 한 줄에 다 들어가면 그대로
+// 한 줄(첫 버튼), 안 들어가면 문장 앞에서 줄이 바뀌고(둘째 버튼), 한 줄보다 긴 문장(마지막 버튼)은 그 문장 안에서 접힌다
 const SENTENCE_LINE_BREAKS = [
+  { label: '짧은 두 문장 (error)', show: () => toast.error(SHORT_TWO_SENTENCES) },
   { label: '두 문장 (info)', show: () => toast.info(SESSION_EXPIRED) },
   {
     label: '두 문장 (success)',
@@ -175,6 +178,34 @@ export const SentenceLineBreak: Story = {
       </div>
     </div>
   ),
+  // 토스트 폭(스토리 테스트 화면 414px에서 약 382px)에 짧은 두 문장은 다 들어가고 SESSION_EXPIRED는 안 들어간다.
+  // 띄운 직후 맨 앞 토스트를 잰다 - 뒤로 밀린 토스트는 sonner가 줄여 그린다
+  play: async ({ canvas, userEvent }) => {
+    const body = within(document.body);
+
+    await userEvent.click(canvas.getByRole('button', { name: '짧은 두 문장 (error)' }));
+
+    const shortFirst = await body.findByText('요청이 많아요.');
+    const shortSecond = body.getByText('잠시 후 다시 시도해주세요.');
+
+    await expect(shortSecond.getBoundingClientRect().top).toBeCloseTo(
+      shortFirst.getBoundingClientRect().top,
+      0
+    );
+
+    await userEvent.click(canvas.getByRole('button', { name: '두 문장 (info)' }));
+
+    const longFirst = await body.findByText('로그인이 만료됐어요.');
+    const longSecond = body.getByText('다시 로그인하면 이어서 이용할 수 있어요.');
+
+    await expect(longSecond.getBoundingClientRect().top).toBeGreaterThan(
+      longFirst.getBoundingClientRect().top
+    );
+    await expect(longSecond.getBoundingClientRect().left).toBeCloseTo(
+      longFirst.getBoundingClientRect().left,
+      0
+    );
+  },
 };
 
 const OVER_MODAL = {
