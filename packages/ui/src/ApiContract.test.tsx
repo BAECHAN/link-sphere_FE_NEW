@@ -20,6 +20,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@baechan/ui/atoms/dropdown-menu';
+import { Popover, PopoverTrigger } from '@baechan/ui/atoms/popover';
 import {
   Select,
   SelectContent,
@@ -143,6 +144,7 @@ const ATOMS_OUTSIDE_CONTRACT: Record<string, string> = {
   DropdownMenu: NO_OWN_ELEMENT,
   DropdownMenuPortal: NO_OWN_ELEMENT,
   DropdownMenuSub: NO_OWN_ELEMENT,
+  Popover: NO_OWN_ELEMENT,
   Select: NO_OWN_ELEMENT,
   Tooltip: NO_OWN_ELEMENT,
   TooltipProvider: NO_OWN_ELEMENT,
@@ -200,6 +202,15 @@ const ATOM_RECIPES: Record<string, RenderRecipe> = {
   LabeledDivider: { props: { children: 'or' } },
   // src가 없으면 아무것도 그리지 않는다
   LinkThumbnail: { props: { src: 'https://example.com/thumb.png', alt: 'thumbnail' } },
+  PopoverTrigger: { wrap: (part) => <Popover>{part}</Popover> },
+  PopoverContent: {
+    wrap: (part) => (
+      <Popover open>
+        <PopoverTrigger>trigger</PopoverTrigger>
+        {part}
+      </Popover>
+    ),
+  },
   SelectTrigger: { wrap: (part) => <Select>{part}</Select> },
   SelectContent: {
     wrap: (part) => (

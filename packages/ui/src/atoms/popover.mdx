@@ -1,0 +1,85 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { Popover, PopoverContent } from './popover';
+import * as PopoverStories from './popover.stories';
+
+<Meta of={PopoverStories} />
+
+# Popover
+
+<ComponentStatus />
+
+버튼을 누르면 그 옆에 작은 창을 펼쳐요. 보던 화면을 떠나지 않고 짧은 목록을 훑거나 설정을 바꿀 때 써요.
+
+<Canvas of={PopoverStories.Default} />
+
+## 쓰는 법
+
+```tsx
+import { Popover, PopoverContent, PopoverTrigger } from '@baechan/ui/atoms/popover';
+import { Button } from '@baechan/ui/atoms/button';
+
+<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline">목록 설정</Button>
+  </PopoverTrigger>
+  <PopoverContent align="start" aria-label="목록 설정">
+    …
+  </PopoverContent>
+</Popover>;
+```
+
+세 조각을 엮어 만들어요.
+
+| 조각             | 맡은 일                                             |
+| ---------------- | --------------------------------------------------- |
+| `Popover`        | 전체를 감싸고 열림 상태를 가져요                    |
+| `PopoverTrigger` | 누르면 창을 여닫아요. `asChild`로 `Button`을 감싸요 |
+| `PopoverContent` | 펼쳐지는 창이에요. 안에는 무엇이든 넣을 수 있어요   |
+
+## 예제
+
+### 링크 목록
+
+줄이 창의 끝까지 닿아야 하면 `className`으로 여백을 없애고 폭을 정해요. 목록이 길면 창 안에서 스크롤돼요.
+
+<Canvas of={PopoverStories.LinkList} />
+
+### 코드로 여닫기
+
+`open`과 `onOpenChange`를 넘기면 열림 상태를 직접 가질 수 있어요. 저장하거나 이동한 뒤 창을 닫을 때 써요.
+
+<Canvas of={PopoverStories.Controlled} />
+
+## 가이드라인
+
+- **할 일을 고르는 목록이면 [DropdownMenu](?path=/docs/shared-ui-atoms-dropdownmenu--docs)를 써요.** 메뉴는 화살표로 옮겨 다니는 항목만 담고, `Popover`는 링크, 입력, 글을 함께 담아요.
+- **답을 받아야 넘어갈 수 있으면 [Dialog](?path=/docs/shared-ui-atoms-dialog--docs)를 써요.** `Popover`는 바깥을 누르면 바로 닫혀요.
+- **짧은 설명 한 줄이면 [Tooltip](?path=/docs/shared-ui-atoms-tooltip--docs)을 써요.**
+- **좁은 화면에서는 내용이 길면 따로 화면을 만들어요.** 창이 화면을 거의 다 덮으면 보던 화면이 보이지 않아요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 버튼에서 Enter나 Space로 열고, 안에서 초점을 받을 수 있는 첫 요소로 초점이 가요.
+- Esc를 누르거나 바깥을 누르면 닫히고 초점이 버튼으로 돌아가요.
+- 바깥을 누르면 창만 닫히고, 그 자리에 있던 것은 눌리지 않아요.
+- 버튼은 창이 열렸는지를 화면 낭독기에 알려요.
+
+**쓰는 쪽에서 할 것**
+
+- `PopoverContent`에 `aria-label`이나 `aria-labelledby`로 창의 이름을 적어요. 없으면 화면 낭독기가 이름 없는 대화 상자로 읽어요.
+- 아이콘만 든 버튼으로 열면 `aria-label`로 이름을 적어요.
+
+## 속성
+
+`PopoverTrigger`는 받은 속성을 [Radix의 같은 조각](https://www.radix-ui.com/primitives/docs/components/popover)에 그대로 전달해요.
+
+### Popover
+
+<ArgTypes of={Popover} />
+
+### PopoverContent
+
+<ArgTypes of={PopoverContent} />
