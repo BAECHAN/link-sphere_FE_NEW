@@ -58,9 +58,13 @@ openConfirm({
 
 ### 알림창
 
+고를 것 없이 알리기만 할 때는 `openAlert`를 써요. `title`은 빼도 돼요.
+
 <Canvas of={GlobalAlertDialogsStories.Default} story={{ inline: false, height: '360px' }} />
 
 ### 여러 창
+
+알림창과 확인창을 여러 자리에서 열어도 `GlobalAlertDialogs`는 하나만 둬요.
 
 <Canvas
   of={GlobalAlertDialogsStories.MultipleAlertDialogs}

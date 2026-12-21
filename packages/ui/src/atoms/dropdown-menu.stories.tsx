@@ -173,6 +173,52 @@ export const SubMenu: Story = {
   },
 };
 
+export const Sides: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-2">
+      {(
+        [
+          ['top', '위'],
+          ['right', '오른쪽'],
+          ['bottom', '아래'],
+          ['left', '왼쪽'],
+        ] as const
+      ).map(([side, label]) => (
+        <DropdownMenu key={side}>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">{label}</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side={side}>
+            <DropdownMenuItem>수정</DropdownMenuItem>
+            <DropdownMenuItem>복제</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ))}
+    </div>
+  ),
+};
+
+export const Inset: Story = {
+  render: () => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">글 메뉴</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-48" align="start">
+        <DropdownMenuItem>
+          <Pencil />
+          수정
+        </DropdownMenuItem>
+        <DropdownMenuItem>
+          <Copy />
+          주소 복사
+        </DropdownMenuItem>
+        <DropdownMenuItem inset>비공개로 바꾸기</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+};
+
 const DropdownMenuCheckboxesComponent = () => {
   const [showThumbnail, setShowThumbnail] = useState(true);
   const [showTag, setShowTag] = useState(false);

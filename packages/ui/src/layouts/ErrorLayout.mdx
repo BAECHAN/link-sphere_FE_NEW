@@ -36,9 +36,13 @@ import { ErrorLayout } from '@baechan/ui/layouts/ErrorLayout';
 
 ### 서버 오류
 
+쓰는 사람이 고칠 수 없는 오류예요. 잠시 뒤 다시 해 보라고 적어요.
+
 <Canvas of={ErrorLayoutStories.ServerError} story={{ inline: false, height: '420px' }} />
 
 ### 볼 권한이 없을 때
+
+화면은 있지만 이 사람에게 보여 줄 수 없을 때예요. 보이지 않는 이유를 적어요.
 
 <Canvas of={ErrorLayoutStories.Forbidden} story={{ inline: false, height: '420px' }} />
 
@@ -49,6 +53,8 @@ import { ErrorLayout } from '@baechan/ui/layouts/ErrorLayout';
 <Canvas of={ErrorLayoutStories.WithChildren} story={{ inline: false, height: '420px' }} />
 
 ### 갈 곳이 없을 때
+
+홈도 열 수 없는 때처럼 보낼 곳이 없으면 `homeAction`을 빼요.
 
 <Canvas of={ErrorLayoutStories.NoHomeButton} story={{ inline: false, height: '360px' }} />
 

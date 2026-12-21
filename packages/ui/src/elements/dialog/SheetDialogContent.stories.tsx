@@ -50,6 +50,23 @@ export const Desktop: Story = {
   play: openByTrigger,
 };
 
+export const WithCloseButton: Story = {
+  render: (args) => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">닫기 버튼이 있는 창 열기</Button>
+      </DialogTrigger>
+      <SheetDialogContent isMobile={args.isMobile} showCloseButton>
+        <DialogHeader className="p-4">
+          <DialogTitle>폴더 고르기</DialogTitle>
+          <DialogDescription>링크를 담을 폴더를 골라요.</DialogDescription>
+        </DialogHeader>
+      </SheetDialogContent>
+    </Dialog>
+  ),
+  play: openByTrigger,
+};
+
 export const MobileBottomSheet: Story = {
   args: {
     isMobile: true,

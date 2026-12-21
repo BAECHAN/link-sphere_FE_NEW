@@ -62,6 +62,29 @@ export const Sides: Story = {
   ),
 };
 
+export const Aligns: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-2 pt-12">
+      {(
+        [
+          ['start', '왼쪽 끝'],
+          ['center', '가운데'],
+          ['end', '오른쪽 끝'],
+        ] as const
+      ).map(([align, label]) => (
+        <Tooltip key={align}>
+          <TooltipTrigger asChild>
+            <Button variant="outline" className="w-44">
+              {label}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent align={align}>{label}에 맞춰요</TooltipContent>
+        </Tooltip>
+      ))}
+    </div>
+  ),
+};
+
 export const WithShortcut: Story = {
   render: () => (
     <Tooltip>

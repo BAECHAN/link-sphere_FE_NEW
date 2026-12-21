@@ -6,7 +6,10 @@ import {
   useForm,
   useFormContext,
   useFormState,
+  type Resolver,
+  type ResolverResult,
 } from 'react-hook-form';
+import { Button } from '@baechan/ui/atoms/button';
 import { FormField } from '@baechan/ui/elements/form/FormField';
 import {
   Select,
@@ -169,5 +172,50 @@ export const WithSelect: Story = {
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+interface ReservedSpaceValues {
+  memo: string;
+}
+
+const reservedSpaceResolver: Resolver<ReservedSpaceValues> = (
+  values
+): ResolverResult<ReservedSpaceValues> => {
+  if (values.memo) {
+    return { values, errors: {} };
+  }
+
+  return { values: {}, errors: { memo: { type: 'required', message: '메모를 적어 주세요.' } } };
+};
+
+function ReservedSpaceStory() {
+  const methods = useForm<ReservedSpaceValues>({
+    defaultValues: { memo: '' },
+    resolver: reservedSpaceResolver,
+  });
+
+  return (
+    <FormProvider {...methods}>
+      <form noValidate className="w-80 space-y-2" onSubmit={methods.handleSubmit(() => {})}>
+        <FormField name="memo" label="메모" reserveDescriptionSpace>
+          <MemoTextarea describedBy="memo-message" />
+        </FormField>
+        <Button type="submit">저장</Button>
+      </form>
+    </FormProvider>
+  );
+}
+
+// 오류 글이 나타나도 아래 버튼의 자리가 그대로인지 본다
+export const ReservedSpace: Story = {
+  render: () => <ReservedSpaceStory />,
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: '저장' });
+    const top = button.getBoundingClientRect().top;
+
+    await userEvent.click(button);
+    await canvas.findByText('메모를 적어 주세요.');
+    await expect(button.getBoundingClientRect().top).toBe(top);
   },
 };

@@ -28,6 +28,8 @@ import { Heart } from 'lucide-react';
 
 ### 글만
 
+`icon`을 넘기지 않으면 글만 보여요.
+
 <Canvas of={ActionButtonStories.Default} />
 
 ### 색 바꾸기
@@ -40,9 +42,13 @@ import { Heart } from 'lucide-react';
 
 ### 막힌 상태
 
+`disabled`를 주면 흐려지고 눌러도 `onClick`이 불리지 않아요.
+
 <Canvas of={ActionButtonStories.Disabled} />
 
 ### 나란히 놓기
+
+글 아래에 동작을 여러 개 늘어놓을 때 써요. 버튼 사이 간격은 감싸는 요소에서 정해요.
 
 <Canvas of={ActionButtonStories.AllVariants} />
 

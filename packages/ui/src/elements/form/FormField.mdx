@@ -45,13 +45,25 @@ function MemoField() {
 
 ### 안내 글
 
+`description`은 안에 넣은 요소 아래에 나와요. 그 요소의 `aria-describedby`에는 칸 이름 뒤에 `-message`를 붙여 적어요. 칸 이름이 `memo`면 `memo-message`예요.
+
 <Canvas of={FormFieldStories.WithDescription} />
 
 ### 확인이 끝난 안내
 
+`descriptionVariant="success"`를 주면 글이 초록색이 돼요. 저장이 끝났을 때처럼 써요.
+
 <Canvas of={FormFieldStories.WithSuccessDescription} />
 
+### 글이 나올 자리 비워 두기
+
+`reserveDescriptionSpace`를 주면 안내 글이 없을 때도 한 줄을 비워 둬요. 빈 칸으로 저장을 눌러도 버튼이 밀리지 않아요.
+
+<Canvas of={FormFieldStories.ReservedSpace} />
+
 ### 필수 입력
+
+`required`를 주면 이름표 옆에 별표가 붙어요. 안에 넣은 요소에도 `required`를 주고, 값이 있는지는 폼의 검증 규칙에 적어요.
 
 <Canvas of={FormFieldStories.Required} />
 

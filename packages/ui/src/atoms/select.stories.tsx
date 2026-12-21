@@ -162,3 +162,53 @@ export const IconOnly: Story = {
     </Select>
   ),
 };
+
+export const Sizes: Story = {
+  render: () => (
+    <div className="flex items-center gap-3">
+      <Select defaultValue="latest">
+        <SelectTrigger className="w-32" aria-label="기본 높이 정렬">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="latest">최신순</SelectItem>
+          <SelectItem value="title">제목순</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select defaultValue="latest">
+        <SelectTrigger size="sm" className="w-32" aria-label="낮은 정렬">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="latest">최신순</SelectItem>
+          <SelectItem value="title">제목순</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  ),
+};
+
+export const Positions: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Select defaultValue="b">
+        <SelectTrigger className="w-44" aria-label="버튼 아래에 뜨는 목록">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">버튼 위에 떠요</SelectItem>
+          <SelectItem value="b">버튼 아래에 떠요</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select defaultValue="b">
+        <SelectTrigger className="w-44" aria-label="버튼과 겹치게 뜨는 목록">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent position="item-aligned">
+          <SelectItem value="a">다른 항목</SelectItem>
+          <SelectItem value="b">버튼과 겹쳐요</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  ),
+};

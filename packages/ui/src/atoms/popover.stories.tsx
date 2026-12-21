@@ -90,6 +90,30 @@ export const LinkList: Story = {
   ),
 };
 
+export const Sides: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-2">
+      {(
+        [
+          ['top', '위'],
+          ['right', '오른쪽'],
+          ['bottom', '아래'],
+          ['left', '왼쪽'],
+        ] as const
+      ).map(([side, label]) => (
+        <Popover key={side}>
+          <PopoverTrigger asChild>
+            <Button variant="outline">{label}</Button>
+          </PopoverTrigger>
+          <PopoverContent side={side} className="w-auto" aria-label={`${label}에 뜨는 창`}>
+            <p className="text-sm">{label}에 떠요</p>
+          </PopoverContent>
+        </Popover>
+      ))}
+    </div>
+  ),
+};
+
 const ControlledComponent = () => {
   const [open, setOpen] = useState(false);
 
