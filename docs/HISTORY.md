@@ -1,3 +1,7 @@
+### 2026-12-21 (FE)
+- 닉네임 입력 유효성 검사 로직 최적화 ([#811](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/811))
+  - 닉네임 형식 오류 메시지 노출 시점을 입력 중이 아닌 입력 종료 후로 변경하여 사용자 경험 개선
+
 ### 2026-12-21 (BE)
 - 이미지 저장소 로직 개선: `publish` 메서드를 `copyToPublic`으로 변경하여 명시적인 파일 복사 기능으로 리팩토링 ([#306](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/306))
 
