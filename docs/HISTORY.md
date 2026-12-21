@@ -1,3 +1,6 @@
+### 2026-12-21 (BE)
+- 댓글 이미지 관리 로직의 서비스 계층 분리 및 리팩토링 ([#322](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/322))
+
 ### 2026-12-21 (FE)
 - 공유 유틸리티 및 훅의 네이밍 컨벤션을 복수형으로 표준화하여 코드 일관성 개선 ([#812](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/812))
 
