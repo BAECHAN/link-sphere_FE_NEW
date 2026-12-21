@@ -459,6 +459,47 @@ describe('evaluateIssue', () => {
       ]);
     });
 
+    it('빌드 줄이 없어도 실패는 세고, 함께 적은 통과는 세지 않고 이유를 한 번만 남긴다', () => {
+      const failedOnly = evaluate('2. 실패 — 키보드가 안 닫힘');
+
+      expect(failedOnly.failed).toEqual([2]);
+      expect(failedOnly.answers[1]).toMatchObject({ verdict: '실패', build: null });
+      expect(failedOnly.rejected).toEqual([]);
+
+      const mixed = evaluate('1. 통과\n2. 실패 — 키보드가 안 닫힘');
+
+      expect(mixed.failed).toEqual([2]);
+      expect(mixed.missing).toEqual([1]);
+      expect(mixed.rejected.map(({ reason }) => reason)).toEqual([
+        expect.stringContaining('"빌드:" 줄이 없습니다'),
+      ]);
+    });
+
+    it('빌드 줄 없이 통과와 번호로 읽히지 않는 실패를 함께 적으면 체크박스가 아니라 실패를 적는 법을 알린다', () => {
+      const reasons = evaluate('통과\n2번 실패 — 키보드가 안 닫힘').rejected.map(
+        ({ reason }) => reason
+      );
+
+      expect(reasons).toEqual([expect.stringContaining('2. 실패 — ')]);
+      expect(reasons[0]).not.toContain('체크박스');
+    });
+
+    it('빌드 줄이 없어도 판정이 없는 줄은 통과로 보지 않고 판정을 적으라고 알린다', () => {
+      const result = evaluate('1. 확인함\n2. 실패 — 키보드가 안 닫힘');
+
+      expect(result.failed).toEqual([2]);
+      expect(result.rejected.map(({ reason }) => reason)).toEqual([
+        expect.stringContaining('1번: 판정은'),
+      ]);
+    });
+
+    it('빌드 줄 없이 번호 없는 실패를 적으면, 통과라고 적은 단계는 실패로 채우지 않는다', () => {
+      const result = evaluate('1. 통과\n\n실패 — 나머지는 다 안 됨');
+
+      expect(result.failed).toEqual([2]);
+      expect(result.missing).toEqual([1]);
+    });
+
     it('"빌드:" 없이 값만 적은 줄도 빌드로 읽는다', () => {
       // #725에 실제로 달린 답. 빌드로 읽은 뒤의 값 모양 줄은 본 것으로 남긴다
       const result = evaluate('c4c900c\n1. 통과\n2. 실패 — 엉뚱한 번호가 들어감\n1234567');
@@ -631,6 +672,217 @@ describe('evaluateIssue', () => {
 
     expect(checkRequiredBuild).not.toHaveBeenCalled();
     expect(result.status).toBe('incomplete');
+  });
+});
+
+describe('상태 댓글의 체크박스', () => {
+  const LIVE_BUILD = '00f0f8951e7ab4004204b0f57158539e0668b335';
+  const LATER_BUILD = '7eab91f8000000000000000000000000000000ab';
+  const TICKED_AT = '2026-12-21T03:00:00Z';
+  const STATUS_URL = 'https://example.test/c/status';
+  const OPENED = { name: 'issues', action: 'opened', state: 'open', labelRemoved: false } as const;
+
+  type Comments = Parameters<typeof evaluateIssue>[0]['comments'];
+
+  const evaluate = (
+    comments: Comments,
+    overrides: Partial<Parameters<typeof evaluateIssue>[0]> = {}
+  ) =>
+    evaluateIssue({
+      body: BODY,
+      comments,
+      checkBuild: acceptAnyBuild,
+      liveBuild: LIVE_BUILD,
+      ...overrides,
+    });
+  const render = (evaluation: ReturnType<typeof evaluateIssue>) =>
+    renderStatusComment(evaluation, decideActions(evaluation, OPENED));
+  const statusComment = (body: string, overrides: Partial<Comments[number]> = {}) =>
+    comment(body, {
+      url: STATUS_URL,
+      login: 'github-actions[bot]',
+      userType: 'Bot',
+      authorAssociation: 'CONTRIBUTOR',
+      updatedAt: TICKED_AT,
+      ...overrides,
+    });
+  // 검사가 실제로 그린 댓글에서 사용자가 칸을 누른 것과 같은 글자 변화를 준다
+  const tick = (body: string) => body.replace('- [ ] ', '- [x] ');
+  const untick = (body: string) => body.replace('- [x] ', '- [ ] ');
+  const empty = render(evaluate([]));
+  const ticked = statusComment(tick(empty));
+  const answerAt = (body: string, updatedAt: string) => comment(body, { updatedAt });
+
+  it('답을 기다리는 댓글에는 빈 칸과 지금 운영 버전이 보이고, 누르기 전에는 답이 없다', () => {
+    expect(empty).toMatch(/^- \[ \] /m);
+    expect(empty).toContain('`00f0f89`');
+    expect(evaluate([statusComment(empty)]).status).toBe('incomplete');
+  });
+
+  it('누르면 모든 단계가 통과이고, 누른 때의 운영 버전을 빌드로 적는다', () => {
+    const checkBuild = vi.fn(() => null);
+    const result = evaluate([ticked], { checkBuild });
+
+    expect(checkBuild).toHaveBeenCalledWith(LIVE_BUILD, '890e4c5');
+    expect(result.status).toBe('passed');
+    expect(result.answers).toMatchObject([
+      { verdict: '통과', build: '00f0f89', url: STATUS_URL },
+      { verdict: '통과', build: '00f0f89', url: STATUS_URL },
+    ]);
+
+    const text = render(result);
+
+    expect(text).toMatch(/^- \[x\] /m);
+    expect(text).toContain('체크를 풀면 다시 열립니다');
+  });
+
+  it('다시 그린 댓글을 나중에 읽어도 누른 시각과 빌드가 그대로다', () => {
+    const redrawn = statusComment(render(evaluate([ticked])), {
+      updatedAt: '2026-12-21T09:00:00Z',
+    });
+    const later = evaluate([redrawn], { liveBuild: LATER_BUILD });
+
+    expect(later.tick).toEqual({ url: STATUS_URL, at: TICKED_AT, build: LIVE_BUILD });
+    expect(later.answers[0]).toMatchObject({ build: '00f0f89' });
+    expect(evaluate([redrawn], { liveBuild: null }).status).toBe('passed');
+    expect(render(later)).toBe(redrawn.body);
+  });
+
+  it('브라우저가 줄 끝을 CRLF로 바꿔 저장해도 읽는다', () => {
+    const redrawn = render(evaluate([ticked])).replace(/\n/g, '\r\n');
+
+    expect(evaluate([statusComment(redrawn)], { liveBuild: LATER_BUILD }).tick).toEqual({
+      url: STATUS_URL,
+      at: TICKED_AT,
+      build: LIVE_BUILD,
+    });
+  });
+
+  it('운영 버전을 못 읽었으면 세지 않고 칸을 비운 뒤 이유를 적는다', () => {
+    const result = evaluate([ticked], { liveBuild: null });
+
+    expect(result.status).toBe('incomplete');
+    expect(result.tick).toBeNull();
+    expect(result.rejected).toEqual([
+      {
+        url: STATUS_URL,
+        reason: expect.stringContaining('운영에 배포된 버전을 읽지 못했습니다') as string,
+      },
+    ]);
+    expect(render(result)).toMatch(/^- \[ \] /m);
+    expect(render(result)).toContain('운영에 배포된 버전을 읽지 못했습니다');
+  });
+
+  it('운영 버전에 확인할 변경이 아직 없으면 세지 않고 칸을 비운 뒤 이유를 적는다', () => {
+    const result = evaluate([ticked], {
+      checkBuild: () => '확인할 빌드가 들어가기 전의 빌드입니다',
+    });
+
+    expect(result.status).toBe('incomplete');
+    expect(result.rejected.map(({ reason }) => reason)).toEqual([
+      expect.stringMatching(/00f0f89.*890e4c5.*아직 없습니다/),
+    ]);
+    expect(render(result)).toMatch(/^- \[ \] /m);
+  });
+
+  it('"확인할 빌드: 없음"이면 운영 버전을 못 읽어도 통과로 센다', () => {
+    const checkBuild = vi.fn(() => '불려서는 안 된다');
+    const body = BODY.replace('확인할 빌드: 890e4c5 이후', '확인할 빌드: 없음');
+    const result = evaluate([ticked], { body, checkBuild, liveBuild: null });
+
+    expect(checkBuild).not.toHaveBeenCalled();
+    expect(result.status).toBe('passed');
+    expect(result.answers[0]).toMatchObject({ build: null });
+
+    // 빌드가 없는 기록도 다시 읽힌다
+    const redrawn = statusComment(render(result), { updatedAt: '2026-12-21T09:00:00Z' });
+
+    expect(evaluate([redrawn], { body, liveBuild: null }).tick).toEqual({
+      url: STATUS_URL,
+      at: TICKED_AT,
+      build: null,
+    });
+  });
+
+  it('실패로 답한 뒤에 누르면 통과로 바뀐다', () => {
+    const result = evaluate([
+      ticked,
+      answerAt('2. 실패 — 키보드가 안 닫힘', '2026-12-21T02:59:59Z'),
+    ]);
+
+    expect(result.status).toBe('passed');
+  });
+
+  it('누른 뒤에(같은 초 포함) 실패로 답하면 체크를 버리고 칸을 비운다', () => {
+    for (const answeredAt of [TICKED_AT, '2026-12-21T04:00:00Z']) {
+      const result = evaluate([ticked, answerAt('2. 실패 — 키보드가 안 닫힘', answeredAt)]);
+
+      expect(result.tick, answeredAt).toBeNull();
+      expect(result.failed, answeredAt).toEqual([2]);
+      expect(result.missing, answeredAt).toEqual([1]);
+      expect(render(result), answeredAt).toMatch(/^- \[ \] /m);
+    }
+  });
+
+  it('누르기 전에 단 댓글을 누른 뒤에 실패로 고치면 체크를 버린다', () => {
+    const edited = comment('1. 실패 — 문장마다 끊겨 읽힘', {
+      updatedAt: '2026-12-21T04:00:00Z',
+    });
+    const result = evaluate([edited, ticked]);
+
+    expect(result.tick).toBeNull();
+    expect(result.failed).toEqual([1]);
+  });
+
+  it('누른 뒤에 단 메모나 세지 않은 답은 체크를 지우지 않는다', () => {
+    const result = evaluate([
+      ticked,
+      answerAt('확인하느라 늦었네요', '2026-12-21T04:00:00Z'),
+      answerAt('2. 실패', '2026-12-21T04:01:00Z'),
+    ]);
+
+    expect(result.status).toBe('passed');
+    expect(result.rejected).toHaveLength(1);
+  });
+
+  it('닫힌 이슈에서 체크를 풀면 기록을 지우고 다시 연다', () => {
+    const closedComment = render(evaluate([ticked]));
+    const result = evaluate([statusComment(untick(closedComment))]);
+
+    expect(result.tick).toBeNull();
+    expect(result.status).toBe('incomplete');
+    expect(
+      decideActions(result, {
+        name: 'issue_comment',
+        action: 'edited',
+        state: 'closed',
+        labelRemoved: false,
+      })
+    ).toMatchObject({ reopen: true });
+    expect(render(result)).not.toContain(TICKED_AT);
+  });
+
+  it('검사가 아닌 사람이나 다른 봇이 같은 모양으로 쓴 댓글의 체크는 세지 않는다', () => {
+    for (const overrides of [
+      { login: 'someone', userType: 'User', authorAssociation: 'NONE' },
+      { login: 'someone', userType: 'User', authorAssociation: 'OWNER' },
+      { login: 'other[bot]' },
+    ]) {
+      expect(evaluate([statusComment(tick(empty), overrides)]).status).toBe('incomplete');
+    }
+  });
+
+  it('검사가 남긴 다른 댓글이 앞에 있어도 상태 댓글의 체크를 읽는다', () => {
+    const note = statusComment(renderUnlabeledNote(evaluate([])), {
+      url: 'https://example.test/c/note',
+    });
+
+    expect(evaluate([note, ticked]).tick).toMatchObject({ url: STATUS_URL });
+  });
+
+  it('댓글로 모두 통과했거나 본문 형식이 틀렸으면 칸을 그리지 않는다', () => {
+    expect(render(evaluate([comment('빌드: cbc937c\n통과')]))).not.toMatch(/^- \[/m);
+    expect(render(evaluate([ticked], { body: null }))).not.toMatch(/^- \[/m);
   });
 });
 
@@ -826,7 +1078,7 @@ describe('renderStatusComment', () => {
     expect(text).toContain('실패한 단계가 있어 열어 둡니다');
   });
 
-  it('꼬리말의 답하는 법은 "통과" 한마디를 보여 주고 본 것을 요구하지 않는다', () => {
+  it('답하는 법은 통과 체크박스와 실패 한 줄을 보여 주고 빌드 값이나 본 것을 적으라고 하지 않는다', () => {
     const evaluation = evaluateIssue({ body: BODY, comments: [], checkBuild: acceptAnyBuild });
     const text = renderStatusComment(
       evaluation,
@@ -838,8 +1090,9 @@ describe('renderStatusComment', () => {
       })
     );
 
-    expect(text).toMatch(/```\n빌드: .*\n통과\n```/);
-    expect(text).toContain('2. 실패 — ');
+    expect(text).toMatch(/^- \[ \] \*\*모두 기대대로예요 \(통과\)\*\*$/m);
+    expect(text).toContain('1. 실패 — ');
+    expect(text).not.toContain('/version');
     expect(text).not.toContain('<본 것>');
   });
 
@@ -887,5 +1140,10 @@ describe('manual-check.yml', () => {
 
   it('상태 댓글을 찾는 표식이 판정 코드의 표식과 같다', () => {
     expect(WORKFLOW).toContain(`marker='${STATUS_MARKER}'`);
+  });
+
+  it('체크를 읽는 데 필요한 값을 판정 스크립트에 넘긴다', () => {
+    expect(WORKFLOW).toContain('login: .user.login, updatedAt: .updated_at');
+    expect(WORKFLOW).toContain('LIVE_BUILD: ');
   });
 });

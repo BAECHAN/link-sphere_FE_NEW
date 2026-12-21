@@ -6,6 +6,10 @@
 export const LABEL = 'manual-check';
 /** 검사가 갱신하는 상태 댓글을 찾는 표식. 이 표식이 든 댓글은 답으로 세지 않는다. */
 export const STATUS_MARKER = '<!-- manual-check-status -->';
+const STATUS_AUTHOR = 'github-actions[bot]';
+/** 상태 댓글의 체크박스에 붙는 글. 누르면 모든 단계의 통과로 센다(docs/MANUAL-CHECK.md §5.8). */
+const TICK_LABEL = '**모두 기대대로예요 (통과)**';
+
 /** 실패 이유의 최소 글자 수(공백 제외). 통과에는 요구하지 않는다(docs/MANUAL-CHECK.md §5.4·§7). */
 export const MIN_OBSERVATION_LENGTH = 5;
 
@@ -40,6 +44,9 @@ const UNNUMBERED_VERDICT = new RegExp(
 // 안내 틀을 값 없이 붙인 답(#698): 꺾쇠 안 한글(`<본 것>`), 앞뒤가 띄어진 말줄임표(`지도 … 화면`), 콜론 바로 뒤
 // 말줄임표(`제목 칸: …`). 글자에 붙은 말줄임표(`중…`, `naver.me/…`)·영문 꺾쇠(`<title>`)·괄호는 실제 관찰일 수 있어 통과한다
 const PLACEHOLDER = /<[^>]*[가-힣][^>]*>|(?:^|\s)(?:…|\.{3})(?=\s|$)|:\s*(?:…|\.{3})(?=[\s/,|]|$)/;
+const TICKED_BOX = /^- \[[xX]\] \*\*모두 기대대로예요/m;
+// 누른 시각과 그때의 운영 빌드. 빌드를 요구하지 않는 이슈는 빌드 자리가 "-"다
+const TICK_RECORD = /^<!-- manual-check-tick (\S+) ([0-9a-f]{40}|-) -->\s*$/m;
 
 function stripComments(text) {
   return text.replace(/<!--[\s\S]*?-->/g, '');
@@ -216,6 +223,31 @@ function isAnswerCandidate(comment) {
 }
 
 /**
+ * 상태 댓글의 체크박스가 눌려 있으면 누른 시각과 그때의 빌드를, 아니면 null을 돌려준다.
+ *
+ * 상태 댓글은 실행마다 전체를 다시 그리므로 처음 읽은 시각과 빌드를 숨은 주석으로 적어 두고 다음부터는 그것을 읽는다.
+ * 주석이 없으면 방금 누른 것이라 댓글의 마지막 수정 시각이 누른 시각이다. 누가 눌렀는지는 보지 않는다 - 남의 댓글을 고칠 수
+ * 있는 계정이 저장소 주인뿐이다(docs/MANUAL-CHECK.md §11).
+ */
+function readStatusTick(comments) {
+  const status = comments.find(
+    ({ login, body }) => login === STATUS_AUTHOR && body?.startsWith(STATUS_MARKER)
+  );
+
+  if (!status || !TICKED_BOX.test(status.body)) {
+    return null;
+  }
+
+  const record = TICK_RECORD.exec(status.body);
+
+  return {
+    url: status.url,
+    at: record ? record[1] : status.updatedAt,
+    build: record && record[2] !== '-' ? record[2] : null,
+  };
+}
+
+/**
  * 댓글 하나에서 빌드 줄과 번호 붙은 줄을 뽑는다. 번호 줄 다음 줄은 빈 줄·번호 줄·빌드 줄이 나올 때까지 그 단계의 본 것에
  * 공백 한 칸으로 이어 붙인다 - 폰에서 여러 줄 값을 붙여 넣으면 본 것이 첫 줄에서 끊겼다(#698).
  *
@@ -298,45 +330,20 @@ function findObservationProblem({ verdict, observation }) {
   return null;
 }
 
+const MIXED_VERDICT_REASON =
+  '"통과"와 함께 실패가 적혀 있어 통과로 세지 않았습니다 — 실패한 단계는 "2. 실패 — 무엇이 달랐는지"처럼 번호와 점으로 시작해 주세요';
+
 /**
- * 이슈 본문과 댓글로 지금 상태를 판정한다.
+ * 답 댓글들을 앞에서부터 세어 단계 번호별 답과 세지 않은 답을 돌려준다.
  *
- * - 답으로 세는 것은 저장소 주인(OWNER)이 쓴 댓글뿐이다(공개 저장소라 누구나 댓글을 달 수 있다).
- * - 번호 없는 판정은 그 댓글에서 번호로 적지 않은 단계 모두의 답이다.
- * - 같은 단계에 답이 여럿이면 가장 늦은 답을 센다. 세지 않는 답은 앞선 답을 덮지 않는다.
- * - checkBuild(적은 빌드, 확인할 빌드)는 문제가 없으면 null, 있으면 이유 문장을 돌려준다.
- * - checkRequiredBuild(확인할 빌드)도 같다. 확인할 빌드가 틀리면 어떤 답도 셀 수 없으므로, 답이 오기를 기다리지 않고
- *   본문 형식 오류로 알린다.
- *
- * @param {{ body: string | null | undefined, comments: { body: string | null, url: string, authorAssociation: string, userType: string }[], checkBuild: (typed: string, required: string) => string | null, checkRequiredBuild?: (required: string) => string | null }} input
+ * 빌드 줄이 없으면 통과는 세지 않고 실패만 센다. 빌드 줄은 옛 화면을 보고 통과시키는 것을 막으려고 둔 것이고, 실패는
+ * 이슈를 닫지 않는다.
  */
-export function evaluateIssue({ body, comments, checkBuild, checkRequiredBuild }) {
-  const parsed = parseIssueBody(body);
-  const { requiredBuild, steps } = parsed;
-  const requiredBuildProblem =
-    requiredBuild && checkRequiredBuild ? checkRequiredBuild(requiredBuild) : null;
-  const bodyProblems = requiredBuildProblem
-    ? [...parsed.problems, requiredBuildProblem]
-    : parsed.problems;
-  const stepNumbers = steps.map((step) => step.number);
-
-  if (bodyProblems.length > 0) {
-    return {
-      status: 'malformed',
-      bodyProblems,
-      steps,
-      requiredBuild,
-      answers: steps.map(() => null),
-      rejected: [],
-      missing: stepNumbers,
-      failed: [],
-    };
-  }
-
+function countComments(comments, { requiredBuild, stepNumbers, checkBuild }) {
   const counted = new Map();
   const rejected = [];
 
-  for (const comment of comments.filter(isAnswerCandidate)) {
+  for (const comment of comments) {
     const { build, lines, unnumbered, mentionsFailure } = readAnswerComment(comment.body);
 
     // 빌드 줄도 판정 줄도 없는 댓글은 답하려던 것이 아니다(메모·질문)
@@ -352,16 +359,19 @@ export function evaluateIssue({ body, comments, checkBuild, checkRequiredBuild }
       continue;
     }
 
-    if (requiredBuild && !build) {
+    const mixesPassAndFailure = unnumbered?.verdict === '통과' && mentionsFailure;
+    const isCountable = ({ verdict }) => !requiredBuild || Boolean(build) || verdict !== '통과';
+
+    if ([...lines, ...(unnumbered ? [unnumbered] : [])].some((answer) => !isCountable(answer))) {
       rejected.push({
         url: comment.url,
-        reason:
-          '"빌드:" 줄이 없습니다 — 버전 화면(/version)의 "이 탭이 실행 중인 빌드" 7자리를 "빌드: <값>"으로 적어 주세요',
+        reason: mixesPassAndFailure
+          ? MIXED_VERDICT_REASON
+          : '통과인데 "빌드:" 줄이 없습니다 — 모두 기대대로면 이 댓글 위쪽의 체크박스를 눌러 주세요(빌드가 자동으로 채워집니다)',
       });
-      continue;
     }
 
-    const buildProblem = requiredBuild ? checkBuild(build, requiredBuild) : null;
+    const buildProblem = requiredBuild && build ? checkBuild(build, requiredBuild) : null;
 
     if (buildProblem) {
       rejected.push({ url: comment.url, reason: `빌드 ${build}: ${buildProblem}` });
@@ -378,17 +388,13 @@ export function evaluateIssue({ body, comments, checkBuild, checkRequiredBuild }
       });
     };
 
-    if (unnumbered) {
+    if (unnumbered && isCountable(unnumbered)) {
       const problem = findObservationProblem(unnumbered);
 
       if (problem) {
         rejected.push({ url: comment.url, reason: `번호 없는 ${unnumbered.verdict}: ${problem}` });
-      } else if (unnumbered.verdict === '통과' && mentionsFailure) {
-        rejected.push({
-          url: comment.url,
-          reason:
-            '"통과"와 함께 실패가 적혀 있어 통과로 세지 않았습니다 — 실패한 단계는 "2. 실패 — 무엇이 달랐는지"처럼 번호와 점으로 시작해 주세요',
-        });
+      } else if (mixesPassAndFailure) {
+        rejected.push({ url: comment.url, reason: MIXED_VERDICT_REASON });
       } else if (lines.every((line) => stepNumbers.includes(line.number))) {
         // 번호를 잘못 적은 줄이 있으면 채우지 않는다 - 버려진 실패를 빼고 모두 통과로 닫히지 않게 한다
         stepNumbers
@@ -397,7 +403,7 @@ export function evaluateIssue({ body, comments, checkBuild, checkRequiredBuild }
       }
     }
 
-    for (const line of lines) {
+    for (const line of lines.filter(isCountable)) {
       if (!stepNumbers.includes(line.number)) {
         rejected.push({
           url: comment.url,
@@ -425,6 +431,112 @@ export function evaluateIssue({ body, comments, checkBuild, checkRequiredBuild }
     }
   }
 
+  return { counted, rejected };
+}
+
+/** 체크박스로 답한 통과의 문제. 없으면 null */
+function findTickProblem(build, requiredBuild, checkBuild) {
+  if (!requiredBuild) {
+    return null;
+  }
+
+  if (!build) {
+    return '체크: 운영에 배포된 버전을 읽지 못했습니다 — 잠시 뒤 다시 눌러 주세요';
+  }
+
+  // checkBuild의 이유는 탭을 새로고침하라는 안내라 쓰지 않는다. 운영 버전이 거절되는 것은 아직 배포되지 않은 때다
+  return checkBuild(build, requiredBuild)
+    ? `체크: 운영에 배포된 빌드 ${shortBuild(build)}에 확인할 변경(${requiredBuild})이 아직 없습니다 — 배포가 끝난 뒤 다시 눌러 주세요`
+    : null;
+}
+
+function shortBuild(build) {
+  return build.slice(0, 7);
+}
+
+/**
+ * 이슈 본문과 댓글로 지금 상태를 판정한다.
+ *
+ * - 답으로 세는 것은 저장소 주인(OWNER)이 쓴 댓글과 상태 댓글의 체크박스뿐이다(공개 저장소라 누구나 댓글을 달 수 있다).
+ * - 체크박스는 모든 단계의 통과다. 누른 뒤에 실패로 답하면 그 체크는 버린다 - 칸이 비어야 고친 뒤 다시 누를 수 있다.
+ * - liveBuild는 지금 운영에 배포된 커밋(40자리)이다. 읽지 못했으면 null.
+ * - 번호 없는 판정은 그 댓글에서 번호로 적지 않은 단계 모두의 답이다.
+ * - 같은 단계에 답이 여럿이면 가장 늦은 답을 센다. 세지 않는 답은 앞선 답을 덮지 않는다.
+ * - checkBuild(적은 빌드, 확인할 빌드)는 문제가 없으면 null, 있으면 이유 문장을 돌려준다.
+ * - checkRequiredBuild(확인할 빌드)도 같다. 확인할 빌드가 틀리면 어떤 답도 셀 수 없으므로, 답이 오기를 기다리지 않고
+ *   본문 형식 오류로 알린다.
+ *
+ * @param {{ body: string | null | undefined, comments: { body: string | null, url: string, authorAssociation: string, userType: string, login?: string, updatedAt?: string }[], checkBuild: (typed: string, required: string) => string | null, checkRequiredBuild?: (required: string) => string | null, liveBuild?: string | null }} input
+ */
+export function evaluateIssue({
+  body,
+  comments,
+  checkBuild,
+  checkRequiredBuild,
+  liveBuild = null,
+}) {
+  const parsed = parseIssueBody(body);
+  const { requiredBuild, steps } = parsed;
+  const requiredBuildProblem =
+    requiredBuild && checkRequiredBuild ? checkRequiredBuild(requiredBuild) : null;
+  const bodyProblems = requiredBuildProblem
+    ? [...parsed.problems, requiredBuildProblem]
+    : parsed.problems;
+  const stepNumbers = steps.map((step) => step.number);
+
+  if (bodyProblems.length > 0) {
+    return {
+      status: 'malformed',
+      bodyProblems,
+      steps,
+      requiredBuild,
+      answers: steps.map(() => null),
+      rejected: [],
+      missing: stepNumbers,
+      failed: [],
+      tick: null,
+      liveBuild,
+    };
+  }
+
+  const context = { requiredBuild, stepNumbers, checkBuild };
+  const answerComments = comments.filter(isAnswerCandidate);
+  const ticked = readStatusTick(comments);
+  // 처음 단 시각이 아니라 마지막으로 고친 시각을 본다 - 누른 뒤에 실패로 고친 댓글이 묻히지 않게 한다. 같은 초여도 댓글이
+  // 늦은 것으로 본다
+  const isAfterTick = ({ updatedAt }) => Boolean(ticked) && updatedAt >= ticked.at;
+  const before = countComments(
+    answerComments.filter((comment) => !isAfterTick(comment)),
+    context
+  );
+  const after = countComments(answerComments.filter(isAfterTick), context);
+  const rejected = [...before.rejected, ...after.rejected];
+  const counted = before.counted;
+  let tick = null;
+
+  if (ticked) {
+    const build = requiredBuild ? (ticked.build ?? liveBuild) : null;
+    const problem = findTickProblem(build, requiredBuild, checkBuild);
+    const failedAfter = [...after.counted.values()].some(({ verdict }) => verdict === '실패');
+
+    if (problem) {
+      rejected.push({ url: ticked.url, reason: problem });
+    } else if (!failedAfter) {
+      tick = { ...ticked, build };
+      stepNumbers.forEach((number) =>
+        counted.set(number, {
+          number,
+          verdict: '통과',
+          observation: '',
+          build: build && shortBuild(build),
+          url: ticked.url,
+        })
+      );
+    }
+  }
+
+  after.counted.forEach((answer, number) => counted.set(number, answer));
+
   const answers = stepNumbers.map((number) => counted.get(number) ?? null);
   const missing = stepNumbers.filter((number) => !counted.has(number));
   const failed = stepNumbers.filter((number) => counted.get(number)?.verdict === '실패');
@@ -436,7 +548,18 @@ export function evaluateIssue({ body, comments, checkBuild, checkRequiredBuild }
     status = 'failed';
   }
 
-  return { status, bodyProblems, steps, requiredBuild, answers, rejected, missing, failed };
+  return {
+    status,
+    bodyProblems,
+    steps,
+    requiredBuild,
+    answers,
+    rejected,
+    missing,
+    failed,
+    tick,
+    liveBuild,
+  };
 }
 
 /**
@@ -500,7 +623,7 @@ function headline(evaluation, actions) {
   }
 
   if (evaluation.status === 'failed') {
-    return '**실패한 단계가 있어 열어 둡니다.** 고친 뒤 그 단계를 다시 답하면 늦은 답으로 다시 판정합니다.';
+    return '**실패한 단계가 있어 열어 둡니다.** 고친 것이 배포된 뒤 모두 기대대로면 체크박스를 눌러 주세요.';
   }
 
   return null;
@@ -508,21 +631,46 @@ function headline(evaluation, actions) {
 
 const DOCS_PATH = 'docs/MANUAL-CHECK.md';
 
+/** 상태 댓글 맨 위의 답하는 자리. 칸 하나가 모든 단계의 통과다 */
+function answerBox({ status, tick, requiredBuild, liveBuild }) {
+  if (tick) {
+    return [
+      `- [x] ${TICK_LABEL}`,
+      '',
+      `<!-- manual-check-tick ${tick.at} ${tick.build ?? '-'} -->`,
+      '잘못 눌렀나요? 체크를 풀면 다시 열립니다.',
+      '',
+    ];
+  }
+
+  // 댓글로 이미 모두 통과했으면 누를 것이 없다
+  if (status === 'passed') {
+    return [];
+  }
+
+  const lines = [`- [ ] ${TICK_LABEL}`, ''];
+
+  if (requiredBuild) {
+    lines.push(
+      liveBuild
+        ? `빌드: \`${shortBuild(liveBuild)}\` (지금 운영에 배포된 버전. 누르는 순간의 값으로 다시 채웁니다)`
+        : '빌드: 누르는 순간 운영에 배포된 버전으로 자동으로 채웁니다'
+    );
+  }
+
+  lines.push(
+    `다른 점이 있으면 댓글로 적어 주세요(${MIN_OBSERVATION_LENGTH}자 이상): \`1. 실패 — 무엇이 달랐는지\``,
+    ''
+  );
+
+  return lines;
+}
+
 /** 상태 댓글 꼬리말. 문서 주소는 절대 주소로 받는다 - 댓글 안의 상대 링크는 폰 앱·메일 알림에서 열리지 않는다 */
-function howToAnswer(docsUrl) {
+function footer(docsUrl) {
   const docs = docsUrl ? `[${DOCS_PATH}](${docsUrl})` : DOCS_PATH;
 
-  return [
-    '---',
-    '답하는 법: 이 이슈에 댓글로 적습니다.',
-    '',
-    '```',
-    '빌드: <버전 화면(/version)의 "이 탭이 실행 중인 빌드" 7자리>',
-    '통과',
-    '```',
-    '',
-    `모두 기대대로면 \`통과\` 한마디면 됩니다. 다른 단계가 있으면 그 아래에 \`2. 실패 — 무엇이 달랐는지\`처럼 번호와 함께 ${MIN_OBSERVATION_LENGTH}자 이상 적습니다. 본문에 "확인할 빌드: 없음"이면 빌드 줄은 없어도 됩니다. 이 댓글은 검사가 갱신합니다(${docs}).`,
-  ];
+  return ['---', `이 댓글은 검사가 갱신합니다(${docs}).`];
 }
 
 /**
@@ -553,6 +701,7 @@ export function renderStatusComment(evaluation, actions, docsUrl) {
       evaluation.missing.length > 0 ? ` — 남은 단계: ${evaluation.missing.join(', ')}` : '';
 
     lines.push(
+      ...answerBox(evaluation),
       `**답 ${count.answered}/${count.total} · 통과 ${count.passed} · 실패 ${count.failed}**${remaining}`,
       '',
       '| 단계 | 판정 | 본 것 | 빌드 | 답 |',
@@ -566,7 +715,9 @@ export function renderStatusComment(evaluation, actions, docsUrl) {
 
         const build = answer.build ? `\`${answer.build}\`` : '—';
 
-        return `| ${step.number} | ${answer.verdict} | ${tableCell(answer.observation)} | ${build} | [댓글](${answer.url}) |`;
+        const link = answer.url === evaluation.tick?.url ? '체크' : `[댓글](${answer.url})`;
+
+        return `| ${step.number} | ${answer.verdict} | ${tableCell(answer.observation)} | ${build} | ${link} |`;
       }),
       ''
     );
@@ -581,7 +732,7 @@ export function renderStatusComment(evaluation, actions, docsUrl) {
     );
   }
 
-  lines.push(...howToAnswer(docsUrl));
+  lines.push(...footer(docsUrl));
 
   return lines.join('\n');
 }
