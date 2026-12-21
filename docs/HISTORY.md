@@ -1,3 +1,6 @@
+### 2026-12-21 (FE)
+- 푸시 알림 식별자를 등록 토큰에서 FID(Firebase Installation ID)로 변경하여 알림 시스템의 안정성 및 효율성 개선 ([#819](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/819))
+
 ### 2026-12-21 (BE)
 - 보안 강화를 위해 배포 설정 및 CI/CD 워크플로에서 Firebase 서비스 계정 키를 제거하고 보안 환경 설정을 최적화함 ([#311](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/311))
 
