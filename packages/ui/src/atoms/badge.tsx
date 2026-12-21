@@ -14,13 +14,12 @@ const badgeVariants = cva(
       variant: {
         default: `border-transparent ${BADGE_RECIPE.variant.default}`,
         secondary: `border-transparent ${BADGE_RECIPE.variant.secondary}`,
-        destructive: `border-transparent ${BADGE_RECIPE.variant.destructive}`,
         outline: BADGE_RECIPE.variant.outline,
       },
       // 뜻의 색은 모양마다 달라 아래 compoundVariants가 정한다
       tone: { positive: '', warning: '', critical: '', informative: '' },
     },
-    // 모양의 색 뒤에 붙어 cn()에서 앞의 색을 덮는다. destructive 줄이 없어 그 종류는 tone을 함께 적어도 그대로다
+    // 모양의 색 뒤에 붙어 cn()에서 앞의 색을 덮는다
     compoundVariants: [
       { variant: 'default', tone: 'positive', class: BADGE_RECIPE.variant['positive-default'] },
       { variant: 'default', tone: 'warning', class: BADGE_RECIPE.variant['warning-default'] },
@@ -55,11 +54,11 @@ const badgeVariants = cva(
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
-   * 배지의 모양을 정해요. `destructive`는 2.0.0에서 없앨 예정이니 `tone="critical"`을 써요.
+   * 배지의 모양을 정해요.
    * @default default
    */
   variant?: NonNullable<VariantProps<typeof badgeVariants>['variant']>;
-  /** 상태의 뜻에 맞는 색으로 바꿔요. 적지 않으면 모양마다 정해진 기본 색이에요. `destructive`에는 적용되지 않아요. */
+  /** 상태의 뜻에 맞는 색으로 바꿔요. 적지 않으면 모양마다 정해진 기본 색이에요. */
   tone?: NonNullable<VariantProps<typeof badgeVariants>['tone']>;
 }
 

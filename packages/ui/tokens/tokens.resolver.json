@@ -63,8 +63,7 @@
           { "$ref": "components/textarea.dark.tokens.json" },
           { "$ref": "components/select.dark.tokens.json" },
           { "$ref": "components/checkbox.dark.tokens.json" },
-          { "$ref": "components/dropdown-menu.dark.tokens.json" },
-          { "$ref": "components/badge.dark.tokens.json" }
+          { "$ref": "components/dropdown-menu.dark.tokens.json" }
         ]
       },
       "default": "light"

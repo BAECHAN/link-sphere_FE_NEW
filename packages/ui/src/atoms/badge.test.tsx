@@ -53,10 +53,9 @@ describe('Badge의 tone', () => {
     expect(pickColors(renderBadgeClasses({ variant: 'outline' }))).toEqual(['text-fg-neutral']);
   });
 
-  it('없앨 예정인 destructive는 tone을 함께 적어도 그대로다', () => {
-    expect(renderBadgeClasses({ variant: 'destructive', tone: 'positive' })).toEqual(
-      renderBadgeClasses({ variant: 'destructive' })
-    );
+  it('2.0.0에서 없앤 destructive는 타입 오류이고 위험 색을 입지 않는다 - tone="critical"을 쓴다', () => {
+    // @ts-expect-error 모양의 값이 아니다
+    expect(pickColors(renderBadgeClasses({ variant: 'destructive' }))).toEqual([]);
   });
 
   it('쓰는 쪽이 준 색이 tone보다 앞선다', () => {

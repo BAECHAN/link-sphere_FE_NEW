@@ -8,8 +8,6 @@ export const BADGE_RECIPE = {
   variant: {
     default: 'bg-bg-brand-solid text-fg-on-brand-solid',
     secondary: 'bg-bg-neutral-weak text-fg-neutral',
-    destructive:
-      'bg-bg-critical-solid dark:bg-bg-critical-solid/60 text-fg-on-critical-solid dark:text-fg-on-overlay focus-visible:ring-stroke-critical-solid/20 dark:focus-visible:ring-stroke-critical-solid/40',
     outline: 'text-fg-neutral',
     'positive-default': 'bg-bg-positive-solid text-fg-on-positive-solid',
     'warning-default': 'bg-bg-warning-solid text-fg-on-warning-solid',
