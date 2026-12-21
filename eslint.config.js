@@ -1067,6 +1067,7 @@ export default [
           SearchInput: 'input',
           Textarea: 'textarea',
           Label: 'label',
+          SentenceText: 'span',
           AvatarImage: 'img',
           LinkThumbnail: 'img',
         },

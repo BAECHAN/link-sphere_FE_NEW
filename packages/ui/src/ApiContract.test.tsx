@@ -215,6 +215,8 @@ const ATOM_RECIPES: Record<string, RenderRecipe> = {
   SelectLabel: { wrap: (part) => inSelect(<SelectGroup>{part}</SelectGroup>) },
   SelectItem: { wrap: inSelect, props: { value: 'a', children: 'A' } },
   SelectSeparator: { wrap: inSelect },
+  // 글(문자열)이 꼭 있어야 한다
+  SentenceText: { props: { children: '첫 문장이에요. 둘째 문장이에요.' } },
   TooltipTrigger: { wrap: (part) => inTooltipProvider(<Tooltip>{part}</Tooltip>) },
   TooltipContent: {
     wrap: (part) =>
@@ -512,6 +514,8 @@ const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
     'Input을 감싼다. 아이콘 자리를 비우고, 모양(variant)에 따라 filled는 배경·테두리 없앰·초점 색을, outline은 배경(의미 색 클래스)만 덧칠한다. 테두리·높이·글자는 Input 토큰의 것 그대로다',
   SheetDialogContent:
     'Dialog의 덮개와 창 본체를 조립한다. 모바일에서 덮개를 옅게(의미 색 클래스에 투명도) 칠하고, 창의 자리·폭·높이 상한·세로 쌓기·넘침 숨김·위 모서리 둥글기·여백과 아래 테두리 없앰·밀기 움직임과 시간을 덧칠한다. 데스크톱에서는 폭과 높이 상한, 여백 없앰만 덧칠한다',
+  'sentence-text':
+    '글을 문장 조각으로 나눠 배치만 한다. 색·글자 크기는 없고(놓인 자리의 것을 쓴다) 조각을 한 덩어리로 묶는 inline-block만 직접 적는다',
   ToggleButton:
     'Button에 연달아 누르기 가드를 더하기만 한다. 클래스가 없고 모양은 Button의 것 그대로다',
   TooltipWrapper: 'Tooltip을 감싼다. 색은 없고 트리거를 감싼 칸의 배치와 꺼짐 커서만 직접 적는다',

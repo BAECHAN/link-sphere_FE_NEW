@@ -975,10 +975,10 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 앱 전�
 
 | 분류    | 뜻                                                                                                         | 개수   |
 | ------- | ---------------------------------------------------------------------------------------------------------- | ------ |
-| 범용    | 패키지 대상. 0단계의 39개, 1단계 첫 PR에서 고친 12개, 둘째 PR에서 나눈 `ImageViewer`, 그 뒤에 늘어난 3개다 | 55     |
+| 범용    | 패키지 대상. 0단계의 39개, 1단계 첫 PR에서 고친 12개, 둘째 PR에서 나눈 `ImageViewer`, 그 뒤에 늘어난 4개다 | 56     |
 | 앱 전용 | 앱에 남긴다                                                                                                | 5      |
 | 보류    | 지금은 없다                                                                                                | 0      |
-| **합**  |                                                                                                            | **60** |
+| **합**  |                                                                                                            | **61** |
 
 - 0단계에는 55개였고 "범용(1단계 수정)"이 12개 있었다. 1단계 첫 PR에서 12개를 모두 고쳐 범용이 됐고("1단계에서 할 일" 칸이
   "끝"인 줄), 라우터와 잇는 앱 전용 부품 `RouteAlertDialogs`가 하나 늘었다.
@@ -987,7 +987,8 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 앱 전�
 - 그 뒤 범용 부품이 둘 늘었다. 2026-11-20에 이미지 첨부 부품 `ImageAttachmentField`를 `ImageAttachmentButton`과
   `ImageAttachmentPreviews`로 나눴고(#664 — 그때 이 표의 합계는 고치지 않아 2026-11-24에 함께 맞췄다), 2026-11-24에 시간이
   지나면 바뀌는 글자 `RelativeTime`을 더했다. 2026-12-19에 오류가 아닌 안내를 담는 상자 `Callout`을 더했다(8단계 시험에서
-  찾은 것, [계획](./plans/2026-12-19-design-system-followups.md)).
+  찾은 것, [계획](./plans/2026-12-19-design-system-followups.md)). 2026-12-21에 여러 문장 글을 넘칠 때만 문장 앞에서 줄바꿈하는
+  `SentenceText`를 더했다([계획](./plans/2026-12-20-sentence-wrap-unify.md)).
 - "묶인 것" 칸에는 `cn()`(`packages/ui/src/lib/tailwind/utils.ts`, 43개 파일이 쓴다)과 다른 부품을 적지 않았다.
 - "문구"는 범용 부품이면 `packages/ui/src/texts/ui-texts.ts`의 `UiTexts` 키이고([§1.2](#12-부품이-스스로-보여-주는-글자)), 앱
   전용 부품이면 `src/shared/config/texts.ts`의 `TEXTS` 키다.
@@ -997,7 +998,7 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 앱 전�
 - 부품마다 부품 토큰(레시피)을 쓰는지, 쓰지 않으면 그 이유는 이 표에 열로 두지 않는다. 계약 테스트의 이유 표
   `COMPONENT_TOKENS_OUTSIDE`(`packages/ui/src/ApiContract.test.tsx`, 앱 전용은 `src/shared/ui/ApiContract.test.tsx`)가 정본이고, 이 표에 함께 적으면 한쪽만 고쳐질 수 있다.
 
-### 5.1 atoms (23개)
+### 5.1 atoms (24개)
 
 | 부품             | 파일                                        | 분류 | 묶인 것                                                                                                                                                          | 1단계에서 할 일                                                            |
 | ---------------- | ------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -1018,6 +1019,7 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 앱 전�
 | `LinkThumbnail`  | `packages/ui/src/atoms/link-thumbnail.tsx`  | 범용 | 보조: `failedImageCache`(실패한 이미지 주소를 세션 동안 기억한다)                                                                                                | 옮겼다. 범용으로 확정했다. `className`을 맨 바깥 요소로 옮겼다(#684, §1.4) |
 | `RequiredMark`   | `packages/ui/src/atoms/required-mark.tsx`   | 범용 | —                                                                                                                                                                | 없음                                                                       |
 | `Select`         | `packages/ui/src/atoms/select.tsx`          | 범용 | 보조: `useClickGuard`의 상수 `CLICK_GUARD_MS`                                                                                                                    | 보조 모듈과 함께 옮긴다                                                    |
+| `SentenceText`   | `packages/ui/src/atoms/sentence-text.tsx`   | 범용 | 보조: `splitSentences`(문구를 문장으로 나눈다)                                                                                                                   | 없음(1단계 뒤에 더했다)                                                    |
 | `Skeleton`       | `packages/ui/src/atoms/skeleton.tsx`        | 범용 | —                                                                                                                                                                | 없음                                                                       |
 | `Toaster`        | `packages/ui/src/atoms/sonner.tsx`          | 범용 | 문구 2개(`toaster.region`, `common.close`). CSS 변수 `--toast-offset-bottom`을 읽는다. 기본값 24px은 패키지 토큰 CSS에, 모바일 값은 `src/app/globals.css`에 있다 | 없음. 분리 리허설에서 기본값과 앱의 덮는 값으로 나눴다(§1.5)               |
 | `Spinner`        | `packages/ui/src/atoms/spinner.tsx`         | 범용 | 문구 1개(`spinner.label`)                                                                                                                                        | 끝 — 로딩 라벨을 `useUiTexts()`로 읽는다                                   |

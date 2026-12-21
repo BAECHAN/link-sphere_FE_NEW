@@ -1,0 +1,69 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../.storybook/ComponentStatus';
+import { SentenceText } from './sentence-text';
+import * as SentenceTextStories from './sentence-text.stories';
+
+<Meta of={SentenceTextStories} />
+
+# SentenceText
+
+<ComponentStatus />
+
+여러 문장으로 된 글을 문장 단위로 줄이 바뀌게 그려요. 한 줄에 다 들어가면 그대로 두고, 좁아서 넘칠 때만 문장 앞에서 줄을 바꿔요.
+
+<Canvas of={SentenceTextStories.Default} />
+
+## 쓰는 법
+
+글을 문자열 그대로 넣어요. 글자 크기와 색은 놓인 자리의 것을 따라요.
+
+```tsx
+import { SentenceText } from '@baechan/ui/atoms/sentence-text';
+
+<p className="text-sm">
+  <SentenceText>요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 시도해주세요.</SentenceText>
+</p>;
+```
+
+## 예제
+
+### 좁을 때
+
+두 문장이 한 줄에 다 들어가지 않으면 둘째 문장이 통째로 다음 줄에서 시작해요.
+
+<Canvas of={SentenceTextStories.Narrow} />
+
+### 넓을 때
+
+한 줄에 다 들어가면 줄을 바꾸지 않아요.
+
+<Canvas of={SentenceTextStories.Wide} />
+
+### 한 줄보다 긴 문장
+
+문장 하나가 한 줄보다 길면 그 문장 안에서 줄이 바뀌어요. 다음 문장은 그 아래 새 줄에서 시작해요.
+
+<Canvas of={SentenceTextStories.LongSentence} />
+
+## 가이드라인
+
+- **글에 줄바꿈을 직접 넣지 않아요.** 폭마다 알맞은 자리가 달라요. 줄바꿈이 든 글을 넣으면 그 자리도 문장 사이로만 봐요.
+- **한글로 끝난 문장만 나눠요.** 숫자·영문·괄호로 끝난 문장 뒤에서는 나누지 않아요. 소수점이나 기호 나열을 문장 끝으로 잘못 보지 않으려는 거예요.
+- **[FormAlert](?path=/docs/shared-ui-elements-formalert--docs)에는 따로 쓰지 않아요.** 문자열로 넘긴 글을 알아서 이렇게 그려요.
+- **글자로 찾는 테스트는 감싼 요소에서 찾아요.** 문장마다 요소가 나뉘어 Testing Library의 `getByText`는 두 문장 글을 통째로 찾지 못해요. 감싼 요소를 찾아 `toHaveTextContent`로 확인해요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 줄은 화면에서만 바뀌어요. 문장 조각에는 역할이 없고 글자와 문장 사이 공백이 그대로라, 접근성 트리에는 이어진 글 하나로 나와요.
+
+**쓰는 쪽에서 할 것**
+
+- 알림처럼 나타나는 순간 읽혀야 하는 글이면 감싼 요소에 `role="alert"`나 `role="status"`를 줘요. `SentenceText`는 역할을 달지 않아요.
+
+## 속성
+
+<ArgTypes of={SentenceText} />
+
+받은 나머지 속성은 맨 바깥 `<span>`에 그대로 전달해요.
