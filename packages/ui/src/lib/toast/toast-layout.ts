@@ -1,4 +1,5 @@
 import type { ExternalToast } from 'sonner';
+import { splitSentences } from '@baechan/ui/lib/text/sentence';
 
 /**
  * 버튼(action)이 달린 토스트의 배치 - 호출부가 아니라 래퍼(toast.ts)가 정한다(docs/FE-ARCHITECTURE.md §14 "버튼 배치").
@@ -33,7 +34,8 @@ export const INLINE_ACTION_CLASS_NAMES = {
 };
 
 /**
- * 화면 폭을 재지 않고 호출 시점에 정한다 - 설명이 있거나, 문장 줄바꿈을 거친 문구가 두 줄 이상이면 여러 줄이다.
+ * 화면 폭을 재지 않고 호출 시점에 정한다 - 설명이 있거나, 문구가 두 문장 이상이면 여러 줄로 본다(짧은 두 문장이 한 줄에
+ * 다 들어가도 버튼은 아래 줄이다).
  * 문구가 문자열이 아니면 줄 수를 알 수 없어 여러 줄로 본다.
  */
 export function resolveActionLayout(
@@ -45,7 +47,9 @@ export function resolveActionLayout(
   }
 
   const isMultiLine =
-    Boolean(options.description) || typeof message !== 'string' || message.includes('\n');
+    Boolean(options.description) ||
+    typeof message !== 'string' ||
+    splitSentences(message).length > 1;
 
   return isMultiLine ? 'stacked' : 'inline';
 }

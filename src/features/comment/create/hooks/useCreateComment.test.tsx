@@ -634,8 +634,8 @@ describe('useCreateComment', () => {
     expectLeftFormFailureToast(errorSpy, {
       title: TEXTS.messages.error.leftPageFailure.outcomeUnknownTitle,
       key: `comment-create:${POST_ID}:root`,
-      // 설명은 문장마다 줄을 나눠 그려 문장 사이 공백이 없다
-      description: TEXTS.messages.error.commentSubmit.outcomeUnknown.replace('. ', '.'),
+      // 설명은 문장 조각으로 그리고 문장 사이 공백은 조각 밖에 남는다 - 문구 그대로 읽힌다
+      description: TEXTS.messages.error.commentSubmit.outcomeUnknown,
     });
   });
 

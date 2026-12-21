@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Sparkles } from 'lucide-react';
+import { expect, within } from 'storybook/test';
 import { Button } from '@baechan/ui/atoms/button';
 import { Toaster } from '@baechan/ui/atoms/sonner';
 import { TEXTS } from '@/shared/config/texts';
@@ -49,6 +50,13 @@ const NOTICE = {
   description: '무슨 일이 있었는지 설명하는 문장이에요. 다음에 할 일을 알려주는 문장이에요.',
   action: '다시 시도',
 };
+
+// 줄바꿈 견본의 설명 - 문장 조각마다 위치를 재려고 문장을 따로 둔다
+const SHORT_SENTENCES = ['연결이 끊겼어요.', '다시 시도해주세요.'] as const;
+const LONG_SENTENCES = [
+  '무슨 일이 있었는지 설명하는 문장이에요.',
+  '다음에 할 일을 알려주는 문장이에요.',
+] as const;
 
 // 안내 토스트(NoticeToast.tsx) - 제목은 종류의 색, 설명은 본문색, 버튼은 설명 아래 오른쪽이다.
 // 오류·경고는 닫을 때까지 남고 성공·안내는 저절로 사라진다. 아이콘은 종류의 기본값 대신 다른 것을 넣을 수 있다
@@ -117,6 +125,61 @@ const NOTICES: ToastSample[] = [
 
 export const Notice: Story = {
   render: () => <ToastSamples samples={NOTICES} />,
+};
+
+// 설명은 문장 조각으로 그린다(NoticeToast.tsx) - 한 줄에 다 들어가면 그대로 한 줄(첫 버튼), 안 들어가면 문장 앞에서
+// 줄이 바뀐다(둘째 버튼)
+const DESCRIPTION_LINE_BREAKS: ToastSample[] = [
+  {
+    label: '짧은 두 문장 설명',
+    show: () =>
+      showNoticeToast({
+        variant: 'error',
+        title: NOTICE.errorTitle,
+        description: SHORT_SENTENCES.join(' '),
+      }),
+  },
+  {
+    label: '긴 두 문장 설명',
+    show: () =>
+      showNoticeToast({
+        variant: 'error',
+        title: NOTICE.errorTitle,
+        description: LONG_SENTENCES.join(' '),
+      }),
+  },
+];
+
+export const DescriptionLineBreak: Story = {
+  render: () => <ToastSamples samples={DESCRIPTION_LINE_BREAKS} />,
+  // 스토리 테스트 화면(414px)의 토스트 설명 폭에 짧은 두 문장은 다 들어가고 긴 두 문장은 안 들어간다.
+  // 띄운 직후 맨 앞 토스트를 잰다 - 뒤로 밀린 토스트는 sonner가 줄여 그린다
+  play: async ({ canvas, userEvent }) => {
+    const body = within(document.body);
+
+    await userEvent.click(canvas.getByRole('button', { name: '짧은 두 문장 설명' }));
+
+    const shortFirst = await body.findByText(SHORT_SENTENCES[0]);
+    const shortSecond = body.getByText(SHORT_SENTENCES[1]);
+
+    await expect(shortSecond.getBoundingClientRect().top).toBeCloseTo(
+      shortFirst.getBoundingClientRect().top,
+      0
+    );
+
+    await userEvent.click(canvas.getByRole('button', { name: '긴 두 문장 설명' }));
+
+    const longFirst = await body.findByText(LONG_SENTENCES[0]);
+    const longSecond = body.getByText(LONG_SENTENCES[1]);
+
+    await expect(longSecond.getBoundingClientRect().top).toBeGreaterThan(
+      longFirst.getBoundingClientRect().top
+    );
+    await expect(longSecond.getBoundingClientRect().left).toBeCloseTo(
+      longFirst.getBoundingClientRect().left,
+      0
+    );
+  },
 };
 
 const { leftPageFailure, postSubmit } = TEXTS.messages.error;

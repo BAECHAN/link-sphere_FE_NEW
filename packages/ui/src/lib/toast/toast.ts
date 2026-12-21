@@ -1,4 +1,6 @@
+import { createElement } from 'react';
 import { toast as sonnerToast, type ExternalToast } from 'sonner';
+import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { splitSentences } from '@baechan/ui/lib/text/sentence';
 import {
   INLINE_ACTION_CLASS_NAMES,
@@ -65,25 +67,23 @@ const at = (
 };
 
 // 토스트 폭(sonner 기본 356px)에 한 줄 30자 남짓이라 두 문장 문구는 뒷문장 중간에서 줄이 넘어간다.
-// 문장 사이를 줄바꿈으로 이어 문장 끝에서만 줄이 바뀌게 한다 — sonner.tsx의 title `whitespace-pre-line`이
-// 있어야 줄바꿈으로 보인다. 문장 끝 판정은 lib/text/sentence.ts 한 곳에 있다.
-const breakSentences = (message: ToastMessage): ToastMessage =>
-  typeof message === 'string' ? splitSentences(message).join('\n') : message;
+// 두 문장 이상이면 문장 조각으로 그려, 한 줄에 다 안 들어갈 때만 문장 앞에서 줄이 바뀌게 한다. 한 문장은 나눌 것이
+// 없어 문자열 그대로 넘긴다. 문장 끝 판정은 lib/text/sentence.ts 한 곳에 있다.
+const wrapSentences = (message: ToastMessage): ToastMessage =>
+  typeof message === 'string' && splitSentences(message).length > 1
+    ? createElement(SentenceText, null, message)
+    : message;
 
-// 줄바꿈을 거친 문구로 배치를 정한다(두 문장 문구는 여기서 두 줄이 된다)
+// 배치는 원래 문구로 정한다(toast-layout.ts가 문장 수를 센다)
 const build = (
   position: ToastPosition,
   message: ToastMessage,
   options?: ToastOptions
-): [ToastMessage, ExternalToast] => {
-  const broken = breakSentences(message);
-
-  return [broken, at(position, broken, options)];
-};
+): [ToastMessage, ExternalToast] => [wrapSentences(message), at(position, message, options)];
 
 /**
- * sonner `toast`의 래퍼 — 카테고리별 위치를 주입하고, 문자열 메시지는 문장마다 줄을 바꾸고, 버튼(action)이 달리면
- * 배치를 정한다(toast-layout.ts).
+ * sonner `toast`의 래퍼 — 카테고리별 위치를 주입하고, 두 문장 이상인 문자열 메시지는 넘칠 때만 문장 앞에서 줄이 바뀌게
+ * 그리고, 버튼(action)이 달리면 배치를 정한다(toast-layout.ts).
  * 호출부는 `sonner` 대신 이 모듈을 import한다 (ESLint custom-import/no-sonner-toast-direct-import로 강제).
  */
 export const toast = Object.assign(

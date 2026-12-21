@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { splitSentences } from '@baechan/ui/lib/text/sentence';
+import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { STACKED_ACTION_CLASS_NAMES } from '@baechan/ui/lib/toast/toast-layout';
 
@@ -26,7 +26,7 @@ interface NoticeToast {
   variant: NoticeVariant;
   /** 한 줄로 말하는 요점 */
   title: string;
-  /** 이유와 할 일 - 문장마다 줄을 바꿔 한 문장이 두 줄로 쪼개지지 않게 한다 */
+  /** 이유와 할 일 - 넘칠 때만 문장 앞에서 줄을 바꿔 한 문장이 두 줄로 쪼개지지 않게 한다 */
   description: string;
   /** 종류의 기본 아이콘 대신 쓸 아이콘 */
   icon?: ReactNode;
@@ -52,12 +52,8 @@ export function showNoticeToast({
   action,
 }: NoticeToast) {
   toast[variant](title, {
-    // 문장 끝 판정은 공용 함수 한 곳에 있다(packages/ui/src/lib/text/sentence.ts)
-    description: splitSentences(description).map((sentence) => (
-      <span key={sentence} className="block">
-        {sentence}
-      </span>
-    )),
+    // 한 줄에 다 안 들어갈 때만 문장 앞에서 줄이 바뀐다(packages/ui/src/atoms/sentence-text.tsx)
+    description: <SentenceText>{description}</SentenceText>,
     UNSAFE_classNames: CLASS_NAMES,
     ...(id !== undefined && { id }),
     ...(icon !== undefined && { icon }),
