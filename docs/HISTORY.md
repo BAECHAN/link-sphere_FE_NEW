@@ -1,3 +1,6 @@
+### 2026-12-21 (BE)
+- 코드 가독성 향상을 위해 불분명한 변수명을 명확하게 수정하고, 핵심 로직의 의미를 기술 문서에 명시하여 유지보수성 개선 ([#310](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/310))
+
 ### 2026-12-21 (FE)
 - 공용 UI 패키지 2.0.0 버전 업데이트 및 배포 완료 ([#816](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/816))
 
