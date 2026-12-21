@@ -393,9 +393,9 @@ describe('useUpdateAccount', () => {
     expect(result.current.form.formState.errors.nickname).toBeTruthy();
   });
 
-  it('닉네임 형식이 잘못되면(zod 검증) 가용성 조회 없이 즉시 에러가 뜬다', async () => {
-    // 저장 버튼의 disabled 조건은 form.formState.errors.nickname을 직접 보므로, 이 에러가 뜨는
-    // 순간 (디바운스·서버 조회를 기다릴 필요 없이) 버튼이 비활성 상태가 된다.
+  it('닉네임 형식이 잘못되면(zod 검증) 가용성 조회 없이, 입력을 멈춘 뒤에 에러가 뜬다', async () => {
+    // 저장 버튼은 isNicknameFormatValid로 바로 잠기고(디바운스·서버 조회를 기다리지 않는다), 오류 글은 치는 중에
+    // 깜빡이지 않게 입력을 멈춘 뒤에만 폼에 들어간다.
     const checkCalled = vi.fn();
 
     server.use(
@@ -417,10 +417,16 @@ describe('useUpdateAccount', () => {
 
     // 2자 미만 - 형식(zod) 검증 자체를 통과 못한다
     act(() => {
-      result.current.form.setValue('nickname', 'a', { shouldDirty: true, shouldValidate: true });
+      result.current.form.setValue('nickname', 'a', { shouldDirty: true });
     });
 
-    await waitFor(() => expect(result.current.form.formState.errors.nickname).toBeTruthy());
+    expect(result.current.isNicknameFormatValid).toBe(false);
+    expect(result.current.form.formState.errors.nickname).toBeFalsy();
+
+    // 디바운스(500ms)가 정착해야 오류가 들어간다
+    await waitFor(() => expect(result.current.form.formState.errors.nickname).toBeTruthy(), {
+      timeout: 2000,
+    });
     // 형식 오류인 동안엔 가용성 체크(중복 여부)로 넘어가지 않는다
     expect(result.current.isCheckingNickname).toBe(false);
     expect(result.current.hasNicknameError).toBe(false);

@@ -21,6 +21,14 @@
 
 ### Changed
 
+- `user` 닉네임 형식 오류를 치는 중이 아니라 입력을 멈춘 뒤에만 띄움
+  <details><summary>배경·구현</summary>
+
+  계정 설정의 닉네임 칸은 글자마다 검증해 오류를 바로 띄웠다. 한글은 새 글자가 낱자모(`ㅅ`)로 시작하는데 낱자모는 허용 문자가 아니라, 맞게 치는 중에도 칸 아래 줄이 회색 안내와 빨간 오류 사이를 오갔다(기존 닉네임을 전체 선택하고 "새닉네임"을 쳐서 저장하는 동안 6번, 모킹 측정). 이제 치는 동안에는 안내를 그대로 두고 0.5초 멈췄을 때만 형식 오류를 띄우며, 맞는 값이 되면 기다리지 않고 지운다(같은 입력에서 2번). 저장 버튼은 오류 글과 상관없이 형식이 틀린 동안 계속 잠겨 있다. 칸을 비웠을 때는 오류로 지적하지 않고 안내를 둔 채 저장만 잠근다. 전에는 비우면 오류가 바로 떴다가 약 0.5초 뒤 저절로 사라지면서 빈 닉네임인데 저장 버튼이 열렸다(누르면 오류가 다시 떴다). 이미 쓰는 닉네임 오류는 전처럼 멈춘 뒤 뜨고 다시 치면 사라진다. 가입 화면과 문구는 그대로다. 시점은 중복 확인과 같은 타이머 하나로 정하고, 폼은 제출할 때만 검증한다. 비교한 대안과 측정은 `docs/MYPAGE.md` §5 "닉네임 형식 오류를 띄우는 시점"·§8.
+  (`features/account/update/hooks/useUpdateAccount.ts`, `features/account/update/ui/UpdateAccountForm.tsx`, `features/account/update/ui/UpdateAccountForm.test.tsx`, `features/account/update/hooks/useUpdateAccount.test.tsx`, `docs/MYPAGE.md`, `docs/plans/2026-12-21-nickname-error-after-pause.md`, [PR #811](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/811))
+
+  </details>
+
 - `shared` 폼 안 오류 상자가 좁을 때 문장 앞에서 줄을 바꾸고 링크를 한 덩어리로 옮김
   <details><summary>배경·구현</summary>
 
