@@ -29,7 +29,8 @@
 - 계획에 없던 변경(보강): `useCreateComment.test.tsx`의 안내 토스트 설명 기대값을 원래 문구로 바꿨다. 문장 사이 공백이 조각 밖에 남아 문구 그대로 읽히게 되어, 공백을 빼던 옛 기대값이 맞지 않게 됐다(요구가 바뀐 기존 단언)
 - 계획에 없던 변경(보강): 결정 기록에 확인 창 예외 항목을 더하고 12-21 항목의 상태 줄을 고쳤다(`docs/DECISIONS.md`, 결정 색인과 주제 분류)
 - 계획에 없던 변경(보강): 문서 동기화 — `.claude/CLAUDE.md` 패턴 표 §30 줄, `docs/FE-ARCHITECTURE.md`의 마지막 검토 줄과 §30 표, `docs/UNSAVED-CHANGES-GUARD.md`의 마지막 검토 줄, `packages/ui/src/atoms/sonner.mdx`, 계획 색인의 `대체됨(일부)`, 이 블록의 확인 이슈 경로 정정
-- 남은 것: 쌓인 `major` changeset으로 `@baechan/ui` 2.0.0을 버전 PR 하나로 낸다(2026-12-20 결정). `SentenceText`를 `ready`로 올리는 일은 계획 "남은 것"대로 따로 한다
+- 쌓인 `major` changeset으로 `@baechan/ui` 2.0.0을 버전 PR 하나로 낸다(#816, 2026-12-20 결정). 1.2.0에서 알린 배지의 `destructive` 삭제(#815)도 함께 담는다(사용자 결정 2026-12-21)
+- 남은 것: `SentenceText`를 `ready`로 올리는 일은 계획 "남은 것"대로 따로 한다
 
 <!-- plan-result:end -->
 
