@@ -1,4 +1,9 @@
 ### 2026-12-21 (BE)
+- 고아(orphaned) 이미지 데이터 정리 로직 개선
+로그:
+- refactor(common): 안 쓰는 사진을 지우는 collect를 purgeOrphans로 바꿈 ([#309](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/309))
+
+### 2026-12-21 (BE)
 - Spring Boot 4 마이그레이션에 따른 컴파일 경고 해결 및 빌드 안정성 강화를 위한 경고 시 빌드 오류 설정 적용 ([#307](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/307))
 
 ### 2026-12-21 (FE)
