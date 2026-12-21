@@ -5,7 +5,6 @@ import { TEXTS } from '@/shared/config/texts';
 const meta = {
   title: 'Entities/Auth/PasswordRequirementList',
   component: PasswordRequirementList,
-  tags: ['autodocs'],
   decorators: [
     (Story) => (
       <div className="flex w-80 flex-col gap-2">

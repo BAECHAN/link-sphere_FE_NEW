@@ -1,0 +1,46 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { AppErrorFallback } from './AppErrorFallback';
+import * as AppErrorFallbackStories from './AppErrorFallback.stories';
+
+<Meta of={AppErrorFallbackStories} />
+
+# AppErrorFallback
+
+앱이 예상하지 못한 오류로 멈췄을 때 마지막으로 보이는 화면이에요. 사용자가 할 수 있는 일은 홈으로 가는 것 하나예요.
+
+<Canvas of={AppErrorFallbackStories.Default} />
+
+## 쓰는 법
+
+`App.tsx`와 `RouteErrorBoundary.tsx`에 이미 이어져 있어요. 새 화면을 만들 때 따로 넣지 않아요.
+
+```tsx
+import { AppErrorFallback } from '@/shared/ui/elements/AppErrorFallback';
+
+<AppErrorFallback error={error} />;
+```
+
+오류에 따라 하는 일이 달라요.
+
+| 어떤 오류인가요                 | 하는 일                                                          |
+| ------------------------------- | ---------------------------------------------------------------- |
+| 새로 배포돼 옛 파일을 받지 못함 | 화면을 한 번 새로고침해요. 그래도 실패하면 이 안내 화면을 보여요 |
+| 서버 오류(5xx)나 네트워크 오류  | `/500` 화면으로 옮겨요                                           |
+| 그 밖                           | 이 안내 화면을 보여요                                            |
+
+## 예제
+
+### 새로고침해도 또 실패했을 때
+
+파일을 받지 못해 한 번 새로고침했는데 같은 주소에서 또 실패한 모습이에요. 새로고침을 되풀이하지 않고 홈으로 가는 버튼을 보여요.
+
+<Canvas of={AppErrorFallbackStories.ChunkLoadErrorRetried} />
+
+## 가이드라인
+
+- **화면의 한 부분만 실패했으면 [AsyncBoundary](?path=/docs/shared-ui-elements-asyncboundary--docs)의 `errorFallback`을 써요.** 이 화면은 앱 전체를 대신해요.
+- **이동은 새로 여는 방식으로 해요.** 라우터 밖에서도 뜨는 화면이고, 멈춘 화면의 상태를 믿을 수 없어서 `Link`를 쓰지 않아요.
+
+## 속성
+
+<ArgTypes of={AppErrorFallback} />

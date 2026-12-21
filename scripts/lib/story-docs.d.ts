@@ -2,7 +2,7 @@
 import type { ParserOptions, PropItem } from 'react-docgen-typescript';
 
 interface DocumentedComponent {
-  /** packages/ui/src 아래 경로에서 확장자를 뺀 것(atoms/button) */
+  /** packages/ui/src나 src 아래 경로에서 확장자를 뺀 것(atoms/button) */
   path: string;
   mdx: string | null;
   /** 스토리 meta의 상태 태그 */
@@ -19,7 +19,11 @@ export const DOC_SECTIONS: string[];
 export const DOCGEN_OPTIONS: ParserOptions & {
   propFilter: (prop: Pick<PropItem, 'declarations'>) => boolean;
 };
-export function checkStoryDocs(input: { components: DocumentedComponent[] }): {
+export function checkStoryDocs(input: {
+  components: DocumentedComponent[];
+  /** 앱 쪽(src) 문서면 true. 접근성 절이 없어도 되고 상태·폐기 표시를 보지 않는다 */
+  isApp?: boolean;
+}): {
   checked: number;
   problems: string[];
 };

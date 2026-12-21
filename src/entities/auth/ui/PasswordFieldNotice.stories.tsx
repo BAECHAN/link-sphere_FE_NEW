@@ -5,7 +5,6 @@ import { TEXTS } from '@/shared/config/texts';
 const meta = {
   title: 'Entities/Auth/PasswordFieldNotice',
   component: PasswordFieldNotice,
-  tags: ['autodocs'],
   decorators: [
     (Story) => (
       <div className="flex w-80 flex-col gap-2">

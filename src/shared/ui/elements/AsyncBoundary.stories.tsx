@@ -1,23 +1,24 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from '@baechan/ui/atoms/button';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
 
-// A component that suspends forever (simulates loading state)
+// 끝나지 않는 요청 - 불러오는 중인 모습을 본다
 const neverResolve = new Promise<never>(() => {});
 
 function AlwaysLoading(): never {
   throw neverResolve;
 }
 
-// A component that throws on render (simulates error state)
+// 그리는 중에 오류를 내는 부품 - 실패한 모습을 본다
 function AlwaysError(): never {
-  throw new Error('Something went wrong while fetching data.');
+  throw new Error('목록 조회 실패');
 }
 
-// A component that renders successfully
+// 다 불러온 부품
 function SuccessContent() {
   return (
-    <div className="p-4 rounded-lg bg-green-50 border border-green-200 text-green-800">
-      Content loaded successfully!
+    <div className="p-4 rounded-lg bg-bg-positive-weak text-fg-positive-contrast">
+      목록을 모두 불러왔어요.
     </div>
   );
 }
@@ -25,7 +26,6 @@ function SuccessContent() {
 const meta = {
   title: 'Shared/UI/Elements/AsyncBoundary',
   component: AsyncBoundary,
-  tags: ['autodocs'],
   decorators: [
     (Story) => (
       <div className="min-h-[200px] w-full border border-dashed border-fg-neutral-muted rounded-lg p-4">
@@ -52,7 +52,7 @@ export const Default: Story = {
 
 export const Loading: Story = {
   render: () => (
-    <AsyncBoundary loadingFallback={<p className="text-fg-neutral-muted">Loading...</p>}>
+    <AsyncBoundary loadingFallback={<p className="text-fg-neutral-muted">불러오고 있어요</p>}>
       <AlwaysLoading />
     </AsyncBoundary>
   ),
@@ -77,17 +77,15 @@ export const ErrorState: Story = {
 export const CustomErrorFallback: Story = {
   render: () => (
     <AsyncBoundary
-      errorFallback={({ error, resetErrorBoundary }) => (
+      errorFallback={({ resetErrorBoundary }) => (
         // destructive/10 틴트 배경 위에서는 text-fg-critical가 4:1로 WCAG AA
         // (4.5:1) 미달이었다(2026-09-16 a11y 게이트 실측) - 틴트를 걷어내고
         // 일반 배경 위 테두리로 바꾸니 4.76:1로 통과한다(직접 계산 확인).
         <div className="p-4 rounded-lg border">
-          <p className="text-fg-critical font-medium">
-            Custom error: {error instanceof Error ? error.message : String(error)}
-          </p>
-          <button onClick={resetErrorBoundary} className="mt-2 text-sm text-fg-critical underline">
-            Try again
-          </button>
+          <p className="text-fg-critical font-medium">목록을 불러오지 못했어요.</p>
+          <Button variant="outline" size="sm" className="mt-2" onClick={resetErrorBoundary}>
+            다시 시도
+          </Button>
         </div>
       )}
     >

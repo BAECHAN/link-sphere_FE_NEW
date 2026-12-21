@@ -171,6 +171,37 @@ describe('공용 UI 부품 문서', () => {
   });
 });
 
+describe('앱 쪽 부품 문서', () => {
+  const checkApp = (mdx: string | null, path = 'shared/ui/elements/AsyncBoundary') =>
+    checkStoryDocs({
+      isApp: true,
+      // 코드에만 @deprecated가 있다 - 공용 UI 부품이면 상태 태그와 어긋났다고 알린다
+      components: [{ path, mdx, exports: [{ name: 'Button', deprecated: '지워요.', props: [] }] }],
+    });
+  const withoutA11y = DOC.replace('## 접근성\n\n- Tab 키로 초점이 와요.\n\n', '');
+
+  it('"접근성" 절은 없어도 되고, 있으면 제자리에 있어야 한다', () => {
+    expect(checkApp(withoutA11y).problems).toEqual([]);
+    expect(checkApp(DOC).problems).toEqual([]);
+    expect(checkApp(`${withoutA11y}\n## 접근성\n\n- Tab 키로 초점이 와요.\n`).problems).toEqual([
+      'shared/ui/elements/AsyncBoundary: 절은 "쓰는 법 → 예제 → 가이드라인 → 접근성 → 속성" 순서여야 합니다(지금: 쓰는 법 → 예제 → 가이드라인 → 속성 → 접근성)',
+    ]);
+  });
+
+  it('다른 절이 빠지면 알린다', () => {
+    expect(checkApp(withoutA11y.replace('## 가이드라인\n', '')).problems).toEqual([
+      'shared/ui/elements/AsyncBoundary: 절은 "쓰는 법 → 예제 → 가이드라인 → 속성" 순서여야 합니다(지금: 쓰는 법 → 예제 → 속성)',
+    ]);
+  });
+
+  it('문서가 없으면 알리되, 자동 문서를 그대로 쓰는 DesignTokens는 세지 않는다', () => {
+    expect(checkApp(null).problems).toEqual([
+      'shared/ui/elements/AsyncBoundary: 옆에 부품 문서(.mdx)가 없습니다',
+    ]);
+    expect(checkApp(null, 'shared/ui/tokens/DesignTokens')).toEqual({ checked: 0, problems: [] });
+  });
+});
+
 describe('폐기 예정 표시', () => {
   const checkStatus = (status: string | null, deprecated: Record<string, string | undefined>) =>
     checkStoryDocs({

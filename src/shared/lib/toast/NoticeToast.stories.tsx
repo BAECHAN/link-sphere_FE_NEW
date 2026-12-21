@@ -1,15 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Sparkles } from 'lucide-react';
+import { useEffect } from 'react';
 import { expect, within } from 'storybook/test';
 import { Button } from '@baechan/ui/atoms/button';
 import { Toaster } from '@baechan/ui/atoms/sonner';
+import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
 import { showNoticeToast } from '@/shared/lib/toast/NoticeToast';
 
 const meta = {
   title: 'Shared/Lib/Toast/NoticeToast',
   component: Toaster,
-  tags: ['autodocs'],
   parameters: {
     // 스토리마다 iframe으로 그려 토스트 저장소를 나눈다 - 이유와 높이는 공용 UI 패키지의 sonner.stories.tsx와 같다
     docs: { story: { inline: false, height: '480px' } },
@@ -49,6 +50,35 @@ const NOTICE = {
   infoTitle: '새 버전이 있어요',
   description: '무슨 일이 있었는지 설명하는 문장이에요. 다음에 할 일을 알려주는 문장이에요.',
   action: '다시 시도',
+};
+
+const NOTICE_ON_OPEN_ID = 'notice-on-open';
+
+function NoticeOnOpen() {
+  useEffect(() => {
+    showNoticeToast({
+      variant: 'error',
+      id: NOTICE_ON_OPEN_ID,
+      title: NOTICE.errorTitle,
+      description: NOTICE.description,
+      action: logAction(NOTICE.action),
+    });
+
+    // 오류 토스트는 저절로 사라지지 않아, 닫지 않으면 이어서 여는 스토리에도 남는다
+    return () => {
+      toast.dismiss(NOTICE_ON_OPEN_ID);
+    };
+  }, []);
+
+  return <Toaster />;
+}
+
+// 문서 맨 위의 미리보기 - 누르지 않아도 어떤 모습인지 보이게 열리자마자 띄운다
+export const Default: Story = {
+  render: () => <NoticeOnOpen />,
+  play: async () => {
+    await expect(await within(document.body).findByText(NOTICE.errorTitle)).toBeInTheDocument();
+  },
 };
 
 // 줄바꿈 견본의 설명 - 문장 조각마다 위치를 재려고 문장을 따로 둔다

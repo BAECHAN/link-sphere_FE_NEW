@@ -240,9 +240,9 @@ jobs:
         # 위 단계가 만든 index.json을 읽는다. 상태의 뜻은 docs/DESIGN-SYSTEM-PRINCIPLES.md §4.
         run: node scripts/check-story-status.js
 
-      - name: 공용 UI 부품 문서 확인
-        # 공용 UI 패키지의 부품마다 문서(<부품>.mdx)가 있고 틀을 지켰는지, 부품이 정한 속성마다 설명이 있는지,
-        # 폐기 예정 표시가 상태 태그와 코드(@deprecated)에 함께 있는지 본다. 틀은 docs/FE-ARCHITECTURE.md §18 "부품 문서".
+      - name: 부품 문서 확인
+        # 공용 UI 패키지와 앱(src)에서 스토리가 있는 부품마다 문서(<부품>.mdx)가 있고 틀을 지켰는지, 부품이 정한 속성마다 설명이
+        # 있는지 본다. 패키지는 폐기 예정 표시가 상태 태그와 코드(@deprecated)에 함께 있는지도 본다. 틀은 docs/FE-ARCHITECTURE.md §18 "부품 문서".
         run: node scripts/check-story-docs.js
 
       - name: 공용 UI 포장본 검사와 예제 앱 빌드 (packages/ui, examples/next)
