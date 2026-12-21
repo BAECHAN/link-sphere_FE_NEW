@@ -7,10 +7,10 @@
 > **읽고 나면**: 댓글이 등록되기 전 화면에 먼저 뜨는 이유(낙관적 업데이트), 길이 상한이
 > 두 겹(6,000B·7,500B)인 이유, 입력칸 아래 글자 수를 한글 기준으로 세는 이유, 이미지가 본문 끝에
 > URL로 붙는 저장 방식, 고르는 순간 이미지를 올려 두는 방식, 업로드·등록이 실패했을 때 원인별로 무엇을 안내하는지, "내 댓글"에서
-> 원글의 그 댓글로 이동하는 방식, 복사한 글 링크를 입력칸이 제안하는 조건을 이해하고, 상한·장수·캐시 무효화 범위·실패
+> 원글의 그 댓글로 이동하는 방식, 복사한 글 링크를 입력칸이 제안하는 조건, "새 댓글 N개 보기" 버튼이 뜨는 조건을 이해하고, 상한·장수·캐시 무효화 범위·실패
 > 문구를 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-21 (§11의 알림 항목만. 그 밖은 2026-12-20)
+> **마지막 검토**: 2026-12-21 (§5·§6·§8·§11의 "새 댓글 N개 보기"와 알림 항목만. 그 밖은 2026-12-20)
 
 게시글 상세(`/post/:id`) 하단의 댓글 섹션과, 내가 쓴 댓글을 모아보는 "내 댓글"
 화면(`/my/comments`)을 다룬다. 게시글 자체(목록·상세·작성)는
@@ -142,7 +142,7 @@ Playwright e2e(`page.route()` 모킹) — §9 참고.
 
 ### 목록 — 트리 2단, 루트만 최신순
 
-- `useCommentList`(`src/widgets/comment/comment-list/hooks/useCommentList.ts:14-39`)가
+- `useCommentList`(`src/widgets/comment/comment-list/hooks/useCommentList.ts`의 `useCommentList`)가
   루트 댓글만 `createdAt` 내림차순으로 다시 정렬한다. 답글은 서버가 준 순서 그대로다.
 - 상세에 들어가면 댓글은 게시글과 동시에 요청된다(§5 "내 댓글" 절의 해시 이동, 기다림 줄이기 항목).
 - 헤딩 옆 개수(`countComments`, 같은 파일 6-8줄)는 답글과 **삭제된 톰스톤까지** 센다 —
@@ -1058,6 +1058,39 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 쌓기                           | 💬 위, ↑ 아래  | —                 | 기각     | 11곳 중 선례 없음, M3의 "FAB 하나"와 어긋나고 포커스를 가릴 위험이 커진다                                                                                            |
 | 모바일에도 ↑(위로 스크롤할 때) | —              | 댓글 바 위에 잠깐 | 기각     | 블로그 방식 6곳 모두 없음. 실제 컴포넌트로 만든 미리보기에서 ↑가 마지막 댓글의 "삭제" 버튼을 가렸다. NN/g가 말하는 "위로 올리려 할 때만" 노출이지만 선례는 못 찾았다 |
 
+### 새 댓글 N개 보기 — 저절로 끼워 넣지 않고 누를 때 받는다(2026-12-21)
+
+알림으로 온 댓글이 화면의 목록에 아직 없으면, 댓글 목록 위에 "새 댓글 1개 보기" 버튼이 뜬다. 누르면 댓글을 새로 받고 가장 최근에
+온 댓글로 스크롤해 강조한다. 토스트를 놓쳐도 버튼은 남는다(#836).
+
+```mermaid
+flowchart LR
+  F["앱을 보고 있음<br/>useFcmForegroundMessage<br/>(토스트도 띄움)"] --> S["notifiedComments.store<br/>글마다 댓글 id"]
+  W["앱이 뒤에 있음<br/>서비스 워커 → useServiceWorkerMessage<br/>(시스템 알림도 띄움)"] --> S
+  S --> H{"useNewCommentNotice<br/>목록에 있는 id인가?"}
+  H -->|"없음"| B["NewCommentsButton"]
+  H -->|"있음"| D["스토어에서 지움"]
+  B -->|"누름"| O["useOpenNotifiedComment<br/>새로 받고 그 댓글로 이동"]
+```
+
+- **저절로 받지 않는 이유** — 최신 댓글은 맨 위에 붙어, 맨 위를 읽고 있으면 화면이 103px 밀렸다. 중간을 읽을 때는 0px이었다
+  (2026-12-21, 로컬 Chromium, 한 줄짜리 댓글 하나를 끼워 넣어 잼). 버튼은 목록에 겹쳐 떠서 어느 쪽이든 밀지 않는다.
+- **어느 화면에 있었는지는 보지 않는다** — 다른 화면에 있을 때 온 댓글도, 그 글로 다시 들어가 3분(`staleTime`) 안에 받아 둔 목록이
+  보이면 버튼이 뜬다(사용자 결정). 3분이 지났으면 예전 목록을 먼저 그리고 새로 받으므로, 응답이 올 때까지만 버튼이 보였다 사라진다.
+- **답글도 함께 센다** — 제목의 댓글 수와 같은 기준이다.
+- **사라지는 때** — 목록에 그 댓글이 보이면 스토어에서도 지운다. 남겨 두면 나중에 그 댓글이 삭제됐을 때 없는 댓글의 버튼이 뜬다. 알림이
+  온 뒤 지워진 댓글이면 눌러서 받기에 성공했을 때 사라진다. 받기에 실패하거나, 받는 동안 좋아요·댓글 등록이 목록 요청을
+  취소하면 남아 있어 다시 누를 수 있다. 목록을 받은 시각과 견주는 안은 내 댓글을 등록해도 그 시각이 바뀌어 새 댓글을 못 봤는데
+  버튼이 사라지므로 고르지 않았다.
+- **토스트도 그대로 띄운다**(사용자 결정) — 버튼은 댓글 목록 안에만 있어 본문을 읽는 중에는 보이지 않는다. 토스트가 떠 있는 몇 초 동안은
+  같은 자리라 버튼을 가린다. 토스트의 "보러가기"도 하는 일이 같다.
+
+| 모양                  | 결과                  | 이유                                                                        |
+| --------------------- | --------------------- | --------------------------------------------------------------------------- |
+| **떠 있는 진한 알약** | **채택(사용자 선택)** | navbar 아래에 붙어 중간을 읽을 때도 보인다. 대신 댓글 한 줄의 일부를 가린다 |
+| 떠 있는 흰 알약       | 기각                  | 자리는 같고 덜 띈다                                                         |
+| 목록 위 가로 버튼     | 기각                  | 중간을 읽을 때 보이지 않고, 생길 때 아래 댓글을 민다                        |
+
 ### 조회 실패 뒤 다시 들어오기(2026-11-03, #491 3번)
 
 댓글 목록(`useSuspenseCommentsQuery`)과 내 댓글(`useSuspenseMyCommentsInfiniteQuery`)은 suspense 쿼리라, 데이터 없이 실패하면
@@ -1138,6 +1171,17 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 `persist`를 쓰지 않아 탭 메모리에만 있다. 쓰는 쪽(widgets)과 읽는 쪽(features)이 함께 가져올 수 있는 층이라 `shared/store`에
 뒀다. 제안을 보일지(`isOffering`)는 폼마다 따로인 `useState`라 스토어에 없다.
 
+### 알림으로 온 댓글(`src/shared/store/notifiedComments.store.ts`)
+
+| 조각                                  | 값                                 | 누가 쓰나                                                          |
+| ------------------------------------- | ---------------------------------- | ------------------------------------------------------------------ |
+| `commentIdsByPost`                    | 글 id → 댓글 id 배열(온 순서)      | `useNewCommentNotice`가 목록과 견줘 버튼에 적을 수를 센다          |
+| `addNotifiedComment(postId, id)`      | 더한다. 이미 있으면 맨 뒤로 옮긴다 | `useFcmForegroundMessage`, `useServiceWorkerMessage`               |
+| `removeNotifiedComments(postId, ids)` | 지운다                             | `useNewCommentNotice`(목록에 보였을 때, 눌러서 받기에 성공했을 때) |
+
+탭 메모리에만 있다. 새로고침하면 사라지지만 목록도 새로 받아 새 댓글이 보인다. 쓰는 쪽(app)과 읽는 쪽(widgets)이 함께 가져올 수 있는
+층이라 `shared/store`에 뒀다.
+
 ## 7. 운영 파라미터
 
 | 파라미터                        | 값                   | 실제 위치                                                                                                                                    |
@@ -1186,8 +1230,9 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 
 | 단계                            | 파일:줄                                                                                                                                                                                                           |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 목록 정렬·개수                  | `src/widgets/comment/comment-list/hooks/useCommentList.ts:6-39`                                                                                                                                                   |
+| 목록 정렬·개수                  | `src/widgets/comment/comment-list/hooks/useCommentList.ts:6-46`                                                                                                                                                   |
 | 목록 렌더·해시 이동·진입점 배치 | `src/widgets/comment/comment-list/ui/CommentList.tsx`의 `CommentListContent`·`CommentList`                                                                                                                        |
+| 새 댓글 N개 보기                | `src/widgets/comment/comment-list/hooks/useNewCommentNotice.ts`, `src/widgets/comment/comment-list/ui/NewCommentsButton.tsx`(§5 "새 댓글 N개 보기")                                                               |
 | 댓글 한 개(액션·답글 폼·재귀)   | `src/widgets/comment/comment-list/ui/CommentItem.tsx:105-259`                                                                                                                                                     |
 | 내 댓글 메뉴(수정·삭제)         | `CommentItem.tsx:164-179`의 `KebabMenu`(§5 "내 댓글 메뉴")                                                                                                                                                        |
 | 링크 카드                       | `CommentItem.tsx:36-94`의 `LinkCard`, `src/features/comment/update/ui/CommentEditForm.tsx:151-172`(수정 폼). 값은 BE가 고른다(§5)                                                                                 |
@@ -1228,12 +1273,13 @@ _"한 화면에 FAB를 여러 개 두지 않는다"_ (번역)고 한다 — 이 
 | 이미지 장수 변경                    | BE `CommentLimits.MAX_IMAGES`를 먼저 바꿔 배포하고, FE codegen 뒤 `comment.contract.ts`의 `MAX_COMMENT_IMAGES`를 맞춘다. 늘리면 7,500B 전송 상한 안에 들어가는지 다시 계산                                                                                                                                           |
 | 본문 길이 상한 변경                 | BE `CommentLimits.MAX_CONTENT_BYTES`를 먼저 바꿔 배포하고, FE codegen 뒤 `comment.const.ts`의 `MAX_COMMENT_CONTENT_BYTES`와 `TEXTS.validation.commentContentTooLong`을 한 커밋에서 맞춘다(§7 "함께 바꿔야 하는 값"). WAF 8,192B를 넘기는 값은 불가(`.claude/CLAUDE.md` WAF 항목)                                     |
 | 답글 깊이 늘리기                    | BE 변경이 먼저다 — BE `CommentService.kt`가 답글에 대한 답글을 "Max Depth 1"로 거절한다(답글 등록의 Depth Check). FE도 `CommentItem.tsx:125`의 `depth < 1`만으로는 안 되고, `useCreateReplyMutation`이 루트의 `replies`만 찾으므로(comment.queries.ts의 `useCreateReplyMutation` `onMutate`·`onSuccess`) 함께 고친다 |
-| 루트 정렬을 오래된순으로            | `useCommentList.ts:16-18`의 비교 순서를 뒤집는다. 낙관적 삽입 위치(맨 앞)도 함께 맞춘다                                                                                                                                                                                                                              |
+| 루트 정렬을 오래된순으로            | `useCommentList.ts`의 `sorted` 비교 순서를 뒤집는다. 낙관적 삽입 위치(맨 앞)도 함께 맞춘다                                                                                                                                                                                                                           |
 | 무효화 범위 조정                    | `comment.keys.ts`의 `handleComment*Success`만 고친다(feature 훅에서 직접 무효화 금지)                                                                                                                                                                                                                                |
 | 해시 이동 정렬·강조 시간            | `CommentList.tsx`의 `scrollToHashedComment`(`block`·강조 `setTimeout` 시간·페이드 `duration-*`), 도착 여백은 `CommentItem.tsx:136`                                                                                                                                                                                   |
 | 실패 문구 바꾸기                    | `texts.ts`의 `messages.error.commentSubmit`(본 요청)·`uploadSubmit`(업로드 단계, 등록·저장 두 벌). 새 원인을 나누려면 `CommentUtil.resolveSubmitError`에 분기를 더한다                                                                                                                                               |
 | 글자 수 문구·자리 바꾸기            | 숫자 뒤 문구는 `TEXTS.comment.form.contentCountSuffix`, 자리는 `CommentForm.tsx`·`CommentEditForm.tsx`의 `<CharacterCount>`를 감싼 줄(두 폼을 함께 고친다). 세는 방법은 `CommentUtil.countHangulEquivalentChars`                                                                                                     |
 | 모바일 시트 높이 바꾸기             | `CommentComposer.tsx`의 `SHEET_MAX_HEIGHT`(시트)·`SHEET_TEXTAREA_MAX_HEIGHT`(입력칸). 입력칸 상한을 올리면 2,001자에서 글자 수·등록 버튼이 시트 밖으로 밀리는지 `e2e/comment-sheet-height.mobile.spec.ts`로 확인한다(§5 "시트 높이")                                                                                 |
+| 새 댓글 버튼 문구·모양·자리 변경    | 문구는 `TEXTS.comment.list.showNew`, 모양과 자리는 `NewCommentsButton.tsx`. 자리를 차지하게 바꾸면 읽던 댓글이 밀린다(`e2e/new-comments-button.spec.ts`가 잡는다)                                                                                                                                                    |
 | 링크 넣기 문구·모양 변경            | 문구는 `TEXTS.comment.form.insertCopiedLink`·`insertCopiedLinkUntitled`, 색·크기·자리는 `CommentForm.tsx`의 `{suggestedLink && …}` 블록. 색을 바꾸면 라이트·다크 글자 대비를 다시 잰다(§5 "복사한 글 링크 넣기"의 시안 표)                                                                                           |
 | 링크 넣기 제안 조건 변경            | `useCopiedPostLinkSuggestion.ts`의 `suggestedLink` 식과 `handleContentFocus`·`handleContentInput`·`handleSuggestionAreaBlur`. 버튼의 `onMouseDown`을 빼면 Safari에서 클릭 전에 버튼이 사라진다(§5)                                                                                                                   |
 | 링크 기억 대상·범위 변경            | 무엇을 기억할지는 `usePostCard.ts`의 `rememberCopiedLink`, 어디에 둘지는 `copiedPostLink.store.ts`. 새로고침 뒤에도 남기려면 스토어에 `persist`가 필요한데, 탭 안에서만 기억하기로 한 사용자 결정(§5)을 먼저 다시 묻는다                                                                                             |
@@ -1766,6 +1812,9 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
 
 - **좋아요 실패가 조용하다** — 롤백만 하고 안내가 없으며, 성공 후에도 서버 값으로 다시
   맞추지 않는다. 다른 탭·기기에서 누른 좋아요는 목록이 재조회될 때까지 반영되지 않는다.
+- **"새 댓글 N개 보기"는 푸시 알림을 받는 사람에게만 뜬다** — 글쓴이와, 답글이 달린 댓글을 쓴 사람이다. 글을 보고 있는 모두에게 띄우려면
+  주기적으로 서버에 물어야 해서 넣지 않았다(2026-12-21). 폰에서 오래 뒤에 있던 화면이 워커의 메시지를 받는지도 재지 않았다. 못 받으면
+  버튼만 안 뜬다.
 - **삭제가 낙관적이지 않다** — 하드 삭제인지 톰스톤인지 BE가 정하므로 응답과 재조회를
   기다린다. 그 사이 반응이 느려 보일 수 있다.
 - **이미지 저장이 본문 이어붙이기다** — `comment_images` 테이블 분리는 2026-08-10에

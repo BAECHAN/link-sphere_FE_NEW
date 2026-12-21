@@ -175,8 +175,8 @@ src/
 │   ├── globals.css               # 앱 전용 토큰(카테고리·사이드바 등) + 패키지 토큰 CSS import
 │   ├── hooks/                    # useLeaveOnMemberChange — 다른 회원으로 바뀌면 쓰는 중이거나 보호 화면일 때
 │   │                             # 쓰던 글을 버리고 /post로(RootLayout에서 1회 호출, AUTH.md §8-I)
-│   │                             # useFcmForegroundMessage·useNotificationClickMessage — 앱 안 알림 토스트와 시스템 알림
-│   │                             # 클릭을 받는다. 둘 다 useOpenNotifiedComment로 댓글을 새로 받고 이동(FCM-PUSH-NOTIFICATION.md §5)
+│   │                             # useFcmForegroundMessage·useServiceWorkerMessage — 앱 안 알림 토스트와 서비스 워커의
+│   │                             # 메시지를 받는다. 누르면 features/comment/open으로 이동(FCM-PUSH-NOTIFICATION.md §5)
 │   ├── providers/                # AuthProvider, QueryProvider, RouterProvider, ThemeProvider,
 │   │                             # UiTextsProvider(공용 UI 부품이 스스로 넣는 글자를 TEXTS에서 뽑아 넘긴다)
 │   ├── routes/                   # 라우트 설정, ProtectedRoute, RouteErrorBoundary
@@ -212,8 +212,8 @@ src/
 │   │       └── ui/               # PostCard
 │   ├── comment/
 │   │   ├── comment-list/
-│   │   │   ├── hooks/            # useCommentList
-│   │   │   └── ui/               # CommentList, CommentItem, CommentItemSkeleton
+│   │   │   ├── hooks/            # useCommentList, useNewCommentNotice
+│   │   │   └── ui/               # CommentList, CommentItem, CommentItemSkeleton, NewCommentsButton
 │   │   └── my-comment-list/
 │   │       ├── hooks/            # useMyCommentList, useMyCommentCard
 │   │       └── ui/               # MyCommentList, MyCommentCard, MyCommentCardSkeleton
@@ -244,6 +244,7 @@ src/
 │   │   ├── create/{hooks,ui}     # useCreateComment, useCommentComposer, CommentForm, CommentComposer
 │   │   ├── update/{hooks,ui}     # useUpdateComment, CommentEditForm
 │   │   ├── delete/hooks          # useDeleteComment
+│   │   ├── open/hooks            # useOpenNotifiedComment(알림이 알려 준 댓글을 새로 받고 이동)
 │   │   └── like/{hooks,ui}       # useLikeComment, LikeCommentButton
 │   ├── auth/
 │   │   ├── login/{hooks,ui}      # useLogin, LoginForm
@@ -348,7 +349,7 @@ src/
     │   ├── toast/NoticeToast.tsx  # 앱 전용 안내 토스트(sonner 래퍼 toast.ts는 packages/ui로 옮겼다)
     │   ├── upload/uploadImageAndGetUrl.ts  # 리사이즈 + uploadApi 조합 편의 함수
     │   └── firebase/, image/, content/, virtual/, router/
-    ├── store/                     # appVersion, auth, hideBots, loginDialog, sidebar, unsavedChanges (.store.ts)
+    ├── store/                     # appVersion, auth, copiedPostLink, hideBots, loginDialog, notifiedComments, sidebar, unsavedChanges (.store.ts)
     ├── types/
     │   └── common.type.ts
     ├── ui/

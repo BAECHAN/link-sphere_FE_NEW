@@ -176,6 +176,59 @@ describe('푸시 알림 서비스 워커', () => {
     expect(worker.openWindow).toHaveBeenCalledWith(`${ORIGIN}/post/p1#comment-c1`);
   });
 
+  // Firebase는 보이는 화면이 하나도 없으면 워커에만 알린다. 알림을 누르지 않고 돌아온 화면도 새 댓글이 온 것을 알아야 한다
+  describe('앱이 뒤에 있을 때 알림이 오면', () => {
+    const message = { data: { type: 'COMMENT', postId: 'p1', commentId: 'c1' } };
+
+    it('알림을 띄우고 열린 화면 모두에 어느 댓글이 왔는지 알린다', async () => {
+      const windows = [makeOpenWindow('/post/p1'), makeOpenWindow('/bookmark')];
+      const { receive, shown, finishShowing } = loadWorker(windows);
+      const handled = receive(message);
+
+      finishShowing();
+      await handled;
+
+      expect(shown).toHaveLength(1);
+
+      for (const { postMessage, focus } of windows) {
+        expect(postMessage).toHaveBeenCalledExactlyOnceWith({
+          type: 'NOTIFICATION_RECEIVED',
+          postId: 'p1',
+          commentId: 'c1',
+        });
+        expect(focus).not.toHaveBeenCalled();
+      }
+    });
+
+    it('화면에 알리지 못해도 알림은 띄운다', async () => {
+      const brokenWindow = makeOpenWindow('/post/p1');
+
+      brokenWindow.postMessage.mockImplementation(() => {
+        throw new Error('gone');
+      });
+      const { receive, shown, finishShowing } = loadWorker([brokenWindow]);
+      const handled = receive(message);
+
+      finishShowing();
+
+      await expect(handled).resolves.not.toThrow();
+      expect(brokenWindow.postMessage).toHaveBeenCalledTimes(1);
+      expect(shown).toHaveLength(1);
+    });
+
+    it('어느 댓글인지 모르는 알림이면 화면에는 알리지 않는다', async () => {
+      const appWindow = makeOpenWindow('/post');
+      const { receive, shown, finishShowing } = loadWorker([appWindow]);
+      const handled = receive({ data: { title: '공지' } });
+
+      finishShowing();
+      await handled;
+
+      expect(shown).toHaveLength(1);
+      expect(appWindow.postMessage).not.toHaveBeenCalled();
+    });
+  });
+
   // 워커가 맡지 않은 화면(워커보다 먼저 열린 화면)은 navigate가 거절되고, 같은 글이면 주소 끝만 바뀌어 예전 댓글이 남는다
   // (Service Workers 명세 4.2.11). 그래서 이동은 화면(앱)이 한다
   describe('열린 화면이 있으면', () => {

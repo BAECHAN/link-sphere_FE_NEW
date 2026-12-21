@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { act, createTestQueryClient, renderHookWithDataRouter } from '@/test/utils';
 import { commentKeys } from '@/entities/comment/api/comment.keys';
 import { postKeys } from '@/entities/post/api/post.keys';
-import { useOpenNotifiedComment } from '@/app/hooks/useOpenNotifiedComment';
+import { useOpenNotifiedComment } from '@/features/comment/open/hooks/useOpenNotifiedComment';
 
 function renderAt(...initialEntries: string[]) {
   const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });

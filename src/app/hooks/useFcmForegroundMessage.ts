@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { useAuthStore } from '@/shared/store/auth.store';
+import { useNotifiedCommentsStore } from '@/shared/store/notifiedComments.store';
 import { TEXTS } from '@/shared/config/texts';
-import { useOpenNotifiedComment } from '@/app/hooks/useOpenNotifiedComment';
+import { useOpenNotifiedComment } from '@/features/comment/open/hooks/useOpenNotifiedComment';
 
 /**
  * Firebase SDK를 로그인 상태에서만 동적 import하는 이유: 비로그인 방문자는 FCM 토큰을
@@ -13,6 +14,7 @@ import { useOpenNotifiedComment } from '@/app/hooks/useOpenNotifiedComment';
 export function useFcmForegroundMessage() {
   const openNotifiedComment = useOpenNotifiedComment();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const addNotifiedComment = useNotifiedCommentsStore((state) => state.addNotifiedComment);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -49,6 +51,11 @@ export function useFcmForegroundMessage() {
             },
           }),
         });
+
+        // 토스트를 놓쳐도 그 글의 댓글 목록에 "새 댓글 N개 보기" 버튼이 남는다(docs/COMMENT.md §5)
+        if (postId && commentId) {
+          addNotifiedComment(postId, commentId);
+        }
       });
     }
 
@@ -61,5 +68,5 @@ export function useFcmForegroundMessage() {
       cancelled = true;
       unsubscribe?.();
     };
-  }, [openNotifiedComment, isAuthenticated]);
+  }, [openNotifiedComment, addNotifiedComment, isAuthenticated]);
 }

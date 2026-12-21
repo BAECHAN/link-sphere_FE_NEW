@@ -377,6 +377,8 @@ export const TEXTS = {
       loadError: '댓글을 불러오는데 실패했어요.',
       heading: '댓글',
       empty: '첫 번째 댓글을 남겨보세요!',
+      // 알림으로 온 댓글이 화면의 목록에 아직 없을 때 뜨는 버튼. 답글도 함께 센다(docs/COMMENT.md §5)
+      showNew: (count: number) => `새 댓글 ${count}개 보기`,
     },
     form: {
       replyPlaceholder: '답글을 작성하세요...',
