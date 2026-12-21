@@ -96,7 +96,10 @@ function decisionRow(entry) {
   return `| ${entry.date} | [${escapeCell(entry.title)}](./DECISIONS.md#${entry.anchor}) | ${escapeCell(entry.status)} |`;
 }
 
-/** 주제별 표(분류표에 처음 나온 주제 순서)와 날짜순 표(최신 날짜부터)를 만든다. */
+/**
+ * 주제별 표(분류표에 처음 나온 주제 순서)와 날짜순 표(최신 날짜부터)를 만든다.
+ * 개수는 적지 않는다. 이유는 renderPlanIndex와 같다.
+ */
 export function renderDecisionIndex(entries, topics) {
   const topicOrder = [...new Set(Object.values(topics))];
   const lines = [
@@ -105,7 +108,7 @@ export function renderDecisionIndex(entries, topics) {
     '> `pnpm docs:index`가 [`DECISIONS.md`](./DECISIONS.md)에서 만든 파일이다. 직접 고치지 않는다.',
     '> 주제 분류는 `scripts/lib/decision-topics.json`에 있다.',
     '',
-    `항목 ${entries.length}개. 주제별로 먼저, 그 아래 날짜순으로 싣는다.`,
+    '주제별로 먼저, 그 아래 날짜순으로 싣는다.',
     '',
     '## 주제별',
   ];
@@ -117,13 +120,7 @@ export function renderDecisionIndex(entries, topics) {
       continue;
     }
 
-    lines.push(
-      '',
-      `### ${topic} (${rows.length})`,
-      '',
-      '| 날짜 | 결정 | 상태 |',
-      '| --- | --- | --- |'
-    );
+    lines.push('', `### ${topic}`, '', '| 날짜 | 결정 | 상태 |', '| --- | --- | --- |');
     lines.push(...rows.map(decisionRow));
   }
 

@@ -95,8 +95,8 @@ describe('renderDecisionIndex', () => {
     };
     const index = renderDecisionIndex(entries, topics);
 
-    expect(index).toContain('### 버튼·폼 규칙 (2)');
-    expect(index).toContain('### 북마크 (1)');
+    expect(index).toContain('### 버튼·폼 규칙\n');
+    expect(index).toContain('### 북마크\n');
 
     // 원본에서는 2026-10-16 항목이 2026-09-21 항목들 뒤에 있지만 날짜순 표에서는 맨 위다
     const byDate = index.slice(index.indexOf('## 날짜순'));
@@ -106,6 +106,24 @@ describe('renderDecisionIndex', () => {
     expect(index).toContain(
       '| 2026-09-21 | [사이드바 스크롤 영역 경계](./DECISIONS.md#2026-09-21--사이드바-스크롤-영역-경계) | FE 적용 |'
     );
+  });
+
+  // 개수를 적으면 두 PR이 같은 숫자로 고쳐 충돌 없이 합쳐지고 하나 모자란 채 남는다(#831·#833)
+  it('결정을 하나 더하면 그 결정의 줄만 늘고 다른 줄은 그대로다', () => {
+    const entries = parseDecisions(
+      '## 2026-12-21 — 둘째 결정\n\n**상태**: 적용\n\n## 2026-12-20 — 첫 결정\n\n**상태**: 적용\n'
+    );
+    const topics = {
+      '2026-12-21 — 둘째 결정': '북마크',
+      '2026-12-20 — 첫 결정': '북마크',
+    };
+    const before = renderDecisionIndex(entries.slice(1), topics).split('\n');
+    const after = renderDecisionIndex(entries, topics).split('\n');
+    const added = '| 2026-12-21 | [둘째 결정](./DECISIONS.md#2026-12-21--둘째-결정) | 적용 |';
+
+    // 주제별 표와 날짜순 표에 한 줄씩이다
+    expect(after.filter((line) => line === added)).toHaveLength(2);
+    expect(after.filter((line) => line !== added)).toEqual(before);
   });
 });
 
