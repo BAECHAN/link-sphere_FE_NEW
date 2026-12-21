@@ -64,6 +64,12 @@ import { Button } from '@baechan/ui/atoms/button';
 
 <Canvas of={DialogStories.NoOutsideDismiss} />
 
+### 닫기 버튼 빼기
+
+`showCloseButton={false}`를 주면 오른쪽 위의 닫기 버튼이 없어져요. 이때는 창 안에 `DialogClose`를 꼭 넣어요.
+
+<Canvas of={DialogStories.WithoutCloseButton} />
+
 ## 가이드라인
 
 - **대답을 꼭 받아야 하면 [AlertDialog](?path=/docs/shared-ui-atoms-alertdialog--docs)를 써요.** 삭제 확인처럼 사용자가 골라야 다음으로 넘어가는 창이에요.

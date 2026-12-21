@@ -23,19 +23,11 @@ import { ErrorState } from '@baechan/ui/elements/ErrorState';
 
 ## 예제
 
-`children`에는 글뿐 아니라 버튼도 넣을 수 있어요.
+### 버튼과 함께
 
-```tsx
-import { Button } from '@baechan/ui/atoms/button';
-import { ErrorState } from '@baechan/ui/elements/ErrorState';
+다시 해 볼 수 있으면 글 아래에 버튼을 넣어요. 글과 버튼 사이의 간격은 버튼의 `className`으로 줘요.
 
-<ErrorState>
-  <p>목록을 불러오지 못했어요.</p>
-  <Button variant="outline" className="mt-4" onClick={reload}>
-    다시 시도
-  </Button>
-</ErrorState>;
-```
+<Canvas of={ErrorStateStories.WithAction} />
 
 ## 가이드라인
 

@@ -64,6 +64,12 @@ import { SheetDialogContent } from '@baechan/ui/elements/dialog/SheetDialogConte
 
 <Canvas of={SheetDialogContentStories.MobileBottomSheetLongContent} />
 
+### 닫기 버튼 보이기
+
+`showCloseButton`을 주면 오른쪽 위에 닫기 버튼이 나와요. 아래쪽에 버튼 줄이 없는 창에 써요.
+
+<Canvas of={SheetDialogContentStories.WithCloseButton} />
+
 ## 가이드라인
 
 - **폰에서도 가운데에 뜨는 게 나은 짧은 창은 `Dialog`를, 꼭 확인받아야 하는 창은 [AlertDialog](?path=/docs/shared-ui-atoms-alertdialog--docs)를 써요.**

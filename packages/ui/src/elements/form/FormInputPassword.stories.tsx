@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import { FormProvider, useForm, type Resolver, type ResolverResult } from 'react-hook-form';
 import { Button } from '@baechan/ui/atoms/button';
 import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
@@ -118,4 +119,50 @@ function ConfirmationStory() {
 
 export const Confirmation: Story = {
   render: () => <ConfirmationStory />,
+};
+
+interface ReservedSpaceValues {
+  newPassword: string;
+}
+
+const reservedSpaceResolver: Resolver<ReservedSpaceValues> = (
+  values
+): ResolverResult<ReservedSpaceValues> => {
+  if (values.newPassword) {
+    return { values, errors: {} };
+  }
+
+  return {
+    values: {},
+    errors: { newPassword: { type: 'required', message: '비밀번호를 적어 주세요.' } },
+  };
+};
+
+function ReservedSpaceStory() {
+  const methods = useForm<ReservedSpaceValues>({
+    defaultValues: { newPassword: '' },
+    resolver: reservedSpaceResolver,
+  });
+
+  return (
+    <FormProvider {...methods}>
+      <form noValidate className="w-80 space-y-2" onSubmit={methods.handleSubmit(() => {})}>
+        <FormInputPassword name="newPassword" label="새 비밀번호" reserveDescriptionSpace />
+        <Button type="submit">저장</Button>
+      </form>
+    </FormProvider>
+  );
+}
+
+// 오류 글이 나타나도 아래 버튼의 자리가 그대로인지 본다
+export const ReservedSpace: Story = {
+  render: () => <ReservedSpaceStory />,
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: '저장' });
+    const top = button.getBoundingClientRect().top;
+
+    await userEvent.click(button);
+    await canvas.findByText('비밀번호를 적어 주세요.');
+    await expect(button.getBoundingClientRect().top).toBe(top);
+  },
 };

@@ -120,3 +120,24 @@ export const NoOutsideDismiss: Story = {
     </Dialog>
   ),
 };
+
+export const WithoutCloseButton: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">새 기능 보기</Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]" showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>폴더에 담을 수 있어요</DialogTitle>
+          <DialogDescription>저장한 링크를 폴더로 나눠 보세요.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button>알겠어요</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+};

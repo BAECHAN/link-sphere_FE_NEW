@@ -60,6 +60,12 @@ function ProfileForm() {
 
 <Canvas of={FormInputStories.WithError} />
 
+### 글이 나올 자리 비워 두기
+
+`reserveDescriptionSpace`를 주면 안내 글이 없을 때도 한 줄을 비워 둬요. 빈 칸으로 저장을 눌러도 버튼이 밀리지 않아요.
+
+<Canvas of={FormInputStories.ReservedSpace} />
+
 ### 필수 입력
 
 `required`를 주면 이름표 옆에 별표가 붙어요. 값이 있는지는 폼의 검증 규칙에도 적어야 해요.

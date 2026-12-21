@@ -34,6 +34,8 @@ const SECTIONS = `
 
 ### 종류
 
+\`variant\`로 골라요.
+
 <Canvas of={Stories.Variants} />
 
 ## 가이드라인
@@ -118,6 +120,41 @@ describe('공용 UI 부품 문서', () => {
     );
 
     expect(check(reformatted).problems).toEqual([]);
+  });
+
+  it('예제에 설명 글이 없으면 예제 제목과 함께 알린다', () => {
+    expect(check(DOC.replace('`variant`로 골라요.\n', '')).problems).toEqual([
+      'atoms/button: 예제 "종류"에 설명 글이 없습니다',
+    ]);
+  });
+
+  it('여러 줄로 쓴 화면은 설명 글로 세지 않는다', () => {
+    const multiline = DOC.replace(
+      '`variant`로 골라요.\n\n<Canvas of={Stories.Variants} />',
+      "<Canvas\n  of={Stories.Variants}\n  story={{ inline: false, height: '360px' }}\n/>"
+    );
+
+    expect(check(multiline).problems).toEqual(['atoms/button: 예제 "종류"에 설명 글이 없습니다']);
+  });
+
+  it('예제에 화면이 없으면 코드가 있어도 알린다', () => {
+    const codeOnly = DOC.replace(
+      '<Canvas of={Stories.Variants} />',
+      '```tsx\n### 코드 안의 제목\n<Canvas of={Stories.Variants} />\n```'
+    );
+
+    expect(check(codeOnly).problems).toEqual([
+      'atoms/button: 예제 "종류"에 화면(<Canvas>)이 없습니다',
+    ]);
+  });
+
+  it('소제목이 없는 예제 절은 절 전체를 예제 하나로 본다', () => {
+    const single = DOC.replace('### 종류\n', '');
+
+    expect(check(single).problems).toEqual([]);
+    expect(check(single.replace('<Canvas of={Stories.Variants} />', '')).problems).toEqual([
+      'atoms/button: "예제" 절에 화면(<Canvas>)이 없습니다',
+    ]);
   });
 
   it('설명이 없는 속성을 부품 이름과 함께 알린다', () => {

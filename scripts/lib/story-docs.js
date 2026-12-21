@@ -43,6 +43,38 @@ function splitByHeading(mdx) {
   }));
 }
 
+/**
+ * 예제마다 언제 쓰는지 적은 글과 화면(<Canvas>)이 함께 있는지 본다. 화면만 있으면 왜 그 모습을 쓰는지 알 수 없고, 글이나
+ * 코드만 있으면 어떻게 보이는지 알 수 없다. 소제목(###)이 없으면 절 전체를 예제 하나로 본다.
+ */
+function findExampleProblems(body) {
+  // 코드 블록은 화면도 설명도 아니다. 먼저 지워 코드 안의 ###와 <Canvas>를 세지 않는다
+  const [head, ...rest] = body.replace(/^\s*```[\s\S]*?^\s*```/gm, '').split(/^### /m);
+  const examples =
+    rest.length === 0
+      ? [{ name: '"예제" 절', content: head }]
+      : rest.map((part) => {
+          const [title, ...content] = part.split('\n');
+
+          return { name: `예제 "${title.trim()}"`, content: content.join('\n') };
+        });
+
+  return examples.flatMap(({ name, content }) => {
+    const problems = [];
+
+    // 태그는 여러 줄에 걸치기도 한다(<Canvas of={…} story={{ … }} />)
+    if (content.replace(/<[A-Z][\s\S]*?\/>/g, '').trim() === '') {
+      problems.push(`${name}에 설명 글이 없습니다`);
+    }
+
+    if (!content.includes('<Canvas')) {
+      problems.push(`${name}에 화면(<Canvas>)이 없습니다`);
+    }
+
+    return problems;
+  });
+}
+
 function findDocProblems(mdx) {
   const [title, ...sections] = splitByHeading(mdx);
 
@@ -62,6 +94,8 @@ function findDocProblems(mdx) {
   for (const { text, body } of sections) {
     if (body.trim() === '') {
       problems.push(`"${text}" 절이 비어 있습니다`);
+    } else if (text === '예제') {
+      problems.push(...findExampleProblems(body));
     }
   }
 
