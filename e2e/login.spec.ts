@@ -12,8 +12,8 @@ import { mockPostList } from './mocks/post.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 
-// 로그인 비밀번호는 비어 있지만 않으면 클라이언트 검증을 넘어 실제로 요청이 나간다(loginPasswordSchema,
-// auth.schema.ts:17). 값은 가입 규칙(passwordValidationSchema, auth.schema.ts:9-13 — 영문+숫자+특수문자 8~64자)에도 맞춘다.
+// 로그인 비밀번호는 비어 있지 않고 한글·이모지가 없으면 클라이언트 검증을 넘어 실제로 요청이 나간다(auth.schema.ts의
+// loginPasswordSchema). 값은 가입 규칙(passwordValidationSchema — 영문+숫자+특수문자 8~64자)에도 맞춘다.
 const VALID_PASSWORD = 'TestPass1!';
 
 test.describe('로그인 폼 제출', () => {
@@ -44,6 +44,73 @@ test.describe('로그인 폼 제출', () => {
 
     await expect(page).toHaveURL(/\/post$/);
     await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
+  });
+
+  test('비밀번호에 한글이 섞이면 바로 안내하고, 제출해도 로그인 요청을 보내지 않는다', async ({
+    page,
+  }) => {
+    await mockLoginFailure(page, '이메일 또는 비밀번호가 올바르지 않습니다.');
+
+    const loginPasswords: string[] = [];
+
+    page.on('request', (request) => {
+      if (request.url().endsWith('/auth/login') && request.method() === 'POST') {
+        loginPasswords.push((request.postDataJSON() as { password: string }).password);
+      }
+    });
+
+    await page.goto('/auth/login');
+
+    const password = page.getByLabel(`${TEXTS.labels.password}*`, { exact: true });
+    const signIn = page.getByRole('button', { name: TEXTS.auth.login.signIn });
+
+    await page.getByLabel(`${TEXTS.labels.email}*`, { exact: true }).fill('test@example.com');
+    await password.fill(`ㅂ${VALID_PASSWORD}`);
+    await expect(password).toHaveAccessibleDescription(TEXTS.validation.passwordAsciiOnly);
+
+    await signIn.click();
+    await expect(password).toBeFocused();
+
+    // 막힌 제출은 기다릴 신호가 없다. 고쳐서 다시 제출한 요청이 유일한 요청인지로 확인한다
+    await password.fill(VALID_PASSWORD);
+    await expect(password).not.toHaveAccessibleDescription(TEXTS.validation.passwordAsciiOnly);
+    await signIn.click();
+
+    await expect(page.getByText(TEXTS.messages.error.loginFailedPasswordMismatch)).toBeVisible();
+    expect(loginPasswords).toEqual([VALID_PASSWORD]);
+  });
+
+  // 칸을 벗어날 때 안내를 지우면, 마우스를 누르는 순간 버튼이 위로 움직여 버튼 아래쪽을 누른 클릭이 빗나갔다(2026-12-21)
+  test('Caps Lock 안내가 떠 있어도 로그인 버튼의 아래쪽 끝을 눌러 로그인 요청을 보낸다', async ({
+    page,
+  }) => {
+    await mockLoginFailure(page, '이메일 또는 비밀번호가 올바르지 않습니다.');
+
+    await page.goto('/auth/login');
+
+    const password = page.getByLabel(`${TEXTS.labels.password}*`, { exact: true });
+    const signIn = page.getByRole('button', { name: TEXTS.auth.login.signIn });
+
+    await page.getByLabel(`${TEXTS.labels.email}*`, { exact: true }).fill('test@example.com');
+    await password.fill(VALID_PASSWORD);
+    // 자동화로는 진짜 Caps Lock을 켤 수 없어, 켜졌다는 신호가 든 키 이벤트를 보낸다
+    await password.dispatchEvent('keydown', { key: 'A', modifierCapsLock: true });
+    await expect(page.getByText(TEXTS.auth.password.capsLockOn)).toBeVisible();
+
+    const box = await signIn.boundingBox();
+
+    if (!box) {
+      throw new Error('로그인 버튼이 화면에 없다');
+    }
+
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height - 4);
+    await page.mouse.down();
+    // 안내가 그대로 있는지 봐, 화면이 다시 그려진 뒤에 떼는 것까지 보장한다
+    await expect(signIn).toBeFocused();
+    await expect(page.getByText(TEXTS.auth.password.capsLockOn)).toBeVisible();
+    await page.mouse.up();
+
+    await expect(page.getByText(TEXTS.messages.error.loginFailedPasswordMismatch)).toBeVisible();
   });
 
   test('비밀번호가 틀리면 일반화된 에러 메시지가 토스트로 뜨고 화면은 그대로다', async ({

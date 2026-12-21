@@ -14,6 +14,7 @@ import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { FormProvider } from 'react-hook-form';
 import { useConfirmPasswordReset } from '@/features/auth/password-reset/hooks/useConfirmPasswordReset';
 import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
+import { PasswordFieldNotice } from '@/entities/auth/ui/PasswordFieldNotice';
 import { PasswordRequirementList } from '@/entities/auth/ui/PasswordRequirementList';
 import { PasswordConfirmMessage } from '@/entities/auth/ui/PasswordConfirmMessage';
 import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
@@ -76,7 +77,10 @@ export const ConfirmPasswordResetForm = () => {
                   placeholder={TEXTS.placeholders.password}
                   {...passwordFeedback.passwordInputProps}
                   belowInput={
-                    <PasswordRequirementList {...passwordFeedback.requirementListProps} />
+                    <>
+                      <PasswordFieldNotice {...passwordFeedback.passwordNoticeProps} />
+                      <PasswordRequirementList {...passwordFeedback.requirementListProps} />
+                    </>
                   }
                 />
                 <FormInputPassword
@@ -86,7 +90,12 @@ export const ConfirmPasswordResetForm = () => {
                   disabled={isPending}
                   placeholder={TEXTS.placeholders.confirmPassword}
                   {...passwordFeedback.confirmInputProps}
-                  belowInput={<PasswordConfirmMessage {...passwordFeedback.confirmMessageProps} />}
+                  belowInput={
+                    <>
+                      <PasswordFieldNotice {...passwordFeedback.confirmNoticeProps} />
+                      <PasswordConfirmMessage {...passwordFeedback.confirmMessageProps} />
+                    </>
+                  }
                 />
                 <Button type="submit" className="w-full h-11" disabled={isPending}>
                   {showPending

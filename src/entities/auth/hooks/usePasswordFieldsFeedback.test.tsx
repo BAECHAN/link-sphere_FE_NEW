@@ -11,6 +11,7 @@ import {
   type PasswordResetConfirm,
 } from '@/entities/auth/model/auth.schema';
 import { usePasswordFieldsFeedback } from '@/entities/auth/hooks/usePasswordFieldsFeedback';
+import { PasswordFieldNotice } from '@/entities/auth/ui/PasswordFieldNotice';
 import { PasswordRequirementList } from '@/entities/auth/ui/PasswordRequirementList';
 import { PasswordConfirmMessage } from '@/entities/auth/ui/PasswordConfirmMessage';
 
@@ -36,13 +37,23 @@ function Harness() {
           name="newPassword"
           label={TEXTS.labels.newPassword}
           {...feedback.passwordInputProps}
-          belowInput={<PasswordRequirementList {...feedback.requirementListProps} />}
+          belowInput={
+            <>
+              <PasswordFieldNotice {...feedback.passwordNoticeProps} />
+              <PasswordRequirementList {...feedback.requirementListProps} />
+            </>
+          }
         />
         <FormInputPassword
           name="confirmPassword"
           label={TEXTS.labels.confirmPassword}
           {...feedback.confirmInputProps}
-          belowInput={<PasswordConfirmMessage {...feedback.confirmMessageProps} />}
+          belowInput={
+            <>
+              <PasswordFieldNotice {...feedback.confirmNoticeProps} />
+              <PasswordConfirmMessage {...feedback.confirmMessageProps} />
+            </>
+          }
         />
         <p data-testid="rhf-confirm-error">{form.formState.errors.confirmPassword?.message}</p>
         <button type="submit">submit</button>
@@ -95,6 +106,89 @@ describe('usePasswordFieldsFeedback', () => {
     await user.tab();
 
     expect(allItemStates()).toEqual(['pending', 'pending', 'pending', 'pending']);
+  });
+
+  it('확인 칸도 한글이면 바로 알리고, 지우면 사라진다', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(<Harness />);
+
+    await user.type(passwordInput(), PW);
+    await user.type(confirmInput(), 'ㅡ');
+
+    expect(confirmInput()).toHaveAccessibleDescription(TEXTS.validation.passwordAsciiOnly);
+    expect(confirmInput()).toHaveAttribute('aria-invalid', 'true');
+
+    await user.keyboard('{Backspace}');
+
+    expect(confirmInput()).not.toHaveAccessibleDescription();
+  });
+
+  // 안내를 그리는 자리가 칸마다 하나씩이라, 몇 개인지와 어느 칸 것인지를 함께 본다
+  const capsLockNotices = () => screen.queryAllByText(TEXTS.auth.password.capsLockOn);
+  const isBeforeConfirmInput = (notice: HTMLElement | undefined) =>
+    notice !== undefined &&
+    Boolean(notice.compareDocumentPosition(confirmInput()) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it('Caps Lock 안내는 마지막으로 친 칸 하나에만 보인다', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(<Harness />);
+
+    await user.click(passwordInput());
+    await user.keyboard('{CapsLock}a');
+    expect(capsLockNotices()).toHaveLength(1);
+    expect(isBeforeConfirmInput(capsLockNotices()[0])).toBe(true);
+
+    // 누르기만 하고 아직 치지 않았으면 그대로다 - 누르는 순간 옮기면 누른 자리가 움직인다
+    await user.click(confirmInput());
+    expect(capsLockNotices()).toHaveLength(1);
+    expect(isBeforeConfirmInput(capsLockNotices()[0])).toBe(true);
+
+    await user.keyboard('a');
+    expect(capsLockNotices()).toHaveLength(1);
+    expect(isBeforeConfirmInput(capsLockNotices()[0])).toBe(false);
+  });
+
+  it('Caps Lock을 끄고 다른 칸을 치면 앞 칸의 안내도 사라진다', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(<Harness />);
+
+    await user.click(passwordInput());
+    await user.keyboard('{CapsLock}a');
+    await user.click(confirmInput());
+    await user.keyboard('{CapsLock}a');
+
+    expect(capsLockNotices()).toHaveLength(0);
+  });
+
+  // 불일치의 원인이 Caps Lock일 수 있어 둘 다 보인다
+  it('확인 칸의 Caps Lock 안내는 불일치와 함께 보인다', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(<Harness />);
+
+    await user.type(passwordInput(), PW);
+    await user.click(confirmInput());
+    await user.keyboard('{CapsLock}mAPLEX1!');
+
+    expect(screen.getByText(TEXTS.auth.password.capsLockOn)).toBeInTheDocument();
+    expect(confirmInput()).toHaveAccessibleDescription(TEXTS.validation.passwordMismatch);
+  });
+
+  it('한글이 있으면 두 칸 모두 Caps Lock 안내를 숨긴다', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(<Harness />);
+
+    await user.click(passwordInput());
+    await user.keyboard('{CapsLock}aㅁ');
+    expect(screen.queryByText(TEXTS.auth.password.capsLockOn)).not.toBeInTheDocument();
+
+    await user.click(confirmInput());
+    await user.keyboard('aㅁ');
+    expect(screen.queryByText(TEXTS.auth.password.capsLockOn)).not.toBeInTheDocument();
   });
 
   it('한글은 칸을 벗어나기 전이라도 바로 알리고, 특수문자로 치지 않는다', async () => {

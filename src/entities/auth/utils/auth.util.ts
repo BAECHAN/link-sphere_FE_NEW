@@ -7,7 +7,11 @@ import {
   WEAK_SEQUENCE_ROWS,
   type PasswordRequirement,
 } from '@/entities/auth/config/auth.const';
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/entities/auth/config/auth.contract';
+import {
+  PASSWORD_ASCII_PATTERN,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from '@/entities/auth/config/auth.contract';
 import { ApiError } from '@/shared/types/common.type';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { TEXTS } from '@/shared/config/texts';
@@ -20,7 +24,7 @@ export type PasswordRequirementState = 'met' | 'unmet' | 'pending';
 export type PasswordViolation = 'nonAscii' | 'tooLong';
 
 /** 비밀번호 확인 칸 아래 한 줄 - none이면 아무것도 표시하지 않는다 */
-export type PasswordConfirmStatus = 'none' | 'match' | 'mismatch' | 'required';
+export type PasswordConfirmStatus = 'none' | 'match' | 'mismatch' | 'required' | 'nonAscii';
 
 const REQUIREMENT_TESTS: Record<PasswordRequirement, (value: string) => boolean> = {
   minLength: (value) => value.length >= PASSWORD_MIN_LENGTH,
@@ -64,7 +68,7 @@ export class PasswordUtil {
 
   /** 비ASCII를 65자 초과보다 먼저 본다 - 둘 다 해당하면 고칠 방법이 더 분명한 쪽을 알린다 */
   static findViolation(value: string): PasswordViolation | null {
-    if (/[^\x20-\x7E]/.test(value)) {
+    if (!PASSWORD_ASCII_PATTERN.test(value)) {
       return 'nonAscii';
     }
 
@@ -131,6 +135,7 @@ export class PasswordUtil {
   /**
    * 확인 칸 판정(docs/AUTH.md "비밀번호 입력 피드백" 판정 표). 일치는 판정 가능해지는 즉시
    * 초록으로 보여주고, 불일치는 글자 수가 비밀번호만큼 되거나 칸을 벗어나야 보여준다.
+   * 한글·이모지는 쓸 수 없는 값이라 치는 즉시 알린다.
    * isLatched는 불일치를 한 번 보여줬다는 뜻 - 그 뒤엔 고치는 동안 매 글자 다시 판정한다.
    */
   static resolveConfirmStatus({
@@ -148,6 +153,11 @@ export class PasswordUtil {
   }): PasswordConfirmStatus {
     if (confirm === '') {
       return isSubmitted ? 'required' : 'none';
+    }
+
+    // 한글은 짧아도, 비밀번호 칸과 같아도 쓸 수 없는 값이라 일치 여부보다 먼저 알린다
+    if (PasswordUtil.findViolation(confirm) === 'nonAscii') {
+      return 'nonAscii';
     }
 
     if (!isSubmitted && password === '') {

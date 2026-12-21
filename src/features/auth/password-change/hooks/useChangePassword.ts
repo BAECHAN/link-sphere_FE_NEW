@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { createChangePasswordSchema, ChangePassword } from '@/entities/auth/model/auth.schema';
 import { useAccount } from '@/entities/account/hooks/useAccount';
 import { useChangePasswordMutation } from '@/entities/auth/api/auth.queries';
+import { useCurrentPasswordFeedback } from '@/entities/auth/hooks/useCurrentPasswordFeedback';
 import { usePasswordFieldsFeedback } from '@/entities/auth/hooks/usePasswordFieldsFeedback';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { ApiError } from '@/shared/types/common.type';
@@ -27,6 +28,11 @@ export function useChangePassword() {
     { password: 'newPassword', confirm: 'confirmPassword' },
     account?.email
   );
+  const currentPasswordFeedback = useCurrentPasswordFeedback(
+    form,
+    'currentPassword',
+    passwordFeedback.capsLock
+  );
 
   // 폼 리셋은 컴포넌트 내부 상태 갱신이라 mutate(vars, { onSuccess })에 둔다 - 전역
   // useChangePasswordMutation의 onSuccess(토큰 갱신)와 달리 이건 언마운트 후엔 실행될
@@ -42,5 +48,5 @@ export function useChangePassword() {
     });
   });
 
-  return { form, onSubmit, isPending, passwordFeedback };
+  return { form, onSubmit, isPending, currentPasswordFeedback, passwordFeedback };
 }
