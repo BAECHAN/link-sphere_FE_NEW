@@ -39,7 +39,10 @@ export function useUpdateAccount() {
       nickname: account?.nickname ?? '',
       image: account?.image,
     },
-    mode: 'onChange',
+    // 닉네임 형식 오류를 언제 띄울지는 아래 shownFormatError가 정한다 - 폼이 글자마다 검증해 오류를 넣으면 그 시점을
+    // 정할 수 없다. reValidateMode를 두지 않으면 저장이 실패한 뒤부터 다시 글자마다 검증한다. 제출할 때의 검증은 그대로다
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
   });
 
   const { reset } = form;
@@ -148,13 +151,29 @@ export function useUpdateAccount() {
   const debouncedNickname = useDebounce(watchedNickname, 500);
   const hasDebounceSettled = watchedNickname === debouncedNickname;
 
+  // 형식 오류(길이·문자)는 글자마다 띄우지 않는다 - 한글은 새 글자가 낱자모(ㅅ)로 시작해 맞게 치는 중에도 틀린 값을
+  // 지나간다. 빈 칸은 아직 쓰지 않은 것으로 보고 오류로 지적하지 않는다(저장만 잠근다)
+  const formatError = watchedNickname
+    ? nicknameValidationSchema.safeParse(watchedNickname).error?.issues[0]?.message
+    : undefined;
+  const isNicknameFormatValid = watchedNickname !== '' && formatError === undefined;
+  // 지금 화면에 띄울 형식 오류. 직전에 무엇이 떠 있었는지에 따라 달라져 지금 값만으로는 계산할 수 없다
+  const [shownFormatError, setShownFormatError] = useState<string>();
+  // 입력을 멈췄을 때만 새로 띄우고, 맞는 값이 되면 바로 지운다. 틀린 채로 더 치는 동안은 떠 있던 글을 그대로 둔다
+  // (치는 동안 문구를 갈아 끼우면 줄이 다시 깜빡인다)
+  const nextShownFormatError = hasDebounceSettled ? formatError : formatError && shownFormatError;
+
+  if (nextShownFormatError !== shownFormatError) {
+    setShownFormatError(nextShownFormatError);
+  }
+
   const nickname = debouncedNickname.trim();
   // 원래 자기 닉네임으로 되돌아온 경우 - 실제로 바뀐 게 없으니 검사도, 상태 메시지도 필요 없다.
   // (예: A로 바꿔 확인까지 마친 뒤 다시 원래 값으로 되돌리면, checkedNicknameRef는 이미 A라서
   // 이 분기 없이는 원래 값을 "새로 확인할 값"으로 오인해 불필요하게 재조회하고 "사용 가능한
   // 닉네임입니다"라는 오해의 소지가 있는 메시지를 보여주게 된다)
   const isOwnNickname = !nickname || nickname === account?.nickname;
-  // 형식 오류(zod 정규식)는 리졸버가 입력칸에 띄우니 서버까지 갈 필요 없음
+  // 형식 오류(zod 정규식)는 위 shownFormatError가 입력칸에 띄우니 서버까지 갈 필요 없음
   const isCheckable = !isOwnNickname && nicknameValidationSchema.safeParse(nickname).success;
 
   // 자기 닉네임으로 돌아오면 이전 결과를 버린다 - 다시 바꾸면 처음부터 확인한다
@@ -171,7 +190,6 @@ export function useUpdateAccount() {
   useEffect(
     function checkNicknameAvailability() {
       if (isOwnNickname) {
-        form.clearErrors('nickname');
         // 결과를 버렸으니 확인한 값도 지운다. 낙관적으로 쓴 닉네임이 저장 실패로 되돌려지면 이 값이 다시 "확인할
         // 닉네임"이 되는데, 지우지 않으면 이미 확인한 값으로 보고 요청하지 않아 '확인 중'에 멈춘다(저장 버튼도 잠긴다)
         checkedNicknameRef.current = null;
@@ -209,23 +227,33 @@ export function useUpdateAccount() {
 
         checkedNicknameRef.current = nickname;
 
-        if (available) {
-          setNicknameResult({ value: nickname, status: 'available' });
-          form.clearErrors('nickname');
-        } else {
-          setNicknameResult({ value: nickname, status: 'duplicate' });
-          form.setError('nickname', {
-            type: 'manual',
-            message: TEXTS.messages.error.nicknameDuplicate,
-          });
-        }
+        setNicknameResult({ value: nickname, status: available ? 'available' : 'duplicate' });
       })();
 
       return () => {
         cancelled = true;
       };
     },
-    [nickname, isOwnNickname, isCheckable, account?.nickname, form]
+    [nickname, isOwnNickname, isCheckable, account?.nickname]
+  );
+
+  // 입력칸에 띄울 오류. 중복 오류는 값이 멈춰 있을 때만 보인다 - 다시 치기 시작하면 그 값의 결과가 아니다
+  const nicknameErrorMessage =
+    shownFormatError ??
+    (hasDebounceSettled && nicknameStatus === 'duplicate'
+      ? TEXTS.messages.error.nicknameDuplicate
+      : undefined);
+
+  // 폼의 닉네임 오류는 여기서만 넣고 지운다 - 넣는 곳이 둘이면(형식·중복) 서로의 오류를 지운다
+  useEffect(
+    function showNicknameError() {
+      if (nicknameErrorMessage) {
+        form.setError('nickname', { type: 'manual', message: nicknameErrorMessage });
+      } else {
+        form.clearErrors('nickname');
+      }
+    },
+    [nicknameErrorMessage, form]
   );
 
   const onSubmit = form.handleSubmit((formData) => {
@@ -258,6 +286,7 @@ export function useUpdateAccount() {
     isCheckingNickname: nicknameStatus === 'checking',
     isNicknameAvailable: nicknameStatus === 'available',
     hasNicknameError: nicknameStatus === 'duplicate',
+    isNicknameFormatValid,
     hasDebounceSettled,
     isDirty: form.formState.isDirty || pendingAvatar !== null,
     account,
