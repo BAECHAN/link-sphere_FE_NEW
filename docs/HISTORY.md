@@ -1,4 +1,7 @@
 ### 2026-12-21 (BE)
+- FCM 알림 수신 시 제목과 본문이 중복 노출되던 현상 해결을 위해 데이터 페이로드 구조 개선 ([#318](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/318))
+
+### 2026-12-21 (BE)
 - 외부 서비스 연동 클래스 명명 규칙 통일 및 인프라 구조 개선 ([#319](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/319))
 
 ### 2026-12-21 (FE)
