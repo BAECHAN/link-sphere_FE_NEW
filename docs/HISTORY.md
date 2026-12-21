@@ -1,3 +1,6 @@
+### 2026-12-21 (BE)
+- 외부 서비스 연동 클래스 명명 규칙 통일 및 인프라 구조 개선 ([#319](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/319))
+
 ### 2026-12-21 (FE)
 - 시스템 알림 로직 개선 및 데이터 바인딩 최적화
   - 댓글별 개별 알림 발송 로직 적용 및 데이터 소스 연동 최적화 ([#825](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/825))
