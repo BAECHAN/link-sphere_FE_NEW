@@ -1,3 +1,6 @@
+### 2026-12-21 (FE)
+- 알림 클릭 시 특정 댓글 위치로 정확히 이동하도록 라우팅 로직 개선 ([#833](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/833))
+
 ### 2026-12-21 (BE)
 - FCM 토큰 관리 로직 최적화: 사용되지 않는 `findTokensByUserId` 메서드 제거를 통한 코드 베이스 경량화 ([#323](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/323))
 
