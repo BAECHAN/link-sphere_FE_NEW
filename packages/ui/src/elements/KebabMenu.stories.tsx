@@ -50,7 +50,7 @@ export const Default: Story = {
   },
 };
 
-// FolderSidebar 선례 - 부모 `group` hover·키보드 포커스 때 노출(주 입력이 터치인 기기에서는 항상 노출)
+// BookmarkFolderSidebar 선례 - 부모 `group` hover·키보드 포커스 때 노출(주 입력이 터치인 기기에서는 항상 노출)
 export const HoverReveal: Story = {
   decorators: [
     (Story) => (

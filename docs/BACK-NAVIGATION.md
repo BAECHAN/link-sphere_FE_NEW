@@ -8,7 +8,7 @@
 > **읽고 나면**: 화면 요소마다 뒤로가기에 무엇이 일어나야 하는지 표에서 찾고, 새 오버레이를 같은 방식으로
 > 더하고, 어긋났을 때 어느 검사가 잡는지 알 수 있다.
 >
-> **마지막 검토**: 2026-11-10
+> **마지막 검토**: 2026-12-21 (용어 사전의 호스트 이름만. 그 전 2026-11-10)
 
 뒤로가기(브라우저 뒤로 버튼, Android 뒤로 버튼·제스처, iOS 가장자리 스와이프)를 눌렀을 때 화면 요소마다
 무엇이 일어나야 하는지의 정본입니다. 요소별 표는 [5장](#화면-요소별-정본-표)에 있고, 다른 문서는 이 표를
@@ -235,7 +235,7 @@ sequenceDiagram
 3. 여는 버튼이 여럿이고 그리는 쪽이 따로면, 버튼은 `useBackClosableOverlayOpen(키)`만 쓴다. 훅을 쓸 수 없는
    자리에서 칸을 직접 넣어야 하면 `state`를 `createBackClosableOverlayState(키)`로 만든다 — 키를 리터럴로 적으면
    린트가 막는다.
-4. 그리는 쪽이 `lazy` 컴포넌트면 자체 `<Suspense fallback={null}>` 안에 둔다(`RootLayout.tsx:59-64`). react.dev는
+4. 그리는 쪽이 `lazy` 컴포넌트면 자체 `<Suspense fallback={null}>` 안에 둔다(`RootLayout.tsx:61-66`). react.dev는
    외부 스토어 값으로 렌더를 suspend하는 것을 권하지 않는다 — 스토어 변경은 transition으로 표시할 수 없어
    _"가장 가까운 Suspense fallback을 띄워, 이미 그려진 내용을 로딩 스피너로 바꾼다"_ (번역,
    [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore#caveats)). 감싸지 않으면 그 fallback이
@@ -560,7 +560,7 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
   `RouterEvents.getLocation()`이 돌려준다.
 - **transition** — React가 급하지 않다고 표시한 갱신. 나눠서 그리고, 더 급한 갱신이 오면 양보한다.
 - **호스트** — 여는 버튼과 따로, 오버레이를 그리는 한 곳. 카드의 북마크 폴더 창은 `RootLayout`의
-  `PostFolderDialogHost`가 그린다.
+  `PostBookmarkFolderDialogHost`가 그린다.
 - **`CloseWatcher`** — Esc나 Android 뒤로 버튼 같은 "닫기 요청"을 받는 브라우저 API. 이 레포는 쓰지 않는다(린트가 막는다).
 - **T0·T1·T2** — 2026-08-07 정책의 계층 이름. T0 순간적인 것, T1 화면을 덮는 상태, T2 주소가 있는 내용.
 

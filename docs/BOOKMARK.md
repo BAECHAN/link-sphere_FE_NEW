@@ -7,7 +7,7 @@
 > **읽고 나면**: 북마크 페이지의 반응형 분기·다중 폴더 소속 모델·"최근 저장한 폴더"
 > 캐시 구조·폴더 고정 순서를 이해하고, 노출 개수나 정렬 옵션 같은 값을 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-21 (§5·§6의 백엔드 응답 타입 이름만. 2026-12-19에는 §5 "창 높이"·"폴더 이름 검색"·"새 폴더를 만든 뒤"·"터치 기기 버튼 44px"·"이름 바꾸기 취소·저장 버튼"과 §7·§8·§9·§11 갱신만. 같은 날 따로 §5 "시트는 카드 밖 호스트가 그린다"의 닫은 뒤 초점과 §6·§8·§9·§11. 그 전 2026-12-07은 §5 "폴더 이름 검색"과 §1·§7·§9·§11 갱신, 같은 날 따로 §5 "북마크 화면에서 링크 공유"와 같은 §5 "링크 등록 폼의 폴더 선택" 끝 문장, §8 코드 지도. 그 전 2026-11-28은 "아이콘 자리 맞춤"의 정렬 트리거 높이 근거 한 문장만. 그 전 2026-11-19는 §5 "폭이 바뀌어도 입력이 남는다"와 §8·§9·§10 갱신만. 그 전 2026-11-18은 §5 "북마크 저장 한도"·§7과 §9·§10·§11의 검색 X 버튼 갱신만. 그 전 2026-11-17은 §5 "폴더 내 검색"과 §8·§9 갱신만. 그 전 2026-11-16은 §5 "뒤로가기로 닫히는 열림 상태"의 "요청 중 뒤로가기"와 §9 갱신만. 그 전 2026-11-10은 같은 절·"창 높이". 전체 검토는 2026-11-06)
+> **마지막 검토**: 2026-12-21 (화면 부품·훅 이름 8개만. 같은 날 따로 §5·§6의 백엔드 응답 타입 이름. 2026-12-19에는 §5 "창 높이"·"폴더 이름 검색"·"새 폴더를 만든 뒤"·"터치 기기 버튼 44px"·"이름 바꾸기 취소·저장 버튼"과 §7·§8·§9·§11 갱신만. 같은 날 따로 §5 "시트는 카드 밖 호스트가 그린다"의 닫은 뒤 초점과 §6·§8·§9·§11. 그 전 2026-12-07은 §5 "폴더 이름 검색"과 §1·§7·§9·§11 갱신, 같은 날 따로 §5 "북마크 화면에서 링크 공유"와 같은 §5 "링크 등록 폼의 폴더 선택" 끝 문장, §8 코드 지도. 그 전 2026-11-28은 "아이콘 자리 맞춤"의 정렬 트리거 높이 근거 한 문장만. 그 전 2026-11-19는 §5 "폭이 바뀌어도 입력이 남는다"와 §8·§9·§10 갱신만. 그 전 2026-11-18은 §5 "북마크 저장 한도"·§7과 §9·§10·§11의 검색 X 버튼 갱신만. 그 전 2026-11-17은 §5 "폴더 내 검색"과 §8·§9 갱신만. 그 전 2026-11-16은 §5 "뒤로가기로 닫히는 열림 상태"의 "요청 중 뒤로가기"와 §9 갱신만. 그 전 2026-11-10은 같은 절·"창 높이". 전체 검토는 2026-11-06)
 
 ## 1. 쉬운 설명
 
@@ -30,18 +30,18 @@ drill-down 구조다. "웹에는 있는데 모바일엔 없다"처럼 보이는 
 ```mermaid
 flowchart TD
   Start["/bookmark 진입"] --> Check{"useIsMobile()"}
-  Check -->|"아니오(데스크탑)"| Desktop["FolderSidebar 사이드바 + 정렬 + 검색창<br/>+ 게시글 목록 · 항상 함께 노출"]
+  Check -->|"아니오(데스크탑)"| Desktop["BookmarkFolderSidebar 사이드바 + 정렬 + 검색창<br/>+ 게시글 목록 · 항상 함께 노출"]
   Check -->|"예(모바일)"| FolderParam{"URL folder 파라미터?"}
-  FolderParam -->|"없음"| MobileList["MobileFolderList<br/>폴더 그리드(전체·미분류·내 폴더)<br/>검색창 없음"]
+  FolderParam -->|"없음"| MobileList["MobileBookmarkFolderList<br/>폴더 그리드(전체·미분류·내 폴더)<br/>검색창 없음"]
   FolderParam -->|"있음"| MobileDetail["뒤로가기 헤더 + 정렬 + 검색창<br/>+ 게시글 목록"]
   MobileList -->|"폴더 탭"| MobileDetail
 ```
 
-| 조건                                                | 화면                                                       | 검색창(`BookmarkSearch`) |
-| --------------------------------------------------- | ---------------------------------------------------------- | ------------------------ |
-| 모바일 + `folder` 파라미터 없음(`isMobileListMode`) | `MobileFolderList` — 폴더 그리드(전체·미분류·내 폴더)      | ❌ 없음                  |
-| 모바일 + `folder` 선택됨                            | 뒤로가기 헤더 + 정렬 + **검색창** + 게시글 목록            | ✅ 있음                  |
-| 데스크탑                                            | `FolderSidebar` 사이드바 + 정렬 + **검색창** + 게시글 목록 | ✅ 있음                  |
+| 조건                                                | 화면                                                               | 검색창(`BookmarkSearch`) |
+| --------------------------------------------------- | ------------------------------------------------------------------ | ------------------------ |
+| 모바일 + `folder` 파라미터 없음(`isMobileListMode`) | `MobileBookmarkFolderList` — 폴더 그리드(전체·미분류·내 폴더)      | ❌ 없음                  |
+| 모바일 + `folder` 선택됨                            | 뒤로가기 헤더 + 정렬 + **검색창** + 게시글 목록                    | ✅ 있음                  |
+| 데스크탑                                            | `BookmarkFolderSidebar` 사이드바 + 정렬 + **검색창** + 게시글 목록 | ✅ 있음                  |
 
 **핵심**: 모바일은 drill-down 구조라 **폴더(전체 폴더 포함)에 진입해야 검색창이
 보인다.** 데스크탑은 사이드바+게시글이 항상 함께 보이므로 검색창이 처음부터
@@ -382,7 +382,7 @@ JSX만, 호스트는 아래 "시트는 카드 밖 호스트가 그린다(2026-11
   창이 카드보다 오래 살아야 한다. 대안 비교와 공식 문서 근거는 `docs/DECISIONS.md` 2026-11-03.
 - **구조** — 버튼(`useBookmarkPostButton.ts`)은 열 대상(`postId`·`isBookmarked`·`bookmarkFolderIds`)을 스토어
   (`postBookmarkFolderDialog.store.ts`)에 넣고 `useBackClosableOverlayOpen`으로 열기만 한다. RootLayout이 lazy로 두는
-  `PostFolderDialogHost`(`widgets/bookmark/post-folder-dialog`)가 `GlobalPostBookmarkFolderDialog`에 창을 넘기고
+  `PostBookmarkFolderDialogHost`(`widgets/bookmark/post-folder-dialog`)가 `GlobalPostBookmarkFolderDialog`에 창을 넘기고
   (§26 위층 조립), 이 컴포넌트가 고정 키로 열림·뒤로가기를 맡아 스토어 대상으로 `PostCardBookmarkFolderDialog`를
   그린다. 게시글마다 `key`로 새로 그려, 카드마다 창이 있던 때처럼 뮤테이션·스냅샷이 다른 글로 이어지지 않는다.
 - **최신 상태** — 대상 카드가 마운트돼 있는 동안 북마크 상태를 layout effect로 스토어에 넣는다(칠하기 전에 반영). 카드가
@@ -529,10 +529,10 @@ JSX만, 호스트는 아래 "시트는 카드 밖 호스트가 그린다(2026-11
 버튼이 필요한 이유)와 [NN/g "Reset and Cancel Buttons"](https://www.nngroup.com/articles/reset-and-cancel-buttons/)
 (버튼을 늘릴 때의 위계 비용) — 상세 비교는 `docs/DECISIONS.md` 2026-09-21 항목 참고.
 
-- **데스크톱 사이드바(`FolderSidebar.tsx`)만 2줄로 바뀐다** — 사이드바 폭(`w-60`=240px)에서
+- **데스크톱 사이드바(`BookmarkFolderSidebar.tsx`)만 2줄로 바뀐다** — 사이드바 폭(`w-60`=240px)에서
   `[입력][취소][생성]` 한 줄이면 입력 텍스트 영역이 66px만 남아 placeholder(`새 폴더
 이름`, ~77px)가 잘린다. 입력을 위, `[취소][생성]` 행을 아래로 나눴다.
-- **모바일 카드(`MobileFolderList.tsx`)의 버튼은 세로가 아니라 가로로 나열한다** —
+- **모바일 카드(`MobileBookmarkFolderList.tsx`)의 버튼은 세로가 아니라 가로로 나열한다** —
   세로로 쌓으면 카드 높이가 늘어 `grid` row 전체가 커지고 옆 카드까지 함께 늘어난다.
 - **취소 버튼에 `onMouseDown={(e) => e.preventDefault()}`가 있다** — 입력이 빈
   상태로 취소를 누르면 `mousedown`이 blur를 먼저 발생시켜(`handleBlur`가
@@ -558,7 +558,7 @@ Shneiderman(1994)](https://dl.acm.org/doi/10.1145/174630.174632)의 split menu
 
 **순서 고정은 모달에만 적용한다.** `BookmarkFolderSelectDialog`(열고 닫을 때마다 새
 세션)은 열려 있는 동안 순서를 고정해 공간기억을 지키지만, 상시 마운트 화면
-(`FolderSidebar`·`MobileFolderList`)은 페이지 방문 내내 떠 있어 "다시 열기" 같은 세션
+(`BookmarkFolderSidebar`·`MobileBookmarkFolderList`)은 페이지 방문 내내 떠 있어 "다시 열기" 같은 세션
 경계가 아예 없다 — 그 화면에서까지 순서를 얼리면 폴더에 저장해도 새로고침 전까지
 반영되지 않는 버그가 된다(2026-09-21, §10). 그래서 이 두 화면은 스냅샷 없이 매 렌더
 최신 `folders`로 다시 계산한다. 모달의 스냅샷 로직은
@@ -578,7 +578,7 @@ Shneiderman(1994)](https://dl.acm.org/doi/10.1145/174630.174632)의 split menu
 
 | 무엇               | 동작                                                                                                                                                                                     |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 보이는 곳          | 데스크톱 사이드바(`FolderSidebar`), 모바일 그리드(`MobileFolderList`), 저장 다이얼로그(`BookmarkFolderSelectDialog` — 카드 저장·글 등록 모두)의 "내 폴더"                                |
+| 보이는 곳          | 데스크톱 사이드바(`BookmarkFolderSidebar`), 모바일 그리드(`MobileBookmarkFolderList`), 저장 다이얼로그(`BookmarkFolderSelectDialog` — 카드 저장·글 등록 모두)의 "내 폴더"                |
 | 내 폴더 안 순서    | 고정한 폴더가 먼저, 고정한 순서대로(`pinnedAt` 오름차순, 같으면 `sortOrder`). 새로 고정한 폴더는 고정 묶음 맨 아래에 붙는다. 나머지는 `sortOrder` 그대로라 해제하면 원래 자리로 돌아간다 |
 | 고정 묶음과 나머지 | 구분선·라벨 없음 — 핀 아이콘이 한 열에 모여 경계가 보인다(목업 비교 후 사용자 선택)                                                                                                      |
 | 최근 구획과의 관계 | 영향 없음. 고정한 폴더도 최근 구획에 나올 수 있다(위 split menu의 중복 표시와 같다)                                                                                                      |
@@ -622,7 +622,7 @@ A2는 앞쪽 목적만 남기고, A+B의 엇갈림은 뒤쪽에 가깝다고 판
 
 ### 사이드바 "새 폴더 만들기" 위치 — 상단 고정
 
-`FolderSidebar`(데스크톱 사이드바)에서 "새 폴더 만들기"는 상단 고정 블록의 마지막
+`BookmarkFolderSidebar`(데스크톱 사이드바)에서 "새 폴더 만들기"는 상단 고정 블록의 마지막
 줄(전체·미분류·[최근 저장한 폴더]·**새 폴더 만들기**·"내 폴더" 라벨 순)에 있다 —
 폴더 개수와 무관하게 항상 한 번에 보이고, 스크롤해도 움직이지 않는다. 폴더 선택
 모달(`BookmarkFolderSelectDialog`)도 같은 이유로 헤더 바로 아래(상단)에 둔다 —
@@ -632,7 +632,7 @@ A2는 앞쪽 목적만 남기고, A+B의 엇갈림은 뒤쪽에 가깝다고 판
 
 ### 폴더 이름 길이 — 15자, 한 줄 말줄임 대신 줄바꿈(2026-10-27)
 
-**문제.** 폴더 이름은 다섯 자리에 나온다. 사이드바 행(`FolderSidebar`), 모바일 폴더 카드(`MobileFolderList`), 폴더 화면
+**문제.** 폴더 이름은 다섯 자리에 나온다. 사이드바 행(`BookmarkFolderSidebar`), 모바일 폴더 카드(`MobileBookmarkFolderList`), 폴더 화면
 제목(모바일·데스크톱, `BookmarkPage`), 폴더 선택 창 행(`BookmarkFolderSelectDialog`)이다. 전부 한 줄 + 말줄임(`truncate`)이었고,
 길이 제한은 BE의 100자(DB `varchar(100)`)뿐이었다. 그래서 "자바스크립트 심화 학습 자료"(14자)가 사이드바와 모바일 카드에서
 "자바스크립트 심화…"로 잘렸다. 한글·영문·공백은 글자 폭이 달라 "몇 자"만으로는 화면 폭을 맞출 수 없다.
@@ -754,10 +754,10 @@ PatternFly도 _"내비게이션 항목에는 쓰지 않는다"_ 고 하고, 잘�
 
 **동작.**
 
-- 모바일 카드 이름: `line-clamp-2 min-h-[2lh]`(`MobileFolderList.tsx`의 `FolderCard`). `2lh`는 그 요소 줄 높이의 2배라 글꼴
+- 모바일 카드 이름: `line-clamp-2 min-h-[2lh]`(`MobileBookmarkFolderList.tsx`의 `FolderCard`). `2lh`는 그 요소 줄 높이의 2배라 글꼴
   크기가 바뀌어도 2줄 자리를 지킨다. "새 폴더" 카드(`CreateFolderCard`)도 같은 `min-h-[2lh]`를 둬 마지막 줄에 혼자 남아도 높이가
   같다.
-- 사이드바 이름: `line-clamp-2`만(`FolderSidebar.tsx`의 `FolderItem`). 최근 구획도 같은 `FolderItem`이라 함께 적용된다.
+- 사이드바 이름: `line-clamp-2`만(`BookmarkFolderSidebar.tsx`의 `FolderItem`). 최근 구획도 같은 `FolderItem`이라 함께 적용된다.
 - 바꾸지 않은 자리: 폴더 화면 제목(자르지 않음), 폴더 선택 창 행(위 "폴더 이름 길이" 표대로 한 줄에 22자가 들어가
   15자는 한 줄).
 
@@ -1108,7 +1108,7 @@ _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오�
 
 ### 사이드바·모바일 폴더 목록을 받지 못했을 때(2026-11-03)
 
-데스크톱 사이드바(`FolderSidebar`)와 모바일 폴더 목록(`MobileFolderList`)은 같은 폴더 목록 쿼리를 `useFolderSections.ts`로
+데스크톱 사이드바(`BookmarkFolderSidebar`)와 모바일 폴더 목록(`MobileBookmarkFolderList`)은 같은 폴더 목록 쿼리를 `useFolderSections.ts`로
 나눠 쓴다. 폴더 선택 창(§5 "목록을 받지 못하면")과 같은 원칙으로 고쳤다 — 목록 없이 되는 일은 그대로 두고, 폴더가
 나올 자리에만 안내와 다시 시도를 둔다.
 
@@ -1126,7 +1126,7 @@ _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오�
   "폴더 목록"이라 라벨과 뜻이 겹친다.
 - 그대로 둔 것: 폴더 URL(`?folder=<id>`)로 들어와 실패하면 제목이 "폴더"(`TEXTS.bookmark.folder.fallbackName`)로 보이고
   이름 바꾸기 연필이 없다(`useBookmarkPage.ts`) — 글 목록은 나오고, 목록을 다시 받으면 제목도 바뀐다.
-- 검증: `FolderSidebar.test.tsx`·`MobileFolderList.test.tsx`(각 3건 — 500이면 안내·다시 시도와 목록 없이 되는 항목, 다시
+- 검증: `BookmarkFolderSidebar.test.tsx`·`MobileBookmarkFolderList.test.tsx`(각 3건 — 500이면 안내·다시 시도와 목록 없이 되는 항목, 다시
   시도하면 요청이 한 번 더 나가 목록, 오프라인이면 스피너 → 다시 연결되면 목록). 6건 모두 수정 전 코드에서 실패했다.
 
 ### 폴더 내 검색 — 다 지우면 바로 해제(2026-11-17)
@@ -1191,7 +1191,7 @@ _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오�
 ### 폴더 이름 검색(2026-12-07)
 
 폴더가 많아지면 원하는 폴더가 한눈에 안 들어온다. 그래서 저장 창(`BookmarkFolderSelectDialog`)과 데스크톱 사이드바
-(`FolderSidebar`)에 폴더 이름으로 거르는 검색칸을 둔다. 위 "폴더 내 검색"이 폴더 **안의 글**을 찾는 것과 달리, 이것은
+(`BookmarkFolderSidebar`)에 폴더 이름으로 거르는 검색칸을 둔다. 위 "폴더 내 검색"이 폴더 **안의 글**을 찾는 것과 달리, 이것은
 **폴더**를 찾는다. 모바일 폴더 카드 목록에는 두지 않았다(사용자 선택).
 
 | 항목        | 저장 창                                                                          | 데스크톱 사이드바                                |
@@ -1228,7 +1228,7 @@ _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오�
 - **폴더 이름 상한(15자)을 넘는 검색어**도 자르지 않고 그대로 채운다. 입력칸 아래에 이유 문구가 보이고 [생성]은 막힌다.
 - **저장 창에서 이름을 고쳐 만들어 검색어에 안 맞으면 검색을 푼다.** 그대로 두면 방금 만든 폴더가 걸러져 안 보인다.
 - 걸러질 때마다 결과 수(`맞는 폴더 N개`)를 화면 읽기 프로그램이 읽는다(`role="status"`).
-- 검색은 `entities/bookmark/folder/hooks/`의 `useFolderNameSearch`를 두 화면이 함께 쓴다. 만들기는 각 화면의 새 폴더
+- 검색은 `entities/bookmark/folder/hooks/`의 `useBookmarkFolderNameSearch`를 두 화면이 함께 쓴다. 만들기는 각 화면의 새 폴더
   입력(`useNewFolderInput`·`useCreateFolderForm`)에 첫 값(`initialName`)으로 검색어를 넘긴다.
 - 다른 서비스 선례는 공식 문서로 확인하지 못했다. Raindrop.io 도움말([Bookmarks](https://help.raindrop.io/bookmarks))의
   옮기기 설명에는 저장할 곳을 검색하는 칸 이야기가 없다. 확인한 것은 YouTube 저장 창에 검색칸을 더하는 브라우저 확장의
@@ -1254,7 +1254,7 @@ _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오�
   새 줄이 골라진 표시와 함께 바로 보이므로 그것으로 충분하다고 사용자가 정했다. 알림을 위쪽에 띄우는 안은 위쪽이 오류·경고
   자리라(`docs/FE-ARCHITECTURE.md` §14) 기각했다. 화면 읽기 프로그램에는 만들었다는 알림이 가지 않는다. 폰 판정은 시트로 바뀌는 기준과
   같은 `useIsMobile()`이다.
-- **목록에 나타난 다음 한 번만 따라간다.** 만든 뒤 목록을 다시 받아야 줄이 생기므로, `useScrollToCreatedFolder`가 만든 폴더 id를
+- **목록에 나타난 다음 한 번만 따라간다.** 만든 뒤 목록을 다시 받아야 줄이 생기므로, `useScrollToCreatedBookmarkFolder`가 만든 폴더 id를
   기억했다가 그 줄이 보이면 스크롤한다. 검색으로 걸러졌다 다시 나타날 때는 보던 자리를 빼앗지 않는다.
 - **폴더 창은 화면 키보드가 떠 있으면 내려갈 때까지 기다린다.** 키보드가 내려가면 시트와 목록 높이가 바뀌어(위 "창 높이") 먼저 따라가면
   새 줄이 다시 가려진다. 사이드바는 높이가 키보드를 따라 바뀌지 않아 바로 따라간다.
@@ -1265,7 +1265,7 @@ _"수동적인 알림에는 적절하지만, 검증이든 다른 것이든 오�
 `src/features/post/create/ui/PostCreateBookmarkFolderField.tsx`는 `/bookmark` 페이지가
 아니라 **링크 등록 폼**(`CreatePostForm`)에 있는 필드다. `PostCardBookmarkFolderDialog`와
 같은 `features/bookmark/select/ui/BookmarkFolderSelectDialog`를 쓰고 주입하는 콜백만 다르다(두 feature는
-창을 직접 import하지 않고 위층 — 각각 `PostFolderDialogHost`(RootLayout 호스트)·`PostSubmitPage` — 이 `renderFolderSelect`로 넘긴다,
+창을 직접 import하지 않고 위층 — 각각 `PostBookmarkFolderDialogHost`(RootLayout 호스트)·`PostSubmitPage` — 이 `renderFolderSelect`로 넘긴다,
 `docs/FE-ARCHITECTURE.md` §26) —
 저장 동작을 콜백으로 넘기는 쪽이 즉시 저장인지 지연 선택인지에 따라 핵심 동작이 갈린다.
 
@@ -1503,21 +1503,21 @@ src/
 │       │                                   # 치수(grid = POST_CARD_GRID)는 BookmarkPage가 넘긴다
 │       ├── post-folder-dialog/
 │       │   └── ui/
-│       │       └── PostFolderDialogHost.tsx # 카드 북마크 시트 호스트 조립(§26) — RootLayout이 lazy로
+│       │       └── PostBookmarkFolderDialogHost.tsx # 카드 북마크 시트 호스트 조립(§26) — RootLayout이 lazy로
 │       │                                    # 하나 둔다. 창 마크업 BookmarkFolderSelectDialog를 넘긴다(2026-11-03)
 │       └── folder-nav/
 │           ├── hooks/
 │           │   ├── useFolderSections.ts  # 폴더 목록 조회 + "최근 저장한 폴더" 계산 + 내 폴더를
 │           │   │                         # 고정한 폴더 먼저로 정렬(§5) —
-│           │   │                         # useFolderSidebar(데스크탑)·useMobileFolderList가 위임.
+│           │   │                         # useBookmarkFolderSidebar(데스크탑)·useMobileBookmarkFolderList가 위임.
 │           │   │                         # 스냅샷 없이 매 렌더 최신으로 계산한다(2026-09-21).
 │           │   │                         # 목록 실패 판정·다시 시도(isFolderListFailed·retryFolderList, §5)
-│           │   ├── useFolderSidebar.ts      # FolderSidebar(데스크탑 사이드바) 루트 — useFolderSections
+│           │   ├── useBookmarkFolderSidebar.ts # BookmarkFolderSidebar(데스크탑 사이드바) 루트 — useFolderSections
 │           │   │                         # 위임 + prefetchFolder
-│           │   ├── useMobileFolderList.ts # MobileFolderList 루트(useFolderSections 그대로) +
+│           │   ├── useMobileBookmarkFolderList.ts # MobileBookmarkFolderList 루트(useFolderSections 그대로) +
 │           │   │                          # CreateFolderCard(생성 토글) 훅
 │           │   ├── useFollowFocusOnReorder.ts # 고정·해제로 순서가 바뀌면 포커스가 든 폴더로
-│           │   │                          # 부드럽게 스크롤(§5) — useFolderSidebar·useMobileFolderList가 호출
+│           │   │                          # 부드럽게 스크롤(§5) — useBookmarkFolderSidebar·useMobileBookmarkFolderList가 호출
 │           │   ├── useFolderActions.ts   # 폴더 고정(pin)·이름변경(rename)·삭제(delete) — FolderItem·
 │           │   │                         # FolderCard 공유. 이름변경은 features/bookmark/rename의
 │           │   │                         # useRenameBookmarkFolder를 그대로 돌려준다. 고정은 ⋮ 메뉴가 다 닫힌 뒤 보낸다
@@ -1528,11 +1528,11 @@ src/
 │           │   └── useCreateFolderForm.ts # 폴더 생성 폼 코어 로직 — 사이드바·모바일 카드 공유. 글자 수
 │           │                              # (nameLength·nameCountId)도 여기서 돌려준다(§5 "폴더 이름 글자 수")
 │           └── ui/
-│               ├── FolderSidebar.tsx            # 데스크탑 사이드바 (전체 행은 숫자 없음).
+│               ├── BookmarkFolderSidebar.tsx    # 데스크탑 사이드바 (전체 행은 숫자 없음).
 │               │                             # "내 폴더" 목록만 자체 스크롤(§10). 생성 폼은
 │               │                             # 2줄 + 취소 버튼(§5, 2026-09-21). ⋮ 메뉴는 공용
 │               │                             # KebabMenu(packages/ui) 사용
-│               └── MobileFolderList.tsx      # 모바일 폴더 그리드 (drill-down). 생성 카드는
+│               └── MobileBookmarkFolderList.tsx  # 모바일 폴더 그리드 (drill-down). 생성 카드는
 │                                              # 버튼 가로 행 + 취소(§5, 2026-09-21). ⋮ 메뉴도
 │                                              # 같은 KebabMenu 사용
 │                                              # 위 둘 + BookmarkFolderSelectDialog(아래) 모두 "최근 저장한
@@ -1600,7 +1600,7 @@ src/
 │   │                                                 # 붙임. 2026-09-30 …Modal→…Dialog 재개명)
 │   │                                                 # — 로직은 usePostCardBookmarkFolderDialog,
 │   │                                                 # 모달 마크업은 BookmarkFolderSelectDialog(아래)에 위임 —
-│   │                                                 # PostFolderDialogHost가 renderFolderSelect로 넘긴다(§26)
+│   │                                                 # PostBookmarkFolderDialogHost가 renderFolderSelect로 넘긴다(§26)
 │   └── post/
 │       └── create/
 │           ├── hooks/
@@ -1635,7 +1635,7 @@ src/
 │           │   │                                # + isPinned(:92)·orderPinnedFirst(:99) — 내 폴더 고정 순서(§5, §7)
 │           │   └── bookmark-folder.util.test.ts # 임계값·완전 일치 배제·정렬·이름 길이·고정 순수 로직 테스트
 │           └── hooks/
-│               ├── useScrollToCreatedFolder.ts # 새로 만든 폴더까지 스크롤 — 저장 창·사이드바가 함께
+│               ├── useScrollToCreatedBookmarkFolder.ts # 새로 만든 폴더까지 스크롤 — 저장 창·사이드바가 함께
 │               │                               # 쓴다(§5 "새 폴더를 만든 뒤", 2026-12-19)
 │               └── useRecentBookmarkFolders.ts # 모달(BookmarkFolderSelectDialog) 전용 스냅샷 로직
 │                                               # (§5, §10) — 상시 화면은 위 folder-nav/hooks/
@@ -1675,16 +1675,16 @@ packages/ui/src/                          # 공용 UI 패키지(@baechan/ui)
 | 검색어를 비웠을 때 동작 변경          | `widgets/bookmark/bookmark-search/hooks/useBookmarkSearch.ts`의 `handleInputChange`(다 지움)·`handleClear`(X 버튼) — §5 "폴더 내 검색"                                                                                                                                                                                                                                                                                                                                                |
 | 모바일 감지 기준 변경                 | `src/shared/hooks/useIsMobile.ts`의 `matchMedia` 브레이크포인트                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | 고정한 폴더끼리의 순서 변경           | `bookmark-folder.util.ts`의 `orderPinnedFirst` 정렬 — BE에는 고정 순서 필드가 없고 `pinnedAt`만 있으므로, 사용자가 직접 순서를 바꾸게 하려면 BE 컬럼·API부터 필요하다                                                                                                                                                                                                                                                                                                                 |
-| 고정·해제 뒤 따라가는 스크롤 변경     | `useFollowFocusOnReorder.ts`의 `scrollIntoView` 옵션. 끄려면 훅 호출과 함께 `FolderSidebar.tsx`·`MobileFolderList.tsx` 목록 컨테이너의 `[overflow-anchor:none]`도 뺀다 — 그러면 브라우저 스크롤 고정이 한 프레임 만에 따라간다(§5 A안)                                                                                                                                                                                                                                                |
-| 고정 아이콘 모양·위치 변경            | `FolderSidebar.tsx`의 `FolderItem`, `MobileFolderList.tsx`의 `FolderCard`(둘 다 `useFolderActions`의 `isPinned`로 왼쪽 아이콘을 바꾼다), `BookmarkFolderSelectDialog.tsx`의 `renderFolderIcon`(`FolderRow`의 `icon` prop으로 넘긴다)                                                                                                                                                                                                                                                  |
-| 새 폴더 만들기 취소 동작 변경         | 세 곳 각각의 `handleCancel`/`handleCancelCreate` — `useBookmarkFolderSelect.ts`, `useFolderSidebar.ts`(`useInlineCreateFolderInput`), `useMobileFolderList.ts`(`useCreateFolderCard`)                                                                                                                                                                                                                                                                                                 |
+| 고정·해제 뒤 따라가는 스크롤 변경     | `useFollowFocusOnReorder.ts`의 `scrollIntoView` 옵션. 끄려면 훅 호출과 함께 `BookmarkFolderSidebar.tsx`·`MobileBookmarkFolderList.tsx` 목록 컨테이너의 `[overflow-anchor:none]`도 뺀다 — 그러면 브라우저 스크롤 고정이 한 프레임 만에 따라간다(§5 A안)                                                                                                                                                                                                                                |
+| 고정 아이콘 모양·위치 변경            | `BookmarkFolderSidebar.tsx`의 `FolderItem`, `MobileBookmarkFolderList.tsx`의 `FolderCard`(둘 다 `useFolderActions`의 `isPinned`로 왼쪽 아이콘을 바꾼다), `BookmarkFolderSelectDialog.tsx`의 `renderFolderIcon`(`FolderRow`의 `icon` prop으로 넘긴다)                                                                                                                                                                                                                                  |
+| 새 폴더 만들기 취소 동작 변경         | 세 곳 각각의 `handleCancel`/`handleCancelCreate` — `useBookmarkFolderSelect.ts`, `useBookmarkFolderSidebar.ts`(`useInlineCreateFolderInput`), `useMobileBookmarkFolderList.ts`(`useCreateFolderCard`)                                                                                                                                                                                                                                                                                 |
 | 폴더 이름 최대 길이 변경              | BE `BookmarkFolderLimits.MAX_NAME_LENGTH`를 먼저 바꿔 배포하고, FE `pnpm codegen:fetch && pnpm codegen` 뒤 실패하는 `bookmark-folder.contract.test.ts`를 따라 `bookmark-folder.contract.ts`의 `BOOKMARK_FOLDER_NAME_MAX_LENGTH`를 맞춘다. 늘리면 가장 좁은 자리(360px 폰 카드)에서 줄 수가 늘어난다(§5 "폴더 이름 길이")                                                                                                                                                              |
-| 폴더 이름 보이는 줄 수 변경           | 모바일 카드는 `MobileFolderList.tsx` `FolderCard`의 `line-clamp-2 min-h-[2lh]`와 `CreateFolderCard`의 `min-h-[2lh]`를 같은 숫자로, 사이드바는 `FolderSidebar.tsx` `FolderItem`의 `line-clamp-2`를 바꾼다(§5 "폴더 이름 줄 수")                                                                                                                                                                                                                                                        |
+| 폴더 이름 보이는 줄 수 변경           | 모바일 카드는 `MobileBookmarkFolderList.tsx` `FolderCard`의 `line-clamp-2 min-h-[2lh]`와 `CreateFolderCard`의 `min-h-[2lh]`를 같은 숫자로, 사이드바는 `BookmarkFolderSidebar.tsx` `FolderItem`의 `line-clamp-2`를 바꾼다(§5 "폴더 이름 줄 수")                                                                                                                                                                                                                                        |
 | 이름 바꾸기 동작 변경(Enter·Esc·검사) | `features/bookmark/rename/hooks/useRenameBookmarkFolder.ts` 한 곳 — 폴더 화면 제목과 사이드바·카드(`useFolderActions`)가 같이 바뀐다                                                                                                                                                                                                                                                                                                                                                  |
 | 폴더 화면 편집 입력 모양 변경         | `BookmarkFolderTitle.tsx`의 `Input` `className`. `cn()`이 역할 토큰을 글자 크기로 알아 Input 기본 크기(`md:text-sm`)를 같은 변형(`md:`)끼리 바꾼다(§5 "폴더 화면에서 이름 바꾸기")                                                                                                                                                                                                                                                                                                    |
-| 이름 바꾸기 취소·저장 버튼 위치 변경  | 사이드바 `FolderSidebar.tsx` `FolderItem`, 카드 `MobileFolderList.tsx` `FolderCard`, 제목 `BookmarkFolderTitle.tsx`. 취소의 `onMouseDown` `preventDefault()`를 빼면 취소가 저장이 된다. 모바일 제목 편집 중 ←·↕ 숨김은 `BookmarkPage.tsx`의 `group-has-[[data-renaming]]/header:hidden`(§5 "이름 바꾸기 취소·저장 버튼")                                                                                                                                                              |
-| 폴더 이름 글자 수 자리 변경           | `<CharacterCount>` 여섯 곳: 사이드바 `FolderSidebar.tsx:293`·`:479`, 카드 `MobileFolderList.tsx:185`·`:305`, 선택 창 `BookmarkFolderSelectDialog.tsx:602`, 제목 `BookmarkFolderTitle.tsx:138`. 세는 법(`nameLength`)을 바꾸면 이유 문구도 바뀐다(§5 "폴더 이름 글자 수")                                                                                                                                                                                                              |
-| 터치 버튼 크기 변경                   | 폰은 `BookmarkPage.tsx` 모바일 헤더·`MobileFolderList.tsx`의 `size-11`·`h-11`, 사이드바·태블릿은 `md:pointer-fine:`로 마우스에서 되돌린다. e2e `touch-targets*.spec.ts`도 같이(§5 "터치 기기 버튼 44px")                                                                                                                                                                                                                                                                              |
+| 이름 바꾸기 취소·저장 버튼 위치 변경  | 사이드바 `BookmarkFolderSidebar.tsx` `FolderItem`, 카드 `MobileBookmarkFolderList.tsx` `FolderCard`, 제목 `BookmarkFolderTitle.tsx`. 취소의 `onMouseDown` `preventDefault()`를 빼면 취소가 저장이 된다. 모바일 제목 편집 중 ←·↕ 숨김은 `BookmarkPage.tsx`의 `group-has-[[data-renaming]]/header:hidden`(§5 "이름 바꾸기 취소·저장 버튼")                                                                                                                                              |
+| 폴더 이름 글자 수 자리 변경           | `<CharacterCount>` 여섯 곳: 사이드바 `BookmarkFolderSidebar.tsx:293`·`:479`, 카드 `MobileBookmarkFolderList.tsx:185`·`:305`, 선택 창 `BookmarkFolderSelectDialog.tsx:602`, 제목 `BookmarkFolderTitle.tsx:138`. 세는 법(`nameLength`)을 바꾸면 이유 문구도 바뀐다(§5 "폴더 이름 글자 수")                                                                                                                                                                                              |
+| 터치 버튼 크기 변경                   | 폰은 `BookmarkPage.tsx` 모바일 헤더·`MobileBookmarkFolderList.tsx`의 `size-11`·`h-11`, 사이드바·태블릿은 `md:pointer-fine:`로 마우스에서 되돌린다. e2e `touch-targets*.spec.ts`도 같이(§5 "터치 기기 버튼 44px")                                                                                                                                                                                                                                                                      |
 | 모바일 정렬 점 조건·위치 변경         | `BookmarkPage.tsx` 모바일 분기의 `sort !== 'latest'`와 점 `span`의 `top-[9px] right-[11px] size-[7px]`(10-28 승인 시안의 아이콘 기준 자리를 11-04 44px 상자에 옮긴 값). 기본 정렬을 바꾸면 이 조건도 같이 바꾼다                                                                                                                                                                                                                                                                      |
 | 폴더 선택 창 높이 변경                | `SheetDialogContent.tsx`의 `SHEET_MAX_HEIGHT`(세로 모바일)·`MODAL_MAX_HEIGHT`(중앙 모달). 목록에 상한을 다시 두지 않는다 — 위아래 고정 줄이 더해져 화면을 넘는다(§5 "창 높이"). 바꾸면 `e2e/bookmark-sheet-height.mobile.spec.ts`의 `SHEET_HEIGHT_RATIO`도 맞춘다. 세로 모바일 시트를 다시 내용 높이만큼 띄우려면 `BookmarkFolderSelectDialog.tsx`의 `MOBILE_SHEET_FILL_HEIGHT`와 목록의 `flex-1`을 뺀다. 키보드가 떠 있을 때의 높이는 같은 파일의 `MOBILE_SHEET_KEYBOARD_MAX_HEIGHT` |
 | 테스트 실행                           | `npx vitest run src/entities/bookmark/folder src/widgets/bookmark/folder-nav src/features/bookmark/select src/features/bookmark/toggle src/features/bookmark/rename src/features/post/create/ui/PostCreateBookmarkFolderField.test.tsx`                                                                                                                                                                                                                                               |
@@ -1712,6 +1712,9 @@ packages/ui/src/                          # 공용 UI 패키지(@baechan/ui)
 (`docs/FE-ARCHITECTURE.md` §18)로 `PostCardBookmarkFolderModal`·`BookmarkFolderSelectModal`은
 각각 `PostCardBookmarkFolderDialog`·`BookmarkFolderSelectDialog`로 다시 개명됐다. 2026-11-06 용어
 정리(`docs/DESIGN-SYSTEM.md` §12)로 `FolderTree`·`useFolderTree`도 `FolderSidebar`·`useFolderSidebar`로 바뀌었다.
+2026-12-21에는 다른 폴더에서도 불러 쓰는 이름에 `Bookmark`를 붙였다(`FolderSidebar` → `BookmarkFolderSidebar`, `MobileFolderList` →
+`MobileBookmarkFolderList`, `PostFolderDialogHost` → `PostBookmarkFolderDialogHost`, 훅 4개. 전체 표는
+[계획](./plans/2026-12-21-bookmark-folder-ui-naming.md)). 이 절과 §10의 지난 기록은 파일 경로만 지금 위치로 고치고 당시 이름을 그대로 둔다.
 
 **2026-09-11 갱신** — 마지막 폴더 완전 삭제 변경(§5, §10) 이후 관련 테스트 7개 파일,
 58개 테스트 통과: 위 5개 파일 중 `PostCardBookmarkFolderModal.test.tsx`(8→9, 마지막
@@ -2095,9 +2098,9 @@ mutation과 동일한 패턴으로 추가해, invalidate 응답을 기다리는 
 영향 파일(당시 경로): `entities/folder/model/`의 `useRecentFolders.ts`(현재
 `entities/bookmark/folder/hooks/useRecentBookmarkFolders.ts`),
 `widgets/bookmark/folder-tree/ui/`의 `FolderTree.tsx`(현재
-`widgets/bookmark/folder-nav/ui/FolderSidebar.tsx`),
+`widgets/bookmark/folder-nav/ui/BookmarkFolderSidebar.tsx`),
 `widgets/bookmark/folder-tree/ui/`의 `MobileFolderList.tsx`(현재
-`widgets/bookmark/folder-nav/ui/MobileFolderList.tsx`),
+`widgets/bookmark/folder-nav/ui/MobileBookmarkFolderList.tsx`),
 `features/post/bookmark/ui/`의 `FolderSelector.tsx`(현재
 `features/bookmark/toggle/ui/PostCardBookmarkFolderDialog.tsx`), `entities/post/api/post.queries.ts`.
 
@@ -2265,7 +2268,7 @@ Tailwind 클래스를 그대로 쓴 정적 목업을 만들어 "패널 전체 �
 `BookmarkPage.tsx`의 `className`에 `h-[calc(100vh-var(--navbar-height)-2rem)]`와
 새 `top` 값을 추가했다. **하단 고정 블록은 2026-09-22에 없어졌다** — 아래 항목 참고.
 
-영향 파일: `widgets/bookmark/folder-nav/ui/FolderSidebar.tsx`, `pages/bookmark/BookmarkPage.tsx`.
+영향 파일: `widgets/bookmark/folder-nav/ui/BookmarkFolderSidebar.tsx`, `pages/bookmark/BookmarkPage.tsx`.
 
 ### "내 폴더" 라벨이 스크롤에 같이 밀리고 "새 폴더 만들기"가 하단이었던 문제
 
@@ -2300,7 +2303,7 @@ Tailwind 클래스를 그대로 쓴 정적 목업을 만들어 "패널 전체 �
 통째로 제거해 `<aside>`의 직속 자식이 [상단 고정 블록, 스크롤 영역] 2개로
 줄었다 — 별도 하단 블록은 더 이상 없다.
 
-영향 파일: `widgets/bookmark/folder-nav/ui/FolderSidebar.tsx`.
+영향 파일: `widgets/bookmark/folder-nav/ui/BookmarkFolderSidebar.tsx`.
 
 ### ⋮ 메뉴를 누른 채 손이 밀리면 "이름 수정"이 오발동해 그냥 사라진 것처럼 보이던 문제
 
@@ -2407,7 +2410,7 @@ CSS 정렬 버그 하나에 들이기엔 과한 인프라라고 판단했다.
 의도적으로 정한 것(위 "⋮ 메뉴를 누른 채…" 항목 이전, `FolderSidebar.tsx`의 `FolderItem`
 주석 참고)이라 이번 수정 범위에 넣지 않았다.
 
-영향 파일: `widgets/bookmark/folder-nav/ui/FolderSidebar.tsx`.
+영향 파일: `widgets/bookmark/folder-nav/ui/BookmarkFolderSidebar.tsx`.
 
 ### 공용화한 열림 가드가 미리 렌더된 모달에서 꺼져 있던 문제
 
@@ -2678,7 +2681,7 @@ transition이라(`RouterProvider.tsx`의 `v7_startTransition`, react-router 6.30
 - **`GlobalPostBookmarkFolderDialog`** — `features/bookmark/toggle/ui/`. 카드 북마크 창의 호스트. 스토어 대상(§6)으로
   `PostCardBookmarkFolderDialog`를 그리고 열림·뒤로가기는 `useGlobalPostBookmarkFolderDialog`가 맡는다(이름 선례
   `GlobalImageViewer`)
-- **`PostFolderDialogHost`** — `widgets/bookmark/post-folder-dialog/ui/`. 위 호스트에 창 마크업(`BookmarkFolderSelectDialog`)을
+- **`PostBookmarkFolderDialogHost`** — `widgets/bookmark/post-folder-dialog/ui/`. 위 호스트에 창 마크업(`BookmarkFolderSelectDialog`)을
   넘기는 조립 컴포넌트(§26). RootLayout이 `lazy`로 하나 둔다
 - **`dvh`·`lvh`** — CSS 길이 단위. `dvh`는 지금 보이는 화면 높이, `lvh`는 주소창이 숨은 큰 화면 높이의 1%다. `vh`는
   `lvh`와 같아 주소창이 보이는 폰에서는 실제보다 크게 잡힌다 — 폴더 선택 창 상한이 `dvh`를 쓰는 이유(§5 "창 높이").
@@ -2692,7 +2695,7 @@ transition이라(`RouterProvider.tsx`의 `v7_startTransition`, react-router 6.30
 - **`sessionKey`** — `useRecentBookmarkFolders`의 세 번째 매개변수(`unknown` 타입). 값이
   바뀔 때마다 "최근 저장한 폴더" 스냅샷을 새로 찍는다. 지금은 모달
   (`BookmarkFolderSelectDialog`)이 유일한 호출부고 열림 상태를 넘겨 열 때마다 새
-  세션으로 취급한다. 상시 마운트 화면(`FolderSidebar`·`MobileFolderList`)은 애초에 세션
+  세션으로 취급한다. 상시 마운트 화면(`BookmarkFolderSidebar`·`MobileBookmarkFolderList`)은 애초에 세션
   경계가 없어 이 훅을 쓰지 않고, `useFolderSections`가 `BookmarkFolderUtil.pickRecentFolders`를
   직접 호출해 매 렌더 최신으로 계산한다(2026-09-21, §10)
 - **`apiClient`** — `src/shared/api/client.ts`의 공통 HTTP 클라이언트

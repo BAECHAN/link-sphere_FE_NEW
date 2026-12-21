@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-21 (§18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-21 (§3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -220,8 +220,8 @@ src/
 │   ├── bookmark/
 │   │   ├── bookmark-post-list/{hooks,ui}  # useBookmarkPostList, BookmarkPostList
 │   │   ├── bookmark-search/{hooks,ui}     # useBookmarkSearch, BookmarkSearch
-│   │   ├── post-folder-dialog/ui/         # PostFolderDialogHost — 카드 북마크 창 호스트 조립(§26, RootLayout이 lazy로 하나 둔다)
-│   │   └── folder-nav/{hooks,ui}         # useFolderSidebar 외 4개, FolderSidebar, MobileFolderList
+│   │   ├── post-folder-dialog/ui/         # PostBookmarkFolderDialogHost — 카드 북마크 창 호스트 조립(§26, RootLayout이 lazy로 하나 둔다)
+│   │   └── folder-nav/{hooks,ui}         # useBookmarkFolderSidebar 외 4개, BookmarkFolderSidebar, MobileBookmarkFolderList
 │   └── layout/
 │       ├── navbar/
 │       │   ├── hooks/            # useRecentSearches, useNavbarSearch, useDelayedLogout, useMobileSearchPanel
@@ -265,7 +265,7 @@ src/
 │       └── select/{hooks,ui}     # useBookmarkFolderSelect, BookmarkFolderSelectDialog — toggle·
 │                                 # post/create 두 feature가 공유하는 폴더 선택 UI. entities/ui는
 │                                 # 시각적 표현만 담아야 하는데 CRUD 인터랙션이라 여기로 이동.
-│                                 # 두 feature는 이 창을 import하지 않고 위층(PostFolderDialogHost·PostSubmitPage)이
+│                                 # 두 feature는 이 창을 import하지 않고 위층(PostBookmarkFolderDialogHost·PostSubmitPage)이
 │                                 # renderFolderSelect로 넘긴다(§26, 2026-10-03)
 │
 ├── entities/                     # 비즈니스 엔티티 — data layer + basic display
@@ -916,7 +916,7 @@ const onDelete = (id: string) => {
 ```
 
 댓글 작성/수정 폼, 새 폴더 만들기(데스크톱·모바일) 4곳이 이미 이 순서(ghost 취소 왼쪽, 채움 확정
-오른쪽)를 예외 없이 쓴다. 단 모바일 새 폴더(`MobileFolderList.tsx`)는 `justify-end` 대신 두 버튼을
+오른쪽)를 예외 없이 쓴다. 단 모바일 새 폴더(`MobileBookmarkFolderList.tsx`)는 `justify-end` 대신 두 버튼을
 `flex-1`로 나눠 폭을 채운다.
 
 **데스크톱·모바일을 다르게 두지 않는 이유**: 확인/생성처럼 사람들이 가장 많이 고를
@@ -1993,10 +1993,10 @@ CommentUtil.estimateCommentPayloadBytes(content, existingImageUrls, pendingImage
 Enter가 제출·확정으로 이어지는 필드 중 **뒤에 다른 입력칸이 없는 경우(단일 입력
 지점)** 에만 단다:
 
-| 상황                                  | 값         | 예시                                                                                                   |
-| ------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------ |
-| 검색                                  | `"search"` | `NavbarSearch.tsx`, `MobileNavbarSearch.tsx`, `BookmarkSearch.tsx`                                     |
-| 이름 확정(폴더 생성·이름변경, 닉네임) | `"done"`   | `FolderSidebar.tsx`, `MobileFolderList.tsx`, `BookmarkFolderSelectDialog.tsx`, `UpdateAccountForm.tsx` |
+| 상황                                  | 값         | 예시                                                                                                                   |
+| ------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 검색                                  | `"search"` | `NavbarSearch.tsx`, `MobileNavbarSearch.tsx`, `BookmarkSearch.tsx`                                                     |
+| 이름 확정(폴더 생성·이름변경, 닉네임) | `"done"`   | `BookmarkFolderSidebar.tsx`, `MobileBookmarkFolderList.tsx`, `BookmarkFolderSelectDialog.tsx`, `UpdateAccountForm.tsx` |
 
 로그인·회원가입·글 등록/수정 제목처럼 **뒤에 다른 필드가 있는 다중 필드 폼에는 달지
 않는다** — 아래 Android 주의 참고. 댓글 textarea처럼 Enter가 실제로 줄바꿈인 곳도
@@ -2175,18 +2175,18 @@ render prop을 받는 걸 고려하라 … 더 명시적이라 `cloneElement`보
 
 **지금 쓰는 곳**
 
-| 받는 쪽                                                                                      | prop                 | 넘기는 쪽                                                                                        |
-| -------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
-| `widgets/post/post-list` `PostList`                                                          | `renderPost`         | `pages/post/PostFeedPage.tsx` (`renderFeedPost`)                                                 |
-| `widgets/bookmark/bookmark-post-list`                                                        | `renderPost`         | `pages/bookmark/BookmarkPage.tsx` (`renderBookmarkPost`)                                         |
-| `features/bookmark/toggle` `GlobalPostBookmarkFolderDialog` → `PostCardBookmarkFolderDialog` | `renderFolderSelect` | `widgets/bookmark/post-folder-dialog/ui/PostFolderDialogHost.tsx` (`renderBookmarkFolderSelect`) |
-| `features/post/create` `CreatePostForm` → `PostCreateBookmarkFolderField`                    | `renderFolderSelect` | `pages/post/PostSubmitPage.tsx` (`renderFolderSelect`)                                           |
+| 받는 쪽                                                                                      | prop                 | 넘기는 쪽                                                                                                |
+| -------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------- |
+| `widgets/post/post-list` `PostList`                                                          | `renderPost`         | `pages/post/PostFeedPage.tsx` (`renderFeedPost`)                                                         |
+| `widgets/bookmark/bookmark-post-list`                                                        | `renderPost`         | `pages/bookmark/BookmarkPage.tsx` (`renderBookmarkPost`)                                                 |
+| `features/bookmark/toggle` `GlobalPostBookmarkFolderDialog` → `PostCardBookmarkFolderDialog` | `renderFolderSelect` | `widgets/bookmark/post-folder-dialog/ui/PostBookmarkFolderDialogHost.tsx` (`renderBookmarkFolderSelect`) |
+| `features/post/create` `CreatePostForm` → `PostCreateBookmarkFolderField`                    | `renderFolderSelect` | `pages/post/PostSubmitPage.tsx` (`renderFolderSelect`)                                                   |
 
 카드 치수(`POST_CARD_GRID`, `widgets/post/post-card/config/post-card-grid.const.ts`)도 카드를 넘기는
 페이지가 `grid` prop으로 함께 넘긴다 — 목록은 카드를 모르므로 그 폭·높이도 모른다.
 
 폴더 선택 창(`features/bookmark/select`)은 두 feature가 직접 import하지 않는다. 북마크 버튼 쪽은 바로 위
-레이어인 `PostFolderDialogHost`(widgets, RootLayout이 마운트 — 2026-11-03 전에는 PostCard)가, 글쓰기 폼 쪽은 페이지가 창을 넘긴다. 가이드 문장은 "pages/app"을 예로 들지만
+레이어인 `PostBookmarkFolderDialogHost`(widgets, RootLayout이 마운트 — 2026-11-03 전에는 PostCard)가, 글쓰기 폼 쪽은 페이지가 창을 넘긴다. 가이드 문장은 "pages/app"을 예로 들지만
 바로 위 레이어에서 조립해도 같은 원리다(판단 근거는 DECISIONS 2026-10-03).
 
 **강제**: dependency-cruiser `features-widgets-no-cross-slice-import`(§2)가 같은 레이어 다른 슬라이스
@@ -2425,7 +2425,7 @@ flowchart TD
   쓴다. 상태가 두세 개라도 서로 독립이거나 바꾸는 처리기가 한두 곳이면 `useState`로 충분하다.
 - **2026-12-19 점검.** 이 기준으로 `src/`·`packages/ui/src` 전체를 훑었다(탐색 에이전트 + 후보 직접 확인). 리듀서 후보는 위 선례 하나였고,
   다른 곳은 상태가 서로 독립이거나 처리기가 두 곳 이하였다. 한 곳에서만 쓰는 훅은 모두 Effect·라우터·React Query·localStorage를 감싸거나
-  (예: `useMobileFolderList.ts`의 `useCreateFolderCard`는 폴더 생성 요청을 감싼다) 다시 쓰라고 만든 도구라, 옮길 곳은 없었다.
+  (예: `useMobileBookmarkFolderList.ts`의 `useCreateFolderCard`는 폴더 생성 요청을 감싼다) 다시 쓰라고 만든 도구라, 옮길 곳은 없었다.
 
 ## 30. 여러 문장 문구 — 넘칠 때만 문장 앞에서 줄을 바꾼다 (`SentenceText`)
 

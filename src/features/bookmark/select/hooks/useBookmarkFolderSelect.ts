@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { useBookmarkFoldersQuery } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import { useRecentBookmarkFolders } from '@/entities/bookmark/folder/hooks/useRecentBookmarkFolders';
-import { useFolderNameSearch } from '@/entities/bookmark/folder/hooks/useFolderNameSearch';
-import { useScrollToCreatedFolder } from '@/entities/bookmark/folder/hooks/useScrollToCreatedFolder';
+import { useBookmarkFolderNameSearch } from '@/entities/bookmark/folder/hooks/useBookmarkFolderNameSearch';
+import { useScrollToCreatedBookmarkFolder } from '@/entities/bookmark/folder/hooks/useScrollToCreatedBookmarkFolder';
 import { useScreenKeyboardOpen } from '@/features/bookmark/select/hooks/useScreenKeyboardOpen';
 import { TEXTS } from '@/shared/config/texts';
 import type { BookmarkFolder } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
@@ -53,7 +53,7 @@ export function useBookmarkFolderSelect({
   const { recentFolders } = useRecentBookmarkFolders(folders, isFetching, open);
   // 폴더 이름 검색 — 검색 중에는 최근 구획과 "내 폴더" 제목을 없애고 맞는 폴더만 한 번씩 보인다. 미분류도 이름이
   // 맞을 때만 보인다(2026-12-07 사용자 선택, docs/BOOKMARK.md §5 "폴더 이름 검색")
-  const folderSearch = useFolderNameSearch(orderedFolders);
+  const folderSearch = useBookmarkFolderNameSearch(orderedFolders);
   const isUncategorizedVisible =
     !folderSearch.isSearching ||
     BookmarkFolderUtil.matchesName(TEXTS.bookmark.folder.uncategorized, folderSearch.query);
@@ -63,7 +63,7 @@ export function useBookmarkFolderSelect({
   const isKeyboardOpen = useScreenKeyboardOpen(open);
   const folderListRef = useRef<HTMLUListElement>(null);
   // 화면 키보드가 내려가면 시트와 목록 높이가 바뀌므로 그 뒤에 따라간다
-  const scrollToCreatedFolder = useScrollToCreatedFolder(
+  const scrollToCreatedFolder = useScrollToCreatedBookmarkFolder(
     folderListRef,
     visibleFolders.map((folder) => folder.id),
     { paused: isKeyboardOpen }

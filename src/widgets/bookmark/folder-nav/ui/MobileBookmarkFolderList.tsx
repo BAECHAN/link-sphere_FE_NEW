@@ -29,16 +29,16 @@ import { useFolderActions } from '@/widgets/bookmark/folder-nav/hooks/useFolderA
 import { useFolderNavHiddenGuard } from '@/widgets/bookmark/folder-nav/hooks/useFolderNavHiddenGuard';
 import {
   useCreateFolderCard,
-  useMobileFolderList,
-} from '@/widgets/bookmark/folder-nav/hooks/useMobileFolderList';
+  useMobileBookmarkFolderList,
+} from '@/widgets/bookmark/folder-nav/hooks/useMobileBookmarkFolderList';
 
-interface MobileFolderListProps {
+interface MobileBookmarkFolderListProps {
   onSelect: (key: BookmarkFolderKey) => void;
   className?: string;
 }
 
 /** 모바일 — 폴더 목록 페이지 (drill-down 패턴) */
-export function MobileFolderList({ onSelect, className }: MobileFolderListProps) {
+export function MobileBookmarkFolderList({ onSelect, className }: MobileBookmarkFolderListProps) {
   const {
     folders,
     folderListRef,
@@ -47,7 +47,7 @@ export function MobileFolderList({ onSelect, className }: MobileFolderListProps)
     isPending,
     isFolderListFailed,
     retryFolderList,
-  } = useMobileFolderList();
+  } = useMobileBookmarkFolderList();
 
   return (
     <div className={cn('space-y-6', className)}>

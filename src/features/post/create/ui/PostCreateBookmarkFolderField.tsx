@@ -13,7 +13,7 @@ import { usePostCreateBookmarkFolderField } from '@/features/post/create/hooks/u
  * 위층이 이 값을 창에 그대로 넘기므로 모양이 어긋나면 TypeScript가 거기서 잡는다
  * (docs/FE-ARCHITECTURE.md §26).
  */
-export interface PostCreateFolderSelectRenderProps {
+export interface PostCreateBookmarkFolderSelectRenderProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   description: string;
@@ -27,7 +27,7 @@ export interface PostCreateFolderSelectRenderProps {
 }
 
 interface PostCreateBookmarkFolderFieldProps {
-  renderFolderSelect: (props: PostCreateFolderSelectRenderProps) => ReactNode;
+  renderFolderSelect: (props: PostCreateBookmarkFolderSelectRenderProps) => ReactNode;
 }
 
 /**

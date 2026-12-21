@@ -8,7 +8,7 @@ import { FormCheckboxGroup } from '@baechan/ui/elements/form/FormCheckboxGroup';
 import { FormCheckbox } from '@baechan/ui/elements/form/FormCheckbox';
 import {
   PostCreateBookmarkFolderField,
-  type PostCreateFolderSelectRenderProps,
+  type PostCreateBookmarkFolderSelectRenderProps,
 } from '@/features/post/create/ui/PostCreateBookmarkFolderField';
 import { useCategoryOptions } from '@/entities/category/hooks/useCategoryOptions';
 import { TooltipWrapper } from '@baechan/ui/elements/TooltipWrapper';
@@ -28,7 +28,7 @@ const TOAST_GAP_PX = 8;
 
 interface CreatePostFormProps {
   /** 북마크 폴더 선택 창을 그리는 함수 - 위층(PostSubmitPage)이 넘긴다 (docs/FE-ARCHITECTURE.md §26) */
-  renderFolderSelect: (props: PostCreateFolderSelectRenderProps) => ReactNode;
+  renderFolderSelect: (props: PostCreateBookmarkFolderSelectRenderProps) => ReactNode;
 }
 
 export function CreatePostForm({ renderFolderSelect }: CreatePostFormProps) {

@@ -7,7 +7,7 @@ import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { mockBookmarkFolderListResponse } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
-import { MobileFolderList } from '@/widgets/bookmark/folder-nav/ui/MobileFolderList';
+import { MobileBookmarkFolderList } from '@/widgets/bookmark/folder-nav/ui/MobileBookmarkFolderList';
 
 const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
 
@@ -17,16 +17,16 @@ const serverError = () =>
     { status: 500 }
   );
 
-function renderMobileFolderList() {
-  return renderWithProviders(<MobileFolderList onSelect={vi.fn()} />, {
+function renderMobileBookmarkFolderList() {
+  return renderWithProviders(<MobileBookmarkFolderList onSelect={vi.fn()} />, {
     wrapperOptions: { initialEntries: ['/bookmark'] },
   });
 }
 
-describe('MobileFolderList — 폴더 목록을 받지 못했을 때', () => {
+describe('MobileBookmarkFolderList — 폴더 목록을 받지 못했을 때', () => {
   it('"내 폴더" 아래에 안내와 다시 시도를 두고, 새 폴더 카드는 그대로 둔다', async () => {
     server.use(http.get(url(API_ENDPOINTS.bookmark.folders), serverError));
-    renderMobileFolderList();
+    renderMobileBookmarkFolderList();
 
     expect(await screen.findByText(TEXTS.bookmark.folder.listLoadFailed)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: TEXTS.buttons.retry })).toBeEnabled();
@@ -54,7 +54,7 @@ describe('MobileFolderList — 폴더 목록을 받지 못했을 때', () => {
         );
       })
     );
-    renderMobileFolderList();
+    renderMobileBookmarkFolderList();
 
     await user.click(await screen.findByRole('button', { name: TEXTS.buttons.retry }));
 
@@ -67,7 +67,7 @@ describe('MobileFolderList — 폴더 목록을 받지 못했을 때', () => {
     onlineManager.setOnline(false);
 
     try {
-      renderMobileFolderList();
+      renderMobileBookmarkFolderList();
 
       // 폴더 0개처럼 "새 폴더" 카드만 보이지 않게 첫 로딩과 같은 스피너(DelayedFallback 500ms 뒤)를 보인다
       expect(await screen.findByRole('status')).toBeInTheDocument();

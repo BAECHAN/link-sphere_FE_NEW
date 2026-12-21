@@ -10,8 +10,8 @@ import {
 import { TEXTS } from '@/shared/config/texts';
 import { BookmarkPostList } from '@/widgets/bookmark/bookmark-post-list/ui/BookmarkPostList';
 import { BookmarkSearch } from '@/widgets/bookmark/bookmark-search/ui/BookmarkSearch';
-import { FolderSidebar } from '@/widgets/bookmark/folder-nav/ui/FolderSidebar';
-import { MobileFolderList } from '@/widgets/bookmark/folder-nav/ui/MobileFolderList';
+import { BookmarkFolderSidebar } from '@/widgets/bookmark/folder-nav/ui/BookmarkFolderSidebar';
+import { MobileBookmarkFolderList } from '@/widgets/bookmark/folder-nav/ui/MobileBookmarkFolderList';
 import { PostCard } from '@/widgets/post/post-card/ui/PostCard';
 import { POST_CARD_GRID } from '@/widgets/post/post-card/config/post-card-grid.const';
 import { BookmarkFolderTitle } from '@/features/bookmark/rename/ui/BookmarkFolderTitle';
@@ -58,7 +58,7 @@ export function BookmarkPage() {
   return (
     <div className={cn(!isMobile && 'flex gap-6 -mb-16')}>
       {regions.sidebar.render && (
-        <FolderSidebar
+        <BookmarkFolderSidebar
           selectedKey={activeFolderKey}
           onSelect={setFolderKey}
           sort={sort}
@@ -72,7 +72,7 @@ export function BookmarkPage() {
       {regions.folderList.render && (
         <div className={cn('px-4 py-4', regions.folderList.hidden && 'hidden')}>
           <h1 className="text-screen-title mb-4">{TEXTS.bookmark.folder.pageTitle}</h1>
-          <MobileFolderList onSelect={setFolderKey} />
+          <MobileBookmarkFolderList onSelect={setFolderKey} />
         </div>
       )}
       {regions.posts.render && (

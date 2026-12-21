@@ -10,7 +10,7 @@ import { TEXTS } from '@/shared/config/texts';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { bookmarkFolderKeys } from '@/entities/bookmark/folder/api/bookmark-folder.keys';
 import type { BookmarkFolderListResponse } from '@/entities/bookmark/folder/model/bookmark-folder.dto';
-import { FolderSidebar } from '@/widgets/bookmark/folder-nav/ui/FolderSidebar';
+import { BookmarkFolderSidebar } from '@/widgets/bookmark/folder-nav/ui/BookmarkFolderSidebar';
 
 const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
 
@@ -20,16 +20,16 @@ const serverError = () =>
     { status: 500 }
   );
 
-function renderFolderSidebar() {
-  return renderWithProviders(<FolderSidebar selectedKey="all" onSelect={vi.fn()} />, {
+function renderBookmarkFolderSidebar() {
+  return renderWithProviders(<BookmarkFolderSidebar selectedKey="all" onSelect={vi.fn()} />, {
     wrapperOptions: { initialEntries: ['/bookmark'] },
   });
 }
 
-describe('FolderSidebar — 폴더 목록을 받지 못했을 때', () => {
+describe('BookmarkFolderSidebar — 폴더 목록을 받지 못했을 때', () => {
   it('폴더 자리에 안내와 다시 시도를 두고, 목록 없이 되는 항목은 그대로 쓸 수 있다', async () => {
     server.use(http.get(url(API_ENDPOINTS.bookmark.folders), serverError));
-    renderFolderSidebar();
+    renderBookmarkFolderSidebar();
 
     expect(await screen.findByText(TEXTS.bookmark.folder.listLoadFailed)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: TEXTS.buttons.retry })).toBeEnabled();
@@ -59,7 +59,7 @@ describe('FolderSidebar — 폴더 목록을 받지 못했을 때', () => {
         );
       })
     );
-    renderFolderSidebar();
+    renderBookmarkFolderSidebar();
 
     await user.click(await screen.findByRole('button', { name: TEXTS.buttons.retry }));
 
@@ -72,7 +72,7 @@ describe('FolderSidebar — 폴더 목록을 받지 못했을 때', () => {
     onlineManager.setOnline(false);
 
     try {
-      renderFolderSidebar();
+      renderBookmarkFolderSidebar();
 
       // 빈 목록처럼 보이지 않게 첫 로딩과 같은 스피너(DelayedFallback 500ms 뒤)를 보인다
       expect(await screen.findByRole('status')).toBeInTheDocument();
@@ -88,7 +88,7 @@ describe('FolderSidebar — 폴더 목록을 받지 못했을 때', () => {
   });
 });
 
-describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', () => {
+describe('BookmarkFolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', () => {
   const names = [
     '개발',
     '여행 계획',
@@ -130,7 +130,7 @@ describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 �
   it('"내 폴더" 목록만 거르고 전체·미분류·새 폴더 만들기는 그대로 둔다', async () => {
     const user = userEvent.setup();
 
-    renderFolderSidebar();
+    renderBookmarkFolderSidebar();
 
     await waitFor(() => expect(searchBox()).toBeInTheDocument());
     await user.type(searchBox(), '여행');
@@ -146,7 +146,7 @@ describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 �
   it('ESC를 누르면 검색어를 지우고 목록을 다시 다 보인다', async () => {
     const user = userEvent.setup();
 
-    renderFolderSidebar();
+    renderBookmarkFolderSidebar();
 
     await waitFor(() => expect(searchBox()).toBeInTheDocument());
     await user.type(searchBox(), '여행');
@@ -164,7 +164,7 @@ describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 �
     vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
       scrolled.push(this);
     });
-    const { queryClient } = renderFolderSidebar();
+    const { queryClient } = renderBookmarkFolderSidebar();
 
     await waitFor(() => expect(searchBox()).toBeInTheDocument());
     await user.type(searchBox(), '여행');
@@ -213,7 +213,7 @@ describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 �
         );
       })
     );
-    renderFolderSidebar();
+    renderBookmarkFolderSidebar();
 
     await waitFor(() => expect(searchBox()).toBeInTheDocument());
     await user.type(searchBox(), '제주도');
@@ -260,7 +260,7 @@ describe('FolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 �
         );
       })
     );
-    renderFolderSidebar();
+    renderBookmarkFolderSidebar();
 
     await waitFor(() => expect(searchBox()).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: TEXTS.bookmark.folder.create }));

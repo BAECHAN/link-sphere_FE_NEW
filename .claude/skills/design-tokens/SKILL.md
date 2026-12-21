@@ -141,16 +141,16 @@ skill에 있다.
 역할마다의 글자 크기·줄 높이·두께와 용도는 [토큰 표 "글자 역할"](../../../docs/DESIGN-TOKENS.md#글자-역할)에 있다. 고르기
 전에 그 표를 읽는다. 아래는 역할마다 실제로 쓰는 곳이다.
 
-| 토큰                    | 대상 예시                                                                                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `text-screen-title`     | `MyCommentPage.tsx`, `BookmarkPage.tsx`, `pages/post/PostFeedPage.tsx`, `VersionPage.tsx`(예시, 전수 아님)                  |
-| `text-section-title`    | `CommentList.tsx`, `dialog.tsx`(`DialogTitle`)                                                                              |
-| `text-subsection-title` | `MobileFolderList.tsx`                                                                                                      |
-| `text-micro`            | `NavbarSearch.tsx`(Kbd), `CommentItem.tsx`(배지), `LikePostButton.tsx`/`PostCard.tsx`(카운트)                               |
-| `text-card-title`       | `PostCard.tsx`(목록 카드의 글 제목, `TitleTag`)                                                                             |
-| `text-detail-title`     | `PostCard.tsx`(`isDetail`일 때)                                                                                             |
-| `text-group-label`      | `FolderSidebar.tsx`, `BookmarkFolderSelectDialog.tsx`, `RecentSearchPanel.tsx`, `RecentSearchDropdown.tsx`(예시, 전수 아님) |
-| `text-display-title`    | `ErrorLayout.tsx`(404/403/500)                                                                                              |
+| 토큰                    | 대상 예시                                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `text-screen-title`     | `MyCommentPage.tsx`, `BookmarkPage.tsx`, `pages/post/PostFeedPage.tsx`, `VersionPage.tsx`(예시, 전수 아님)                          |
+| `text-section-title`    | `CommentList.tsx`, `dialog.tsx`(`DialogTitle`)                                                                                      |
+| `text-subsection-title` | `MobileBookmarkFolderList.tsx`                                                                                                      |
+| `text-micro`            | `NavbarSearch.tsx`(Kbd), `CommentItem.tsx`(배지), `LikePostButton.tsx`/`PostCard.tsx`(카운트)                                       |
+| `text-card-title`       | `PostCard.tsx`(목록 카드의 글 제목, `TitleTag`)                                                                                     |
+| `text-detail-title`     | `PostCard.tsx`(`isDetail`일 때)                                                                                                     |
+| `text-group-label`      | `BookmarkFolderSidebar.tsx`, `BookmarkFolderSelectDialog.tsx`, `RecentSearchPanel.tsx`, `RecentSearchDropdown.tsx`(예시, 전수 아님) |
+| `text-display-title`    | `ErrorLayout.tsx`(404/403/500)                                                                                                      |
 
 `text-micro`만 두께를 토큰에 묶지 않는다 — 호출부 4곳의 기존 두께가 제각각(Kbd는
 `font-medium`, 나머지는 미지정 상속)이라 하나로 합치면 그중 승인받지 않은 화면 변화가
@@ -176,7 +176,7 @@ semibold였고, `pages/post/PostFeedPage.tsx`만 유일하게 `font-bold` + 데�
 `text-card-title`은 반응형 제목이라 데스크톱 크기까지 역할 토큰에 묶지 않는다 —
 아래 "스케일 층" 절의 t11~t14와 같은 선례를 따라 호출부에서 `md:text-t6`처럼 스케일
 토큰을 직접 얹는다. `text-group-label`(12px/16px)은 Tailwind 기본 `text-xs`의
-계산값과 완전히 같아 2곳(`FolderSidebar.tsx`, `BookmarkFolderSelectDialog.tsx`)은
+계산값과 완전히 같아 2곳(`BookmarkFolderSidebar.tsx`, `BookmarkFolderSelectDialog.tsx`)은
 이름만 붙인 순수 정리였고, `RecentSearchPanel.tsx`만 원래 14px라 12px로 줄어드는
 실제 화면 변화가 있었다(Artifact 미리보기로 사용자 승인, 2026-09-16,
 https://claude.ai/artifact/HFhnbYBfxXTYL2HmbQQY12). `text-display-title`(60px/60px)도

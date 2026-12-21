@@ -17,7 +17,7 @@ export interface KebabMenuProps {
   className?: string;
   /** 펼쳐지는 메뉴에 더할 클래스예요. 폭을 바꿀 때 써요. */
   contentClassName?: string;
-  // 부모 `group` 선례: FolderSidebar.tsx
+  // 부모 `group` 선례: BookmarkFolderSidebar.tsx
   /**
    * `true`면 버튼을 숨겨 뒀다가 감싸는 요소에 마우스를 올리거나, 키보드 초점이 오거나, 메뉴가 열렸을 때 보여요. 감싸는
    * 요소에 `group` 클래스가 있어야 해요. 손가락으로 누르는 기기에서는 늘 보여요.
@@ -32,7 +32,7 @@ export interface KebabMenuProps {
   onCloseAutoFocus?: (event: Event) => void;
 }
 
-// PostCard·FolderSidebar·MobileFolderList가 각자 구현하던 거의 같은 마크업(ghost 아이콘 버튼 + MoreVertical +
+// PostCard·BookmarkFolderSidebar·MobileBookmarkFolderList가 각자 구현하던 거의 같은 마크업(ghost 아이콘 버튼 + MoreVertical +
 // DropdownMenu)을 통합했다(2026-09-29, docs/DECISIONS.md 참고). 메뉴 항목(수정·삭제·이름변경 등)은 도메인마다 달라
 // 여기서 정의하지 않고 children으로 호출부가 채운다.
 /** ⋮ 버튼을 누르면 펼쳐지는 메뉴예요. */

@@ -6,7 +6,7 @@ import {
 import { useGlobalPostBookmarkFolderDialog } from '@/features/bookmark/toggle/hooks/useGlobalPostBookmarkFolderDialog';
 
 interface GlobalPostBookmarkFolderDialogProps {
-  /** 폴더 선택 창을 그리는 함수 - 위층(PostFolderDialogHost)이 넘긴다 (docs/FE-ARCHITECTURE.md §26) */
+  /** 폴더 선택 창을 그리는 함수 - 위층(PostBookmarkFolderDialogHost)이 넘긴다 (docs/FE-ARCHITECTURE.md §26) */
   renderFolderSelect: (props: BookmarkFolderSelectRenderProps) => ReactNode;
 }
 
