@@ -1,3 +1,6 @@
+### 2026-12-21 (BE)
+- Spring Boot 프레임워크 4.2.1 버전 업그레이드 ([#297](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/297))
+
 ### 2026-12-20 (FE)
 - 사용자 프로필 수정 시 닉네임 필드 초기화 후 입력 시 저장 버튼이 비활성화되던 이슈 해결 ([#806](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/806))
 
