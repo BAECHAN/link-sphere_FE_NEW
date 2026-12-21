@@ -70,6 +70,12 @@ function Harness() {
 
 const passwordInput = () => screen.getByLabelText(TEXTS.labels.newPassword);
 const confirmInput = () => screen.getByLabelText(TEXTS.labels.confirmPassword);
+// 두 문장 문구는 문장마다 나뉘어 그려져 getByText·queryByText로 통째로 찾지 못한다(docs/FE-ARCHITECTURE.md §30).
+// 특히 queryByText는 문구가 떠 있어도 "없음"으로 통과하므로, 비밀번호 칸이 읽어 주는 설명으로 본다
+const expectPasswordMessage = (message: string) =>
+  expect(passwordInput()).toHaveAccessibleDescription(expect.stringContaining(message));
+const expectNoPasswordMessage = (message: string) =>
+  expect(passwordInput()).not.toHaveAccessibleDescription(expect.stringContaining(message));
 const itemState = (label: string) => screen.getByText(label).closest('li')?.dataset.state;
 const allItemStates = () =>
   Object.values(TEXTS.auth.password.requirements).map((label) => itemState(label));
@@ -198,7 +204,7 @@ describe('usePasswordFieldsFeedback', () => {
 
     await user.type(passwordInput(), 'ab1한');
 
-    expect(screen.getByText(TEXTS.validation.passwordAsciiOnly)).toBeInTheDocument();
+    expectPasswordMessage(TEXTS.validation.passwordAsciiOnly);
     expect(itemState(TEXTS.auth.password.requirements.special)).toBe('pending');
     expect(passwordInput()).toHaveAttribute('aria-invalid', 'true');
   });
@@ -210,15 +216,15 @@ describe('usePasswordFieldsFeedback', () => {
 
     // 조건을 채우는 중에는 아직 알리지 않는다
     await user.type(passwordInput(), 'password1');
-    expect(screen.queryByText(TEXTS.validation.passwordWeak)).not.toBeInTheDocument();
+    expectNoPasswordMessage(TEXTS.validation.passwordWeak);
 
     await user.type(passwordInput(), '!');
-    expect(screen.getByText(TEXTS.validation.passwordWeak)).toBeInTheDocument();
+    expectPasswordMessage(TEXTS.validation.passwordWeak);
     expect(allItemStates()).toEqual(['met', 'met', 'met', 'met']);
     expect(passwordInput()).toHaveAttribute('aria-invalid', 'true');
 
     await user.type(passwordInput(), 'Maple');
-    expect(screen.queryByText(TEXTS.validation.passwordWeak)).not.toBeInTheDocument();
+    expectNoPasswordMessage(TEXTS.validation.passwordWeak);
     expect(passwordInput()).toHaveAttribute('aria-invalid', 'false');
   });
 
@@ -230,14 +236,14 @@ describe('usePasswordFieldsFeedback', () => {
     await user.type(passwordInput(), PW);
     await user.type(confirmInput(), PW);
     await user.click(screen.getByRole('button', { name: 'submit' }));
-    expect(screen.queryByText(TEXTS.validation.passwordWeak)).not.toBeInTheDocument();
+    expectNoPasswordMessage(TEXTS.validation.passwordWeak);
 
     await user.click(screen.getByRole('button', { name: 'server rejects' }));
-    expect(screen.getByText(TEXTS.validation.passwordWeak)).toBeInTheDocument();
+    expectPasswordMessage(TEXTS.validation.passwordWeak);
     expect(passwordInput()).toHaveAttribute('aria-invalid', 'true');
 
     await user.type(passwordInput(), '9');
-    expect(screen.queryByText(TEXTS.validation.passwordWeak)).not.toBeInTheDocument();
+    expectNoPasswordMessage(TEXTS.validation.passwordWeak);
     expect(passwordInput()).toHaveAttribute('aria-invalid', 'false');
   });
 
