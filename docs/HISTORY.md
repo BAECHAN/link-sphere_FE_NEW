@@ -1,3 +1,6 @@
+### 2026-12-21 (FE)
+- E2E 테스트 최적화: 테스트 스펙이 10개를 초과할 경우 반복 실행 횟수를 2회로 제한하여 CI 빌드 효율성 개선 ([#828](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/828))
+
 ### 2026-12-21 (BE)
 - FCM 알림 수신 시 제목과 본문이 중복 노출되던 현상 해결을 위해 데이터 페이로드 구조 개선 ([#318](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/318))
 
