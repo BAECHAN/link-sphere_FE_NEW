@@ -60,6 +60,14 @@
 
   </details>
 
+- `notification` 알림 펼침 창이 늘 같은 높이로 열리고, 종에 마우스를 올리면 미리 받음
+  <details><summary>배경·구현</summary>
+
+  느린 회선에서 종을 누르면 창이 길게 늘었다가 알림 수에 맞춰 줄어들었다. 목록을 기다리는 동안의 스켈레톤이 알림 수와 상관없이 다섯 줄이었고, 창 높이가 내용을 따라갔기 때문이다(Chrome Slow 4G와 같은 조건, 알림 3건: 339 → 543 → 353px). 이제 창은 알림 수와 상관없이 400px로 열리고 넘치면 안에서 스크롤한다. 종 아래 자리가 모자라면 창도 줄어든다. 스켈레톤은 세 줄로 줄여 알림 화면에도 함께 적용했다. 알림이 없거나 받지 못했다는 안내는 창 가운데에 놓인다. 종에 마우스를 올리거나 초점이 가면 목록을 미리 받아 기다리는 시간도 줄였다. 미리 받기만으로는 숫자가 사라지지 않는다. 한 번 미리 받으면 3분 안에는 새 알림이 오지 않는 한 다시 미리 받지 않는다. 한 번에 보이는 알림은 5~6줄에서 3~4줄로 줄었다. 비교한 안은 `docs/NOTIFICATION-INBOX.md` §10, 계획은 [`docs/plans/2026-12-21-notification-popover-height.md`](docs/plans/2026-12-21-notification-popover-height.md).
+  (`widgets/notification/notification-bell/ui/NotificationBell.tsx`, `widgets/notification/notification-bell/hooks/useNotificationBell.ts`, `widgets/notification/notification-list/ui/NotificationList.tsx`, `widgets/notification/notification-list/ui/NotificationListSkeleton.tsx`, `entities/notification/api/notification.queries.ts`, `docs/NOTIFICATION-INBOX.md`, [PR #856](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/856))
+
+  </details>
+
 - `auth` 새 비밀번호 칸의 두 문장 안내가 문장 앞에서 줄이 바뀜
   <details><summary>배경·구현</summary>
 

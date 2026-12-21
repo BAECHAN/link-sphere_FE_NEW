@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { useNotificationSummaryQuery } from '@/entities/notification/api/notification.queries';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  prefetchNotifications,
+  useNotificationSummaryQuery,
+} from '@/entities/notification/api/notification.queries';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { TEXTS } from '@/shared/config/texts';
 
@@ -9,8 +13,9 @@ function formatUnseenCount(count: number): string {
   return count > MAX_DISPLAY_COUNT ? `${MAX_DISPLAY_COUNT}+` : String(count);
 }
 
-/** 종에 보일 숫자와 펼침 창의 열림 상태 */
+/** 종에 보일 숫자, 펼침 창의 열림 상태, 목록 미리 받기 */
 export const useNotificationBell = () => {
+  const queryClient = useQueryClient();
   const isMobile = useIsMobile();
   const [isOpen, setIsOpen] = useState(false);
   const { data: summary } = useNotificationSummaryQuery({ enabled: true });
@@ -24,5 +29,9 @@ export const useNotificationBell = () => {
     setIsOpen(false);
   };
 
-  return { isMobile, isOpen, setIsOpen, close, unseenLabel, bellName };
+  const handlePrefetch = () => {
+    prefetchNotifications(queryClient);
+  };
+
+  return { isMobile, isOpen, setIsOpen, close, handlePrefetch, unseenLabel, bellName };
 };

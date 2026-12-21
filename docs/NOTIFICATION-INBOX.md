@@ -90,6 +90,11 @@ flowchart TD
 간다. 좁은 화면에서는 창이 화면을 거의 덮어, 종이 알림 화면으로 가는 링크다(2026-12-21 사용자 결정. 하단 탭에 두는 안, 넓은
 화면에서도 화면을 옮기는 안과 시안으로 비교했다).
 
+- **창은 알림 수와 상관없이 높이가 400px이다.** 몇 건이 올지는 받기 전에 알 수 없어서, 내용에 맞추면 로딩 표시에서 목록으로 바뀔
+  때 창이 늘었다 줄어든다(§10). 넘치는 알림은 창 안에서 스크롤하고, 알림이 없거나 받지 못했다는 안내는 창 가운데에 놓인다. 종
+  아래에 남은 자리가 400px보다 작으면 창도 거기에 맞춰 줄어든다.
+- **종에 마우스를 올리거나 초점이 가면 목록을 미리 받는다.** 눌렀을 때 기다리는 시간이 준다. 0.5초 넘게 걸릴 때만 스켈레톤 세 줄이
+  보인다. 미리 받기만으로는 확인으로 바뀌지 않아 숫자가 남는다.
 - **창 밖을 누르면 창만 닫힌다.** 뒤에 있던 글은 열리지 않는다. 카드의 ⋮ 메뉴와 같은 동작이다.
 - **뒤로가기는 창이 따로 받지 않는다.** 페이지가 뒤로 간다([BACK-NAVIGATION.md](./BACK-NAVIGATION.md) 5장 표).
 - **알림은 진짜 링크다.** 그냥 누르면 `useOpenNotifiedComment`가 댓글을 새로 받으며 옮기고, ⌘·Ctrl 등을 누른 채 누르면 새 탭에서
@@ -154,16 +159,23 @@ flowchart TD
 펼침 창과 알림 화면이 같은 캐시를 써서, 창을 열었다가 "전체 보기"로 가면 목록이 바로 보인다. `staleTime`이 0이라 열 때마다 뒤에서
 새로 받는다. 숫자는 새 알림을 셌는데 목록에는 없는 상태를 막는다.
 
+종의 미리 받기(`prefetchNotifications`)도 같은 키를 채우지만 유효 시간은 앱 기본값인 3분이다. 0으로 두면 창을 닫아 초점이 종으로
+돌아올 때마다 다시 받는다. 미리 받고 1초 안에 열면 그 목록을 그대로 쓰고, 더 지나 열면 받아 둔 목록을 먼저 보여 주고 뒤에서 한 번 더
+받는다. 1초는 React Query가 `useSuspenseInfiniteQuery`의 `staleTime`을 최소 1초로 올리기 때문이다(`@tanstack/react-query` 5.108.4의
+`ensureSuspenseTimers`). 미리 받기가 실패하면 토스트 없이 그 기록을 지워, 열 때 새로 받는다.
+
 ## 7. 운영 파라미터
 
-| 값    | 뜻                                                        | 위치                                                                        |
-| ----- | --------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 10건  | 목록 한 쪽                                                | `src/entities/notification/config/notification.const.ts:2`                  |
-| 10건  | 펼침 창에 보이는 최근 알림                                | `src/widgets/notification/notification-bell/ui/NotificationBell.tsx:11`     |
-| 99    | 넘으면 "99+"                                              | `src/widgets/notification/notification-bell/hooks/useNotificationBell.ts:6` |
-| 3분   | 이 시간 안에는 숫자를 다시 세지 않음                      | `src/shared/lib/react-query/config/queryClient.ts:93`(앱 전체 기본값)       |
-| 90일  | 알림 보관 기간. 정리는 4일마다 돌아 실제로는 최대 약 94일 | BE `NotificationService.kt`의 `RETENTION`                                   |
-| 100건 | 요약에 실리는 안 읽은 알림                                | BE `NotificationService.kt`의 `MAX_UNREAD`                                  |
+| 값    | 뜻                                                                                                         | 위치                                                                           |
+| ----- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 10건  | 목록 한 쪽                                                                                                 | `src/entities/notification/config/notification.const.ts:2`                     |
+| 10건  | 펼침 창에 보이는 최근 알림                                                                                 | `src/widgets/notification/notification-bell/ui/NotificationBell.tsx:11`        |
+| 400px | 펼침 창의 높이. 화면이 낮으면 줄어든다                                                                     | `src/widgets/notification/notification-bell/ui/NotificationBell.tsx:61`        |
+| 3줄   | 목록을 기다릴 때의 스켈레톤                                                                                | `src/widgets/notification/notification-list/ui/NotificationListSkeleton.tsx:8` |
+| 99    | 넘으면 "99+"                                                                                               | `src/widgets/notification/notification-bell/hooks/useNotificationBell.ts:10`   |
+| 3분   | 이 시간 안에는 숫자를 다시 세지 않고, 목록을 다시 미리 받지 않음(새 알림이 오거나 읽음을 보낸 뒤에는 받음) | `src/shared/lib/react-query/config/queryClient.ts:93`(앱 전체 기본값)          |
+| 90일  | 알림 보관 기간. 정리는 4일마다 돌아 실제로는 최대 약 94일                                                  | BE `NotificationService.kt`의 `RETENTION`                                      |
+| 100건 | 요약에 실리는 안 읽은 알림                                                                                 | BE `NotificationService.kt`의 `MAX_UNREAD`                                     |
 
 펼침 창의 수를 목록 한 쪽보다 크게 하려면 한 쪽도 같이 늘려야 한다. 창은 첫 쪽만 보여 준다.
 
@@ -192,6 +204,7 @@ flowchart TD
 
 - `e2e/notification-inbox.spec.ts` — 열면 숫자만 사라지고 점은 남는다. 누르면 그 댓글로 가며 점이 사라진다. 글에 직접 들어가도 점이
   사라지고, 아직 목록에 없는 새 댓글의 알림은 "새 댓글 1개 보기"를 누른 뒤에야 읽음이 된다. 키보드로 열고 닫으면 초점이 돌아온다.
+  펼침 창은 0·3·10건 모두 열린 순간부터 목록이 나올 때까지 400px이고, 종에 마우스를 올리면 누르기 전에 목록을 한 번 받는다.
 - `e2e/notification-inbox.mobile.spec.ts` — 종이 알림 화면으로 가고, 푸시 기능이 없는 브라우저에만 안내가 뜬다.
 - `e2e/page-a11y.cases.ts` — 알림 화면과 펼침 창을 밝은·어두운 테마로 자동 검사해 위반이 없다.
 - 확인 범위, 읽음 범위, 실패 뒤 되풀이 막기 등 여덟 군데를 일부러 깨서 단위 테스트가 실패하는 것을 확인했다.
@@ -206,11 +219,26 @@ flowchart TD
   바뀌었으니 확인을 보냈다. 탭이 보일 때만 보내게 고쳤다(`useMarkNotificationsSeen.test.tsx`가 회귀를 잡는다).
 - **320px 폰에서 페이지가 가로로 움직였다.** 종이 하나 늘어 상단 바가 333px가 됐다. 360px보다 좁을 때만 아이콘 간격을 줄였다.
   `e2e/comment-action-row.mobile.spec.ts`의 가로 넘침 검사가 잡았다.
+- **느린 회선에서 펼침 창이 길게 늘었다가 줄었다.** [#842](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/842)는 창 높이를
+  내용에 맞추고 스켈레톤을 늘 다섯 줄 보여 줬다. Chrome Slow 4G와 같은 값(지연 562.5ms, 180,000B/s)과 가짜 응답(서버 지연 300ms)으로 로컬 dev
+  서버에서 재니 알림이 3건일 때 창이 339 → 543 → 353px로 바뀌었다. 높이를 고정한 뒤 같은 조건에서 0·3·10건 모두 처음부터
+  끝까지 400px이었다. 비교한 안은 아래와 같다(2026-12-21 사용자 결정).
+  - 알림 수만큼 스켈레톤을 그리기 — 목록을 받기 전에는 수를 알 수 없다. 종의 숫자는 확인하지 않은 알림만 센다.
+  - 스켈레톤을 빼기 — 창이 내용에 맞춰 바뀌는 한, 빈 칸에서 목록으로 넘어갈 때 여전히 크기가 바뀐다.
+  - 목록을 받은 뒤 창을 열기 — Slow 4G에서 누른 뒤 약 0.6초 동안 아무 반응이 없다.
+  - 높이 고정(채택) — 알림함 부품을 파는 [Knock](https://github.com/knocklabs/javascript)(`NotificationFeedPopover`)은 400px,
+    [Novu](https://github.com/novuhq/novu)(`PopoverContent`)는 600px로 고정하고 누르면 바로 연다. 대신 한 번에 보이는 알림이
+    5~6줄에서 3~4줄로 줄었다. 읽은 파일의 링크는
+    [계획 문서](./plans/2026-12-21-notification-popover-height.md)에 있다.
 
 ## 11. 남은 것
 
 - 좋아요 같은 다른 알림, 알림 끄기 설정, "모두 읽음" 버튼은 없다. 글을 보면 그 글의 점이 함께 사라져 쌓일 일이 적다고 보고 이번에는
   넣지 않았다(2026-12-21 사용자 결정).
+- **알림이 0건인 것을 보고 창을 닫은 사이 첫 알림이 오면, 다시 열 때 "아직 알림이 없어요."가 잠깐 보일 수 있다.** 받아 둔 목록을 먼저
+  보여 주고 뒤에서 새로 받기 때문이다. 푸시가 오면 종에 마우스를 올릴 때 새로 받기 시작해, 가짜 응답이 0.3초면 보이지 않았고
+  1.5초면 약 1.2초 보였다(2026-12-21, 마우스를 올리고 약 0.3초 뒤 누름). 로딩 표시로 바꾸면 정말 0건인 사람이 창을 다시 열 때마다
+  안내가 늦게 떠서 고치지 않기로 했다(2026-12-21 사용자 결정).
 
 ## 12. 용어 사전
 
@@ -225,3 +253,4 @@ flowchart TD
 - [COMMENT.md](./COMMENT.md) — 댓글로 스크롤하는 방식, "새 댓글 N개 보기"
 - [BACK-NAVIGATION.md](./BACK-NAVIGATION.md) — 펼침 창과 뒤로가기
 - [docs/plans/2026-12-21-notification-inbox.md](./plans/2026-12-21-notification-inbox.md) — 계획과 비교한 안
+- [docs/plans/2026-12-21-notification-popover-height.md](./plans/2026-12-21-notification-popover-height.md) — 펼침 창 높이와 미리 받기의 계획

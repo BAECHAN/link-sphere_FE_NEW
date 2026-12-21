@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { NotificationList } from '@/widgets/notification/notification-list/ui/NotificationList';
+import { NotificationListSkeleton } from '@/widgets/notification/notification-list/ui/NotificationListSkeleton';
 import type { InboxNotification } from '@/entities/notification/model/notification.dto';
 import { http } from '@/mocks/http';
 import { MockEnvelopeUtil } from '@/mocks/mock-envelope.util';
@@ -148,6 +149,12 @@ describe('NotificationList', () => {
     renderWithDataRouter(<NotificationList />);
 
     expect(await screen.findByText(TEXTS.notification.empty)).toBeInTheDocument();
+  });
+
+  it('로딩 표시는 세 줄이다', () => {
+    const { container } = renderWithDataRouter(<NotificationListSkeleton />);
+
+    expect(container.querySelectorAll('.rounded-full')).toHaveLength(3);
   });
 
   it('받지 못하면 실패했다고 알린다', async () => {
