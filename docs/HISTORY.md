@@ -1,4 +1,7 @@
 ### 2026-12-21 (BE)
+- 이름 속 두 글자 약어 대문자 표기 규칙 적용 ([#316](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/316))
+
+### 2026-12-21 (BE)
 - FCM 푸시 알림 전송 로직 개선
 로그:
 - refactor(fcm): 푸시 알림을 등록 토큰 대신 FID로 보냄 ([#315](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/315))
