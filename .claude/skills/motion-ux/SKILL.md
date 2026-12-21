@@ -112,7 +112,7 @@ CSS만으로 exit(사라짐) 애니메이션을 만들 때 "화면에서 사라�
 | JS 타이머                                | 위치                                                                                                                                             | 맞춰 둔 클래스                                       |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
 | `TRANSITION_MS = DURATION_MS.d4`         | `packages/ui/src/elements/BackToTopButton.tsx:12`                                                                                                | 같은 파일의 `duration-d4`                            |
-| `setTimeout(..., DURATION_MS.d6)`        | `packages/ui/src/elements/dialog/alert-dialog/alertDialog.store.ts:73`, `packages/ui/src/elements/dialog/alert-dialog/GlobalAlertDialogs.tsx:61` | `alert-dialog.tsx`의 `duration-d4`보다 길게 기다린다 |
+| `setTimeout(..., DURATION_MS.d6)`        | `packages/ui/src/elements/dialog/alert-dialog/alertDialog.store.ts:74`, `packages/ui/src/elements/dialog/alert-dialog/GlobalAlertDialogs.tsx:61` | `alert-dialog.tsx`의 `duration-d4`보다 길게 기다린다 |
 | `window.setTimeout(..., DURATION_MS.d6)` | `packages/ui/src/elements/dialog/image-viewer/ImageViewer.tsx:131`                                                                               | `dialog.tsx`의 `duration-d4`보다 길게 기다린다       |
 | `setTimeout(..., DURATION_MS.d12)`       | `src/widgets/comment/comment-list/ui/CommentList.tsx:128`                                                                                        | 같은 effect의 `duration-d12`                         |
 

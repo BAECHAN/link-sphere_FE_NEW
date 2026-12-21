@@ -3,6 +3,7 @@ import { useAuthGuard } from '@/entities/auth/hooks/useAuthGuard';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useLocation } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { usePostListParams } from '@/widgets/post/post-list/hooks/usePostList';
 import { parseSearchQuery } from '@/widgets/post/post-list/utils/search-parser';
 import { SCOPE_FILTERS } from '@/widgets/post/post-list/utils/post-list-payload';
@@ -40,8 +41,12 @@ export const usePostListFilter = () => {
   const { searchQuery, currentFilter, toggleSearchTag, toggleFilter, turnFilterOn, clearSearch } =
     usePostListParams();
   const { pathname } = useLocation();
-  const hideBots = useHideBotsStore((state) => state.hideBots);
-  const setHideBots = useHideBotsStore((state) => state.setHideBots);
+  const { hideBots, setHideBots } = useHideBotsStore(
+    useShallow((state) => ({
+      hideBots: state.hideBots,
+      setHideBots: state.setHideBots,
+    }))
+  );
 
   const activeFilters = currentFilter ? currentFilter.split(',') : [];
   const [optimisticFilters, setOptimisticFilters] = useState<string[]>(activeFilters);

@@ -102,7 +102,7 @@ interface LocationState {
  * 로그인된 상태에서 접근 시 이전 페이지 또는 루트 경로로 리다이렉트합니다.
  */
 function GuestGuard({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuthStore();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const location = useLocation();
 
   // 이미 로그인된 상태라면 리다이렉트 처리

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useIsMutating, useQueryClient } from '@tanstack/react-query';
+import { useShallow } from 'zustand/react/shallow';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { Post } from '@/entities/post/model/post.schema';
 import { useFetchAccountQuery } from '@/entities/account/api/account.queries';
@@ -46,8 +47,12 @@ export function usePostCard(post: Post, isDetail = false) {
     useUpdatePostVisibilityMutation(post.id);
   const { openConfirm } = useAlertDialog();
   // 액션만 고른다 - 기억한 값이 바뀌어도 카드를 다시 그리지 않는다
-  const rememberCopiedPostLink = useCopiedPostLinkStore((state) => state.rememberCopiedPostLink);
-  const clearCopiedPostLink = useCopiedPostLinkStore((state) => state.clearCopiedPostLink);
+  const { rememberCopiedPostLink, clearCopiedPostLink } = useCopiedPostLinkStore(
+    useShallow((state) => ({
+      rememberCopiedPostLink: state.rememberCopiedPostLink,
+      clearCopiedPostLink: state.clearCopiedPostLink,
+    }))
+  );
 
   const [isAiSummaryExpanded, setIsAiSummaryExpanded] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);

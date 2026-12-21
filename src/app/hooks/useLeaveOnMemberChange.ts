@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { useAccount } from '@/entities/account/hooks/useAccount';
 import { ROUTES_PATHS, isProtectedPath } from '@/shared/config/route-paths';
 import { useAuthStore } from '@/shared/store/auth.store';
@@ -26,8 +27,12 @@ import { clearAllUnsavedChanges, hasUnsavedChanges } from '@/shared/store/unsave
 export function useLeaveOnMemberChange() {
   const { account } = useAccount();
   const navigate = useNavigate();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const isSignedOutInPlace = useAuthStore((state) => state.signedOutInPlace !== null);
+  const { isAuthenticated, isSignedOutInPlace } = useAuthStore(
+    useShallow((state) => ({
+      isAuthenticated: state.isAuthenticated,
+      isSignedOutInPlace: state.signedOutInPlace !== null,
+    }))
+  );
   const memberId = account?.id ?? null;
   const lastMemberIdRef = useRef<string | null>(null);
 

@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   useUnsavedChangesStore,
   type LeaveConfirmTexts,
@@ -14,8 +15,12 @@ import {
  * @param texts 그동안 이탈 확인창에 쓸 문구 - 지금 나가도 요청은 취소되지 않는다는 내용
  */
 export function usePendingSubmit(key: string, isPending: boolean, texts: LeaveConfirmTexts) {
-  const markPending = useUnsavedChangesStore((state) => state.markPending);
-  const markSettled = useUnsavedChangesStore((state) => state.markSettled);
+  const { markPending, markSettled } = useUnsavedChangesStore(
+    useShallow((state) => ({
+      markPending: state.markPending,
+      markSettled: state.markSettled,
+    }))
+  );
 
   // 화면을 그리기 전에 등록·해제한다 - useUnsavedChanges와 같은 이유(docs/UNSAVED-CHANGES-GUARD.md §10).
   // https://react.dev/reference/react/useLayoutEffect

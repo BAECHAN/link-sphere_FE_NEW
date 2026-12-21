@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { Comment } from '@/entities/comment/model/comment.schema';
 import type { useSuspenseCommentsQuery } from '@/entities/comment/api/comment.queries';
 import { CommentUtil } from '@/entities/comment/utils/comment.util';
@@ -20,8 +21,12 @@ export const useNewCommentNotice = ({
   comments,
   refetchComments,
 }: UseNewCommentNoticeProps) => {
-  const notifiedIds = useNotifiedCommentsStore((state) => state.commentIdsByPost[postId]);
-  const removeNotifiedComments = useNotifiedCommentsStore((state) => state.removeNotifiedComments);
+  const { notifiedIds, removeNotifiedComments } = useNotifiedCommentsStore(
+    useShallow((state) => ({
+      notifiedIds: state.commentIdsByPost[postId],
+      removeNotifiedComments: state.removeNotifiedComments,
+    }))
+  );
   const openNotifiedComment = useOpenNotifiedComment();
   const [isOpeningNewComments, setIsOpeningNewComments] = useState(false);
 

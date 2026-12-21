@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-21 (§29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-21 (§2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -105,6 +105,7 @@ flowchart TD
 | `custom-api-rules/no-raw-api-client-import`                                                                    | `apiClient` 값 import — BE 호출은 `specClient`(스펙 경로)로만, `spec-client.ts`·테스트만 예외(타입 import는 허용, §5 Layer 1)                                                                                                                                                                                                                 |
 | `custom-query-rules/scope-mutation-auth-epoch`                                                                 | `scope`·`mutationFn`을 함께 가진 객체에서 첫 줄의 `assertMutationAuthEpochUnchanged(context)` 누락 — §11 6번. 본체는 `scripts/lib/`, 옵션을 변수·스프레드로 넘기면 못 잡음                                                                                                                                                                    |
 | `custom-query-rules/mutation-retry-declared`                                                                   | `mutationFn`을 가진 객체에서 `retry` 누락, `false`·`shouldRetryIdempotentMutation` 외의 값, 재전송인데 첫 줄의 `assertMutationAuthEpochUnchanged(context)` 누락 — §28. 본체는 `scripts/lib/`, 옵션을 변수·스프레드로 넘기면 못 잡음                                                                                                           |
+| `custom-zustand/group-store-selectors`                                                                         | 한 함수에서 같은 스토어 훅(`use…Store`)을 두 번 이상 부르기, 셀렉터 없이 통째로 꺼내기, `useShallow` 없이 새 객체·배열을 돌려주는 셀렉터 — §29. 스토리·테스트는 제외. 본체는 `scripts/lib/`, `useShallow` 안에서 `map` 등으로 새 배열을 만드는 것은 못 잡음                                                                                   |
 | `custom-i18n/no-hardcoded-hangul`                                                                              | 한글 UI 문자열 하드코딩 — `TEXTS`만 허용                                                                                                                                                                                                                                                                                                      |
 | `custom-i18n/no-literal-a11y-name`                                                                             | 글자를 직접 적은 `aria-label`·`alt`(객체의 `alt:` 포함)와 `sr-only` 요소 안 글자(영어 포함) — `TEXTS`만 허용. 본체는 `scripts/lib/`, `title`은 못 잡음                                                                                                                                                                                        |
 | `custom-i18n/no-literal-jsx-text`                                                                              | JSX 요소 사이에 직접 적은 글자(영어 포함) — `TEXTS`만 허용. 본체는 `scripts/lib/`, `texts.ts` 안의 값은 못 잡음                                                                                                                                                                                                                               |
@@ -2488,8 +2489,10 @@ const { hideBots, setHideBots } = useHideBotsStore();
   새 배열이라 같은 오류가 난다. 원본을 꺼내 렌더 중에 계산한다.
 - **다른 의견도 있다.** zustand 관리자는 _"내 취향은 두 줄에 훅 두 개를 쓰는 것이다. 대체로 스타일 문제다"_ (번역,
   [zustand #685](https://github.com/pmndrs/zustand/issues/685#issuecomment-1277441403))라고 쓴다. 이 레포는 묶는 쪽으로 정했다(사용자 결정).
-- **선례와 남은 곳.** `useAuth.ts`의 `useAuth`, `GlobalAlertDialogs.tsx`가 이 모양이다. 규칙을 정하기 전에 쓴 17곳(16개 파일,
-  2026-12-21에 셈)은 아직 한 줄씩 꺼낸다.
+- **린트가 막는다.** 위 ❌ 두 가지와, 한 함수에서 같은 스토어를 두 번 이상 부르는 것을 ESLint `custom-zustand/group-store-selectors`가
+  잡는다(`scripts/lib/store-selector-rule.js`의 `groupStoreSelectorsRule`). 이름이 `use…Store`인 훅만 보므로 새 스토어 훅도 그렇게
+  짓는다. 묶음 안에서 새 배열을 만드는 것과, 셀렉터가 `if`나 삼항식 안에서 돌려주는 객체는 잡지 못한다.
+- **선례.** `useAuth.ts`의 `useAuth`, `GlobalAlertDialogs.tsx`가 이 모양이다.
 
 ## 30. 여러 문장 문구 — 넘칠 때만 문장 앞에서 줄을 바꾼다 (`SentenceText`)
 

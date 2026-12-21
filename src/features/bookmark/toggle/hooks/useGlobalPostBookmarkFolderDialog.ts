@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
 import {
   POST_BOOKMARK_FOLDER_DIALOG_KEY,
@@ -11,8 +12,12 @@ import { BookmarkReturnFocusUtil } from '@/features/bookmark/toggle/utils/bookma
  * 구독한다 - 카드의 버튼은 열기만 한다. 무엇을 보여 줄지는 버튼이 넣은 스토어 대상(target)이다.
  */
 export function useGlobalPostBookmarkFolderDialog() {
-  const target = usePostBookmarkFolderDialogStore((state) => state.target);
-  const origin = usePostBookmarkFolderDialogStore((state) => state.origin);
+  const { target, origin } = usePostBookmarkFolderDialogStore(
+    useShallow((state) => ({
+      target: state.target,
+      origin: state.origin,
+    }))
+  );
   const { isOpen, close } = useBackClosableOverlay(POST_BOOKMARK_FOLDER_DIALOG_KEY);
   const hasTarget = target !== null;
 

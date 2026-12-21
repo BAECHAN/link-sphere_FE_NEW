@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { ReactNode } from 'react';
 import { devtools } from 'zustand/middleware';
+import { useShallow } from 'zustand/react/shallow';
 import { DURATION_MS } from '@baechan/ui/tokens';
 
 export interface AlertDialogData {
@@ -91,8 +92,12 @@ export function getOpenAlertDialogId(): string | null {
 export function useAlertDialog() {
   // 셀렉터로 액션만 구독한다 - 스토어 전체를 구독하면 알림이 열리고 닫힐 때마다(dialogs 변경)
   // 이 훅을 쓰는 모든 컴포넌트가 다시 렌더된다.
-  const openAlert = useAlertDialogStore((state) => state.openAlert);
-  const openConfirm = useAlertDialogStore((state) => state.openConfirm);
+  const { openAlert, openConfirm } = useAlertDialogStore(
+    useShallow((state) => ({
+      openAlert: state.openAlert,
+      openConfirm: state.openConfirm,
+    }))
+  );
 
   return {
     openAlert: (options: OpenAlertOptions) => openAlert(options),

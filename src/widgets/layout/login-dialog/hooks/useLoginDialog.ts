@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   useLoginDialogStore,
   type LoginDialogLocationState,
@@ -29,7 +30,14 @@ function isRouterOnAuthPage() {
  * 콜백은 loginDialog.store가, 열림 상태는 히스토리 엔트리가 관리한다.
  */
 export function useLoginDialog() {
-  const { onSuccess, setOnSuccess, pendingAction, setPendingAction } = useLoginDialogStore();
+  const { onSuccess, setOnSuccess, pendingAction, setPendingAction } = useLoginDialogStore(
+    useShallow((state) => ({
+      onSuccess: state.onSuccess,
+      setOnSuccess: state.setOnSuccess,
+      pendingAction: state.pendingAction,
+      setPendingAction: state.setPendingAction,
+    }))
+  );
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { isOpen, close } = useBackClosableOverlay('loginDialogOpen');
   // 이 훅이 위치에서 읽는 값은 모두 열림과 같은 곳(라우터가 가 있는 위치)에서 읽는다. 커밋된 위치(useLocation)는

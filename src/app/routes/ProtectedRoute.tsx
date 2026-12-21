@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { useAuth } from '@/entities/auth/hooks/useAuth';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
@@ -26,14 +27,16 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const setLoginOnSuccess = useLoginDialogStore((state) => state.setOnSuccess);
-  // AuthProvider가 더 이상 렌더를 막지 않으므로, 첫 페인트 시점엔 복원이 끝나기 전이라
-  // isAuthenticated가 아직 false다. 이 값을 기다리지 않으면 로그인 사용자가
-  // 보호 페이지를 새로고침할 때 피드로 튕기고 로그인 모달까지 뜬다.
-  const isAuthResolved = useAuthStore((state) => state.isAuthResolved);
-  // 로그인이 풀렸지만 이 화면에 그대로 두는 중(만료, 쓰는 중 다른 탭 로그아웃) - 로그인 창은 AuthUtil이 연다
-  // (docs/plans/2026-10-28-keep-writing-in-place.md)
-  const signedOutInPlacePathname = useAuthStore(
-    (state) => state.signedOutInPlace?.pathname ?? null
+  const { isAuthResolved, signedOutInPlacePathname } = useAuthStore(
+    useShallow((state) => ({
+      // AuthProvider가 더 이상 렌더를 막지 않으므로, 첫 페인트 시점엔 복원이 끝나기 전이라
+      // isAuthenticated가 아직 false다. 이 값을 기다리지 않으면 로그인 사용자가
+      // 보호 페이지를 새로고침할 때 피드로 튕기고 로그인 모달까지 뜬다.
+      isAuthResolved: state.isAuthResolved,
+      // 로그인이 풀렸지만 이 화면에 그대로 두는 중(만료, 쓰는 중 다른 탭 로그아웃) - 로그인 창은 AuthUtil이 연다
+      // (docs/plans/2026-10-28-keep-writing-in-place.md)
+      signedOutInPlacePathname: state.signedOutInPlace?.pathname ?? null,
+    }))
   );
   // 그 표시는 다른 화면으로 가는 순간 내려가는데(RouterProvider의 라우터 구독), 새 위치가 커밋되기 전에 이 화면이 한 번
   // 더 그려진다(v7_startTransition - 라우터 갱신은 transition, 스토어 갱신은 동기). 전역 값만 보면 그 렌더에서 피드로
