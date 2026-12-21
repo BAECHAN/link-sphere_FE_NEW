@@ -1,4 +1,7 @@
 ### 2026-12-21 (BE)
+- FCM 토큰 관리 로직 최적화: 사용되지 않는 `findTokensByUserId` 메서드 제거를 통한 코드 베이스 경량화 ([#323](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/323))
+
+### 2026-12-21 (BE)
 - 댓글 이미지 관리 로직의 서비스 계층 분리 및 리팩토링 ([#322](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/322))
 
 ### 2026-12-21 (FE)
