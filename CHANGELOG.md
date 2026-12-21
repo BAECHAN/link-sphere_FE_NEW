@@ -148,6 +148,14 @@
 
   </details>
 
+- `shared` 두 문장 이상인 안내 문구가 더 많은 자리에서 문장 앞에서 줄이 바뀜
+  <details><summary>배경·구현</summary>
+
+  토스트와 폼 오류 상자는 이미 한 줄에 다 들어가지 않을 때 문장 앞에서 줄을 바꾸는데, 화면에 바로 적힌 안내는 "그래도 등록할 수 / 있어요."처럼 문장 중간에서 접혔다. 이제 계정 설정의 이메일 인증 안내, 가입 뒤 메일 확인 안내, 링크 미리보기 실패, 북마크 폴더 이름이 길 때의 안내, 버전 화면의 배포 상태도 같은 부품(`SentenceText`)으로 그린다. 한 줄에 다 들어가면 그대로 한 줄이다. 회원 탈퇴 설명과 폰의 폴더 카드 안내는 바꾸지 않았다. 문장마다 줄을 나누면 PC의 탈퇴 설명은 네 줄이 여섯 줄로, 폰 카드의 안내는 두 줄이 세 줄로 늘어, 전후 화면을 보고 사용자가 이전 모습을 골랐다.
+  (`features/auth/email-verification/ui/EmailVerificationBanner.tsx`, `features/auth/signup/ui/SignUpForm.tsx`, `entities/post/ui/LinkPreviewCard.tsx`, `features/bookmark/rename/ui/BookmarkFolderTitle.tsx`, `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `widgets/bookmark/folder-nav/ui/BookmarkFolderSidebar.tsx`, `pages/version/VersionPage.tsx`, [PR #850](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/850))
+
+  </details>
+
 ### Fixed
 
 - `comment` 시스템 알림을 누르면 앱만 앞으로 오고 그 댓글로 가지 않던 문제

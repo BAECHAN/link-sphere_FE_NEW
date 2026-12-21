@@ -1,4 +1,5 @@
 import { LinkThumbnail } from '@baechan/ui/atoms/link-thumbnail';
+import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { Skeleton } from '@baechan/ui/atoms/skeleton';
 import { TEXTS } from '@/shared/config/texts';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
@@ -64,7 +65,7 @@ export function LinkPreviewCard({
         )}
         aria-live="polite"
       >
-        {TEXTS.post.form.preview.failed}
+        <SentenceText>{TEXTS.post.form.preview.failed}</SentenceText>
       </p>
     );
   }

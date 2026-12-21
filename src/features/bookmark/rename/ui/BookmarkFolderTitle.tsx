@@ -5,6 +5,7 @@ import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { Button } from '@baechan/ui/atoms/button';
 import { Input } from '@baechan/ui/atoms/input';
+import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { CharacterCount } from '@baechan/ui/elements/CharacterCount';
 import { EditButton } from '@baechan/ui/elements/EditButton';
 import { BookmarkFolder } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
@@ -134,7 +135,11 @@ function RenameableTitle({ folder, className, titleClassName }: RenameableTitleP
         {/* 글자 수는 입력 아래 줄 오른쪽 — 같은 줄은 14자 이름이 가려져 자리가 없다. 편집하는 동안 헤더가 한 줄
             커진다(2026-11-04 사용자 선택, docs/BOOKMARK.md §5 "폴더 이름 글자 수"). 넘친 이유는 왼쪽에 둔다 */}
         <div className="flex items-start gap-2">
-          {nameError && <p className="min-w-0 flex-1 text-xs text-fg-critical">{nameError}</p>}
+          {nameError && (
+            <p className="min-w-0 flex-1 text-xs text-fg-critical">
+              <SentenceText>{nameError}</SentenceText>
+            </p>
+          )}
           <CharacterCount
             id={nameCountId}
             current={nameLength}

@@ -2,6 +2,7 @@ import { Bookmark, Folder as FolderIcon, Inbox, Loader2, Pin, Plus, RotateCw } f
 import { Button } from '@baechan/ui/atoms/button';
 import { Divider } from '@baechan/ui/atoms/divider';
 import { Input } from '@baechan/ui/atoms/input';
+import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { SearchInput } from '@baechan/ui/elements/SearchInput';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
@@ -290,7 +291,11 @@ function FolderItem({ folder, selected, onClick, onDeleted, onPrefetch }: Folder
             className="h-7 flex-1"
           />
         </div>
-        {nameError && <p className="text-xs text-fg-critical">{nameError}</p>}
+        {nameError && (
+          <p className="text-xs text-fg-critical">
+            <SentenceText>{nameError}</SentenceText>
+          </p>
+        )}
         {/* 아래 새 폴더 입력과 같은 모양 — 같은 줄이면 입력이 103px로 줄어 14자 이름이 5자만 보이고, 아래 줄은 자리가
             남아 글자로 쓴다(2026-11-04 사용자 선택, docs/BOOKMARK.md §5 "이름 바꾸기 취소·저장 버튼") */}
         <div className="flex justify-end gap-1">
@@ -485,7 +490,11 @@ function InlineCreateFolderInput({
         aria-describedby={nameCountId}
         className="h-7 w-full"
       />
-      {nameError && <p className="text-xs text-fg-critical">{nameError}</p>}
+      {nameError && (
+        <p className="text-xs text-fg-critical">
+          <SentenceText>{nameError}</SentenceText>
+        </p>
+      )}
       <div className="flex justify-end gap-1">
         {/* 글자 수는 버튼 줄 왼쪽 빈자리 — 위 이름 바꾸기와 같은 자리(docs/BOOKMARK.md §5 "폴더 이름 글자 수") */}
         <CharacterCount

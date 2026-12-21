@@ -1155,7 +1155,10 @@ describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', (
     expect(screen.getByPlaceholderText(TEXTS.bookmark.folder.namePlaceholder)).toHaveValue(
       longQuery
     );
-    expect(screen.getByText(TEXTS.validation.folderNameTooLong(15, 16))).toBeInTheDocument();
+    // 두 문장 문구는 문장마다 나뉘어 그려져 getByText로 통째로 찾지 못한다(docs/FE-ARCHITECTURE.md §30)
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      TEXTS.validation.folderNameTooLong(15, 16)
+    );
     expect(screen.getByRole('button', { name: TEXTS.bookmark.folder.createSubmit })).toBeDisabled();
   });
 
