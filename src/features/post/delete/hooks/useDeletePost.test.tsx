@@ -8,13 +8,13 @@ import { createTestQueryClient } from '@/test/utils';
 import { server } from '@/mocks/server';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
-import { usePostDelete } from '@/features/post/delete/hooks/usePostDelete';
+import { useDeletePost } from '@/features/post/delete/hooks/useDeletePost';
 
 const DELETE_URL = `${API_BASE_URL}${API_ENDPOINTS.post.base}/${mockPost.id}`;
 
 function openDeleteConfirm(onSuccess: () => void) {
   const queryClient = createTestQueryClient();
-  const { result } = renderHook(() => usePostDelete(), {
+  const { result } = renderHook(() => useDeletePost(), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     ),
@@ -26,7 +26,7 @@ function openDeleteConfirm(onSuccess: () => void) {
   return useAlertDialogStore.getState().dialogs.at(-1)?.onConfirm as () => Promise<void>;
 }
 
-describe('usePostDelete', () => {
+describe('useDeletePost', () => {
   beforeEach(() => {
     useAlertDialogStore.setState({ dialogs: [] });
   });

@@ -73,7 +73,7 @@ function resolveAccountUpdateErrorMessage(error: unknown): string {
   return TEXTS.messages.error.accountUpdateFailed;
 }
 
-export const useFetchAccountQuery = (options?: { enabled?: boolean }) => {
+export const useAccountQuery = (options?: { enabled?: boolean }) => {
   // 비로그인 상태에선 계정 조회를 하지 않는다 (401 → 전역 로그인 리다이렉트 방지)
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 

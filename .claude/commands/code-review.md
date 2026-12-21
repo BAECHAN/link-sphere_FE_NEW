@@ -32,7 +32,8 @@ Reference files for correct patterns:
 
 - [ ] Feature directories use kebab-case domain-grouping: `features/<domain>/<slice>/` (e.g. `post/create/`, `comment/like/`)
 - [ ] Mutation hooks named `use<Action><Entity>Mutation`
-- [ ] Query hooks named `useFetch<Entity>Query` or `useSuspenseFetch<Entity>Query`; render-time prefetch hooks `usePrefetch<Entity>`, event-time prefetch functions taking `queryClient` `prefetch<Entity>` (FE-ARCHITECTURE §18 — older names like `useBookmarkFoldersQuery`·`useSuspenseCommentsQuery` exist but new code uses the standard forms)
+- [ ] Feature hooks that run an action named `use<Action><Entity>`, verb first (`useDeletePost`, `useCreateComment`)
+- [ ] Query hooks named `use<Entity>Query`, load-more hooks `use<Entities>InfiniteQuery`, suspense hooks with `Suspense` after `use` — no `Fetch` (ESLint `no-restricted-syntax`); render-time prefetch hooks `usePrefetch<Entity>`, event-time prefetch functions taking `queryClient` `prefetch<Entity>` (FE-ARCHITECTURE §18)
 - [ ] Success handlers follow `handle<Entity><Action>Success`
 - [ ] API object follows `<entity>Api`
 - [ ] Query keys object follows `<entity>Keys`

@@ -132,13 +132,13 @@ export const useCreate<Entity>Mutation = () => {
   });
 };
 
-export const useFetch<Entities>Query = () =>
+export const use<Entities>Query = () =>
   useQuery({
     queryKey: <entity>Keys.listRoot,
     queryFn: () => <entity>Api.fetch<Entities>(),
   });
 
-export const useFetch<Entity>Query = (id: string) =>
+export const use<Entity>Query = (id: string) =>
   useQuery({
     queryKey: <entity>Keys.detail(id),
     queryFn: () => <entity>Api.fetch<Entity>(id),

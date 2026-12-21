@@ -15,7 +15,7 @@ const NEW_TITLE = '새로 등록한 링크';
 const NEW_POST = { ...mockPost, id: 'post-uuid-new', url: NEW_URL, title: NEW_TITLE };
 
 // 케이스 "등록 직후 시작된 목록 재조회가 취소돼, 뒤늦게 온 옛 응답이 새 글을 지우지 못한다"는
-// e2e(page.clock 기반 in-flight 재현, 15~25% flaky)와 유닛(useFetchPostListQuery 실제
+// e2e(page.clock 기반 in-flight 재현, 15~25% flaky)와 유닛(useSuspensePostsInfiniteQuery 실제
 // 옵저버 + MSW 정밀 타이밍 제어) 양쪽에서 시도했으나 안정적으로 재현하지 못했다. 원인은
 // cancelQueries의 기본 옵션(revert:true)이 handlePostCreateSuccess의 invalidateQueries가
 // 만드는 후속 활성 재조회와 얽히는 React Query 내부 상호작용으로 보이며, 이 스펙의 범위를

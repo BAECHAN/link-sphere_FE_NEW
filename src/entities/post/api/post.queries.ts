@@ -162,7 +162,7 @@ type PostListPayload = Pick<PostListRequest, 'search' | 'category' | 'filter' | 
 
 /**
  * 목록 조회의 키·queryFn·페이지 계산 — 라우트의 미리 받기(usePrefetchPosts)가 채운 캐시를 목록
- * 화면(useSuspenseFetchPostsQuery)이 그대로 읽으므로 둘이 한곳의 옵션을 쓴다. 따로 적으면
+ * 화면(useSuspensePostsInfiniteQuery)이 그대로 읽으므로 둘이 한곳의 옵션을 쓴다. 따로 적으면
  * initialPageParam·getNextPageParam이 어긋나도 같은 키라 조용히 섞인다.
  */
 const postsInfiniteOptions = (payload?: PostListPayload) =>
@@ -182,7 +182,7 @@ const postsInfiniteOptions = (payload?: PostListPayload) =>
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 
-export const useSuspenseFetchPostsQuery = (payload?: PostListPayload) => {
+export const useSuspensePostsInfiniteQuery = (payload?: PostListPayload) => {
   return useSuspenseInfiniteQuery({
     ...postsInfiniteOptions(payload),
     select: (data) => {
@@ -210,7 +210,7 @@ export const usePrefetchPosts = (payload?: PostListPayload) => {
   usePrefetchInfiniteQuery(postsInfiniteOptions(payload));
 };
 
-export const useFetchPostDetailQuery = (postId: string) => {
+export const usePostDetailQuery = (postId: string) => {
   return useQuery({
     queryKey: postKeys.detail(postId),
     queryFn: () => postApi.fetchPostDetail(postId),
@@ -225,7 +225,7 @@ const LINK_PREVIEW_STALE_TIME_MS = 10 * 60 * 1000;
  * 작성 중 링크 미리보기. 실패해도 토스트를 띄우지 않는다 - 미리보기는 등록을 돕는 부가 기능이라
  * 실패는 카드 자리에 조용히 안내한다(useLinkPreview). 같은 결과가 나올 요청이라 재시도하지 않는다.
  */
-export const useFetchLinkPreviewQuery = (url: string, enabled: boolean) => {
+export const useLinkPreviewQuery = (url: string, enabled: boolean) => {
   return useQuery({
     queryKey: postKeys.linkPreview(url),
     queryFn: () => postApi.fetchLinkPreview(url),
@@ -249,7 +249,7 @@ const postDetailQueryOptions = (postId: string) =>
     retry: false,
   });
 
-export const useSuspenseFetchPostDetailQuery = (postId: string) => {
+export const useSuspensePostDetailQuery = (postId: string) => {
   return useSuspenseQuery(postDetailQueryOptions(postId));
 };
 
@@ -262,7 +262,7 @@ export const usePrefetchPostDetail = (postId: string) => {
 };
 
 /**
- * hover 시 게시글 상세 미리 로드 — useSuspenseFetchPostDetailQuery 와 같은 옵션(retry: false 포함).
+ * hover 시 게시글 상세 미리 로드 — useSuspensePostDetailQuery 와 같은 옵션(retry: false 포함).
  * 실패해도 토스트 없이 지워 상세 화면이 열리면 새로 요청한다
  */
 export const prefetchPostDetail = (queryClient: QueryClient, postId: string) => {

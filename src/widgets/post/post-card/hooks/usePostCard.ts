@@ -4,14 +4,14 @@ import { useIsMutating, useQueryClient } from '@tanstack/react-query';
 import { useShallow } from 'zustand/react/shallow';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { Post } from '@/entities/post/model/post.schema';
-import { useFetchAccountQuery } from '@/entities/account/api/account.queries';
+import { useAccountQuery } from '@/entities/account/api/account.queries';
 import { prefetchComments, seedEmptyComments } from '@/entities/comment/api/comment.queries';
 import {
   prefetchPostDetail,
   useUpdatePostVisibilityMutation,
 } from '@/entities/post/api/post.queries';
 import { postMutationKeys } from '@/entities/post/api/post.keys';
-import { usePostDelete } from '@/features/post/delete/hooks/usePostDelete';
+import { useDeletePost } from '@/features/post/delete/hooks/useDeletePost';
 import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
 import { useMinimumLoading } from '@/shared/hooks/useMinimumLoading';
@@ -33,7 +33,7 @@ function isShareCancelledByUser(error: unknown): boolean {
 }
 
 export function usePostCard(post: Post, isDetail = false) {
-  const { data: account } = useFetchAccountQuery();
+  const { data: account } = useAccountQuery();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { updateSearchParams } = useSearchParamsDraft();
@@ -41,7 +41,7 @@ export function usePostCard(post: Post, isDetail = false) {
 
   const isOwner = account?.id === post.author?.id;
 
-  const { onDelete } = usePostDelete();
+  const { onDelete } = useDeletePost();
   // 결과를 기다리지 않아 mutate를 쓴다 - mutateAsync는 실패를 던져 처리되지 않은 rejection이 샌다
   const { mutate: updateVisibility, isPending: isUpdatingVisibility } =
     useUpdatePostVisibilityMutation(post.id);

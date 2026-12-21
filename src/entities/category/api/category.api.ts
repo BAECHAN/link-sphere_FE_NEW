@@ -2,7 +2,7 @@ import { specClient } from '@/shared/api/spec-client';
 import { SelectOptionType } from '@baechan/ui/lib/types/select-option';
 import { CategoryOption } from '@/entities/category/model/category.schema';
 
-const fetchCategoryOption = async (): Promise<SelectOptionType[]> => {
+const fetchCategoryOptions = async (): Promise<SelectOptionType[]> => {
   const response = await specClient.get('/common/category-option');
 
   return response.map((item: CategoryOption) => {
@@ -14,5 +14,5 @@ const fetchCategoryOption = async (): Promise<SelectOptionType[]> => {
 };
 
 export const categoryApi = {
-  fetchCategoryOption,
+  fetchCategoryOptions,
 };

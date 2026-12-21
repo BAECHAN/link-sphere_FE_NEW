@@ -8,7 +8,7 @@
 > 파일에서 어떤 API를 부르고 어느 캐시를 어떻게 바꾸는지 안다. "등록 직후 새 글이 안 보인다",
 > "좋아요가 목록에 반영 안 된다" 같은 증상을 받았을 때 어디부터 열어볼지 정할 수 있다.
 >
-> **마지막 검토**: 2026-12-20 (요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
+> **마지막 검토**: 2026-12-21 (조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
 
 이 앱의 중심 데이터다. 사용자가 링크(URL)를 등록하면 BE가 그 페이지를 크롤링해 제목·설명·
 썸네일을 채우고, 그 뒤 비동기로 AI 요약·태그를 붙인다. FE는 그 결과를 피드(`/post`)에 카드로
@@ -163,7 +163,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 
 ### 피드 — 무한 스크롤 + 가상 그리드
 
-- **조회**: `useSuspenseFetchPostsQuery`(`src/entities/post/api/post.queries.ts`)가
+- **조회**: `useSuspensePostsInfiniteQuery`(`src/entities/post/api/post.queries.ts`)가
   `POST_PAGE_SIZE`(10)개씩 가져온다. 첫 쪽은 `cursor` 없이 보내고, 다음 쪽은 직전 응답의 `nextCursor`를 해석하지 않고
   그대로 보낸다. `nextCursor`가 `null`이면 끝이다. 쪽 사이에 글이 지워지거나 새로 올라와도 키 값으로 이어 읽어 누락·중복이
   없다. 형식과 이렇게 바꾼 이유는 [BE `docs/PAGINATION.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/PAGINATION.md)와 [`DECISIONS.md`](./DECISIONS.md) 2026-11-05 항목에 있다.
@@ -295,7 +295,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 ### 상세
 
 - `usePostDetail`(`src/pages/post/hooks/usePostDetail.ts:75-119`)이
-  `useSuspenseFetchPostDetailQuery`로 조회한다. 이 쿼리는 `retry: false`다(`post.queries.ts`)
+  `useSuspensePostDetailQuery`로 조회한다. 이 쿼리는 `retry: false`다(`post.queries.ts`)
   — 404는 재시도해도 같고 안내 화면만 늦어진다.
 - **미리 받기**: 상세 라우트(`PostDetailRoute`, `src/app/routes/AppRoutes.tsx:271`)가 lazy 페이지 청크를 요청하는
   같은 렌더에서 게시글(`usePrefetchPostDetail`)과 댓글(`usePrefetchComments`)을 요청한다. 게시글은 상세 조회와
@@ -482,7 +482,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
    - 도메인 없음·내부망·형식 오류는 등록해도 똑같이 실패하므로 카드 대신 URL 칸 에러로 띄운다
      (`showPreviewUrlErrorOnField`, 7번과 같은 `PostUtil.resolveSubmitError` 문구). 그 외 실패(한도·서버
      오류)는 "미리보기를 불러오지 못했어요. 그래도 등록할 수 있어요"만 보여주고 등록은 막지 않는다.
-   - 토스트는 띄우지 않는다(`useFetchLinkPreviewQuery`의 `manualErrorHandling`, `retry: false`).
+   - 토스트는 띄우지 않는다(`useLinkPreviewQuery`의 `manualErrorHandling`, `retry: false`).
    - 위치(URL 칸 바로 아래)·모양(가로형) 결정은 [`DECISIONS.md`](./DECISIONS.md) 2026-10-03 "응답 대기" 항목의 상태.
 9. **앞에 글자가 붙은 공유 문구 나누기**(2026-11-27): 네이버 지도의 "링크 복사"처럼 앱이 URL 앞에 장소명·주소를 붙여
    주면(`알배기 독막로3길 35 2층 https://naver.me/…`) URL 칸에는 URL만 남기고 나머지 글자를 제목 칸으로 옮긴다. 전에는
@@ -520,7 +520,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 ### 수정
 
 - `useUpdatePost`(`src/features/post/update/hooks/useUpdatePost.ts`)는 비-Suspense
-  `useFetchPostDetailQuery`로 원본을 받아 `form.reset`한다(`resetFormWithFetchedPost`). 로딩 중에는
+  `usePostDetailQuery`로 원본을 받아 `form.reset`한다(`resetFormWithFetchedPost`). 로딩 중에는
   `UpdatePostForm`이 `CenteredSpinner`를 그린다. 처음 받을 때와 아직 고치지 않았을 때(`formState.isDirty`가 false)만
   다시 맞추고, 고치던 중에 글을 다시 불러오면(로그인이 풀린 채 이 화면에 남았다가 다시 로그인한 뒤의 재조회 등)
   고친 값을 덮지 않는다(2026-10-28, [`AUTH.md`](./AUTH.md) §8-I).
@@ -559,7 +559,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 
 ### 삭제
 
-- 진입: 카드 ⋮ → "삭제" → `usePostDelete`(`src/features/post/delete/hooks/usePostDelete.ts:10-26`)가
+- 진입: 카드 ⋮ → "삭제" → `useDeletePost`(`src/features/post/delete/hooks/useDeletePost.ts:10-26`)가
   `openConfirm`을 띄우고 확인 시 `mutateAsync`를 기다린다. 실패는 여기서 받아 처리되지 않은 rejection을 막는다(2026-12-19).
 - 낙관적 반영(`post.queries.ts`의 `useDeletePostMutation` `onMutate`): 피드 목록·북마크 폴더 목록·폴더별 게시글 쿼리를
   `cancelQueries`하고 스냅샷을 뜬 뒤,
@@ -762,7 +762,7 @@ _"오류든 성공이든 항상 다시 가져온다"_ (번역)를 실패 경로�
 
 무한 목록 캐시의 원본 shape은 `InfiniteData<PostPageResponse>`(`pages[].content`·`nextCursor`·`correctedSearch`)이고
 `pageParams`는 첫 쪽이 `null`, 그 뒤는 받은 `nextCursor`다. 컴포넌트는 `select`가 덧붙인 `posts`(중복 제거·평탄화)를
-쓴다(`useSuspenseFetchPostsQuery`의 `select`). 좋아요 롤백은 이 원본 shape을 통째로 복원한다.
+쓴다(`useSuspensePostsInfiniteQuery`의 `select`). 좋아요 롤백은 이 원본 shape을 통째로 복원한다.
 
 ### 다른 엔티티가 post 캐시를 무효화하는 지점
 
@@ -824,7 +824,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 떠날 때 실패 정리            | 조건 `src/shared/lib/react-query/unused-failed-query.ts`, 지우는 함수 `post.keys.ts`의 `postRemoveQueries`, 훅 `src/entities/post/hooks/useRemoveErrored*OnLeave.ts`                                                 |
 | 작성 폼 / 제출               | `src/features/post/create/ui/CreatePostForm.tsx`, `src/features/post/create/hooks/useCreatePost.ts`의 `onSubmit`                                                                                                     |
 | 수정 폼 / 제출               | `src/features/post/update/ui/UpdatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`의 `onSubmit`, 보낼 칸 고르기는 `src/features/post/update/utils/post-update.util.ts`                              |
-| 삭제 확인창                  | `src/features/post/delete/hooks/usePostDelete.ts:10-26`                                                                                                                                                              |
+| 삭제 확인창                  | `src/features/post/delete/hooks/useDeletePost.ts:10-26`                                                                                                                                                              |
 | 좋아요 버튼 / mutation       | `src/features/post/like/ui/LikePostButton.tsx`, `src/features/post/like/hooks/useLikePost.ts`, `src/entities/interaction/api/interaction.queries.ts`의 `useLikePostMutation`, 키·실패 무효화는 `interaction.keys.ts` |
 | 등록 성공 캐시 처리          | `src/entities/post/api/post.queries.ts`의 `useCreatePostMutation`                                                                                                                                                    |
 | 삭제 낙관적 처리             | `src/entities/post/api/post.queries.ts`의 `useDeletePostMutation`                                                                                                                                                    |
@@ -1059,7 +1059,7 @@ stretched link로 풀었다(근거·대안 비교는 `docs/DECISIONS.md` 2026-09
   아직 요청 중이라 지우지 않는다. 그 화면에 5분 안에 다시 들어오면 요청 없이 같은 에러가 뜬다(gc 또는 새로고침까지).
   "조회에 실패한 화면에 다시 들어오기" 참고.
 - **수정 페이지에서 실패한 상세는 상세에 들어갈 때 남아 있을 수 있다**(2026-11-03). 수정 폼은 suspense가 아닌
-  `useFetchPostDetailQuery`로 같은 키를 읽고, 수정 페이지에는 떠날 때 정리 훅이 없다. 수정 페이지에서 조회가 실패한
+  `usePostDetailQuery`로 같은 키를 읽고, 수정 페이지에는 떠날 때 정리 훅이 없다. 수정 페이지에서 조회가 실패한
   뒤 그 글의 상세로 가면 상세가 요청 없이 에러를 보여줄 수 있다.
 
 ## 12. 용어 사전

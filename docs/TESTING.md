@@ -1693,7 +1693,7 @@ vi.mock('nprogress', () => ({
 시작했다. 이 테스트는 `queryClient.setQueryData(postKeys.detail(id), mockPost)`로
 캐시를 직접 심어두는데(`useUpdatePost.test.tsx`의 `beforeEach`), `createTestQueryClient()`의
 `staleTime: 0` 기본값 때문에 마운트 시 항상 백그라운드 재조회가 걸린다
-(`useUpdatePost.ts`가 호출하는 `useFetchPostDetailQuery`). 지금까지는 그 요청이 매번 실패해
+(`useUpdatePost.ts`가 호출하는 `usePostDetailQuery`). 지금까지는 그 요청이 매번 실패해
 시드값이 그대로 유지됐지만, 핸들러를 고치자 요청이 **성공**하면서 문제가 드러났다.
 
 **원인**: `apiClient`는 응답을 zod로 파싱하지 않는다(`client.ts`의 `request()`, `.data`만

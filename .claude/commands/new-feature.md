@@ -29,6 +29,8 @@ Parse:
 
 ### 1. `src/features/<domain>/<slice>/hooks/use<FeatureName>.ts`
 
+A hook that runs an action is named `use<Action><Entity>`, verb first (e.g. `useDeletePost` — FE-ARCHITECTURE §18).
+
 **Form-based feature (create/update):**
 
 ```typescript

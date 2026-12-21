@@ -1,4 +1,4 @@
-import { useFetchLinkPreviewQuery } from '@/entities/post/api/post.queries';
+import { useLinkPreviewQuery } from '@/entities/post/api/post.queries';
 import { createPostSchema, LinkPreview } from '@/entities/post/model/post.schema';
 import { PostUtil } from '@/entities/post/utils/post.util';
 import { useDebounce } from '@/shared/hooks/useDebounce';
@@ -38,7 +38,7 @@ export function useLinkPreview(rawUrl: string, enabled: boolean): LinkPreviewSta
   const url = isValid ? UrlUtil.normalizeUrl(debouncedUrl) : '';
   const shouldFetch = enabled && isSettled && isValid;
 
-  const { data, error, isFetching } = useFetchLinkPreviewQuery(url, shouldFetch);
+  const { data, error, isFetching } = useLinkPreviewQuery(url, shouldFetch);
 
   if (!shouldFetch) {
     return { status: 'idle' };
