@@ -1,4 +1,7 @@
 ### 2026-12-21 (BE)
+- 이미지 저장소 로직 개선: `publish` 메서드를 `copyToPublic`으로 변경하여 명시적인 파일 복사 기능으로 리팩토링 ([#306](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/306))
+
+### 2026-12-21 (BE)
 - FCM 인증 방식 개선: 서비스 계정 키 파일 의존성을 제거하고 AWS IAM 역할을 활용한 인증 환경 구축 ([#304](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/304))
 
 ### 2026-12-21 (BE)
