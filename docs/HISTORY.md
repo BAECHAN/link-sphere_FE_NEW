@@ -1,4 +1,7 @@
 ### 2026-12-21 (BE)
+- FCM 알림 전송 시 Google 응답 대기 시간을 10초로 제한하여 타임아웃 최적화 ([#325](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/325))
+
+### 2026-12-21 (BE)
 - BookmarkFolder 도메인 모델링 및 명칭 통일 ([#326](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/326))
 
 ### 2026-12-21 (FE)
