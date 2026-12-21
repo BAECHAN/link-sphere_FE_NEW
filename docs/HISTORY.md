@@ -1,3 +1,6 @@
+### 2026-12-21 (FE)
+- 공유 유틸리티 및 훅의 네이밍 컨벤션을 복수형으로 표준화하여 코드 일관성 개선 ([#812](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/812))
+
 ### 2026-12-21 (BE)
 - 이벤트 시스템의 일관성 및 유지보수성 향상
   - 이벤트 명칭, 경로, 핸들러 함수의 네이밍 컨벤션을 표준화하여 코드 가독성 개선 ([#320](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/320))
