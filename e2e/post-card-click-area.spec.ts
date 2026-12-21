@@ -3,7 +3,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList, mockPostDetail } from './mocks/post.mock';
+import { mockPosts, mockPostDetail } from './mocks/post.mock';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockComments } from './mocks/comment.mock';
 import { mockLikePost } from './mocks/interaction.mock';
@@ -33,7 +33,7 @@ test.describe('PostCard 클릭 영역 — 카드 전체가 상세 진입, 내부
     // isOwner(⋮ 메뉴 렌더)에 필수.
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
     await mockComments(page, []);
   });
@@ -146,7 +146,7 @@ test.describe('PostCard 카테고리 칩 — 피드 카테고리 필터(교체)'
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
     await mockComments(page, []);
   });

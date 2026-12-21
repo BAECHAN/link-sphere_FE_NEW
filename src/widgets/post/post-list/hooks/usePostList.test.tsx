@@ -68,7 +68,7 @@ function createGateRegistry() {
 }
 
 /** 게시글 목록 API를 쿼리 조합별 게이트로 감싼다 - resolve() 전까지 응답을 미룬다. */
-function mockGatedPostList(getGate: (key: string) => Gate) {
+function mockGatedPosts(getGate: (key: string) => Gate) {
   server.use(
     http.get(url(API_ENDPOINTS.post.base), async ({ request }) => {
       const reqUrl = new URL(request.url);
@@ -123,9 +123,9 @@ const TEST_GRID: CardGridSpec = {
 };
 
 function PostListProbe() {
-  const { postList } = usePostList(TEST_GRID);
+  const { posts } = usePostList(TEST_GRID);
 
-  return <div data-testid="post-count">{postList.length}</div>;
+  return <div data-testid="post-count">{posts.length}</div>;
 }
 
 function renderPostList(initialEntry: string) {
@@ -221,7 +221,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
   it('시나리오 A: 로딩 중 다른 필터를 연속 클릭해도 둘 다 누적된다', async () => {
     const { getGate, inOrder } = createGateRegistry();
 
-    mockGatedPostList(getGate);
+    mockGatedPosts(getGate);
     const user = userEvent.setup();
 
     renderPostList('/');
@@ -249,7 +249,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
   it('시나리오 B: 로딩 중 카테고리 칩과 범위 필터 칩을 연속 클릭해도 둘 다 살아남는다', async () => {
     const { getGate, inOrder } = createGateRegistry();
 
-    mockGatedPostList(getGate);
+    mockGatedPosts(getGate);
     const user = userEvent.setup();
 
     renderPostList('/');
@@ -286,7 +286,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
     vi.useFakeTimers({ toFake: ['Date'] });
     const { getGate, inOrder } = createGateRegistry();
 
-    mockGatedPostList(getGate);
+    mockGatedPosts(getGate);
     const user = userEvent.setup();
 
     renderPostList('/');
@@ -311,7 +311,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
   it('시나리오 C-2: 충분한 시간(400ms) 뒤 같은 필터를 재클릭하면 정상적으로 취소된다', async () => {
     const { getGate, inOrder } = createGateRegistry();
 
-    mockGatedPostList(getGate);
+    mockGatedPosts(getGate);
     const user = userEvent.setup();
 
     renderPostList('/');
@@ -341,7 +341,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
   it('시나리오 D: 초기화 직후 로딩 중에 다른 칩을 클릭해도 지운 필터가 되살아나지 않는다', async () => {
     const { getGate, inOrder } = createGateRegistry();
 
-    mockGatedPostList(getGate);
+    mockGatedPosts(getGate);
     const user = userEvent.setup();
 
     renderPostList('/?filter=isBookmarked');
@@ -389,7 +389,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
     );
     const { getGate, inOrder } = createGateRegistry();
 
-    mockGatedPostList(getGate);
+    mockGatedPosts(getGate);
     const user = userEvent.setup();
 
     renderPostList('/');
@@ -421,7 +421,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
   it('시나리오 F: 로딩 중 뒤로가기를 하면 칩이 꺼지고, 다음 조작에 취소한 필터가 되살아나지 않는다', async () => {
     const { getGate, inOrder } = createGateRegistry();
 
-    mockGatedPostList(getGate);
+    mockGatedPosts(getGate);
     const user = userEvent.setup();
 
     const router = renderPostListWithDataRouter('/');
@@ -456,7 +456,7 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
   it('시나리오 F-2: 로딩 중 뒤로가기를 하면 라벨 칩도 꺼지고 검색어가 남지 않는다', async () => {
     const { getGate, inOrder } = createGateRegistry();
 
-    mockGatedPostList(getGate);
+    mockGatedPosts(getGate);
     const user = userEvent.setup();
 
     const router = renderPostListWithDataRouter('/');
@@ -514,7 +514,7 @@ describe('usePostList — 로그아웃 상태에서 누른 범위 칩을 로그�
   it('시나리오 G: 재개하면 목록 응답 전에 칩이 켜지고, 이어 누른 칩도 함께 쌓인다', async () => {
     const { getGate, inOrder } = createGateRegistry();
 
-    mockGatedPostList(getGate);
+    mockGatedPosts(getGate);
     const user = userEvent.setup();
 
     const router = renderPostListWithDataRouter('/', <LoginDialogLogic />);
@@ -552,7 +552,7 @@ describe('usePostList — 로그아웃 상태에서 누른 범위 칩을 로그�
   it('시나리오 H: 라벨 칩의 응답을 기다리는 중에 범위 칩을 누르고 로그인해도 라벨이 주소에 남는다', async () => {
     const { getGate, inOrder } = createGateRegistry();
 
-    mockGatedPostList(getGate);
+    mockGatedPosts(getGate);
     const user = userEvent.setup();
 
     const router = renderPostListWithDataRouter('/', <LoginDialogLogic />);

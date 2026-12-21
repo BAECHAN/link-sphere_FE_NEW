@@ -40,10 +40,10 @@ interface MobileFolderListProps {
 /** 모바일 — 폴더 목록 페이지 (drill-down 패턴) */
 export function MobileFolderList({ onSelect, className }: MobileFolderListProps) {
   const {
-    folderList,
+    folders,
     folderListRef,
     uncategorizedCount,
-    recentFolderList,
+    recentFolders,
     isPending,
     isFolderListFailed,
     retryFolderList,
@@ -68,13 +68,13 @@ export function MobileFolderList({ onSelect, className }: MobileFolderListProps)
       </section>
 
       {/* 최근 저장한 폴더 — split menu 상단 구획. 아래 본 그리드에서 빼지 않고 그대로 중복 표시한다 */}
-      {recentFolderList.length > 0 && (
+      {recentFolders.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-subsection-title text-fg-neutral-muted px-1 select-none">
             {TEXTS.bookmark.folder.recentSection}
           </h2>
           <div className="grid grid-cols-2 gap-3">
-            {recentFolderList.map((folder) => (
+            {recentFolders.map((folder) => (
               <FolderCard key={`recent-${folder.id}`} folder={folder} onSelect={onSelect} />
             ))}
           </div>
@@ -108,7 +108,7 @@ export function MobileFolderList({ onSelect, className }: MobileFolderListProps)
             )}
             {/* 고정·해제로 옮겨 간 카드를 useFollowFocusOnReorder가 부드럽게 따라가도록 브라우저 스크롤 고정을 끈다 */}
             <div ref={folderListRef} className="grid grid-cols-2 gap-3 [overflow-anchor:none]">
-              {folderList?.map((folder) => (
+              {folders?.map((folder) => (
                 <FolderCard key={folder.id} folder={folder} onSelect={onSelect} />
               ))}
               <CreateFolderCard />

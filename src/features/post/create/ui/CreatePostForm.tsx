@@ -42,7 +42,7 @@ export function CreatePostForm({ renderFolderSelect }: CreatePostFormProps) {
     urlSplitNotice,
     submitButtonRef,
   } = useCreatePost();
-  const { categoryOptionList } = useCategoryOptions();
+  const { categoryOptions } = useCategoryOptions();
   const barRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -139,7 +139,7 @@ export function CreatePostForm({ renderFolderSelect }: CreatePostFormProps) {
               <FormCheckboxGroup
                 name="categoryIds"
                 label={TEXTS.post.form.create.categoryLabel}
-                options={categoryOptionList}
+                options={categoryOptions}
               />
 
               <PostCreateBookmarkFolderField renderFolderSelect={renderFolderSelect} />

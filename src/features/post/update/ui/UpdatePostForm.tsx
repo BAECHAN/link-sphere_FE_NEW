@@ -36,7 +36,7 @@ export function UpdatePostForm({ postId }: UpdatePostFormProps) {
     submitButtonRef,
   } = useUpdatePost(postId);
   const showPending = useDelayedLoading(isUpdating, MUTATION_PROGRESS_DELAY_MS);
-  const { categoryOptionList } = useCategoryOptions();
+  const { categoryOptions } = useCategoryOptions();
 
   const {
     formState: { isDirty, isValid },
@@ -86,7 +86,7 @@ export function UpdatePostForm({ postId }: UpdatePostFormProps) {
               <FormCheckboxGroup
                 name="categoryIds"
                 label={TEXTS.post.form.update.categoryLabel}
-                options={categoryOptionList}
+                options={categoryOptions}
               />
 
               <div className="pt-2">

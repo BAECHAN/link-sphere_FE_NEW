@@ -8,7 +8,7 @@ export const useMobileFolderList = () => {
   const sections = useFolderSections();
   const folderListRef = useRef<HTMLDivElement>(null);
 
-  useFollowFocusOnReorder(folderListRef, sections.folderList?.map((folder) => folder.id) ?? []);
+  useFollowFocusOnReorder(folderListRef, sections.folders?.map((folder) => folder.id) ?? []);
 
   return { ...sections, folderListRef };
 };

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
+import { mockPosts } from './mocks/post.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 
@@ -15,7 +15,7 @@ test.describe('모바일 헤더 검색 — X 버튼', () => {
   test.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   test('X를 누르면 검색 화면이 열린 채 입력만 비워지고, 닫으면 검색 결과가 그대로다', async ({

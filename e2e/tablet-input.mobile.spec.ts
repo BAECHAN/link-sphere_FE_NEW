@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
+import { mockPosts } from './mocks/post.mock';
 
 // 태블릿을 세로로 들면(갤럭시 탭 S6 Lite 세로 약 800px) 폭은 md 이상이라 데스크톱 배치가 되지만
 // 입력은 터치다. 키보드 단축키 힌트는 폭이 아니라 주 입력(pointer: coarse)으로 숨긴다
@@ -12,7 +12,7 @@ test.describe('태블릿 세로 폭 — 터치 기기의 키보드 단축키 힌
   test.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   test('데스크톱 검색창은 보이지만 "/" 힌트는 숨기고, "/" 단축키는 그대로 동작한다', async ({

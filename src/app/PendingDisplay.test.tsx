@@ -24,7 +24,7 @@ import { CreatePostForm } from '@/features/post/create/ui/CreatePostForm';
 // 본다. jsdom은 CSS를 그리지 않아 흐려지지 않는지는 여기서 못 본다 - 실제 모양은 e2e/pending-display*.spec.ts가 본다.
 
 vi.mock('@/entities/category/hooks/useCategoryOptions', () => ({
-  useCategoryOptions: () => ({ categoryOptionList: [] }),
+  useCategoryOptions: () => ({ categoryOptions: [] }),
 }));
 
 // 확인 창은 검증 대상이 아니다 - 바로 확인한 것으로 친다(useDeleteAccount.test.tsx와 같은 처리)

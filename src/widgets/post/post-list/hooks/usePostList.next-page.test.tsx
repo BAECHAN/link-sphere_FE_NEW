@@ -29,7 +29,7 @@ const TEST_GRID: CardGridSpec = {
  * 두 페이지(3개씩)짜리 목록. 다음 페이지는 recoverNextPage 전까지 status로 실패하고, holdFirstPage 동안은
  * 첫 페이지 응답을 붙잡아 재조회가 진행 중인 상태를 만든다. 페이지별 요청 수를 센다.
  */
-function mockPostListPages(status: number) {
+function mockPostPages(status: number) {
   const requests: number[] = [];
   let nextPageStatus: number | null = status;
   let firstPageGate: Promise<void> | null = null;
@@ -89,12 +89,12 @@ function mockPostListPages(status: number) {
 }
 
 function PostListProbe() {
-  const { postList, containerRef, isNextPageFailed, retryNextPage } = usePostList(TEST_GRID);
+  const { posts, containerRef, isNextPageFailed, retryNextPage } = usePostList(TEST_GRID);
 
   return (
     <>
       <div ref={containerRef} data-testid="post-count">
-        {postList.length}
+        {posts.length}
       </div>
       {isNextPageFailed && (
         <button type="button" onClick={retryNextPage}>
@@ -125,7 +125,7 @@ describe('usePostList — 다음 페이지 실패', () => {
   it.each([429, 500])(
     '다음 페이지가 %i로 실패하면 같은 요청을 다시 보내지 않는다',
     async (status) => {
-      const { countPage } = mockPostListPages(status);
+      const { countPage } = mockPostPages(status);
 
       renderPostList();
 
@@ -138,7 +138,7 @@ describe('usePostList — 다음 페이지 실패', () => {
   );
 
   it('다시 시도하면 다음 페이지를 다시 받는다', async () => {
-    const pages = mockPostListPages(429);
+    const pages = mockPostPages(429);
     const user = userEvent.setup();
 
     renderPostList();
@@ -156,7 +156,7 @@ describe('usePostList — 다음 페이지 실패', () => {
   // 재조회가 시작되면 실패 기록이 지워져 다음 페이지 조건이 다시 참이 된다 - 이때 다음 페이지를 부르면
   // 진행 중인 재조회가 취소된다(fetchNextPage의 cancelRefetch 기본값 true)
   it('재조회 중에는 다음 페이지를 부르지 않고, 재조회가 성공하면 부른다', async () => {
-    const pages = mockPostListPages(429);
+    const pages = mockPostPages(429);
 
     const queryClient = renderPostList();
 

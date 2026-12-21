@@ -34,7 +34,7 @@ export function BookmarkPostList({
   className,
 }: BookmarkPostListProps) {
   const {
-    postList,
+    posts,
     correctedSearch,
     isPending,
     isFirstPageFailed,
@@ -59,7 +59,7 @@ export function BookmarkPostList({
     return <ErrorState className={className}>{TEXTS.messages.error.fetchPosts}</ErrorState>;
   }
 
-  if (postList.length === 0) {
+  if (posts.length === 0) {
     return (
       <EmptyState className={cn('border rounded-lg bg-bg-neutral-muted/10', className)}>
         {search
@@ -85,9 +85,9 @@ export function BookmarkPostList({
 
       <div ref={containerRef} style={{ position: 'relative', height: virtualizer.getTotalSize() }}>
         {virtualizer.getVirtualItems().map((virtualRow) => {
-          const rowPostList = rows[virtualRow.index];
+          const rowPosts = rows[virtualRow.index];
 
-          if (!rowPostList) {
+          if (!rowPosts) {
             return null;
           }
 
@@ -108,7 +108,7 @@ export function BookmarkPostList({
                 className={grid.className}
                 style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
               >
-                {rowPostList.map((post) => (
+                {rowPosts.map((post) => (
                   <Fragment key={post.id}>{renderPost(post)}</Fragment>
                 ))}
               </div>

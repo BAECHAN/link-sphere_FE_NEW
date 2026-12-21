@@ -4,7 +4,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostListWithCommentCount } from './mocks/post.mock';
+import { mockPostsWithCommentCount } from './mocks/post.mock';
 import { holdComments, mockComments } from './mocks/comment.mock';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
@@ -59,7 +59,7 @@ test.describe('카드 댓글 아이콘 — 모바일은 댓글 제목까지 스�
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostListWithCommentCount(page, COMMENT_COUNT);
+    await mockPostsWithCommentCount(page, COMMENT_COUNT);
     await page.route(
       (url) => /^\/api\/post\/[^/]+$/.test(url.pathname),
       (route) =>
@@ -80,7 +80,7 @@ test.describe('카드 댓글 아이콘 — 모바일은 댓글 제목까지 스�
   test('피드·상세 숫자가 모두 옛값(0)이어도 댓글이 도착하면 제목이 navbar 바로 아래로 온다', async ({
     page,
   }) => {
-    await mockPostListWithCommentCount(page, 0);
+    await mockPostsWithCommentCount(page, 0);
 
     await expectCommentHeadingBelowNavbarAfterIconTap(page);
   });
@@ -89,7 +89,7 @@ test.describe('카드 댓글 아이콘 — 모바일은 댓글 제목까지 스�
   test('피드 숫자만 옛값(0)이면 응답 전에 최신 숫자가 보이고 빈 안내 없이 제목이 navbar 바로 아래로 온다', async ({
     page,
   }) => {
-    await mockPostListWithCommentCount(page, 0);
+    await mockPostsWithCommentCount(page, 0);
     await page.route(
       (url) => /^\/api\/post\/[^/]+$/.test(url.pathname),
       (route) =>

@@ -66,7 +66,7 @@ describe('useFolderSections', () => {
     const { result } = renderHook(() => useFolderSections(), { wrapper: Wrapper });
 
     await waitFor(() =>
-      expect(result.current.recentFolderList.map((f) => f.id)).toEqual(['f4', 'f3', 'f2'])
+      expect(result.current.recentFolders.map((f) => f.id)).toEqual(['f4', 'f3', 'f2'])
     );
 
     // f1이 방금 저장돼 가장 최근이 됨 — 새로고침 없이, 같은 마운트에서 갱신돼야 한다.
@@ -78,7 +78,7 @@ describe('useFolderSections', () => {
     });
 
     await waitFor(() =>
-      expect(result.current.recentFolderList.map((f) => f.id)).toEqual(['f1', 'f4', 'f3'])
+      expect(result.current.recentFolders.map((f) => f.id)).toEqual(['f1', 'f4', 'f3'])
     );
   });
 
@@ -91,8 +91,8 @@ describe('useFolderSections', () => {
     const { result } = renderHook(() => useFolderSections(), { wrapper: Wrapper });
 
     // 정확히 3개(완전 일치)일 때는 안 뜬다.
-    await waitFor(() => expect(result.current.folderList?.length).toBe(3));
-    expect(result.current.recentFolderList).toEqual([]);
+    await waitFor(() => expect(result.current.folders?.length).toBe(3));
+    expect(result.current.recentFolders).toEqual([]);
 
     const fourFolders = [...threeFolders, makeFolder({ id: 'f4', lastUsedAt: '2025-01-04' })];
 
@@ -102,7 +102,7 @@ describe('useFolderSections', () => {
     });
 
     await waitFor(() =>
-      expect(result.current.recentFolderList.map((f) => f.id)).toEqual(['f4', 'f3', 'f2'])
+      expect(result.current.recentFolders.map((f) => f.id)).toEqual(['f4', 'f3', 'f2'])
     );
   });
 
@@ -115,7 +115,7 @@ describe('useFolderSections', () => {
     const { result } = renderHook(() => useFolderSections(), { wrapper: Wrapper });
 
     await waitFor(() =>
-      expect(result.current.recentFolderList.map((f) => f.id)).toEqual(['f4', 'f3', 'f2'])
+      expect(result.current.recentFolders.map((f) => f.id)).toEqual(['f4', 'f3', 'f2'])
     );
 
     // f4 폴더가 삭제됨 — 남은 3개가 완전 일치가 되어 구획이 사라져야 한다.
@@ -126,8 +126,8 @@ describe('useFolderSections', () => {
       bookmarkFolderInvalidateQueries.list(queryClient);
     });
 
-    await waitFor(() => expect(result.current.folderList?.length).toBe(3));
-    expect(result.current.recentFolderList).toEqual([]);
+    await waitFor(() => expect(result.current.folders?.length).toBe(3));
+    expect(result.current.recentFolders).toEqual([]);
   });
 
   // 고정은 "내 폴더" 순서만 바꾼다 — 최근 구획은 고정과 상관없이 원래 규칙(0개 아니면 3개)으로 고른다.
@@ -141,7 +141,7 @@ describe('useFolderSections', () => {
     const { result } = renderHook(() => useFolderSections(), { wrapper: Wrapper });
 
     await waitFor(() =>
-      expect(result.current.folderList?.map((f) => f.id)).toEqual(['f1', 'f2', 'f3', 'f4'])
+      expect(result.current.folders?.map((f) => f.id)).toEqual(['f1', 'f2', 'f3', 'f4'])
     );
 
     // 맨 아래 f4를 고정 — 언마운트 없이 목록이 갱신되면 내 폴더 순서가 바로 바뀐다
@@ -153,8 +153,8 @@ describe('useFolderSections', () => {
     });
 
     await waitFor(() =>
-      expect(result.current.folderList?.map((f) => f.id)).toEqual(['f4', 'f1', 'f2', 'f3'])
+      expect(result.current.folders?.map((f) => f.id)).toEqual(['f4', 'f1', 'f2', 'f3'])
     );
-    expect(result.current.recentFolderList.map((f) => f.id)).toEqual(['f4', 'f3', 'f2']);
+    expect(result.current.recentFolders.map((f) => f.id)).toEqual(['f4', 'f3', 'f2']);
   });
 });

@@ -85,13 +85,13 @@ function mockFolderPostPages(status: number) {
 }
 
 function BookmarkPostListProbe() {
-  const { postList, containerRef, isPending, isFirstPageFailed, isNextPageFailed, retryNextPage } =
+  const { posts, containerRef, isPending, isFirstPageFailed, isNextPageFailed, retryNextPage } =
     useBookmarkPostList(TEST_GRID, 'all', 'latest');
 
   return (
     <>
       <div ref={containerRef} data-testid="post-count">
-        {postList.length}
+        {posts.length}
       </div>
       <div data-testid="pending">{String(isPending)}</div>
       <div data-testid="first-page-failed">{String(isFirstPageFailed)}</div>

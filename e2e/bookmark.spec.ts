@@ -4,9 +4,9 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
+import { mockPosts } from './mocks/post.mock';
 import {
-  mockBookmarkFolderList,
+  mockBookmarkFolders,
   mockAddBookmarkFolder,
   mockBookmarkFolderPosts,
 } from './mocks/bookmark-folder.mock';
@@ -22,7 +22,7 @@ import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
  * useAddBookmarkFolderMutation은 onMutate에서 낙관적 패치를 하지만, 성공 후
  * handleBookmarkFolderChangeSuccess(bookmark-folder.keys.ts:120-125)가
  * postInvalidateQueries.list()도 함께 호출해 GET /post를 다시 부른다. beforeEach의
- * 정적 mockPostList/mockAddBookmarkFolder만 쓰면 이 재조회가 항상 isBookmarked:false인
+ * 정적 mockPosts/mockAddBookmarkFolder만 쓰면 이 재조회가 항상 isBookmarked:false인
  * 고정값을 돌려줘, 방금 낙관적으로 채워진 아이콘을 도로 되돌리는 것처럼 보인다
  * (2026-09-11 실측 — post-visibility.spec.ts의 setupPostRoutes와 같은 이유의 상태
  * 유지 mock이 필요하다). 여기서 등록한 라우트가 나중에 등록되어(LIFO) beforeEach의
@@ -73,8 +73,8 @@ test.describe('로그인 상태 — 게시글을 북마크 폴더에 저장', ()
     // 참고) — 빠뜨리면 화면에 에러 토스트가 뜨는데 아래 assertion들은 이걸 못 잡는다.
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
-    await mockBookmarkFolderList(page);
+    await mockPosts(page);
+    await mockBookmarkFolders(page);
     await mockAddBookmarkFolder(page);
   });
 
@@ -135,7 +135,7 @@ test.describe('북마크 화면에서 링크 공유', () => {
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await mockBookmarkFolderPosts(page);
   });
 

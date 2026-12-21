@@ -8,7 +8,7 @@ import { TEXTS } from '@/shared/config/texts';
 
 export function PostListFilter() {
   const {
-    categoryOptionList,
+    categoryOptions,
     selectedCategories,
     toggleCategoryTagInSearch,
     isClickedBookmark,
@@ -29,7 +29,7 @@ export function PostListFilter() {
         aria-label={TEXTS.ariaLabels.postCategoryFilters}
         className="flex flex-wrap gap-between-chips"
       >
-        {categoryOptionList.map((category) => {
+        {categoryOptions.map((category) => {
           const isSelected = selectedCategories.has(category.label);
 
           return (

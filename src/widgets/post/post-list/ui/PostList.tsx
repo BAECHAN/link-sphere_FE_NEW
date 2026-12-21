@@ -8,7 +8,7 @@ import {
 import { usePostListLoginGate } from '@/widgets/post/post-list/hooks/usePostListLoginGate';
 import { PostListSkeleton } from '@/widgets/post/post-list/ui/PostCardSkeleton';
 import { Post } from '@/entities/post/model/post.schema';
-import { useRemoveErroredPostListsOnLeave } from '@/entities/post/hooks/useRemoveErroredPostListsOnLeave';
+import { useRemoveErroredPostsOnLeave } from '@/entities/post/hooks/useRemoveErroredPostsOnLeave';
 
 import type { CardGridSpec } from '@/shared/hooks/useWindowGridVirtualizer';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
@@ -38,7 +38,7 @@ export function PostList({ renderPost, grid }: PostListProps) {
   const { needsLogin, handleSignIn } = usePostListLoginGate();
 
   // 에러 경계 밖에서 불러야 목록이 에러를 던진 채로 떠나도 정리가 돈다
-  useRemoveErroredPostListsOnLeave();
+  useRemoveErroredPostsOnLeave();
 
   // 로그아웃 상태에서 주소에 로그인 전용 범위 필터가 남아 있으면 목록을 요청하지 않고 로그인을 안내한다
   if (needsLogin) {
@@ -108,7 +108,7 @@ const PULL_INDICATOR_HEIGHT = 44;
 
 function PostListContent({ renderPost, grid }: PostListProps) {
   const {
-    postList,
+    posts,
     correctedSearch,
     likedFilterLimit,
     isFetchingNextPage,
@@ -130,7 +130,7 @@ function PostListContent({ renderPost, grid }: PostListProps) {
     </div>
   );
 
-  if (postList.length === 0) {
+  if (posts.length === 0) {
     return (
       <>
         {likedFilterNotice}
@@ -181,9 +181,9 @@ function PostListContent({ renderPost, grid }: PostListProps) {
 
       <div ref={containerRef} style={{ position: 'relative', height: virtualizer.getTotalSize() }}>
         {virtualizer.getVirtualItems().map((virtualRow) => {
-          const rowPostList = rows[virtualRow.index];
+          const rowPosts = rows[virtualRow.index];
 
-          if (!rowPostList) {
+          if (!rowPosts) {
             return null;
           }
 
@@ -204,7 +204,7 @@ function PostListContent({ renderPost, grid }: PostListProps) {
                 className={grid.className}
                 style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
               >
-                {rowPostList.map((post) => (
+                {rowPosts.map((post) => (
                   <Fragment key={post.id}>{renderPost(post, virtualRow.index)}</Fragment>
                 ))}
               </div>

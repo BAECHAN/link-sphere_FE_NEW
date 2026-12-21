@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList, mockPostDetail } from './mocks/post.mock';
+import { mockPosts, mockPostDetail } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
@@ -14,7 +14,7 @@ test.describe('모바일 — 상세 돌아가기 버튼 없음', () => {
   test.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
     await mockComments(page, []);
   });

@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { prefetchBookmarkFolderList } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
+import { prefetchBookmarkFolders } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import { useAuthGuard } from '@/entities/auth/hooks/useAuthGuard';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { useBackClosableOverlayOpen } from '@/shared/hooks/useBackClosableOverlay';
@@ -64,7 +64,7 @@ export function useBookmarkPostButton({
       return;
     }
 
-    prefetchBookmarkFolderList(queryClient);
+    prefetchBookmarkFolders(queryClient);
   };
 
   return { handleClick, handlePrefetch };

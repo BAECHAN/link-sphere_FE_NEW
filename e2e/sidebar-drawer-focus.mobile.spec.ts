@@ -4,8 +4,8 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
-import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
+import { mockPosts } from './mocks/post.mock';
+import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { TEXTS } from '@/shared/config/texts';
 
 // 닫힌 모바일 메뉴는 화면 밖으로 밀기만 해서 안 보이는 링크와 X가 키보드 이동·읽기 순서에 남았고,
@@ -92,7 +92,7 @@ test.describe('모바일 메뉴 — 숨김과 포커스', () => {
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await page.goto('/post');
     await expect(getHamburger(page)).toBeVisible();
   });
@@ -168,7 +168,7 @@ test.describe('모바일 메뉴 — 숨김과 포커스', () => {
   test('메뉴에서 등록으로 이동하면 URL 칸의 포커스를 뺏지 않는다', async ({ page }) => {
     // 같은 레이아웃(ProtectedLayout) 안에서 움직여야 햄버거가 다시 마운트되지 않아 되돌릴 곳이 남고, 코드를 이미
     // 받은 화면이라야 URL 칸의 autoFocus가 메뉴가 닫히는 커밋에 함께 일어난다 - 그래서 등록에서 북마크로 갔다 돌아온다.
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await mockBookmarkFolderPosts(page);
     await page.goto('/post/submit');
     await expect(page.getByLabel(/^URL/)).toBeFocused();

@@ -90,11 +90,11 @@ export function BookmarkFolderSelectDialog({
     isPending,
     isFolderListFailed,
     retryFolderList,
-    folderList,
+    folders,
     folderListRef,
     isKeyboardOpen,
     uncategorizedCount,
-    recentFolderList,
+    recentFolders,
     isUncategorizedSelected,
     pendingKey,
     isAnyPending,
@@ -201,7 +201,7 @@ export function BookmarkFolderSelectDialog({
                 <p role="status" className="sr-only">
                   {isSearching
                     ? TEXTS.ariaLabels.folderSearchResultCount(
-                        folderList.length + (isUncategorizedVisible ? 1 : 0)
+                        folders.length + (isUncategorizedVisible ? 1 : 0)
                       )
                     : ''}
                 </p>
@@ -274,12 +274,12 @@ export function BookmarkFolderSelectDialog({
                 )}
 
                 {/* 최근 저장한 폴더 — split menu 상단 구획. 아래 본 목록에서 빼지 않고 그대로 중복 표시한다 */}
-                {recentFolderList.length > 0 && (
+                {recentFolders.length > 0 && (
                   <>
                     <li className="px-4 pt-3 pb-1 text-group-label text-fg-neutral-muted border-t">
                       {TEXTS.bookmark.folder.recentSection}
                     </li>
-                    {recentFolderList.map((folder) => (
+                    {recentFolders.map((folder) => (
                       <FolderRow
                         key={`recent-${folder.id}`}
                         icon={renderFolderIcon(folder)}
@@ -295,14 +295,14 @@ export function BookmarkFolderSelectDialog({
 
                 {/* 내 폴더 — 위 "최근 저장한 폴더"와 겹치더라도 그대로 중복 표시한다.
                     헤더가 최근 구획과의 경계선 역할도 겸한다 */}
-                {folderList.length > 0 && !isSearching && (
+                {folders.length > 0 && !isSearching && (
                   <li className="px-4 pt-3 pb-1 text-group-label text-fg-neutral-muted border-t">
                     {TEXTS.bookmark.folder.myFolders}
                   </li>
                 )}
 
                 {/* 폴더 목록 — 소속된 모든 폴더에 ✓ 표시 (다중 폴더 소속 가능) */}
-                {folderList.map((folder) => (
+                {folders.map((folder) => (
                   <FolderRow
                     key={folder.id}
                     folderId={folder.id}

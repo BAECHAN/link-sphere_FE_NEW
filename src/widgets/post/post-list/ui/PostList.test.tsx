@@ -47,7 +47,7 @@ function renderTestPost() {
 }
 
 /** failingCategories에 든 카테고리 요청만 500으로 실패시키고, 나머지는 빈 목록을 돌려준다 */
-function mockPostList(failingCategories: Set<string>, requestedCategories: string[]) {
+function mockPosts(failingCategories: Set<string>, requestedCategories: string[]) {
   server.use(
     http.get(url(API_ENDPOINTS.post.base), ({ request }) => {
       const category = new URL(request.url).searchParams.get('category') ?? '';
@@ -109,7 +109,7 @@ beforeEach(() => {
 
 describe('PostList — 목록 조회 실패 후 복구', () => {
   it('실패한 뒤 검색 조건을 바꾸면 에러 문구가 사라지고 목록이 다시 그려진다', async () => {
-    mockPostList(new Set(['백엔드']), []);
+    mockPosts(new Set(['백엔드']), []);
     const user = userEvent.setup();
 
     renderFeed();
@@ -131,7 +131,7 @@ describe('PostList — 목록 조회 실패 후 복구', () => {
     const failingCategories = new Set(['백엔드']);
     const requestedCategories: string[] = [];
 
-    mockPostList(failingCategories, requestedCategories);
+    mockPosts(failingCategories, requestedCategories);
     const user = userEvent.setup();
 
     renderFeed();
@@ -203,7 +203,7 @@ describe('PostList — 목록 조회 실패 후 복구', () => {
 });
 
 /** 카테고리 요청만 delayMs 늦게 빈 목록으로 응답한다(첫 조회는 즉시) */
-function mockSlowCategoryList(delayMs: number) {
+function mockSlowCategoryPosts(delayMs: number) {
   server.use(
     http.get(url(API_ENDPOINTS.post.base), async ({ request }) => {
       if (new URL(request.url).searchParams.get('category')) {
@@ -258,7 +258,7 @@ function wait(ms: number) {
 
 describe('PostList — 조건을 바꾼 뒤 응답을 기다리는 동안', () => {
   it('응답이 0.5초 안에 오면 "결과를 불러오는 중" 표시를 띄우지 않는다', async () => {
-    mockSlowCategoryList(150);
+    mockSlowCategoryPosts(150);
     const user = userEvent.setup();
 
     renderFeedWithDataRouter();
@@ -272,7 +272,7 @@ describe('PostList — 조건을 바꾼 뒤 응답을 기다리는 동안', () =
   });
 
   it('응답이 늦으면 0.5초 뒤 이전 목록 위에 표시를 띄우고, 응답이 오면 걷는다', async () => {
-    mockSlowCategoryList(1500);
+    mockSlowCategoryPosts(1500);
     const user = userEvent.setup();
 
     renderFeedWithDataRouter();
@@ -295,7 +295,7 @@ describe('PostList — 조건을 바꾼 뒤 응답을 기다리는 동안', () =
 });
 
 /** 봇 숨기기(filter=excludeBots) 요청만 delayMs 늦게 빈 목록으로 응답한다(첫 조회는 즉시) */
-function mockSlowHideBotsList(delayMs: number) {
+function mockSlowHideBotsPosts(delayMs: number) {
   server.use(
     http.get(url(API_ENDPOINTS.post.base), async ({ request }) => {
       if (new URL(request.url).searchParams.get('filter')?.includes('excludeBots')) {
@@ -323,7 +323,7 @@ describe('PostList — 봇 글 숨기기를 바꾼 뒤 응답을 기다리는 �
   });
 
   it('응답이 0.5초 안에 오면 이전 목록을 숨기지 않고 "결과를 불러오는 중" 표시도 띄우지 않는다', async () => {
-    mockSlowHideBotsList(150);
+    mockSlowHideBotsPosts(150);
     const user = userEvent.setup();
 
     renderFeedWithDataRouter();
@@ -338,7 +338,7 @@ describe('PostList — 봇 글 숨기기를 바꾼 뒤 응답을 기다리는 �
   });
 
   it('응답이 늦으면 이전 목록을 보이는 채로 두고 0.5초 뒤 표시를 띄우며, 응답이 오면 걷는다', async () => {
-    mockSlowHideBotsList(1500);
+    mockSlowHideBotsPosts(1500);
     const user = userEvent.setup();
 
     renderFeedWithDataRouter();
@@ -431,7 +431,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
   });
 
   /** 목록 요청의 filter를 기록하고 빈 목록을 돌려준다 */
-  function mockRecordedPostList(requestedFilters: (string | null)[]) {
+  function mockRecordedPosts(requestedFilters: (string | null)[]) {
     server.use(
       http.get(url(API_ENDPOINTS.post.base), ({ request }) => {
         requestedFilters.push(new URL(request.url).searchParams.get('filter'));
@@ -463,7 +463,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
   it('목록 대신 로그인 안내를 띄우고 목록을 요청하지 않는다', async () => {
     const requestedFilters: (string | null)[] = [];
 
-    mockRecordedPostList(requestedFilters);
+    mockRecordedPosts(requestedFilters);
 
     renderList('/?filter=isMyPosts');
 
@@ -479,7 +479,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
   it('주소의 필터 값 앞뒤에 공백이 있어도 로그인 전용으로 본다', async () => {
     const requestedFilters: (string | null)[] = [];
 
-    mockRecordedPostList(requestedFilters);
+    mockRecordedPosts(requestedFilters);
 
     renderList(`/?filter=${encodeURIComponent(' isPrivate')}`);
 
@@ -490,7 +490,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
   });
 
   it('안내의 로그인 버튼을 누르면 로그인 창을 연다', async () => {
-    mockRecordedPostList([]);
+    mockRecordedPosts([]);
     const user = userEvent.setup();
 
     const { router } = renderList('/?filter=isMyPosts');
@@ -508,7 +508,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
   it('안내가 떠 있는 채 로그인하면 그 조건으로 목록을 요청해 그린다', async () => {
     const requestedFilters: (string | null)[] = [];
 
-    mockRecordedPostList(requestedFilters);
+    mockRecordedPosts(requestedFilters);
 
     renderList('/?filter=isMyPosts');
     await screen.findByRole('heading', { name: loginNotice.title });
@@ -525,7 +525,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
   it('로그인 상태면 안내 없이 그 조건으로 목록을 요청한다', async () => {
     const requestedFilters: (string | null)[] = [];
 
-    mockRecordedPostList(requestedFilters);
+    mockRecordedPosts(requestedFilters);
     useAuthStore.getState().setAuth('token');
 
     renderList('/?filter=isMyPosts');
@@ -538,7 +538,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
   it('로그인 전용이 아닌 조건만 있으면 로그아웃 상태에서도 목록을 그린다', async () => {
     const requestedFilters: (string | null)[] = [];
 
-    mockRecordedPostList(requestedFilters);
+    mockRecordedPosts(requestedFilters);
 
     renderList(`/?q=${encodeURIComponent('리액트')}`);
 

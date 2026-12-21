@@ -27,11 +27,11 @@ async function uploadCommentImages(images: File[] = [], existingCount = 0): Prom
 }
 
 export const commentApi = {
-  fetchCommentList: async (postId: string): Promise<Comment[]> => {
+  fetchComments: async (postId: string): Promise<Comment[]> => {
     return await specClient.get('/post/{postId}/comment', { path: { postId } });
   },
 
-  fetchMyCommentList: async (payload: PaginationRequest): Promise<MyCommentListResponse> => {
+  fetchMyComments: async (payload: PaginationRequest): Promise<MyCommentListResponse> => {
     const { cursor, size } = payload;
 
     return await specClient.get('/comment/my', { query: { size, ...(cursor && { cursor }) } });

@@ -3,7 +3,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockLoginSuccess } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostDetail, mockPostList } from './mocks/post.mock';
+import { mockPostDetail, mockPosts } from './mocks/post.mock';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
 import { ENDPOINTS } from './mocks/endpoints';
@@ -76,7 +76,7 @@ test.describe('로그인 만료', () => {
   test('공개 화면에서 보기만 하던 중 만료되면 그 자리에 두고, 닫을 때까지 남는 안내의 버튼으로 다시 로그인한다', async ({
     page,
   }) => {
-    await mockPostList(page);
+    await mockPosts(page);
     // 첫 계정 조회만 액세스 토큰 만료로 돌아온다 - 다시 로그인한 뒤 조회는 성공한다
     let accountCalls = 0;
 
@@ -262,7 +262,7 @@ test.describe('앱을 열 때 로그인 만료', () => {
     await mockLoginSuccess(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   test('공개 화면이면 닫을 때까지 남는 안내를 띄우고, 그 버튼은 기본 로그인 창을 연다', async ({

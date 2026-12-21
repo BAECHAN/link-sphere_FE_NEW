@@ -5,9 +5,9 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList, mockPostDetail } from './mocks/post.mock';
+import { mockPosts, mockPostDetail } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
-import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { TEXTS } from '@/shared/config/texts';
@@ -36,9 +36,9 @@ test.describe('창을 닫은 뒤의 초점 — 로그인 상태', () => {
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await mockComments(page, [{ ...mockComment, content: `comment ${IMAGES.join(' ')}` }]);
     await page.route('https://example.com/*.png', (route) =>
       route.fulfill({

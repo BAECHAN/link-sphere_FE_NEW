@@ -4,7 +4,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
+import { mockPosts } from './mocks/post.mock';
 import { mockImageUpload, uploadedUrl } from './mocks/upload.mock';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
@@ -119,7 +119,7 @@ test('거절된 사진이 있으면 몇 번째인지 알리고 등록하지 않�
 
 // 멈추지 않으면 다음 확인 요청이 토큰 없이 나가 401을 받고 로그인 페이지로 이동한다(client.ts)
 test('올리는 중에 로그아웃하면 올리기를 멈추고 로그인 페이지로 보내지 않는다', async ({ page }) => {
-  await mockPostList(page);
+  await mockPosts(page);
   await mockImageUpload(page);
   await openPost(page);
   const checks: ('로그인' | '로그아웃')[] = [];

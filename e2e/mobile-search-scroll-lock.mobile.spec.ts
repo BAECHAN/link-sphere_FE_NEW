@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
+import { mockPosts } from './mocks/post.mock';
 import { TEXTS } from '@/shared/config/texts';
 
 // RecentSearchPanel은 fixed + overflow-y-auto로 배경(main)을 덮는데, overscroll-behavior
@@ -12,7 +12,7 @@ test.describe('모바일 — 검색 오버레이가 열린 동안 배경 스크�
   test.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   test('검색을 열면 배경 스크롤이 잠기고, 닫으면 풀린다', async ({ page }) => {

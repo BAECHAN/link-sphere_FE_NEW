@@ -23,7 +23,7 @@ interface CommentListProps {
 
 function CommentListContent({ postId, postAuthorId, commentCount }: CommentListProps) {
   const {
-    commentList: sorted,
+    comments: sorted,
     isEmpty,
     totalCount,
     headingCount,
@@ -58,7 +58,7 @@ function CommentListContent({ postId, postAuthorId, commentCount }: CommentListP
   // 것이라 다시 끌어오지 않는다. 같은 이유로 StrictMode의 effect 재실행도 건너뛰므로, 강조
   // 해제 타이머는 cleanup에서 취소하지 않는다(취소하면 강조가 남는다).
   //
-  // hover가 심어 둔 빈 목록(seedEmptyCommentList)으로 먼저 그려지면 그 댓글이 아직 없어 찾지 못한다.
+  // hover가 심어 둔 빈 목록(seedEmptyComments)으로 먼저 그려지면 그 댓글이 아직 없어 찾지 못한다.
   // 다시 받아 댓글이 도착할 때 다시 찾도록 totalCount를 의존성에 둔다(알림으로 들어온 경우). 찾은
   // 뒤에는 위 scrolledEntryKeyRef가 걸러 댓글 수가 바뀌어도 다시 끌어오지 않는다.
   const scrolledEntryKeyRef = useRef<string | null>(null);

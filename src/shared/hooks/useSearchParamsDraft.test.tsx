@@ -9,7 +9,7 @@ import {
 } from '@/shared/hooks/useSearchParamsDraft';
 
 // 실제 앱의 "필터 변경 → 쿼리 키 변경 → suspend"(RouterProvider.tsx의 v7_startTransition +
-// useSuspenseFetchPostListQuery)를 결정적으로 재현한다. 새 검색 문자열마다 별도 게이트를
+// useSuspenseFetchPostsQuery)를 결정적으로 재현한다. 새 검색 문자열마다 별도 게이트를
 // 만들고, resolve()를 부르기 전까지 그 렌더를 suspend시켜 "정지 구간"을 손으로 만든다.
 interface Gate {
   promise: Promise<void>;

@@ -668,7 +668,7 @@ nav 안(뷰포트 상단 인근)에 있어 `nearest`가 찾는 가장 가까운 
   - 그래서 에러 경계를 풀 때 실패한 목록 쿼리를 캐시에서 지운다(`postRemoveQueries.erroredLists`).
   - 2026-11-03 후속(#491 6번): 처음엔 `status === 'error'`인 목록을 전부 지워, 1쪽을 받고 다음 쪽만 실패한
     목록까지 지웠다. 그 조건으로 돌아가면 1쪽부터 다시 받는다. 지금은 데이터가 없고 보는 화면이 없는 실패만
-    지운다(`isUnusedFailedQuery`). 같은 함수를 피드를 떠날 때도 부른다(`useRemoveErroredPostListsOnLeave`,
+    지운다(`isUnusedFailedQuery`). 같은 함수를 피드를 떠날 때도 부른다(`useRemoveErroredPostsOnLeave`,
     [`POST.md`](./POST.md) "조회에 실패한 화면에 다시 들어오기").
 - **로딩 중 뒤로가기를 하면 칩만 켜진 채 남았다.**
   - 원인: 뒤로가기는 돌아간 항목의 `location.key`를 되돌려주므로, 커밋 전에 원래 항목으로 돌아가면
@@ -803,7 +803,7 @@ LCP 전체 측정과 다른 개선 후보는 [`PERFORMANCE.md`](./PERFORMANCE.md
   첫 페이지를 `usePrefetchInfiniteQuery`로 요청한다. 설치본 @tanstack/react-query 5.90.16에서 이 훅은 그 키의 상태가
   없을 때만 요청한다(`usePrefetchInfiniteQuery.js:4-7`). 청크 안의 `useSuspenseInfiniteQuery`는 진행 중인 요청의
   promise를 그대로 받아(`query-core/build/modern/query.js:166-175`) 다시 요청하지 않는다.
-  - 키를 맞추는 방법: 두 쪽이 같은 옵션 묶음(`post.queries.ts`의 `postListInfiniteOptions`)과 같은 조건 계산
+  - 키를 맞추는 방법: 두 쪽이 같은 옵션 묶음(`post.queries.ts`의 `postsInfiniteOptions`)과 같은 조건 계산
     ([`post-list-payload.ts`](../src/widgets/post/post-list/utils/post-list-payload.ts)의 `toPostListPayload`)을 쓴다.
     조건 계산을 `usePostList.ts`에서 떼어 낸 건 라우트가 그 파일을 import하면 가상화 코드까지 첫 로딩 청크로
     끌려오기 때문이다.

@@ -3,9 +3,9 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostDetail, mockPostList } from './mocks/post.mock';
+import { mockPostDetail, mockPosts } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
-import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import { TEXTS } from '@/shared/config/texts';
@@ -17,7 +17,7 @@ test.describe('로그아웃', () => {
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   test('비보호 페이지(/post)에서 로그아웃하면 URL은 그대로다', async ({ page }) => {
@@ -38,7 +38,7 @@ test.describe('로그아웃', () => {
   test('보호 페이지(/bookmark)에서 로그아웃하면 /post로 이동한다', async ({ page }) => {
     // isProtectedPath(route-paths.ts:28-35)가 /bookmark 접두사를 보호 경로로 판별해
     // AuthUtil.clearAll이 /post로 replace 이동시킨다(auth.util.ts:99-103).
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await mockBookmarkFolderPosts(page);
 
     await page.goto('/bookmark');
@@ -81,7 +81,7 @@ test.describe('쓰는 중에 로그아웃', () => {
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   async function clickLogout(page: Page) {

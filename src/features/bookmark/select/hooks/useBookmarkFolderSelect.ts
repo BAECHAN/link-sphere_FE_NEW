@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useBookmarkFolderListQuery } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
+import { useBookmarkFoldersQuery } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import { useRecentBookmarkFolders } from '@/entities/bookmark/folder/hooks/useRecentBookmarkFolders';
 import { useFolderNameSearch } from '@/entities/bookmark/folder/hooks/useFolderNameSearch';
 import { useScrollToCreatedFolder } from '@/entities/bookmark/folder/hooks/useScrollToCreatedFolder';
@@ -37,35 +37,35 @@ export function useBookmarkFolderSelect({
 }: UseBookmarkFolderSelectParams) {
   // 기다리는 화면은 isLoading이 아니라 isPending(데이터 없음)으로 판단한다 - 오프라인이라 요청이 멈추면(fetchStatus
   // paused) isLoading이 거짓이라 빈 목록처럼 '미분류 0'이 떴다. 다시 연결되면 저절로 받는다
-  const { data, isPending, isError, isFetching, refetch } = useBookmarkFolderListQuery({
+  const { data, isPending, isError, isFetching, refetch } = useBookmarkFoldersQuery({
     enabled: open,
   });
   // 목록을 한 번도 받지 못하고 실패했다 - 폴더 자리에 안내와 다시 시도를 둔다. 받아 둔 목록이 있으면 다시 받기가
   // 실패해도 그 목록을 그대로 보인다(실패 토스트는 전역 핸들러가 띄운다)
   const isFolderListFailed = isError && data === undefined;
   // 잘못 라우팅된 응답(HTML 등) 방어 — 배열이 아니면 빈 목록으로 처리해 화면 전체 크래시 방지
-  const folderList = Array.isArray(data?.folders) ? data.folders : [];
+  const folders = Array.isArray(data?.folders) ? data.folders : [];
   const uncategorizedCount = data?.uncategorizedCount ?? 0;
   // "내 폴더" — 고정한 폴더를 맨 위로 올린다. 스냅샷 없이 매번 계산한다 — 이 모달 안에는 고정을 바꾸는 조작이
   // 없어 열려 있는 동안 순서가 바뀌는 건 다른 기기에서 고정한 드문 경우뿐이다
-  const orderedFolderList = BookmarkFolderUtil.orderPinnedFirst(folderList);
+  const orderedFolders = BookmarkFolderUtil.orderPinnedFirst(folders);
   // 상단 "최근 저장한 폴더" 구획 — 열 때마다(open) 새로 스냅샷, 열려있는 동안은 고정
-  const { recentFolderList } = useRecentBookmarkFolders(folderList, isFetching, open);
+  const { recentFolders } = useRecentBookmarkFolders(folders, isFetching, open);
   // 폴더 이름 검색 — 검색 중에는 최근 구획과 "내 폴더" 제목을 없애고 맞는 폴더만 한 번씩 보인다. 미분류도 이름이
   // 맞을 때만 보인다(2026-12-07 사용자 선택, docs/BOOKMARK.md §5 "폴더 이름 검색")
-  const folderSearch = useFolderNameSearch(orderedFolderList);
+  const folderSearch = useFolderNameSearch(orderedFolders);
   const isUncategorizedVisible =
     !folderSearch.isSearching ||
     BookmarkFolderUtil.matchesName(TEXTS.bookmark.folder.uncategorized, folderSearch.query);
-  const visibleFolderList = folderSearch.filteredFolderList ?? [];
+  const visibleFolders = folderSearch.filteredFolders ?? [];
   const hasNoSearchResult =
-    folderSearch.isSearching && visibleFolderList.length === 0 && !isUncategorizedVisible;
+    folderSearch.isSearching && visibleFolders.length === 0 && !isUncategorizedVisible;
   const isKeyboardOpen = useScreenKeyboardOpen(open);
   const folderListRef = useRef<HTMLUListElement>(null);
   // 화면 키보드가 내려가면 시트와 목록 높이가 바뀌므로 그 뒤에 따라간다
   const scrollToCreatedFolder = useScrollToCreatedFolder(
     folderListRef,
-    visibleFolderList.map((folder) => folder.id),
+    visibleFolders.map((folder) => folder.id),
     { paused: isKeyboardOpen }
   );
 
@@ -153,11 +153,11 @@ export function useBookmarkFolderSelect({
     isPending,
     isFolderListFailed,
     retryFolderList,
-    folderList: visibleFolderList,
+    folders: visibleFolders,
     folderListRef,
     isKeyboardOpen,
     uncategorizedCount,
-    recentFolderList: folderSearch.isSearching ? [] : recentFolderList,
+    recentFolders: folderSearch.isSearching ? [] : recentFolders,
     searchQuery: folderSearch.query,
     setSearchQuery: folderSearch.setQuery,
     clearSearch: folderSearch.clear,

@@ -8,7 +8,7 @@ import {
   BookmarkFolderKey,
   BookmarkFolderSort,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
-import { useBookmarkFolderListQuery } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
+import { useBookmarkFoldersQuery } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import type { PostCreateLocationState } from '@/features/post/create/hooks/useCreatePost';
 
 export const VALID_SORTS: BookmarkFolderSort[] = ['latest', 'oldest', 'title', 'viewed'];
@@ -43,15 +43,15 @@ export function useBookmarkPage() {
   const sort = parseSort(searchParams.get('sort'));
   const search = searchParams.get('q') ?? '';
 
-  const { data: folderData } = useBookmarkFolderListQuery();
-  const folderList = folderData?.folders;
+  const { data: folderData } = useBookmarkFoldersQuery();
+  const folders = folderData?.folders;
 
   // 모바일: folder 쿼리 없으면 폴더 목록 모드 / 데스크탑: 항상 'all' 디폴트
   const isMobileListMode = isMobile && !folderKey;
   const activeFolderKey: BookmarkFolderKey = folderKey ?? 'all';
 
   // 제목 옆 연필로 이름을 바꿀 폴더 — 전체·미분류·아직 못 불러온 폴더면 없다
-  const currentFolder = folderList?.find((f) => f.id === activeFolderKey);
+  const currentFolder = folders?.find((f) => f.id === activeFolderKey);
 
   const currentFolderName =
     activeFolderKey === 'all'
@@ -109,7 +109,7 @@ export function useBookmarkPage() {
   // 삭제됐거나 존재하지 않는 폴더 UUID가 URL에 남으면 → 전체로 리다이렉트 (404 FOLDER_NOT_FOUND 방지)
   useEffect(
     function redirectWhenFolderMissing() {
-      if (!folderList) {
+      if (!folders) {
         return;
       }
 
@@ -117,7 +117,7 @@ export function useBookmarkPage() {
         return;
       }
 
-      if (folderList.some((f) => f.id === folderKey)) {
+      if (folders.some((f) => f.id === folderKey)) {
         return;
       }
 
@@ -128,7 +128,7 @@ export function useBookmarkPage() {
         { replace: true }
       );
     },
-    [folderList, folderKey, updateSearchParams]
+    [folders, folderKey, updateSearchParams]
   );
 
   return {

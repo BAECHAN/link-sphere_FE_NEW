@@ -41,7 +41,7 @@ export const postApi = {
    * @param payload - 페이지네이션 정보 + 검색 필터
    * @returns PostListResponse
    */
-  fetchPostList: async (payload: PostListRequest): Promise<PostListResponse> => {
+  fetchPosts: async (payload: PostListRequest): Promise<PostListResponse> => {
     const { cursor, size, search, category, filter, nickname } = payload;
 
     if (!cursor) {

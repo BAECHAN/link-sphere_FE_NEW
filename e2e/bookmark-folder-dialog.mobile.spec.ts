@@ -3,9 +3,9 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList, mockPostDetail, mockPostListPaged } from './mocks/post.mock';
+import { mockPosts, mockPostDetail, mockPostsPaged } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
-import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
@@ -19,14 +19,14 @@ test.describe('모바일(터치) — 북마크 폴더 창과 뒤로가기', () =
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
   });
 
   test('상세 화면에서 창을 연 채 뒤로가기를 누르면 창만 닫히고, 한 번 더 누르면 목록으로 간다', async ({
     page,
   }) => {
     // 2026-11-10 Android에서 보고된 장면 - 뒤로가기 한 번에 창을 건너뛰고 목록으로 갔다
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
     await mockComments(page, []);
     await page.goto('/post');
@@ -52,7 +52,7 @@ test.describe('모바일(터치) — 북마크 폴더 창과 뒤로가기', () =
   }) => {
     // 행 키가 `${열 수}:${첫 카드 id}`라(useWindowGridVirtualizer.ts) 열 수가 바뀌면 카드가 다시 마운트된다.
     // 열림이 카드 안이 아니라 히스토리 칸에 있고 창은 RootLayout의 호스트가 그려서 유지된다
-    await mockPostListPaged(page, { total: 6 });
+    await mockPostsPaged(page, { total: 6 });
     await page.goto('/post');
     const grid = page.locator('[style*="grid-template-columns"]').first();
 
@@ -73,7 +73,7 @@ test.describe('모바일(터치) — 북마크 폴더 창과 뒤로가기', () =
   });
 
   test('새 폴더 입력 중 ESC는 입력만 접고, 한 번 더 누르면 창이 닫힌다', async ({ page }) => {
-    await mockPostList(page);
+    await mockPosts(page);
     await page.goto('/post');
 
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).first().click();
@@ -100,7 +100,7 @@ test.describe('모바일(터치) — 북마크 폴더 창과 뒤로가기', () =
   test('새 폴더 이름을 쓰다 뒤로가기를 누르면 창이 닫히고 페이지는 그대로다', async ({ page }) => {
     // 입력만 접던 동작은 CloseWatcher 위에서만 됐다 - 히스토리 칸으로 다시 만들면 칸이 겹쳐 쌓여 없앴다
     // (docs/BACK-NAVIGATION.md). 데스크톱·iOS가 원래 이렇게 동작했다
-    await mockPostList(page);
+    await mockPosts(page);
     await page.goto('/post');
 
     await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkSave }).first().click();

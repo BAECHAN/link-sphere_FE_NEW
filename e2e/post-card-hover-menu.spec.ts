@@ -3,7 +3,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
+import { mockPosts } from './mocks/post.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 
@@ -18,7 +18,7 @@ test.describe('PostCard hover 유지 — 드롭다운이 열려 있는 동안', 
     // isOwner(⋮ 메뉴 렌더)에 필수.
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   test('⋮ 메뉴를 열고 커서를 메뉴 항목으로 옮겨도 카드가 들린 채로 유지된다', async ({ page }) => {

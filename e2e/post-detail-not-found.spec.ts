@@ -4,7 +4,7 @@ import { mockLoginSuccess } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockComments } from './mocks/comment.mock';
-import { mockPostList, mockRecordPostView } from './mocks/post.mock';
+import { mockPosts, mockRecordPostView } from './mocks/post.mock';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockLoginResponse } from '@/mocks/fixtures/auth.fixtures';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
@@ -36,7 +36,7 @@ test.describe('게시글 상세 404', () => {
   test.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetailNotFound(page);
   });
 

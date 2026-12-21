@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react';
-import { useBookmarkFolderPostListInfiniteQuery } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
+import { useBookmarkFolderPostsInfiniteQuery } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import {
   BookmarkFolderKey,
   BookmarkFolderSort,
@@ -37,15 +37,15 @@ export const useBookmarkPostList = (
     failureReason,
     isPending,
     isError,
-  } = useBookmarkFolderPostListInfiniteQuery(folderKey, sort, search);
+  } = useBookmarkFolderPostsInfiniteQuery(folderKey, sort, search);
 
-  const postList = data?.postList ?? [];
+  const posts = data?.posts ?? [];
   const correctedSearch = data?.correctedSearch;
 
   const { containerRef, virtualizer, rows, columnCount, remeasureScrollMargin } =
     useWindowGridVirtualizer({
       listId: `bookmark-${folderKey}`,
-      items: postList,
+      items: posts,
       getItemId: getPostId,
       minColumnWidth: grid.minColumnWidth,
       maxColumns: grid.maxColumns,
@@ -81,7 +81,7 @@ export const useBookmarkPostList = (
   };
 
   return {
-    postList,
+    posts,
     correctedSearch,
     // isLoading이 아니라 isPending - 오프라인이면 첫 조회가 멈춰(fetchStatus paused) isLoading은 false라 빈 목록으로 보였다
     isPending,

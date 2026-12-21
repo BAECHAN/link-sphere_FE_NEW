@@ -21,11 +21,11 @@ import type {
   BookmarkFolderListResponse,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import {
-  prefetchBookmarkFolderList,
-  prefetchBookmarkFolderPostList,
+  prefetchBookmarkFolders,
+  prefetchBookmarkFolderPosts,
   useAddBookmarkFolderMutation,
-  useBookmarkFolderListQuery,
-  useBookmarkFolderPostListInfiniteQuery,
+  useBookmarkFoldersQuery,
+  useBookmarkFolderPostsInfiniteQuery,
   useClearBookmarkFoldersMutation,
   useCreateBookmarkFolderMutation,
   useDeleteBookmarkFolderMutation,
@@ -679,7 +679,7 @@ describe('북마크 hover 미리 받기', () => {
 
   it('폴더 목록 미리 받기가 hover마다 실패해도 토스트를 띄우지 않고, 실패한 쿼리를 지운다', async () => {
     failWith500(FOLDER_LIST_PATH);
-    const hover = () => hoverAndSettle(() => prefetchBookmarkFolderList(queryClient));
+    const hover = () => hoverAndSettle(() => prefetchBookmarkFolders(queryClient));
 
     await hover();
     await hover();
@@ -695,7 +695,7 @@ describe('북마크 hover 미리 받기', () => {
   function renderFolderDialogObserver() {
     return renderHook(
       ({ open }) => {
-        const { isLoading, isFetching } = useBookmarkFolderListQuery({ enabled: open });
+        const { isLoading, isFetching } = useBookmarkFoldersQuery({ enabled: open });
 
         return { isLoading, isFetching };
       },
@@ -706,7 +706,7 @@ describe('북마크 hover 미리 받기', () => {
   it('닫힌 창이 목록을 지켜보는 동안 hover 미리 받기가 실패해도 토스트를 띄우지 않는다', async () => {
     failWith500(FOLDER_LIST_PATH);
     renderFolderDialogObserver();
-    const hover = () => hoverAndSettle(() => prefetchBookmarkFolderList(queryClient));
+    const hover = () => hoverAndSettle(() => prefetchBookmarkFolders(queryClient));
 
     await hover();
     await hover();
@@ -738,8 +738,8 @@ describe('북마크 hover 미리 받기', () => {
     failWith500(FOLDER_LIST_PATH, { delayMs: 50 });
     const { result } = renderHook(
       () => {
-        const openDialog = useBookmarkFolderListQuery({ enabled: true });
-        const closedDialog = useBookmarkFolderListQuery({ enabled: false });
+        const openDialog = useBookmarkFoldersQuery({ enabled: true });
+        const closedDialog = useBookmarkFoldersQuery({ enabled: false });
 
         return { isError: openDialog.isError, isFetching: closedDialog.isFetching };
       },
@@ -754,8 +754,8 @@ describe('북마크 hover 미리 받기', () => {
   it('폴더 목록을 미리 받는 중에 창이 열린 뒤 실패하면 창이 처리한다(토스트 1회)', async () => {
     failWith500(FOLDER_LIST_PATH, { delayMs: 100 });
 
-    prefetchBookmarkFolderList(queryClient);
-    const { result } = renderHook(() => useBookmarkFolderListQuery(), { wrapper: Wrapper });
+    prefetchBookmarkFolders(queryClient);
+    const { result } = renderHook(() => useBookmarkFoldersQuery(), { wrapper: Wrapper });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(errorToasts).toHaveLength(1);
@@ -765,7 +765,7 @@ describe('북마크 hover 미리 받기', () => {
   it('폴더 글 미리 받기가 hover마다 실패해도 토스트를 띄우지 않고, 실패한 쿼리를 지운다', async () => {
     failWith500(FOLDER_POSTS_PATH);
     const hover = () =>
-      hoverAndSettle(() => prefetchBookmarkFolderPostList(queryClient, FOLDER_A, 'latest'));
+      hoverAndSettle(() => prefetchBookmarkFolderPosts(queryClient, FOLDER_A, 'latest'));
 
     await hover();
     await hover();
@@ -777,13 +777,10 @@ describe('북마크 hover 미리 받기', () => {
   it('폴더 글을 미리 받는 중에 목록이 열린 뒤 실패하면 목록이 처리한다(토스트 1회)', async () => {
     failWith500(FOLDER_POSTS_PATH, { delayMs: 100 });
 
-    prefetchBookmarkFolderPostList(queryClient, FOLDER_A, 'latest');
-    const { result } = renderHook(
-      () => useBookmarkFolderPostListInfiniteQuery(FOLDER_A, 'latest'),
-      {
-        wrapper: Wrapper,
-      }
-    );
+    prefetchBookmarkFolderPosts(queryClient, FOLDER_A, 'latest');
+    const { result } = renderHook(() => useBookmarkFolderPostsInfiniteQuery(FOLDER_A, 'latest'), {
+      wrapper: Wrapper,
+    });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(errorToasts).toHaveLength(1);
@@ -827,27 +824,24 @@ describe('북마크 hover 미리 받기', () => {
     it('hover로 받은 첫 쪽을 목록이 같은 키로 읽고, 다음 쪽은 그 응답의 nextCursor로 받는다', async () => {
       const { requests } = mockFolderPostPages();
 
-      await hoverAndSettle(() => prefetchBookmarkFolderPostList(queryClient, FOLDER_A, 'latest'));
+      await hoverAndSettle(() => prefetchBookmarkFolderPosts(queryClient, FOLDER_A, 'latest'));
 
       expect(requests).toEqual([{ cursor: null, page: null }]);
       expect(queryClient.getQueryData(bookmarkFolderKeys.posts(FOLDER_A, 'latest'))).toMatchObject({
         pageParams: [null],
       });
 
-      const { result } = renderHook(
-        () => useBookmarkFolderPostListInfiniteQuery(FOLDER_A, 'latest'),
-        {
-          wrapper: Wrapper,
-        }
-      );
+      const { result } = renderHook(() => useBookmarkFolderPostsInfiniteQuery(FOLDER_A, 'latest'), {
+        wrapper: Wrapper,
+      });
 
       await waitFor(() => expect(result.current.hasNextPage).toBe(true));
-      expect(result.current.data?.postList.map((post) => post.id)).toEqual(['post-1']);
+      expect(result.current.data?.posts.map((post) => post.id)).toEqual(['post-1']);
 
       await act(() => result.current.fetchNextPage());
 
       await waitFor(() =>
-        expect(result.current.data?.postList.map((post) => post.id)).toEqual(['post-1', 'post-2'])
+        expect(result.current.data?.posts.map((post) => post.id)).toEqual(['post-1', 'post-2'])
       );
       expect(result.current.hasNextPage).toBe(false);
       expect(requests.at(-1)).toEqual({ cursor: 'cursor-1', page: null });
@@ -856,12 +850,9 @@ describe('북마크 hover 미리 받기', () => {
     // 설치본 infiniteQueryBehavior.js:64-72(query-core 5.90.16) - 재조회는 첫 쪽만 옛 값을 쓰고 뒤쪽은 다시 계산한다
     it('무효화로 재조회하면 다음 쪽은 다시 받은 첫 쪽의 nextCursor로 받는다', async () => {
       const { requests, changeFirstPageCursor } = mockFolderPostPages();
-      const { result } = renderHook(
-        () => useBookmarkFolderPostListInfiniteQuery(FOLDER_A, 'latest'),
-        {
-          wrapper: Wrapper,
-        }
-      );
+      const { result } = renderHook(() => useBookmarkFolderPostsInfiniteQuery(FOLDER_A, 'latest'), {
+        wrapper: Wrapper,
+      });
 
       await waitFor(() => expect(result.current.hasNextPage).toBe(true));
       await act(() => result.current.fetchNextPage());

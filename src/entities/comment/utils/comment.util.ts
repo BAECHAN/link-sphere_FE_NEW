@@ -36,8 +36,8 @@ export class CommentUtil {
    * 목록(답글 포함)에 크롤링이 아직 안 끝난 링크 카드가 있는가. 표시가 true일 때만 센다 - BE가 표시를 싣기 전에 받아 둔
    * 캐시에는 필드가 없다.
    */
-  static hasPendingLinkPreview(commentList: Comment[]): boolean {
-    return commentList.some(
+  static hasPendingLinkPreview(comments: Comment[]): boolean {
+    return comments.some(
       (comment) =>
         comment.linkMetadata?.isPending === true ||
         CommentUtil.hasPendingLinkPreview(comment.replies)
@@ -45,8 +45,8 @@ export class CommentUtil {
   }
 
   /** 목록(답글 포함)에 서버 응답을 기다리는 임시 댓글(comment.queries.ts의 buildOptimisticComment)이 있는가 */
-  static hasOptimisticComment(commentList: Comment[]): boolean {
-    return commentList.some(
+  static hasOptimisticComment(comments: Comment[]): boolean {
+    return comments.some(
       (comment) =>
         comment.id.startsWith('temp-') || CommentUtil.hasOptimisticComment(comment.replies)
     );

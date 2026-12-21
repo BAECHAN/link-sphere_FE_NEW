@@ -18,7 +18,7 @@ test.describe('북마크 폴더 삭제', () => {
     await installCatchAll(page);
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
-    // /bookmark는 mockCategoryOptions/mockPostList를 부르지 않는다(Post 페이지 전용).
+    // /bookmark는 mockCategoryOptions/mockPosts를 부르지 않는다(Post 페이지 전용).
     await mockBookmarkFolderPosts(page);
 
     let deleted = false;

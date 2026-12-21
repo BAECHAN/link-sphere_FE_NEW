@@ -4,8 +4,8 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
-import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
+import { mockPosts } from './mocks/post.mock';
+import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { ENDPOINTS } from './mocks/endpoints';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
@@ -104,7 +104,7 @@ for (const {
       await mockAuthRefresh(page);
       await mockAccountQuery(page);
       await mockCategoryOptions(page);
-      await mockPostList(page);
+      await mockPosts(page);
       await page.route(
         (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
         (route) => route.fulfill({ json: wrapResponse(folderList) })
@@ -190,8 +190,8 @@ test.describe('북마크 폴더 창 높이 — 세로, 폴더가 하나일 때',
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
-    await mockBookmarkFolderList(page);
+    await mockPosts(page);
+    await mockBookmarkFolders(page);
   });
 
   test('카드 북마크 버튼의 창이 상한 높이로 뜨고, 새 폴더 입력을 열어도 높이가 그대로다', async ({

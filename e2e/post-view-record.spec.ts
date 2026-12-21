@@ -5,7 +5,7 @@ import { mockAccountQuery } from './mocks/account.mock';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockComments } from './mocks/comment.mock';
-import { mockPostList, mockRecordPostView } from './mocks/post.mock';
+import { mockPosts, mockRecordPostView } from './mocks/post.mock';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 
@@ -43,7 +43,7 @@ async function setupRoutes(
   await mockAuthRefresh(page);
   await mockAccountQuery(page);
   await mockCategoryOptions(page);
-  await mockPostList(page);
+  await mockPosts(page);
   await page.route(
     (url) => /^\/api\/post\/[^/]+$/.test(url.pathname),
     (route) =>

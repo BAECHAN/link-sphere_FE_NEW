@@ -4,7 +4,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostListWithCommentCount } from './mocks/post.mock';
+import { mockPostsWithCommentCount } from './mocks/post.mock';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
@@ -16,7 +16,7 @@ import { TEXTS } from '@/shared/config/texts';
 // 요청을 없앤 것이다. 카드의 댓글 아이콘은 hover·focus만으로 게시글과 댓글을 미리 받는다. 제목
 // 링크는 카드 전체를 덮어 지나가기만 해도 발동하므로 게시글은 바로 받고, 댓글은 카드에 머물렀을 때만 받는다
 // (usePostCard.ts COMMENTS_PREFETCH_HOVER_DELAY_MS). 댓글이 0개인 글은 hover 때 요청하지 않고 빈 목록을 심어,
-// 상세가 응답을 기다리지 않고 그린 뒤 한 번 다시 받는다(seedEmptyCommentList).
+// 상세가 응답을 기다리지 않고 그린 뒤 한 번 다시 받는다(seedEmptyComments).
 const POST_DETAIL_DELAY_MS = 1000;
 
 interface RequestLog {
@@ -56,7 +56,7 @@ test.describe('상세 댓글 요청 시점', () => {
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockPostListWithCommentCount(page, 1);
+    await mockPostsWithCommentCount(page, 1);
     await mockDetailAndComments(page, log);
   });
 
@@ -129,7 +129,7 @@ test.describe('상세 댓글 요청 시점', () => {
   test.describe('댓글이 0개인 글', () => {
     test.beforeEach(async ({ page }) => {
       // 나중에 등록한 목이 먼저 쓰여 바깥 describe의 값을 덮는다
-      await mockPostListWithCommentCount(page, 0);
+      await mockPostsWithCommentCount(page, 0);
     });
 
     test('제목에 머물러도, 댓글 아이콘에 올려도 댓글을 요청하지 않는다', async ({ page }) => {

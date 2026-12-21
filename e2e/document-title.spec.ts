@@ -3,9 +3,9 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostDetail, mockPostList, mockRecordPostView } from './mocks/post.mock';
+import { mockPostDetail, mockPosts, mockRecordPostView } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
-import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 
@@ -19,11 +19,11 @@ test('화면을 오갈 때마다 브라우저 탭 제목이 그 화면의 이름
   await mockAuthRefresh(page);
   await mockAccountQuery(page);
   await mockCategoryOptions(page);
-  await mockPostList(page);
+  await mockPosts(page);
   await mockPostDetail(page);
   await mockRecordPostView(page);
   await mockComments(page, []);
-  await mockBookmarkFolderList(page);
+  await mockBookmarkFolders(page);
   await mockBookmarkFolderPosts(page);
 
   await page.goto('/post');

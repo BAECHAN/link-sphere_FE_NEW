@@ -13,7 +13,7 @@ import {
 
 export const bookmarkFolderApi = {
   /** 내 폴더 목록 (bookmarkCount 포함, sortOrder ASC) + 미분류 개수 */
-  fetchBookmarkFolderList: async (): Promise<BookmarkFolderListResponse> => {
+  fetchBookmarkFolders: async (): Promise<BookmarkFolderListResponse> => {
     return await specClient.get('/bookmark/folders');
   },
 
@@ -49,7 +49,7 @@ export const bookmarkFolderApi = {
   },
 
   /** 폴더별 게시글 조회 — folderKey: 'all' | 'uncategorized' | UUID */
-  fetchBookmarkFolderPostList: async (
+  fetchBookmarkFolderPosts: async (
     folderKey: BookmarkFolderKey,
     payload: PostListRequest & { sort?: BookmarkFolderSort; search?: string }
   ): Promise<PostListResponse> => {

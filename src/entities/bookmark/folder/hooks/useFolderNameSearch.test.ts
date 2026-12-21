@@ -35,7 +35,7 @@ describe('useFolderNameSearch', () => {
     rerender({ folders: makeFolders(2) });
 
     expect(result.current.showSearch).toBe(true);
-    expect(result.current.filteredFolderList?.map((f) => f.id)).toEqual(['f1']);
+    expect(result.current.filteredFolders?.map((f) => f.id)).toEqual(['f1']);
 
     act(() => result.current.clear());
 
@@ -50,6 +50,6 @@ describe('useFolderNameSearch', () => {
     act(() => result.current.setQuery('  '));
 
     expect(result.current.isSearching).toBe(false);
-    expect(result.current.filteredFolderList).toBe(folders);
+    expect(result.current.filteredFolders).toBe(folders);
   });
 });

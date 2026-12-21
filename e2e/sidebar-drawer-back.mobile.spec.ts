@@ -4,8 +4,8 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh, mockLoginSuccess } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList, mockPostListPaged, pagedPostTitle } from './mocks/post.mock';
-import { mockBookmarkFolderList, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
+import { mockPosts, mockPostsPaged, pagedPostTitle } from './mocks/post.mock';
+import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
 import { TEXTS } from '@/shared/config/texts';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
@@ -86,13 +86,13 @@ test.describe('모바일 메뉴 — 로그인 상태에서 이동한 뒤 뒤로�
     await mockAuthRefresh(page);
     await mockAccountQuery(page);
     await mockCategoryOptions(page);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await mockBookmarkFolderPosts(page);
   });
 
   test('메뉴에서 북마크로 간 뒤 뒤로 오면 메뉴가 닫혀 있고 스크롤이 그대로다', async ({ page }) => {
     test.setTimeout(60_000);
-    await mockPostListPaged(page, { total: TOTAL_POSTS });
+    await mockPostsPaged(page, { total: TOTAL_POSTS });
     await page.goto('/post');
 
     const { y } = await scrollToTargetCard(page);
@@ -110,7 +110,7 @@ test.describe('모바일 메뉴 — 로그인 상태에서 이동한 뒤 뒤로�
   });
 
   test('메뉴를 연 채 뒤로가기를 누르면 메뉴만 닫힌다', async ({ page }) => {
-    await mockPostList(page);
+    await mockPosts(page);
     await page.goto('/post');
     await openDrawer(page);
 
@@ -122,7 +122,7 @@ test.describe('모바일 메뉴 — 로그인 상태에서 이동한 뒤 뒤로�
 
   test('메뉴에서 지금 화면을 누르면 메뉴만 닫히고 스크롤이 그대로다', async ({ page }) => {
     test.setTimeout(60_000);
-    await mockPostListPaged(page, { total: TOTAL_POSTS });
+    await mockPostsPaged(page, { total: TOTAL_POSTS });
     await page.goto('/post');
 
     const { y } = await scrollToTargetCard(page);
@@ -136,7 +136,7 @@ test.describe('모바일 메뉴 — 로그인 상태에서 이동한 뒤 뒤로�
   });
 
   test('메뉴에서 지금 화면을 누른 뒤 뒤로가기 한 번이면 이전 화면으로 간다', async ({ page }) => {
-    await mockPostList(page);
+    await mockPosts(page);
     await page.goto('/bookmark');
     await page.locator('nav.fixed.bottom-0').getByRole('link', { name: TEXTS.nav.feed }).click();
     await expect(page).toHaveURL(/\/post$/);
@@ -152,7 +152,7 @@ test.describe('모바일 메뉴 — 로그인 상태에서 이동한 뒤 뒤로�
   });
 
   test('메뉴의 로고로 이동한 뒤 뒤로 오면 메뉴가 닫혀 있다', async ({ page }) => {
-    await mockPostList(page);
+    await mockPosts(page);
     await page.goto('/bookmark');
     await openDrawer(page);
 
@@ -166,7 +166,7 @@ test.describe('모바일 메뉴 — 로그인 상태에서 이동한 뒤 뒤로�
   });
 
   test('작성 중 이탈 확인창을 거쳐 이동한 뒤 뒤로 오면 메뉴가 닫혀 있다', async ({ page }) => {
-    await mockPostList(page);
+    await mockPosts(page);
     await page.goto('/post/submit');
     await page.getByLabel(/^URL/).fill('https://example.com/typed');
     await openDrawer(page);
@@ -195,10 +195,10 @@ guestTest.describe('모바일 메뉴 — 비로그인으로 보호된 메뉴를 
   guestTest.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockLoginSuccess(page);
     await mockAccountQuery(page);
-    await mockBookmarkFolderList(page);
+    await mockBookmarkFolders(page);
     await mockBookmarkFolderPosts(page);
     await page.goto('/post');
     await openDrawer(page);

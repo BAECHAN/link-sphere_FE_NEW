@@ -10,7 +10,7 @@ vi.mock('nprogress', () => ({
   default: { configure: vi.fn(), start: vi.fn(), done: vi.fn() },
 }));
 
-describe('postApi.fetchPostList', () => {
+describe('postApi.fetchPosts', () => {
   let requestedSearch: URLSearchParams | undefined;
 
   beforeEach(() => {
@@ -33,7 +33,7 @@ describe('postApi.fetchPostList', () => {
   });
 
   it('첫 쪽은 cursor 없이 보내고 진행 표시를 켰다 끈다', async () => {
-    await postApi.fetchPostList({ size: 10 });
+    await postApi.fetchPosts({ size: 10 });
 
     expect(requestedSearch?.has('cursor')).toBe(false);
     expect(requestedSearch?.has('page')).toBe(false);
@@ -42,7 +42,7 @@ describe('postApi.fetchPostList', () => {
   });
 
   it('다음 쪽은 받은 cursor를 그대로 보내고 진행 표시를 켜지 않는다', async () => {
-    await postApi.fetchPostList({ cursor: 'cursor-1', size: 10 });
+    await postApi.fetchPosts({ cursor: 'cursor-1', size: 10 });
 
     expect(requestedSearch?.get('cursor')).toBe('cursor-1');
     expect(requestedSearch?.has('page')).toBe(false);

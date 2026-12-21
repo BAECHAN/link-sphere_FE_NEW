@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
+import { mockPosts } from './mocks/post.mock';
 import { TEXTS } from '@/shared/config/texts';
 
 // 미디어 쿼리의 rem은 페이지가 아니라 브라우저 기본 글꼴 크기를 따른다. 기본 글꼴이 20px이면
@@ -19,7 +19,7 @@ test.describe('브라우저 기본 글꼴을 키운 사용자 — 폭 판정이 
 
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
   });
 
   test('모바일 배치에서 검색을 열면 본문을 잠그고, 토스트 자리는 탭바 위로 잡힌다', async ({

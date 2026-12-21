@@ -14,7 +14,7 @@ import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
 vi.mock('@/shared/hooks/useGoBack', () => ({ useGoBack: () => vi.fn() }));
 // 관심 분야 목록은 이 테스트가 보는 안내 문구와 무관하다 - 목 서버에 핸들러가 없어 빈 목록으로 둔다
 vi.mock('@/entities/category/hooks/useCategoryOptions', () => ({
-  useCategoryOptions: () => ({ categoryOptionList: [] }),
+  useCategoryOptions: () => ({ categoryOptions: [] }),
 }));
 
 const { urlChangedNotice, titleClearedNotice } = TEXTS.post.form.update;

@@ -4,9 +4,9 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostDetail, mockPostList, mockRecordPostView } from './mocks/post.mock';
+import { mockPostDetail, mockPosts, mockRecordPostView } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
-import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import type { BackClosableOverlayKey } from '@/shared/config/back-closable-overlay';
@@ -52,7 +52,7 @@ function getDrawer(page: Page) {
 }
 
 async function goToFeed(page: Page) {
-  await mockPostList(page);
+  await mockPosts(page);
   await page.goto('/post');
   await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
 }
@@ -66,8 +66,8 @@ const BACK_CLOSABLE_OVERLAY_CASES = {
   bookmarkFolderDialogOpen: {
     name: '카드 북마크 버튼의 폴더 선택 창',
     goToScreen: async (page) => {
-      await mockPostList(page);
-      await mockBookmarkFolderList(page);
+      await mockPosts(page);
+      await mockBookmarkFolders(page);
       await page.goto('/post');
       await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
     },
@@ -79,8 +79,8 @@ const BACK_CLOSABLE_OVERLAY_CASES = {
   postCreateBookmarkFolderOpen: {
     name: '글 등록 폼의 폴더 선택 창',
     goToScreen: async (page) => {
-      await mockPostList(page);
-      await mockBookmarkFolderList(page);
+      await mockPosts(page);
+      await mockBookmarkFolders(page);
       await page.goto('/post/submit');
       await expect(
         page.getByRole('button', { name: TEXTS.post.form.create.bookmarkNone })

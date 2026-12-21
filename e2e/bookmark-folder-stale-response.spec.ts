@@ -3,8 +3,8 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostList } from './mocks/post.mock';
-import { mockBookmarkFolderList } from './mocks/bookmark-folder.mock';
+import { mockPosts } from './mocks/post.mock';
+import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import {
   mockRemoveFromFolderScene,
   openSheetOnFolderPage,
@@ -67,8 +67,8 @@ test.describe('북마크 폴더 창 — 응답 전에 뒤로가기로 닫은 뒤
 
   test('그 사이 다시 연 창은 응답 뒤에도 닫히지 않는다', async ({ page }) => {
     await mockCategoryOptions(page);
-    await mockPostList(page);
-    await mockBookmarkFolderList(page);
+    await mockPosts(page);
+    await mockBookmarkFolders(page);
     await page.route(
       (url) => isApiPath(url, ENDPOINTS.bookmark.postFolder(mockPost.id, mockBookmarkFolder.id)),
       async (route) => {

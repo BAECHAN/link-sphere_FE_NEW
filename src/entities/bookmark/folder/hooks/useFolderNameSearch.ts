@@ -11,17 +11,17 @@ import { BookmarkFolderUtil } from '@/entities/bookmark/folder/utils/bookmark-fo
  * 검색칸은 폴더가 FOLDER_NAME_SEARCH_MIN_COUNT개 이상일 때 보인다. 검색어가 남아 있으면 폴더를 지워 그 아래로 줄어도
  * 계속 보인다 — 숨기면 걸러진 목록을 풀 방법이 없다.
  */
-export function useFolderNameSearch(folderList: BookmarkFolder[] | undefined) {
+export function useFolderNameSearch(folders: BookmarkFolder[] | undefined) {
   const [query, setQuery] = useState('');
   // 공백뿐인 검색어는 거르지 않는다(BookmarkFolderUtil.filterByName과 같은 기준)
   const isSearching = BookmarkFolderUtil.normalizeName(query) !== '';
-  const showSearch = (folderList?.length ?? 0) >= FOLDER_NAME_SEARCH_MIN_COUNT || query !== '';
-  const filteredFolderList =
-    folderList && isSearching ? BookmarkFolderUtil.filterByName(folderList, query) : folderList;
+  const showSearch = (folders?.length ?? 0) >= FOLDER_NAME_SEARCH_MIN_COUNT || query !== '';
+  const filteredFolders =
+    folders && isSearching ? BookmarkFolderUtil.filterByName(folders, query) : folders;
 
   const clear = () => {
     setQuery('');
   };
 
-  return { query, setQuery, isSearching, showSearch, filteredFolderList, clear };
+  return { query, setQuery, isSearching, showSearch, filteredFolders, clear };
 }

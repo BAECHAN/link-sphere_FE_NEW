@@ -9,6 +9,7 @@
 - 미구현 → 보완함: e2e의 글·댓글 배열 상수 `POSTS`(`comment-copied-link.spec.ts`)와 `COMMENTS`(`comment-action-row.mobile.spec.ts`)가 옛 이름으로 남아 있어 `POST_LIST`·`COMMENT_LIST`로 바꿈
 - 계획에 없던 변경(보강): 문서 동기화 — `docs/POST.md`가 가리키던 배열 이름 `posts` 네 곳도 `postList`로 맞추고, `docs/FE-ARCHITECTURE.md` §18 "Query 훅" 행에서 더는 맞지 않는 과거 이름 설명을 뺌
 - 계획에 없던 변경(보강): 문서 동기화 — `useCommentList.ts`가 길어져 밀린 `docs/COMMENT.md`의 줄 번호 세 곳
+- 대체됨: `docs/plans/2026-12-21-plural-naming.md`(#812) — 사용자 결정으로 배열 값과 목록 함수·훅 이름을 `List`에서 복수형으로 되돌림. 이 계획이 바꾼 이름은 대부분 그 전 이름으로 돌아갔다
 
 <!-- plan-result:end -->
 

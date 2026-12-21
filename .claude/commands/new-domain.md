@@ -8,6 +8,7 @@ Parse "$ARGUMENTS":
 
 - Domain name (kebab-case): **$ARGUMENTS**
 - Entity name: derive the PascalCase singular noun from the domain name (e.g. "notifications" → "Notification", "member-settings" → "MemberSetting")
+- `<Entities>`: the PascalCase plural of the entity ("Notification" → "Notifications"). Arrays and the functions·hooks that fetch a list use the plural, not a `List` suffix (FE-ARCHITECTURE §18)
 
 ## Step 1: Check existing patterns
 
@@ -77,7 +78,7 @@ export const <entity>Api = {
   create<Entity>: async (payload: Create<Entity>): Promise<<Entity>> =>
     specClient.post('/<domain-path>', { body: payload }),
 
-  fetch<Entity>List: async (): Promise<<Entity>[]> => specClient.get('/<domain-path>'),
+  fetch<Entities>: async (): Promise<<Entity>[]> => specClient.get('/<domain-path>'),
 
   fetch<Entity>: async (id: string): Promise<<Entity>> =>
     specClient.get('/<domain-path>/{id}', { path: { id } }),
@@ -170,10 +171,10 @@ export const useCreate<Entity>Mutation = () => {
   });
 };
 
-export const useFetch<Entity>ListQuery = () =>
+export const useFetch<Entities>Query = () =>
   useQuery({
     queryKey: <entity>Keys.listRoot,
-    queryFn: () => <entity>Api.fetch<Entity>List(),
+    queryFn: () => <entity>Api.fetch<Entities>(),
   });
 
 export const useFetch<Entity>Query = (id: string) =>

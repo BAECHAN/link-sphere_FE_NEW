@@ -103,7 +103,7 @@ describe('useBookmarkFolderSelect', () => {
 
       await waitFor(() => expect(result.current.isPending).toBe(false));
 
-      expect(result.current.folderList.map((f) => f.id)).toEqual(['b', 'a']);
+      expect(result.current.folders.map((f) => f.id)).toEqual(['b', 'a']);
       expect(result.current.uncategorizedCount).toBe(7);
       expect(result.current.isFolderListFailed).toBe(false);
     });
@@ -121,7 +121,7 @@ describe('useBookmarkFolderSelect', () => {
 
       await waitFor(() => expect(result.current.isPending).toBe(false));
 
-      expect(result.current.folderList).toEqual([]);
+      expect(result.current.folders).toEqual([]);
       expect(result.current.uncategorizedCount).toBe(0);
     });
 
@@ -137,9 +137,9 @@ describe('useBookmarkFolderSelect', () => {
       });
       const { result } = setup();
 
-      await waitFor(() => expect(result.current.recentFolderList).toHaveLength(3));
+      await waitFor(() => expect(result.current.recentFolders).toHaveLength(3));
 
-      expect(result.current.recentFolderList.map((f) => f.id)).toEqual(['b', 'c', 'a']);
+      expect(result.current.recentFolders.map((f) => f.id)).toEqual(['b', 'c', 'a']);
     });
 
     it('닫혀 있는 동안에는 목록을 요청하지 않고 열리면 요청한다', async () => {
@@ -187,7 +187,7 @@ describe('useBookmarkFolderSelect', () => {
       });
 
       await waitFor(() => expect(result.current.isFolderListFailed).toBe(false));
-      expect(result.current.folderList.map((f) => f.id)).toEqual(['a']);
+      expect(result.current.folders.map((f) => f.id)).toEqual(['a']);
       expect(result.current.uncategorizedCount).toBe(2);
     });
 
@@ -207,7 +207,7 @@ describe('useBookmarkFolderSelect', () => {
       );
 
       expect(result.current.isFolderListFailed).toBe(false);
-      expect(result.current.folderList.map((f) => f.id)).toEqual(['a']);
+      expect(result.current.folders.map((f) => f.id)).toEqual(['a']);
     });
   });
 

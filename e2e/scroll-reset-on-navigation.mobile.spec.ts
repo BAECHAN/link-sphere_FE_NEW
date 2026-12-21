@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockPostListPaged, pagedPostTitle } from './mocks/post.mock';
+import { mockPostsPaged, pagedPostTitle } from './mocks/post.mock';
 import { TEXTS } from '@/shared/config/texts';
 
 // URL이 바뀌면 맨 위로 가는 전역 규칙(<ScrollRestoration/>)에서 빠져야 하는 이동은
@@ -12,7 +12,7 @@ test.describe('모바일 — 검색 패널을 열어도 배경 피드 위치는 
   test.beforeEach(async ({ page }) => {
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostListPaged(page, { total: 30 });
+    await mockPostsPaged(page, { total: 30 });
   });
 
   test('피드 중간에서 검색 패널을 열면 배경 스크롤이 유지된다', async ({ page }) => {

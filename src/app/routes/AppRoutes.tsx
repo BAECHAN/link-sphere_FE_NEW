@@ -9,8 +9,8 @@ import { RootLayout } from '@/app/routes/layouts/RootLayout';
 import { RouteErrorBoundary } from '@/app/routes/RouteErrorBoundary';
 import type { RouteHandle } from '@/app/routes/route-handle';
 import { usePrefetchCategoryOptions } from '@/entities/category/api/category.queries';
-import { usePrefetchCommentList } from '@/entities/comment/api/comment.queries';
-import { useRemoveErroredCommentListOnLeave } from '@/entities/comment/hooks/useRemoveErroredCommentListOnLeave';
+import { usePrefetchComments } from '@/entities/comment/api/comment.queries';
+import { useRemoveErroredCommentsOnLeave } from '@/entities/comment/hooks/useRemoveErroredCommentsOnLeave';
 import { usePrefetchPostDetail } from '@/entities/post/api/post.queries';
 import { useRemoveErroredPostDetailOnLeave } from '@/entities/post/hooks/useRemoveErroredPostDetailOnLeave';
 import { usePostFeedPrefetch } from '@/widgets/post/post-list/hooks/usePostFeedPrefetch';
@@ -267,9 +267,9 @@ function PostDetailRoute() {
   const { id } = useParams<{ id: string }>();
 
   usePrefetchPostDetail(id || '');
-  usePrefetchCommentList(id || '');
+  usePrefetchComments(id || '');
   useRemoveErroredPostDetailOnLeave(id || '');
-  useRemoveErroredCommentListOnLeave(id || '');
+  useRemoveErroredCommentsOnLeave(id || '');
 
   return withSuspense(PostDetailPage);
 }

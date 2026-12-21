@@ -43,11 +43,11 @@ export function FolderSidebar({
   className,
 }: FolderSidebarProps) {
   const {
-    folderList,
+    folders,
     hasFolders,
     folderListRef,
     uncategorizedCount,
-    recentFolderList,
+    recentFolders,
     isPending,
     isFolderListFailed,
     retryFolderList,
@@ -93,12 +93,12 @@ export function FolderSidebar({
         <Divider className="my-1" />
 
         {/* 최근 저장한 폴더 — split menu 상단 구획. 아래 본 목록에서 빼지 않고 그대로 중복 표시한다 */}
-        {recentFolderList.length > 0 && (
+        {recentFolders.length > 0 && (
           <>
             <div className="px-3 pt-1 pb-1 text-group-label text-fg-neutral-muted select-none">
               {TEXTS.bookmark.folder.recentSection}
             </div>
-            {recentFolderList.map((folder) => (
+            {recentFolders.map((folder) => (
               <FolderItem
                 key={`recent-${folder.id}`}
                 folder={folder}
@@ -148,7 +148,7 @@ export function FolderSidebar({
             {/* 걸러질 때마다 결과 수를 읽어 준다 */}
             <p role="status" className="sr-only">
               {searchQuery.trim()
-                ? TEXTS.ariaLabels.folderSearchResultCount(folderList?.length ?? 0)
+                ? TEXTS.ariaLabels.folderSearchResultCount(folders?.length ?? 0)
                 : ''}
             </p>
           </div>
@@ -168,7 +168,7 @@ export function FolderSidebar({
               <Spinner />
             </DelayedFallback>
           ) : (
-            folderList?.map((folder) => (
+            folders?.map((folder) => (
               <FolderItem
                 key={folder.id}
                 folder={folder}

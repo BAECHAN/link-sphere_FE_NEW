@@ -4,7 +4,7 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockComments } from './mocks/comment.mock';
 import { ENDPOINTS } from './mocks/endpoints';
-import { mockPostDetail, mockPostList } from './mocks/post.mock';
+import { mockPostDetail, mockPosts } from './mocks/post.mock';
 import { isApiPath } from './mocks/route-match';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
@@ -60,7 +60,7 @@ test.describe('페이지 청크보다 먼저 시작하는 게시글 요청', () 
     log = { list: 0, detail: 0, comments: 0 };
     await installCatchAll(page);
     await mockCategoryOptions(page);
-    await mockPostList(page);
+    await mockPosts(page);
     await mockPostDetail(page);
     await mockComments(page);
     logPostRequests(page, log);

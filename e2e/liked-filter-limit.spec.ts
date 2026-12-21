@@ -16,7 +16,7 @@ const NOTICE = TEXTS.post.search.likedFilterLimited(10000);
 const LIKED_CHIP = TEXTS.buttons.likedOnly;
 
 /** GET /post — filter에 isLiked가 있을 때만 likedFilterLimit을 싣는다(BE와 같은 조건). */
-async function mockPostListWithLikedLimit(page: Page, content = mockPostListResponse.content) {
+async function mockPostsWithLikedLimit(page: Page, content = mockPostListResponse.content) {
   await page.route(
     (url) => isApiPath(url, ENDPOINTS.post.base),
     (route) => {
@@ -44,7 +44,7 @@ test.describe('좋아요 필터 범위 안내', () => {
   test('좋아요한 칩을 켜면 필터 카드와 첫 글 사이에 안내가 뜨고, 끄면 사라진다', async ({
     page,
   }, testInfo) => {
-    await mockPostListWithLikedLimit(page);
+    await mockPostsWithLikedLimit(page);
     await page.goto('/post');
 
     const chip = page.getByRole('button', { name: LIKED_CHIP });
@@ -73,7 +73,7 @@ test.describe('좋아요 필터 범위 안내', () => {
 
   test('좁은 화면에서도 안내가 한 줄로 첫 글 위에 뜬다', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 375, height: 760 });
-    await mockPostListWithLikedLimit(page);
+    await mockPostsWithLikedLimit(page);
     await page.goto('/post?filter=isLiked');
 
     const notice = page.getByText(NOTICE);
@@ -90,7 +90,7 @@ test.describe('좋아요 필터 범위 안내', () => {
   });
 
   test('결과가 없을 때도 빈 목록 안내 위에 뜬다', async ({ page }, testInfo) => {
-    await mockPostListWithLikedLimit(page, []);
+    await mockPostsWithLikedLimit(page, []);
     await page.goto('/post?filter=isLiked');
 
     const notice = page.getByText(NOTICE);
