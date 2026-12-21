@@ -1,4 +1,5 @@
 import { Button } from '@baechan/ui/atoms/button';
+import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { Callout } from '@baechan/ui/elements/Callout';
 import { useAccount } from '@/entities/account/hooks/useAccount';
 import { useResendEmailVerification } from '@/features/auth/email-verification/hooks/useResendEmailVerification';
@@ -33,7 +34,7 @@ export const EmailVerificationBanner = () => {
         </Button>
       }
     >
-      {TEXTS.accountSettings.emailVerificationNeeded}
+      <SentenceText>{TEXTS.accountSettings.emailVerificationNeeded}</SentenceText>
     </Callout>
   );
 };

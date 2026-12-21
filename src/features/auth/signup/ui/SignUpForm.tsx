@@ -8,6 +8,7 @@ import {
 } from '@baechan/ui/atoms/card';
 import { Button } from '@baechan/ui/atoms/button';
 import { FeaturedIcon } from '@baechan/ui/atoms/featured-icon';
+import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
@@ -67,7 +68,9 @@ export const SignUpForm = () => {
               <CardTitle>
                 <h1>{TEXTS.auth.signup.checkEmailTitle}</h1>
               </CardTitle>
-              <CardDescription>{TEXTS.auth.signup.checkEmailDescription}</CardDescription>
+              <CardDescription>
+                <SentenceText>{TEXTS.auth.signup.checkEmailDescription}</SentenceText>
+              </CardDescription>
             </>
           ) : (
             <>

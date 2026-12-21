@@ -13,6 +13,7 @@ import { Dialog, DialogTitle, DialogDescription } from '@baechan/ui/atoms/dialog
 import { SheetDialogContent } from '@baechan/ui/elements/dialog/SheetDialogContent';
 import { Button } from '@baechan/ui/atoms/button';
 import { Input } from '@baechan/ui/atoms/input';
+import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { SearchInput } from '@baechan/ui/elements/SearchInput';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { Skeleton } from '@baechan/ui/atoms/skeleton';
@@ -597,7 +598,9 @@ function NewFolderInput({ initialName, onCancel, onCreated }: NewFolderInputProp
           (393px 폰, 2026-11-04 사용자 선택, docs/BOOKMARK.md §5 "폴더 이름 글자 수"). 넘친 이유는 왼쪽에 둔다 */}
       <div className="flex items-start gap-2">
         {newFolderNameError && (
-          <p className="min-w-0 flex-1 text-xs text-fg-critical">{newFolderNameError}</p>
+          <p className="min-w-0 flex-1 text-xs text-fg-critical">
+            <SentenceText>{newFolderNameError}</SentenceText>
+          </p>
         )}
         <CharacterCount
           id={newFolderNameCountId}

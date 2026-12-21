@@ -1,5 +1,6 @@
 import { Button } from '@baechan/ui/atoms/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@baechan/ui/atoms/card';
+import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { BUILD_INFO } from '@/shared/config/build-info';
 import { TEXTS } from '@/shared/config/texts';
 import { useDeployedBuildInfo } from '@/shared/hooks/useDeployedBuildInfo';
@@ -60,7 +61,9 @@ export function VersionPage() {
               {/* 페이지 제목(h1)이 아니라 배너 안 상태 문구다 - 역할 토큰(text-screen-title 등)은
                * 전부 제목용이라 여기 안 맞는다 */}
               {/* eslint-disable-next-line custom-tailwind/no-raw-title */}
-              <p className="text-sm font-bold">{STATUS_BANNER_TEXT[status]}</p>
+              <p className="text-sm font-bold">
+                <SentenceText>{STATUS_BANNER_TEXT[status]}</SentenceText>
+              </p>
               {status === 'mismatch' && deployedBuildInfo && (
                 <div className="flex items-center gap-3">
                   <a

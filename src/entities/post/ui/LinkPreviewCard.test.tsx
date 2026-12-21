@@ -62,8 +62,9 @@ describe('LinkPreviewCard', () => {
   });
 
   it('실패하면 등록은 할 수 있다고 안내한다', () => {
-    render(<LinkPreviewCard state={{ status: 'failed' }} />);
+    const { container } = render(<LinkPreviewCard state={{ status: 'failed' }} />);
 
-    expect(screen.getByText(TEXTS.post.form.preview.failed)).toBeInTheDocument();
+    // 두 문장 문구는 문장마다 나뉘어 그려져 getByText로 통째로 찾지 못한다(docs/FE-ARCHITECTURE.md §30)
+    expect(container).toHaveTextContent(TEXTS.post.form.preview.failed);
   });
 });

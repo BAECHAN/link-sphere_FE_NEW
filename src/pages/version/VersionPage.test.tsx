@@ -71,10 +71,11 @@ describe('VersionPage', () => {
 
   it('서버 sha가 다르면 불일치 배너와 compare 링크·새로고침 버튼을 보여준다', async () => {
     mockVersionJson('deadbeef1234567890');
-    renderWithProviders(<VersionPage />);
+    const { container } = renderWithProviders(<VersionPage />);
 
     await waitFor(() => {
-      expect(screen.getByText(TEXTS.version.bannerMismatch)).toBeInTheDocument();
+      // 두 문장 문구는 문장마다 나뉘어 그려져 getByText로 통째로 찾지 못한다(docs/FE-ARCHITECTURE.md §30)
+      expect(container).toHaveTextContent(TEXTS.version.bannerMismatch);
     });
 
     const compareLink = screen.getByText(TEXTS.version.viewChanges);
@@ -88,13 +89,13 @@ describe('VersionPage', () => {
 
   it('서버 빌드 조회에 실패하면 확인 불가 배너를 보여주고 화면이 깨지지 않는다', async () => {
     server.use(http.get('*/version.json', () => HttpResponse.error()));
-    renderWithProviders(<VersionPage />);
+    const { container } = renderWithProviders(<VersionPage />);
 
     await waitFor(() => {
       expect(screen.getByText(TEXTS.version.checkFailedNotice)).toBeInTheDocument();
     });
     expect(screen.queryByText(TEXTS.version.bannerMatch)).not.toBeInTheDocument();
-    expect(screen.queryByText(TEXTS.version.bannerMismatch)).not.toBeInTheDocument();
+    expect(container).not.toHaveTextContent(TEXTS.version.bannerMismatch);
     // 비교할 서버 빌드가 없으니 compare 링크·새로고침 버튼도 없다
     expect(screen.queryByText(TEXTS.version.viewChanges)).not.toBeInTheDocument();
     expect(screen.queryByText(TEXTS.version.reload)).not.toBeInTheDocument();
