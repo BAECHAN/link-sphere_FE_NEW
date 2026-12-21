@@ -1,3 +1,6 @@
+### 2026-12-21 (FE)
+- 폼 내 오류 메시지 레이아웃 개선 ([#808](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/808))
+
 ### 2026-12-21 (BE)
 - Spring Boot 프레임워크 4.2.1 버전 업그레이드 ([#297](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/297))
 
