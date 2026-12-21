@@ -1,4 +1,7 @@
 ### 2026-12-21 (FE)
+- 설계 결정 색인(ADR) 내 개수 표시 로직 제거 및 문서화 최적화 ([#837](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/837))
+
+### 2026-12-21 (FE)
 - 북마크 폴더 연동을 위한 백엔드 API 스펙 변경 사항 반영 ([#834](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/834))
 
 ### 2026-12-21 (FE)
