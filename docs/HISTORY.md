@@ -1,4 +1,9 @@
 ### 2026-12-21 (FE)
+- 스토어 데이터 호출 로직 최적화 및 코드 구조 개선
+로그:
+- refactor(shared): 한 스토어에서 여러 값을 꺼내는 21곳을 한 번에 묶음 ([#846](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/846))
+
+### 2026-12-21 (FE)
 - 알림함 기능 구현 및 기존 알림 내역 조회 지원
 로그:
 - feat(notification): 지난 댓글·답글 알림을 다시 보는 알림함을 더함 ([#842](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/842))
