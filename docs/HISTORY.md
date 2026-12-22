@@ -1,4 +1,9 @@
 ### 2026-12-22 (BE)
+- 게시글 목록 조회 기능 내 작성자 필터링 로직 개선
+- 로그:
+    - feat(post): 글 목록에 닉네임이 정확히 같은 작성자로 거르는 author 추가 ([#331](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/331))
+
+### 2026-12-22 (BE)
 - Gradle 의존성 버전 업데이트 (gradle-minor-patch 그룹 7개 항목)
 
 ### 2026-12-22 (BE)
