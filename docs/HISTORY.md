@@ -1,3 +1,6 @@
+### 2026-12-22 (BE)
+- 게시글 목록 API 문서의 오타 수정 및 내용 보완 ([#332](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/332))
+
 ### 2026-12-22 (FE)
 - 글 카드 내 작성자 이름 클릭 시 해당 작성자의 게시글만 필터링하여 조회하는 검색 기능 구현 ([#865](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/865))
 
