@@ -486,6 +486,29 @@ describe('usePostList — 정지 구간(v7_startTransition) 중 필터 조작', 
   });
 });
 
+// 카드의 작성자 이름을 누르면 q가 #"<닉네임>"이 된다. 라벨 칩 토글은 q에서 태그만 남기므로 따옴표 표기도 태그로 남아야 한다
+describe('usePostList — 작성자 조건이 걸린 목록에서 라벨 칩 토글', () => {
+  it('라벨 칩을 눌러도 #"닉네임" 조건이 주소에 남는다', async () => {
+    const { getGate, inOrder } = createGateRegistry();
+
+    mockGatedPosts(getGate);
+    const user = userEvent.setup();
+
+    renderPostList('/?q=%23%22writer%22');
+    await waitForGateCount(inOrder, 1);
+    await releaseAllGates(inOrder);
+    await screen.findByTestId('post-count');
+
+    await user.click(await screen.findByRole('button', { name: '@백엔드' }));
+    await waitForGateCount(inOrder, 2);
+    await releaseAllGates(inOrder);
+
+    await waitFor(() => {
+      expect(readCommittedParams().get('q')).toBe('#"writer" @백엔드');
+    });
+  });
+});
+
 // 로그아웃 상태에서 누른 범위 칩은 로그인 뒤 로그인 창이 닫히고 나서 켜진다(useAuthGuard의 resumeAfterLogin).
 // 그 재개는 클릭이 아니라 로그인 창 쪽 effect에서, 창이 닫히는 뒤로가기 직후에 불린다 - 칩 표시(낙관적 미러)와
 // 주소 초안이 클릭 때와 다른 경로를 탄다. 불리는 시점이 결과를 바꾸므로(React가 뒤로가기를 커밋하기 전이다)

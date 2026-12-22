@@ -20,14 +20,23 @@ function computeAppliedFilterCount(
   const selectedCategoryCount = new Set(
     optimisticCategoryTags ? optimisticCategoryTags.split(',') : []
   ).size;
-  const { nickname: appliedNicknameTags, search: appliedKeyword } = parseSearchQuery(searchQuery);
+  const {
+    nickname: appliedNicknameTags,
+    author: appliedAuthorTags,
+    search: appliedKeyword,
+  } = parseSearchQuery(searchQuery);
   const appliedNicknameCount = appliedNicknameTags ? appliedNicknameTags.split(',').length : 0;
+  const appliedAuthorCount = appliedAuthorTags ? appliedAuthorTags.split(',').length : 0;
   const appliedScopeCount = SCOPE_FILTERS.filter((filter) =>
     optimisticFilters.includes(filter)
   ).length;
 
   return (
-    selectedCategoryCount + appliedNicknameCount + appliedScopeCount + (appliedKeyword ? 1 : 0)
+    selectedCategoryCount +
+    appliedNicknameCount +
+    appliedAuthorCount +
+    appliedScopeCount +
+    (appliedKeyword ? 1 : 0)
   );
 }
 

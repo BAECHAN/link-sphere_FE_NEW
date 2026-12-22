@@ -1797,7 +1797,7 @@ await expect(page.getByRole('button', { name: TEXTS.post.detail.backToList })).t
 `['1', '1', '2']`로 실패했다. 기대값은 `['1', '2']`다.
 
 **원인**: 언마운트해도 보낸 요청은 취소되지 않는다(`recordPostView`는 취소 신호를 받지 않는다,
-`src/entities/post/api/post.queries.ts:316`). 그 요청을 기다리지 않은 테스트가 끝나면, 다음 테스트가 `server.use`로 건
+`src/entities/post/api/post.queries.ts:326`). 그 요청을 기다리지 않은 테스트가 끝나면, 다음 테스트가 `server.use`로 건
 핸들러가 그 요청을 받는다. effect가 두 번 도는 것이 아니라서 운영 조회수와는 무관하다.
 
 직접 측정(2026-11-07): 훅과 테스트에 기록 코드를 잠깐 넣고 `describe`를 40번 반복해 전체 스위트를 8번 돌렸다. 이 테스트

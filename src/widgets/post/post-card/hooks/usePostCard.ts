@@ -216,22 +216,30 @@ export function usePostCard(post: Post, isDetail = false) {
     window.clearTimeout(commentsPrefetchTimerRef.current);
   };
 
-  // 카드에서 카테고리를 누르면 검색어를 그 카테고리(@이름) 하나로 바꾼다 - 칩처럼 토글하면 이미
-  // 그 카테고리로 필터 중일 때 필터가 풀려 "이거 더 보기"라는 의도와 반대가 된다(docs/SEARCH.md).
+  // 카드에서 카테고리·작성자를 누르면 검색어를 그 조건 하나로 바꾼다 - 칩처럼 토글하면 이미
+  // 그 조건으로 필터 중일 때 필터가 풀려 "이거 더 보기"라는 의도와 반대가 된다(docs/SEARCH.md).
   // 경로 분기는 NavbarSearch.submitQuery와 같다: 피드에서는 범위 칩(filter)을 유지한 채 q만 바꾸고,
   // 다른 페이지(북마크·상세)에서는 그 페이지의 파라미터를 옮기지 않고 피드로 이동한다.
-  const handleCategoryClick = (categoryName: string) => {
-    const categoryQuery = `@${categoryName}`;
-
+  const searchFeedBy = (query: string) => {
     if (pathname === ROUTES_PATHS.POST.ROOT) {
       updateSearchParams((draft) => {
-        draft.set('q', categoryQuery);
+        draft.set('q', query);
       });
 
       return;
     }
 
-    navigate(`${ROUTES_PATHS.POST.ROOT}?q=${encodeURIComponent(categoryQuery)}`);
+    navigate(`${ROUTES_PATHS.POST.ROOT}?q=${encodeURIComponent(query)}`);
+  };
+
+  const handleCategoryClick = (categoryName: string) => {
+    searchFeedBy(`@${categoryName}`);
+  };
+
+  // `#이름`은 닉네임에 그 글자가 든 사람 모두라, 이 사람의 글만 보도록 정확히 같은 닉네임을 찾는
+  // 따옴표 표기 `#"이름"`을 쓴다(search-parser.ts의 EXACT_NICKNAME_TAG)
+  const handleAuthorClick = (nickname: string) => {
+    searchFeedBy(`#"${nickname}"`);
   };
 
   return {
@@ -251,5 +259,6 @@ export function usePostCard(post: Post, isDetail = false) {
     handleCancelPrefetchComments,
     handlePrefetchDetailWithComments,
     handleCategoryClick,
+    handleAuthorClick,
   };
 }

@@ -9,6 +9,11 @@ describe('extractSearchTags', () => {
   it('태그가 없으면 빈 배열을 반환한다', () => {
     expect(extractSearchTags('그냥 검색어')).toEqual([]);
   });
+
+  // 라벨 칩 토글이 이 함수로 태그만 남기므로, 따옴표 표기가 빠지면 칩을 누를 때 작성자 조건이 사라진다
+  it('따옴표로 감싼 #"닉네임"도 태그로 등장 순서대로 추출한다', () => {
+    expect(extractSearchTags('#"DevKim" 리액트 @AI')).toEqual(['#"DevKim"', '@AI']);
+  });
 });
 
 describe('parseSearchQuery', () => {
@@ -86,5 +91,32 @@ describe('parseSearchQuery', () => {
 
   it('@ 하나만 있으면 태그로 잡히지 않고 검색어로 남는다', () => {
     expect(parseSearchQuery('@')).toEqual({ search: '@' });
+  });
+
+  // 작성자 이름을 누르면 q가 #"<닉네임>"이 된다 - 따옴표 없는 #(부분 일치)와 달리 BE가 정확히 같은 닉네임만 찾는다
+  it('따옴표로 감싼 #"닉네임"을 author로 추출한다', () => {
+    expect(parseSearchQuery('#"DevKim"')).toEqual({ author: 'DevKim' });
+  });
+
+  it('#"닉네임"이 여러 개면 콤마로 연결한다', () => {
+    expect(parseSearchQuery('#"DevKim" #"lee"')).toEqual({ author: 'DevKim,lee' });
+  });
+
+  it('#"닉네임"과 #닉네임·@카테고리·검색어가 섞여도 각각으로 나눈다', () => {
+    expect(parseSearchQuery('#"DevKim" #kim @AI 리액트')).toEqual({
+      author: 'DevKim',
+      nickname: 'kim',
+      category: 'AI',
+      search: '리액트',
+    });
+  });
+
+  it('#"닉네임" 뒤에 붙여 쓴 @카테고리는 따로 나눈다', () => {
+    expect(parseSearchQuery('#"DevKim"@AI')).toEqual({ author: 'DevKim', category: 'AI' });
+  });
+
+  it('따옴표가 짝을 이루지 않거나 비어 있으면 정확 일치로 보지 않는다', () => {
+    expect(parseSearchQuery('#"DevKim')).toEqual({ nickname: '"DevKim' });
+    expect(parseSearchQuery('#""')).toEqual({ nickname: '""' });
   });
 });

@@ -950,6 +950,9 @@ export const TEXTS = {
     // 게시글 검색 필터
     postCategoryFilters: '카테고리 검색 태그',
     postCategoryFilterBy: (name: string) => `${name} 카테고리 글 보기`,
+    // 닉네임 뒤를 띄운다. 붙이면 `닉네임님의`가 한 낱말이 돼, 보이는 이름이 읽는 이름 안에 낱말로 들어 있어야
+    // 음성으로 누를 수 있다는 WCAG 2.5.3(axe `label-content-name-mismatch`)에 걸린다(2026-12-22 사용자 결정)
+    postAuthorFilterBy: (nickname: string) => `${nickname} 님의 글 보기`,
     postScopeFilters: '게시글 범위 필터',
   },
 } as const;

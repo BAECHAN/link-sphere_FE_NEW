@@ -244,3 +244,55 @@ test.describe('PostCard 카테고리 칩 — 피드 카테고리 필터(교체)'
     expect(new URL(page.url()).searchParams.get('q')).toBe(`@${category.name}`);
   });
 });
+
+// 카드의 작성자 이름도 stretched link 위에 올라간 버튼이다 — 누르면 상세가 아니라 피드를 그 사람
+// 글로 거른다(usePostCard.handleAuthorClick). `#이름`(부분 일치) 대신 정확히 같은 닉네임을 찾는
+// 따옴표 표기 `#"닉네임"`으로 바꾸고, 목록 요청에는 author로 실린다(docs/SEARCH.md).
+test.describe('PostCard 작성자 이름 — 그 사람 글로 거르기', () => {
+  const nickname = mockPost.author!.nickname!;
+
+  test.beforeEach(async ({ page }) => {
+    await installCatchAll(page);
+    await mockAuthRefresh(page);
+    await mockAccountQuery(page);
+    await mockCategoryOptions(page);
+    await mockPosts(page);
+    await mockPostDetail(page);
+    await mockComments(page, []);
+  });
+
+  test('피드에서 누르면 q가 #"이름"이 되고 목록을 author로 다시 조회한다', async ({ page }) => {
+    await page.goto('/post?filter=isLiked');
+    await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
+
+    const authorListRequest = page.waitForRequest(
+      (req) =>
+        new URL(req.url()).pathname === '/api/post' &&
+        new URL(req.url()).searchParams.get('author') === nickname
+    );
+
+    await page.getByRole('button', { name: TEXTS.ariaLabels.postAuthorFilterBy(nickname) }).click();
+
+    const request = await authorListRequest;
+
+    expect(new URL(request.url()).searchParams.has('nickname')).toBe(false);
+    await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe(`#"${nickname}"`);
+    expect(new URL(page.url()).searchParams.get('filter')).toBe('isLiked');
+  });
+
+  // 카드 전체가 상세 링크라 WCAG 2.2 2.5.8의 간격 예외를 받을 수 없다 - 카테고리 칩과 같이 24px 이상(docs/SEARCH.md §5)
+  test('작성자 이름 버튼의 누르는 영역은 가로·세로 24px 이상이다', async ({ page }) => {
+    await page.goto('/post');
+
+    const authorButton = page.getByRole('button', {
+      name: TEXTS.ariaLabels.postAuthorFilterBy(nickname),
+    });
+
+    await expect(authorButton).toBeVisible();
+
+    const box = await authorButton.boundingBox();
+
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(24);
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(24);
+  });
+});

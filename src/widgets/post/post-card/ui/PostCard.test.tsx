@@ -5,6 +5,7 @@ import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import type { Post } from '@/entities/post/model/post.dto';
 import { PostCard } from '@/widgets/post/post-card/ui/PostCard';
+import { TEXTS } from '@/shared/config/texts';
 
 // 목록 카드는 BE가 줄여 둔 사본(가로 960px 안팎)을, 상세 카드는 원본을 그린다(docs/plans/2026-11-25-og-thumbnail.md "쓰는 곳")
 describe('PostCard - 썸네일 주소', () => {
@@ -41,5 +42,31 @@ describe('PostCard - 썸네일 주소', () => {
     );
 
     expect(thumbnail).toHaveAttribute('src', OG_IMAGE);
+  });
+});
+
+// 이름을 누르면 그 사람 글만 검색한다(usePostCard.handleAuthorClick, docs/SEARCH.md)
+describe('PostCard - 작성자 이름', () => {
+  function renderCard(post: Post) {
+    renderWithProviders(
+      <TooltipProvider>
+        <PostCard post={post} />
+      </TooltipProvider>
+    );
+  }
+
+  it('닉네임이 있으면 그 사람 글 보기 버튼으로 그린다', () => {
+    renderCard({ ...mockPost, author: { ...mockPost.author, nickname: 'DevKim' } });
+
+    expect(screen.getByRole('button', { name: /DevKim/ })).toBeInTheDocument();
+  });
+
+  it('탈퇴한 작성자는 누를 수 없는 글자로 그린다', () => {
+    renderCard({ ...mockPost, author: { ...mockPost.author, nickname: null } });
+
+    expect(screen.getByText(TEXTS.post.card.withdrawnAuthor)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: new RegExp(TEXTS.post.card.withdrawnAuthor) })
+    ).not.toBeInTheDocument();
   });
 });

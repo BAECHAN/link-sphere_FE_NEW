@@ -61,6 +61,7 @@ export const PostCard = memo(function PostCard({
   priorityThumbnail = false,
 }: PostCardProps) {
   const { author } = post;
+  const authorNickname = author?.nickname;
 
   const {
     isOwner,
@@ -79,6 +80,7 @@ export const PostCard = memo(function PostCard({
     handleCancelPrefetchComments,
     handlePrefetchDetailWithComments,
     handleCategoryClick,
+    handleAuthorClick,
   } = usePostCard(post, isDetail);
   const showVisibilityPending = useDelayedLoading(isUpdatingVisibility, MUTATION_PROGRESS_DELAY_MS);
 
@@ -124,7 +126,26 @@ export const PostCard = memo(function PostCard({
             className={cn('flex', raisedClassName)}
             zoomable
           />
-          <span className="truncate">{author?.nickname || TEXTS.post.card.withdrawnAuthor}</span>
+          {authorNickname ? (
+            // 누르면 피드를 이 사람 글로 거른다(usePostCard.handleAuthorClick). 탈퇴한 작성자는 닉네임이
+            // 없어 찾을 수 없으므로 글자로만 둔다.
+            <Button
+              variant="none"
+              // 글자 모양은 그대로 두고 px-1 py-1과 같은 크기의 음수 마진으로 누르는 영역만 24px 이상으로 넓힌다 -
+              // 카테고리 칩(ActionChip)과 같은 방법이다(docs/SEARCH.md §5)
+              className={cn(
+                // eslint-disable-next-line custom-tailwind/no-raw-title -- 제목이 아니라 누를 수 있는 작성자 이름이다. 마우스가 없는 휴대폰에서도 누를 수 있어 보이게 굵게 둔다(2026-12-22 사용자 결정, docs/SEARCH.md §5)
+                'h-auto min-w-6 shrink -mx-1 -my-1 px-1 py-1 text-xs font-semibold text-fg-neutral hover:underline underline-offset-2',
+                raisedClassName
+              )}
+              onClick={() => handleAuthorClick(authorNickname)}
+              aria-label={TEXTS.ariaLabels.postAuthorFilterBy(authorNickname)}
+            >
+              <span className="truncate">{authorNickname}</span>
+            </Button>
+          ) : (
+            <span className="truncate">{TEXTS.post.card.withdrawnAuthor}</span>
+          )}
           <span className="text-xs shrink-0">•</span>
           <RelativeTime
             date={post.createdAt}

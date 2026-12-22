@@ -46,9 +46,15 @@ function buildCombinedFilter(
  * 수 없으므로(가상화 코드까지 첫 로딩 청크로 끌려온다) 조건 계산만 이 파일로 뺐다.
  */
 export function toPostListPayload(
-  { category, nickname, search }: SearchParams,
+  { category, nickname, author, search }: SearchParams,
   currentFilter: string | undefined,
   hideBots: boolean
 ) {
-  return { search, category, nickname, filter: buildCombinedFilter(currentFilter, hideBots) };
+  return {
+    search,
+    category,
+    nickname,
+    author,
+    filter: buildCombinedFilter(currentFilter, hideBots),
+  };
 }
