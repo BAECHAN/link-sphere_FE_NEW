@@ -596,7 +596,7 @@ node "$FP/query.mjs" overview           # 전체 한눈에
 | Query Hooks       | `src/entities/post/api/post.queries.ts`               | `useMutation(meta 메시지)` + `useSuspenseInfiniteQuery(select 변환)` + 낙관적 업데이트 |
 | Optimistic Update | `src/entities/interaction/api/interaction.queries.ts` | `onMutate → cancelQueries → setQueryData → return previous`                            |
 | 텍스트 상수       | `src/shared/config/texts.ts`                          | 계층적 namespace(`TEXTS.xxx.yyy`), `as const`, 한국어                                  |
-| API 설정          | `src/shared/config/api.ts`                            | `API_BASES` + `API_ENDPOINTS`(함수형/상수형 혼합), DEV 분기                            |
+| API 경로          | `src/shared/api/spec-client.ts`                       | `specClient`에 스펙 경로 템플릿(`'/post/{id}'`), 생성 스펙 타입이 경로·본문·응답 검사  |
 
 ---
 
