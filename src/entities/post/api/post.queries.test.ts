@@ -398,6 +398,28 @@ describe('useCreatePostMutation', () => {
 
     expect(cached?.pages[0]?.content.map((post) => post.id)).toEqual([mockPost.id]);
   });
+
+  // 작성자 이름을 눌러 본 남의 글 목록에 내 새 글이 끼어들면 안 된다
+  it('작성자로 걸러진 목록 캐시는 건드리지 않는다', async () => {
+    const authorKey = postKeys.list({ author: 'writer' });
+
+    queryClient.setQueryData(authorKey, {
+      pages: [{ content: [mockPost], nextCursor: null }],
+      pageParams: [null],
+    });
+
+    const { result } = renderHook(() => useCreatePostMutation(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.mutate(createPayload);
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    const cached = queryClient.getQueryData<{ pages: { content: Post[] }[] }>(authorKey);
+
+    expect(cached?.pages[0]?.content.map((post) => post.id)).toEqual([mockPost.id]);
+  });
 });
 
 describe('useDeletePostMutation', () => {

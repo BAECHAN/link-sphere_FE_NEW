@@ -852,3 +852,33 @@ describe('usePostCard - 카테고리 선택', () => {
     expect(new URLSearchParams(result.current.location.search).get('q')).toBe('@Frontend');
   });
 });
+
+describe('usePostCard - 작성자 이름 선택', () => {
+  it('피드에서는 검색어를 그 작성자(#"닉네임")로 바꾸고 범위 칩은 유지한다', () => {
+    const { result } = setup({ path: '/post?filter=isLiked&q=%40AI%20리액트' });
+
+    act(() => {
+      result.current.card.handleAuthorClick('DevKim');
+    });
+
+    const params = new URLSearchParams(result.current.location.search);
+
+    expect(result.current.location.pathname).toBe('/post');
+    expect(params.get('q')).toBe('#"DevKim"');
+    expect(params.get('filter')).toBe('isLiked');
+  });
+
+  it('피드가 아닌 곳에서는 그 페이지의 파라미터를 가져가지 않고 피드로 이동한다', () => {
+    const { result } = setup({ path: '/bookmark?folder=abc' });
+
+    act(() => {
+      result.current.card.handleAuthorClick('DevKim');
+    });
+
+    const params = new URLSearchParams(result.current.location.search);
+
+    expect(result.current.location.pathname).toBe('/post');
+    expect(params.get('q')).toBe('#"DevKim"');
+    expect(params.has('folder')).toBe(false);
+  });
+});

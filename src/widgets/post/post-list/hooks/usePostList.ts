@@ -37,9 +37,9 @@ export const usePostListParams = () => {
   const q = searchParams.get('q') || '';
   const filter = searchParams.get('filter') || undefined;
 
-  const { category, nickname, search } = parseSearchQuery(q);
+  const { category, nickname, author, search } = parseSearchQuery(q);
 
-  // 라벨(@카테고리) 칩 토글 - 기존 자유 검색어는 지우고 @카테고리/#닉네임 태그만 유지한다.
+  // 라벨(@카테고리) 칩 토글 - 기존 자유 검색어는 지우고 @카테고리/#닉네임/#"닉네임" 태그만 유지한다.
   // toggleFilter와 같은 이유로 커밋된 q가 아니라 draft(정지 구간의 pending 포함)의 q를 기준으로
   // 계산해야, 로딩 중에 라벨을 연달아 눌러도 먼저 누른 라벨이 덮어써지지 않는다. 칩 미러를
   // 맞출 수 있게 새 q를 돌려준다.
@@ -116,6 +116,7 @@ export const usePostListParams = () => {
     currentFilter: filter,
     category,
     nickname,
+    author,
     search,
     toggleSearchTag,
     toggleFilter,
@@ -189,7 +190,7 @@ export const usePostListApplying = () => {
  * grid는 그리는 카드의 치수 - 카드를 넘기는 페이지가 함께 정한다(docs/FE-ARCHITECTURE.md §26).
  */
 export const usePostList = (grid: CardGridSpec) => {
-  const { category, nickname, search, currentFilter, ...params } = usePostListParams();
+  const { category, nickname, author, search, currentFilter, ...params } = usePostListParams();
   const { deferredHideBots } = useDeferredHideBots();
 
   const {
@@ -202,7 +203,7 @@ export const usePostList = (grid: CardGridSpec) => {
     refetch,
     isRefetching,
   } = useSuspensePostsInfiniteQuery(
-    toPostListPayload({ category, nickname, search }, currentFilter, deferredHideBots)
+    toPostListPayload({ category, nickname, author, search }, currentFilter, deferredHideBots)
   );
 
   const posts = data.posts;

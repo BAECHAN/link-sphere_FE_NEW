@@ -6,10 +6,10 @@
 >
 > **읽고 나면**: 게시글 검색어가 어디에 저장되고(SSOT), 헤더 검색창이 데스크톱·모바일에서
 > 각각 어떻게 그 값과 동기화되는지, 최근검색어가 두 화면에 어떻게 공유되는지, `@카테고리`·
-> `#닉네임` 태그가 어떻게 분해되는지 이해하고, 검색 관련 동작(유지·초기화·오타 보정)을
+> `#닉네임`·`#"닉네임"` 태그가 어떻게 분해되는지 이해하고, 검색 관련 동작(유지·초기화·오타 보정)을
 > 어느 파일에서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-19 (§5 데스크톱 최근 검색어의 입력 중 거르기·시각 초점·단축키 안내·리듀서, §6 상태 표, §7·§8 줄 번호와 레시피, §9·§11 해당 항목만. 그 전 검토는 2026-11-24)
+> **마지막 검토**: 2026-12-22 (§1 순서도, §5 "게시글 카드의 작성자 이름", §8 코드 지도와 밀린 줄 번호, §11 작성자 거르기 한계만. 그 전 2026-12-19는 §5 데스크톱 최근 검색어의 입력 중 거르기·시각 초점·단축키 안내·리듀서, §6 상태 표, §7·§8 줄 번호와 레시피, §9·§11 해당 항목만. 그 전 검토는 2026-11-24)
 
 ## 1. 쉬운 설명
 
@@ -32,8 +32,8 @@ flowchart TD
   Type["사용자가 헤더 검색창에 입력<br/>(로컬 state: searchInput)"] --> Submit["제출(Enter)"]
   Submit --> Navigate["navigate('/post?q=&lt;검색어&gt;')<br/>(trim 적용)"]
   Navigate --> URL["URL q = SSOT"]
-  URL --> Parse["parseSearchQuery(q)<br/>@카테고리 · #닉네임 · 자유 키워드로 분해"]
-  Parse --> API["GET /post?search=&category=&nickname=&filter="]
+  URL --> Parse["parseSearchQuery(q)<br/>@카테고리 · #닉네임(부분) · ##quot;닉네임#quot;(정확) · 자유 키워드로 분해"]
+  Parse --> API["GET /post?search=&category=&nickname=&author=&filter="]
   API --> Result["게시글 목록 렌더<br/>+ correctedSearch 있으면 오타 보정 안내"]
 
   URL -->|"pathname === '/post'일 때만"| Mirror["useNavbarSearch:<br/>렌더 중 이전 값 비교로 input에 q 되비침"]
@@ -110,6 +110,7 @@ flowchart LR
   PostListFilter["PostListFilter<br/>(usePostListFilter)"] -->|"toggleSearchTag"| Q
   Q -->|"렌더 중 동기화"| PostListFilter
   PostCard["PostCard 카테고리 칩<br/>(usePostCard.handleCategoryClick)"] -->|"q = @이름 (쓰기 전용)"| Q
+  PostCardAuthor["PostCard 작성자 이름<br/>(usePostCard.handleAuthorClick)"] -->|"q = ##quot;닉네임#quot; (쓰기 전용)"| Q
 ```
 
 **왜 헤더 입력창을 `PostListFilter`의 `flushSync` 낙관적 미러 경로에 끼워 넣지 않았나**:
@@ -261,6 +262,50 @@ history 항목의 `location.key`를 그대로 되돌려주므로, 커밋 전에 
 hover 표현은 제목과 같은 밑줄이다(3안 비교 후 사용자 선택:
 https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 
+**게시글 카드의 작성자 이름도 같은 방식의 진입점이다(2026-12-22).** 목록 카드에서 작성자 이름을 누르면
+[`usePostCard.ts`](../src/widgets/post/post-card/hooks/usePostCard.ts)의 `handleAuthorClick`이 검색어를
+`#"닉네임"`(따옴표로 감싼 닉네임) 하나로 바꾼다. 경로 분기·교체 규칙은 카테고리 칩과 같은 지역 함수(`searchFeedBy`)를 쓴다.
+아바타는 지금처럼 사진 크게 보기이고, 탈퇴한 작성자는 닉네임이 없어 누를 수 없는 글자로 둔다(`PostCard.tsx`).
+이름은 굵고 진한 글자에 마우스를 올리면 밑줄이다 — 마우스가 없는 휴대폰에서도 누를 수 있어 보이도록 사용자가 골랐다.
+누르는 영역은 카테고리 칩처럼 안쪽 여백과 같은 크기의 음수 마진으로 넓혀(이름 버튼은 `px-1 py-1 -mx-1 -my-1`에 최소 폭 `min-w-6`, 칩은 `py-0.5 -my-0.5`) 24px 이상이다.
+
+손으로 치는 `#닉네임`은 BE가 닉네임에 그 글자가 든 회원 모두를 찾는 **부분 일치**다(`kim`이면 `kimchi`도). 검색하는 사람은
+정확한 닉네임을 모르고 치는 경우가 많아 그대로 둔다. "이 사람 글만"이라는 클릭의 뜻과는 맞지 않아, 따옴표로 감싼 `#"닉네임"`을
+**정확 일치**로 읽는다. [`search-parser.ts`](../src/widgets/post/post-list/utils/search-parser.ts)의 `parseSearchQuery`가
+`#"닉네임"`을 `author`로 떼어 보내고, BE는 대소문자만 무시하고 닉네임이 정확히 같은 회원의 글을 돌려준다(BE
+`MemberService.findIdsByNicknameIn`, BE #331). 닉네임에는 따옴표·공백이 들어갈 수 없어(BE 닉네임 규칙
+`^[a-zA-Z0-9가-힣_.-]*$`) 따옴표가 낱말을 깨지 않는다. 따옴표의 짝이 맞지 않거나 비어 있으면(`#"kim`, `#""`) 정확 일치로 보지
+않고 지금처럼 `#` 부분 일치로 보낸다.
+
+| 표기        | 보내는 쿼리 | 찾는 회원                                | 여러 개                |
+| ----------- | ----------- | ---------------------------------------- | ---------------------- |
+| `#닉네임`   | `nickname`  | 닉네임에 그 글자가 든 회원(부분 일치)    | 쉼표로 이어 보냄       |
+| `#"닉네임"` | `author`    | 닉네임이 정확히 같은 회원(대소문자 무시) | 그중 누구의 글이든(OR) |
+
+`#"닉네임"`은 `#` 태그와 같은 규칙으로 잘리므로, 필터 카드의 라벨 칩을 눌러도 `toggleSearchTag`가 이 조건을 남기고 "조건 N개
+적용 중"에도 한 개로 센다(`usePostListFilter.ts`의 `computeAppliedFilterCount`). `#닉네임`과 `#"닉네임"`이 함께 오면 BE가 두 조건을
+모두 만족하는 회원만 본다(교집합).
+
+정확 일치 표기를 고른 과정(2026-12-22 사용자 결정, 경위는 [`plans/2026-12-22-post-author-filter.md`](./plans/2026-12-22-post-author-filter.md)
+결과 블록):
+
+| 안                                                | 기각·채택 이유                                                                                                                                            |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `#"닉네임"` 따옴표                                | **채택.** 일반 사용자에게 "정확히"로 통하는 표기가 따옴표다(Google 검색). `#` 기호를 그대로 쓴다                                                          |
+| `author:닉네임`                                   | 처음 계획한 표기(GitHub의 `author:`). 검색창과 주소에 영어 낱말이 보여, 인스타그램처럼 기호로 쓰고 싶다는 사용자 의견으로 바꿨다                          |
+| `#`를 모두 정확 일치로                            | 손으로 치는 사람은 정확한 닉네임을 모르는 경우가 많아 부분 찾기가 사라진다                                                                                |
+| `#` 부분 일치 그대로, 클릭도 `#닉네임`            | 닉네임이 겹치는 회원이 생기면 누른 목록에 다른 사람 글이 섞인다                                                                                           |
+| `#닉네임`이면 그 계정 글 먼저, 다음 비슷한 닉네임 | BE 정렬·커서·응답 표시가 함께 바뀌고, 어디까지가 그 사람 글인지 경계를 그려야 한다. 닉네임이 겹치는 쌍이 운영에 0쌍이라(2026-12-22) 지금은 얻는 것이 작다 |
+
+- Google은 _"정확히 일치하는 결과를 찾으려면 단어나 구절을 따옴표 안에 넣는다"_ (번역,
+  [Refine Google searches](https://support.google.com/websearch/answer/2466433?hl=en)).
+- Jira는 `=`(정확히 같음)와 `~`(포함·유사)로 나누고([JQL operators](https://support.atlassian.com/jira-software-cloud/docs/jql-operators/)),
+  GitHub는 `in:login`(부분)과 `user:`·`author:`(정확)로 나눈다 — 둘 다 업무·개발자용 고급 검색이다.
+- NN/g는 검색 471건 중 기호를 쓴 검색이 하나도 없었다고 쓰고
+  ([Search: Visible and Simple](https://www.nngroup.com/articles/search-visible-and-simple/)), 기호 지원 권고를 거두면서
+  정확한 구절의 따옴표만 예외로 남겼다고 한다([The State of Ecommerce Search](https://www.nngroup.com/articles/state-ecommerce-search/)).
+  두 글은 검색 결과 요약으로 확인했다(재인용, 원문 직접 확인 안 함).
+
 **최근검색어 저장소는 `Navbar`에서 한 번만 구독한다.** [`useRecentSearches.ts`](../src/widgets/layout/navbar/hooks/useRecentSearches.ts)는
 [`useAppLocalStorage.ts`](../src/shared/hooks/useAppLocalStorage.ts)를 쓰는데, 그 훅의
 `storage` 이벤트 동기화는 **다른 탭 전용**이라 같은 탭에서 두 인스턴스를 따로 호출하면
@@ -348,7 +393,7 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 
 | 상태                                               | 소유자                                                                                                                                                         | 비고                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 검색어 원본(`q`)                                   | URL `searchParams` (React Router)                                                                                                                              | `@카테고리 #닉네임 키워드` 형태로 토큰이 섞여 들어간다                                                                                                                                                                                                                                                                                                                                                                                 |
+| 검색어 원본(`q`)                                   | URL `searchParams` (React Router)                                                                                                                              | `@카테고리 #닉네임 #"닉네임" 키워드` 형태로 토큰이 섞여 들어간다                                                                                                                                                                                                                                                                                                                                                                       |
 | 헤더 입력값                                        | [`useNavbarSearch.ts`](../src/widgets/layout/navbar/hooks/useNavbarSearch.ts)의 로컬 `useState`                                                                | `pathname === '/post'`일 때만 `q`를 초기값·동기화 대상으로 삼는다                                                                                                                                                                                                                                                                                                                                                                      |
 | 필터 카드 낙관적 칩                                | [`usePostListFilter.ts`](../src/widgets/post/post-list/hooks/usePostListFilter.ts)의 `optimisticCategoryTags`                                                  | `flushSync`로 URL 반영 전에 즉시 활성화 표시. 뒤로/앞으로 가기(POP)면 `RouterEvents.onPop`으로 돌아간 URL에 다시 맞춘다(§5)                                                                                                                                                                                                                                                                                                            |
 | 커밋 전 URL 쓰기 의도(pending)                     | [`useSearchParamsDraft.ts`](../src/shared/hooks/useSearchParamsDraft.ts)의 모듈 스코프 `pendingIntent`                                                         | 정지 구간 동안 `location.key` 기준으로 연속 조작을 이어붙임. 커밋되면(`location.key` 변경) 자동 폐기, 뒤로/앞으로 가기(POP)면 `RouterEvents.onPop`으로 폐기(§5)                                                                                                                                                                                                                                                                        |
@@ -383,16 +428,17 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 | 화살표로 고른 칸의 강조색·입력창 초점 링 끄기 바꾸기             | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `activeCellClass`, 링 끄기는 [`NavbarSearch.tsx`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx)의 `data-list-focused` 클래스                                                                                                                                                                       |
 | 단축키 안내 줄 문구·숨김 조건 바꾸기                             | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `aria-hidden` 안내 줄, 문구는 `TEXTS.recentSearch.keyboardHint`·`TEXTS.shortcuts`                                                                                                                                                                                                                      |
 | 드롭다운 목록 마크업(헤더 고정·행·삭제 버튼) 바꾸기              | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)                                                                                                                                                                                                                                                                                                          |
-| 카드의 카테고리 칩을 눌렀을 때 동작 바꾸기                       | [`usePostCard.ts`](../src/widgets/post/post-card/hooks/usePostCard.ts) — `handleCategoryClick`, 칩 마크업은 [`ActionChip.tsx`](../packages/ui/src/elements/ActionChip.tsx), 쓰는 곳은 [`PostCard.tsx:323`](../src/widgets/post/post-card/ui/PostCard.tsx#L323) 이하                                                                                                                             |
-| `@카테고리`/`#닉네임`/키워드 분해 규칙 바꾸기                    | [`search-parser.ts`](../src/widgets/post/post-list/utils/search-parser.ts) — `parseSearchQuery`                                                                                                                                                                                                                                                                                                 |
+| 카드의 카테고리 칩을 눌렀을 때 동작 바꾸기                       | [`usePostCard.ts`](../src/widgets/post/post-card/hooks/usePostCard.ts) — `handleCategoryClick`, 칩 마크업은 [`ActionChip.tsx`](../packages/ui/src/elements/ActionChip.tsx), 쓰는 곳은 [`PostCard.tsx:344`](../src/widgets/post/post-card/ui/PostCard.tsx#L344) 이하                                                                                                                             |
+| 카드의 작성자 이름을 눌렀을 때 동작·생김새 바꾸기                | [`usePostCard.ts`](../src/widgets/post/post-card/hooks/usePostCard.ts) — `handleAuthorClick`(경로 분기는 같은 파일의 `searchFeedBy`), 버튼은 [`PostCard.tsx:129-148`](../src/widgets/post/post-card/ui/PostCard.tsx#L129-L148), 화면 읽기 이름은 `TEXTS.ariaLabels.postAuthorFilterBy`                                                                                                          |
+| `@카테고리`/`#닉네임`/`#"닉네임"`/키워드 분해 규칙 바꾸기        | [`search-parser.ts`](../src/widgets/post/post-list/utils/search-parser.ts) — `parseSearchQuery`                                                                                                                                                                                                                                                                                                 |
 | 범위 칩(북마크한·좋아요한 등) 추가·순서·색 바꾸기                | [`PostListFilter.tsx:49-81`](../src/widgets/post/post-list/ui/PostListFilter.tsx#L49-L81) — 칩 마크업, 키는 [`post-list-payload.ts:9`](../src/widgets/post/post-list/utils/post-list-payload.ts#L9) `SCOPE_FILTERS`에도 넣는다(로그인 전용으로 취급된다)                                                                                                                                        |
-| 로그아웃 상태에서 범위 칩을 눌렀을 때 동작 바꾸기                | [`usePostListFilter.ts:82-102`](../src/widgets/post/post-list/hooks/usePostListFilter.ts#L82-L102) — `handleToggleFilter`의 가드, 로그인 뒤 재개는 같은 파일의 `turnFilterOnAfterLogin`과 [`usePostList.ts:90-108`](../src/widgets/post/post-list/hooks/usePostList.ts#L90-L108) `turnFilterOn`                                                                                                 |
+| 로그아웃 상태에서 범위 칩을 눌렀을 때 동작 바꾸기                | [`usePostListFilter.ts:91-111`](../src/widgets/post/post-list/hooks/usePostListFilter.ts#L91-L111) — `handleToggleFilter`의 가드, 로그인 뒤 재개는 같은 파일의 `turnFilterOnAfterLogin`과 [`usePostList.ts:90-108`](../src/widgets/post/post-list/hooks/usePostList.ts#L90-L108) `turnFilterOn`                                                                                                 |
 | 로그아웃 상태의 로그인 안내 조건·모양·문구 바꾸기                | 조건은 [`usePostListLoginGate.ts`](../src/widgets/post/post-list/hooks/usePostListLoginGate.ts)의 `needsLogin`(목록과 `AppRoutes.tsx`의 `PostFeedPrefetch`가 함께 본다), 모양은 [`PostList.tsx:94-113`](../src/widgets/post/post-list/ui/PostList.tsx#L94-L113) `PostListLoginNotice`, 문구는 `TEXTS.post.list.loginRequired`                                                                   |
-| "조건 N개 적용 중" 카운트 로직                                   | [`usePostListFilter.ts:15-32`](../src/widgets/post/post-list/hooks/usePostListFilter.ts#L15-L32) — `computeAppliedFilterCount`                                                                                                                                                                                                                                                                  |
+| "조건 N개 적용 중" 카운트 로직                                   | [`usePostListFilter.ts:15-41`](../src/widgets/post/post-list/hooks/usePostListFilter.ts#L15-L41) — `computeAppliedFilterCount`                                                                                                                                                                                                                                                                  |
 | 라벨(@카테고리) 칩을 눌렀을 때 새 검색어 계산 규칙 바꾸기        | [`usePostList.ts:46-63`](../src/widgets/post/post-list/hooks/usePostList.ts#L46-L63) — `toggleSearchTag`(pending 포함 draft 기준). 칩 미러 갱신은 [`usePostListFilter.ts`](../src/widgets/post/post-list/hooks/usePostListFilter.ts)의 `toggleCategoryTagInSearch`                                                                                                                              |
-| 뒤로/앞으로 가기 때 칩·pending 정리 바꾸기                       | [`router-events.ts`](../src/shared/lib/router/router-events.ts)(POP 감지), [`usePostListFilter.ts:123-138`](../src/widgets/post/post-list/hooks/usePostListFilter.ts#L123-L138)(칩 미러), [`useSearchParamsDraft.ts:59-65`](../src/shared/hooks/useSearchParamsDraft.ts#L59-L65)(pending), 주입은 [`RouterProvider.tsx`](../src/app/providers/RouterProvider.tsx)                               |
-| 목록 조회 실패 화면이 풀리는 조건 바꾸기                         | [`usePostList.ts:133-143`](../src/widgets/post/post-list/hooks/usePostList.ts#L133-L143) — `usePostListErrorReset`(리셋 키), 실패한 목록 캐시 삭제는 [`post.keys.ts`](../src/entities/post/api/post.keys.ts)의 `postRemoveQueries.erroredLists`                                                                                                                                                 |
-| 정지 구간 "불러오는 중" 표시 조건·지연 바꾸기                    | [`usePostList.ts:159-184`](../src/widgets/post/post-list/hooks/usePostList.ts#L159-L184) — `usePostListApplying`(최신 위치와 커밋된 위치 비교, 봇 숨기기 늦춘 값 비교, 0.5초 지연)                                                                                                                                                                                                              |
+| 뒤로/앞으로 가기 때 칩·pending 정리 바꾸기                       | [`router-events.ts`](../src/shared/lib/router/router-events.ts)(POP 감지), [`usePostListFilter.ts:132-147`](../src/widgets/post/post-list/hooks/usePostListFilter.ts#L132-L147)(칩 미러), [`useSearchParamsDraft.ts:59-65`](../src/shared/hooks/useSearchParamsDraft.ts#L59-L65)(pending), 주입은 [`RouterProvider.tsx`](../src/app/providers/RouterProvider.tsx)                               |
+| 목록 조회 실패 화면이 풀리는 조건 바꾸기                         | [`usePostList.ts:134-144`](../src/widgets/post/post-list/hooks/usePostList.ts#L134-L144) — `usePostListErrorReset`(리셋 키), 실패한 목록 캐시 삭제는 [`post.keys.ts`](../src/entities/post/api/post.keys.ts)의 `postRemoveQueries.erroredLists`                                                                                                                                                 |
+| 정지 구간 "불러오는 중" 표시 조건·지연 바꾸기                    | [`usePostList.ts:160-185`](../src/widgets/post/post-list/hooks/usePostList.ts#L160-L185) — `usePostListApplying`(최신 위치와 커밋된 위치 비교, 봇 숨기기 늦춘 값 비교, 0.5초 지연)                                                                                                                                                                                                              |
 | 정지 구간 "불러오는 중" 덮개 모양 바꾸기                         | [`PostList.tsx`](../src/widgets/post/post-list/ui/PostList.tsx)의 `isApplying` 분기 — 덮개·알약, 문구는 `TEXTS.post.search.applying`                                                                                                                                                                                                                                                            |
 | 초기화 버튼(필터+검색어 전체 리셋)                               | [`usePostListFilter.ts`](../src/widgets/post/post-list/hooks/usePostListFilter.ts) — `handleClearSearch`                                                                                                                                                                                                                                                                                        |
 | 오타 보정 문구                                                   | `TEXTS.post.search.corrected`, 표시는 [`PostList.tsx`](../src/widgets/post/post-list/ui/PostList.tsx)의 `PostListContent`(`correctedSearch` 분기)                                                                                                                                                                                                                                               |
@@ -400,7 +446,7 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 | 모바일 검색 패널 열림 상태                                       | [`useMobileSearchPanel.ts:16-20`](../src/widgets/layout/navbar/hooks/useMobileSearchPanel.ts#L16-L20) — `useBackClosableOverlay('mobileSearchOpen')`. 뒤로가기 동작의 정본은 [BACK-NAVIGATION.md](./BACK-NAVIGATION.md) 5장                                                                                                                                                                     |
 | 검색 중 하단 댓글바 숨김 동작 바꾸기                             | [`useCommentComposer.ts`](../src/features/comment/create/hooks/useCommentComposer.ts)의 `useBackClosableOverlay('mobileSearchOpen')` 구독부, [`CommentComposer.tsx`](../src/features/comment/create/ui/CommentComposer.tsx)의 시트·접힌 바 두 곳 `cn(...)` 조건부 `hidden`                                                                                                                      |
 | 검색 중 배경 클릭·포커스 차단 범위 바꾸기                        | [`AppLayout.tsx`](../src/app/layouts/app-layout/AppLayout.tsx) — `main` ref에 건 `inert` 동기화 `useLayoutEffect`                                                                                                                                                                                                                                                                               |
-| "검색어와 의미가 비슷한 글이에요" 안내 문구·표시 조건 바꾸기     | [`PostCard.tsx:216-224`](../src/widgets/post/post-card/ui/PostCard.tsx#L216-L224) — `post.isSemanticMatch`, 문구는 `TEXTS.post.card.semanticMatch`                                                                                                                                                                                                                                              |
+| "검색어와 의미가 비슷한 글이에요" 안내 문구·표시 조건 바꾸기     | [`PostCard.tsx:237-245`](../src/widgets/post/post-card/ui/PostCard.tsx#L237-L245) — `post.isSemanticMatch`, 문구는 `TEXTS.post.card.semanticMatch`                                                                                                                                                                                                                                              |
 | 필터 카드 카테고리 칩 미리 받기 바꾸기                           | [`src/app/routes/AppRoutes.tsx:254`](../src/app/routes/AppRoutes.tsx#L254) — `PostFeedRoute`(페이지 청크 요청과 같은 렌더에서 요청), 훅은 [`category.queries.ts:24`](../src/entities/category/api/category.queries.ts#L24) `usePrefetchCategoryOptions`                                                                                                                                         |
 | 목록 첫 페이지 미리 받기 바꾸기                                  | [`usePostFeedPrefetch.ts`](../src/widgets/post/post-list/hooks/usePostFeedPrefetch.ts)(라우트의 `PostFeedPrefetch`가 부른다 — 로그아웃 상태에서 주소에 범위 필터가 있으면 부르지 않는다). 조건 계산은 목록과 같은 [`post-list-payload.ts`](../src/widgets/post/post-list/utils/post-list-payload.ts)의 `toPostListPayload`를 써야 키가 같다                                                     |
 | 카테고리 응답 캐시 시간 바꾸기                                   | BE `CategoryController.kt`의 `CATEGORY_LIST_CACHE_CONTROL`(BE #102)                                                                                                                                                                                                                                                                                                                             |
@@ -971,6 +1017,10 @@ LCP 전체 측정과 다른 개선 후보는 [`PERFORMANCE.md`](./PERFORMANCE.md
 - **화살표로 고른 칸의 강조(옅은 파란 바탕)는 흰 바탕과 대비가 1.14:1이다**(2026-12-19, §5). 사용자가 세 시안 가운데 골랐다. WCAG 2.2
   1.4.11의 3:1에는 못 미치고, 국내 기준 KWCAG 2.2 6.1.2는 숫자 없이 "시각적으로 구별"을 요구한다. 저시력 사용자 확인은 하지 않았다.
   올리려면 `RecentSearchDropdown.tsx`의 `activeCellClass`에 테두리나 막대를 더한다(비교한 두 시안은 17.91:1).
+- **작성자 이름으로 거른 목록이 비어 보이는 경우가 셋 있다**(2026-12-22, 사용자 결정으로 기록만). ① "봇 글 숨기기"를 켠 채
+  봇 작성자의 이름을 누르면 봇 글이 모두 숨어 빈 목록이다 — 카드는 작성자가 봇인지 모른다(`UserSummary`에 id·닉네임·사진만 있다).
+  ② 닉네임을 바꾼 회원의 옛 `#"닉네임"` 링크는 빈 목록이다. 바뀌지 않는 회원 id로 거르면 없어지지만 주소를 읽기 어려워진다.
+  ③ `#"…"`에 닉네임 일부만 치면 정확 일치라 0건이다 — 일부로 찾으려면 따옴표 없이 `#`를 쓴다.
 - 폰 검색 화면(`RecentSearchPanel`)은 입력 중 거르기를 하지 않는다 — 2026-12-19 범위는 PC 헤더뿐이었다.
 
 ## 12. 용어 사전

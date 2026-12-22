@@ -11,6 +11,13 @@
 
 ### Added
 
+- `post` 글 카드의 작성자 이름을 누르면 그 사람이 쓴 글만 검색
+  <details><summary>배경·구현</summary>
+
+  남의 글을 보다가 그 사람의 다른 글을 보려면 검색창에 `#닉네임`을 직접 쳐야 했고, `#`는 닉네임에 그 글자가 든 사람 모두를 찾아 `kim`을 치면 `kimchi`의 글도 섞였다. 이제 목록 카드의 작성자 이름(굵은 글자)을 누르면 검색어가 따옴표로 감싼 `#"닉네임"` 하나로 바뀌고, BE가 대소문자만 무시하고 닉네임이 정확히 같은 회원의 글만 돌려준다. 따옴표는 Google 검색에서 "정확히"로 통하는 표기라 골랐다(처음 계획한 `author:`는 영어 낱말이 보여 바꿨다). 피드에서는 범위 칩(북마크한 등)을 그대로 두고, 북마크·상세에서는 피드로 옮겨 간다(카테고리 칩과 같은 규칙). 검색하는 사람은 정확한 닉네임을 모르는 경우가 많아 따옴표 없는 `#닉네임`은 지금처럼 부분 일치로 두고, `#"닉네임"`을 여러 개 치면 그중 누구의 글이든 나온다. 라벨 칩을 눌러도 이 조건은 남고 "조건 N개"에 하나로 센다. 작성자로 거른 목록에서 새 글을 등록해도 그 목록에 내 글이 끼어들지 않는다. 아바타는 지금처럼 사진 크게 보기이고, 탈퇴한 작성자는 누를 수 없다. 이름의 누르는 영역은 카테고리 칩처럼 24px 이상이다. 프로필 페이지를 두지 않고 검색으로 간 것은 북마크·폴더를 남에게 공개하지 않기로 해서다. 봇 숨기기를 켠 채 봇 이름을 누르면 빈 목록이고, 닉네임을 바꾼 회원의 옛 링크도 빈 목록이다(기록만, `docs/SEARCH.md` §11). (`widgets/post/post-list/utils/search-parser.ts`, `widgets/post/post-list/utils/post-list-payload.ts`, `widgets/post/post-list/hooks/usePostList.ts`, `widgets/post/post-list/hooks/usePostListFilter.ts`, `widgets/post/post-card/hooks/usePostCard.ts`, `widgets/post/post-card/ui/PostCard.tsx`, `entities/post/api/post.api.ts`, `entities/post/api/post.keys.ts`, `entities/post/api/post.queries.ts`, `shared/config/texts.ts`, `shared/api/generated/openapi.*`, `e2e/post-card-click-area.spec.ts`, `docs/SEARCH.md`, `docs/plans/2026-12-22-post-author-filter.md`, [PR #865](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/865))
+
+  </details>
+
 - `notification` 지난 댓글·답글 알림을 다시 보는 알림함
   <details><summary>배경·구현</summary>
 
@@ -326,6 +333,10 @@
   (`entities/auth/utils/auth.util.ts`, `entities/auth/config/auth.const.ts`, `entities/auth/model/auth.schema.ts`, `entities/auth/hooks/usePasswordFieldsFeedback.ts`, `features/auth/signup/hooks/useSignUp.ts`, `features/auth/password-reset/hooks/useConfirmPasswordReset.ts`, `features/auth/password-change/hooks/useChangePassword.ts`, `e2e/signup.spec.ts`, `docs/AUTH.md`, [PR #760](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/760))
 
   </details>
+
+### Notes
+
+- BE API 의존: `link-sphere_BE_NEW` [PR #331](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/331) 필요(`GET /post`에 넣어도 되고 빼도 되는 쿼리 `author` 추가, 2026-12-22 배포). **배포 순서: BE 먼저 → FE.** 거꾸로면 BE가 모르는 `author`를 무시해 이름을 눌러도 걸러지지 않은 전체 목록이 나온다. 되돌릴 때는 FE 먼저.
 
 ## [0.22.0] - 2026-12-17
 

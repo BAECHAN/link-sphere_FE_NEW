@@ -128,7 +128,13 @@ export const useCreatePostMutation = () => {
       const unfilteredListPredicate = (query: { queryKey: readonly unknown[] }) => {
         const filters = query.queryKey[2] as PostListRequest | undefined;
 
-        return !filters?.search && !filters?.category && !filters?.filter && !filters?.nickname;
+        return (
+          !filters?.search &&
+          !filters?.category &&
+          !filters?.filter &&
+          !filters?.nickname &&
+          !filters?.author
+        );
       };
 
       await queryClient.cancelQueries({
@@ -158,7 +164,10 @@ function isFirstOccurrence(id: string, seen: Set<string>): boolean {
   return seen.has(id) ? false : seen.add(id) && true;
 }
 
-type PostListPayload = Pick<PostListRequest, 'search' | 'category' | 'filter' | 'nickname'>;
+type PostListPayload = Pick<
+  PostListRequest,
+  'search' | 'category' | 'filter' | 'nickname' | 'author'
+>;
 
 /**
  * 목록 조회의 키·queryFn·페이지 계산 — 라우트의 미리 받기(usePrefetchPosts)가 채운 캐시를 목록
@@ -175,6 +184,7 @@ const postsInfiniteOptions = (payload?: PostListPayload) =>
         search: payload?.search,
         category: payload?.category,
         nickname: payload?.nickname,
+        author: payload?.author,
         filter: payload?.filter,
       });
     },

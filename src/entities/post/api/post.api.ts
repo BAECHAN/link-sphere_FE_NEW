@@ -42,7 +42,7 @@ export const postApi = {
    * @returns PostListResponse
    */
   fetchPosts: async (payload: PostListRequest): Promise<PostListResponse> => {
-    const { cursor, size, search, category, filter, nickname } = payload;
+    const { cursor, size, search, category, filter, nickname, author } = payload;
 
     if (!cursor) {
       NProgress.start();
@@ -56,6 +56,7 @@ export const postApi = {
         ...(category && { category }),
         ...(filter && { filter }),
         ...(nickname && { nickname }),
+        ...(author && { author }),
       };
 
       return await specClient.get('/post', { query: searchParams });

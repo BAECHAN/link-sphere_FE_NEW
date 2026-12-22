@@ -14,7 +14,7 @@ export const postMutationKeys = {
 export const postKeys = {
   root: rootKey,
   listRoot: [...rootKey, 'list'] as const,
-  list: (filters?: { search?: string; category?: string; filter?: string }) =>
+  list: (filters?: { search?: string; category?: string; filter?: string; author?: string }) =>
     [...rootKey, 'list', filters] as const,
   detail: (postId: Post['id']) => [...rootKey, 'detail', postId] as const,
   linkPreview: (url: string) => [...rootKey, 'linkPreview', url] as const,
