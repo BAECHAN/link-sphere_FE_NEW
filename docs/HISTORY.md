@@ -1,3 +1,6 @@
+### 2026-12-22 (BE)
+- ktlint Gradle 플러그인 버전을 14.2.0에서 15.0.1로 업데이트하여 코드 품질 관리 도구 최신화
+
 ### 2026-12-21 (FE)
 - FormField 컴포넌트 예제 구성을 Textarea 기준으로 변경하여 문서화 개선 ([#853](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/853))
 
