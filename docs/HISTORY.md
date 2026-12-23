@@ -1,3 +1,6 @@
+### 2026-12-23 (FE)
+- 인증 상태 예외 처리 개선: 로그인 상태에서 비밀번호 찾기 및 재설정 페이지 접근이 가능하도록 라우팅 로직 수정 ([#878](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/878))
+
 ### 2026-12-23 (BE)
 - 등록 API의 중복 방지 키 검증 로직 구현 ([#342](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/342))
 
