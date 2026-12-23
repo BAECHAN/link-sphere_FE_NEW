@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 // vitest는 src/만 테스트하므로 scripts/의 판정 규칙을 여기서 검증한다(선례: pr-body.test.ts)
 // eslint-disable-next-line custom-import/no-relative-import-except-styles -- @/ 별칭은 src/만 가리켜 scripts/를 가리킬 수 없다
-import { checkStoryStatus, readStatus } from '../../../scripts/lib/story-status.js';
+import { checkStoryStatus, readListLabel, readStatus } from '../../../scripts/lib/story-status.js';
 
 const PACKAGE_STORY = './packages/ui/src/atoms/button.stories.tsx';
 
@@ -42,6 +42,18 @@ describe('패키지 스토리의 상태 태그', () => {
       checked: 0,
       problems: [],
     });
+  });
+});
+
+describe('목록의 부품 이름 뒤에 붙일 말', () => {
+  it('시험 중이거나 없앨 부품만 표시한다', () => {
+    expect(readListLabel(['dev', 'test', 'experimental'])).toBe('시험 중');
+    expect(readListLabel(['dev', 'test', 'deprecated'])).toBe('폐기 예정');
+  });
+
+  it('대부분인 ready와, 상태가 없는 앱 전용 부품에는 붙이지 않는다', () => {
+    expect(readListLabel(['dev', 'test', 'ready'])).toBeNull();
+    expect(readListLabel(['dev', 'test'])).toBeNull();
   });
 });
 

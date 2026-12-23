@@ -3,10 +3,10 @@ import { useTheme } from 'storybook/theming';
 import { Badge } from '@baechan/ui/atoms/badge';
 import { STATUS_INFO, STATUS_TAGS } from '../scripts/lib/story-status.js';
 
-const BADGE_VARIANTS = {
-  experimental: 'outline',
-  ready: 'secondary',
-  deprecated: 'destructive',
+const BADGE_PROPS = {
+  experimental: { variant: 'outline' },
+  ready: { variant: 'secondary' },
+  deprecated: { variant: 'default', tone: 'critical' },
 } as const;
 
 /**
@@ -28,7 +28,7 @@ export function ComponentStatus() {
       <div className="mb-4 flex items-center gap-2">
         {/* 배지는 테마 바탕 위에 놓이는 것으로 만든 색이다. 바탕을 깔지 않으면 다크에서 흰 페이지에 흰 글자가 된다 */}
         <span className="inline-flex rounded-full bg-bg-layer-default">
-          <Badge variant={BADGE_VARIANTS[status]}>{STATUS_INFO[status].label}</Badge>
+          <Badge {...BADGE_PROPS[status]}>{STATUS_INFO[status].label}</Badge>
         </span>
         <span className="text-sm" style={{ color: color.defaultText }}>
           {STATUS_INFO[status].description}

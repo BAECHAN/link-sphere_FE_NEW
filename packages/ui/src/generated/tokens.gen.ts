@@ -2365,7 +2365,7 @@ export const TOKENS = [
     darkValue: null,
     darkResolved: '0px 4px 6px -1px oklch(0 0 0 / 10%), 0px 2px 4px -2px oklch(0 0 0 / 10%)',
     description:
-      '펼친 목록(드롭다운 하위 메뉴, 선택 상자 목록, 최근 검색어)과 마우스를 올린 카드(검색 필터, 내 댓글, 링크 미리보기)',
+      '펼친 목록(드롭다운 메뉴, 펼침 창, 선택 상자 목록, 최근 검색어)과 마우스를 올린 카드(검색 필터, 내 댓글, 링크 미리보기)',
     darkDescription: null,
   },
   {
@@ -2379,7 +2379,7 @@ export const TOKENS = [
     darkValue: null,
     darkResolved: '0px 10px 15px -3px oklch(0 0 0 / 10%), 0px 4px 6px -4px oklch(0 0 0 / 10%)',
     description:
-      '화면 위에 떠 있는 것: 대화상자, 확인 창, 드롭다운 메뉴, 알림, 맨 위로 버튼, 모바일 댓글 입력, 인증 화면의 카드, 스위치 손잡이. 피드 카드에 마우스를 올리거나 카드 메뉴를 열었을 때',
+      '화면 위에 떠 있는 것: 대화상자, 확인 창, 드롭다운 하위 메뉴, 알림, 맨 위로 버튼, 모바일 댓글 입력, 인증 화면의 카드, 스위치 손잡이. 피드 카드에 마우스를 올리거나 카드 메뉴를 열었을 때',
     darkDescription: null,
   },
   {
