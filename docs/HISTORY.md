@@ -1,4 +1,7 @@
 ### 2026-12-23 (BE)
+- 사용되지 않는 관리자 AI 상태 조회 API 제거를 통한 코드 베이스 최적화 및 불필요한 엔드포인트 정리 ([#345](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/345))
+
+### 2026-12-23 (BE)
 - 관리자 페이지 내 AI 분석 상태 기반 게시글 필터링 및 조회 기능 구현 ([#343](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/343))
 
 ### 2026-12-23 (FE)
