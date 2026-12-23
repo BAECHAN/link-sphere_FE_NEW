@@ -1,3 +1,8 @@
+### 2026-12-23 (FE)
+- 접근성 준수 강제화를 위한 타입 시스템 고도화
+로그:
+- test(shared): 화면의 접근성 사례를 빠뜨리면 타입 오류가 나게 함 ([#869](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/869))
+
 ### 2026-12-23 (BE)
 - 게시글 내 개인 메모 저장 기능 구현 ([#339](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/339))
 
