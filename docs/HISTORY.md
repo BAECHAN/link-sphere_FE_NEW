@@ -1,3 +1,6 @@
+### 2026-12-23 (BE)
+- 비공개 메모 기능 구현 및 메모 기반 게시글 검색 기능 추가 ([#336](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/336))
+
 ### 2026-12-22 (BE)
 - 게시글 목록 API 문서의 오타 수정 및 내용 보완 ([#332](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/332))
 
