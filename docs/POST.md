@@ -839,7 +839,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 프로필 수정(작성자 닉네임·이미지)      | `post` 전체                                                            | `src/entities/account/api/account.keys.ts:29`                                                            |
 | 세션 복원 성공(비로그인으로 받은 목록) | list                                                                   | `src/entities/auth/api/auth.keys.ts:15-17`                                                               |
 | 북마크 폴더 삭제·소속 변경             | list(+ 소속 변경 시 detail)                                            | `src/entities/bookmark/folder/api/bookmark-folder.keys.ts:81-142`                                        |
-| 폴더 추가·제거·전체 해제 실패(롤백)    | list(detail은 스냅샷으로 복원)                                         | `src/entities/bookmark/folder/api/bookmark-folder.queries.ts`의 `rollbackBookmarkFolderMutation`         |
+| 폴더 추가·제거·전체 해제 실패(롤백 뒤) | detail + list                                                          | `src/entities/bookmark/folder/api/bookmark-folder.keys.ts`의 `handleBookmarkFolderChangeFailure`         |
 | 좋아요·북마크 연타의 마지막 요청 실패  | detail + list                                                          | `src/entities/interaction/api/interaction.keys.ts`의 `handleLikePostFailure`·`handleBookmarkPostFailure` |
 | 다른 탭의 로그인을 이 탭이 받아들임    | 모든 쿼리(진행 중인 조회는 취소 후 다시 요청, 에러만 남은 캐시는 리셋) | `src/entities/auth/api/auth.keys.ts`의 `handleSessionAdoptedSuccess`                                     |
 

@@ -1411,10 +1411,10 @@ bookmarkFolderMutationKeys.pin(folderId); // ['folder', 'pin', folderId] — mut
 ```
 
 무효화는 `bookmarkFolderInvalidateQueries`(`all`/`list`/`postsRoot`/`posts`)를 통해서만
-하고, 실제로 "이런 변경 후엔 뭘 무효화하는지"는 같은 파일의 `handle*Success`·`handle*Failure` 함수
-8개가 결정한다(고정 실패 뒤 목록을 다시 받는 `handleBookmarkFolderPinFailure`는 2026-10-26 추가) — 예를 들어 `handleBookmarkFolderChangeSuccess`(폴더 소속 변경 후)는
+하고, 실제로 "이런 변경 후엔 뭘 무효화하는지"는 같은 파일의 `handle*Success`·`handle*Failure` 함수가
+결정한다(고정 실패 뒤 목록을 다시 받는 `handleBookmarkFolderPinFailure`는 2026-10-26 추가) — 예를 들어 `handleBookmarkFolderChangeSuccess`(폴더 소속 변경 후)는
 `bookmarkFolderKeys.list` + `bookmarkFolderKeys.postsRoot` + `post.detail`/`post.list`까지
-무효화한다. 원본은 옮겨적지 않는다 — 정확한 최신 목록은 `bookmark-folder.keys.ts`를 직접
+무효화한다. 소속 변경이 실패로 끝났을 때(`handleBookmarkFolderChangeFailure`)도 되돌린 뒤 같은 캐시를 다시 받는다. 원본은 옮겨적지 않는다 — 정확한 최신 목록은 `bookmark-folder.keys.ts`를 직접
 확인한다.
 
 ### `BookmarkFolder` 타입 (`entities/bookmark/folder/model/bookmark-folder.dto.ts`)

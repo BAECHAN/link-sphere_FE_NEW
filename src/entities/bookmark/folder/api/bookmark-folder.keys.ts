@@ -140,3 +140,11 @@ export const handleBookmarkFolderChangeSuccess = (queryClient: QueryClient, post
   postInvalidateQueries.detail(queryClient, postId);
   postInvalidateQueries.list(queryClient);
 };
+
+/**
+ * 폴더 소속 변경이 실패로 끝났을 때 — 응답만 끊겼거나 앞선 요청까지 실패했으면 되돌린 스냅샷도 서버와 다르다.
+ * 성공했을 때와 같은 캐시를 서버 값으로 다시 맞춘다(handleBookmarkPostFailure와 같은 이유).
+ */
+export const handleBookmarkFolderChangeFailure = (queryClient: QueryClient, postId: string) => {
+  handleBookmarkFolderChangeSuccess(queryClient, postId);
+};
