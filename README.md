@@ -121,7 +121,8 @@ pnpm storybook
 | `pnpm graph:focus <정규식>` | 그 모듈의 바로 이웃(그 모듈을 쓰는 파일·그 모듈이 쓰는 파일)만 그림으로 열기 |
 | `pnpm graph:archi`          | 슬라이스 단위 전체 구조 그림 열기 (shared 제외)                              |
 | `pnpm storybook`            | Storybook 컴포넌트 개발 서버 (6006, 공개 배포는 위 "Storybook" 참고)         |
-| `pnpm test`                 | 테스트 1회 실행 (CI / pre-push 동일)                                         |
+| `pnpm test:related`         | 바뀐 파일과 관련된 테스트만 1회 실행 (pre-push 동일)                         |
+| `pnpm test`                 | 전체 테스트 1회 실행 (CI 동일)                                               |
 | `pnpm test:watch`           | 테스트 감시 모드 (파일 변경 시 재실행)                                       |
 | `pnpm test:coverage`        | 커버리지 리포트 생성 (`coverage/index.html`)                                 |
 | `pnpm test:e2e`             | Playwright e2e 테스트 (chromium + mobile-chrome, 헤드리스)                   |
@@ -186,11 +187,12 @@ features/<도메인>/<액션>/
 
 ## 테스트
 
-- **1회 실행**: `pnpm test` (CI / pre-push와 동일)
+- **관련 테스트만**: `pnpm test:related` (pre-push와 동일, `origin/main`과 달라진 파일 기준)
+- **전체 1회 실행**: `pnpm test` (CI와 동일)
 - **감시 모드**: `pnpm test:watch` (TDD 루프)
 - **커버리지**: `pnpm test:coverage` → `coverage/index.html`에서 확인
 
-`git commit` 시 pre-commit 훅으로 타입 체크 + lint-staged가, `git push` 시 pre-push 훅으로 문서 참조 검사(`check:docs`)와 테스트가 자동 실행되며, 실패 시 각각 커밋·push가 차단됩니다. 상세한 패턴·MSW·픽스처·트러블슈팅은 [테스트 가이드](docs/TESTING.md)를 참고하세요.
+`git commit` 시 pre-commit 훅으로 타입 체크 + lint-staged가, `git push` 시 pre-push 훅으로 문서 참조 검사(`check:docs`)와 관련 테스트가 자동 실행되며, 실패 시 각각 커밋·push가 차단됩니다. 전체 테스트는 PR CI가 돌립니다. 상세한 패턴·MSW·픽스처·트러블슈팅은 [테스트 가이드](docs/TESTING.md)를 참고하세요.
 
 ## 문서
 

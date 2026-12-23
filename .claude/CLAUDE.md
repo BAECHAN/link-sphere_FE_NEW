@@ -275,16 +275,22 @@ git merge --abort   # 확인 끝나면 되돌리기 (커밋 안 남음)
 
 ## 작업 후 검증
 
+로컬에서는 바꾼 것과 관련된 검사만 돌리고 전체는 PR CI에 맡긴다. 공통 지침 "완료의 정의"의 "로컬 검증은 머지 게이트와 같은 검사
+묶음으로 한다" 대신 이 절을 따른다(2026-12-23 사용자 결정. 세션 여러 개가 전체 테스트를 동시에 돌려 CPU가 몰렸다,
+`docs/CI-CHECK-GATE.md` §9.11). 병합 전에 PR CI의 `check`·`e2e`가 전체를 돌고, 그 결과를 확인한 뒤 보고하는 것은 그대로다.
+
 모든 코드 수정 후 반드시 순서대로 실행:
 
 1. `pnpm type-check` — TypeScript 컴파일 에러 확인 (필수)
-2. `pnpm test` — 관련 테스트 실행 (테스트 파일이 존재하는 경우)
+2. `pnpm test:related` — `origin/main`과 달라진 파일에 import로 이어진 단위 테스트만 실행 (push 때 `pre-push` 훅도 같은 명령을
+   돈다). 전체 `pnpm test`를 로컬에서 돌리는 때는 CI 실패를 재현할 때와 테스트 설정을 고칠 때뿐이다
 3. `pnpm lint`·`pnpm check:deps` — ESLint 레이어 경계, entities `@x` 경유·features·widgets의 같은 레이어
    슬라이스 import·미선언 패키지·production 코드의 devDependency 위반 확인 (import 변경 시)
 4. `pnpm check:docs` — README/docs/CLAUDE.md/skill·커맨드가 가리키는 경로·줄 번호와 파일과 짝지어
    적은 이름("`파일`의 `이름`")이 실제와 맞는지, `<details>` 짝이 맞는지 확인 (`README.md`, `docs/*.md`, `.claude/CLAUDE.md`,
    `.claude/skills/**`, `.claude/commands/**`, `.claude/rules/**`, `CHANGELOG.md`를 수정한 경우 — push 때
    `pre-push` 훅도 같은 검사를 돈다)
+5. `pnpm test:e2e e2e/<스펙>.spec.ts` — 화면 동작을 바꿨으면 그 화면의 스펙만 실행. 인자 없이 전체를 돌리지 않는다
 
 에러가 있으면 진행 전 반드시 수정.
 
@@ -539,10 +545,11 @@ shared/
 | e2e           | Playwright(`e2e/`), `page.route()` 모킹, 상세는 `docs/TESTING.md` "Playwright e2e 자동화 테스트" 절 참고                                                                              |
 
 ```bash
-pnpm test            # 1회 실행 (CI / pre-push)
+pnpm test:related    # 바뀐 파일과 관련된 테스트만 (로컬 / pre-push)
+pnpm test            # 전체 1회 실행 (CI)
 pnpm test:watch      # 감시 모드 (TDD)
 pnpm test:coverage   # 커버리지 → coverage/index.html
-pnpm test:e2e        # Playwright e2e (chromium + mobile-chrome)
+pnpm test:e2e        # Playwright e2e (chromium + mobile-chrome) — 로컬에서는 뒤에 스펙 경로를 붙인다
 ```
 
 ---
