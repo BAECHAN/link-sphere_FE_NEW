@@ -229,6 +229,14 @@
 
 ### Fixed
 
+- `auth` 로그인한 상태에서는 비밀번호 찾기·재설정 화면이 열리지 않던 문제
+  <details><summary>배경·구현</summary>
+
+  평소 계정으로 로그인해 둔 브라우저에서 관리자 사이트의 [비밀번호 새로 정하기]나 재설정 메일 링크를 누르면 홈으로 보내졌다. 이제 로그인과 상관없이 두 화면이 열린다. 재설정을 마치면 지금 로그인이 살아 있는지 서버에 한 번 확인한다. 다른 계정을 재설정했으면 로그인을 그대로 두고 홈으로, 로그인한 그 계정을 재설정했으면 로그인 화면으로 간다. 화면 맨 아래 링크는 로그인한 사람에게만 "홈으로 이동"으로 보인다. 로그인하지 않은 사람에게는 달라지는 것이 없다.
+  (`app/routes/AppRoutes.tsx`, `entities/auth/api/auth.queries.ts`, `features/auth/password-reset/ui/PasswordResetExitLink.tsx`(신규), `docs/AUTH.md`, [PR #878](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/878))
+
+  </details>
+
 - `shared` 저장·메일 보내기 버튼을 연달아 누르면 요청이 두 번 나갈 수 있던 문제
   <details><summary>배경·구현</summary>
 

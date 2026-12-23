@@ -14,9 +14,9 @@ import {
 import { PUBLIC_PATHS, ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 
-// 로그인·회원가입 페이지(GuestGuard 전용)는 원래도 비로그인만 볼 수 있어 ProtectedRoute
+// 로그인·회원가입·비밀번호 찾기·재설정 페이지는 로그인 없이 쓰는 화면이라 ProtectedRoute
 // 강제 리다이렉트에 갇힐 위험이 없다 - 비로그인 예외에서 뺀다.
-function isGuestOnlyPage(pathname: string): boolean {
+function isPublicAuthPage(pathname: string): boolean {
   return PUBLIC_PATHS.some((path) => path === pathname);
 }
 
@@ -26,7 +26,7 @@ const shouldBlockNavigation: BlockerFunction = ({ currentLocation, nextLocation 
   // 로그아웃·세션만료 시 ProtectedRoute의 강제 리다이렉트까지 막으면 폼에(또는 열린 대화상자에) 갇힌다.
   // 단 로그인이 풀린 채 쓰던 화면에 둔 동안(signedOutInPlace)에는 강제 리다이렉트가 없으므로 평소처럼 막는다 -
   // 로그인 창을 닫고 다른 화면으로 가면 쓰던 글이 확인 없이 사라진다(docs/plans/2026-10-28-keep-writing-in-place.md 결정 5)
-  if (!isAuthenticated && !signedOutInPlace && !isGuestOnlyPage(currentLocation.pathname)) {
+  if (!isAuthenticated && !signedOutInPlace && !isPublicAuthPage(currentLocation.pathname)) {
     return false;
   }
 

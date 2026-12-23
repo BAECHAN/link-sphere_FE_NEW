@@ -370,6 +370,13 @@ export const appRoutes: RouteObject[] = [
             handle: { screenName: TEXTS.auth.signup.title } satisfies RouteHandle,
             element: withSuspense(SignUpPage),
           },
+        ],
+      },
+      // 비밀번호 찾기·재설정 - 로그인·비로그인 둘 다 접근 가능해야 하므로 GuestGuard로 감싸지 않는다. 다른 계정으로
+      // 로그인해 둔 브라우저에서도 메일 링크로 재설정한다(관리자 계정은 평소 계정과 따로 쓴다)
+      {
+        element: <PublicLayout />,
+        children: [
           {
             path: ROUTES_PATHS.AUTH.FORGOT_PASSWORD,
             handle: { screenName: TEXTS.auth.forgotPassword.title } satisfies RouteHandle,

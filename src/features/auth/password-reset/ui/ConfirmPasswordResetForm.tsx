@@ -13,6 +13,7 @@ import { Lock, Clock } from 'lucide-react';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { FormProvider } from 'react-hook-form';
 import { useConfirmPasswordReset } from '@/features/auth/password-reset/hooks/useConfirmPasswordReset';
+import { PasswordResetExitLink } from '@/features/auth/password-reset/ui/PasswordResetExitLink';
 import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
 import { PasswordFieldNotice } from '@/entities/auth/ui/PasswordFieldNotice';
 import { PasswordRequirementList } from '@/entities/auth/ui/PasswordRequirementList';
@@ -115,12 +116,7 @@ export const ConfirmPasswordResetForm = () => {
             </Button>
           )}
           <div className="border-t pt-3 text-sm text-center text-fg-neutral-muted">
-            <Link
-              to={ROUTES_PATHS.AUTH.LOGIN}
-              className="text-fg-brand hover:underline font-medium"
-            >
-              {TEXTS.auth.resetPassword.backToLogin}
-            </Link>
+            <PasswordResetExitLink />
           </div>
         </CardFooter>
       </Card>

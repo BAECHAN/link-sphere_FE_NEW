@@ -156,7 +156,6 @@ export const TEXTS = {
       subtitle: '새 비밀번호를 입력해주세요.',
       submitting: '재설정 중...',
       submit: '비밀번호 재설정',
-      backToLogin: '로그인으로 돌아가기',
       invalidTokenTitle: '유효하지 않은 링크예요',
       invalidTokenDescription: '이 재설정 링크는 유효하지 않거나 만료됐어요.',
       // "다시 요청해주세요"가 문장 끝에서 잘려 다음 줄로 넘어가면 뜻이 끊겨 보여 별도
@@ -663,7 +662,7 @@ export const TEXTS = {
       // 연속으로 틀려 잠긴 경우와, 같은 네트워크에서 로그인 시도가 많아 막힌 경우(ErrorUtil.resolvePasswordLimitMessage)
       loginLocked: (max: number) =>
         `비밀번호를 ${max}회 틀려 로그인이 잠겼어요. 비밀번호 찾기로 새로 정하면 바로 풀려요.`,
-      // 로그인한 채 쓰는 화면용 - 비밀번호 찾기는 로그인한 사람을 돌려보낸다(AppRoutes.tsx GuestGuard)
+      // 로그인한 채 쓰는 화면용 - 비밀번호 찾기로 가는 링크가 로그인 화면에만 있다
       currentPasswordLocked: (max: number) =>
         `비밀번호를 ${max}회 틀려 잠겼어요. 로그아웃한 뒤 비밀번호 찾기로 새로 정하면 바로 풀려요.`,
       passwordLimitedUntil: (time: string) =>

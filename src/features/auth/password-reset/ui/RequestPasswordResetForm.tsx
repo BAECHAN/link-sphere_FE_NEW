@@ -9,11 +9,10 @@ import {
 import { Button } from '@baechan/ui/atoms/button';
 import { FeaturedIcon } from '@baechan/ui/atoms/featured-icon';
 import { LabeledDivider } from '@baechan/ui/atoms/labeled-divider';
-import { Link } from 'react-router-dom';
 import { Mail, CheckCircle2 } from 'lucide-react';
-import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { FormProvider } from 'react-hook-form';
 import { useRequestPasswordReset } from '@/features/auth/password-reset/hooks/useRequestPasswordReset';
+import { PasswordResetExitLink } from '@/features/auth/password-reset/ui/PasswordResetExitLink';
 import { FormInput } from '@baechan/ui/elements/form/FormInput';
 import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
 import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
@@ -104,12 +103,7 @@ export const RequestPasswordResetForm = () => {
         )}
         <CardFooter className="flex flex-col items-stretch space-y-4">
           <div className="border-t pt-3 text-sm text-center text-fg-neutral-muted">
-            <Link
-              to={ROUTES_PATHS.AUTH.LOGIN}
-              className="text-fg-brand hover:underline font-medium"
-            >
-              {TEXTS.auth.forgotPassword.backToLogin}
-            </Link>
+            <PasswordResetExitLink />
           </div>
         </CardFooter>
       </Card>
