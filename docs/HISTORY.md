@@ -1,4 +1,7 @@
 ### 2026-12-23 (FE)
+- E2E 테스트 강화: 제출 버튼 중복 클릭 방지 및 필수 항목 누락 시 실패 처리 로직 추가 ([#877](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/877))
+
+### 2026-12-23 (FE)
 - 모달 및 오버레이 컴포넌트의 중복 요청 방지 로직 적용 ([#873](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/873))
 
 ### 2026-12-23 (FE)
