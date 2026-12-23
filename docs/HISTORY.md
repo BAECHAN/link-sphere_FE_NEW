@@ -1,3 +1,6 @@
+### 2026-12-23 (BE)
+- 등록 API의 중복 방지 키 검증 로직 구현 ([#342](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/342))
+
 ### 2026-12-23 (FE)
 - E2E 테스트 강화: 제출 버튼 중복 클릭 방지 및 필수 항목 누락 시 실패 처리 로직 추가 ([#877](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/877))
 
