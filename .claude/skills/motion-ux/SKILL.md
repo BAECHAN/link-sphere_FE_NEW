@@ -2,7 +2,7 @@
 name: motion-ux
 description: Link-Sphere FE 트랜지션·애니메이션 규약(지속시간·easing·transition-all 지양·prefers-reduced-motion·exit 애니메이션 동기화). 애니메이션·트랜지션 클래스를 붙이거나 exit 애니메이션이 있는 컴포넌트를 만들 때 사용.
 when_to_use: 애니메이션·트랜지션 클래스를 붙일 때, 지속시간(duration)이나 easing을 정할 때, 사라지는(exit) 애니메이션이 있는 컴포넌트를 만들 때.
-paths: src/**/*.tsx
+paths: src/**/*.tsx, packages/ui/src/**/*.tsx
 ---
 
 2026-09-22, 외부 프론트엔드 스킬 도입을 조사하던 중 이 레포의 모션 영역이
@@ -69,7 +69,7 @@ CLAUDE.md 본문에서 옮겨온 게 아니라 이번에 처음 만든 문서다
 `transition-all`이 10건 있다 — 레이아웃까지 포함한 모든 속성 변화를 감시해
 불필요한 리페인트 비용이 든다. 새 코드는 실제로 바뀌는 속성만 지정한다
 (`transition-colors`/`transition-opacity`/`transition-transform` — 레포에
-이미 각각 10/5/4건 선례가 있다). 기존 10건은 이번 skill 도입만으로 일괄
+이미 선례가 여럿 있다). 기존 10건은 이번 skill 도입만으로 일괄
 리팩터링하지 않는다.
 
 ## `prefers-reduced-motion` — 전역 대응
@@ -113,7 +113,7 @@ CSS만으로 exit(사라짐) 애니메이션을 만들 때 "화면에서 사라�
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
 | `TRANSITION_MS = DURATION_MS.d4`         | `packages/ui/src/elements/BackToTopButton.tsx:12`                                                                                                | 같은 파일의 `duration-d4`                            |
 | `setTimeout(..., DURATION_MS.d6)`        | `packages/ui/src/elements/dialog/alert-dialog/alertDialog.store.ts:74`, `packages/ui/src/elements/dialog/alert-dialog/GlobalAlertDialogs.tsx:61` | `alert-dialog.tsx`의 `duration-d4`보다 길게 기다린다 |
-| `window.setTimeout(..., DURATION_MS.d6)` | `packages/ui/src/elements/dialog/image-viewer/ImageViewer.tsx:131`                                                                               | `dialog.tsx`의 `duration-d4`보다 길게 기다린다       |
+| `window.setTimeout(..., DURATION_MS.d6)` | `packages/ui/src/elements/dialog/image-viewer/ImageViewer.tsx`의 `fixStaleCursorAfterClose`                                                      | `dialog.tsx`의 `duration-d4`보다 길게 기다린다       |
 | `setTimeout(..., DURATION_MS.d12)`       | `src/widgets/comment/comment-list/ui/CommentList.tsx:128`                                                                                        | 같은 effect의 `duration-d12`                         |
 
 d6으로 기다리는 세 곳이 왜 닫힘 시간(d4)보다 100ms 더 기다리는지는 기록에 없다. 클래스와 같은 토큰을 읽는 곳은
@@ -153,7 +153,8 @@ Content를 각자 Presence로 감싸 각자의 애니메이션이 끝날 때 내
 ## 실측 현황 (직접 측정, 2026-11-26)
 
 `src`의 `.ts`·`.tsx` 371개(테스트·스토리 제외)에서 앞뒤가 클래스 경계인 토큰만 셌다(변형이 붙은 것 포함). 2026-11-03 표
-(362개)를 시간·곡선 토큰을 넣으며 다시 쟀다. 공용 UI 패키지(`packages/ui/src`)의 부품에는 시간·곡선 클래스가 없다.
+(362개)를 시간·곡선 토큰을 넣으며 다시 쟀다. 공용 UI 패키지(`packages/ui/src`)의 부품에는 시간·곡선 클래스가 없다
+(당시 기준이다. 그 뒤 #718·#728·#730이 부품을 패키지로 옮겨, 지금은 패키지에도 시간·곡선 클래스와 `transition-all`이 여러 곳 있다).
 
 | 항목                     | 값                                                                                                                                                                                 |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -2,7 +2,7 @@
 name: design-tokens
 description: Link-Sphere FE 디자인 토큰(범용은 `packages/ui/src/styles/tokens.css`, 앱 전용은 `src/app/globals.css`) 색상·반경·z-index·타이포그래피(스케일+역할)·커서·다크모드·폰트 규약. 컴포넌트를 스타일링하거나 색상/텍스트 크기 클래스를 고를 때 사용.
 when_to_use: 컴포넌트에 색상/배경/테두리 클래스를 붙일 때, 제목·라벨 등에 텍스트 크기·굵기 클래스를 붙일 때, 클릭 가능한 요소에 커서 스타일이 필요한지 판단할 때, 다크모드·라운딩 값을 정할 때.
-paths: src/**/*.tsx
+paths: src/**/*.tsx, packages/ui/src/**/*.tsx
 ---
 
 2026-09-09, `.claude/CLAUDE.md`가 984줄로 길어져 [공식 권장 목표치(~200줄)](https://code.claude.com/docs/en/memory)를
@@ -21,7 +21,7 @@ UI 패키지의 토큰 CSS(`packages/ui/src/styles/tokens.css`)에 있고, 카�
 `docs/DESIGN-SYSTEM-PRINCIPLES.md` §1.5).
 
 **범용 토큰의 값은 원본에서 만든다(2026-11-25).** 원본은 `packages/ui/tokens/*.tokens.json`이고, 저장소 루트의
-`pnpm tokens`가 토큰 CSS가 가져오는 `tokens.gen.css`, 토큰 목록 `packages/ui/src/generated/tokens.gen.ts`, 토큰 표
+`pnpm tokens`가 토큰 CSS가 가져오는 `tokens.gen.css`, 토큰 목록 `packages/ui/src/generated/tokens.gen.ts`, 부품 레시피 `packages/ui/src/recipes/`, 토큰 표
 [`docs/DESIGN-TOKENS.md`](../../../docs/DESIGN-TOKENS.md)를 만든다. 값을 바꾸거나 토큰을 더할 때는 원본을 고치고
 `pnpm tokens`를 돌려 생성물을 함께 커밋한다. 생성물을 직접 고치면 CI "토큰 생성물 최신성 확인"이 막는다. **토큰의 값과
 정한 이유는 토큰 표가 정본이다** — 아래에는 고르는 법과 쓰는 법만 둔다(구조: `docs/DESIGN-SYSTEM.md` §5 "토큰 원본과
@@ -53,7 +53,7 @@ shadcn 예시 코드를 옮길 때 쓴다. 값과 설명은 [토큰 표](../../.
 | 호버·눌림·선택 배경      | `bg-bg-transparent-pressed`                                                                                             | `accent`                                              | 호버, 선택 상태                                                                                                                                                                                                                              |
 | 브랜드                   | `bg-bg-brand-solid` + 그 위 글자 `text-fg-on-brand-solid`, 글자 `text-fg-brand`, 선 `border-stroke-brand-solid`         | `primary`, `primary-foreground`                       | 주요 버튼, CTA, 링크. 브랜드 색은 무채색이다                                                                                                                                                                                                 |
 | 위험                     | `text-fg-critical`, `bg-bg-critical-solid` + `text-fg-on-critical-solid`, 선 `border-stroke-critical-solid`             | `destructive`, `destructive-foreground`               | 삭제 버튼, 에러 상태. 좋아요 켜짐 표시에도 쓴다(`LikePostButton.tsx` 글자색, "좋아요한" 필터 칩 배경). 마우스를 올리거나 골라 바탕이 칠해지는 동안의 글자는 `text-fg-critical-contrast`(`text-fg-critical`은 그 위에서 대비 4.5에 못 미친다) |
-| 딤(오버레이)             | `bg-bg-overlay`(테마 무관 검정), `text-fg-on-overlay`(흰색)                                                             | `scrim`, `scrim-foreground`                           | Dialog·Sidebar 백드롭, ImageViewer 컨트롤 배경. 투명도는 호출부가 `/40`~`/80` 수식자로 정하며, 수식자 없이 불투명하게 쓰는 곳도 있다(`ImageAttachmentPreviews.tsx`)                                                                          |
+| 딤(오버레이)             | `bg-bg-overlay`(테마 무관 검정), `text-fg-on-overlay`(흰색)                                                             | `scrim`, `scrim-foreground`                           | Dialog·Sidebar 백드롭, ImageViewer 컨트롤 배경. 투명도는 호출부가 `/32`~`/80` 수식자로 정하며, 수식자 없이 불투명하게 쓰는 곳도 있다(`ImageAttachmentPreviews.tsx`)                                                                          |
 | 성공                     | `text-fg-positive`, `bg-bg-positive-solid` + `text-fg-on-positive-solid`, 선 `border-stroke-positive-solid`             | `success`, `success-foreground`                       | 완료, 성공 상태                                                                                                                                                                                                                              |
 | 경고                     | `text-fg-warning`, `bg-bg-warning-solid` + `text-fg-on-warning-solid`, 선 `border-stroke-warning-solid`                 | `warning`, `warning-foreground`                       | 주의 상태                                                                                                                                                                                                                                    |
 | 정보                     | `text-fg-informative`, `bg-bg-informative-solid` + `text-fg-on-informative-solid`, 선 `border-stroke-informative-solid` | `info`, `info-foreground`                             | 안내, 정보 칩(배경 + 그 위 글자 조합 실사용: `PostListFilter.tsx`의 `FilterChip`)                                                                                                                                                            |
@@ -104,12 +104,12 @@ skill에 있다.
 `custom-tailwind/no-raw-shadow`가 이름 없는 `shadow`를 포함한 Tailwind 기본 이름과 대괄호·괄호 값을 막는다). 그림자를 없앨
 때는 `shadow-none`을 쓴다.
 
-| 단계        | 쓰는 것                                                                              |
-| ----------- | ------------------------------------------------------------------------------------ |
-| `shadow-s1` | 바탕에 붙은 조작 부품(입력칸, 선택 상자 버튼, 체크박스, 스위치, 외곽선 버튼)         |
-| `shadow-s2` | 바탕에서 조금 뜬 면(카드, 선택된 필터 칩, 링크 미리보기)                             |
-| `shadow-s3` | 펼친 목록(하위 메뉴, 선택 상자 목록, 최근 검색어)과 마우스를 올린 카드               |
-| `shadow-s4` | 화면 위에 떠 있는 것(대화상자, 드롭다운 메뉴, 알림, 맨 위로 버튼)과 피드 카드의 들림 |
+| 단계        | 쓰는 것                                                                                   |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| `shadow-s1` | 바탕에 붙은 조작 부품(입력칸, 선택 상자 버튼, 체크박스, 스위치, 외곽선 버튼)              |
+| `shadow-s2` | 바탕에서 조금 뜬 면(카드, 선택된 필터 칩, 링크 미리보기)                                  |
+| `shadow-s3` | 펼친 목록(드롭다운 메뉴, Popover, 선택 상자 목록, 최근 검색어)과 마우스를 올린 카드       |
+| `shadow-s4` | 화면 위에 떠 있는 것(대화상자, 드롭다운 하위 메뉴, 알림, 맨 위로 버튼)과 피드 카드의 들림 |
 
 전체 목록과 값은 [토큰 표 "그림자"](../../../docs/DESIGN-TOKENS.md#그림자)에, Storybook `Shared/UI/Tokens/DesignTokens`
 스토리의 `Shadow`에서 네 단계를 나란히 볼 수 있다. 다크 모드 값은 따로 없다(라이트와 같은 값). 부품이 그림자를 갖고 쓰는 쪽이
@@ -146,13 +146,13 @@ skill에 있다.
 | `text-screen-title`     | `MyCommentPage.tsx`, `BookmarkPage.tsx`, `pages/post/PostFeedPage.tsx`, `VersionPage.tsx`(예시, 전수 아님)                          |
 | `text-section-title`    | `CommentList.tsx`, `dialog.tsx`(`DialogTitle`)                                                                                      |
 | `text-subsection-title` | `MobileBookmarkFolderList.tsx`                                                                                                      |
-| `text-micro`            | `NavbarSearch.tsx`(Kbd), `CommentItem.tsx`(배지), `LikePostButton.tsx`/`PostCard.tsx`(카운트)                                       |
+| `text-micro`            | `NavbarSearch.tsx`(Kbd), `CommentItem.tsx`(배지), `LikePostButton.tsx`/`PostCard.tsx`(카운트), `PostCard.tsx`(의미 검색 안내)       |
 | `text-card-title`       | `PostCard.tsx`(목록 카드의 글 제목, `TitleTag`)                                                                                     |
 | `text-detail-title`     | `PostCard.tsx`(`isDetail`일 때)                                                                                                     |
 | `text-group-label`      | `BookmarkFolderSidebar.tsx`, `BookmarkFolderSelectDialog.tsx`, `RecentSearchPanel.tsx`, `RecentSearchDropdown.tsx`(예시, 전수 아님) |
 | `text-display-title`    | `ErrorLayout.tsx`(404/403/500)                                                                                                      |
 
-`text-micro`만 두께를 토큰에 묶지 않는다 — 호출부 4곳의 기존 두께가 제각각(Kbd는
+`text-micro`만 두께를 토큰에 묶지 않는다 — 호출부의 기존 두께가 제각각(Kbd는
 `font-medium`, 나머지는 미지정 상속)이라 하나로 합치면 그중 승인받지 않은 화면 변화가
 생긴다. 나머지 일곱 토큰은 두께까지 포함하므로 별도로 `font-semibold`/`font-bold`를
 같이 쓰지 않는다 — `custom-tailwind/no-raw-title` ESLint 룰은 Tailwind 기본 크기
@@ -236,8 +236,8 @@ Tailwind v4 preflight엔 v3에 있던 `button, [role="button"] { cursor: pointer
 ### 다크 모드
 
 - 색 토큰은 대부분 `.dark` 클래스에서 자동 override — 별도 `dark:` prefix 불필요.
-  예외: `--scrim`/`--scrim-foreground`(테마 무관 의도), `--destructive-foreground`
-  (라이트 흰색을 다크에서도 그대로 사용)
+  예외: `bg-bg-overlay`/`text-fg-on-overlay`(테마 무관 의도). 경고 채움 `bg-bg-warning-solid`와 그 위 글자처럼
+  두 테마의 값이 같은 색도 있다
 - ThemeProvider가 `<html>`에 `.dark` 클래스를 토글
 
 ### 폰트

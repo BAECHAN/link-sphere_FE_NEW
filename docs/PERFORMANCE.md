@@ -75,11 +75,11 @@ npx lhci collect --no-lighthouserc --url=https://linksphere.click/post \
 ```
 
 - `--no-lighthouserc`를 빼면 레포 루트에서 실행할 때 `lighthouserc.cjs`가 자동으로 읽혀 `startServerCommand`
-  (`vite preview`)·RUM 차단(`blockedUrlPatterns`)·프리셋이 그대로 적용된다(설치본 `@lhci/utils` 0.15.1의
-  `lighthouserc.js` 안 `RC_FILE_NAMES`·`hasOptedOutOfRcDetection`, `@lhci/cli` 0.15.1의 `cli.js` 안
+  (`vite preview`)·RUM 차단(`blockedUrlPatterns`)·프리셋이 그대로 적용된다(설치본 `@lhci/utils` 0.18.0의
+  `lighthouserc.js` 안 `RC_FILE_NAMES`·`hasOptedOutOfRcDetection`, `@lhci/cli` 0.18.0의 `cli.js` 안
   `createYargsConfigArguments`). 환경변수 `LHCI_NO_LIGHTHOUSERC=1`도 같은 효과다.
 - 프리셋은 `--settings.preset`으로 넘긴다. `collect`가 Lighthouse에 넘기는 건 `settings` 옵션뿐이라
-  (`@lhci/cli` 0.15.1의 `collect/collect.js` 안 `runOnUrl`) `--preset=desktop`은 오류 없이 무시되고,
+  (`@lhci/cli` 0.18.0의 `collect/collect.js` 안 `runOnUrl`) `--preset=desktop`은 오류 없이 무시되고,
   설정 파일도 끈 상태면 Lighthouse 기본값(모바일)으로 잰다.
 
 모바일(느린 4G) 프리셋으로 재려면 [PageSpeed Insights](https://pagespeed.web.dev/)를
@@ -416,8 +416,8 @@ Resource Timing을 모았다. 모바일은 CDP `Network.emulateNetworkConditions
     (BE `CommentRepository.kt`의 `countByPostIdIn`·`findAllByPostIdOrderByCreatedAtAsc`).
   - **심는 값은 오래된 값으로 둔다**: [TanStack Initial Query Data](https://tanstack.com/query/v5/docs/framework/react/guides/initial-query-data)는
     _"원본 쿼리의 `dataUpdatedAt`을 `initialDataUpdatedAt`에 넘기길 권한다"_ (번역)고 쓴다. 카드는 어느 목록에서 왔는지 몰라 원본 시각을
-    구하기 어려워 `updatedAt: 0`을 넣는다. 문서에 없는 값이라 설치본 query-core 5.90.16 `query.js:405`·`:123`, `utils.js:12`,
-    `queryObserver.js:51`·`:445-452`로 마운트 때 다시 받는 것을 확인했다. 그래서 상세를 열면 요청 1회는 그대로 나간다. 줄어드는 것은 머물렀지만
+    구하기 어려워 `updatedAt: 0`을 넣는다. 문서에 없는 값이라 설치본 query-core 5.108.4 `query.js`의 `successState`·`isStaleByTime`, `utils.js`의 `timeUntilStale`,
+    `queryObserver.js`의 `shouldFetchOnMount`로 마운트 때 다시 받는 것을 확인했다. 그래서 상세를 열면 요청 1회는 그대로 나간다. 줄어드는 것은 머물렀지만
     누르지 않은 카드의 요청이고, 그 양은 재지 못했다.
 - **모바일 — 한가할 때 청크를**: 터치 기기(`(pointer: coarse)`)에서는 피드 첫 썸네일이 그려진 뒤 브라우저가 한가할 때
   상세 청크를 미리 받는다. 데이터 절약 모드(Save-Data)면 받지 않는다(`app/routes/AppRoutes.tsx`의 `usePreloadPostDetailPageOnTouch`).
@@ -493,7 +493,7 @@ sequenceDiagram
 | [Next.js](https://nextjs.org/docs/app/guides/prefetching) App Router                        | 뷰포트 진입(프로덕션만)                             | 라우트 + 데이터              | App Router는 확인 못 함  |
 | [Angular `PreloadAllModules`](https://angular.dev/api/router/PreloadAllModules)             | 첫 이동 직후 모든 lazy 모듈                         | 코드만                       | 언급 없음                |
 
-- hover로 미리 받는 도구들은 20~200ms를 기다리고, 데이터와 코드를 함께 받는다. 이 레포의 React Router 6.30.3 데이터 모드에는
+- hover로 미리 받는 도구들은 20~200ms를 기다리고, 데이터와 코드를 함께 받는다. 이 레포의 React Router 6.30.6 데이터 모드에는
   미리 받기 기능이 없다(설치본 `react-router-dom/dist/index.js`에 `prefetch` 0건).
 - 뷰포트 진입이 기본인 Next.js는 요청이 불어난 사례가 있다. [next.js#85470](https://github.com/vercel/next.js/issues/85470)에서
   React 팀 acdlite는 _"요청마다 비용을 내거나 페이지에 링크가 많은 사이트에는 실제 문제다"_ (번역)라고 답했다. Next.js
@@ -521,11 +521,11 @@ sequenceDiagram
 - **100ms라는 값**: 위 도구들의 20~200ms 가운데 React Router `intent`와 같은 값이다. instant.page는 _"큰 클릭 영역이 많은
   사이트에서는 65ms 규칙이 맞지 않아, 방문한 페이지마다 두 번 넘게 미리 받는다"_ (번역, 생략, [instant.page](https://instant.page/) — 위 조사 보고에서 재인용)고
   쓴다. 이 피드는 카드 전체가 클릭 영역이라 그보다 긴 쪽을 골랐다. 우리 판단이고, 따로 재지는 않았다.
-- **`(pointer: coarse)`**: "모바일"을 주 입력이 터치인 기기로 읽었다. `usePullToRefresh.ts`·`useBackClosableOverlay.ts`가 같은
+- **`(pointer: coarse)`**: "모바일"을 주 입력이 터치인 기기로 읽었다. `usePullToRefresh.ts`·`ImageViewer.tsx`가 같은
   미디어 쿼리를 쓴다.
 
-**미리 받기 실패가 피드를 새로고침하지 않게**: `main.tsx`는 `vite:preloadError`마다 새로고침한다. Vite 6.4.1 preload 헬퍼는
-본 모듈 import가 실패해도 이 이벤트를 쏜다(`node_modules/vite/dist/node/chunks/dep-D4NMHUTW.js:45352-45367`). 누르지 않은
+**미리 받기 실패가 피드를 새로고침하지 않게**: `main.tsx`는 `vite:preloadError`마다 새로고침한다. Vite 6.4.6 preload 헬퍼는
+본 모듈 import가 실패해도 이 이벤트를 쏜다(설치본 `node_modules/vite/dist/node/chunks/` 안 `preload` 함수의 `baseModule().catch(handlePreloadError)`). 누르지 않은
 미리 받기가 실패했다고 보던 피드가 새로고침되면 안 되므로, 미리 받기는 `ChunkReloadUtil.preloadQuietly`로 감싸고 그동안 리스너는
 건너뛴다.
 
@@ -641,7 +641,7 @@ JS에 이미지 LCP를 기다리는 코드가 들어 있는지 확인했다. 피
   늦게(누른 뒤 138~225ms) 왔다.
 - 댓글 있는 글의 19ms보다 14ms 길다. 1프레임(약 17ms)이 안 되는 차이이고 5회뿐이라 실제 차이인지는 가리지 못했다.
 - 처음 5회는 피드가 뜨자마자 hover해서 조건이 달랐고, 스피너가 4/5로 나왔다. 위치를 기록해 3회 더 재니 잡힌 2회는 모두 피드의
-  다음 페이지 표시였다(`src/widgets/post/post-list/ui/PostList.tsx:224`). 누른 뒤 14ms의 1프레임뿐이었고 화면 위쪽에서 5,094px
+  다음 페이지 표시였다(`src/widgets/post/post-list/ui/PostList.tsx`의 `isFetchingNextPage` 스피너). 누른 뒤 14ms의 1프레임뿐이었고 화면 위쪽에서 5,094px
   아래(화면 높이 940px)라 보이지 않았다. 피드는 스크롤하지 않아도 로드 직후 다음 페이지를 미리 받는다
   (`src/widgets/post/post-list/hooks/usePostList.ts:21`의 `PREFETCH_ROW_LOOKAHEAD`, 2초 안에 목록 요청 3회). 이 조건의 빈 화면은
   8회 17~86ms(중앙값 33ms)였고, 66·86ms 회차의 원인은 기록하지 않았다.

@@ -8,7 +8,7 @@
 > **읽고 나면**: e2e 흔들림이 얼마나 자주, 왜 생기는지, CI가 그것을 어떻게 잡는지, 흔들림이 나면 무엇부터 보고
 > 어디를 고치는지 안다. 이번 대응(#472)이 무엇을 기대하고 언제 다시 확인하는지도 안다.
 >
-> **마지막 검토**: 2026-12-23 (`AppRoutes.tsx` 줄 번호만. 2026-12-21에는 §1 그림, §6·§7의 반복 횟수와 줄 번호, §10 "못 잡는 것"만. 같은 날 `@critical` 예외를 더하며 같은 곳을 다시 봄. 2026-12-20에는 §1 그림, §3·§6·§7의 CI job 이름과 줄 번호, §10의 측정 방법만. 2026-12-17에는 §7의 ESC 항목, §9.1, §9.5, §11만 고치고 더함. 그 전 검토는 2026-11-15)
+> **마지막 검토**: 2026-12-23 (전체를 코드와 대조하고 §3·§6의 Playwright 버전·위치, §11의 필수 체크를 고침. 같은 날 앞서 `AppRoutes.tsx` 줄 번호만 고침. 2026-12-21에는 §1 그림, §6·§7의 반복 횟수와 줄 번호, §10 "못 잡는 것"만. 같은 날 `@critical` 예외를 더하며 같은 곳을 다시 봄. 2026-12-20에는 §1 그림, §3·§6·§7의 CI job 이름과 줄 번호, §10의 측정 방법만. 2026-12-17에는 §7의 ESC 항목, §9.1, §9.5, §11만 고치고 더함. 그 전 검토는 2026-11-15)
 
 ## 1. 쉬운 설명
 
@@ -54,7 +54,7 @@ Playwright의 locator·`expect` 자동 대기와 GitHub Actions의 job·step은 
 
 **기능 자체를 이루는 것**
 
-- **Playwright 1.64.0** — `retries`, `failOnFlakyTests`, `--repeat-each`(같은 테스트를 N번 반복)
+- **Playwright** — `retries`, `failOnFlakyTests`, `--repeat-each`(같은 테스트를 N번 반복)
 - **GitHub Actions** `ci.yml` — `e2e-shard` job 세 개의 "Run e2e tests" 단계와 `e2e-extra` job의 "바뀐 e2e 스펙 반복 실행" 단계
   (2026-12-20에 나눔. 그 전에는 `e2e` job 하나에 둘 다 있었다)
 - **git diff** — PR이 바꾼 스펙 고르기(PR 병합 커밋의 첫 부모와 비교)
@@ -125,16 +125,16 @@ run을 사람이 다시 돌리기 전의 **첫 실행**(run attempt 1)만 센 �
 
 ## 6. 운영 파라미터
 
-| 값                                   | 위치                                                                                                  | 뜻                                                                         |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `retries: 2`(CI만)                   | `playwright.config.ts:27`                                                                             | 실패한 테스트를 두 번까지 다시 돌린다 — 진단용 트레이스·영상을 남기려는 것 |
-| `failOnFlakyTests`(CI만)             | `playwright.config.ts:31`                                                                             | 재시도로만 통과해도 실패                                                   |
-| `trace`·`video: 'on-first-retry'`    | `playwright.config.ts:35-36`                                                                          | 첫 재시도의 트레이스·영상을 남긴다                                         |
-| `fullyParallel: true`, 워커 미지정   | `playwright.config.ts:23`, 기본값은 설치본 `node_modules/playwright/lib/common/index.js:534`(`"50%"`) | CI에서 워커 2개                                                            |
-| 반복 횟수 10, 재시도 0               | `.github/workflows/ci.yml:406-411`                                                                    | 바뀐 스펙이 10개를 넘으면 `@critical`만 10번, 나머지는 2번                 |
-| 반복 대상                            | `.github/workflows/ci.yml:394`                                                                        | `e2e/*.spec.ts` 중 추가·수정·이름 변경된 것(빈 줄만 바뀐 것은 뺀다)        |
-| PR 이벤트에서만                      | `.github/workflows/ci.yml:391`                                                                        | `workflow_dispatch`에서는 건너뛴다                                         |
-| 비교 기준 `HEAD^1`, `fetch-depth: 2` | `.github/workflows/ci.yml:342`                                                                        | PR 병합 커밋의 첫 부모(base)와 비교하려고 커밋 두 개를 받는다              |
+| 값                                   | 위치                                                                                                          | 뜻                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `retries: 2`(CI만)                   | `playwright.config.ts:27`                                                                                     | 실패한 테스트를 두 번까지 다시 돌린다 — 진단용 트레이스·영상을 남기려는 것 |
+| `failOnFlakyTests`(CI만)             | `playwright.config.ts:31`                                                                                     | 재시도로만 통과해도 실패                                                   |
+| `trace`·`video: 'on-first-retry'`    | `playwright.config.ts:35-36`                                                                                  | 첫 재시도의 트레이스·영상을 남긴다                                         |
+| `fullyParallel: true`, 워커 미지정   | `playwright.config.ts:23`, 기본값은 설치본 `node_modules/playwright/lib/common/index.js`의 `workers`(`"50%"`) | CI에서 워커 2개                                                            |
+| 반복 횟수 10, 재시도 0               | `.github/workflows/ci.yml:406-411`                                                                            | 바뀐 스펙이 10개를 넘으면 `@critical`만 10번, 나머지는 2번                 |
+| 반복 대상                            | `.github/workflows/ci.yml:394`                                                                                | `e2e/*.spec.ts` 중 추가·수정·이름 변경된 것(빈 줄만 바뀐 것은 뺀다)        |
+| PR 이벤트에서만                      | `.github/workflows/ci.yml:391`                                                                                | `workflow_dispatch`에서는 건너뛴다                                         |
+| 비교 기준 `HEAD^1`, `fetch-depth: 2` | `.github/workflows/ci.yml:342`                                                                                | PR 병합 커밋의 첫 부모(base)와 비교하려고 커밋 두 개를 받는다              |
 
 ## 7. 코드 지도와 자주 하는 수정
 
@@ -306,7 +306,7 @@ e2e job을 찾은 뒤 그 로그를 `gh api .../actions/jobs/<id>/logs`로 받�
 - **`failOnFlakyTests`** — 재시도로만 통과한 테스트가 있으면 실행 전체를 실패로 끝내는 Playwright 설정.
 - **반복 실행(`--repeat-each`)** — 같은 테스트를 N번 돌리는 Playwright 옵션. 이 문서의 "반복 단계"는 이것을 PR이 바꾼 스펙에만
   재시도 없이 거는 CI 단계다.
-- **필수 체크** — 통과해야 main에 병합할 수 있는 CI 결과(`check`·`e2e`).
+- **필수 체크** — 통과해야 main에 병합할 수 있는 CI 결과(`check`·`e2e`·`pr-body`).
 - **CPU 감속(CPU throttling)** — 브라우저가 쓰는 CPU를 일부러 느리게 해 타이밍 틈을 넓히는 재현 방법.
 - **준비 신호** — 화면에 드러나는 값 중 "이제 이 동작을 받을 수 있다"를 뜻하는 것. 라이브러리를 올리면 뜻이 바뀔 수 있다(§9.5).
 - **Radix** — 이 레포의 창(Dialog)·메뉴(DropdownMenu)가 쓰는 UI 라이브러리(`@radix-ui/*`). ESC로 닫기·창 안에 포커스

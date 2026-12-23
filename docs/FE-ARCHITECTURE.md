@@ -49,7 +49,7 @@ features·widgets는 같은 레이어의 다른 슬라이스를 import하지 않
 
 **즉 이 레포에서 실질적으로 강제되는 FSD 규칙은 "레이어 하향 의존", "entities는 `@x`로만
 교차 참조", "features·widgets는 같은 레이어 다른 슬라이스 import 금지" 세 가지다.** 나머지는 부분 채택이거나 미채택이다.
-아래 §2가 그 강제 규칙 전체 목록이다.
+아래 §2에 강제 규칙을 모았다.
 
 ### 레이어 구조
 
@@ -58,10 +58,10 @@ features·widgets는 같은 레이어의 다른 슬라이스를 import하지 않
 
 ```mermaid
 flowchart TD
-  App["app<br/>providers · routes · layouts"] --> Pages["pages<br/>post · auth · bookmark · myaccount · mycomment · version · 403 · 404 · 500"]
-  Pages --> Widgets["widgets<br/>post · comment · bookmark · layout"]
-  Widgets --> Features["features<br/>post · comment · auth · account · bookmark"]
-  Features --> Entities["entities<br/>post · comment · interaction · auth · account · user · bookmark/folder · category"]
+  App["app<br/>providers · routes · layouts"] --> Pages["pages<br/>post · auth · bookmark · myaccount · mycomment · notification · version · whatsnew · 403 · 404 · 500"]
+  Pages --> Widgets["widgets<br/>post · comment · bookmark · notification · layout"]
+  Widgets --> Features["features<br/>post · comment · auth · account · bookmark · notification"]
+  Features --> Entities["entities<br/>post · comment · interaction · auth · account · user · bookmark/folder · category · notification"]
   Entities --> Shared["shared<br/>api · config · hooks · lib · store · types · ui · utils"]
 
   EFolder["entities/bookmark/folder"] -.import.-> EPost["entities/post"]
@@ -70,11 +70,13 @@ flowchart TD
   EInteraction -.import.-> EFolder
   EInteraction -.import.-> EComment
   EPost -.import.-> EFolder
+  EPost -.import.-> EComment
   EAuth["entities/auth"] -.import.-> EPost
   EAuth -.import.-> EAccount["entities/account"]
   EAccount -.import.-> EPost
   EAccount -.import.-> EComment
   EAccount -.import.-> EFolder
+  EAccount -.import.-> EAuth
 ```
 
 ### 정식 FSD로 맞추려면
@@ -91,7 +93,7 @@ flowchart TD
 모르고 코드를 쓰면 린트에서 막힌다.
 
 줄 번호는 리팩터링 때마다 바뀌므로 규칙명으로만 가리킨다 — 정확한 위치는
-`grep -n "<규칙명>" eslint.config.js`로 직접 찾는다. 표 끝의 dependency-cruiser 규칙 5개는
+`grep -n "<규칙명>" eslint.config.js`로 직접 찾는다. 표 끝의 dependency-cruiser 규칙은
 `.dependency-cruiser.cjs`에 있고, `pnpm check:deps`(`pnpm check`에 포함 — 로컬·`ci.yml`·
 `deploy.yml` 공통)가 검사한다.
 
@@ -106,7 +108,7 @@ flowchart TD
 | `custom-query-rules/scope-mutation-auth-epoch`                                                                 | `scope`·`mutationFn`을 함께 가진 객체에서 첫 줄의 `assertMutationAuthEpochUnchanged(context)` 누락 — §11 6번. 본체는 `scripts/lib/`, 옵션을 변수·스프레드로 넘기면 못 잡음                                                                                                                                                                    |
 | `custom-query-rules/mutation-retry-declared`                                                                   | `mutationFn`을 가진 객체에서 `retry` 누락, `false`·`shouldRetryIdempotentMutation` 외의 값, 재전송인데 첫 줄의 `assertMutationAuthEpochUnchanged(context)` 누락 — §28. 본체는 `scripts/lib/`, 옵션을 변수·스프레드로 넘기면 못 잡음                                                                                                           |
 | `custom-zustand/group-store-selectors`                                                                         | 한 함수에서 같은 스토어 훅(`use…Store`)을 두 번 이상 부르기, 셀렉터 없이 통째로 꺼내기, `useShallow` 없이 새 객체·배열을 돌려주는 셀렉터 — §29. 스토리·테스트는 제외. 본체는 `scripts/lib/`, `useShallow` 안에서 `map` 등으로 새 배열을 만드는 것은 못 잡음                                                                                   |
-| `custom-i18n/no-hardcoded-hangul`                                                                              | 한글 UI 문자열 하드코딩 — `TEXTS`와 `whats-new-entries.ts`만 허용                                                                                                                                                                                                                                                                             |
+| `custom-i18n/no-hardcoded-hangul`                                                                              | 한글 UI 문자열 하드코딩 — `TEXTS`·`whats-new-entries.ts`, 공용 UI 문구 `ko-ui-texts.ts`, 형식 문자열이 든 `date.util.ts`·`common.util.ts`만 허용(테스트·스토리·목은 제외)                                                                                                                                                                     |
 | `custom-i18n/no-literal-a11y-name`                                                                             | 글자를 직접 적은 `aria-label`·`alt`(객체의 `alt:` 포함)와 `sr-only` 요소 안 글자(영어 포함) — `TEXTS`만 허용. 본체는 `scripts/lib/`, `title`은 못 잡음                                                                                                                                                                                        |
 | `custom-i18n/no-literal-jsx-text`                                                                              | JSX 요소 사이에 직접 적은 글자(영어 포함) — `TEXTS`만 허용. 본체는 `scripts/lib/`, `texts.ts` 안의 값은 못 잡음                                                                                                                                                                                                                               |
 | `custom-design-system/no-app-import-in-generic-ui`                                                             | 범용 공용 UI 부품(공용 UI 패키지와, `src/shared/ui`에서 앱 전용 목록 밖의 파일)이 앱 모듈(`@/`)이나 라우터를 import. 앱 전용 목록은 `scripts/lib/ui-boundary-rule.js`의 `APP_ONLY_UI_FILES`, 스토리·테스트는 제외. 본체는 `scripts/lib/`(`DESIGN-SYSTEM-PRINCIPLES.md` §3)                                                                    |
@@ -125,14 +127,20 @@ flowchart TD
 | `import/no-default-export`                                                                                     | default export 금지                                                                                                                                                                                                                                                                                                                           |
 | `custom-filename/no-non-ascii-filename`                                                                        | 파일명에 비-ASCII 문자(한글 등) 사용 금지                                                                                                                                                                                                                                                                                                     |
 | `custom-import/no-sonner-toast-direct-import`                                                                  | `sonner` 직접 import — `@baechan/ui/lib/toast/toast` 경유 강제                                                                                                                                                                                                                                                                                |
+| `custom-import/no-toast-unsafe-class-names`                                                                    | 토스트 옵션 `UNSAFE_classNames`를 토스트 폴더(`packages/ui/src/lib/toast/`·`src/shared/lib/toast/`) 밖에서 쓰기 금지 — §14                                                                                                                                                                                                                    |
 | `no-restricted-imports` (`src/mocks/handlers/**`)                                                              | MSW 기본 핸들러에서 `msw`의 `http`·`HttpResponse` import 금지 — 스펙 타입 `http`(`src/mocks/http.ts`)와 `MockEnvelopeUtil`만 허용, 스펙 밖 요청은 `http.untyped`(`docs/OPENAPI-CODEGEN.md` §5-5)                                                                                                                                              |
-| `custom-import/no-relative-import-except-styles`                                                               | 상대 경로 import(`../`) 금지, `.styles.ts` 파일만 예외                                                                                                                                                                                                                                                                                        |
+| `no-restricted-imports` (`packages/ui/src/**`)                                                                 | 공용 UI 패키지에서 앱 코드(`@/**`) import 금지(`DESIGN-SYSTEM-PRINCIPLES.md` §1.5)                                                                                                                                                                                                                                                            |
+| `custom-import/no-relative-import-except-styles`                                                               | 상대 경로 import(`./`·`../`) 모두 금지 — 규칙 이름과 달리 `.styles.ts`도 예외가 아니다. `src/main.tsx`·`src/app/App.tsx`만 제외                                                                                                                                                                                                               |
 | `no-restricted-syntax` (Zustand·날짜·클래스 컴포넌트·빈 본문·smooth 스크롤)                                    | 스토어 `getState()` 직접 호출 금지(셀렉터 훅 강제), `new Date()`/`.getTime()` 직접 사용 금지(`dayjs` 강제), 클래스 컴포넌트 금지, `apiClient.post/put/patch/delete`에 빈 본문 `{}` 넘기기 금지, `behavior: 'smooth'` 직접 쓰기 금지(`ScrollUtil.getBehavior()` 강제 — 동작 줄이기 설정 존중)                                                  |
 | `no-restricted-syntax` (정규식 lookbehind)                                                                     | 정규식 lookbehind(`(?<=`·`(?<!`) 금지 — 빌드 타깃 safari14가 몰라(Safari 16.4부터) 옛 Safari에서 그 줄이 SyntaxError. 테스트·`src/mocks`는 Node에서만 돌아 제외                                                                                                                                                                               |
 | `no-restricted-syntax` (react-hook-form `watch()`)                                                             | props로 받은 `form`의 `watch()`까지 금지 — `incompatible-library`는 `useForm()`의 반환값만 알아봐 놓친다. 값은 `useWatch`, 변경 구독은 `form.subscribe`(§16)                                                                                                                                                                                  |
 | `no-restricted-syntax` (HTML 직접 넣기)                                                                        | `dangerouslySetInnerHTML`·`innerHTML`·`outerHTML` 대입·`insertAdjacentHTML()` 금지 — 문자열 속 마크업이 해석돼 XSS. 값은 JSX 텍스트로 넘기고, 꼭 필요하면 그 줄에 `eslint-disable-next-line no-restricted-syntax -- <이유>`. 테스트·`src/mocks`는 제외                                                                                        |
 | `no-restricted-syntax` (실행만 시키는 로컬 import)                                                             | `import './x'`·`import '@/x'`처럼 값을 받지 않는 로컬 import 금지(CSS 제외) — `vite.config.ts`가 `src`를 부작용 없음으로 봐서 운영 빌드에서만 빠진다. 쓰는 값을 import하고, 꼭 필요하면 `vite.config.ts` 규칙에 예외를 더한 뒤 그 줄에 `eslint-disable-next-line`. 테스트·`src/mocks`는 제외                                                  |
 | `no-restricted-syntax` (조회 훅 이름)                                                                          | `useFetch…`·`useSuspenseFetch…`로 시작하는 훅, `useInfiniteQuery`·`useSuspenseInfiniteQuery`를 부르는데 `InfiniteQuery`로 끝나지 않는 훅 — §18 "조회 훅 이름 각주"                                                                                                                                                                            |
+| `no-restricted-syntax` (`matchMedia` px)                                                                       | `matchMedia`에 px 경계 쓰기 금지 — `MOBILE_MEDIA_QUERY`·`DESKTOP_MEDIA_QUERY`(`src/shared/config/const.ts`)나 rem 단위만                                                                                                                                                                                                                      |
+| `no-restricted-syntax` (뒤로가기 직접 처리)                                                                    | `CloseWatcher`, `history.pushState`·`replaceState`, `popstate` 리스너, `state`에 직접 적은 `…Open` 키 금지 — `useBackClosableOverlay`·`RouterEvents.onPop`을 쓴다([`BACK-NAVIGATION.md`](./BACK-NAVIGATION.md)). 테스트·`src/mocks`는 제외                                                                                                    |
+| `no-restricted-syntax` (JSX 안 상대 시간)                                                                      | JSX에서 `DateUtil.formatRelative…`를 바로 계산하기 금지 — 시간이 지나도 글자가 멈춘다. `RelativeTime`을 쓴다                                                                                                                                                                                                                                  |
+| `no-restricted-properties`·`no-restricted-globals` (창 폭)                                                     | `innerWidth`·`outerWidth` 읽기 금지 — 폭 판정은 `matchMedia`로 한다                                                                                                                                                                                                                                                                           |
 | 파일명 규칙                                                                                                    | `*.api.ts`·`*.queries.ts`·`*.schema.ts`·`config/`·`utils/` 등 세그먼트별 파일명 패턴                                                                                                                                                                                                                                                          |
 | `custom-a11y/clickable-needs-interactive-element`                                                              | `div`/`span`에 `onClick`만 달기 — `role="button"` 없이는 금지                                                                                                                                                                                                                                                                                 |
 | `jsx-a11y/*` (`eslint-plugin-jsx-a11y` `flatConfigs.recommended`)                                              | 이름 없는 이미지, 빈 주소 링크, 역할에 맞지 않는 ARIA 속성 등 — 스토리·테스트·예제 앱까지 본다. 규칙은 HTML 요소 이름만 알아보므로 `Button`·`Input`처럼 받은 속성을 그대로 넘기는 부품과 `alt`를 이미지에 넘기는 부품을 `eslint.config.js`의 `settings`에서 그 요소에 잇는다. `no-autofocus`는 끈다. 6.10.2는 ESLint 9까지 지원한다           |
@@ -147,6 +155,8 @@ flowchart TD
 | `vitest/no-focused-tests`·`vitest/no-disabled-tests`·`playwright/no-focused-test`·`playwright/no-skipped-test` | 단위 테스트(`src/**/*.{test,spec}.{ts,tsx}`)·e2e(`e2e/**/*.ts`)에 `.only`·`.skip`(e2e는 `fixme`·본문 안 조건부 `test.skip`도) 남기기 금지 — 정당한 예외는 그 줄에 `eslint-disable-next-line <규칙> -- <이유>`. vitest의 `it.skipIf`·`runIf`는 못 잡는다                                                                                       |
 | `entities-cross-import-only-via-x` (dependency-cruiser)                                                        | entity가 다른 entity를 `@x/` 공개 표면 없이 직접 import — 테스트 파일은 예외(§5의 `@x` 표기 참고)                                                                                                                                                                                                                                             |
 | `features-widgets-no-cross-slice-import` (dependency-cruiser)                                                  | features·widgets 슬라이스가 같은 레이어의 다른 슬라이스를 import — 위층이 `render<대상>` 함수로 넘긴다(§26). 테스트 파일은 예외(실제 앱의 위층 역할을 대신해 다른 슬라이스 UI를 직접 넘긴다)                                                                                                                                                  |
+| `component-recipe-only-in-own-component` (dependency-cruiser)                                                  | 부품 레시피(`packages/ui/src/recipes/`)를 이름이 다른 부품 파일이 import(`DESIGN-SYSTEM.md` §5 "부품 토큰")                                                                                                                                                                                                                                   |
+| `component-recipe-not-outside-components` (dependency-cruiser)                                                 | 부품 레시피를 공용 UI 부품 파일 밖(앱 코드·스토리·테스트 등)에서 import                                                                                                                                                                                                                                                                       |
 | `no-non-package-json` (dependency-cruiser)                                                                     | `package.json`에 없는 패키지 import — `.npmrc`가 `shamefully-hoist=true`라 pnpm이 못 막는다                                                                                                                                                                                                                                                   |
 | `not-to-dev-dep` (dependency-cruiser)                                                                          | production 코드에서 devDependency import — 테스트·스토리·`src/test`·`src/mocks`·`.d.ts`와 `QueryProvider.tsx`(devtools)는 예외                                                                                                                                                                                                                |
 | `not-to-unresolvable` (dependency-cruiser)                                                                     | 디스크에서 찾을 수 없는 모듈 import — 해석에 실패한 import는 `no-non-package-json` 판정을 조용히 건너뛰기 때문에 함께 막는다                                                                                                                                                                                                                  |
@@ -179,9 +189,10 @@ src/
 │   │                             # 쓰던 글을 버리고 /post로(RootLayout에서 1회 호출, AUTH.md §8-I)
 │   │                             # useFcmForegroundMessage·useServiceWorkerMessage — 앱 안 알림 토스트와 서비스 워커의
 │   │                             # 메시지를 받는다. 누르면 features/comment/open으로 이동(FCM-PUSH-NOTIFICATION.md §5)
+│   │                             # useScreenTitle — 브라우저 탭 제목
 │   ├── providers/                # AuthProvider, QueryProvider, RouterProvider, ThemeProvider,
 │   │                             # UiTextsProvider(공용 UI 부품이 스스로 넣는 글자를 TEXTS에서 뽑아 넘긴다)
-│   ├── routes/                   # 라우트 설정, ProtectedRoute, RouteErrorBoundary
+│   ├── routes/                   # 라우트 설정, ProtectedRoute, RouteErrorBoundary, route-handle.ts(RouteHandle 타입)
 │   │   └── layouts/              # AppShellLayout, ProtectedLayout, PublicLayout, RootLayout
 │   ├── layouts/
 │   │   └── app-layout/           # AppLayout — nav shell. app/routes/layouts/AppShellLayout.tsx가 감싸 렌더
@@ -190,13 +201,14 @@ src/
 │                                 # 등록·수정은 관찰하지 않고 계정 수정만 본다)
 │
 ├── pages/                        # 라우팅 진입점 — widgets/features 조합. hooks/ 세그먼트만 허용
-│   ├── post/                     # index(Post), PostDetailPage, PostEditPage, PostSubmitPage
+│   ├── post/                     # PostFeedPage, PostDetailPage, PostEditPage, PostSubmitPage
 │   │   └── hooks/                # usePostDetail
 │   ├── auth/                     # LoginPage, SignUpPage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage
 │   ├── bookmark/                 # BookmarkPage
-│   │   └── hooks/                # useBookmarkPage
+│   │   └── hooks/                # useBookmarkPage, useHeldBookmarkRegions
 │   ├── myaccount/                # MyAccountPage
 │   ├── mycomment/                # MyCommentPage
+│   ├── notification/             # NotificationPage
 │   ├── version/                  # VersionPage
 │   ├── whatsnew/                 # WhatsNewPage ("새로운 기능" 화면)
 │   │   └── hooks/                # useWhatsNewPage
@@ -207,7 +219,7 @@ src/
 ├── widgets/                      # 복합 UI 블록 — 도메인 그룹 → 슬라이스
 │   ├── post/
 │   │   ├── post-list/
-│   │   │   ├── hooks/            # usePostList, usePostListFilter, usePostFeedPrefetch
+│   │   │   ├── hooks/            # usePostList, usePostListFilter, usePostFeedPrefetch, usePostListLoginGate
 │   │   │   ├── ui/               # PostList, PostListFilter, PostCardSkeleton
 │   │   │   └── utils/            # search-parser, post-list-payload
 │   │   └── post-card/
@@ -225,11 +237,15 @@ src/
 │   │   ├── bookmark-post-list/{hooks,ui}  # useBookmarkPostList, BookmarkPostList
 │   │   ├── bookmark-search/{hooks,ui}     # useBookmarkSearch, BookmarkSearch
 │   │   ├── post-folder-dialog/ui/         # PostBookmarkFolderDialogHost — 카드 북마크 창 호스트 조립(§26, RootLayout이 lazy로 하나 둔다)
-│   │   └── folder-nav/{hooks,ui}         # useBookmarkFolderSidebar 외 4개, BookmarkFolderSidebar, MobileBookmarkFolderList
+│   │   └── folder-nav/{hooks,ui}         # useBookmarkFolderSidebar 외 7개, BookmarkFolderSidebar, MobileBookmarkFolderList, BookmarkFolderNameSheet
+│   ├── notification/
+│   │   ├── notification-bell/{hooks,ui}  # useNotificationBell, NotificationBell
+│   │   └── notification-list/{hooks,ui}  # useNotificationList, NotificationList, NotificationItem, NotificationListSkeleton
 │   └── layout/
 │       ├── navbar/
 │       │   ├── hooks/            # useRecentSearches, useNavbarSearch, useDelayedLogout, useMobileSearchPanel
-│       │   └── ui/               # Navbar, NavbarSearch, MobileNavbarSearch, RecentSearchPanel, RecentSearchDropdown, WhatsNewMenuItem
+│       │   ├── ui/               # Navbar, NavbarSearch, MobileNavbarSearch, RecentSearchPanel, RecentSearchDropdown, WhatsNewMenuItem
+│       │   └── utils/            # recent-search-combobox
 │       ├── bottom-tab-bar/ui/
 │       ├── sidebar/ui/
 │       └── login-dialog/         # LoginDialog(2026-09-29 features/auth/login에서 이동 —
@@ -246,7 +262,7 @@ src/
 │   │   ├── memo/{hooks,ui}       # useOpenPostMemoDialog, usePostMemoForm, GlobalPostMemoDialog(RootLayout이 마운트)
 │   │   └── like/{hooks,ui}       # useLikePost, LikePostButton
 │   ├── comment/
-│   │   ├── create/{hooks,ui}     # useCreateComment, useCommentComposer, CommentForm, CommentComposer
+│   │   ├── create/{hooks,ui}     # useCreateComment, useCommentComposer, useCopiedPostLinkSuggestion, CommentForm, CommentComposer
 │   │   ├── update/{hooks,ui}     # useUpdateComment, CommentEditForm
 │   │   ├── delete/hooks          # useDeleteComment
 │   │   ├── open/hooks            # useOpenNotifiedComment(알림이 알려 준 댓글을 새로 받고 이동)
@@ -260,14 +276,18 @@ src/
 │   ├── account/
 │   │   ├── update/{hooks,ui}     # useUpdateAccount, UpdateAccountForm
 │   │   └── delete/{hooks,ui}     # 계정 삭제
+│   ├── notification/
+│   │   └── read/hooks            # useMarkNotificationsSeen, useReadListedNotifications
 │   └── bookmark/                 # 2026-09-08 post/bookmark에서 승격 — entities/widgets/pages와
 │       │                         # bookmark 도메인 그룹을 통일(FSD nukeapp 사례 참고)
-│       ├── toggle/{hooks,ui}     # useBookmarkFolders, useBookmarkPostButton, usePostCardBookmarkFolderDialog, BookmarkPostButton,
+│       ├── toggle/{hooks,ui,utils} # useBookmarkFolders, useBookmarkPostButton, usePostCardBookmarkFolderDialog,
+│       │                         # useGlobalPostBookmarkFolderDialog, BookmarkReturnFocusUtil, BookmarkPostButton,
 │       │                         # GlobalPostBookmarkFolderDialog(카드 밖 호스트, 2026-11-03), postBookmarkFolderDialog.store,
 │       │                         # PostCardBookmarkFolderDialog(2026-09-08, entities의
 │       │                         # BookmarkFolderSelectDialog와 이름이 겹쳐 호출 맥락(PostCard)
 │       │                         # 접두사를 붙여 개명. 2026-09-30 …Modal→…Dialog 재개명)
-│       └── select/{hooks,ui}     # useBookmarkFolderSelect, BookmarkFolderSelectDialog — toggle·
+│       ├── rename/{hooks,ui}     # useRenameBookmarkFolder, BookmarkFolderTitle
+│       └── select/{hooks,ui}     # useBookmarkFolderSelect, useNewFolderInput, useScreenKeyboardOpen, BookmarkFolderSelectDialog — toggle·
 │                                 # post/create 두 feature가 공유하는 폴더 선택 UI. entities/ui는
 │                                 # 시각적 표현만 담아야 하는데 CRUD 인터랙션이라 여기로 이동.
 │                                 # 두 feature는 이 창을 import하지 않고 위층(PostBookmarkFolderDialogHost·PostSubmitPage)이
@@ -279,13 +299,15 @@ src/
 │   │   ├── api/                  # post.api.ts, post.keys.ts, post.queries.ts
 │   │   ├── model/                # post.dto.ts(응답 타입) + post.schema.ts(폼 검증)
 │   │   ├── config/                # post.const.ts (POST_PAGE_SIZE) + post.contract.ts (메모 길이)
-│   │   ├── hooks/                # useLinkPreview (등록·수정 폼의 작성 중 링크 미리보기 조회)
+│   │   ├── hooks/                # useLinkPreview (등록·수정 폼의 작성 중 링크 미리보기 조회), useSharedTextUrlSplit,
+│   │   │                         # useRemoveErroredPostDetailOnLeave·useRemoveErroredPostsOnLeave(§13)
 │   │   ├── ui/                   # LinkPreviewCard (링크 미리보기 카드)
 │   │   └── utils/                # post.util.ts (PostUtil.resolveSubmitError — 등록·수정 실패 분류)
 │   ├── comment/
-│   │   ├── @x/                   # account·interaction에 공개하는 표면
+│   │   ├── @x/                   # account·interaction·post에 공개하는 표면
 │   │   ├── api/                  # comment.api.ts, comment.keys.ts, comment.queries.ts
 │   │   ├── model/                # comment.dto.ts(응답 타입) + comment.schema.ts(폼 검증)
+│   │   ├── hooks/                # useRemoveErroredCommentsOnLeave·useRemoveErroredMyCommentsOnLeave(§13)
 │   │   ├── utils/                # comment.util.ts (estimateCommentPayloadBytes)
 │   │   └── config/                # comment.const.ts (MAX_COMMENT_CONTENT_BYTES 외) + comment.contract.ts (MAX_COMMENT_IMAGES)
 │   ├── interaction/
@@ -305,7 +327,8 @@ src/
 │   │                             # 소비처는 모달(BookmarkFolderSelectDialog) 1곳 — 상시 마운트 화면은
 │   │                             # 세션 경계가 없어 이 훅 대신
 │   │                             # widgets/bookmark/folder-nav/hooks/useFolderSections.ts가
-│   │                             # bookmark-folder.util.ts를 직접 호출)
+│   │                             # bookmark-folder.util.ts를 직접 호출), useBookmarkFolderNameSearch,
+│   │                             # useScrollToCreatedBookmarkFolder
 │   ├── category/
 │   │   ├── api/                  # category.api.ts, category.keys.ts, category.queries.ts
 │   │   ├── model/                # category.dto.ts(응답 타입). category.schema.ts는 기존 import 경로 호환용 re-export만
@@ -318,13 +341,18 @@ src/
 │   │   ├── config/               # auth.const.ts (PASSWORD_REQUIREMENTS) + auth.contract.ts (PASSWORD_MIN·MAX_LENGTH, PASSWORD_ASCII_PATTERN)
 │   │   ├── utils/                # auth.util.ts (PasswordUtil — 비밀번호 조건 판정)
 │   │   ├── ui/                   # PasswordRequirementList, PasswordConfirmMessage, PasswordFieldNotice
-│   │   └── hooks/                 # useAuth, useAppInitialization, useAuthGuard, useAuthEpochSync, useProtectedNavigate, usePasswordFieldsFeedback, useCurrentPasswordFeedback, useCapsLock
+│   │   └── hooks/                 # useAuth, useAppInitialization, useAuthGuard, useAuthEpochSync, useProtectedNavigate, usePasswordFieldsFeedback, useCurrentPasswordFeedback, useCapsLock, useSignedOutNotice
 │   ├── account/                  # 내 계정 프로필(닉네임·이미지·이메일) 조회·수정 전용
 │   │   ├── @x/                   # auth에 공개하는 표면
 │   │   ├── api/                  # account.api.ts, account.keys.ts, account.queries.ts
 │   │   ├── model/                # account.dto.ts(응답 타입) + account.schema.ts (updateAccountSchema 등)
 │   │   ├── config/               # account.contract.ts (NICKNAME_MIN·MAX_LENGTH·PATTERN)
 │   │   └── hooks/                 # useAccount
+│   ├── notification/             # 받은 알림
+│   │   ├── api/                  # notification.api.ts, notification.keys.ts, notification.queries.ts
+│   │   ├── model/                # notification.dto.ts(응답 타입)
+│   │   ├── config/               # notification.const.ts
+│   │   └── hooks/                # useRemoveErroredNotificationsOnLeave(§13)
 │   └── user/                     # 공개 사용자 표현 전용(게시글·댓글 작성자 등, 데이터 조회 없음)
 │       └── ui/                   # UserAvatar
 │
@@ -346,6 +374,7 @@ src/
     │   ├── image-format.ts        # UPLOAD_IMAGE_MIME_TYPES — 업로드 허용 이미지 형식
     │   ├── nav-items.ts
     │   ├── storage-keys.ts
+    │   ├── back-closable-overlay.ts # 뒤로가기로 닫히는 오버레이 등록부(BACK-NAVIGATION.md)
     │   ├── const.ts
     │   └── error-code.ts          # SERVER_ERROR_CODE
     ├── hooks/                     # 재사용 훅 (useDebounce, useIntersectionObserver, usePullToRefresh 등)
@@ -363,7 +392,7 @@ src/
     │   ├── elements/              # 앱 전용 부품만(AppErrorFallback, AsyncBoundary, MarkdownContent). 범용은 packages/ui
     │   │   └── dialog/            # alert-dialog/RouteAlertDialogs, image-viewer/GlobalImageViewer·imageViewer.store
     │   └── tokens/                 # DesignTokens.stories.tsx(디자인 토큰 스토리만)
-    └── utils/                     # auth, auth-epoch, build-info, chunk-reload, common, date, error, form, logout-grace, storage, url, version, whats-new (.util.ts)
+    └── utils/                     # auth, auth-epoch, build-info, chunk-reload, common, date, error, form, idempotency-key, logout-grace, number, platform, storage, url, version, whats-new (.util.ts)
 ```
 
 범용 공용 UI 부품은 모두 `src` 밖의 저장소 안 패키지 `packages/ui`(`@baechan/ui`)에 있다(2026-11-20 분리 리허설로 시작해
@@ -377,17 +406,19 @@ packages/ui/
 ├── vite.config.ts               # 포장본(dist)의 JS 빌드. 타입 선언은 tsconfig.build.json
 ├── vitest.config.ts             # 앱 setup 없이 도는 패키지 전용 테스트 프로젝트(src/test/setup.ts)
 ├── tokens/                      # 토큰 원본(DTCG 형식 JSON, 사람이 고친다). 고친 뒤 저장소 루트에서 pnpm tokens
-├── scripts/build-tokens.js      # 원본 → styles/tokens.gen.css, generated/tokens.gen.ts (DESIGN-SYSTEM.md §5)
+├── scripts/build-tokens.js      # 원본 → styles/tokens.gen.css, generated/tokens.gen.ts, recipes/*.recipe.gen.ts (DESIGN-SYSTEM.md §5)
 ├── scripts/check-dist.js        # 포장본 검사(pnpm pack:ui)
 └── src/
     ├── atoms/                   # CVA 기반 Shadcn 기본 컴포넌트
     ├── elements/                # 조합 컴포넌트, form/(React Hook Form 입력칸), dialog/(확인창·시트·이미지 확대 창)
     ├── layouts/                 # AuthLayout, ErrorLayout
     ├── lib/                     # tailwind/utils.ts(cn), toast/(sonner 래퍼 — 직접 import 금지), image/failedImageCache.ts,
-    │                            # hooks/, scroll/, config/, format/, types/(부품이 쓰는 훅·상수·함수)
+    │                            # hooks/, scroll/, config/, form/, format/, text/, types/(부품이 쓰는 훅·상수·함수)
     ├── texts/                   # UiTexts 타입, UiTextsProvider·useUiTexts, 한국어 묶음 KO_UI_TEXTS
     │                            # (부품이 스스로 넣는 글자 — DESIGN-SYSTEM-PRINCIPLES.md §1.2)
     ├── generated/tokens.gen.ts  # 생성된 토큰 목록(직접 고치지 않는다). @baechan/ui/tokens로 import
+    ├── recipes/                 # 생성된 부품 레시피(직접 고치지 않는다). 같은 이름의 부품 파일만 import한다(§2)
+    ├── test/                    # 패키지 테스트의 setup.ts·render.tsx
     └── styles/
         ├── tokens.css           # 생성 CSS를 가져오고, 손으로 쓰는 규칙(기본 테두리·커서·동작 줄이기)과 tw-animate-css를 둔다.
         │                        # 앱 globals.css가 @baechan/ui/styles.css로 import
@@ -414,8 +445,8 @@ examples/next/                   # @baechan/ui-example — Next.js App Router + 
 진입점). ESLint `no-restricted-imports`의 레이어 5블록(줄 번호는 §2 관례대로 생략 — `grep -n
 "no-restricted-imports" eslint.config.js`로 찾는다)은
 `shared`/`entities`/`features`/`widgets`/`pages` 5개 레이어 디렉터리만 `files`로 잡아 이
-넷은 대상 밖이다(2026-09-09 문서-코드 정합성 감사 중 재확인. 같은 rule key의 여섯 번째 블록은
-레이어와 무관하게 `src/mocks/handlers/**`의 msw import만 막는다 — §2 표) — `mocks`·`types`는 실제로
+넷은 대상 밖이다(2026-09-09 문서-코드 정합성 감사 중 재확인. 같은 rule key의 나머지 블록은
+레이어와 무관하게 `src/mocks/handlers/**`의 msw import와 `packages/ui/src/**`의 `@/` import를 막는다 — §2 표) — `mocks`·`types`는 실제로
 상위 레이어를 import하는 코드가 없고, `main.tsx`가 `@/app/*`를 import하는 건 진입점이
 최상위 레이어(app)를 부트스트랩하는 정상 패턴이라 애초에 레이어 규칙 대상이면 안 된다.
 
@@ -723,13 +754,14 @@ export function CreateEntityForm() {
   const { form, onSubmit, isCreating } = useCreateEntity();
   const { isDirty, isValid } = form.formState;
   const canSubmit = isDirty && isValid && !isCreating;
+  const showPending = useDelayedLoading(isCreating, MUTATION_PROGRESS_DELAY_MS); // §12-A
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={onSubmit} noValidate>
+      <form onSubmit={onSubmit} noValidate data-pending-grace={isCreating && !showPending}>
         <FormInput name="name" label={TEXTS.entity.form.create.nameLabel} required disabled={isCreating} />
         <Button type="submit" disabled={!canSubmit}>
-          {isCreating ? TEXTS.common.submitting : TEXTS.entity.form.create.submit}
+          {showPending ? TEXTS.common.submitting : TEXTS.entity.form.create.submit}
         </Button>
       </form>
     </FormProvider>
@@ -821,8 +853,8 @@ export type { Entity } from '@/entities/<entity>/model/<entity>.dto';
 **BE와 같아야 하는 입력 제약 값(길이·개수·패턴)은 `config/<entity>.contract.ts`에 손으로 두고, 같은 폴더의
 `<entity>.contract.test.ts`가 스펙(`shared/api/generated/openapi.json`)의 값과 대조한다.** 스키마는
 숫자·정규식을 직접 적지 않고 이 상수를 쓴다(`account.schema.ts`의 `NICKNAME_*`). 예외는 비밀번호 스키마
-(`auth.schema.ts`의 `passwordValidationSchema`)다 — 안내 문구를 나누려고 정규식을 둘로 직접 적고 최소 길이도 그 안(`.{8,}`)에
-품는다. 대신 `auth.contract.test.ts`가 표본 문자열마다 스펙 규칙과 판정이 같은지 비교한다. 댓글 본문 바이트 상한
+(`auth.schema.ts`의 `passwordValidationSchema`)다 — 조합 규칙 정규식을 직접 적고 최소 길이도 그 안(`.{8,}`)에
+품는다(쓸 수 있는 글자 검사는 `auth.contract.ts`의 `PASSWORD_ASCII_PATTERN`을 쓴다). 대신 `auth.contract.test.ts`가 표본 문자열마다 스펙 규칙과 판정이 같은지 비교한다. 댓글 본문 바이트 상한
 (`MAX_COMMENT_CONTENT_BYTES`)도 BE와 같아야 하지만 같은 WAF 대응 상수들과 함께 `comment.const.ts`에 두고, 대조는
 `comment.contract.test.ts`가 한다(스펙에는 `x-max-bytes` 확장으로 실린다). 테스트는 `src/test/openapi-spec.ts`의
 `specNumber`·`specPattern`으로 값을 operationId에서 읽고, 못 찾으면 throw한다(근거와 측정은 `docs/OPENAPI-CODEGEN.md` §5-6).
@@ -843,7 +875,12 @@ const onDelete = (id: string) => {
     message: TEXTS.messages.warning.entityDeleteConfirm,
     confirmText: TEXTS.buttons.delete,
     onConfirm: async () => {
-      await deleteEntity(id);
+      // 확인창은 반환값을 기다리지 않는다 — reject를 여기서 받지 않으면 처리되지 않은 rejection이 샌다
+      try {
+        await deleteEntity(id);
+      } catch {
+        return;
+      }
     },
   });
 };
@@ -1069,7 +1106,7 @@ onError: (_err, _nextLiked, context) => {
 2. **`mutationKey`와 `scope`로 요청을 한 줄로 세운다** — TanStack Query 공식 문서는 `scope`를 _"같은
    `scope.id`를 공유하는 mutation은 시작된 순서대로 직렬 실행된다"_ (번역,
    [useMutation](https://tanstack.com/query/latest/docs/framework/react/reference/useMutation))고 쓴다.
-   줄을 서도 `onMutate`(화면 반영)는 바로 실행되고 `mutationFn`만 기다린다(query-core 5.90 `mutation.ts`
+   줄을 서도 `onMutate`(화면 반영)는 바로 실행되고 `mutationFn`만 기다린다(query-core 5.108.4 `mutation.js`의
    `execute`에서 확인).
 3. **응답 반영·롤백은 마지막 요청에서만 한다** — `onSuccess`·`onError` 시점엔 자기 자신도 pending이라
    `isMutating({ mutationKey }) === 1`이면 남은 요청이 없다. TanStack 메인테이너 TkDodo의
@@ -1173,10 +1210,11 @@ export const isLastPendingBookmarkMutation = (queryClient: QueryClient, postId: 
 "0.1초 초과 1.0초 미만의 지연에는 보통 특별한 피드백이 필요 없다"는 구간 안쪽에서만
 로딩 표시가 나타나야 깜빡임이 안 생긴다.
 
-### 상수 (`src/shared/config/const.ts`)
+### 상수
 
 값을 통일하지 않고 성격별로 이름을 나눈다. 값이 같아도 서로 다른 정책이라 한쪽만
-조정할 수 있어야 한다.
+조정할 수 있어야 한다. `LOADING_INDICATOR_DELAY_MS`는 `packages/ui/src/lib/config/timing.ts`에, 나머지 둘은
+`src/shared/config/const.ts`에 있다.
 
 | 상수                                | 값    | 대상                                                     |
 | ----------------------------------- | ----- | -------------------------------------------------------- |
@@ -1234,7 +1272,7 @@ const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
 <form onSubmit={onSubmit} data-pending-grace={isPending && !showPending}>
   <Input disabled={isPending} />
   <Button type="submit" disabled={isPending}>
-    {showPending ? TEXTS.common.saving : TEXTS.common.save}
+    {showPending ? TEXTS.common.saving : TEXTS.mypage.save}
   </Button>
 </form>;
 ```
@@ -1334,17 +1372,17 @@ const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
 시스템의 같은 관행은 [`plans/2026-11-03-error-toast-followups-review.md`](./plans/2026-11-03-error-toast-followups-review.md)
 "업계 근거"에 있다. 테스트: `query-client.test.ts`. 한계: 토스트가 떠 있는 동안 같은 문구로 또 실패하면(목록의 "다시
 시도"가 곧바로 또 실패하는 등) 새 토스트가 따로 뜨지 않고, 떠 있던 토스트가 그 자리에서 사라질 때까지의 시간을 다시
-센다(sonner 2.0.7 `dist/index.mjs:581-614` — 토스트 객체가 바뀌면 타이머를 다시 시작한다). 실패는 화면의 오류 문구가
+센다(sonner 2.0.8 `dist/index.mjs`의 `startTimer` — 토스트 객체가 바뀌면 타이머를 다시 시작한다). 실패는 화면의 오류 문구가
 계속 보여 준다.
 
 **꺼진 구독자만 지켜보는 조회는 실패를 알리지 않게 할 수 있다**(2026-11-03). `meta.silentWhenInactive`를 단 조회가
 켜진(enabled) 구독자 없이 실패하면 QueryCache `onError`가 위 판정 전에 조용히 끝낸다(`error-toast.ts`의
 `isUnwatchedQueryFailure`). 닫힌 채 마운트된 폴더 선택 창처럼 실패를 보여 줄 화면이 없는 조회용이다([`BOOKMARK.md`](./BOOKMARK.md)
 "hover 프리페치"). 창 쪽에서 열림 여부로 meta를 바꾸지 않는 이유: 쿼리 옵션은 쿼리당 한 벌이라 구독자가 다시 그려질
-때마다 meta를 덮어써(query-core 5.90.16 `queryObserver.js:94`) 마지막에 그려진 창이 이긴다. 그래서 실패 순간의
-`query.isActive()`(`query.js:86-90`)로 본다. 이 조회를 쓰는 훅·미리 받기가 모두 같은 meta를 달아야 덮어써도 남는다
+때마다 meta를 덮어써(query-core 5.108.4 `queryObserver.js`의 `setOptions`) 마지막에 그려진 창이 이긴다. 그래서 실패 순간의
+`query.isActive()`(`query.js`)로 본다. 이 조회를 쓰는 훅·미리 받기가 모두 같은 meta를 달아야 덮어써도 남는다
 (`bookmark-folder.queries.ts`의 `BOOKMARK_FOLDER_LIST_META`). 구독자가 0명이어도 조용해지므로 suspense 조회에는 달지
-않는다 — suspense 첫 로딩은 화면이 구독하기 전에 요청한다(`queryObserver.js:163-167`). 테스트: `query-client.test.ts`
+않는다 — suspense 첫 로딩은 화면이 구독하기 전에 요청한다(`queryObserver.js`의 `fetchOptimistic`). 테스트: `query-client.test.ts`
 "꺼진 구독자만 있는 조회".
 
 ### 수동 에러 핸들링 (`manualErrorHandling`)
@@ -1374,7 +1412,7 @@ const { mutate } = useMutation({
 
 suspense 쿼리(`useSuspenseQuery`·`useSuspenseInfiniteQuery`)가 데이터 없이 실패하면 그 쿼리는 gc(5분) 전까지 캐시에
 남는다. 에러 경계가 리셋되기 전에는 화면이 이런 쿼리를 마운트할 때 다시 요청하지 않고 그 에러를 그대로 던지고
-(react-query 5.90.16 `errorBoundaryUtils.js:8-11`의 `retryOnMount=false`, query-core `queryObserver.js:442-443`), 라우트의
+(react-query 5.108.4 `errorBoundaryUtils.js`의 `retryOnMount=false`, query-core `queryObserver.js`의 `shouldLoadOnMount`), 라우트의
 미리 받기(`usePrefetchQuery`)도 상태가 있으면 건너뛴다. 그래서 실패한 화면을 떠났다가 5분 안에 돌아오면 서버가
 회복됐어도 요청 없이 같은 에러가 뜬다.
 
@@ -1385,7 +1423,7 @@ suspense 쿼리(`useSuspenseQuery`·`useSuspenseInfiniteQuery`)가 데이터 없
   때 부르는 훅은 `entities/<entity>/hooks/useRemoveErrored<대상>OnLeave.ts`(`useEffect` cleanup). 훅은 **에러 경계 밖**에서
   부른다 — 경계 안쪽 컴포넌트는 에러를 던진 채라 cleanup 시점을 보장할 수 없다.
 - **지금 적용된 곳**: 상세·댓글(`PostDetailRoute`, `app/routes/AppRoutes.tsx`), 피드 목록(`PostList.tsx`), 내 댓글
-  (`MyCommentList.tsx`) — 앱의 suspense 쿼리 4개 전부. 새 suspense 화면을 만들면 같은 훅을 둔다.
+  (`MyCommentList.tsx`), 알림 목록(`NotificationList.tsx`) — 앱의 suspense 쿼리 전부. 새 suspense 화면을 만들면 같은 훅을 둔다.
 - **같은 화면에서 대상이 바뀔 때**(알림으로 상세 → 다른 상세): 컴포넌트가 그대로 남아 에러 경계가 리셋되지 않는다.
   경계에 `resetKeys`로 대상 id를 넘긴다(`PostDetailPage.tsx`·`CommentList.tsx`). 정리 훅과 같이 둬야 실패가 남은 글로
   돌아갔을 때 다시 던지지 않는다.
@@ -1466,12 +1504,13 @@ Sonner를 직접 import하지 않는다 — ESLint `custom-import/no-sonner-toas
 ### 모달 위의 토스트 (2026-11-17)
 
 Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있는 동안 `body`에 `pointer-events: none`을 건다
-(`@radix-ui/react-dismissable-layer` 1.2.1 `dist/index.mjs:112-113`). sonner는 Radix 밖이라 이 값을 그대로 물려받아,
+(`@radix-ui/react-dismissable-layer` 1.2.4 `dist/index.mjs`의 `disableOutsidePointerEvents` 처리). sonner는 Radix 밖이라 이 값을 그대로 물려받아,
 토스트가 모달 위에 보이면서도 버튼·X가 눌리지 않고 클릭이 뒤의 딤에 떨어졌다. `Toaster`(`packages/ui/src/atoms/sonner.tsx`)가
 두 가지로 막는다.
 
 - `className`의 `pointer-events-auto` — 토스트가 다시 클릭을 받는다.
-- `DismissableLayer.Branch`로 감싸기 — Branch 안의 클릭·포커스는 "모달 바깥"으로 치지 않는다(`index.mjs:70-73`, `:84-85`).
+- `DismissableLayer.Branch`로 감싸기 — Branch 안의 클릭·포커스는 "모달 바깥"으로 치지 않는다(`index.mjs`의
+  `isPointerDownOnBranch`·`isFocusInBranch`).
   이것이 없으면 토스트를 누를 때 입력 없는 모달과 드롭다운 메뉴가 함께 닫힌다.
 
 토스트마다 따로 할 일은 없다. 모달 안에서 Tab으로 토스트에 가는 것은 여전히 안 된다(모달의 포커스 가두기). 비교한 안과
@@ -1479,8 +1518,8 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
 
 ### 에러 토스트 유지 시간 (2026-11-02)
 
-에러 토스트는 sonner 2.0.7 기본값대로 4초 뒤 사라진다(`TOAST_LIFETIME = 4000`, `node_modules/sonner/dist/index.mjs:417`).
-마우스를 올려 두거나 탭이 숨겨진 동안에는 멈춘다(`index.mjs:605`). 다만 **토스트가 사라진 뒤 화면에 실패 흔적이 남지
+에러 토스트는 sonner 2.0.8 기본값대로 4초 뒤 사라진다(`node_modules/sonner/dist/index.mjs`의 `TOAST_LIFETIME = 4000`).
+마우스를 올려 두거나 탭이 숨겨진 동안에는 멈춘다(같은 파일의 `pauseTimer`). 다만 **토스트가 사라진 뒤 화면에 실패 흔적이 남지
 않는 곳은 닫을 때까지 남긴다.** 칸 아래 에러, 그대로 남은 입력, 되돌아간 상태 같은 흔적이 없으면 토스트를 놓친 사용자는
 성공한 줄 안다.
 
@@ -1488,8 +1527,8 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
   정보를 얻을 수 있을 때를 든다([Understanding 2.2.1](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html),
   [UNSAVED-CHANGES-GUARD.md](./UNSAVED-CHANGES-GUARD.md) §5에서 재인용).
 - **방법**: `toast.error(message, { id: '<고정 id>', duration: Infinity })`. 닫기 X는 `Toaster`(`packages/ui/src/atoms/sonner.tsx`)의
-  `closeButton`이 단다(한 줄 문구에 버튼이 달린 토스트만 빠진다 — 위 "버튼 배치"). 고정 id는 쌓임을 막는다 — 한 번에 보이는 토스트가 3개(`VISIBLE_TOASTS_AMOUNT = 3`,
-  `index.mjs:411`)라 같은 실패가 반복돼 쌓이면 다른 안내가 가려진다. 같은 id면 한 장이 새 내용으로 바뀐다.
+  `closeButton`이 단다(한 줄 문구에 버튼이 달린 토스트만 빠진다 — 위 "버튼 배치"). 고정 id는 쌓임을 막는다 — 한 번에 보이는 토스트가 3개(같은 파일의
+  `VISIBLE_TOASTS_AMOUNT = 3`)라 같은 실패가 반복돼 쌓이면 다른 안내가 가려진다. 같은 id면 한 장이 새 내용으로 바뀐다.
 - **폼을 떠난 뒤 실패**(가입·게시글·댓글)는 제목(무엇이 실패했나)·설명(이유) 모양의 안내 토스트 `showNoticeToast`
   (`shared/lib/toast/NoticeToast.tsx`)에 `variant: 'error'`와 고정 id를 넘긴다. 이 함수에서 오류·경고는 지속 시간을 넘기지
   않으면 닫을 때까지 남고, `variant`(오류·경고·성공·안내)와 `icon`으로 다른 용도에도 쓴다
@@ -1543,7 +1582,7 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
   받는다. [`setValue` 문서](https://react-hook-form.com/docs/useform/setvalue)에 따르면 `setValue`는 기본적으로
   검증하지 않고 dirty도 다시 계산하지 않는다. 같은 문서는 지도 선택기처럼 입력 경로가 없는 위젯에 옵션 3개
   (`shouldDirty`·`shouldTouch`·`shouldValidate`)를 권하지만, `shouldValidate`는 폼 `mode`와 상관없이 바로 검증해서
-  (react-hook-form 7.71.0 `setFieldValue`) `onSubmit` 폼에서는 제출 전에 에러가 뜬다. `useController`를 쓰던 때의
+  (react-hook-form 7.92.0 `setFieldValue`) `onSubmit` 폼에서는 제출 전에 에러가 뜬다. `useController`를 쓰던 때의
   `field.onChange('')`도 안에서 같은 `register` onChange를 탔고, React Aria `useSearchField`·Ant Design `allowClear`도
   지우기를 타이핑과 같은 onChange로 처리한다. `FormInput.test.tsx`의 "제출하기 전에 지우기 버튼으로 비우면…" 테스트가
   이 선택을 지킨다 — `setValue`와 옵션 3개로 바꾸면 이 테스트만 실패하는 것을 2026-11-03 확인했다.
@@ -1670,7 +1709,7 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
 - 화면 부품과 그 훅: `PostList`, `CommentList`, `usePostList`
 - 응답·요청 타입과 그 객체: `PostListResponse`, `mockPostListResponse`, `previousFolderList`(`bookmark-folder.dto.ts`의
   `BookmarkFolderListResponse`는 BE의 같은 이름 스키마를 가리키는 alias다)
-- 캐시 키: `<entity>Keys.list`, `postKeys.lists()`
+- 캐시 키: `<entity>Keys.list`, `postKeys.listRoot`
 - 화면 상태와 문구 키: `isFolderListFailed`, `backToList`
 
 고른 이유와 버린 안은 `docs/DECISIONS.md` 2026-12-21 "배열·목록 함수 이름" 항목에 있다.
@@ -1758,9 +1797,9 @@ Badge 36, Tag 26, Chip 7, Pill 5, Label 5, Status 2, Lozenge 1, 기타 21이다(
 | shared/lib        | `Shared/Lib/<폴더>/<파일>`                         | `Shared/Lib/Toast/NoticeToast`                   |
 | entities          | `Entities/<슬라이스>[/<하위 슬라이스>]/<컴포넌트>` | `Entities/Auth/PasswordConfirmMessage`           |
 | features, widgets | `<레이어>/<도메인>/<슬라이스>/<컴포넌트>`          | `Widgets/Comment/CommentList/<컴포넌트>`(형식만) |
-| pages             | `Pages/<슬라이스>/<컴포넌트>`                      | `Pages/Version/VersionPage`                      |
+| pages             | `Pages/<슬라이스>/<컴포넌트>`                      | `Pages/Version/VersionPage`(형식만)              |
 
-features·widgets에는 지금 스토리가 없다 — 하나뿐이던 `Widgets/Comment/CommentList/ScrollToCommentFormButton`이
+features·widgets·pages에는 지금 스토리가 없다 — 하나뿐이던 `Widgets/Comment/CommentList/ScrollToCommentFormButton`이
 2026-10-27 컴포넌트와 함께 지워졌다(`docs/COMMENT.md` "맨 위로 버튼").
 
 - 모든 단계는 PascalCase로 쓰고(`comment-list` → `CommentList`, `alert-dialog.stories.tsx` →
@@ -1854,6 +1893,10 @@ pnpm format:check   # Prettier 검사만
 pnpm check          # type-check + lint + format:check + check:deps 일괄
 pnpm check:fix      # lint:fix + format + type-check
 pnpm check:docs     # README/docs/CLAUDE.md가 가리키는 경로·줄 번호·코드 이름 검증 (scripts/check-docs.js)
+pnpm check:pr-body <파일>  # PR 본문 형식 검사 (scripts/check-pr-body.js, docs/PR-BODY-CHECK.md)
+pnpm check:manual-issue <파일>  # 확인 이슈 본문 형식 검사 (scripts/check-manual-issue.js, docs/MANUAL-CHECK.md)
+pnpm check:changeset  # 공용 UI 패키지를 고친 변경에 changeset 파일이 있는지 확인 (scripts/check-changeset.js)
+pnpm docs:index  # 문서 색인 다시 만들기 (scripts/generate-doc-index.js)
 pnpm check:deps     # 의존성 규칙 검사 — entities @x·미선언 패키지 등 (.dependency-cruiser.cjs, scripts/check-deps.js)
 pnpm check:cloudfront  # CloudFront 설정을 커밋된 스냅샷과 비교 (AWS 자격증명 필요, --write로 갱신, docs/DEPLOY.md)
 pnpm validate       # .env 존재 확인(check:env) + check
@@ -1863,6 +1906,7 @@ pnpm graph:focus <정규식>  # 그 모듈의 바로 이웃만 — 그 모듈을
 pnpm graph:archi    # 슬라이스 단위 전체 구조(pages → entities, shared 제외)
 node scripts/dep-graph.js --affected <기준 커밋>  # 바뀐 src 파일과 거기 닿는 파일 그림(마크다운) — CI가 PR마다 Step Summary와 PR 댓글(하나를 계속 갱신)에 붙인다
 pnpm codegen        # openapi.json → openapi.gen.ts 타입 생성
+pnpm tokens  # 토큰 원본 → CSS·토큰 목록·부품 레시피·값 표 생성 (docs/DESIGN-SYSTEM.md §5)
 pnpm codegen:fetch  # BE에서 openapi.json 새로 받아오기
 pnpm test:related   # 바뀐 파일과 관련된 Vitest 테스트만 실행 (로컬·pre-push)
 pnpm test           # Vitest 테스트 전체 실행 (CI)
@@ -1870,6 +1914,7 @@ pnpm test:watch     # Vitest 테스트 감시 모드
 pnpm test:coverage  # 커버리지 리포트
 pnpm test:storybook # Storybook 스토리 테스트 (vitest --project=storybook)
 pnpm test:e2e       # Playwright e2e (chromium + mobile-chrome, docs/TESTING.md §13)
+pnpm test:e2e:report  # 마지막 Playwright 실행 결과 보고서 열기
 pnpm test:mutation  # StrykerJS 변이 테스트 (stryker.config.json, docs/TESTING.md — --mutate <파일> 없이 돌리면 src 전체라 오래 걸린다)
 pnpm perf:lh        # Lighthouse CI — 공개 페이지 (lighthouserc.cjs, docs/PERFORMANCE.md)
 pnpm perf:lh:auth   # Lighthouse CI — 로그인 필요 페이지 (lighthouserc.auth.cjs, LH_TEST_PASSWORD 필요)
@@ -1961,7 +2006,7 @@ CLI로 이 컴포넌트를 다시 생성하면 `cursor-default`가 되돌아오�
 - [ ] `src/shared/config/texts.ts` — 새 TEXTS 키 추가 (success/error/warning 메시지)
 - [ ] `src/shared/api/generated/` — 새 BE 경로가 `specClient`에 안 보이면 `pnpm codegen:fetch` → `pnpm codegen`으로 스펙을 갱신(`docs/OPENAPI-CODEGEN.md` §5-1)
 - [ ] `features/<도메인>/<액션>/hooks/use<FeatureName>.ts` — 비즈니스 로직
-- [ ] `features/<도메인>/<액션>/ui/<FeatureName>.tsx` — 얇은 UI
+- [ ] `features/<도메인>/<액션>/ui/<FeatureName>Form.tsx`·`<FeatureName>Button.tsx` — 얇은 UI
 - [ ] `src/test/submit-sites.ts` — 쓰기 요청을 보내면 두 번 눌러 볼 곳으로 적는다. 빠뜨리면 테스트가 실패한다(§31)
 - [ ] `src/pages/<page>/` 페이지에 연결
 
@@ -1989,9 +2034,7 @@ CLI로 이 컴포넌트를 다시 생성하면 `cursor-default`가 되돌아오�
 
 `*.util.ts`(디렉터리는 복수 `utils/`, 파일 접미사는 단수 `.util.ts`)는 바레 함수를
 export하지 않고 `export class <Name>Util { static ... }` 형태로 정적 메서드를 묶는다 —
-`shared/utils/`의 모든 `*.util.ts`(`AuthUtil`·`AuthEpochUtil`·`BuildInfoUtil`·`ChunkReloadUtil`·
-`CommonUtil`·`DateUtil`·`ErrorUtil`·`FormUtil`·`LogoutGraceUtil`·`ScrollUtil`·
-`LocalStorageUtil`/`SessionStorageUtil`·`UrlUtil`·`VersionUtil`, 2026-10-27 기준)가 이 형태다(유일한
+`shared/utils/`의 모든 `*.util.ts`가 이 형태다(유일한
 예외였던 객체 리터럴 `file.util.ts`는 쓰는 곳이 없어 2026-10-01에 지웠다). `entities/*/utils/`도 같은
 형태를 따른다.
 
@@ -2326,7 +2369,7 @@ _"클라이언트가 만든 고유한 값"_ (번역,
 ## 28. 응답을 못 받은 쓰기 요청 패턴 — 실패와 "모름"을 나눈다
 
 **언제 쓰나.** 모든 mutation이다. 응답을 못 받으면(연결 끊김·504, `ErrorUtil.isOutcomeUnknown`) 서버가 처리했는지 알 수 없다.
-`retry`를 지정하지 않으면 기본값 0이라 한 번으로 끝나(`@tanstack/query-core` 5.90.16 `build/modern/mutation.js:83`), 저장됐을 수
+`retry`를 지정하지 않으면 기본값 0이라 한 번으로 끝나(`@tanstack/query-core` 5.108.4 `build/modern/mutation.js`의 `execute`), 저장됐을 수
 있는데 "~하지 못했어요"라고 안내하고 화면이 옛 값으로 남아 사용자가 새로고침으로 확인해야 했다. 서버가 답한 4xx·500은 결과를
 아는 실패라 다시 보내지 않는다. 비교한 대안은 [`docs/plans/2026-11-05-global-outcome-unknown.md`](./plans/2026-11-05-global-outcome-unknown.md).
 
@@ -2383,21 +2426,23 @@ return useMutation({
   확인하고 다시 시도해주세요.")이고, 다음 행동이 다른 요청(메일함 확인, 새 비밀번호로 로그인)은 요청별 문구를 셋째 인자로 넘긴다. 글·댓글
   등록은 폼 안내(`postSubmit.*`, `commentSubmit.outcomeUnknown`)가 피드·목록에서 먼저 확인하라고 알린다.
 - **화면을 서버 기준으로 다시 받는다.** `onError`에서 `isOutcomeUnknown`이면 그 요청의 `.keys.ts` 핸들러를 부른다. 재조회까지
-  실패해도 무효화해 둔 쿼리는 탭 복귀·재연결 때 다시 받는다(`queryObserver.js:64-68,448,458`, `query.js:120`). 전역
+  실패해도 무효화해 둔 쿼리는 탭 복귀·재연결 때 다시 받는다(`queryObserver.js`의 `shouldFetchOnReconnect`·`shouldFetchOnWindowFocus`,
+  `query.js`의 `isStaleByTime`). 전역
   `invalidateQueries()`는 쓰지 않는다 — 줄 서 있는 뒤 요청의 낙관적 화면이 깜빡이고 지워진 글을 재조회해 404가 난다.
 
 **두 번째 응답이 실패처럼 보이는 경우.** 첫 요청이 이미 처리했으면 재전송은 4xx일 수 있다. 삭제류의 404는 원하는 상태가 이미 이뤄진
 것이라 `{ alreadyDeleted: true }`로 끝낸다(`useDeleteCommentMutation`). 폴더 만들기의 409 `DUPLICATE_FOLDER_NAME`은 회원별 이름이
 유일하므로 목록에서 같은 이름 폴더를 찾아 결과로 쓴다(`bookmark-folder.queries.ts`의 `sentOnce`). 처음부터 난 409는 진짜 중복이라
-대조하지 않는다. 재시도인지는 `context`로 안다 — 실행 한 번에 한 객체를 만들어 재시도마다 같은 것을 넘기므로(`mutation.js:64-75`)
+대조하지 않는다. 재시도인지는 `context`로 안다 — 실행 한 번에 한 객체를 만들어 재시도마다 같은 것을 넘기므로(`mutation.js`의 `execute`)
 `WeakSet` 키가 된다.
 
-**요청 27개의 결정** (BE 코드까지 추적한 근거는 계획 문서 "요청 27개의 결정")
+**요청마다의 결정** (처음 27개를 BE 코드까지 추적한 근거는 계획 문서 "요청 27개의 결정")
 
 | 결정               | 요청                                                                                     | 이유                                                               |
 | ------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | 재전송             | 글 좋아요, 글 북마크, 댓글 좋아요, 폴더 고정, 폴더에 담기, 폴더에서 빼기, 폴더 전부 빼기 | 같은 상태로 만드는 요청이다                                        |
-| 재전송             | 폴더 이름 변경, 글 공개 전환, 글 수정, 댓글 수정, 프로필 수정                            | 같은 값을 다시 쓴다                                                |
+| 재전송             | 알림 확인, 알림 읽음                                                                     | 같은 상태로 만드는 요청이다                                        |
+| 재전송             | 폴더 이름 변경, 글 공개 전환, 글 수정, 댓글 수정, 프로필 수정, 글 메모 저장              | 같은 값을 다시 쓴다                                                |
 | 재전송 + 404 처리  | 글 삭제, 댓글 삭제, 폴더 삭제                                                            | 첫 요청이 지웠으면 404다                                           |
 | 재전송 + 이름 대조 | 폴더 만들기                                                                              | 첫 요청이 만들었으면 409다                                         |
 | 재전송 + 같은 키   | 글 등록, 댓글 등록, 답글 등록, 재설정 메일 요청, 인증 메일 요청                          | 서버가 같은 키의 첫 결과를 돌려준다(§27, BE #158)                  |
@@ -2408,7 +2453,7 @@ return useMutation({
 
 - **늦어지는 시간:** 재전송 중에는 pending이라 약 1초 늦게 끝나고, `scope`로 줄 선 뒤 요청도 그만큼 기다린다. 504 뒤 재전송은 최악으로
   60초 + 60초다.
-- **탭이 숨겨졌거나 브라우저가 오프라인을 알면** 재시도와 안내가 복귀까지 미뤄진다(`retryer.js:41,96`).
+- **탭이 숨겨졌거나 브라우저가 오프라인을 알면** 재시도와 안내가 복귀까지 미뤄진다(`retryer.js`의 `canContinue`).
 - **토큰 갱신 재요청과는 다른 층이다.** 그쪽은 401에서 돌고(`client.ts`) 이쪽은 응답 없음에서 돈다. 겹치면 이론상 최대 4번 전송된다(코드
   구조상 계산).
 - **등록을 다시 보낼 때 드는 비용:** 첨부가 있는 댓글은 시도마다 이미지를 다시 올리고 먼저 올린 파일은 BE 정리 작업이 지운다(`docs/COMMENT.md`).

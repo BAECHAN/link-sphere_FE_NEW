@@ -19,11 +19,11 @@ Parse:
 3. If the required mutation/query hook doesn't exist yet in `<entity>.queries.ts`, create it there first
    - 토글 mutation은 "뒤집기"가 아니라 "이 상태로 만들기"로 만든다 — 변수로 다음 상태(`next<State>: boolean`)를
      받아 `PUT`/`DELETE`로 보낸다. 연타해도 요청이 누른 순서대로 서버에 닿게 `mutationKey`·
-     `scope: { id: mutationKey.join(':') }`·`mutationFn` 첫 줄 `assertMutationAuthEpochUnchanged(context)`·
-     `meta: { manualErrorHandling: true }`를 갖추고, 응답 반영·롤백은 마지막 요청(`isMutating({ mutationKey }) === 1`)에서만
+     `scope: { id: mutationKey.join(':') }`·`retry: shouldRetryIdempotentMutation`·`mutationFn` 첫 줄
+     `assertMutationAuthEpochUnchanged(context)`·`meta: { manualErrorHandling: true }`를 갖추고, 응답 반영·롤백은 마지막 요청(`isMutating({ mutationKey }) === 1`)에서만
      한다. 골격과 근거는 `docs/FE-ARCHITECTURE.md` §11 "같은 대상의 연속 mutation (연타)", 선례는
      `src/entities/interaction/api/interaction.queries.ts`의 `useLikePostMutation`(첫 줄 확인이 빠지면 ESLint
-     `custom-query-rules/scope-mutation-auth-epoch`가 막는다)
+     `custom-query-rules/scope-mutation-auth-epoch`가, `retry`가 빠지면 `custom-query-rules/mutation-retry-declared`가 막는다)
 
 ## Files to create
 
@@ -107,7 +107,14 @@ export function use<FeatureName>() {
       message: TEXTS.messages.warning.<entity>DeleteConfirm,
       confirmText: TEXTS.buttons.delete,
       onConfirm: async () => {
-        await delete<Entity>(id);
+        // reject는 여기서 받는다 - 확인창은 반환값을 기다리지 않아 던지면 처리되지 않은 rejection이 샌다.
+        // 실패 안내 토스트는 전역 핸들러가 띄운다(선례: useDeletePost.ts)
+        try {
+          await delete<Entity>(id);
+        } catch {
+          return;
+        }
+
         options?.onSuccess?.();
       },
     });
@@ -129,7 +136,7 @@ export function use<FeatureName>(<entity>Id: string) {
 }
 ```
 
-### 2. `src/features/<domain>/<slice>/ui/<FeatureName>.tsx`
+### 2. `src/features/<domain>/<slice>/ui/<FeatureName>Form.tsx` 또는 `<FeatureName>Button.tsx`
 
 **Form UI:**
 
@@ -213,7 +220,7 @@ export function <FeatureName>Button({ <entity>Id, is<State>, count }: <FeatureNa
     <ToggleButton
       variant="none"
       size="sm"
-      className={cn('gap-1 rounded-full hover:bg-background/80', is<State> && 'text-primary')}
+      className={cn('gap-1 rounded-full hover:bg-bg-layer-basement/80', is<State> && 'text-fg-critical')}
       onClick={handle<Action>}
       // 아이콘만 있고 텍스트 라벨이 없는 버튼이라 스크린리더용 라벨이 꼭 필요하다
       // (선례: LikePostButton.tsx). 상태별로 다른 문구를 TEXTS.ariaLabels.*에 추가한다.
@@ -234,5 +241,13 @@ Tell the user:
   effect), that logic goes in that page's `hooks/` — entity queries can only be called from
   `hooks/` there too (`custom-query-rules/no-entity-query-import-outside-hooks` covers
   `pages/**` the same as `features/**`), not inlined in the page component itself
+- Register every place that calls a `use…Mutation` hook as `<file> › <hook>` (e.g.
+  `useDeletePost › useDeletePostMutation`), otherwise `src/test/submit-sites.test.ts` fails
+  (`docs/FE-ARCHITECTURE.md` §31):
+  - Form/delete: add it to `src/test/submit-sites.ts` and add its case to `e2e/double-press.cases.ts`
+    (`pnpm type-check` fails without the case). If the double-press test sends two requests, guard the
+    submit with a `submittingRef` (reference: `useCreateFolderForm.ts`)
+  - Toggle ("set to this state" requests): write the reason in `NOT_PRESSED_TWICE` in
+    `src/test/submit-sites.test.ts`
 - If mutation/query hooks were missing from `<entity>.queries.ts`, confirm they were added
 - If new TEXTS keys were referenced, confirm they were added to `src/shared/config/texts.ts`

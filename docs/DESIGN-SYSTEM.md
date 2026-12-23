@@ -10,7 +10,7 @@
 > 토큰 카탈로그를 어떻게 보는지, Storybook a11y 게이트가 CI에서 어떻게 도는지 안다.
 > 간격 토큰을 왜 칩 사이 간격 하나만 두는지, 지금까지 찾은 a11y 위반을 어떻게 해소했는지도 안다.
 >
-> **마지막 검토**: 2026-12-21 (§5 "부품 토큰"의 폼 조립 묶음에 `FieldMessage`를 더한 것만. 같은 날 앞서 §11의 북마크 폴더 부품 이름만. 2026-12-17에는 §5 "다른 프로젝트에서 써 보고 고친 셋", §7의 색 개수, §9의 같은 항목, §9·§10의 빨간 글자 대비와 접근성 린트만. 2026-12-16에는 §1·§5 그림과 §8 표의 두 테마 검사, §9·§10의 2026-12-16 항목, §11의 대비 기록만. 2026-12-15에는 §5 "색 이름"의 옛 이름 린트와 "부품 토큰"의 검사 대상·이유 표 자리, 신규 atoms의 자리, §9·§10의 2026-12-15 항목, §10의 예제 앱 복사본 항목만. 그 전 검토는 2026-12-01)
+> **마지막 검토**: 2026-12-23 (코드와 어긋난 곳만: §5의 그림·색 개수·부품 토큰 목록·설치본 버전, §10의 위험 배지와 접근성 검사 자리, §11. 2026-12-21에는 §5 "부품 토큰"의 폼 조립 묶음에 `FieldMessage`를 더한 것만. 같은 날 앞서 §11의 북마크 폴더 부품 이름만. 2026-12-17에는 §5 "다른 프로젝트에서 써 보고 고친 셋", §7의 색 개수, §9의 같은 항목, §9·§10의 빨간 글자 대비와 접근성 린트만. 2026-12-16에는 §1·§5 그림과 §8 표의 두 테마 검사, §9·§10의 2026-12-16 항목, §11의 대비 기록만. 2026-12-15에는 §5 "색 이름"의 옛 이름 린트와 "부품 토큰"의 검사 대상·이유 표 자리, 신규 atoms의 자리, §9·§10의 2026-12-15 항목, §10의 예제 앱 복사본 항목만. 그 전 검토는 2026-12-01)
 
 ## 1. 쉬운 설명
 
@@ -94,11 +94,11 @@ flowchart LR
     subgraph tokens ["1. 토큰 (packages/ui 토큰 CSS + 앱 globals.css)"]
         T1["@theme inline<br/>색상 76 + font + radius"]
         T2["@theme static<br/>z-index 8단계 (신규)"]
-        T3[":root/.dark<br/>scrim·destructive-foreground (신규)"]
+        T3[":root/.dark<br/>의미 색 45개 + 앱 전용 색"]
         T0[":root --bui-color-palette-*<br/>팔레트 36개 (Primitive)"]
     end
     T0 -->|"var() 참조"| T3
-    subgraph components ["2. 컴포넌트 (shared/ui)"]
+    subgraph components ["2. 컴포넌트 (packages/ui/src + 앱 전용 src/shared/ui)"]
         C1["ErrorState, DropTargetOverlay<br/>(신규 - 중복 흡수)"]
         C2["FormField, SearchInput<br/>(cn() 버그 수정)"]
     end
@@ -108,9 +108,10 @@ flowchart LR
         E3["no-classname-template-literal"]
         E4["no-raw-title (신규)<br/>텍스트 크기+font-semibold/bold 조합"]
         E5["no-raw-text-size<br/>px 임의값 폰트 크기"]
+        E6["semantic-color-kind, no-legacy-color<br/>no-raw-motion, no-raw-shadow"]
     end
     subgraph catalog ["4. 카탈로그 (Storybook)"]
-        S1["DesignTokens.stories.tsx<br/>Colors·Radius·ZIndex·Typography·RoleTokens(8종)·Motion"]
+        S1["DesignTokens.stories.tsx<br/>Colors·Radius·ZIndex·Typography·RoleTokens(8종)·Motion<br/>Shadow·Spacing·ComponentTokens"]
     end
     subgraph a11y ["5. 접근성 (Storybook + Vitest, 신규)"]
         AX1[".storybook/vitest.setup.ts<br/>+ addon-a11y annotations"]
@@ -125,7 +126,8 @@ flowchart LR
 
 **재사용성(이식 친화적 구조)**: `shared/ui/`는 FSD 레이어 규칙(ESLint
 `no-restricted-imports`)이 이미 `entities`/`features`/`widgets`/`pages`/`app`을
-import하지 못하게 막아, 구조적으로 도메인 로직과 분리돼 있다. `globals.css`의 토큰 중
+import하지 못하게 막아, 구조적으로 도메인 로직과 분리돼 있다(범용 부품은 지금 `packages/ui/src`에 있고, 앱
+모듈 import는 `custom-design-system/no-app-import-in-generic-ui`가 막는다). `globals.css`의 토큰 중
 `--category`(카테고리 칩)는 link-sphere 도메인 고유값이고, 나머지(z-index 스케일,
 반경, 딤 오버레이 등)는 범용이다 — 이번 라운드는 실제 레지스트리 인프라를 만들지
 않고, 이 구분만 이 문단에 남겨 다음 프로젝트를 시작할 때 그대로 추출할 수 있게 했다
@@ -189,7 +191,7 @@ CSS·토큰 목록·토큰 표는 원본에서 만드는 **생성물**이라 직
 - **DTCG**: W3C 커뮤니티 그룹이 정한 토큰 파일 형식이다(2025.10판,
   [Format](https://www.designtokens.org/tr/2025.10/format/)). 색은 `{ colorSpace, components }` 객체로, 크기는
   `{ value, unit }`으로 적는다. 값 자리에 `{palette.gray.900}`처럼 다른 토큰의 경로를 적으면 그 토큰을 가리킨다(별칭).
-- **Style Dictionary**: 토큰 파일을 읽어 별칭을 풀고 플랫폼별 코드로 바꾸는 도구다(여기서는 5.8.0,
+- **Style Dictionary**: 토큰 파일을 읽어 별칭을 풀고 플랫폼별 코드로 바꾸는 도구다(여기서는 5.8.1,
   `packages/ui`의 `devDependencies`).
 
 ```mermaid
@@ -237,7 +239,7 @@ flowchart LR
 1. `packages/ui/tokens/<축>.tokens.json`에서 값이나 설명(`$description`)을 고친다. 다크에서만 다른 색은
    `color.dark.tokens.json`에 적는다(다크 파일에는 기본 파일에 있는 토큰만 적을 수 있다).
 2. 저장소 루트에서 `pnpm tokens`를 돌린다(패키지 생성 → prettier → 토큰 표).
-3. 원본과 생성물 세 개(`tokens.gen.css`, `tokens.gen.ts`, `docs/DESIGN-TOKENS.md`)를 함께 커밋한다. 생성물만 고치거나
+3. 원본과 생성물(`tokens.gen.css`, `tokens.gen.ts`, 부품 레시피 `recipes/*.recipe.gen.ts`, `docs/DESIGN-TOKENS.md`)을 함께 커밋한다. 생성물만 고치거나
    원본만 고치면 CI "토큰 생성물 최신성 확인"이 실패한다.
 
 **반경은 고정 값이 됐다(사용자 결정, 2026-11-24)**: 전에는 기준 값 하나(`--radius: 0.625rem`)에서
@@ -276,7 +278,7 @@ skill에 있다. 값은 전과 같아 화면은 바뀌지 않는다(§9 2026-11-
   동작이라, 생성된 CSS로 확인하는 테스트(`src/test/tailwind-motion-theme.test.ts`)를 함께 뒀다.
 - **기본값**: `--default-transition-duration`·`--default-transition-timing-function`을 `@theme static`에서 토큰을 가리키게
   다시 정의한다. Tailwind 기본값(150ms, (0.4, 0, 0.2, 1), `tailwindcss/theme.css`)과 값이 같다.
-- **`cn()`**: tailwind-merge 3.7.0은 시간은 숫자, 곡선은 Tailwind 기본 이름만 알아 토큰 이름을 등록했다
+- **`cn()`**: tailwind-merge 3.7.1은 시간은 숫자, 곡선은 Tailwind 기본 이름만 알아 토큰 이름을 등록했다
   (`packages/ui/src/lib/tailwind/utils.ts`, 이름 목록은 생성된 `DURATION_TOKEN_NAMES`·`EASE_TOKEN_NAMES`). 등록이 빠지면
   쓰는 쪽이 넘긴 시간이 부품의 시간을 지우지 못하고 둘 다 남는다.
 - **JS**: 생성된 TS가 시간을 밀리초 숫자로 내보내고(`DURATION_MS`), 닫힘을 기다리는 타이머가 그 값을 읽는다.
@@ -322,7 +324,7 @@ skill에 있다. 값은 전과 같아 화면은 바뀌지 않는다(§9 2026-11-
   그림자 색을 팔레트에서 가져오지 않고 숫자로 적는다. Tailwind는 그 색을 `var(--tw-shadow-color, …)`로 감싸 그림자 색
   클래스가 덮어쓸 수 있게 한다. 생성된 CSS를 설치된 Tailwind로 컴파일해 이 꼴을 보는 테스트가
   `src/test/tailwind-shadow-theme.test.ts`다.
-- **`cn()`**: tailwind-merge 3.7.0은 그림자를 크기 이름(`xs`·`sm` 꼴)으로만 알아서, 등록하지 않으면 토큰 클래스를 그림자 색으로
+- **`cn()`**: tailwind-merge 3.7.1은 그림자를 크기 이름(`xs`·`sm` 꼴)으로만 알아서, 등록하지 않으면 토큰 클래스를 그림자 색으로
   분류한다. 그러면 쓰는 쪽이 넘긴 `shadow-none`이 부품의 그림자를 지우지 못하고 둘 다 남는다(이미지 보기가 대화상자의 그림자를,
   모바일 북마크 정렬 아이콘이 선택 상자 버튼의 그림자를 이렇게 지운다). 생성된 `SHADOW_TOKEN_NAMES`를 등록했다
   (`packages/ui/src/lib/tailwind/utils.ts`).
@@ -380,7 +382,7 @@ skill에 있다. 값은 전과 같아 화면은 바뀌지 않는다(§9 2026-11-
 - **눈금을 가리키지 않는다**: 당근의 `between-chips`는 눈금 `x2`를 가리키지만, 우리 원본에는 숫자 눈금 토큰이 없다(눈금은 Tailwind의
   `--spacing`이다). 그래서 역할 토큰은 값을 직접 적는다. Tailwind의 `--spacing`을 다시 정의하지 않는 동안은 눈금 2칸과 같은 값이고,
   다시 정의하면 이 토큰도 함께 고친다. 같은 값인지는 컴파일 테스트(`src/test/tailwind-spacing-theme.test.ts`)가 본다.
-- **`cn()`**: tailwind-merge 3.7.0은 간격을 `px`와 숫자로만 알아서, 등록하지 않으면 토큰 클래스를 간격으로 보지 않는다. 그러면
+- **`cn()`**: tailwind-merge 3.7.1은 간격을 `px`와 숫자로만 알아서, 등록하지 않으면 토큰 클래스를 간격으로 보지 않는다. 그러면
   쓰는 쪽이 넘긴 숫자 간격이 부품의 토큰 간격을 지우지 못하고 둘 다 남는다. 생성된 `SPACING_TOKEN_NAMES`를 테마의 `spacing`에
   등록했다(`packages/ui/src/lib/tailwind/utils.ts`). 이 등록은 `gap` 밖의 간격 유틸리티(`p-*` 등)에도 같은 이름을 알린다.
 
@@ -421,8 +423,8 @@ PR 1). 게시한 뒤 지우면 쓰는 앱이 깨지는 변경(major)이 되기 �
 ```mermaid
 flowchart LR
     P["palette.tokens.json<br/>--bui-color-palette-*"]
-    C["color.tokens.json · color.dark.tokens.json<br/>fg 14 · bg 14 · stroke 6<br/>--bui-color-fg-* 등"]
-    T["@theme inline<br/>새 이름 34개"]
+    C["color.tokens.json · color.dark.tokens.json<br/>fg 19 · bg 19 · stroke 7<br/>--bui-color-fg-* 등"]
+    T["@theme inline<br/>새 이름 45개"]
     U["클래스<br/>앱 층(PR 7), 공용 UI 부품(Phase 5b),<br/>스토리·테스트·예제 앱(3a PR 1)"]
     L["옛 이름 린트<br/>no-legacy-color"]
     P --> C
@@ -434,7 +436,7 @@ flowchart LR
 **Tailwind와 잇는 법**
 
 - **테마 키**: `@theme inline`에 `--color-<속성>-<이름>: var(--bui-color-<속성>-<이름>)`을 낸다. inline이라 클래스 규칙이 테마
-  변수를 거치지 않고 토큰 변수를 바로 읽는다. 생성된 CSS를 설치된 Tailwind 4.3.5로 컴파일해 32개의 규칙이 토큰 변수를 읽는지
+  변수를 거치지 않고 토큰 변수를 바로 읽는다. 생성된 CSS를 설치된 Tailwind 4.3.5로 컴파일해 의미 색마다 규칙이 토큰 변수를 읽는지
   보는 테스트가 `src/test/tailwind-color-theme.test.ts`다.
 - **옛 이름**: 2026-11-27부터 2026-12-01까지 `shadcn.tokens.json`의 별칭(변수 `--background` 등, 이름은 예전 그대로)이었고, 쓰는
   곳을 모두 옮긴 뒤 원본·변수·테마 키를 지웠다. 이제 옛 이름 클래스는 오류 없이 CSS만 만들어지지 않아 화면에서 색이 조용히
@@ -444,7 +446,7 @@ flowchart LR
   가리키면, `:root`에만 적었을 때 문서 뿌리(`html`)가 아닌 안쪽 요소에 붙인 `.dark`에서 라이트 값을 내려받는다. 그래서 생성
   스크립트는 그런 토큰을 `.dark` 블록에 다시 적는다. 이 경우는 옛 이름 별칭이었고, 별칭을 지운 뒤로는 `.dark`의 줄이 모두 다크
   파일에 적힌 값이라 해당하는 토큰이 없다(2026-12-01 생성물로 확인). 규칙은 남겨 두고, 빠짐없이 다시 적는지는 위 테스트가 본다.
-- **`cn()`**: 등록하지 않는다. tailwind-merge 3.7.0은 `text-`·`bg-`·`border-` 뒤에 오는, 다른 묶음에 등록되지 않은 이름을 색으로
+- **`cn()`**: 등록하지 않는다. tailwind-merge 3.7.1은 `text-`·`bg-`·`border-` 뒤에 오는, 다른 묶음에 등록되지 않은 이름을 색으로
   본다. 새 이름끼리, 옛 이름과 새 이름이 같은 속성이면 뒤에 온 쪽만 남고, 글자 색과 글자 크기 토큰은 서로 지우지 않는다. 이
   동작을 `utils.test.ts`가 고정한다.
 - **짝 린트**(`custom-tailwind/semantic-color-kind`): 글자 유틸리티(`text`·`placeholder`·`decoration`·`caret`)에는 `fg`, 배경
@@ -527,9 +529,9 @@ flowchart LR
 입력 부품 여섯(input, textarea, select, checkbox, switch, label, Phase 5b PR 10), 폼 조립 셋(FormField, CharacterCount,
 RequiredMark, PR 11), 대화창·메뉴·툴팁 다섯(dialog, alert-dialog, dropdown-menu, tooltip, kbd, PR 12), 알림·상태 여덟(sonner,
 badge, featured-icon, FormAlert, skeleton, spinner, EmptyState, ErrorState, PR 13), 칩·표면·틀 아홉(ActionChip, FilterChip,
-DropTargetOverlay, card, avatar, divider, labeled-divider, link-thumbnail, ImageAttachmentPreviews, PR 14)에 있다
+DropTargetOverlay, card, avatar, divider, labeled-divider, link-thumbnail, ImageAttachmentPreviews, PR 14), 그 뒤에 더한 셋(Callout #773, popover #839, FieldMessage #854)에 있다
 (`packages/ui/tokens/components/`. 값은 [토큰 표](./DESIGN-TOKENS.md) "부품 토큰"). 후속 계획
-([Phase 5b](./plans/2026-11-28-design-tokens-phase5b.md))의 묶음 PR이 2026-11-30 PR 14로 끝나, 공용 UI 부품 59개 가운데 32개가
+([Phase 5b](./plans/2026-11-28-design-tokens-phase5b.md))의 묶음 PR이 2026-11-30 PR 14로 끝나, 그때 공용 UI 부품 59개 가운데 32개가
 레시피를 읽고 27개는 토큰 파일 없이 이유를 적었다(아래 "배치만 하는 부품").
 
 - **당근은** 부품마다 명세 파일(`components/action-button.yaml`)에 변형·상태·부위별 값을 적고, 빌드 때 정적 CSS 클래스로
@@ -560,7 +562,7 @@ flowchart LR
   시험은 §9). 상태는 속성 이름 꼬리로 붙인다(`background-hover`는 호버,
   `padding-x-with-icon`은 아이콘이 든 버튼). 색은 의미 색(`color.*`)을 가리킨다. 처음에 `shadcn.*`을 가리키던 옛 이름 셋
   (`accent-foreground`, `secondary-foreground`, `input`)은 게이트 5에서 의미 색으로 옮겼다(아래 "화면이 바뀌는 이름 정리").
-  생성 스크립트는 아직 옮기지 않은 부품을 위해 `shadcn.*`도 받는다. 팔레트를 바로 가리키거나 값을 적으면 생성
+  생성 스크립트는 의미 색(`color.*`)만 받는다. 팔레트를 바로 가리키거나 값을 적으면 생성
   스크립트가 멈춘다(`assertComponentsUseSemantic`). 투명도는 DTCG 2025.10에 "별칭 + 투명도" 꼴이 없어
   `$extensions: { "baechan.ui": { "alpha": 0.9 } }`로 적는다. 다크에서 달라지는 값만 다크 파일에 적는다. 그러면 레시피에 다크 변형
   클래스가 따로 붙는다. 다크에서 호버해도 그대로인 값(위험 버튼 배경)도 다크 파일에 호버 값으로 적는다. 지금 화면이 그렇기 때문이다.
@@ -653,7 +655,7 @@ flowchart LR
   생겨 기각했다. Phase 5b에서 기준을 넓혔다(2026-11-28 사용자 결정): 다른 공용 부품을 감싸 덧칠만 하는 조립 부품도 토큰 파일 없이
   색 이름만 바꾸고 이유를 적는다. 그 표가 계약 테스트의 `COMPONENT_TOKENS_OUTSIDE`(`packages/ui/src/ApiContract.test.tsx`, 앱 전용 부품은 `src/shared/ui/ApiContract.test.tsx`)이고, 부품
   파일마다 자기 레시피를 import하거나 표에 이유가 있어야 통과한다. 레시피를 읽게 된 부품이 표에 남아 있어도 실패한다. 묶음
-  PR을 하는 동안 아직 옮기지 않은 부품은 "Phase 5b에서 옮긴다"로 있었고, PR 14에서 그 줄이 모두 빠져 표의 27줄은 전부 이유다.
+  PR을 하는 동안 아직 옮기지 않은 부품은 "Phase 5b에서 옮긴다"로 있었고, PR 14에서 그 줄이 모두 빠져 표에는 이유만 남았다.
 - **폼 조립 묶음**(2026-11-29, Phase 5b PR 11): 입력칸 둘레의 틀과 안내 글(FormField), 글자 수(CharacterCount), 필수 표시
   (RequiredMark)를 토큰으로 옮겼다. 값은 지금 화면 그대로다.
   - **당근은** field 명세 하나에 틀의 간격, 필수 표시, 안내 글, 오류 글, 글자 수를 부위로 함께 둔다. 필수 표시와 오류 글은
@@ -663,7 +665,7 @@ flowchart LR
     열지 않는다([TDS TextField](https://tossmini-docs.toss.im/tds-mobile/components/TextField/text-field/), 2026-11-29 웹 조회
     에이전트로 읽음). **우리는** 부품 파일이 셋이라 토큰 묶음도 셋으로 나눴다. **이유**: 레시피는 같은 이름의 부품 파일만 읽게
     의존성 규칙이 짝을 짓는다. 그리고 CharacterCount는 FormField 없이 댓글 입력칸과 북마크 폴더 이름 칸에서 따로 쓰인다(import하는
-    파일 6개, `pnpm graph:focus`. 2026-12-21부터는 댓글 입력칸 두 곳만 쓴다).
+    파일 6개, `pnpm graph:focus`. 폴더 이름 칸은 2026-12-21부터 쓰지 않고, 지금은 댓글 입력칸 두 곳과 `FormTextarea`가 쓴다).
   - 당근과 다른 점 셋. ① 당근은 안내 글과 오류 글이 부위 둘이지만 우리는 한 줄에 하나만 그려서 부위 하나(message)에 종류 셋
     (default·success·error)이다. 성공 글은 당근 명세에 없다. ② 안내 글과 글자 수의 보통 색은 지금 화면대로 `fg.neutral-muted`다.
     우리 의미 색에는 `neutral-subtle`이 없다. ③ 오류와 상한 넘김은 쓰는 쪽이 고르는 값이 아니라 부품이 상태를 보고 고른다. 검증
@@ -892,7 +894,8 @@ flowchart LR
 `Divider`(`divider.tsx`), `FeaturedIcon`(`featured-icon.tsx`), `LabeledDivider`(`labeled-divider.tsx`),
 `AlertDialog`(`alert-dialog.tsx`) 등이 추가됐다(지금 자리는 `packages/ui/src/atoms/`) — 이들을 포함해
 공용 UI `atoms`·`elements`의 모든 컴포넌트가 CLAUDE.md의 "스토리 없이 커밋 금지" 규칙에
-맞춰 같은 이름의 `.stories.tsx`를 함께 갖고 있다(2026-10-27 재확인, 목록 정본은 디렉터리 자체).
+맞춰 같은 이름의 `.stories.tsx`를 함께 갖고 있다(2026-12-23 재확인, 목록 정본은 디렉터리 자체. 예외는 `GlobalAlertDialogs`에 라우터만 잇는 앱
+전용 `RouteAlertDialogs` 하나다).
 
 **타이포그래피 전역 규칙 — `word-break: keep-all`**: `src/app/globals.css`의 `body`
 셀렉터가 `word-break: keep-all` + `overflow-wrap: break-word`를 전역으로 건다. 한글은
@@ -2078,7 +2081,7 @@ a11y 12건, e2e 3건).
 - **색**: 어두운 테마에서 채운 바탕 위의 글자를 거의 검정으로 바꿨다(2026-12-16 사용자가 두 안의 화면을 보고 고름). 진 쪽은 바탕을 밝은
   테마와 같은 진한 색으로 바꾸는 안이다. 대비가 4.6~4.8로 기준에 가깝고 같은 바탕색을 쓰는 다른 곳까지 달라진다.
 - **예외 하나**: 삭제 버튼과 위험 배지는 어두운 테마에서 바탕을 60%만 칠해 어둡다. 어두운 글자가 읽히지 않아 부품 토큰에서 흰 글자로
-  남겼다. 채운 바탕색을 옅게 칠하는 부품을 새로 만들면 글자색도 따로 정해야 한다.
+  남겼다(배지의 위험 종류는 #815에서 없애 지금은 삭제 버튼만 그렇다). 채운 바탕색을 옅게 칠하는 부품을 새로 만들면 글자색도 따로 정해야 한다.
 - **AI 요약**: 위반은 밝은 테마에만 있었지만 글자를 두 테마 모두 본문색으로 바꿨다(2026-12-16 사용자가 고름). 어두운 테마만 파랑으로
   두면 같은 글자가 테마마다 다른 규칙을 갖는다.
 - **링크**: 본문 링크는 색으로만 구분됐고 어두운 테마에서 본문 글자와의 차이가 2.53:1이었다. 늘 밑줄을 긋는다.
@@ -2094,7 +2097,7 @@ a11y 12건, e2e 3건).
 - **이름은 당근과 같다**: 당근은 옅은 빨간 바탕의 알림 상자 글자에 `fg.critical-contrast`를 쓴다(§5 "부품 토큰"의 callout). 고른 메뉴
   항목에는 당근도 `fg.critical`을 그대로 쓰므로, 메뉴에 쓴 것은 우리 선택이다.
 - **검사가 못 보는 것**: axe는 글자가 하나뿐이면 대비를 판정하지 않는다(`shortTextContent`). 좋아요 수가 "2"이면 걸리지 않아 검사용
-  데이터를 두 자리로 바꿨다. 마우스를 올린 상태는 적어 둔 네 자리만 본다.
+  데이터를 두 자리로 바꿨다. 마우스를 올린 상태는 `e2e/page-a11y.cases.ts`에 적어 둔 자리만 본다.
 
 ### raw 팔레트 클래스가 공용 UI에 남아 있었다 (2026-09-09)
 
@@ -2134,7 +2137,7 @@ a11y 12건, e2e 3건).
 ### a11y 잔여 목록 (`parameters.a11y.test: 'todo'`) — 전부 해소됨
 
 2026-09-16 같은 날 세 라운드에 걸쳐 14건 전부 해소했다. `parameters.a11y.test:
-'todo'`는 이제 코드베이스에 0건이다(`rg "a11y.*test.*todo" src/shared/ui/`로
+'todo'`는 이제 코드베이스에 0건이다(`rg "a11y.*test.*todo" src packages/ui/src`로
 확인).
 
 - **색상 토큰 4종 대비 부족 (7건)**: `--muted-foreground`/`--info`/`--category`/
@@ -2182,10 +2185,10 @@ Storybook a11y 게이트가 실측한 4개 토큰의 라이트 모드 대비 미
   `size-4`가 전부 파생되는 단일 배수 변수라, 색상/z-index와 같은 "CSS 커스텀
   프로퍼티 + `no-raw-*` 룰" 해법이 안 맞는다 — `--spacing: initial`로 잠그면
   591개 className이 무너진다. 게다가 padding·margin·gap에 고정 숫자를 넣은 이스케이프
-  (`p-[13px]`류)가 0건이라 "하드코딩 색상"에 해당하는 문제도 없다 — 남은 이스케이프 3건
-  (`CommentComposer.tsx`·`BottomTabBar.tsx`의 `pb-[…env(safe-area-inset-bottom)…]`,
+  (`p-[13px]`류)가 0건이라 "하드코딩 색상"에 해당하는 문제도 없다 — 남은 이스케이프
+  (`CommentComposer.tsx`·`BottomTabBar.tsx`·`GlobalPostMemoDialog.tsx`·`BookmarkFolderNameSheet.tsx`의 `pb-[…env(safe-area-inset-bottom)…]`,
   `CommentItem.tsx`의 `scroll-mt-[calc(var(--navbar-height)_+_24px)]`)은 safe-area·navbar
-  높이처럼 배수 토큰으로 못 바꾸는 값을 계산한다(2026-10-27 재확인). 실제 문제는 같은 의미의
+  높이처럼 배수 토큰으로 못 바꾸는 값을 계산한다(2026-12-23 재확인). 실제 문제는 같은 의미의
   UI를 여러 곳이 각자 구현하며 서로 다른 숫자를 고른 것 — `EmptyState`(신규,
   `ErrorState`와 대칭 구조)로 빈 상태 문구 패턴 5곳을, 이어서 `PostCard.tsx`
   안 조회수 gap(`gap-1` → `gap-1 md:gap-1.5`, 같은 파일 안 다른 액션 버튼과
@@ -2273,13 +2276,14 @@ https://claude.ai/artifact/HFhnbYBfxXTYL2HmbQQY12). 나머지 15곳(브랜드
 - **걸리는 곳이 없는 클래스 둘**(PR 12에서 봄, 그 전부터 같음. 이름만 새 이름으로 바꿨다): ① 단축키 칸(Kbd)에는 툴팁 안에
   놓였을 때의 바탕·글자 덧칠이 있는데, 조상에서 찾는 표시 속성(`data-slot`의 `tooltip-content`)을 우리 툴팁이 달지 않고 툴팁
   안에 단축키 칸을 넣는 곳도 없다. 그래서 게이트 5 ③다(단축키 칸 글자)는 화면이 바뀌지 않는다. ② 대화창·확인 창 닫기 버튼의
-  열림 상태 바탕·글자 클래스는 Radix가 닫기 버튼에 상태 속성을 달지 않아 걸리지 않는다(설치본 `@radix-ui/react-dialog` 1.3.1
-  `dist/index.mjs:301-314`). 지울지, 툴팁에 표시 속성을 달아 살릴지는 따로 정한다(살리면 화면이 바뀔 수 있다).
+  열림 상태 바탕·글자 클래스는 Radix가 닫기 버튼에 상태 속성을 달지 않아 걸리지 않는다(설치본 `@radix-ui/react-dialog` 1.3.5
+  `dist/index.mjs`의 `DialogClose`). 지울지, 툴팁에 표시 속성을 달아 살릴지는 따로 정한다(살리면 화면이 바뀔 수 있다).
 - **ImageViewer가 스스로 정하는 모양**: 이전·다음·닫기 버튼과 장수 표시의 둥근 모양, 딤 색(60%, 호버 80%), 딤 위 글자색, 여백,
   글자 크기, 꺼진 버튼 숨김과 이미지의 크기 상한·모서리 둥글기를 부품 파일에 직접 적는다. 계획은 "감싸 덧칠만"으로 분류해 토큰 파일을 만들지 않았다. 부품 토큰이나 Button 변형으로 옮길지는
   따로 정한다.
 - **메뉴 항목의 종류 속성**: 다섯 값을 받지만 모양이 있는 것은 위험 하나다(Phase 5b 계획 "남은 것"에서 넘어옴). PR 12에서
-  레시피의 종류는 보통과 위험 둘로 두었고, 나머지 셋(`default`가 아닌 값)은 보통 모양이 된다(전과 같다).
+  레시피의 종류는 보통과 위험 둘로 두었고, 나머지 셋(`default`가 아닌 값)은 보통 모양이 된다(전과 같다). 해결됨: #744에서 받는
+  값을 `default`와 `destructive` 둘로 줄였다.
 - **앱의 단축키 칸 변수**: 앱이 브랜드 배경 위 단축키 칸 모양을 변수 둘로 따로 만든다(`src/app/globals.css`, 댓글 입력 2곳.
   Phase 5b 계획 "남은 것"에서 넘어옴). 단축키 칸의 종류로 옮길지는 따로 정한다.
 - **토스트에서 걸리지 않는 색 아닌 클래스**(PR 13에서 봄, 그 전부터 같음): sonner의 CSS가 층 밖이라 같은 속성을 sonner가 정하면 우리

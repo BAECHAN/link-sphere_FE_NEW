@@ -9,7 +9,7 @@
 > `#닉네임`·`#"닉네임"` 태그가 어떻게 분해되는지 이해하고, 검색 관련 동작(유지·초기화·오타 보정)을
 > 어느 파일에서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-23 (§5 "내 메모로 찾기", §8의 안내 줄과 밀린 줄 번호. 같은 날 앞서 §5 작성자 이름의 읽는 이름, §8의 `AppRoutes.tsx` 줄 번호, §11 계정 추천 후속만). 그 전 2026-12-22는 (§1 순서도, §5 "게시글 카드의 작성자 이름", §8 코드 지도와 밀린 줄 번호, §11 작성자 거르기 한계만. 그 전 2026-12-19는 §5 데스크톱 최근 검색어의 입력 중 거르기·시각 초점·단축키 안내·리듀서, §6 상태 표, §7·§8 줄 번호와 레시피, §9·§11 해당 항목만. 그 전 검토는 2026-11-24)
+> **마지막 검토**: 2026-12-23 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "내 메모로 찾기", §8의 안내 줄과 밀린 줄 번호. 같은 날 앞서 §5 작성자 이름의 읽는 이름, §8의 `AppRoutes.tsx` 줄 번호, §11 계정 추천 후속만). 그 전 2026-12-22는 (§1 순서도, §5 "게시글 카드의 작성자 이름", §8 코드 지도와 밀린 줄 번호, §11 작성자 거르기 한계만. 그 전 2026-12-19는 §5 데스크톱 최근 검색어의 입력 중 거르기·시각 초점·단축키 안내·리듀서, §6 상태 표, §7·§8 줄 번호와 레시피, §9·§11 해당 항목만. 그 전 검토는 2026-11-24)
 
 ## 1. 쉬운 설명
 
@@ -189,7 +189,7 @@ React가 보는 `location.search`는 API 응답이 올 때까지 안 바뀌는�
   - **기각: 필터 카드 안, 칩 줄 바로 아래.** 켠 칩과 가까워 무엇에 대한 안내인지 읽기 쉽지만, 칩을 누른 뒤 응답이 오면
     카드가 한 줄 늘어 "봇 글 숨기기·초기화" 줄과 목록이 아래로 밀리고, 같은 종류의 안내가 두 자리로 갈린다.
   - 숫자는 서버 값을 그대로 쓴다. FE는 10,000이라는 상수를 따로 들지 않는다.
-- 자리는 "북마크한" 바로 뒤, 켜진 색은 좋아요 버튼과 같은 `destructive`다(위치 2안·색 2안 시안
+- 자리는 "북마크한" 바로 뒤, 켜진 색은 좋아요 버튼과 같은 critical 색(`bg-bg-critical-solid`)이다(위치 2안·색 2안 시안
   비교 후 사용자 선택: https://claude.ai/artifact/QLhkfEDkpYT6UdGZfRch2D)
 
 **정지 구간에 뒤로/앞으로 가기를 하면 라우터 구독으로 따로 정리한다.** 뒤로가기(POP)는 돌아간
@@ -249,7 +249,7 @@ history 항목의 `location.key`를 그대로 되돌려주므로, 커밋 전에 
 | 필터 칩과 동일(토글) | 기존 태그에 추가, 이미 있으면 해제                              | 기각. 이미 그 카테고리로 필터 중일 때 카드에서 누르면 필터가 **풀려**, 카드를 누르는 의도("이거 더 보기")와 반대로 동작한다 |
 
 태그 배지는 이 동작이 없다 — 누르면 카드 전체 클릭(stretched link)의 일부로 상세로 간다.
-자유 검색어는 BE에서 제목·설명·태그(와 내 메모)를 한꺼번에 부분 일치로 찾고 의미 검색까지 섞어서,
+자유 검색어는 BE에서 제목·설명·태그·AI 요약(과 내 메모)을 한꺼번에 부분 일치로 찾고 의미 검색까지 섞어서,
 태그를 검색으로 연결하면 "이 태그가 붙은 글"이 아닌 결과가 나오기 때문이다
 ([`docs/DECISIONS.md`](./DECISIONS.md) 2026-09-30 항목의 "후속으로 남긴 것").
 
@@ -451,7 +451,7 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 | `@카테고리`/`#닉네임`/`#"닉네임"`/키워드 분해 규칙 바꾸기        | [`search-parser.ts`](../src/widgets/post/post-list/utils/search-parser.ts) — `parseSearchQuery`                                                                                                                                                                                                                                                                                                 |
 | 범위 칩(북마크한·좋아요한 등) 추가·순서·색 바꾸기                | [`PostListFilter.tsx:49-81`](../src/widgets/post/post-list/ui/PostListFilter.tsx#L49-L81) — 칩 마크업, 키는 [`post-list-payload.ts:9`](../src/widgets/post/post-list/utils/post-list-payload.ts#L9) `SCOPE_FILTERS`에도 넣는다(로그인 전용으로 취급된다)                                                                                                                                        |
 | 로그아웃 상태에서 범위 칩을 눌렀을 때 동작 바꾸기                | [`usePostListFilter.ts:91-111`](../src/widgets/post/post-list/hooks/usePostListFilter.ts#L91-L111) — `handleToggleFilter`의 가드, 로그인 뒤 재개는 같은 파일의 `turnFilterOnAfterLogin`과 [`usePostList.ts:90-108`](../src/widgets/post/post-list/hooks/usePostList.ts#L90-L108) `turnFilterOn`                                                                                                 |
-| 로그아웃 상태의 로그인 안내 조건·모양·문구 바꾸기                | 조건은 [`usePostListLoginGate.ts`](../src/widgets/post/post-list/hooks/usePostListLoginGate.ts)의 `needsLogin`(목록과 `AppRoutes.tsx`의 `PostFeedPrefetch`가 함께 본다), 모양은 [`PostList.tsx:94-113`](../src/widgets/post/post-list/ui/PostList.tsx#L94-L113) `PostListLoginNotice`, 문구는 `TEXTS.post.list.loginRequired`                                                                   |
+| 로그아웃 상태의 로그인 안내 조건·모양·문구 바꾸기                | 조건은 [`usePostListLoginGate.ts`](../src/widgets/post/post-list/hooks/usePostListLoginGate.ts)의 `needsLogin`(목록과 `AppRoutes.tsx`의 `PostFeedPrefetch`가 함께 본다), 모양은 [`PostList.tsx`](../src/widgets/post/post-list/ui/PostList.tsx)의 `PostListLoginNotice`, 문구는 `TEXTS.post.list.loginRequired`                                                                                 |
 | "조건 N개 적용 중" 카운트 로직                                   | [`usePostListFilter.ts:15-41`](../src/widgets/post/post-list/hooks/usePostListFilter.ts#L15-L41) — `computeAppliedFilterCount`                                                                                                                                                                                                                                                                  |
 | 라벨(@카테고리) 칩을 눌렀을 때 새 검색어 계산 규칙 바꾸기        | [`usePostList.ts:46-63`](../src/widgets/post/post-list/hooks/usePostList.ts#L46-L63) — `toggleSearchTag`(pending 포함 draft 기준). 칩 미러 갱신은 [`usePostListFilter.ts`](../src/widgets/post/post-list/hooks/usePostListFilter.ts)의 `toggleCategoryTagInSearch`                                                                                                                              |
 | 뒤로/앞으로 가기 때 칩·pending 정리 바꾸기                       | [`router-events.ts`](../src/shared/lib/router/router-events.ts)(POP 감지), [`usePostListFilter.ts:132-147`](../src/widgets/post/post-list/hooks/usePostListFilter.ts#L132-L147)(칩 미러), [`useSearchParamsDraft.ts:59-65`](../src/shared/hooks/useSearchParamsDraft.ts#L59-L65)(pending), 주입은 [`RouterProvider.tsx`](../src/app/providers/RouterProvider.tsx)                               |
@@ -633,7 +633,7 @@ URLSearchParams 인스턴스를 `.set()`/`.delete()`로 직접 수정(mutate)하
 `@데이터`를 띄어 쓰면 정상 동작하는데, 붙여 쓴 `@라이프스타일@데이터`는 결과가 0건이라고
 보고했다. 원인은 `search-parser.ts`의 옛 정규식 `/@(\S+)/`·`/#(\S+)/`가 `\S`(공백이 아닌 모든
 문자)를 태그 값으로 삼아, 다음 `@`/`#`에서 멈추지 않고 `라이프스타일@데이터` 전체를 하나의
-카테고리 값으로 읽었기 때문이다 — 그런 카테고리는 DB에 없으니 BE(`PostRepositoryImpl.kt:119-151`)가
+카테고리 값으로 읽었기 때문이다 — 그런 카테고리는 DB에 없으니 BE(지금은 `PostService.kt`의 `resolveCategoryFilter`)가
 `200 OK` + 0건을 돌려줬다. BE는 에러를 내지 않으므로(검증 애노테이션 없음) 이건 순수 FE 파싱
 문제였다.
 
@@ -865,7 +865,7 @@ LCP 전체 측정과 다른 개선 후보는 [`PERFORMANCE.md`](./PERFORMANCE.md
 
 - 해결: `PostFeedRoute`가 형제 컴포넌트 `PostFeedPrefetch`를 함께 렌더한다. 이 컴포넌트가
   [`usePostFeedPrefetch`](../src/widgets/post/post-list/hooks/usePostFeedPrefetch.ts)로 지금 URL과 봇 숨기기 설정의
-  첫 페이지를 `usePrefetchInfiniteQuery`로 요청한다. 설치본 @tanstack/react-query 5.90.16에서 이 훅은 그 키의 상태가
+  첫 페이지를 `usePrefetchInfiniteQuery`로 요청한다. 당시 설치본 @tanstack/react-query 5.90.16에서 이 훅은 그 키의 상태가
   없을 때만 요청한다(`usePrefetchInfiniteQuery.js:4-7`). 청크 안의 `useSuspenseInfiniteQuery`는 진행 중인 요청의
   promise를 그대로 받아(`query-core/build/modern/query.js:166-175`) 다시 요청하지 않는다.
   - 키를 맞추는 방법: 두 쪽이 같은 옵션 묶음(`post.queries.ts`의 `postsInfiniteOptions`)과 같은 조건 계산
@@ -892,7 +892,7 @@ LCP 전체 측정과 다른 개선 후보는 [`PERFORMANCE.md`](./PERFORMANCE.md
 - 원인: `submitQuery`는 URL `q`만 바꾸고 입력창은 채우지 않았다. 입력창은 `q`가 바뀔 때만 따라 채워지는데
   (`useNavbarSearch.ts`의 렌더 중 비교), 타이핑은 URL을 바꾸지 않아(§1) 입력 `''` / URL `q=리액트`로 어긋난
   상태였다. 같은 검색어를 고르면 `q`가 그대로라 비교가 발동하지 않았다.
-- 같은 클릭이 기록도 한 칸 더 쌓았다. 설치본 `@remix-run/router` 1.23.2는 `replace`를 주지 않으면 주소가 같아도
+- 같은 클릭이 기록도 한 칸 더 쌓았다. 당시 설치본 `@remix-run/router` 1.23.2는 `replace`를 주지 않으면 주소가 같아도
   push한다(`dist/router.js:1839-1849`). 그래서 뒤로가기를 두 번 눌러야 이전 주소로 갔다.
 - 수정: `submitQuery`가 `setSearchInput(trimmed)`로 입력창을 직접 채우고, `/post`에서 지금 `q`와 같으면
   `replace: true`로 쓴다. 다른 검색어는 그대로 push한다(§11의 2026-09-07 결정 유지). 같은 주소면 replace하는 건
@@ -991,7 +991,7 @@ LCP 전체 측정과 다른 개선 후보는 [`PERFORMANCE.md`](./PERFORMANCE.md
   실패는 문구로 단 id(`queryClient.ts`의 `withQueryErrorToastId`)로 합친다. 500에서 2장 뜨던 것은 2026-11-03 #491
   후속에서 고쳤다.
 - **카테고리를 DB에서 바꾸면 방문 한 번만큼 늦게 보인다**(BE #102의 캐시 헤더). 그사이 지운 카테고리를 골라
-  등록하면 에러 없이 그 카테고리만 빠진 채 저장된다(BE `PostService`가 부르는 `CategoryService.getCategoriesByIds` →
+  등록하면 에러 없이 그 카테고리만 빠진 채 저장된다(BE `PostWriteProcessor`가 부르는 `CategoryService.filterExistingIds` →
   `CategoryRepository.findAllByIdIn`).
 - 헤더 검색창 입력값은 정지 구간에 뒤로가기를 해도 사용자가 친 값이 그대로 남는다
   (`useNavbarSearch`) — 직접 타이핑한 값이라 의도적으로 그대로 둔다.
@@ -1012,9 +1012,9 @@ LCP 전체 측정과 다른 개선 후보는 [`PERFORMANCE.md`](./PERFORMANCE.md
   BE 레포 `docs/plans/2026-09-27-search-quality.md`가 그 정본이다.
 - **닉네임을 2개 이상 지정하면 결과가 0건이 된다.** FE는 `#철수 #영희`를
   `nickname=철수,영희`로 콤마 join해 보내는데(`search-parser.ts`), BE
-  `PostRepositoryImpl.kt:161-182`은 이 값을 `split(",")` 하지 않고 `LIKE '%철수,영희%'`
-  통째로 검색한다 — 닉네임에 콤마가 든 계정이 없으니 0건이 된다. 같은 파일의 `category`
-  필터(`:119-151`)는 `split(",").map{trim()}.filter{isNotEmpty()}` 후 `OR`로 묶어 정상
+  `PostService.kt`의 `resolveAuthorFilter`는 이 값을 `split(",")` 하지 않고 `LIKE '%철수,영희%'`
+  통째로 검색한다 — 닉네임에 콤마가 든 계정이 없으니 0건이 된다. 같은 함수의 `author`는
+  `split(",").map{trim()}.filter{isNotEmpty()}` 후 하나라도 맞는 회원을 찾아 정상
   처리하므로, `nickname`도 그 형태를 따라가면 될 것으로 보인다. BE 레포에서 별도로 다룰 것
   — 2026-09-21 조사 시점 `nickname`엔 `trim()`도 없고, `getAllPosts`/`buildPredicates` 경로
   전체에 테스트가 없었다(`src/test`에서 참조 0건).

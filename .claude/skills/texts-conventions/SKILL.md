@@ -2,7 +2,7 @@
 name: texts-conventions
 description: Link-Sphere FE 사용자 노출 문구(`TEXTS.*`) 네임스페이스 구조와 톤 규칙. 새 UI 문자열을 추가하거나 성공 토스트가 필요한지 판단할 때 사용.
 when_to_use: TEXTS.*에 새 키를 추가할 때, 사용자 노출 문구의 톤(해요체)을 맞출 때, 새 성공 토스트를 추가할지 판단할 때.
-paths: src/shared/config/texts.ts
+paths: src/shared/config/texts.ts, src/shared/config/whats-new-entries.ts, packages/ui/src/texts/**
 ---
 
 2026-09-09, `.claude/CLAUDE.md`가 984줄로 길어져 [공식 권장 목표치(~200줄)](https://code.claude.com/docs/en/memory)를
@@ -18,33 +18,35 @@ paths: src/shared/config/texts.ts
 TEXTS
 ├── common.* (submitting, updating, saving, confirm, cancel, ...)
 ├── pages.home / pages.post.ROOT / pages.post.SUBMIT
+├── documentTitle.site / screen(name) — 화면마다 다른 브라우저 탭 제목
 ├── labels.nickname / email / password / currentPassword / newPassword / confirmPassword / message
 ├── placeholders.nickname / email / password / message / postSearch / bookmarkSearch / ...
 ├── buttons.retry / refresh / home / back / login / logout / delete / search / ...
-├── auth.title / description / guard.title / login.* / signup.* / forgotPassword.* / resetPassword.* / verifyEmail.* / password.* (requirements.*, confirmMatch, capsLockOn)
+├── auth.title / description / guard.* (title, expired.*, signedOutElsewhere.*) / login.* / signup.* / forgotPassword.* / resetPassword.* / verifyEmail.* / password.* (requirements.*, confirmMatch, capsLockOn)
 ├── nav.brand / feed / submit / logIn / logOut / openSearch / switchToDark / switchToLight / saving / bookmark / loggingOut / openMenu / collapseMenu / expandMenu / ...
 ├── mypage.* (title, description, save, changeImage, checkingNickname, ...)
 ├── accountSettings.* (title, emailVerificationNeeded, passwordSectionTitle, deleteSectionTitle, deleteConfirmMessage, ...)
 ├── version.* (title, description, loadedBuild, deployedBuild, bannerMatch, bannerMismatch, ...)
-├── recentSearch.* (title, clearAll, empty, removeItem)
+├── recentSearch.* (title, clearAll, empty, removeItem, keyboardHint.*)
 ├── post.list.* (heading, submit, loginRequired.title/description) — 글 목록 머리, 로그아웃 상태의 로그인 전용 필터 안내
 ├── post.form.create.* (title, description1/2, urlLabel, urlPlaceholder, titleLabel, ...)
 ├── post.form.update.* (title, description, titleLabel, titlePlaceholder, update, ...)
 ├── post.form.preview.* (placeholder, loading, failed, ariaLabel) — 등록·수정 폼 공용 링크 미리보기
+├── post.form.sharedText.* (movedToTitle, urlOnly) — 공유 문구에서 URL을 나눈 뒤의 안내
 ├── post.memo.* (title, description, placeholder, save, add, edit, write) — 나만 보는 메모 창과 그 창을 여는 버튼
 ├── post.card.* (withdrawnAuthor, visitWebsite, aiSummary, edit, saving, ...)
 ├── post.detail.* (notFound, backToList, documentTitle(title) — 브라우저 탭 제목, ...) — 중립 "뒤로가기"는 공용 buttons.back
-├── post.search.corrected(query) / appliedCount(count) / applying
-├── comment.list.* (loadError, heading, empty)
+├── post.search.corrected(query) / appliedCount(count) / likedFilterLimited(limit) / applying
+├── comment.list.* (loadError, heading, empty, showNew(count))
 ├── comment.form.* (replyPlaceholder, commentPlaceholder, preview, cancel, save, ...)
 ├── comment.item.* (authorBadge, reply, edit, like)
 ├── comment.myList.* (pageTitle, empty, loadError, imageOnly(count))
 ├── bookmark.* (folder.myFolders/create/all/uncategorized, empty.all/uncategorized/folder, ...)
-├── errors.* (notFound/forbidden/unexpected — title+description, serverError — description만)
-├── notification.* (defaultTitle, viewAction)
+├── errors.* (notFound/forbidden/unexpected — title+description, serverError — screenName+description)
+├── notification.* (defaultTitle, viewAction, pageTitle, commentTitle(nickname), replyTitle(nickname), unread, viewAll, empty, loadError, pushUnsupported)
 ├── whatsNew.* (pageTitle, fixesTitle, unseen) — 화면의 글은 `whats-new-entries.ts`
 ├── validation.urlFormat / urlRequired / titleRequired / passwordRegex / emailRegex / ...
-├── messages.info.noData / noPosts / signedOutForOtherAccount / switchedToOtherAccount / postAlreadyDeleted / commentAlreadyDeleted / folderAlreadyDeleted
+├── messages.info.noData / noPosts / signedOutForOtherAccount / switchedToOtherAccount / sessionExpired / postAlreadyDeleted / commentAlreadyDeleted / folderAlreadyDeleted
 ├── messages.warning.postDeleteConfirm / commentDeleteConfirm / memberDeleteConfirm
 ├── messages.success.postCreated / postUpdated / accountUpdated / linkCopied / accountDeleted / bookmarkSavedTo / ...
 ├── messages.error.defaultError / loginFailed / postDeleteFailed / linkCopyFailed / ...
@@ -52,10 +54,10 @@ TEXTS
 ├── messages.error.rateLimitedUntil(time) / rateLimited — 요청 한도(429) 공용 안내. 직접 고르지 않고 `ErrorUtil.resolveRateLimitMessage`를 쓴다
 ├── messages.error.leftPageFailure.* (signUpTitle, outcomeUnknownTitle, ...) — 폼을 떠난 뒤의 실패 토스트
 ├── messages.error.postSubmit.* (urlUnresolvable, rateLimitedUntil(time), createFailed, updateFailed, ...) — 등록·수정 실패 원인 안내
-├── messages.error.uploadSubmit.* (imageUnsupportedType(image), imageTooManyFrames(image), register.*, save.* — imageTooLarge(image), imageLimitPerMinute(when), imageLimitPerHour(when), imageServerBusy, imageCheckDelayed, storageUnavailable, network) — 이미지 업로드 단계 실패. 끝맺음을 폼 버튼(등록·저장)에 맞춰 두 벌
-├── messages.error.commentSubmit.* (outcomeUnknown, rateLimitedUntil(time), postDeleted, parentDeleted, commentDeleted, createFailed, updateFailed) — 댓글 등록·수정 실패 원인 안내
-├── unsavedChanges.* (title, message, confirm, cancel, signup.*)
-├── shortcuts.sidebarToggle / sidebarToggleMac
+├── messages.error.uploadSubmit.* (image, imageAt(position), imageUnsupportedType(image), imageTooManyFrames(image), retryAfterTime(time), retrySoon, register.*, save.* — imageTooLarge(image), imageLimitPerMinute(when), imageLimitPerHour(when), imageServerBusy, imageCheckDelayed, storageUnavailable, network) — 이미지 업로드 단계 실패. 끝맺음을 폼 버튼(등록·저장)에 맞춰 두 벌
+├── messages.error.commentSubmit.* (outcomeUnknown, rateLimitedUntil(time), duplicate, postDeleted, parentDeleted, commentDeleted, createFailed, updateFailed) — 댓글 등록·수정 실패 원인 안내
+├── unsavedChanges.* (title, message, confirm, cancel, signup.*, pending.*, logout.*)
+├── shortcuts.sidebarToggle / sidebarToggleMac / commentSubmit / commentSubmitMac / arrowUpDown / arrowLeftRight / enter / escape
 └── ariaLabels.* (레이아웃, 헤더, 사이드바, 입력 필드 등)
 ```
 

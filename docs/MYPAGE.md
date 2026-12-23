@@ -7,7 +7,7 @@
 > **읽고 나면**: 저장 실패 시 입력값이 유지되는 방식과 닉네임 중복확인이 어떻게
 > 동작하는지 이해하고, 이 폼에 필드를 추가하거나 캐시 무효화 범위를 바꿀 수 있다.
 >
-> **마지막 검토**: 2026-12-21 (§5 "닉네임 형식 오류를 띄우는 시점"과 거기 딸린 §6 반환 계약·§7 수정 표·§8·§9·§10만. 그 전은 2026-12-19)
+> **마지막 검토**: 2026-12-23 (§5의 Zod 스키마 표기만. 그 전 2026-12-21은 §5 "닉네임 형식 오류를 띄우는 시점"과 거기 딸린 §6 반환 계약·§7 수정 표·§8·§9·§10만. 그 전은 2026-12-19)
 
 "계정 설정"(`/my/account`) 페이지 맨 위(이메일 미인증 계정이면 그 위에 이메일 인증
 안내 배너 `EmailVerificationBanner`가 먼저 뜬다), 비밀번호 변경 섹션 바로 위에 있는
@@ -234,9 +234,9 @@ flowchart LR
 
 ### 그 밖의 구현 세부사항
 
-**Zod 스키마 — `image: z.string().nullish()`**: BE Kotlin `String?` 타입은
-JSON `null`로 직렬화된다. `z.string().optional()`은 `null`을 거부하므로
-`updateAccountSchema`에서 `image` 필드에 `.nullish()`를 쓴다.
+**Zod 스키마 — `image: z.nullish(z.string())`**: BE Kotlin `String?` 타입은
+JSON `null`로 직렬화된다. `z.optional(z.string())`은 `null`을 거부하므로
+`updateAccountSchema`에서 `image` 필드에 `z.nullish()`를 쓴다.
 
 **`isDirty` 감지**: React Hook Form의 `formState.isDirty`는 registered
 필드(nickname)만 감지한다. `image`는 폼에 등록되지 않으므로

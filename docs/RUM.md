@@ -7,7 +7,7 @@
 > **읽고 나면**: RUM이 어떻게 수집·전송되는지, 그 데이터를 실제 개선에 어떻게
 > 쓰는지 알고, App Monitor 설정을 바꾸거나 재부트스트랩할 수 있다.
 >
-> **마지막 검토**: 2026-11-15
+> **마지막 검토**: 2026-12-23
 
 AWS CloudWatch RUM으로 실사용자(방문자)의 페이지 로딩 성능·에러를 자동 수집합니다.
 Cognito 없이 리소스 기반 정책으로 익명 수집하며, FE 코드에는 `index.html`의
@@ -111,14 +111,14 @@ Cognito identity pool 없이 **리소스 기반 정책**(`aws rum put-resource-p
 | 표본 비율 조정(비용 절감 등) | `index.html:39`(`sessionSampleRate`) | `sessionSampleRate` 값을 0~1 사이로 조정                                         |
 | 새 이벤트 종류 추가          | `index.html:41`(`telemetries`)       | `telemetries` 배열에 추가(`aws-rum-web` 지원 목록 확인 필요)                     |
 | App Monitor 설정 변경        | CloudShell의 AWS CLI                 | `aws rum update-app-monitor --name link-sphere-post --region ap-northeast-1 ...` |
-| 익명 수집 정책 변경          | AWS CLI                              | `aws rum put-resource-policy` — 정책 JSON은 "5. 구조" 참고                       |
+| 익명 수집 정책 변경          | CloudShell의 AWS CLI                 | `aws rum put-resource-policy` — 정책 JSON은 "5. 구조" 참고                       |
 
 이 스니펫 외에 RUM을 직접 다루는 FE 코드는 없지만, `scripts/inject-csp.js`가 빌드
 시 CSP `script-src`에 로더 도메인(`https://client.rum.us-east-1.amazonaws.com`)을,
 `connect-src`에 dataplane 도메인(`https://dataplane.rum.ap-northeast-1.amazonaws.com`)을
 허용 목록으로 넣는다 — 이 CSP가 없으면 RUM 스니펫 자체가 막혀 조용히 데이터가 끊긴다.
 또 Lighthouse CI 설정(`lighthouserc.cjs`·`lighthouserc.auth.cjs`의 `settings.blockedUrlPatterns`)이
-dataplane 전송 주소만 막는다 — App Monitor 허용 도메인에 `localhost`가 없어 CI에서는 전송이 400으로
+dataplane 전송 주소를 막는다(`lighthouserc.cjs`는 운영 조회 기록 주소도 함께 막는다) — App Monitor 허용 도메인에 `localhost`가 없어 CI에서는 전송이 400으로
 거절되고, 그 콘솔 에러가 Best Practices 점수를 흔들었기 때문이다(로더 `cwr.js`는 실제 사용자도 받는
 비용이라 막지 않는다, 이유는 `lighthouserc.cjs` 주석). 리전이나 dataplane 주소를 바꾸면 CSP와 함께
 이 두 파일도 고친다.

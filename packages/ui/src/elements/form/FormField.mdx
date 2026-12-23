@@ -9,13 +9,13 @@ import * as FormFieldStories from './FormField.stories';
 
 <ComponentStatus />
 
-입력 요소 하나에 이름표, 안내 글, 오류 글을 붙이는 틀이에요. `Textarea`나 `Select`처럼 완성된 폼 부품이 없는 입력 요소를 폼에 넣을 때 써요. 한 줄 입력칸은 이 틀이 이미 들어 있는 [FormInput](?path=/docs/shared-ui-elements-form-forminput--docs)을 써요. [React Hook Form](https://react-hook-form.com)과 연결돼 있어요.
+입력 요소 하나에 이름표, 안내 글, 오류 글을 붙이는 틀이에요. `Select`처럼 완성된 폼 부품이 없는 입력 요소를 폼에 넣을 때 써요. 한 줄 입력칸은 이 틀이 이미 들어 있는 [FormInput](?path=/docs/shared-ui-elements-form-forminput--docs)을, 여러 줄은 [FormTextarea](?path=/docs/shared-ui-elements-form-formtextarea--docs)를 써요. [React Hook Form](https://react-hook-form.com)과 연결돼 있어요.
 
 <Canvas of={FormFieldStories.Default} />
 
 ## 쓰는 법
 
-값은 안에 넣는 요소가 폼과 주고받고, 이 부품은 이름표와 글만 그려요.
+값은 안에 넣는 요소가 폼과 주고받고, 이 부품은 이름표와 글만 그려요. 아래는 잇는 법을 보이려고 `Textarea`를 넣은 예예요.
 
 ```tsx
 import { useFormContext, useFormState } from 'react-hook-form';
@@ -124,7 +124,7 @@ function FolderField() {
 
 ## 가이드라인
 
-- **완성된 폼 부품이 있으면 그것을 써요.** [FormInput](?path=/docs/shared-ui-elements-form-forminput--docs), [FormInputPassword](?path=/docs/shared-ui-elements-form-forminputpassword--docs), [FormCheckbox](?path=/docs/shared-ui-elements-form-formcheckbox--docs), [FormCheckboxGroup](?path=/docs/shared-ui-elements-form-formcheckboxgroup--docs)이 있어요.
+- **완성된 폼 부품이 있으면 그것을 써요.** [FormInput](?path=/docs/shared-ui-elements-form-forminput--docs), [FormInputPassword](?path=/docs/shared-ui-elements-form-forminputpassword--docs), [FormTextarea](?path=/docs/shared-ui-elements-form-formtextarea--docs), [FormCheckbox](?path=/docs/shared-ui-elements-form-formcheckbox--docs), [FormCheckboxGroup](?path=/docs/shared-ui-elements-form-formcheckboxgroup--docs)이 있어요.
 - **완성된 폼 부품을 이 부품 안에 넣지 않아요.** 그 부품들은 이름표와 글을 스스로 그려서, 이름표나 오류 글이 두 번 나와요.
 - **이름표와 안내 글을 이 부품 밖에 따로 그리지 않아요.** 간격과 글자 크기가 칸마다 달라져요.
 

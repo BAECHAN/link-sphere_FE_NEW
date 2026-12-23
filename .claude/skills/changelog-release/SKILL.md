@@ -28,7 +28,7 @@ paths: CHANGELOG.md, .changeset/**
 
 - 요약 줄의 72자는 문자 수 기준이다. 0.1.0~0.14.0대 과거 릴리즈 섹션에 초과 항목이 일부 남아 있으나 소급 적용하지 않는다 —
   `[Unreleased]` 신규 항목은 전부 이 규칙을 지킨다.
-- 스코프는 `post` `comment` `auth` `user` `bookmark` `common` `shared` `infra` 중 하나
+- 스코프는 `post` `comment` `auth` `user` `bookmark` `notification` `common` `shared` `infra` 중 하나
   (2026-09-10 정정: FSD 레이어가 아니라 CHANGELOG 독자가 체감하는 변경 영역 기준이다 —
   실측 결과 `post`~`common`은 단일 엔티티에 갇힌 변경, `shared`는 여러 도메인에 걸치거나
   특정 엔티티 소유가 아닌 cross-cutting 변경, `infra`는 배포·CI·빌드처럼 FSD 레이어

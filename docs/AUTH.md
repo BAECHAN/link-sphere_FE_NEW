@@ -3,7 +3,7 @@
 > 독립 기능 문서(서사형)입니다.
 > 대상 독자: 이 레포의 인증 코드를 처음 보거나, 인증 관련 화면/코드에서 이상한 동작을 발견해 원인을 추적해야 하는 개발자(AI 에이전트 포함).
 > 읽고 나면: 로그인부터 로그아웃까지 상태가 어디에 저장되고 언제 사라지는지, 만료된 토큰이 왜 서로 다른 두 곳에서 두 번 처리되는지, 그중 어느 쪽이 실제 보안 경계인지, 그리고 로그인한 사람도 글을 못 쓸 때가 있는 이유를 설명할 수 있게 됩니다. 비밀번호를 새로 만드는 폼이 입력 중에 언제 무엇을 보여주는지, 비밀번호 칸에 한글이 들어오거나 Caps Lock이 켜져 있으면 어떻게 되는지, 비밀번호 칸에서 붙여넣기를 막지 않는 이유(§8-G), 로그인이 만료되거나 다른 탭에서 로그아웃해도 쓰던 화면에 남는 방식(§8-I)도 여기서 다룹니다.
-> **마지막 검토**: 2026-12-23 (라우트 그룹 구성과 비밀번호 재설정 뒤 갈 곳, §8-K의 잠금 문구 이유, 밀린 줄 번호만. 같은 날 앞서 §8-G의 Caps Lock 안내가 사라지는 때만. 같은 날 앞서 라우트 그룹 목록의 `/whats-new`만. 그 전 2026-12-21은 `useAccountQuery` 이름만. 같은 날 앞서 §8-D의 `useLoginDialog.ts` 줄 번호만. 같은 날 앞서 보호 경로 목록에 `/notifications`만. 같은 날 앞서 §8-G의 확인 칸 판정, 줄 번호, "한글과 Caps Lock"(실제 키보드 확인 결과 포함)만. 그 전 2026-12-20은 §8-F의 가입·메일 요청 횟수 한도 안내와 §8-K 표의 시도 제한 안내 문구만. 그 전 2026-12-17은 §8-G의 정책 문단과 줄 번호, §8-K "비밀번호를 여러 번 틀려 잠겼을 때", §8-L "쉬운 비밀번호 막기", §11 항목 7만 고치고 더함. 그 전 검토는 2026-11-24)
+> **마지막 검토**: 2026-12-23 (코드와 어긋난 서술·위치·라이브러리 버전만. 같은 날 앞서 라우트 그룹 구성과 비밀번호 재설정 뒤 갈 곳, §8-K의 잠금 문구 이유, 밀린 줄 번호만. 같은 날 앞서 §8-G의 Caps Lock 안내가 사라지는 때만. 같은 날 앞서 라우트 그룹 목록의 `/whats-new`만. 그 전 2026-12-21은 `useAccountQuery` 이름만. 같은 날 앞서 §8-D의 `useLoginDialog.ts` 줄 번호만. 같은 날 앞서 보호 경로 목록에 `/notifications`만. 같은 날 앞서 §8-G의 확인 칸 판정, 줄 번호, "한글과 Caps Lock"(실제 키보드 확인 결과 포함)만. 그 전 2026-12-20은 §8-F의 가입·메일 요청 횟수 한도 안내와 §8-K 표의 시도 제한 안내 문구만. 그 전 2026-12-17은 §8-G의 정책 문단과 줄 번호, §8-K "비밀번호를 여러 번 틀려 잠겼을 때", §8-L "쉬운 비밀번호 막기", §11 항목 7만 고치고 더함. 그 전 검토는 2026-11-24)
 
 ---
 
@@ -92,15 +92,15 @@ flowchart TD
 
 ## 5. 구조 — 네 개의 게이트
 
-|               | 게이트 A: `ProtectedRoute`                                                                                            | 게이트 B: `client.ts` 인터셉터                                                                                                                                                                                   | 게이트 C: `useAuthGuard`/`useProtectedNavigate`                      | 게이트 D: 이메일 인증(쓰기 인가)                                                                                         |
-| ------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 위치          | `src/app/routes/ProtectedRoute.tsx`                                                                                   | `src/shared/api/client.ts`의 `handleTokenExpired` 메서드 + `request()`의 401 분기(`response.status === 401`)                                                                                                     | `src/entities/auth/hooks/useAuthGuard.ts`, `useProtectedNavigate.ts` | `useCreatePost.ts`의 `onSubmit`, `useCreateComment.ts`의 `onSubmit`(`guard` 콜백 안) + BE `PostService`/`CommentService` |
-| 판단 근거     | 클라이언트 로컬 상태(`useAuthStore.isAuthenticated`)만                                                                | BE의 실제 401 응답 코드                                                                                                                                                                                          | 클라이언트 로컬 상태만                                               | `account.emailVerified`(React Query 계정 캐시, `useAuthStore`와 별개)                                                    |
-| BE와 통신     | 안 함(사전 검증 로직 자체가 없음, §8-A)                                                                               | 함(`POST /auth/refresh`, 원 요청 재시도)                                                                                                                                                                         | 안 함(애초에 요청을 안 보냄)                                         | 제출 시 함(BE가 403 `EMAIL_NOT_VERIFIED`로 최종 판정, 방어 계층 중복)                                                    |
-| 발동 시점     | 보호 라우트가 **렌더**될 때                                                                                           | 실제 API 요청이 **401을 받은 뒤**                                                                                                                                                                                | 사용자가 **클릭**했을 때, 요청 전                                    | 글쓰기·댓글쓰기 **제출** 시도 시                                                                                         |
-| 책임          | 화면을 보여줄지 말지 분기, 스피너, 로그인 모달 유도                                                                   | 요청을 인증시켜 성공시키거나 세션을 끊음                                                                                                                                                                         | 실패할 게 뻔한 요청을 사전에 막고 로그인 유도                        | 미인증 사용자의 쓰기 제출을 막고 안내                                                                                    |
-| 실패 시 결과  | `/post`로 replace 이동(+ 조건부 모달). 단, 로그인이 풀린 채 그 화면에 둔 상태(`signedOutInPlace`)면 화면을 유지(§8-I) | refresh 401·토큰을 실은 `INVALID_TOKEN`은 `AuthUtil.applySessionExpired()` — 화면을 떠나지 않고 로그인 창 또는 안내 토스트(§8-I). 토큰 없이 보낸 `NOT_LOGGED_IN`만 `AuthUtil.clearAll()` → `/auth/login` replace | 로그인 모달(제자리 유지, 페이지 이동 없음)                           | 안내(댓글은 토스트, 글은 버튼 위 `FormAlert` 박스), 제출 차단(버튼은 `disabled` 아님 — 아래 참고)                        |
-| **보안 효과** | **없음.** 우회해도 API가 401을 낸다                                                                                   | **실질적 보안 경계**                                                                                                                                                                                             | 없음(UX 편의)                                                        | **부분적.** FE 체크는 UX용이고, 실제 방어는 BE의 403 판정                                                                |
+|               | 게이트 A: `ProtectedRoute`                                                                                            | 게이트 B: `client.ts` 인터셉터                                                                                                                                                                                   | 게이트 C: `useAuthGuard`/`useProtectedNavigate`                      | 게이트 D: 이메일 인증(쓰기 인가)                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 위치          | `src/app/routes/ProtectedRoute.tsx`                                                                                   | `src/shared/api/client.ts`의 `handleTokenExpired` 메서드 + `request()`의 401 분기(`response.status === 401`)                                                                                                     | `src/entities/auth/hooks/useAuthGuard.ts`, `useProtectedNavigate.ts` | `useCreatePost.ts`의 `submitPost`, `useCreateComment.ts`의 `onSubmit`(둘 다 `guard` 콜백 안) + BE `PostService`/`CommentService` |
+| 판단 근거     | 클라이언트 로컬 상태(`useAuthStore.isAuthenticated`)만                                                                | BE의 실제 401 응답 코드                                                                                                                                                                                          | 클라이언트 로컬 상태만                                               | `account.emailVerified`(React Query 계정 캐시, `useAuthStore`와 별개)                                                            |
+| BE와 통신     | 안 함(사전 검증 로직 자체가 없음, §8-A)                                                                               | 함(`POST /auth/refresh`, 원 요청 재시도)                                                                                                                                                                         | 안 함(애초에 요청을 안 보냄)                                         | 제출 시 함(BE가 403 `EMAIL_NOT_VERIFIED`로 최종 판정, 방어 계층 중복)                                                            |
+| 발동 시점     | 보호 라우트가 **렌더**될 때                                                                                           | 실제 API 요청이 **401을 받은 뒤**                                                                                                                                                                                | 사용자가 **클릭**했을 때, 요청 전                                    | 글쓰기·댓글쓰기 **제출** 시도 시                                                                                                 |
+| 책임          | 화면을 보여줄지 말지 분기, 스피너, 로그인 모달 유도                                                                   | 요청을 인증시켜 성공시키거나 세션을 끊음                                                                                                                                                                         | 실패할 게 뻔한 요청을 사전에 막고 로그인 유도                        | 미인증 사용자의 쓰기 제출을 막고 안내                                                                                            |
+| 실패 시 결과  | `/post`로 replace 이동(+ 조건부 모달). 단, 로그인이 풀린 채 그 화면에 둔 상태(`signedOutInPlace`)면 화면을 유지(§8-I) | refresh 401·토큰을 실은 `INVALID_TOKEN`은 `AuthUtil.applySessionExpired()` — 화면을 떠나지 않고 로그인 창 또는 안내 토스트(§8-I). 토큰 없이 보낸 `NOT_LOGGED_IN`만 `AuthUtil.clearAll()` → `/auth/login` replace | 로그인 모달(제자리 유지, 페이지 이동 없음)                           | 안내(댓글은 토스트, 글은 버튼 위 `FormAlert` 박스), 제출 차단(버튼은 `disabled` 아님 — 아래 참고)                                |
+| **보안 효과** | **없음.** 우회해도 API가 401을 낸다                                                                                   | **실질적 보안 경계**                                                                                                                                                                                             | 없음(UX 편의)                                                        | **부분적.** FE 체크는 UX용이고, 실제 방어는 BE의 403 판정                                                                        |
 
 **왜 나뉘어 있나**: 게이트 A는 성능 결정([`docs/DECISIONS.md`](DECISIONS.md) 2026-07-25 항목)의 짝입니다 — `AuthProvider`가 라우터 렌더를 막지 않도록 바꾼 대가로, 복원이 끝나기 전 첫 페인트에서 로그인 사용자가 보호 페이지 새로고침 시 피드로 튕기는 걸 막는 화면 분기 장치로 도입됐습니다. 게이트 B는 "리프레시 토큰은 httpOnly라 JS가 존재·유효성을 전혀 모른다"는 사실에서 나옵니다 — 실제로 요청을 보내 401을 받아봐야 압니다. 게이트 C는 A·B 둘 다 못 막는 상황(비로그인 사용자가 공개 피드에 머문 채 좋아요를 누르는 것)을 막습니다: A는 페이지 단위라 이 상황에 개입 못 하고, B는 요청을 실제로 보내야 발동하는데 그러면 401 → `clearAll()` → 페이지 이탈로 사용자 문맥이 깨집니다. 게이트 D의 1차안은 "이메일 미인증이면 로그인 자체를 막는다"였지만, [GitHub 사례 조사](https://github.com/kamp-us/phoenix/issues/7485)에서 _"쓰기 권한(게시글·댓글)은 인증된 이메일에 게이팅되고, 마찰은 도착이 아니라 첫 '쓰기' 시점에 발생한다"_(번역)는 걸 확인하고 뒤집혔습니다 — 로그인·읽기까지 막으면 가입 직후 이탈이 너무 커진다는 판단입니다. 확정 경위는 `docs/plans/2026-09-28-auth-hardening.md`의 "확정된 결정들" 표를 참고하세요.
 
@@ -114,7 +114,7 @@ RootLayout
 ├─ ProtectedLayout = ProtectedRoute(게이트 A) + AppShellLayout   — /post/submit, /post/edit/:id, /bookmark, /my/comments, /my/account, /notifications
 ├─ GuestGuard + PublicLayout (Guest Only)   — /auth/login, /auth/sign-up
 ├─ PublicLayout(가드 없음, 로그인·비로그인 공용)   — /auth/forgot-password, /auth/reset-password
-└─ AuthLayout(가드 없음, 로그인·비로그인 공용)   — /auth/verify-email
+└─ `<main>`만 감싼 그룹(가드 없음, 로그인·비로그인 공용)   — /auth/verify-email(AuthLayout을 직접 씌움), /version, /403, /500, *(404)
 ```
 
 `ProtectedLayout.tsx:4-9`가 `ProtectedRoute`로 `AppShellLayout`을 감쌉니다. **이건 React Router의 레이아웃 라우트라, 보호 그룹 안에서 페이지를 오갈 때(`/post/submit` ↔ `/bookmark`)는 언마운트되지 않습니다.** 게이트 A가 실제로 재평가되는 유일한 순간은 공개/게스트 그룹에서 보호 그룹으로 **처음 진입**할 때뿐입니다.
@@ -142,21 +142,21 @@ RootLayout
 
 ## 6. 상태 모델
 
-| 저장소                            | 키/필드                       | 값                                                                                                                       | 수명                                                       | JS 접근  |
-| --------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- | -------- |
-| zustand `useAuthStore` (메모리만) | `accessToken`                 | 불투명 세션 토큰 또는 `null`(BE 발급, payload 없음 — JWT 아님)                                                           | 탭 수명(새로고침 시 소멸)                                  | 가능     |
-| 〃                                | `isAuthenticated`             | `!!accessToken`과 항상 동치                                                                                              | 〃                                                         | 가능     |
-| 〃                                | `isAuthResolved`              | 복원 시도가 끝났는지                                                                                                     | 〃                                                         | 가능     |
-| 〃                                | `signedOutInPlace`            | 로그인이 풀렸지만 그 화면에 둔 이유와 화면 — `{ reason: 'expired' \| 'signedOutElsewhere'; pathname }` 또는 `null`(§8-I) | 〃(그 화면을 떠나거나 로그인·로그아웃하면 `null`)          | 가능     |
-| 〃                                | `authSyncedCount`             | 화면에 머문 채 인증이 바뀐 횟수(다른 탭 반영·이 탭 로그인) — `AsyncBoundary`가 떠 있던 에러 화면을 푸는 신호(§8-H)       | 〃(로그아웃해도 0으로 되돌리지 않음)                       | 가능     |
-| localStorage                      | `linksphere:auth:has-session` | **boolean 하나뿐**                                                                                                       | 영구(자가 복구, 아래 참고)                                 | 가능     |
-| localStorage                      | `linksphere:auth:saved-email` | 로그인 폼 "이메일 저장" 값                                                                                               | 영구                                                       | 가능     |
-| localStorage                      | `linksphere:auth:last-avatar` | 아바타 URL(선반입용)                                                                                                     | 영구(로그아웃 시 제거)                                     | 가능     |
-| localStorage                      | `linksphere:auth:epoch`       | 인증 세대 `in:<UUID>`(로그인)·`out:<UUID>`(로그아웃·탈퇴)                                                                | 영구(명시적 로그인·로그아웃마다 새 값, §8-H)               | 가능     |
-| 모듈 변수(`auth-epoch.util.ts`)   | `knownEpoch`                  | 이 페이지가 마지막으로 맞춘 세대                                                                                         | 페이지 수명(bfcache 복원 때는 멈추기 전 값 그대로)         | 가능     |
-| 〃                                | `tokenEpoch`                  | 이 탭이 지금 들고 있는 토큰이 속한 세대(토큰을 넣고 뺄 때 맞춤)                                                          | 〃                                                         | 가능     |
-| 〃                                | `inTabEpoch`                  | 이 탭에서 명시적으로 로그인·로그아웃한 횟수(저장 실패해도 증가)                                                          | 〃                                                         | 가능     |
-| httpOnly 쿠키(BE 설정)            | `__Host-refreshToken`         | 리프레시 토큰(불투명)                                                                                                    | 최대 7일(BE `MemberSessionService.REFRESH_TOKEN_VALIDITY`) | **불가** |
+| 저장소                            | 키/필드                       | 값                                                                                                                       | 수명                                                  | JS 접근  |
+| --------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | -------- |
+| zustand `useAuthStore` (메모리만) | `accessToken`                 | 불투명 세션 토큰 또는 `null`(BE 발급, payload 없음 — JWT 아님)                                                           | 탭 수명(새로고침 시 소멸)                             | 가능     |
+| 〃                                | `isAuthenticated`             | `!!accessToken`과 항상 동치                                                                                              | 〃                                                    | 가능     |
+| 〃                                | `isAuthResolved`              | 복원 시도가 끝났는지                                                                                                     | 〃                                                    | 가능     |
+| 〃                                | `signedOutInPlace`            | 로그인이 풀렸지만 그 화면에 둔 이유와 화면 — `{ reason: 'expired' \| 'signedOutElsewhere'; pathname }` 또는 `null`(§8-I) | 〃(그 화면을 떠나거나 로그인·로그아웃하면 `null`)     | 가능     |
+| 〃                                | `authSyncedCount`             | 화면에 머문 채 인증이 바뀐 횟수(다른 탭 반영·이 탭 로그인) — `AsyncBoundary`가 떠 있던 에러 화면을 푸는 신호(§8-H)       | 〃(로그아웃해도 0으로 되돌리지 않음)                  | 가능     |
+| localStorage                      | `linksphere:auth:has-session` | **boolean 하나뿐**                                                                                                       | 영구(자가 복구, 아래 참고)                            | 가능     |
+| localStorage                      | `linksphere:auth:saved-email` | 로그인 폼 "이메일 저장" 값                                                                                               | 영구                                                  | 가능     |
+| localStorage                      | `linksphere:auth:last-avatar` | 아바타 URL(선반입용)                                                                                                     | 영구(로그아웃 시 제거)                                | 가능     |
+| localStorage                      | `linksphere:auth:epoch`       | 인증 세대 `in:<UUID>`(로그인)·`out:<UUID>`(로그아웃·탈퇴)                                                                | 영구(명시적 로그인·로그아웃마다 새 값, §8-H)          | 가능     |
+| 모듈 변수(`auth-epoch.util.ts`)   | `knownEpoch`                  | 이 페이지가 마지막으로 맞춘 세대                                                                                         | 페이지 수명(bfcache 복원 때는 멈추기 전 값 그대로)    | 가능     |
+| 〃                                | `tokenEpoch`                  | 이 탭이 지금 들고 있는 토큰이 속한 세대(토큰을 넣고 뺄 때 맞춤)                                                          | 〃                                                    | 가능     |
+| 〃                                | `inTabEpoch`                  | 이 탭에서 명시적으로 로그인·로그아웃한 횟수(저장 실패해도 증가)                                                          | 〃                                                    | 가능     |
+| httpOnly 쿠키(BE 설정)            | `__Host-refreshToken`         | 리프레시 토큰(불투명)                                                                                                    | 최대 7일(BE `SessionSite.MEMBER`의 `refreshValidity`) | **불가** |
 
 로그인 폼 이메일 입력의 초기값은 위 `saved-email`뿐 아니라 `location.state.email`의 영향도
 받습니다 — 회원가입 화면에서 이메일이 이미 가입된 것으로 확인됐을 때(또는 가입 성공 직후)
@@ -176,7 +176,7 @@ RootLayout
 
 **비밀번호 변경 시 세션 회전**: `useChangePasswordMutation`(`auth.queries.ts`)의 `onSuccess`가 BE가 새로 발급한 세션으로 `setAuth(data.accessToken)`을 호출합니다 — BE가 비밀번호 변경 시 이 기기를 포함한 세션 회전 계열(familyId)을 새로 만들고 다른 기기의 세션은 전부 폐기하기 때문입니다. 로그인·refresh와 마찬가지로 `useAuthStore`의 `accessToken`을 갱신하는 세 번째 트리거입니다.
 
-`useAuthStore`(`src/shared/store/auth.store.ts:76-139`)는 `devtools` 미들웨어만 쓰고 **`persist`가 없습니다 — 의도적입니다.** `accessToken`은 항상 `isAuthenticated`와 함께 `setAuth`/`setAccessToken`(하위 호환)/`clearAuth`/`clearLocalAuth`/`expireSession`/`clearLocalAuthInPlace`에서만 갱신되므로(`auth.store.ts:85-124`) 두 값은 절대 어긋나지 않습니다. 뒤의 둘은 각각 `clearAuth`·`clearLocalAuth`와 같이 정리하면서 **같은 `set()` 한 번에서** `signedOutInPlace`를 세웁니다 — 두 값이 한 번에 바뀌므로, 토큰은 없는데 표시도 아직 없는 상태를 구독자(게이트 A의 렌더 가드 등)가 보는 순간이 없습니다(§8-I). `clearLocalAuth`는 `clearAuth`와 달리 localStorage를 건드리지 않는 메모리 전용 정리로, 다른 탭에서 일어난 변화를 이 탭에 반영할 때만 씁니다(§8-H). **이 등가성이 §8-A의 동작을 결정짓는 핵심 사실입니다.**
+`useAuthStore`(`src/shared/store/auth.store.ts:76-139`)는 `devtools` 미들웨어만 쓰고 **`persist`가 없습니다 — 의도적입니다.** `accessToken`은 항상 `isAuthenticated`와 함께 `setAuth`/`setAccessToken`(하위 호환)/`clearAuth`/`clearLocalAuth`/`expireSession`/`clearLocalAuthInPlace`에서만 갱신되므로 두 값은 절대 어긋나지 않습니다. 뒤의 둘은 각각 `clearAuth`·`clearLocalAuth`와 같이 정리하면서 **같은 `set()` 한 번에서** `signedOutInPlace`를 세웁니다 — 두 값이 한 번에 바뀌므로, 토큰은 없는데 표시도 아직 없는 상태를 구독자(게이트 A의 렌더 가드 등)가 보는 순간이 없습니다(§8-I). `clearLocalAuth`는 `clearAuth`와 달리 localStorage를 건드리지 않는 메모리 전용 정리로, 다른 탭에서 일어난 변화를 이 탭에 반영할 때만 씁니다(§8-H). **이 등가성이 §8-A의 동작을 결정짓는 핵심 사실입니다.**
 
 `linksphere:auth:has-session` 플래그(`auth.store.ts:17-20`)는 "세션이 있을 가능성"에 대한 힌트일 뿐, 진짜 인증 상태가 아닙니다:
 
@@ -353,7 +353,7 @@ refresh 쿠키는 브라우저에 한 장이라 모든 탭이 같이 씁니다. 
   누른 순간에 돕니다), 그 mutation들의 `mutationFn`이 보내기 직전에 확인해 달라졌으면 보내지 않고
   `SessionChangedError`로 끝냅니다(`mutation-auth-epoch.ts`의 `assertMutationAuthEpochUnchanged`, scope
   mutation 7곳 — 빠뜨리면 ESLint `custom-query-rules/scope-mutation-auth-epoch`가 막습니다. 응답을 못 받아 다시 보내는 mutation도 같은 이유로 부릅니다, [`FE-ARCHITECTURE.md`](./FE-ARCHITECTURE.md) §28). 기록의 키는 query-core가 한 mutation의 `onMutate`와 `mutationFn`에 함께 넘기는 context
-  객체입니다(5.90 `mutation.ts`의 `execute`). 실패로 끝나므로 `onError`(롤백)가 돌고, 결과를 기다리던 화면
+  객체입니다(5.108.4 `mutation.ts`의 `execute`). 실패로 끝나므로 `onError`(롤백)가 돌고, 결과를 기다리던 화면
   (북마크 폴더 대화상자의 행 잠금 등)도 풀립니다.
 - **감수한 것**: 다른 탭에서 같은 계정으로 다시 로그인한 순간 진행 중이던 요청도 실패로 끝납니다. 토큰이
   불투명해 같은 계정인지 가릴 수 없습니다.
@@ -430,7 +430,7 @@ flowchart TD
   겹치지 않습니다 — info 토스트이고(중복 방지 id), 같은 순간의 `SessionChangedError` 에러 토스트는 로그아웃 유예로
   꺼집니다. 전역 에러 핸들러로는 옮길 수 없습니다. 이 함수가 throw보다 먼저 캐시를 정리하므로(보호 경로면
   `removeQueries`, 그 밖은 `cancelQueries`) 조회에서 시작된 경우 query-core가 취소로 처리하고 전역 `onError`를 부르지
-  않습니다(5.90 `query.ts`의 `fetch` catch). mutation은 핸들러까지 오지만 `manualErrorHandling`(좋아요·북마크)이나
+  않습니다(5.108.4 `query.ts`의 `fetch` catch). mutation은 핸들러까지 오지만 `manualErrorHandling`(좋아요·북마크)이나
   로그아웃 유예로 조용히 끝납니다. 로그인 만료 안내(`applySessionExpired`의 info 토스트, id `session-expired`)도 같은
   이유로 같은 예외에 들어갑니다(§8-I).
 - **유예 창은 경로와 상관없이 엽니다**: `applySessionMismatch`는 `clearAll`과 같은 2초 유예 창(`markClearedAt`, §8-E)을
@@ -572,7 +572,7 @@ setAuthResolved(true); // :68 성공/실패/미시도 무관 항상
 
 **앱을 열 때 만료 안내**(2026-10-29): 지난번에 로그인했는데(플래그 있음) 그 사이 세션이 끝나 refresh가 401로
 거절되면(`MISSING_REFRESH_TOKEN`·`INVALID_REFRESH_TOKEN`), 이 탭을 로그아웃하는 것은 다른 실패와 같지만 왜 풀렸는지
-알 수 없으므로 안내를 띄웁니다. 만료인지는 `restoreAuthWithResult`(`useAuth.ts:73-101`)가 `ErrorUtil.isRefreshRejected`로
+알 수 없으므로 안내를 띄웁니다. 만료인지는 `useAuth.ts`의 `restoreAuthWithResult`가 `ErrorUtil.isRefreshRejected`로
 가릅니다 — 갱신 중 refresh 실패(§8-B)와 같은 기준이라, 5xx·오프라인(`'failed'`)에는 안내를 띄우지 않습니다. 탭 여러 개가
 동시에 열리며 refresh를 함께 불러도 BE가 회전 유예(10초, `MemberSessionService.REUSE_LEEWAY`)로 받아 주므로 잘못된
 만료 안내가 뜨지 않습니다.
@@ -605,7 +605,7 @@ setAuthResolved(true); // :68 성공/실패/미시도 무관 항상
 | `pendingAction` | navigate하지 **않는** 재개 액션                                   | `useAuthGuard` (opt-in일 때만)                  | 먼저 `close()`로 직접 닫고, 그 닫힘이 반영된 뒤에 실행                       |
 
 ```ts
-// useAuthGuard.ts:46-66 요지 (액션형: 좋아요·북마크·댓글·글/댓글 저장)
+// useAuthGuard.ts:46-66 요지 (액션형: 좋아요·북마크·댓글·글/댓글 저장 등)
 if (isAuthenticated) {
   action();
   return;
@@ -620,7 +620,7 @@ setLoginOnSuccess(undefined); // navigate형 채널은 쓰지 않는다
 setPendingAction(options?.resumeAfterLogin ? action : undefined); // opt-in한 액션만 재개
 openLoginDialog();
 
-// useProtectedNavigate.ts:20-41 요지 (이동형: 링크 클릭)
+// useProtectedNavigate.ts 요지 (이동형: 링크 클릭)
 if (isAuthenticated) {
   navigate(to, options);
   return;
@@ -645,7 +645,7 @@ effect(`:108-129`, #228로 `features/auth/login`에서 이 경로로 이동)가 
 클로저의 `account`가 재개 시점엔 비어 있어 조용히 무반응이 됩니다. 자세한 근거는
 [`docs/DECISIONS.md`](DECISIONS.md) 2026-09-11 항목 참고.
 
-**사용처**: `useAuthGuard`는 `LikePostButton.tsx`(좋아요, 재개 안 함), `useBookmarkPostButton.ts`(북마크, `resumeAfterLogin: true`), `usePostListFilter.ts`(피드의 범위 칩을 켤 때, `resumeAfterLogin: true` — 재개는 토글이 아니라 "켜기"라 로그인 뒤 상태와 상관없이 그 칩이 켜진다), `usePostListLoginGate.ts`(주소에 범위 필터가 남은 로그아웃 상태의 로그인 안내 버튼, 재개할 일이 없다 — 둘 다 [`SEARCH.md`](SEARCH.md) §5), `LikeCommentButton.tsx`(댓글 좋아요, 재개 안 함), `useCreateComment.ts`(댓글·답글 제출, 재개 안 함), `useCreatePost.ts`·`useUpdatePost.ts`·`useUpdateComment.ts`(글 등록·수정, 댓글 수정 제출, 재개 안 함 — 로그인이 풀린 채 그 화면에 남았을 때만 막힌다, §8-I)에서 씁니다. 로그인이 풀린 채 쓰던 화면에 남아 있으면(`auth.store`의 `signedOutInPlace`) 기본 문구 대신 그 이유의 창("로그인이 만료됐어요"·"다른 탭에서 로그아웃했어요")을 같은 주소 위에 엽니다(`AuthUtil.openSignInDialogInPlace`) — 창을 닫은 뒤 어느 폼에서 제출하든, 좋아요를 누르든 같은 창이 다시 뜹니다(2026-10-28). `useProtectedNavigate`는 사이드바·하단 탭바의 "등록"·"북마크" 항목(`nav-items.ts:34`, `:41`의 `requiresAuth: true`)과 피드 화면의 등록 버튼(`pages/post/PostFeedPage.tsx`)에서 씁니다.
+**사용처**: `useAuthGuard`는 `LikePostButton.tsx`(좋아요, 재개 안 함), `useBookmarkPostButton.ts`(북마크, `resumeAfterLogin: true`), `usePostListFilter.ts`(피드의 범위 칩을 켤 때, `resumeAfterLogin: true` — 재개는 토글이 아니라 "켜기"라 로그인 뒤 상태와 상관없이 그 칩이 켜진다), `usePostListLoginGate.ts`(주소에 범위 필터가 남은 로그아웃 상태의 로그인 안내 버튼, 재개할 일이 없다 — 둘 다 [`SEARCH.md`](SEARCH.md) §5), `LikeCommentButton.tsx`(댓글 좋아요, 재개 안 함), `useCreateComment.ts`(댓글·답글 제출, 재개 안 함), `useCreatePost.ts`·`useUpdatePost.ts`·`useUpdateComment.ts`(글 등록·수정, 댓글 수정 제출, 재개 안 함 — 로그인이 풀린 채 그 화면에 남았을 때만 막힌다, §8-I), `useOpenPostMemoDialog.ts`(메모 창 열기, 재개 안 함)에서 씁니다. 로그인이 풀린 채 쓰던 화면에 남아 있으면(`auth.store`의 `signedOutInPlace`) 기본 문구 대신 그 이유의 창("로그인이 만료됐어요"·"다른 탭에서 로그아웃했어요")을 같은 주소 위에 엽니다(`AuthUtil.openSignInDialogInPlace`) — 창을 닫은 뒤 어느 폼에서 제출하든, 좋아요를 누르든 같은 창이 다시 뜹니다(2026-10-28). `useProtectedNavigate`는 사이드바·하단 탭바의 "등록"·"북마크" 항목(`nav-items.ts:34`, `:41`의 `requiresAuth: true`)과 피드 화면의 등록 버튼(`pages/post/PostFeedPage.tsx`), "새로운 기능" 화면의 링크 중 로그인이 필요한 곳(`useWhatsNewPage.ts`)에서 씁니다.
 
 **바깥 클릭 닫기**: 로그인 모달은 이메일·비밀번호를 **직접 입력했을 때만** 바깥(오버레이) 클릭으로 닫히지 않습니다 — 닫히면 입력이 사라지기 때문입니다. 저장된 이메일로 미리 채워진 값은 입력으로 보지 않습니다(react-hook-form `dirtyFields` 기준). `useLogin`의 `onInputDirtyChange` 옵션 → `LoginForm` → `useLoginDialog`의 `hasUserInput` → `DialogContent`의 `dismissOnOutsideClick` 순으로 전달됩니다. 첫 단계(`useLogin`의 보고)는 `useLayoutEffect`라 입력이 화면에 보이기 전에 모달까지 반영됩니다 — `useEffect`일 때는 입력 직후의 바깥 클릭이 옛 값으로 모달을 닫았습니다(2026-10-13, [`docs/UNSAVED-CHANGES-GUARD.md`](UNSAVED-CHANGES-GUARD.md) §10). ESC·X·뒤로가기는 입력이 있어도 그대로 닫힙니다. 정책 전체와 근거는 [`docs/DECISIONS.md`](DECISIONS.md) 2026-09-30 "바깥 클릭 닫기 정책" 항목 참고.
 
@@ -654,12 +654,12 @@ effect(`:108-129`, #228로 `features/auth/login`에서 이 경로로 이동)가 
 **로그아웃은 화면이 곧 다른 곳으로 이동하는지에 따라 캐시 처리 방식이 갈립니다**
 (`auth.queries.ts`의 `useLogoutMutation` 안 `isProtectedPath` 분기):
 
-| 경로                                                                   | 호출                                                            | 캐시 처리                                         | 배경 재요청 | 왜                                                                                                                                                                                                                                         |
-| ---------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 제자리 로그아웃(비보호 경로)                                           | `clearAuth()` + `clearQueries()`                                | `resetQueries()`                                  | 있음        | 화면이 남으므로 `isLiked`/`isBookmarked`를 비로그인 상태로 갱신해야 함                                                                                                                                                                     |
-| 이동 수반(보호 경로 로그아웃 · 탈퇴 · 토큰 없이 보낸 `NOT_LOGGED_IN`)  | `clearAll()`                                                    | `clearQueriesWithoutRefetch()`(`removeQueries()`) | 없음        | 화면이 곧 교체돼 재요청이 100% 낭비                                                                                                                                                                                                        |
-| 그 화면에 둠 — 보호 경로(로그인 만료 · 쓰는 중 다른 탭 로그아웃, §8-I) | `expireSession()`·`clearLocalAuthInPlace()` + `markClearedAt()` | 그대로 둠                                         | 없음        | 화면을 남겨 다시 로그인하면 이어서 쓰게 함. 데이터가 있는 Suspense 쿼리는 재조회가 실패해도 다시 throw하지 않아 화면이 유지됨(아래). 로그인 없이 그 화면을 떠나면 `AuthUtil.leaveSignedOutInPlace`가 `clearQueriesWithoutRefetch()`로 지움 |
-| 그 화면에 둠 — 공개 경로(같은 두 경우)                                 | `expireSession()`·`clearLocalAuthInPlace()` + `clearQueries()`  | `resetQueries()`                                  | 있음        | 제자리 로그아웃과 같은 이유 — 화면이 남으므로 비로그인 상태로 다시 불러옴                                                                                                                                                                  |
+| 경로                                                                                                    | 호출                                                            | 캐시 처리                                         | 배경 재요청 | 왜                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 제자리 로그아웃(비보호 경로)                                                                            | `clearAuth()` + `clearQueries()`                                | `resetQueries()`                                  | 있음        | 화면이 남으므로 `isLiked`/`isBookmarked`를 비로그인 상태로 갱신해야 함                                                                                                                                                                     |
+| 이동 수반(보호 경로 로그아웃 · 탈퇴 · 비밀번호 재설정으로 끊긴 로그인 · 토큰 없이 보낸 `NOT_LOGGED_IN`) | `clearAll()`                                                    | `clearQueriesWithoutRefetch()`(`removeQueries()`) | 없음        | 화면이 곧 교체돼 재요청이 100% 낭비                                                                                                                                                                                                        |
+| 그 화면에 둠 — 보호 경로(로그인 만료 · 쓰는 중 다른 탭 로그아웃, §8-I)                                  | `expireSession()`·`clearLocalAuthInPlace()` + `markClearedAt()` | 그대로 둠                                         | 없음        | 화면을 남겨 다시 로그인하면 이어서 쓰게 함. 데이터가 있는 Suspense 쿼리는 재조회가 실패해도 다시 throw하지 않아 화면이 유지됨(아래). 로그인 없이 그 화면을 떠나면 `AuthUtil.leaveSignedOutInPlace`가 `clearQueriesWithoutRefetch()`로 지움 |
+| 그 화면에 둠 — 공개 경로(같은 두 경우)                                                                  | `expireSession()`·`clearLocalAuthInPlace()` + `clearQueries()`  | `resetQueries()`                                  | 있음        | 제자리 로그아웃과 같은 이유 — 화면이 남으므로 비로그인 상태로 다시 불러옴                                                                                                                                                                  |
 
 **제자리 로그아웃**(`auth.util.ts`의 `clearQueries()`)은 `queryClient.clear()`가 아니라
 `resetQueries()`를 씁니다 — `clear()`는 마운트된 옵저버에 아무것도 알리지 않아 이전
@@ -672,7 +672,7 @@ effect(`:108-129`, #228로 `features/auth/login`에서 이 경로로 이동)가 
 `throwOnError: false`가 전역 기본값(`queryClient.ts`)이라 재마운트 시 캐시가
 error여도 정상적으로 재요청됩니다. 반면 **Suspense 훅**(`useSuspenseQuery`/
 `useSuspenseInfiniteQuery`)은 캐시가 이미 `error`면 TanStack Query가
-`retryOnMount`를 강제로 `false`로 만들고(react-query 5.90.16
+`retryOnMount`를 강제로 `false`로 만들고(react-query 5.108.4
 `build/modern/errorBoundaryUtils.js`의 `ensurePreventErrorBoundaryRetry` — suspense이고
 `QueryErrorResetBoundary`가 리셋되지 않았을 때), query-core `queryObserver`의
 `shouldLoadOnMount`가 그 값을 보고 **재마운트해도 네트워크 요청 자체를 내지 않아** 캐시된
@@ -680,10 +680,10 @@ error여도 정상적으로 재요청됩니다. 반면 **Suspense 훅**(`useSusp
 풀리지 않습니다. (이 함정은 제자리 로그아웃 경로에서만 생깁니다 — 이동 수반
 로그아웃은 애초에 배경 재요청 자체가 없어 캐시가 error로 오염되지 않습니다.)
 
-**그 화면에 두는 보호 경로**가 캐시를 그대로 두는 근거는 설치본 react-query 5.90.16의 Suspense 판정입니다 —
+**그 화면에 두는 보호 경로**가 캐시를 그대로 두는 근거는 설치본 react-query 5.108.4의 Suspense 판정입니다 —
 `useSuspenseQuery`·`useSuspenseInfiniteQuery`는 `throwOnError`를 `defaultThrowOnError`로 고정하고
-(`build/modern/useSuspenseQuery.js:18`), 이 함수는 `query.state.data === void 0`일 때만 참입니다
-(`build/modern/suspense.js:2`). 에러를 throw할지 정하는 `getHasError`(`build/modern/errorBoundaryUtils.js:26`)도
+(`build/modern/useSuspenseQuery.js`), 이 함수는 `query.state.data === void 0`일 때만 참입니다
+(`build/modern/suspense.js`). 에러를 throw할지 정하는 `getHasError`(`build/modern/errorBoundaryUtils.js`)도
 `suspense && result.data === void 0`이거나 그 `throwOnError`가 참일 때만 throw합니다. 그래서 로그인이 풀린 뒤 창
 포커스 등으로 재조회가 401로 실패해도, 이미 데이터를 들고 있는 화면은 그 데이터로 계속 그려집니다(그 401은
 `signedOutInPlace` 동안 조용히 끝납니다, §8-I). 위 "제자리 로그아웃"의 함정은 `resetQueries()`가 데이터를 먼저
@@ -744,7 +744,7 @@ predicate가 더 이상 매칭되지 않아 아무것도 다시 부르지 않습
 
 **맨 앞의 `cancelQueries()`**(2026-11-11)는 로그인하는 순간 **첫 로딩 중이던 조회**를 위한 것입니다. `invalidateQueries()`는
 진행 중인 조회에 데이터가 있을 때만 취소하고 다시 요청하고, 데이터가 없으면 나가 있는 요청을 그대로 기다립니다
-(query-core 5.90.16 `build/modern/query.js:166-177`). 그래서 비로그인으로 글 상세를 여는 중에 로그인하면, 비로그인으로
+(query-core 5.108.4 `build/modern/query.js`의 `fetch`). 그래서 비로그인으로 글 상세를 여는 중에 로그인하면, 비로그인으로
 보낸 요청의 응답(좋아요 안 함 등)이 로그인한 화면에 그대로 남았습니다. 취소하면 그 조회가 대기 상태로 돌아가 화면이
 로그인한 상태로 다시 요청합니다. 다른 탭의 로그인을 받아들일 때도 같은 처리입니다(§8-H "인증이 바뀌는 사이 첫 로딩
 중이던 조회").
@@ -772,8 +772,8 @@ predicate가 더 이상 매칭되지 않아 아무것도 다시 부르지 않습
 ### 8-F. 게이트 D — 쓰기 인가(이메일 인증)
 
 ```ts
-// useCreatePost.ts의 onSubmit 요지
-const onSubmit = form.handleSubmit(async (formData: CreatePost) => {
+// useCreatePost.ts의 submitPost 요지 (onSubmit이 useAuthGuard의 guard(() => {...}) 안에서 부른다)
+async function submitPost(formData: CreatePost) {
   // BE도 같은 검사를 403 EMAIL_NOT_VERIFIED로 거절하지만(방어 계층 중복), 클릭 가능한
   // 채로 두고 안내만 보여준다(disabled 대신). 다른 실패 안내와 같은 자리(버튼 위 FormAlert)에 남긴다.
   if (account?.emailVerified === false) {
@@ -790,19 +790,19 @@ const onSubmit = form.handleSubmit(async (formData: CreatePost) => {
     return;
   }
   ...
-});
+}
 ```
 
-`useCreateComment.ts`의 `onSubmit`도 같은 패턴(안내는 `toast.error`)이지만, 이 체크가 `useAuthGuard`의 `guard(() =>
-{...})` 콜백 **안쪽**에 있습니다 — 즉 댓글 작성은 게이트 C(비로그인이면 로그인 모달)를
+`useCreateComment.ts`의 `onSubmit`도 같은 패턴(안내는 `toast.error`)이고, 두 훅 모두 이 체크가 `useAuthGuard`의 `guard(() =>
+{...})` 콜백 **안쪽**에 있습니다 — 즉 게이트 C(비로그인이면 로그인 모달)를
 먼저 통과해야 게이트 D(로그인은 했지만 미인증이면 안내)에 도달합니다. 게시글 작성은
-`/post/submit` 자체가 게이트 A로 보호되는 라우트라 게이트 C 래핑이 따로 없습니다.
+`/post/submit` 자체가 게이트 A로 보호되는 라우트라, 게이트 C에 막히는 것은 로그인이 풀린 채 그 화면에 남았을 때뿐입니다(§8-I).
 
 두 훅 모두 버튼을 `disabled`로 막지 않고 **클릭 가능한 채로 두고 안내만 보여줍니다**(댓글은
 토스트, 게시글은 버튼 위 `FormAlert` 박스 — 다른 등록 실패 안내와 같은 자리, #309)
 — 이 레포의 "폼 검증 실패를 `disabled`만으로 처리하지 않는다" 규칙(`.claude/CLAUDE.md`)과
 같은 이유입니다. BE도 동일 판정을 `PostService`/`CommentService`에서 403
-`EMAIL_NOT_VERIFIED`(`error-code.ts:19-21`)로 다시 하므로, FE 체크를 우회해도(예: 계정
+`EMAIL_NOT_VERIFIED`(`error-code.ts`)로 다시 하므로, FE 체크를 우회해도(예: 계정
 페이지를 열어둔 채 다른 탭에서 이메일 인증 전 상태로 남은 경우) BE가 최종적으로 막습니다.
 BE는 글 작성·수정 폼의 링크 미리보기(`PostService.previewLink`)에도 같은 403을 내므로,
 `useCreatePost`·`useUpdatePost`는 미인증이면 미리보기를 아예 요청하지 않습니다
@@ -830,7 +830,7 @@ BE는 글 작성·수정 폼의 링크 미리보기(`PostService.previewLink`)�
   "유효하지 않은 링크예요" 카드와 [새 링크 요청하기]로 바꿉니다(`useConfirmPasswordReset`의 `isTokenRejected`). 거절된
   토큰 값을 기억해 주소의 토큰이 바뀌면(새 메일 링크) 다시 폼을 보입니다. 같은 뜻의 토스트(4초)는 그대로 뜹니다 — 카드와
   뜻이 겹쳐도 빼지 않습니다. 화면 읽기 프로그램에 알리는 건 토스트뿐이기 때문입니다. sonner 토스트 영역은
-  `aria-live="polite"`이고(sonner 2.0.7 `dist/index.mjs:1080-1087`), 폼이 카드로 바뀌는 자리
+  `aria-live="polite"`이고(sonner 2.0.8 `dist/index.mjs`의 `Toaster`), 폼이 카드로 바뀌는 자리
   (`ConfirmPasswordResetForm.tsx`)에는 live 영역이 없습니다(2026-11-03, #491 후속 검토에서 그대로 두기로 결정). 전에는
   다시 눌러도 같은 거절만 받는 폼이 남았고, 처리되지 않은 rejection도 샜습니다.
 - **가입 때 확인을 통과한 값이 제출 때 중복(409)이면** — 확인과 제출 사이에 다른 사람이 같은 값으로 가입한 경우 — 그
@@ -909,7 +909,7 @@ flowchart TD
 계속 켜져 있어, 빈 확인 칸을 Tab으로 지나간 뒤 첫 글자를 치자마자 불일치가 떠 버립니다.
 
 **제출 후 위 칸만 고쳤을 때**: RHF는 제출 후 재검증 결과를 **바뀐 필드 이름에만** 반영합니다
-(react-hook-form 7.71 `dist/index.esm.mjs`의 onChange → `_runSchema([name])` 경로, 소스 확인).
+(react-hook-form 7.92.0 `dist/index.esm.mjs`의 onChange → `_runSchema([name])` 경로, 소스 확인).
 그래서 도입 전엔 비밀번호만 고쳐 두 값이 같아져도 확인 칸의 "일치하지 않아요"가 그 칸을 다시
 건드릴 때까지 남았습니다 — Baymard가 L.L. Bean 실패 사례로 든 모양과 같습니다(아래 근거).
 비밀번호 칸에 `deps: [확인 칸]`을 걸어 확인 칸도 함께 재검증합니다. 도입 전 동작 재현과 수정
@@ -1008,7 +1008,7 @@ flowchart TD
 - **안내가 뜨는 것은 실제 키보드로도 확인했습니다.** 자동 테스트는 진짜 Caps Lock을 켤 수 없어 켜졌다는 신호가 든 키 이벤트를
   보냅니다. 배포 뒤 Mac Chrome 159에서 직접 쳐 보니 `getModifierState('CapsLock')`이 `true`로 왔고, 로그인 창의 안내도 떴습니다(2026-12-21,
   [#826](https://github.com/BAECHAN/link-sphere_FE_NEW/issues/826)). Windows와 Safari에서는 확인하지 않았습니다.
-  끄는 순간 사라지는 것은 신호를 흉내 낸 키 이벤트로만 확인했습니다(2026-12-23).
+  끄는 순간 사라지는 것도 배포 뒤 Mac Chrome에서 직접 확인했습니다(2026-12-23, [#879](https://github.com/BAECHAN/link-sphere_FE_NEW/issues/879)).
 
 | 역할                                   | 위치                                                                                                                 |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -1173,7 +1173,7 @@ flowchart TD
   bfcache에 들어갔고(막는 사유 없음), 다른 탭 로그아웃 뒤 뒤로가기 → `/post` 비로그인, 다른 계정 로그인 뒤
   뒤로가기 → `/post` 새 계정. 30fps 녹화에서 이전 화면은 한 프레임도 보이지 않았습니다. 탭 간 동기화는
   `e2e/auth-tab-sync.spec.ts`가 고정합니다(쓰는 중 다른 탭 로그아웃은 같은 파일의 "쓰는 중에 다른 탭에서 로그아웃"
-  4개 테스트).
+  테스트들).
 
 #### 인증이 바뀌는 사이 첫 로딩 중이던 조회
 
@@ -1209,9 +1209,9 @@ flowchart TD
 ```
 
 - **취소가 필요한 이유**: `invalidateQueries()`는 진행 중인 조회에 데이터가 있을 때만 취소하고 다시 요청합니다. 데이터가
-  없으면 나가 있는 요청의 promise를 그대로 돌려줍니다(query-core 5.90.16 `build/modern/query.js:166-177`). 그래서 캐시
-  처리 맨 앞에서 `cancelQueries()`를 부릅니다. 취소는 그 자리에서 조회 상태를 요청 전으로 되돌리고(같은 파일
-  `:247-253`), Suspense로 기다리던 화면이 다시 그려지며 지금 토큰으로 요청합니다. HTTP 요청 자체는 끊기지 않습니다
+  없으면 나가 있는 요청의 promise를 그대로 돌려줍니다(query-core 5.108.4 `build/modern/query.js`의 `fetch`). 그래서 캐시
+  처리 맨 앞에서 `cancelQueries()`를 부릅니다. 취소는 그 자리에서 조회 상태를 요청 전으로 되돌리고(같은 함수의
+  `onCancel`), Suspense로 기다리던 화면이 다시 그려지며 지금 토큰으로 요청합니다. HTTP 요청 자체는 끊기지 않습니다
   (queryFn이 `AbortSignal`을 넘기지 않음, §8-E) — 늦게 온 응답은 취소된 요청의 것이라 버려집니다.
 - **에러 화면을 푸는 신호**: 에러 경계는 `resetKeys`의 값이 바뀔 때만 풀립니다(react-error-boundary 5.0.0
   `dist/react-error-boundary.development.esm.js:42-63`). 상세는 글 id만 넘기므로(`PostDetailPage.tsx`), 인증이 바뀌어
@@ -1424,24 +1424,24 @@ flowchart TD
 **`describe('ApiClient — 인증 오류 처리')`**(`:73-1194`, 16 Case)가 게이트 B를 케이스별로
 검증합니다:
 
-| Case             | 시나리오                                                      | 확인하는 것                                                                                                                                               |
-| ---------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 (`:107-172`)   | 액세스 만료, 리프레시 유효                                    | 재시도 1회 성공, 토스트·이동 없음(`:170` `navigate` 미호출 단언)                                                                                          |
-| 1-1 (`:177-218`) | 동시에 두 요청이 401 `TOKEN_EXPIRED`                          | refresh는 1번만 호출(리더-팔로워 큐잉), 두 요청 모두 재시도 성공                                                                                          |
-| 1-2 (`:224-258`) | refresh 성공 후 재시도한 요청도 다시 `TOKEN_EXPIRED`          | refresh를 다시 호출하지 않고 인증을 정리한 뒤 `SessionExpiredError`로 끝남, 로그인 페이지로 보내지 않음(§11 항목 1 재시도 상한)                           |
-| 1-3 (`:266-355`) | refresh가 끝난 뒤 늦게 도착한 401 `TOKEN_EXPIRED`             | refresh는 1번만, 늦은 요청은 갱신된 토큰으로 바로 재시도, 두 요청 모두 성공·이동 없음(§8-B)                                                               |
-| 2 (`:360-450`)   | 액세스·리프레시 둘 다 만료(refresh 401, it 3개)               | 인증 정리 + `SessionExpiredError`. 공개 화면은 그대로 두고 만료 토스트, 보호 화면은 그 주소 그대로 로그인 창, 공개 화면이어도 쓰는 중이면 로그인 창(§8-I) |
-| 2-3 (`:456-499`) | refresh가 401이 아닌 이유로 실패(5xx·오프라인, it 2개)        | 로그인을 그대로 두고 리더·대기 요청 모두 그 에러(`ApiError`·`NetworkError`)로 끝남(§8-B)                                                                  |
-| 2-1 (`:505-534`) | 동시에 두 요청이 401 + refresh 실패                           | refresh 1번, 리더·대기 요청 모두 `SessionExpiredError`, 만료 안내 1번(§11 항목 3)                                                                         |
-| 2-2 (`:541-580`) | 만료로 정리한 뒤 늦게 도착한 401 `TOKEN_EXPIRED`              | refresh를 다시 부르지 않고 `SessionExpiredError`, 정리·안내는 1번뿐(§8-B)                                                                                 |
-| 3 (`:585-601`)   | 토큰 없이 요청(`NOT_LOGGED_IN`)                               | 인증 정리 + 로그인 리다이렉트                                                                                                                             |
-| 4 (`:606-619`)   | 토큰을 실었는데 무효(`INVALID_TOKEN`)                         | 로그인 만료로 보고 그 자리에 둔 채 `SessionExpiredError`(§8-I)                                                                                            |
-| 4-1 (`:625-641`) | 로그인이 풀린 채 그 화면에 머무는 중 `NOT_LOGGED_IN`          | 로그인 페이지로 보내지 않고 `SessionExpiredError`로 조용히 끝남(§8-I)                                                                                     |
-| 5 (`:646-697`)   | 403 WAF 차단 vs 앱이 낸 정상 `ACCESS_DENIED`                  | `EDGE_BLOCKED`로 오분류 안 됨(it 2개)                                                                                                                     |
-| 6 (`:699-709`)   | 응답을 못 받음(오프라인·연결 끊김)                            | `fetch` reject를 `NetworkError`로 바꿔 던짐                                                                                                               |
-| 7 (`:716-910`)   | 요청을 보낸 뒤 인증 세대가 바뀜(it 7개)                       | refresh·재시도·로그인 이동 없이 `SessionChangedError`, 대기 요청도 함께, 방금 한 로그인 유지(§8-B)                                                        |
-| 8 (`:917-1076`)  | refresh 쿠키 주인이 다른 회원(409 `SESSION_MISMATCH`, it 5개) | refresh에 원 요청 토큰, 이 탭만 로그아웃·세션 플래그 유지·안내 1번, 늦게 온 같은 토큰 401도 재실행 없음(§8-B)                                             |
-| 9 (`:1084-1193`) | localStorage에 못 쓰는 탭에서 같은 탭 계정 전환(it 3개)       | 늦은 401·`NOT_LOGGED_IN`·refresh 대기 모두 `SessionChangedError`, 새 계정 재시도·로그인 삭제·토큰 덮기 없음(§8-B)                                         |
+| Case             | 시나리오                                                      | 확인하는 것                                                                                                                                                                                |
+| ---------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1 (`:107-172`)   | 액세스 만료, 리프레시 유효                                    | 재시도 1회 성공, 토스트·이동 없음(`:170` `navigate` 미호출 단언)                                                                                                                           |
+| 1-1 (`:177-218`) | 동시에 두 요청이 401 `TOKEN_EXPIRED`                          | refresh는 1번만 호출(리더-팔로워 큐잉), 두 요청 모두 재시도 성공                                                                                                                           |
+| 1-2 (`:224-258`) | refresh 성공 후 재시도한 요청도 다시 `TOKEN_EXPIRED`          | refresh를 다시 호출하지 않고 인증을 정리한 뒤 `SessionExpiredError`로 끝남, 로그인 페이지로 보내지 않음(§11 항목 1 재시도 상한)                                                            |
+| 1-3 (`:266-355`) | refresh가 끝난 뒤 늦게 도착한 401 `TOKEN_EXPIRED`             | refresh는 1번만, 늦은 요청은 갱신된 토큰으로 바로 재시도, 두 요청 모두 성공·이동 없음(§8-B)                                                                                                |
+| 2 (`:360-450`)   | 액세스·리프레시 둘 다 만료(refresh 401, it 4개)               | 인증 정리 + `SessionExpiredError`. 공개 화면은 그대로 두고 만료 토스트, 보호 화면은 그 주소 그대로 로그인 창, 공개 화면이어도 쓰는 중이면 로그인 창(§8-I). 응답을 못 받은 등록의 키는 남김 |
+| 2-3 (`:456-499`) | refresh가 401이 아닌 이유로 실패(5xx·오프라인, it 2개)        | 로그인을 그대로 두고 리더·대기 요청 모두 그 에러(`ApiError`·`NetworkError`)로 끝남(§8-B)                                                                                                   |
+| 2-1 (`:505-534`) | 동시에 두 요청이 401 + refresh 실패                           | refresh 1번, 리더·대기 요청 모두 `SessionExpiredError`, 만료 안내 1번(§11 항목 3)                                                                                                          |
+| 2-2 (`:541-580`) | 만료로 정리한 뒤 늦게 도착한 401 `TOKEN_EXPIRED`              | refresh를 다시 부르지 않고 `SessionExpiredError`, 정리·안내는 1번뿐(§8-B)                                                                                                                  |
+| 3 (`:585-601`)   | 토큰 없이 요청(`NOT_LOGGED_IN`)                               | 인증 정리 + 로그인 리다이렉트                                                                                                                                                              |
+| 4 (`:606-619`)   | 토큰을 실었는데 무효(`INVALID_TOKEN`)                         | 로그인 만료로 보고 그 자리에 둔 채 `SessionExpiredError`(§8-I)                                                                                                                             |
+| 4-1 (`:625-641`) | 로그인이 풀린 채 그 화면에 머무는 중 `NOT_LOGGED_IN`          | 로그인 페이지로 보내지 않고 `SessionExpiredError`로 조용히 끝남(§8-I)                                                                                                                      |
+| 5 (`:646-697`)   | 403 WAF 차단 vs 앱이 낸 정상 `ACCESS_DENIED`                  | `EDGE_BLOCKED`로 오분류 안 됨(it 2개)                                                                                                                                                      |
+| 6 (`:699-709`)   | 응답을 못 받음(오프라인·연결 끊김)                            | `fetch` reject를 `NetworkError`로 바꿔 던짐                                                                                                                                                |
+| 7 (`:716-910`)   | 요청을 보낸 뒤 인증 세대가 바뀜(it 7개)                       | refresh·재시도·로그인 이동 없이 `SessionChangedError`, 대기 요청도 함께, 방금 한 로그인 유지(§8-B)                                                                                         |
+| 8 (`:917-1076`)  | refresh 쿠키 주인이 다른 회원(409 `SESSION_MISMATCH`, it 5개) | refresh에 원 요청 토큰, 이 탭만 로그아웃·세션 플래그 유지·안내 1번, 늦게 온 같은 토큰 401도 재실행 없음(§8-B)                                                                              |
+| 9 (`:1084-1193`) | localStorage에 못 쓰는 탭에서 같은 탭 계정 전환(it 3개)       | 늦은 401·`NOT_LOGGED_IN`·refresh 대기 모두 `SessionChangedError`, 새 계정 재시도·로그인 삭제·토큰 덮기 없음(§8-B)                                                                          |
 
 Case 8은 `apiClient`를 직접 불러 전역 에러 핸들러를 거치지 않습니다. 그래서 **SESSION_MISMATCH 로그아웃과 전역
 에러 토스트가 겹치지 않는지**는 `src/shared/api/session-mismatch-toast.test.ts`가 따로 검증합니다 — 전역 핸들러가 붙은
@@ -1478,21 +1478,21 @@ Case 9의 줄 선 mutation 쪽(같은 탭 계정 전환 뒤 차례가 온 mutati
 
 **로그인이 풀려도 쓰던 화면에 두기(§8-I)**는 아래가 함께 고정합니다(2026-10-28).
 
-| 테스트                                                                                                                                                                                                                                              | 확인하는 것                                                                                                                                                                                                                                                                                                                                |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/app/routes/ProtectedRoute.test.tsx`의 `describe('ProtectedRoute - 로그인이 풀린 채 그 화면에 둠')`(`:334-490`, it 9개)                                                                                                                         | 피드로 보내지 않고 화면 유지·복귀 콜백 없음(만료·다른 탭 로그아웃 모두), 쓰는 중이 아니면 창을 닫을 때 피드로(창이 뜬 직후 페이지를 다시 그리기 전에 닫아도), 쓰는 중이면 이탈 확인창 → "취소"면 그 자리에 남고 다시 묻지 않음, "나가기"면 피드, 다시 로그인하면 이어 씀                                                                   |
-| `src/shared/utils/auth.util.test.ts`의 `applySessionExpired`(`:193-315`)·`reflectSignOutFromElsewhere`(`:502-629`)·`useAuthStore.leaveSignedOutInPlace`(`:631-649`)·`AuthUtil.leaveSignedOutInPlace`(`:651-690`)·`applySessionMismatch`(`:692-728`) | 화면 종류·저장 중·쓰는 중에 따른 로그인 창/토스트 분기, 캐시 처리, 표시를 내리는 조건, 공개 화면에서 쓰는 중 `SESSION_MISMATCH`면 등록을 비우고 `/post`(쓰는 중이 아니면 그 자리)                                                                                                                                                          |
-| `src/app/hooks/useLeaveOnMemberChange.test.tsx`                                                                                                                                                                                                     | 그 자리에 둔 채 쓰던 중 다른 회원으로 로그인하면 등록을 비우고 `/post`(공개·보호 화면 모두), 보호 화면이면 쓰는 중이 아니어도 `/post`. 같은 회원·비로그인에서 처음 로그인·공개 화면에서 쓰는 중이 아닐 때·평소 로그아웃 뒤 비로그인으로 새로 쓴 글은 그대로                                                                                |
-| `src/widgets/layout/navbar/hooks/useDelayedLogout.test.tsx`                                                                                                                                                                                         | 쓰지 않을 때는 묻지 않음, 쓰는 중이면 확인창 → "취소"면 아무것도 안 함, 확인하면 등록을 비우고 로그아웃(공개 화면은 직접 `/post`, 보호 화면은 로그아웃이 보냄)                                                                                                                                                                             |
-| `src/shared/hooks/useUnsavedChangesGuard.test.tsx`의 "로그인이 풀린 상태" `describe`                                                                                                                                                                | 로그아웃 상태여도 `signedOutInPlace` 동안에는 이탈을 막음                                                                                                                                                                                                                                                                                  |
-| `src/entities/auth/hooks/useAuthEpochSync.test.tsx`                                                                                                                                                                                                 | 쓰는 중에 다른 탭이 로그아웃하면 이동 없이 로그인 창, 다른 탭의 로그인을 받아들이려다 다른 계정이라 거절되면 공개 화면에서도 쓰던 글을 버리고 `/post`                                                                                                                                                                                      |
-| `useCreatePost`·`useUpdatePost`·`useCreateComment`·`useUpdateComment`의 테스트                                                                                                                                                                      | 로그인이 풀린 채 누르면 요청 없이 그 이유의 로그인 창(댓글 등록은 기존 가드 테스트), 로그아웃된 동안 폼 안 안내가 보이고 다시 로그인하면 사라짐, 보내는 사이 만료되면 입력을 남김, 글 수정은 다시 불러와도 고치던 값을 덮지 않고 다른 글로 바뀌면 덮음                                                                                     |
-| `src/entities/auth/hooks/useSignedOutNotice.test.ts`                                                                                                                                                                                                | 로그인이 풀린 채 남아 있고 쓴 내용이 있으면 안내(만료·다른 탭 로그아웃 모두), 쓴 내용이 없거나 다시 로그인했거나 평소 로그아웃이면 없음                                                                                                                                                                                                    |
-| `src/widgets/layout/login-dialog/ui/LoginDialog.test.tsx`                                                                                                                                                                                           | 이유(`loginDialogReason`)에 따른 제목·설명                                                                                                                                                                                                                                                                                                 |
-| `e2e/session-expired.spec.ts`의 "로그인 만료"(3개)                                                                                                                                                                                                  | `TOKEN_EXPIRED` + refresh 401 — 공개 화면에서 보기만 하던 중 토스트 → [로그인]으로 다시 로그인, 공개 화면 댓글 저장 중 로그인 창 → 되돌린 입력으로 다시 등록, 보호 화면(`/post/submit`) 등록 중 로그인 창 → 입력한 그대로 등록                                                                                                             |
-| `e2e/auth-tab-sync.spec.ts`의 "쓰는 중에 다른 탭에서 로그아웃"(7개)                                                                                                                                                                                 | 글 등록·댓글에서 그 자리에 로그인 창 → 같은 계정이면 이어서 등록, 로그아웃된 동안 폼 안 안내가 보이고 로그인하면 사라짐, 창을 닫으면 이탈 확인창(글 등록) 또는 그 자리에 남고 다른 메뉴로 갈 때 이탈 확인창(댓글), 창을 닫고 등록을 누르면 보내지 않고 같은 창이 다시 뜨고 로그인한 뒤 등록, 다른 계정이면 묻지 않고 `/post`(글 등록·댓글) |
-| `src/entities/auth/hooks/useAuthGuard.test.tsx`                                                                                                                                                                                                     | 로그인이 풀린 채 쓰던 화면에 남아 있으면 action 없이 그 이유의 로그인 창, `resumeAfterLogin`이면 창을 연 뒤에도 재개 액션을 싣는다                                                                                                                                                                                                         |
-| `e2e/logout.spec.ts`의 "쓰는 중에 로그아웃"(2개)                                                                                                                                                                                                    | 댓글을 쓰는 중이면 먼저 묻고 고른 대로 처리, 글 등록 화면에서는 이탈 확인 없이 `/post`                                                                                                                                                                                                                                                     |
+| 테스트                                                                                                                                                                                                                                  | 확인하는 것                                                                                                                                                                                                                                                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/app/routes/ProtectedRoute.test.tsx`의 `describe('ProtectedRoute - 로그인이 풀린 채 그 화면에 둠')`(it 9개)                                                                                                                         | 피드로 보내지 않고 화면 유지·복귀 콜백 없음(만료·다른 탭 로그아웃 모두), 쓰는 중이 아니면 창을 닫을 때 피드로(창이 뜬 직후 페이지를 다시 그리기 전에 닫아도), 쓰는 중이면 이탈 확인창 → "취소"면 그 자리에 남고 다시 묻지 않음, "나가기"면 피드, 다시 로그인하면 이어 씀                                                                   |
+| `src/shared/utils/auth.util.test.ts`의 `applySessionExpired`(`:193-315`)·`reflectSignOutFromElsewhere`(`:502-629`)·`useAuthStore.leaveSignedOutInPlace`(`:631-649`)·`AuthUtil.leaveSignedOutInPlace`(`:651-690`)·`applySessionMismatch` | 화면 종류·저장 중·쓰는 중에 따른 로그인 창/토스트 분기, 캐시 처리, 표시를 내리는 조건, 공개 화면에서 쓰는 중 `SESSION_MISMATCH`면 등록을 비우고 `/post`(쓰는 중이 아니면 그 자리)                                                                                                                                                          |
+| `src/app/hooks/useLeaveOnMemberChange.test.tsx`                                                                                                                                                                                         | 그 자리에 둔 채 쓰던 중 다른 회원으로 로그인하면 등록을 비우고 `/post`(공개·보호 화면 모두), 보호 화면이면 쓰는 중이 아니어도 `/post`. 같은 회원·비로그인에서 처음 로그인·공개 화면에서 쓰는 중이 아닐 때·평소 로그아웃 뒤 비로그인으로 새로 쓴 글은 그대로                                                                                |
+| `src/widgets/layout/navbar/hooks/useDelayedLogout.test.tsx`                                                                                                                                                                             | 쓰지 않을 때는 묻지 않음, 쓰는 중이면 확인창 → "취소"면 아무것도 안 함, 확인하면 등록을 비우고 로그아웃(공개 화면은 직접 `/post`, 보호 화면은 로그아웃이 보냄)                                                                                                                                                                             |
+| `src/shared/hooks/useUnsavedChangesGuard.test.tsx`의 "로그인이 풀린 상태" `describe`                                                                                                                                                    | 로그아웃 상태여도 `signedOutInPlace` 동안에는 이탈을 막음                                                                                                                                                                                                                                                                                  |
+| `src/entities/auth/hooks/useAuthEpochSync.test.tsx`                                                                                                                                                                                     | 쓰는 중에 다른 탭이 로그아웃하면 이동 없이 로그인 창, 다른 탭의 로그인을 받아들이려다 다른 계정이라 거절되면 공개 화면에서도 쓰던 글을 버리고 `/post`                                                                                                                                                                                      |
+| `useCreatePost`·`useUpdatePost`·`useCreateComment`·`useUpdateComment`의 테스트                                                                                                                                                          | 로그인이 풀린 채 누르면 요청 없이 그 이유의 로그인 창(댓글 등록은 기존 가드 테스트), 로그아웃된 동안 폼 안 안내가 보이고 다시 로그인하면 사라짐, 보내는 사이 만료되면 입력을 남김, 글 수정은 다시 불러와도 고치던 값을 덮지 않고 다른 글로 바뀌면 덮음                                                                                     |
+| `src/entities/auth/hooks/useSignedOutNotice.test.ts`                                                                                                                                                                                    | 로그인이 풀린 채 남아 있고 쓴 내용이 있으면 안내(만료·다른 탭 로그아웃 모두), 쓴 내용이 없거나 다시 로그인했거나 평소 로그아웃이면 없음                                                                                                                                                                                                    |
+| `src/widgets/layout/login-dialog/ui/LoginDialog.test.tsx`                                                                                                                                                                               | 이유(`loginDialogReason`)에 따른 제목·설명                                                                                                                                                                                                                                                                                                 |
+| `e2e/session-expired.spec.ts`의 "로그인 만료"(3개)                                                                                                                                                                                      | `TOKEN_EXPIRED` + refresh 401 — 공개 화면에서 보기만 하던 중 토스트 → [로그인]으로 다시 로그인, 공개 화면 댓글 저장 중 로그인 창 → 되돌린 입력으로 다시 등록, 보호 화면(`/post/submit`) 등록 중 로그인 창 → 입력한 그대로 등록                                                                                                             |
+| `e2e/auth-tab-sync.spec.ts`의 "쓰는 중에 다른 탭에서 로그아웃"(7개)                                                                                                                                                                     | 글 등록·댓글에서 그 자리에 로그인 창 → 같은 계정이면 이어서 등록, 로그아웃된 동안 폼 안 안내가 보이고 로그인하면 사라짐, 창을 닫으면 이탈 확인창(글 등록) 또는 그 자리에 남고 다른 메뉴로 갈 때 이탈 확인창(댓글), 창을 닫고 등록을 누르면 보내지 않고 같은 창이 다시 뜨고 로그인한 뒤 등록, 다른 계정이면 묻지 않고 `/post`(글 등록·댓글) |
+| `src/entities/auth/hooks/useAuthGuard.test.tsx`                                                                                                                                                                                         | 로그인이 풀린 채 쓰던 화면에 남아 있으면 action 없이 그 이유의 로그인 창, `resumeAfterLogin`이면 창을 연 뒤에도 재개 액션을 싣는다                                                                                                                                                                                                         |
+| `e2e/logout.spec.ts`의 "쓰는 중에 로그아웃"(2개)                                                                                                                                                                                        | 댓글을 쓰는 중이면 먼저 묻고 고른 대로 처리, 글 등록 화면에서는 이탈 확인 없이 `/post`                                                                                                                                                                                                                                                     |
 
 **앱을 열 때 만료 안내(§8-C)**는 아래가 고정합니다(2026-10-29).
 
@@ -1519,9 +1519,9 @@ Case 9의 줄 선 mutation 쪽(같은 탭 계정 전환 뒤 차례가 온 mutati
 | 같은 파일의 "로그인하면 에러 캐시를 리셋한 뒤에 반영 횟수를 올린다…"                                             | 이 탭 로그인 성공 때 에러 캐시를 리셋한 **뒤에** 반영 횟수를 올림                                                                                                                                                                    |
 | `e2e/post-detail-not-found.spec.ts`의 "비로그인으로는 볼 수 없는 글의 안내가 떠 있을 때 그 자리에서 로그인하면…" | 404 안내가 풀리고 토큰을 실은 요청이 한 번 더 나가 글이 보임, `noindex` 메타가 내려감                                                                                                                                                |
 
-게이트 D는 두 호출부의 테스트 커버리지가 다릅니다. `useCreateComment.test.tsx:193,216`가
+게이트 D는 두 호출부의 테스트 커버리지가 다릅니다. `useCreateComment.test.tsx`의 "이메일 미인증 계정이면…"이
 `emailVerified: false` 케이스(안내 토스트, `createComment` 미호출)를 검증하지만,
-`useCreatePost.test.tsx`(#308부터 존재)에는 이 케이스가 없어 같은 게이팅 로직(`useCreatePost.ts`의 `onSubmit`)은
+`useCreatePost.test.tsx`(#308부터 존재)에는 이 케이스가 없어 같은 게이팅 로직(`useCreatePost.ts`의 `submitPost`)은
 테스트되지 않습니다 — §11 항목 5 참고.
 
 ---
@@ -1825,10 +1825,10 @@ sequenceDiagram
    도중 도착, 성공 경로), Case 1-3(refresh가 끝난 뒤 늦게 도착), Case 2-1(refresh 실패
    경로)이 각각 고정합니다(§9 표).
 5. **게이트 D(§8-F)의 클라이언트 사전 체크는 `useCreateComment`에만 테스트가 있고
-   `useCreatePost`엔 없습니다.** `useCreateComment.test.tsx:186-232`이 `emailVerified:
+   `useCreatePost`엔 없습니다.** `useCreateComment.test.tsx`의 "이메일 미인증 계정이면…"이 `emailVerified:
 false` 케이스(요청 미전송, 안내 토스트)를 검증하지만, `useCreatePost.test.tsx`(#308부터
-   존재, 등록 성공·실패·URL 칸 에러 3케이스)에는 `emailVerified: false` 케이스가 없어 동일한 게이팅 로직
-   (`useCreatePost.ts`의 `onSubmit`)은 어느 쪽으로도 고정돼 있지 않습니다.
+   존재)에는 `emailVerified: false` 케이스가 없어 동일한 게이팅 로직
+   (`useCreatePost.ts`의 `submitPost`)은 어느 쪽으로도 고정돼 있지 않습니다.
 6. **비밀번호 입력 피드백(§8-G)의 스크린리더 낭독은 실제 스크린리더로 확인하지 않았습니다.**
    jsdom 테스트는 `aria-describedby`·`aria-live`·항목별 "충족/미충족" 문구가 붙는지까지만 봅니다.
    체크리스트 상태가 바뀔 때 낭독이 과한지(Chromium은 `aria-describedby` 대상을 live

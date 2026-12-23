@@ -113,9 +113,10 @@ src/
     │   ├── useUpdatePost.ts
     │   └── useUpdatePost.test.tsx  ← 훅 테스트
     └── ui/
-        ├── UpdatePostForm.tsx      ← 이 파일엔 테스트가 없다(아래 "무엇에
-        └── ...                      테스트를 쓰는가" 참고) — 위치 규칙만 보여주는
-                                      예시일 뿐, 모든 파일에 짝이 있다는 뜻이 아니다
+        ├── UpdatePostForm.tsx
+        └── UpdatePostForm.test.tsx ← 컴포넌트 테스트. 위치 규칙만 보여주는 예시일 뿐,
+                                      모든 파일에 짝이 있다는 뜻이 아니다(아래 "무엇에
+                                      테스트를 쓰는가" 참고)
 ```
 
 (2026-09-08 정정: 이전엔 `useCreatePost.test.tsx`·`CreatePostForm.test.tsx`를 예시로
@@ -187,7 +188,7 @@ GitHub 문서는 이 모드에서 _"기준 브랜치와 호환되지 않는 변�
 저장소에서 쓸 수 있다"_ (번역, [Managing a merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue))
 — 개인 소유인 두 레포는 쓸 수 없다. 그래서 병합된 main으로 배포 전에 테스트를 다시 돌린다.
 
-- **BE는 2026-10-31부터 통합 테스트까지 다시 돈다.** 최근 병합 30개 중 2개(BE #117, #119)가 뒤처진 결과로 병합돼 통합
+- **BE는 2026-10-31부터 통합 테스트까지 다시 돈다.** 2026-12-21부터는 PR에서 통과한 코드와 다를 때만 돈다. 최근 병합 30개 중 2개(BE #117, #119)가 뒤처진 결과로 병합돼 통합
   테스트 없이 배포됐다. 늘어난 시간은 PR CI 실측 24.7~40.8초다.
 - **FE는 정적 검사·단위만 다시 돈다.** 2026-12-20부터는 PR에서 통과한 코드와 다를 때만 돈다. 최근 병합 30개 중 4개가 뒤처진 결과로 병합됐지만, e2e(PR CI 실측 3분 27초)를
   더하면 배포(최근 성공 6회 2분 58초~4분 13초)가 거의 두 배가 된다. 뒤처진 병합에서 e2e로 잡을 수 있었던 회귀가 운영에
@@ -206,16 +207,15 @@ GitHub 문서는 이 모드에서 _"기준 브랜치와 호환되지 않는 변�
 vs 컴포넌트 등 코드 성질로는 그 21%의 경계선이 설명되지 않았다(가장 크고 복잡한
 컴포넌트 다수가 테스트 없음, 반대로 40~60줄 얇은 파일에 테스트가 있는 경우가 많음).
 
-**실제로 작동하는 기준은 두 가지다.** 하나는 사후적(`.claude/CLAUDE.md`의 "버그 수정
-→ 재현 테스트를 작성한다"), 하나는 사전적(고위험 공백 선별)이다. 테스트가 있는
+**실제로 작동하는 기준은 두 가지다.** 하나는 사후적(공통 지침 "테스트"의
+"버그 수정은 실패하는 테스트를 먼저 쓴다"), 하나는 사전적(고위험 공백 선별)이다. 테스트가 있는
 파일은 대부분 다음 중 하나다:
 
 1. 실제 버그 리포트를 받은 파일(회귀 방지) — 예: `useUpdatePost.test.tsx`는
    "링크 수정 화면 진입 시 관심 분야가 초기화되는" 버그를 고치며 추가됐다.
 2. React Query 캐시 무효화·낙관적 업데이트가 얽힌 `*.queries.ts` — 조용히 깨지기
-   쉬운 영역이라 entities의 `*.queries.ts` 7개 중 6개(`post`·`comment`·`bookmark-folder`·
-   `interaction`·`auth`·`account`)가 테스트를 갖고 있다(무효화·낙관적 업데이트 없이 옵션
-   조회 쿼리 하나뿐인 `category`만 없다).
+   쉬운 영역이라 entities의 `*.queries.ts`는 모두 테스트를 갖고 있다(무효화·낙관적
+   업데이트 없이 옵션 조회 쿼리 하나뿐인 `category`만 없다).
 3. Zod 스키마 — BE 응답 계약이 깨지면 파싱 단계에서 조용히 실패하기 쉽다.
 4. **호출부가 실제로 있고, 틀릴 수 있는 분기가 있는 코드** — 버그가 나기 전에
    붙이는 사전적 기준. "순수 함수라서" 또는 "인증 코드라서" 자체는 판별 기준이
@@ -377,12 +377,13 @@ describe('createPostSchema', () => {
 ```typescript
 // src/features/post/create/hooks/useCreatePost.test.tsx (실제 파일을 줄인 예시)
 import { renderHook, act } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { createTestQueryClient } from '@/test/utils';
 import { useCreatePost } from '@/features/post/create/hooks/useCreatePost';
+import { useAuthStore } from '@/shared/store/auth.store';
 
 // ── Wrapper 팩토리 ──────────────────────────────────────
 function createWrapper() {
@@ -406,6 +407,11 @@ vi.mock('react-router-dom', async () => {
 
 // ── 테스트 ──────────────────────────────────────────────
 describe('useCreatePost', () => {
+  beforeEach(() => {
+    // 제출은 로그인 상태에서만 보낸다(useAuthGuard) - 셋업이 테스트마다 로그인 상태를 지운다
+    useAuthStore.getState().setAuth('test-access-token');
+  });
+
   it('초기 상태에서 isCreating이 false다', () => {
     const { result } = renderHook(() => useCreatePost(), {
       wrapper: createWrapper(),
@@ -535,14 +541,13 @@ screen.getByTestId('submit-button');
 ### 기본 핸들러 추가
 
 새로운 API 엔드포인트가 생기면 `src/mocks/handlers/`에 핸들러를 추가합니다. 아래는 아직
-없는 새 도메인(`notification`)을 추가하는 가정의 예시입니다 — 실존하는 핸들러는
-[`src/mocks/handlers/`](../src/mocks/handlers/)의 `auth`·`account`·`post`·`comment`·
-`bookmark-folder`·`upload` 6종을 참고하세요.
+없는 새 도메인(`invitation`)을 추가하는 가정의 예시입니다 — 실존하는 핸들러는
+[`src/mocks/handlers/`](../src/mocks/handlers/)를 참고하세요.
 
 기본 핸들러는 스펙 타입 `http`([`src/mocks/http.ts`](../src/mocks/http.ts))와 봉투 헬퍼
 [`MockEnvelopeUtil`](../src/mocks/mock-envelope.util.ts)로만 만듭니다(2026-10-30부터).
 
-- **경로**: 스펙 경로 템플릿(`'/notification/{id}/read'`)을 그대로 씁니다. 스펙에 없는 경로·메서드,
+- **경로**: 스펙 경로 템플릿(`'/invitation/{id}/accept'`)을 그대로 씁니다. 스펙에 없는 경로·메서드,
   스펙과 다른 경로 변수 이름은 `pnpm type-check`에서 실패합니다. 그래서 핸들러를 추가하기 전에 BE 스펙을
   먼저 받아 타입을 생성해 둬야 합니다(`pnpm codegen:fetch` → `pnpm codegen`, `docs/OPENAPI-CODEGEN.md` §5-1).
   `API_BASE_URL`(Vitest에서는 `/api`)은 `http.ts`가 한 번만 붙이므로 핸들러마다 붙이지 않습니다.
@@ -557,17 +562,17 @@ screen.getByTestId('submit-button');
 <!-- check-docs-ignore: 새로 만들 파일의 예시 경로, 아직 존재하지 않음 -->
 
 ```typescript
-// src/mocks/handlers/notification.handlers.ts
+// src/mocks/handlers/invitation.handlers.ts
 import { http } from '@/mocks/http';
 import { MockEnvelopeUtil } from '@/mocks/mock-envelope.util';
-import { mockNotificationList } from '@/mocks/fixtures/notification.fixtures';
+import { mockInvitationList } from '@/mocks/fixtures/invitation.fixtures';
 
-export const notificationHandlers = [
-  http.get('/notification', () => {
-    return MockEnvelopeUtil.json(mockNotificationList);
+export const invitationHandlers = [
+  http.get('/invitation', () => {
+    return MockEnvelopeUtil.json(mockInvitationList);
   }),
 
-  http.patch('/notification/{id}/read', () => {
+  http.patch('/invitation/{id}/accept', () => {
     return MockEnvelopeUtil.unit();
   }),
 ];
@@ -576,7 +581,7 @@ export const notificationHandlers = [
 그리고 `src/mocks/server.ts`에 등록합니다.
 
 ```typescript
-import { notificationHandlers } from '@/mocks/handlers/notification.handlers'; // 추가
+import { invitationHandlers } from '@/mocks/handlers/invitation.handlers'; // 추가
 
 export const server = setupServer(
   ...authHandlers,
@@ -584,8 +589,9 @@ export const server = setupServer(
   ...postHandlers,
   ...commentHandlers,
   ...bookmarkFolderHandlers,
+  ...notificationHandlers,
   ...uploadHandlers,
-  ...notificationHandlers // 추가
+  ...invitationHandlers // 추가
 );
 ```
 
@@ -653,20 +659,20 @@ server.use(
 ## 픽스처 추가
 
 새로운 도메인의 목 데이터는 `src/mocks/fixtures/`에 추가합니다. 위와 같은 가정의
-`notification` 도메인이라면:
+`invitation` 도메인이라면:
 
 <!-- check-docs-ignore: 새로 만들 파일의 예시 경로, 아직 존재하지 않음 -->
 
 ```typescript
-// src/mocks/fixtures/notification.fixtures.ts
+// src/mocks/fixtures/invitation.fixtures.ts
 // 응답 타입은 post.dto.ts·account.dto.ts와 같은 패턴으로 BE 스펙(openapi.gen.ts)에서
 // 생성된 dto 타입을 쓴다 — 로컬 Zod 스키마가 아니다.
-import type { Notification } from '@/entities/notification/model/notification.dto';
+import type { Invitation } from '@/entities/invitation/model/invitation.dto';
 
-export const mockNotification: Notification = {
-  id: 'notification-uuid-1',
-  message: '댓글이 달렸어요.',
-  isRead: false,
+export const mockInvitation: Invitation = {
+  id: 'invitation-uuid-1',
+  message: '초대를 받았어요.',
+  isAccepted: false,
   // 날짜 필드는 Date 객체가 아니라 실제 HTTP 응답과 같은 ISO 문자열로 시딩한다
   // (post.fixtures.ts의 createdAt 참고) — Date 객체로 시딩하면 실제 응답과 타입이
   // 달라져 React Query structural sharing이 깨질 수 있다("자주 발생하는 문제" 12번 참고).
@@ -715,10 +721,10 @@ push되면 `deploy.yml`이 같은 검증을 다시 거친 뒤 빌드·배포합�
 `ci.yml`의 `check` job은 vitest 밖의 회귀 테스트도 `node --test`로 함께 돌립니다(PR CI에서만, `deploy.yml`·pre-push에는
 없음). 이 파일들을 고쳤으면 로컬에서도 같은 명령으로 돌립니다.
 
-| 스텝                    | 명령                                    | 대상                                                                                                                   |
-| ----------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| "Claude 훅 회귀 테스트" | `node --test .claude/hooks/*.test.mjs`  | 모든 세션에 등록된 가드·감시 훅(`.claude/hooks/`)                                                                      |
-| "git 훅 회귀 테스트"    | `node --test .husky/scripts/*.test.mjs` | 경로 지정 커밋(`git commit -- <경로>`) 뒤 인덱스가 lint-staged 이전 내용으로 남지 않는지(`docs/CI-CHECK-GATE.md` §9.8) |
+| 스텝                    | 명령                                    | 대상                                                                                                                                     |
+| ----------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| "Claude 훅 회귀 테스트" | `node --test .claude/hooks/*.test.mjs`  | 모든 세션에 등록된 파일명 검사 훅(`filename-case-check.mjs`), 뮤테이션 자동 보강 루프의 판정 함수, 계획 대조 평가 사례(`.claude/hooks/`) |
+| "git 훅 회귀 테스트"    | `node --test .husky/scripts/*.test.mjs` | 경로 지정 커밋(`git commit -- <경로>`) 뒤 인덱스가 lint-staged 이전 내용으로 남지 않는지(`docs/CI-CHECK-GATE.md` §9.8)                   |
 
 ```
 Install dependencies → Type check/lint/format(check) → Run tests → Build → Deploy to S3
@@ -732,11 +738,11 @@ Install dependencies → Type check/lint/format(check) → Run tests → Build �
 린트(커밋 시 lint-staged, CI의 `pnpm check`)와 CI 실행 단계에서 둘 다 막는다(근거:
 `docs/plans/2026-10-13-test-skip-only-lint.md`).
 
-| 대상                                 | 막는 것                                                                 | 위치                                                                                |
-| ------------------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| vitest(`src/**/*.{test,spec}.ts(x)`) | `.only`, `.skip`, `x` 접두사(`xit` 등)                                  | `eslint.config.js`의 `vitest/no-focused-tests`·`vitest/no-disabled-tests`           |
-| Playwright(`e2e/**/*.ts`)            | `.only`, `.skip`(본문 안 조건부 `test.skip(조건, 이유)` 포함), `.fixme` | `eslint.config.js`의 `playwright/no-focused-test`·`playwright/no-skipped-test`      |
-| CI 실행 단계                         | `.only`가 남은 채 실행                                                  | vitest `allowOnly`(기본값 `!process.env.CI`), `playwright.config.ts`의 `forbidOnly` |
+| 대상                                                       | 막는 것                                                                 | 위치                                                                                |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| vitest(`src`·`packages/ui/src`의 `**/*.{test,spec}.ts(x)`) | `.only`, `.skip`, `x` 접두사(`xit` 등)                                  | `eslint.config.js`의 `vitest/no-focused-tests`·`vitest/no-disabled-tests`           |
+| Playwright(`e2e/**/*.ts`)                                  | `.only`, `.skip`(본문 안 조건부 `test.skip(조건, 이유)` 포함), `.fixme` | `eslint.config.js`의 `playwright/no-focused-test`·`playwright/no-skipped-test`      |
+| CI 실행 단계                                               | `.only`가 남은 채 실행                                                  | vitest `allowOnly`(기본값 `!process.env.CI`), `playwright.config.ts`의 `forbidOnly` |
 
 - `.only`는 자동으로 지우지 않는다(`fixable: false`). lint-staged가 `eslint --fix`를 돌리므로, 자동 수정이 켜져 있으면
   커밋할 때 말없이 사라진다.
@@ -794,7 +800,7 @@ All files |   72.5  |   68.3   |   75.0  |   72.1  |
   (`stryker.config.json`의 `thresholds.break: null`), Stryker 실행이 실패하거나 15분을 넘겨도 job은 통과한다
   (보고에 "보고서가 없다"고 적힌다). 필수 체크가 아니라서, 대상 고르기·설치처럼 다른 스텝이 실패해 job이 빨개져도
   머지는 막히지 않는다.
-- 대상은 이 PR이 바꾼 `src/**/*.ts` 로직 파일(테스트·스토리·`src/mocks/`·`src/test/`·생성 타입 제외)과, 테스트
+- 대상은 이 PR이 바꾼 `src/**/*.ts`·`packages/ui/src/**/*.ts` 로직 파일(테스트·스토리·목·테스트 도우미·생성 파일 제외)과, 테스트
   파일만 바뀌었으면 같은 폴더의 짝 원본(`x.test.ts(x)` → `x.ts`)이다. 테스트만 바꾼 PR(단언 삭제 등)도 점수 변화가
   보이게 하려는 것이다. 컴포넌트(`.tsx`)는 넣지 않는다 — 로직은 `hooks/`에 둔다는 규칙(`docs/FE-ARCHITECTURE.md` §6)과
   맞추고, className·문구 뮤턴트 잡음을 피한다.
@@ -831,10 +837,10 @@ pnpm test:mutation --mutate src/entities/interaction/api/interaction.queries.ts
 
 ### 설정과 한계
 
-- 설정: `stryker.config.json`, unit 전용 vitest 설정 `vitest.stryker.config.ts`. unit 프로젝트 설정은
+- 설정: `stryker.config.json`, 뮤테이션 전용 vitest 설정 `vitest.stryker.config.ts`(unit과 공용 UI 패키지 프로젝트). unit 프로젝트 설정은
   `vitest.unit.ts` 한 곳에 두고 `vitest.config.ts`와 같이 쓴다(복사해 두면 한쪽만 바뀌어 어긋난다).
 - Stryker vitest 러너는 브라우저 모드를 지원하지 않는다([공식 문서 Limitations](https://stryker-mutator.io/docs/stryker-js/vitest-runner/)).
-  그래서 Storybook 프로젝트 테스트는 쓰지 않고 unit 테스트만으로 잰다.
+  그래서 Storybook 프로젝트 테스트는 쓰지 않고 앱과 공용 UI 패키지의 unit 테스트만으로 잰다.
 - `ignoreStatic`: 모듈을 불러올 때 한 번만 실행되는 코드(상수 초기화 등)의 뮤턴트는 건너뛴다. 그런 뮤턴트는
   매번 모듈을 다시 불러와야 해서 시간이 많이 든다.
 - pnpm에서는 `plugins`를 명시해야 플러그인을 찾는다([공식 troubleshooting](https://stryker-mutator.io/docs/stryker-js/troubleshooting/)).
@@ -981,14 +987,14 @@ PR CI의 피해 상한은 PR 댓글·제목·본문 수정이다(`check`·`mutat
 
 ### 스택 개요
 
-| 항목          | 내용                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 러너          | [@playwright/test](https://playwright.dev/) `1.64.0`(정확한 버전으로 고정. `playwright` 라이브러리는 `package.json`상 `^1.64.0`이지만 lock 파일에서 같은 1.64.0으로 맞춰짐 — 브라우저 바이너리 불일치 방지). **1.61.0 미만으로 내리지 않는다** — CI의 `ubuntu-latest`가 2026-10-19~11-19에 Ubuntu 26.04로 넘어가는데([runner-images#14748](https://github.com/actions/runner-images/issues/14748)), Ubuntu 26.04 지원은 [1.61.0](https://github.com/microsoft/playwright/releases/tag/v1.61.0)부터라 그 미만은 `playwright install --with-deps`가 실패한다([playwright#40117](https://github.com/microsoft/playwright/issues/40117)). 버전을 올린 뒤 로컬에서는 `pnpm exec playwright install chromium`을 한 번 실행한다 |
-| 브라우저      | `chromium`(Desktop Chrome) + `mobile-chrome`(Pixel 5, `*.mobile.spec.ts`만) 2개 project(`playwright.config.ts`) — Firefox/WebKit은 필요해지면 추가                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| 네트워크 모킹 | Playwright 내장 `page.route()` 직접 사용(`@msw/playwright` 아님 — pre-1.0 정체로 배제)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| dev server    | `vite --mode test`(`.env.test` 재사용 — mkcert HTTPS를 자연히 피해 HTTP로 뜬다)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| 포트          | `E2E_SERVER_PORT_RANGE_START`~`END`(`dev-server.config.ts`, 31120~31139) 대역에서 `scripts/pick-e2e-port.js`가 실행 전 한 번만 빈 포트를 골라 `E2E_SERVER_PORT` 환경변수로 넘김(`package.json`의 `test:e2e`) — `pnpm dev`의 `DEV_SERVER_PORT`(31119)와 분리                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| 설정 파일     | `playwright.config.ts`, `tsconfig.e2e.json`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 항목          | 내용                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 러너          | [@playwright/test](https://playwright.dev/) (`package.json`에 정확한 버전으로 고정. `playwright` 라이브러리는 `^` 범위지만 lock 파일에서 같은 버전으로 맞춰짐 — 브라우저 바이너리 불일치 방지). **1.61.0 미만으로 내리지 않는다** — CI의 `ubuntu-latest`가 2026-10-19~11-19에 Ubuntu 26.04로 넘어가는데([runner-images#14748](https://github.com/actions/runner-images/issues/14748)), Ubuntu 26.04 지원은 [1.61.0](https://github.com/microsoft/playwright/releases/tag/v1.61.0)부터라 그 미만은 `playwright install --with-deps`가 실패한다([playwright#40117](https://github.com/microsoft/playwright/issues/40117)). 버전을 올린 뒤 로컬에서는 `pnpm exec playwright install chromium`을 한 번 실행한다 |
+| 브라우저      | `chromium`(Desktop Chrome) + `mobile-chrome`(Pixel 5, `*.mobile.spec.ts`만) 2개 project(`playwright.config.ts`) — Firefox/WebKit은 필요해지면 추가                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 네트워크 모킹 | Playwright 내장 `page.route()` 직접 사용(`@msw/playwright` 아님 — pre-1.0 정체로 배제)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| dev server    | `vite --mode test`(`.env.test` 재사용 — mkcert HTTPS를 자연히 피해 HTTP로 뜬다)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 포트          | `E2E_SERVER_PORT_RANGE_START`~`END`(`dev-server.config.ts`, 31120~31139) 대역에서 `scripts/pick-e2e-port.js`가 실행 전 한 번만 빈 포트를 골라 `E2E_SERVER_PORT` 환경변수로 넘김(`package.json`의 `test:e2e`) — `pnpm dev`의 `DEV_SERVER_PORT`(31119)와 분리                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 설정 파일     | `playwright.config.ts`, `tsconfig.e2e.json`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 **e2e가 `pnpm dev`와 다른 포트를 쓰는 이유** — 다른 워크트리가 `pnpm dev`(`--mode localhost`, mkcert HTTPS)를 `DEV_SERVER_PORT`에 띄운 상태에서 e2e가 같은 포트에 HTTP로 접속을 시도하면 응답을 못 받고 60초 타임아웃난다(2026-09-24 실측). e2e는 `page.route()`로 API를 완전히 모킹해 실제 BE·DB를 전혀 쓰지 않아 "워크트리 간 동시 `pnpm dev` 금지" 규칙(실제 BE/원격 DB 공유가 이유, `.claude/CLAUDE.md`)의 대상이 아닌데도 포트를 공유해 병목이 생긴 것이었다 — 전용 대역으로 분리해 이 충돌 자체를 없앴다.
 
@@ -1010,8 +1016,8 @@ Playwright는 `fullyParallel` 워커마다 config 파일을 각자 다시 평가
 패키지를 import하는 스펙이 실패한다. `pnpm test:e2e`를 쓴다([원칙 문서 §1.5](./DESIGN-SYSTEM-PRINCIPLES.md#원본과-포장본)).
 
 **빈 포트를 루프백 주소마다 따로 보는 이유** — 2026-11-04까지 `pick-e2e-port.js`는 호스트 없이(모든 주소에) 묶어
-보고 성공하면 "비었다"고 판정했다. 그런데 e2e vite는 host를 주지 않아 `localhost`에만 묶인다(vite 6.4.1
-`resolveHostname`이 host가 없으면 `"localhost"`를 쓴다, `node_modules/vite/dist/node/chunks/dep-D4NMHUTW.js:7067`. macOS
+보고 성공하면 "비었다"고 판정했다. 그런데 e2e vite는 host를 주지 않아 `localhost`에만 묶인다(vite 6.4.6
+`resolveHostname`이 host가 없으면 `"localhost"`를 쓴다. macOS
 Node 24에서 `localhost`는 `::1`). 특정 주소에 묶인 포트에도 모든 주소로는 또 묶이므로, 다른 세션이 31120에서 e2e를
 돌리는 중이어도 31120을 골랐고 `reuseExistingServer`가 그 서버를 재사용했다 — 위 "대역인 이유"가 막으려던 실패가 로컬에서는
 그대로 일어나고 있었다. 직접 재현(2026-11-04, Node 24.22.1·macOS): 다른 서버가 `localhost`·`127.0.0.1`·`::1`에 묶여 있으면
@@ -1039,7 +1045,7 @@ e2e/
     wrap-response.ts        # ApiResponse<T> 래핑 헬퍼
     <domain>.mock.ts        # 도메인별 page.route 등록 함수
   <flow>.spec.ts            # 테스트 파일
-  <flow>.cases.ts           # 데스크톱·모바일 스펙이 함께 부르는 사례 표와 공통 검사(back-closable-overlay·page-a11y)
+  <flow>.cases.ts           # 데스크톱·모바일 스펙이 함께 부르는 사례 표와 공통 검사(예: back-closable-overlay·page-a11y)
 playwright.config.ts
 tsconfig.e2e.json
 ```
@@ -1073,7 +1079,8 @@ _"they run in the order opposite to their registration"_). 캐치올을 가장 �
 `beforeEach`가 캐치올 다음에 직접 등록한다(등록 순서를 스펙이 명시적으로 통제).
 
 안 덮인 요청은 캐치올이 abort시켜 테스트가 그 자리에서 실패한다 — 모킹 누락을 조용히
-통과시키지 않기 위한 의도적 설계다(dev 프록시 target은 `VITE_API_BASE_URL`이다 — e2e의
+통과시키지 않기 위한 의도적 설계다. 로그인한 화면이 늘 부르는 `GET /notifications/summary`만
+`catch-all.ts`가 빈 응답을 기본으로 준다(dev 프록시 target은 `VITE_API_BASE_URL`이다 — e2e의
 `--mode test`에서는 `.env.test` 값이 로컬 `.env`의 운영 API 주소를 덮어써 2차로 막지만,
 안 덮인 요청이 어딘가로 조용히 흘러가는 것보다 그 자리에서 실패하는 편이 훨씬 안전하다).
 
@@ -1103,7 +1110,7 @@ _"they run in the order opposite to their registration"_). 캐치올을 가장 �
 | `e2e/logout.spec.ts`                              | 로그아웃 — 비보호 페이지(제자리)/보호 페이지(`/post`로 이동) 두 분기. 쓰는 중이면(2026-10-28) 먼저 확인창 — 댓글을 쓰는 중이면 "취소"는 그대로 두고 "로그아웃"은 쓰던 댓글을 버리고 피드로, 글 등록 화면(보호 화면)에서는 이탈 확인 없이 `/post`로                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `e2e/like.spec.ts`                                | 좋아요 — 상세↔목록 캐시 전파(재조회 불필요), 실패 시 양쪽 롤백                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `e2e/comment.spec.ts`                             | 댓글 작성 → 댓글 수 반영(invalidate로 재조회 필수 — 좋아요와 대조되는 지점), 응답이 끊기면 같은 키로 1번 더 보내 댓글이 하나만 남음                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `e2e/guest-guard.spec.ts`                         | 비로그인 인증 가드 — 좋아요/북마크/댓글 시도 시 요청 없이 로그인 모달만 뜸. 북마크만 로그인 성공 후 폴더 선택 모달이 겹치지 않고 자동으로 이어서 열림(`resumeAfterLogin`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `e2e/guest-guard.spec.ts`                         | 비로그인 인증 가드 — 좋아요/북마크/댓글 시도 시 요청 없이 로그인 모달만 뜸. 북마크와 범위 칩만 로그인 성공 후 자동으로 이어짐(`resumeAfterLogin`) — 북마크는 폴더 선택 모달이 겹치지 않고 열리고, 범위 칩은 켜진 채 조회함                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `e2e/protected-nav.spec.ts`                       | 보호 라우트 네비게이션 — 사이드바 클릭 시 이동 차단 + 로그인 모달 → 로그인 후 원래 목적지 착지, 뒤로가기 1회로 모달 재등장 없음                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `e2e/account-update.spec.ts`                      | 프로필 수정(계정 설정 화면 섹션) 실패 경로 — 저장 중 입력칸·버튼 비활성화 → 409로 롤백 후에도 입력값 유지, 같은 화면에서 값을 고쳐 재시도하면 성공. 두 번 다 응답이 없으면 확인 못함 안내 + 계정 재조회 + 입력값 유지 + 저장 버튼이 다시 눌림                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `e2e/post-delete.spec.ts`                         | 게시글 삭제 — 상세 ⋮ → confirm → `/post` 리다이렉트, 재조회 없이(낙관적 patch만으로) 목록에서 카드 소멸 + 성공 토스트, 이미 없는 글(404)은 정보 토스트, 응답이 끊기면 1회 다시 보내 이미 삭제 안내, 두 번 다 끊기면 카드 복원 + 확인 못함 안내, 지운 글에 단 댓글이 다시 연 내 댓글에 없음                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -1181,8 +1188,8 @@ _"they run in the order opposite to their registration"_). 캐치올을 가장 �
 | `e2e/reduced-motion.spec.ts`                      | `prefers-reduced-motion` 켬/끔 각각에서 다이얼로그 등장 확대(`zoom-in-95`), 게시글 카드 hover 들림의 트랜지션 대상, 맨 위로 버튼 등장 트랜지션, 스피너 한 바퀴 시간을 확인                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `e2e/scroll-to-top-detail.spec.ts`                | 데스크톱 글 상세에서 300px 넘게 내리면 우하단 맨 위로 버튼이 나타나고, 누르면 scrollY 0으로 돌아가는지(상세의 우하단 플로팅은 이 버튼 하나, `docs/COMMENT.md` "맨 위로 버튼")                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `e2e/scroll-to-top-detail.mobile.spec.ts`         | 모바일 글 상세에서는 300px 넘게 내려도 맨 위로 버튼이 없는지(하단 댓글 바가 있어 두지 않음, jsdom은 `max-md:hidden`을 적용하지 못해 브라우저 전용)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `e2e/bookmark-folder-name.spec.ts`                | 북마크 폴더 이름 — 긴 이름이 사이드바와 폴더 제목에서 잘리지 않고 줄바꿈으로 다 보임, 평소에는 입력칸 설명이 없고 길이 상한을 넘기면 입력 아래에 이유를 보여 주며 생성·저장을 막음(사이드바 새 폴더·이름 바꾸기, 폴더 화면 제목). 만드는 응답이 끊긴 뒤 다시 보낸 요청이 이름 중복이면 첫 요청이 만든 폴더로 받아들임                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `e2e/bookmark-folder-name.mobile.spec.ts`         | 위 줄바꿈 표시의 모바일 버전 — 360px 폰의 폴더 카드와 폴더 제목에서 긴 이름이 잘리지 않음                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `e2e/bookmark-folder-name.spec.ts`                | 북마크 폴더 이름 — 두 줄까지의 긴 이름은 사이드바와 폴더 제목에서 줄바꿈으로 다 보이고, 3줄이 되는 이름은 사이드바에서 2줄로 잘리고 폴더 제목에서는 다 보임, 평소에는 입력칸 설명이 없고 길이 상한을 넘기면 입력 아래에 이유를 보여 주며 생성·저장을 막음(사이드바 새 폴더·이름 바꾸기, 폴더 화면 제목). 만드는 응답이 끊긴 뒤 다시 보낸 요청이 이름 중복이면 첫 요청이 만든 폴더로 받아들임                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `e2e/bookmark-folder-name.mobile.spec.ts`         | 위 줄바꿈 표시의 모바일 버전 — 360px 폰의 폴더 카드와 폴더 제목에서 두 줄까지의 긴 이름은 잘리지 않고, 3줄이 되는 이름은 카드에서 2줄로 잘림. 이름 줄 수와 상관없이 카드 높이가 같음                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `e2e/outcome-unknown.mobile.spec.ts`              | 응답을 못 받은 쓰기 요청의 터치 기기 경로(`docs/FE-ARCHITECTURE.md` §28) — 글 수정은 1회 다시 보내 실패 안내 없이 목록 복귀, 글 등록은 같은 키로 1회 다시 보내 피드 복귀, 댓글 시트의 등록은 같은 키로 1회 다시 보내 댓글이 하나만 남음, 폴더 카드로 만든 폴더는 다시 보낸 요청이 이름 중복이면 첫 요청이 만든 폴더로 받아들임, 프로필은 두 번 다 응답이 없으면 확인 못함 안내 + 계정 재조회 + 입력값 유지 + 저장 버튼이 다시 눌림, 재설정 메일은 1번 더 보내고 그래도 없으면 메일함 확인 안내                                                                                                                                                                                                                                                                                                                                                        |
 | `e2e/bookmark-folder-title-rename.spec.ts`        | 폴더 화면 제목 옆 연필로 이름 바꾸기(데스크톱) — 지금 이름이 든 입력이 열리고 Enter로 저장하면 제목과 사이드바가 함께 바뀜, 입력은 제목과 같은 글자 크기, Escape는 저장 없이 원래 제목으로, 상한을 넘기면 입력 아래 이유를 보여 주고 닫지 않음, 전체·미분류 제목에는 연필 없음                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `e2e/bookmark-folder-title-rename.mobile.spec.ts` | 위 흐름의 모바일 버전 — 연필로 연 입력에 제목에서 두 줄로 보이는 긴 이름이 잘리지 않고 다 보이고, Enter로 저장하면 제목이 바뀜                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -1202,7 +1209,7 @@ _"they run in the order opposite to their registration"_). 캐치올을 가장 �
 | `e2e/pending-display-guest.spec.ts`               | 위와 같은 검사의 로그인 화면                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `e2e/pending-display.mobile.spec.ts`              | 위와 같은 검사의 폰 폴더 이름 창(새 폴더·이름 바꾸기)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `e2e/dev-server-file-access.spec.ts`              | dev 서버 파일 접근 — 화면 없이 응답 코드만 봄. `/.env.test`·`/.env.example` 요청이 403. `vite.config.ts`에 `server.fs.deny`를 적으면 Vite 기본 차단 목록(`.env`·`.env.*`·인증서·`.git`)이 통째로 사라지는 회귀를 잡음(2026-11-12)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `e2e/page-a11y.spec.ts`                           | 모든 화면의 접근성 자동 검사(컴퓨터, 2026-12-16) — 라우트 18개와 눌러야 나오는 상태(켠 필터, 펼친 AI 요약, 메뉴, 고른 "삭제", 마우스를 올린 빨간 글자, 확인창, 로그인 창, 폴더 고르기, 검색창, 답글·수정 칸, 검증 오류, 오류 화면 등)를 열고 밝은 테마와 어두운 테마로 한 번씩 axe를 돌린다. 예외 목록이 없어(펼친 메뉴만 메뉴 안쪽을 잰다) 위반이 하나라도 있으면 실패. 화면 목록은 `e2e/page-a11y.cases.ts`, 자세한 것은 아래 ["화면 접근성 검사"](#화면-접근성-검사)                                                                                                                                                                                                                                                                                                                                                                               |
+| `e2e/page-a11y.spec.ts`                           | 모든 화면의 접근성 자동 검사(컴퓨터, 2026-12-16) — 라우트 18개와 눌러야 나오는 상태(켠 필터, 펼친 AI 요약, 메뉴, 고른 "삭제", 마우스를 올린 빨간 글자, 확인창, 로그인 창, 폴더 고르기, 검색창, 답글·수정 칸, 검증 오류, 오류 화면 등)를 열고 밝은 테마와 어두운 테마로 한 번씩 axe를 돌린다. 예외 목록이 없어(펼친 메뉴와 종 아래 펼침 창만 그 안쪽을 잰다) 위반이 하나라도 있으면 실패. 화면 목록은 `e2e/page-a11y.cases.ts`, 자세한 것은 아래 ["화면 접근성 검사"](#화면-접근성-검사)                                                                                                                                                                                                                                                                                                                                                               |
 | `e2e/page-a11y.mobile.spec.ts`                    | 위 검사의 폰 버전 — 같은 표를 쓰고, 왼쪽 메뉴처럼 폰에만 있는 상태를 더 본다                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `e2e/document-title.spec.ts`                      | 브라우저 탭 제목 — 피드 → 상세 → 북마크 → 뒤로 두 번에서 화면마다 제목이 맞는지(상세가 떠나면서 새 화면의 제목을 덮지 않는지, `docs/POST.md` "브라우저 탭 제목")                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
@@ -1227,14 +1234,13 @@ _"they run in the order opposite to their registration"_). 캐치올을 가장 �
 | 새 버전 감지 → 리로드                       | 불가능 + 불필요 — `vite --mode test`가 `import.meta.env.DEV === true`를 유지해 `if (import.meta.env.DEV) { return; }` 가드에 걸려 e2e에서 코드 자체가 안 돈다. 유닛 11개(2026-09-10 기준)로 이미 두껍게 덮여 있다                                                                                                                                                                                                                                                                              |
 | FCM 푸시 알림을 실제로 누르기               | 불가능 — 알림은 OS가 띄워 Playwright가 누를 수 없다. 누른 뒤를 둘로 나눠 본다. 워커가 열린 화면에 메시지를 보내는 것은 유닛(`firebase-sw.test.ts`), 그 메시지를 받은 화면이 새 댓글로 가는 것은 `e2e/notification-open-comment.spec.ts`                                                                                                                                                                                                                                                        |
 | 북마크 폴더 재정렬                          | 기능 제거됨 — FE API·BE 엔드포인트 모두 삭제(#155)                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| 댓글 수정                                   | 유닛 9개(훅 6 + 캐시 3, 2026-09-10 기준)로 두껍고, 캐시 범위가 `commentKeys.list(postId)` 하나 = 한 화면 안에서 종결                                                                                                                                                                                                                                                                                                                                                                           |
+| 댓글 수정                                   | 유닛 9개(훅 6 + 캐시 3, 2026-09-10 기준)로 두껍다. 무효화하는 캐시는 그 글의 댓글 목록과 "내 댓글" 목록 둘이다(`comment.keys.ts`의 `handleCommentUpdateSuccess`)                                                                                                                                                                                                                                                                                                                               |
 | 댓글 좋아요                                 | `onSuccess` 자체가 없어 invalidate 0건 → 정의상 cross-page가 존재하지 않는다. 유닛이 정확하고 쌈                                                                                                                                                                                                                                                                                                                                                                                               |
 | 댓글 답글                                   | 신규 cross-page 어서션이 `comment.spec.ts`와 중복. 안 덮인 부분(들여쓰기, `depth<1`)은 전부 한 컴포넌트 트리 안 → 컴포넌트 테스트가 적합                                                                                                                                                                                                                                                                                                                                                       |
-| 폴더 생성/이름변경                          | 무효화가 `folder.list` 하나뿐이고 훅 유닛이 이미 덮음. 이름변경은 rename input에 접근 이름이 없어 프로덕션 수정까지 필요한데 그만한 가치가 없다                                                                                                                                                                                                                                                                                                                                                |
 | 북마크 되돌리기(Undo) 토스트                | 유닛 12개(`PostCardBookmarkFolderDialog.test.tsx`, 2026-09-30 기준)가 이미 "마지막 폴더 탭 → 되돌리기 제공", "미분류 재탭 → 완전 삭제 + 되돌리기"를 요청 수준까지 단언한다. 남은 cross-page(복원 후 목록 반영)는 `bookmark.spec.ts`가 이미 검증한 무효화 경로와 동일해 신규 어서션이 없다                                                                                                                                                                                                      |
-| 북마크 정렬 5종 + 폴더 내 검색              | URL 쿼리→API 쿼리 변환이 `BookmarkPage.tsx`의 한 화면 안에서 종결된다. `post-list-filters.spec.ts`가 이미 확립한 "URL→쿼리스트링" 관용구의 반복일 뿐이고, radix `SelectTrigger`에 접근 이름이 없어 프로덕션 수정까지 필요하다                                                                                                                                                                                                                                                                  |
-| 이미지 업로드(아바타 리사이즈/댓글 여러 장) | 유닛 22개(`resizeImage.test.ts` 10 + `useImageAttachments.test.ts` 12, 2026-09-14 기준)가 상한·필터링을 이미 덮는다. 남은 건 외부 스토리지 PUT 한 줄이라 우리 도메인 로직이 아니다                                                                                                                                                                                                                                                                                                             |
-| `usePostCard` 링크 복사 / `navigator.share` | 한 컴포넌트 안에서 종결된다. 게다가 이 모바일 분기는 `navigator.userAgent`만 보므로(`useIsMobile`과 다른 판정 기준) 뷰포트 에뮬레이션(`mobile-chrome` project)으로는 애초에 못 탄다. 복사한 링크를 다른 글의 댓글 입력칸이 제안하는 연결은 `e2e/comment-copied-link.spec.ts`가 본다                                                                                                                                                                                                            |
+| 북마크 정렬값마다의 조회                    | URL 쿼리→API 쿼리 변환이 `BookmarkPage.tsx`의 한 화면 안에서 종결된다. `post-list-filters.spec.ts`가 이미 확립한 "URL→쿼리스트링" 관용구의 반복일 뿐이다. 모바일 정렬 아이콘과 검색어 지우기는 위 표의 `bookmark-sort-icon.mobile.spec.ts`·`bookmark-search-clear.spec.ts`가 본다                                                                                                                                                                                                              |
+| 이미지 리사이즈·장수 상한·필터링            | 유닛 22개(`resizeImage.test.ts` 10 + `useImageAttachments.test.ts` 12, 2026-09-14 기준)가 이미 덮는다. 고르는 순간 올리는 흐름은 `e2e/image-upload-on-select.spec.ts`가 본다                                                                                                                                                                                                                                                                                                                   |
+| `usePostCard` 링크 복사 / `navigator.share` | 한 컴포넌트 안에서 종결된다. 복사한 링크를 다른 글의 댓글 입력칸이 제안하는 연결은 `e2e/comment-copied-link.spec.ts`가 본다                                                                                                                                                                                                                                                                                                                                                                    |
 | 최근 검색어 저장/삭제                       | `useRecentSearches.ts`가 localStorage 순수 로직이고, `MobileNavbarSearch.test.tsx` 4개(2026-09-14 기준)가 이미 패널 상호작용을 덮는다                                                                                                                                                                                                                                                                                                                                                          |
 | 다크모드 / 사이드바 Cmd+B                   | 전역 상태·CSS 클래스 토글이다. 이미지 뷰어 뒤로가기는 2026-11-10부터 행렬(`e2e/back-closable-overlay.cases.ts`)이 실제 뒤로가기로 검사해 이 표에서 뺐다                                                                                                                                                                                                                                                                                                                                        |
 | 404/403/500 에러 라우트                     | 정적 라우트 3개. 렌더 외에 로직이 없다                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -1264,8 +1270,8 @@ flowchart LR
   바탕이나 글자색이 바뀌면 그 상태도 더한다(2026-12-17, 빨간 글자 다섯 자리가 이 상태에서만 흐렸다).
 - **글자는 두 자 이상으로 둔다**: axe는 글자가 하나뿐이면 대비를 판정하지 않는다. 좋아요 수를 두 자리로 둔 이유다.
 - **규칙을 끄거나 위반을 예외로 적어 두지 않는다**: axe가 기본으로 켜 두는 규칙(국제 기준과 권장 규칙)을 모두 쓰고, 걸리면 화면을 고친다.
-- **펼친 메뉴는 메뉴 안쪽만 잰다**(`scope`, 재는 범위를 좁힌 유일한 곳): 메뉴는 `body` 바로 아래에 그려져 전체를 재면 "영역 밖 내용"으로 잡힌다. 뒤의
-  화면은 메뉴를 열지 않은 사례가 전체를 잰다.
+- **펼친 메뉴와 종 아래 펼침 창은 그 안쪽만 잰다**(`scope`, 재는 범위를 좁힌 곳은 이 둘뿐): 둘 다 `body` 바로 아래에 그려져 전체를 재면 "영역 밖 내용"으로 잡힌다. 뒤의
+  화면은 그것을 열지 않은 사례가 전체를 잰다.
 - **못 찾는 것**: axe는 스스로 [평균 57%를 자동으로 찾는다](https://github.com/dequelabs/axe-core)고 한다. 통과가 문제없음을
   뜻하지는 않는다.
 - **실패를 읽는 법**: 테스트 이름이 화면, 실패한 단언이 테마다. 출력에 규칙 이름과 걸린 요소, 이유가 나온다. 규칙의 설명은
@@ -1326,7 +1332,7 @@ PR에서는 `e2e-extra` job이 **PR이 직접 추가·수정한 스펙만 재시
 그대로 통과해 main에 들어온다. #450이 넣은 `auth-tab-sync.spec.ts`의 두 테스트가 병합 뒤 CI 25회 중 3회 실패했다
 (`docs/AUTH.md` §10 "로그아웃 안내 창이 ESC를 놓쳤다"). 비교 기준은 PR 병합 커밋의 첫 부모(`HEAD^1`)라 그 job의
 checkout은 `fetch-depth: 2`다. Playwright의 `--only-changed`는 쓰지 않는다 — 바뀐 파일을 import하는 스펙까지
-고르는데(설치본 1.64.0 `lib/common/index.js`의 `collectAffectedTestFiles`), 거의 모든 스펙이 `texts.ts`를 import해
+고르는데(설치본 `lib/common/index.js`의 `collectAffectedTestFiles`), 거의 모든 스펙이 `texts.ts`를 import해
 문구 하나만 바뀌어도 전체를 10번 반복하게 된다. 그래서 앱 코드만 바뀌어 기존 테스트가 흔들리게 된 경우는 이 단계가
 못 잡고, 병합 뒤 `failOnFlakyTests`가 드러낸다. 빈 줄만 바뀐 스펙은 테스트 내용이 그대로라 반복하지 않는다(2026-12-17,
 #758이 스펙 78개에 빈 줄을 넣어 3,030번을 돌게 된 것을 보고 뺐다). 바뀐 스펙이 10개를 넘으면 `@critical` 테스트만 10번씩
@@ -1538,8 +1544,7 @@ vi.mock('react-router-dom', async () => {
 ### 7. `isAuthResolved`가 테스트 사이에 샌다
 
 **원인**: `src/test/setup.ts`의 `afterEach`는 `useAuthStore.getState().clearAuth()`만
-호출하는데, `auth.store.ts`의 `clearAuth()`는 `accessToken`·`isAuthenticated`만
-되돌리고 `isAuthResolved`는 건드리지 않는다. 앞선 테스트가 `setAuthResolved(true)`로
+호출하는데, `auth.store.ts`의 `clearAuth()`는 `isAuthResolved`를 건드리지 않는다. 앞선 테스트가 `setAuthResolved(true)`로
 만들어 놓으면 그 값이 다음 테스트로 그대로 넘어온다.
 
 **해결**: `isAuthResolved`를 다루는 테스트는 명시적으로 `setAuthResolved(false)`로
@@ -1552,7 +1557,7 @@ vi.mock('react-router-dom', async () => {
 ### 8. 지연 게이트가 걸린 로딩 UI는 렌더 직후엔 안 보인다
 
 **대상**: `useDelayedLoading`을 내부에 쓰는 모든 로딩 표시 — `CenteredSpinner`,
-`DelayedFallback`(및 그걸로 감싼 스켈레톤·스피너). 로딩 UX 규약은
+`DelayedFallback`(및 그걸로 감싼 스켈레톤·스피너), 훅을 직접 쓰는 버튼의 처리 중 표시(예: `LoginForm.tsx`). 로딩 UX 규약은
 `docs/FE-ARCHITECTURE.md` §12-A 참고.
 
 **원인**: `useDelayedLoading(true, delay)`은 `delay=0`이어도 내부적으로
@@ -1725,7 +1730,8 @@ vi.mock('nprogress', () => ({
 실제 네트워크 지연이 없어 거의 즉시 resolve되므로, 이런 재요청은 레이스가 아니라
 사실상 결정론적으로 재현된다. (`post.fixtures.ts`의 `createdAt`은 이후 ISO 문자열로
 정규화됐다 — 지금 이 구체적인 필드로는 더 이상 재현되지 않지만, 시드 데이터의 타입이
-실제 응답과 달라지면 같은 구조의 문제가 다른 필드에서 재발할 수 있다는 점은 유효하다.)
+실제 응답과 달라지면 같은 구조의 문제가 다른 필드에서 재발할 수 있다는 점은 유효하다. 다만 2026-10-29(#450)부터는 같은 글을 고치는 중이면(`isDirty`)
+`resetFormWithFetchedPost`가 덮지 않아, 입력값이 되돌아가지는 않는다.)
 
 **해결**: 이 테스트의 의도(폼 로컬 동작 검증, 네트워크 재조회 타이밍 검증이 아님)에
 맞게 배경 재조회 자체를 끈다. `createTestQueryClient`의 `overrides`에 `staleTime`을

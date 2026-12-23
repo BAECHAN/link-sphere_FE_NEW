@@ -1,7 +1,7 @@
 # 디자인 시스템 원칙과 부품 분류
 
-> **문서 성격**: 레퍼런스 — 공용 UI(범용은 저장소 안 패키지 `packages/ui`, 앱 전용은 `src/shared/ui`)를 패키지로 꺼낼 때 누구를 위해 어디까지 꺼내는지의 원칙과, 지금 있는 부품
-> 59개가 그 기준에서 어디에 속하는지를 모았다. [`DESIGN-SYSTEM-ROADMAP.md`](./DESIGN-SYSTEM-ROADMAP.md) 0단계의 결과에 1단계(앱
+> **문서 성격**: 레퍼런스 — 공용 UI(범용은 저장소 안 패키지 `packages/ui`, 앱 전용은 `src/shared/ui`)를 패키지로 꺼낼 때 누구를 위해 어디까지 꺼내는지의 원칙과, 지금 있는 부품이
+> 그 기준에서 어디에 속하는지를 모았다. [`DESIGN-SYSTEM-ROADMAP.md`](./DESIGN-SYSTEM-ROADMAP.md) 0단계의 결과에 1단계(앱
 > 결합 분리)에서 정한 것을 더했다. 부품이 지금 어떻게 동작하는지는 [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md)가 정본이다.
 >
 > **대상 독자**: 로드맵의 다음 단계를 계획할 개발자와 AI 세션, 공용 UI에 부품을 더하거나 옮기는 개발자.
@@ -10,7 +10,7 @@
 > 이유, 부품의 속성 이름과 `className`을 어떻게 맞추는지, 어느 부품이 `ref`와 나머지 속성을 받는지, 지금 부품이 어느 분류에
 > 속하는지 안다.
 >
-> **마지막 검토**: 2026-12-23 (`FormTextarea`를 더하며 §1.4의 조립 부품 수, §1.5·§5의 부품 수와 §5.2의 줄만. 같은 날 앞서 §1.4의 계약 테스트가 도는 곳만. 2026-12-21에는 `FieldMessage`를 더하며 §1.4의 조립 부품 수, §1.5·§5의 부품 수와 §5.2의 줄만. 같은 날 앞서 §1.4의 `Badge` `destructive` 삭제 문장과, `Popover`를 더하며 §1.5·§5의 부품 수와 §5.1의 줄만. 2026-12-17에는 §1.4의 `tone`, §1.5의 포장본 명령·묶음 목록·검사, Radix 버전, "AI가 읽을 글", 예제 앱 CI 조건과 §4만. 2026-12-16에는 §1.5의 원본 수와 묶음 목록, §1.5의 패키지 이름 "다시 볼 조건"과 게시 서술, §4의 부품 문서·배지 자리·`Ready` 전환, §1과 §1.5의 공개 경로만. 2026-12-15에는 범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
+> **마지막 검토**: 2026-12-23 (코드와 대조해 §1.2~§2·§4·§5의 개수와 낡은 서술만. 같은 날 앞서 `FormTextarea`를 더하며 §1.4의 조립 부품 수, §1.5·§5의 부품 수와 §5.2의 줄만. 같은 날 앞서 §1.4의 계약 테스트가 도는 곳만. 2026-12-21에는 `FieldMessage`를 더하며 §1.4의 조립 부품 수, §1.5·§5의 부품 수와 §5.2의 줄만. 같은 날 앞서 §1.4의 `Badge` `destructive` 삭제 문장과, `Popover`를 더하며 §1.5·§5의 부품 수와 §5.1의 줄만. 2026-12-17에는 §1.4의 `tone`, §1.5의 포장본 명령·묶음 목록·검사, Radix 버전, "AI가 읽을 글", 예제 앱 CI 조건과 §4만. 2026-12-16에는 §1.5의 원본 수와 묶음 목록, §1.5의 패키지 이름 "다시 볼 조건"과 게시 서술, §4의 부품 문서·배지 자리·`Ready` 전환, §1과 §1.5의 공개 경로만. 2026-12-15에는 범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
 
 **읽는 법**
 
@@ -33,7 +33,7 @@
 | 경계 기준             | 앱 문구·라우터만 묶인 부품까지 범용이다. 이 서비스의 기능을 아는 부품만 앱 전용이다                                                                                                       | 좁게(지금 그대로 쓸 수 있는 부품만 범용 — 조합 부품을 다음 프로젝트에서 다시 만든다), 넓게(55개 전부 범용 — 인증·이미지 저장소까지 주입 구조로 바꾼다) | 사용자 답   |
 | 상태 단계 이름        | `Experimental` / `Ready` / `Deprecated`                                                                                                                                                   | 한국어 이름, 8단계(운영)로 미룸                                                                                                                        | 사용자 답   |
 | 부품별 상태           | 2026-11-18에는 붙이지 않고 패키지에 들어가는 3단계로 미뤘다. 2026-12-15에 패키지 부품 모두에 `Experimental`을 붙였고, 2026-12-16에 1.0.0과 함께 모두 `Ready`로 올렸다([§4](#4-상태-단계)) | 지금 55개에 붙임                                                                                                                                       | 계획 승인   |
-| `Ready` 조건          | [§4](#4-상태-단계)의 네 가지                                                                                                                                                              | —                                                                                                                                                      | 계획 승인   |
+| `Ready` 조건          | [§4](#4-상태-단계)의 다섯 가지                                                                                                                                                            | —                                                                                                                                                      | 계획 승인   |
 
 재사용 방식(npm 패키지)은 [`DECISIONS.md`](./DECISIONS.md) "2026-11-18 — 공용 UI 재사용 방식: npm 패키지 (shadcn 레지스트리·혼합
 기각)"에 있다. 이 문서의 결정은 문서만 고치면 되돌릴 수 있어 그 기록에는 적지 않았다.
@@ -63,12 +63,12 @@
 
 ### 1.2 부품이 스스로 보여 주는 글자
 
-닫기 버튼의 라벨처럼 **쓰는 쪽이 넘기지 않아도 부품이 스스로 넣는 글자**가 범용 부품 13개에 21개 있다. 화면마다 다른
+닫기 버튼의 라벨처럼 **쓰는 쪽이 넘기지 않아도 부품이 스스로 넣는 글자**가 범용 부품 13개에 23개 있다. 화면마다 다른
 글자(제목, 버튼 문구, 안내문)는 여기에 들지 않고 지금처럼 쓰는 쪽이 속성으로 넘긴다.
 
 ```mermaid
 flowchart LR
-    T["앱 문구 파일 TEXTS<br/>src/shared/config/texts.ts"] -->|"필요한 21개를 뽑는다"| A["APP_UI_TEXTS<br/>src/app/providers/UiTextsProvider.tsx"]
+    T["앱 문구 파일 TEXTS<br/>src/shared/config/texts.ts"] -->|"필요한 글자를 뽑는다"| A["APP_UI_TEXTS<br/>src/app/providers/UiTextsProvider.tsx"]
     A -->|"texts 속성"| P["UiTextsProvider<br/>src/main.tsx에서 한 번 감싼다"]
     K["한국어 묶음 KO_UI_TEXTS<br/>packages/ui/src/texts/ko-ui-texts.ts"] -.->|"다른 프로젝트가 골라서 넘긴다<br/>자동으로 쓰이지 않는다"| P
     P --> H["useUiTexts()"]
@@ -80,8 +80,8 @@ flowchart LR
 | ---------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | 타입 `UiTexts`                     | `packages/ui/src/texts/ui-texts.ts`          | 부품이 스스로 넣는 글자의 목록. 부품별 묶음이고 값이 모두 필수라, 넘기는 쪽이 하나라도 빠뜨리면 컴파일 오류가 난다 |
 | `UiTextsProvider`, `useUiTexts()`  | `packages/ui/src/texts/UiTextsProvider.tsx`  | 문구를 React 컨텍스트로 내려보내고 읽는다. Provider 밖에서 읽으면 오류를 낸다                                      |
-| 한국어 묶음 `KO_UI_TEXTS`          | `packages/ui/src/texts/ko-ui-texts.ts`       | 21개를 직접 적지 않으려는 프로젝트가 가져다 넘기는 양식. 이 앱은 쓰지 않는다                                       |
-| 이 앱의 문구 `APP_UI_TEXTS`와 래퍼 | `src/app/providers/UiTextsProvider.tsx`      | `TEXTS`에서 21개를 뽑아 넘긴다. `src/main.tsx`가 `<App />`을 이 래퍼로 감싼다                                      |
+| 한국어 묶음 `KO_UI_TEXTS`          | `packages/ui/src/texts/ko-ui-texts.ts`       | 글자를 직접 적지 않으려는 프로젝트가 가져다 넘기는 양식. 이 앱은 쓰지 않는다                                       |
+| 이 앱의 문구 `APP_UI_TEXTS`와 래퍼 | `src/app/providers/UiTextsProvider.tsx`      | `TEXTS`에서 글자를 뽑아 넘긴다. `src/main.tsx`가 `<App />`을 이 래퍼로 감싼다                                      |
 | 묶음 검사                          | `src/app/providers/UiTextsProvider.test.tsx` | `APP_UI_TEXTS`와 `KO_UI_TEXTS`의 키와 값이 같은지 본다. 일부러 다르게 둘 때 이 테스트를 지운다                     |
 
 - **테스트와 스토리도 Provider 안에서 그린다.** `src/test/utils.tsx`의 `render`·`renderWithProviders`·`renderWithDataRouter`와
@@ -99,8 +99,8 @@ flowchart LR
 
 이 절의 "21개"와 "12개"는 결정한 때(1단계 첫 PR)의 수다. 둘째 PR에서 이미지 확대 창(`ImageViewer`, 문구 4개)이 더해져
 25개와 13개가 됐다([§6](#6-측정-명령) 6번). 그 뒤 이미지 첨부 부품이 버튼과 미리보기 둘로 나뉘었고, 2026-12-16에
-`AuthLayout`·`ErrorLayout`의 문구 5개를 지우고 `Toaster`의 영역 이름 1개를 더해 지금은 21개와
-13개다([§1.2](#12-부품이-스스로-보여-주는-글자)). `ImageViewer`는 상태·효과 훅과 이벤트
+`AuthLayout`·`ErrorLayout`의 문구 5개를 지우고 `Toaster`의 영역 이름 1개를 더해 21개와
+13개가 됐고, 같은 날 이미지 미리보기의 문구 2개를 더해(#745) 지금은 23개와 13개다([§1.2](#12-부품이-스스로-보여-주는-글자)). `ImageViewer`는 상태·효과 훅과 이벤트
 핸들러를 써서, 아래 "치르는 값"의 "문구 훅 때문에만 클라이언트 컴포넌트가 되는 3개"에 들지 않는다.
 
 **결정** — 범용 부품이 스스로 넣는 글자 21개는 받는 앱이 맨 위 `UiTextsProvider`에 한 번 넘긴다. 넘기지 않으면 부품이 오류를
@@ -187,7 +187,7 @@ flowchart TD
     같은 문서는 _"컴포넌트 라이브러리를 만든다면,
     클라이언트 전용 기능에 기대는 진입점에 `"use client"` 지시어를 넣어라"_ (번역)고 안내한다. 소스에는 적지 않는다.
   - 받는 앱도 Provider를 `'use client'` 파일에서 감싸야 한다. 함수로 된 문구
-    2개(`imageAttachmentField.removeAt`, `imageAt`)는 서버 컴포넌트가 클라이언트 컴포넌트에 속성으로 넘길 수 없다 — react.dev
+    4개(`imageAttachmentField.removeAt`, `imageAt`, `uploadingAt`, `rejectedAt`)는 서버 컴포넌트가 클라이언트 컴포넌트에 속성으로 넘길 수 없다 — react.dev
     [`'use client'`](https://react.dev/reference/rsc/use-client#serializable-types)는 _"서버 컴포넌트에서 클라이언트 컴포넌트로
     넘기는 속성 값은 직렬화할 수 있어야 한다"_ (번역)고 쓰고, 클라이언트 표시 모듈에서 내보내지 않았고 `'use server'`도 아닌
     함수를 지원하지 않는 값으로 든다. 2026-12-15 빈 Next.js 프로젝트에서 서버 컴포넌트가 `KO_UI_TEXTS`를 바로 넘기자
@@ -211,7 +211,7 @@ flowchart TD
 
 - **패키지를 내기 전과 뒤가 다르다.** 3단계 전에는 부품 12개와 문구 파일 세 개(`ui-texts.ts`, `ko-ui-texts.ts`,
   `UiTextsProvider.tsx`), 테스트·스토리 배선만 고치면 어느 쪽으로든 갈 수 있다. 낸 뒤에는 받는 앱이 함께 고쳐야 한다.
-- **여러 언어를 지원하게 되어도 방식은 그대로다.** 넘기는 값이 언어별 `UiTexts` 가운데 하나가 된다. 함수로 된 문구 2개는 JSON
+- **여러 언어를 지원하게 되어도 방식은 그대로다.** 넘기는 값이 언어별 `UiTexts` 가운데 하나가 된다. 함수로 된 문구는 JSON
   번역 파일에 담을 수 없다. 이 앱의 문구(`TEXTS`)를 언어별로 나누는 일은 이 결정과 별개다.
 
 #### 결정까지의 순서
@@ -433,27 +433,27 @@ Badge.displayName = 'Badge';
 
 범용 부품은 `packages/ui/src/ApiContract.test.tsx`, 앱 전용 5개는 `src/shared/ui/ApiContract.test.tsx`가 본다(2026-12-15에
 나눴다). 둘 다 `pnpm test`에 들어 있어 CI에서 돌고, push 전 훅에서는 바뀐 파일과 이어질 때만 돈다(2026-12-23). 앱 쪽 테스트는 `src/shared/ui`의 부품 파일이 앱 전용
-목록(`scripts/lib/ui-boundary-rule.js`의 `APP_ONLY_UI_FILES`)과 같은지도 봐서, 범용 부품을 앱에 만들면 실패한다. 아래 표의
-수는 두 테스트를 합친 것이다. jsdom에서 부품을 실제로 그린
+목록(`scripts/lib/ui-boundary-rule.js`의 `APP_ONLY_UI_FILES`)과 같은지도 봐서, 범용 부품을 앱에 만들면 실패한다. 아래 표는
+두 테스트를 합친 것이다. jsdom에서 부품을 실제로 그린
 뒤 `ref`, 표식 클래스, 표식 `data-*` 속성이 어느 요소에 붙었는지 본다.
 
-| 대상             | 보는 것                                                                                                                                                               | 못 보는 것                                                                                                                                             |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| atoms            | 폴더의 파일을 훑어 내보낸 부품 76개 가운데 61개를 그리고 `ref`·`className`·`data-*` 속성이 같은 요소에 닿는지 본다. 표에 적지 않은 새 부품도 단독으로 그려 검사한다   | 그 요소가 맨 바깥 요소인지(셋이 같은 요소인지만 본다). 계약 밖으로 뺀 15개. `data-*`가 아닌 속성이 중간에서 걸러지는지. 타입이 `ref`를 받는다고 적는지 |
-| elements·layouts | 내보낸 부품 38개가 모두 표에 있는지, 표에 "대상 요소로 간다"고 적은 칸(부품 26개)이 실제로 닿는지, 버튼을 감싼 4개가 스스로 정한 속성을 넘겨받은 값으로 바꾸지 않는지 | "받지 않는다"·"다른 요소로 간다"고 적은 칸 — 지금 동작을 적어 둔 것이고 고정하지 않는다. 타입에서 뺀 속성을 넘기면 타입 오류가 나는지                  |
+| 대상             | 보는 것                                                                                                                                                                        | 못 보는 것                                                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| atoms            | 폴더의 파일을 훑어 내보낸 부품을 계약 밖으로 뺀 것 말고 모두 그리고 `ref`·`className`·`data-*` 속성이 같은 요소에 닿는지 본다. 표에 적지 않은 새 부품도 단독으로 그려 검사한다 | 그 요소가 맨 바깥 요소인지(셋이 같은 요소인지만 본다). 계약 밖으로 뺀 부품. `data-*`가 아닌 속성이 중간에서 걸러지는지. 타입이 `ref`를 받는다고 적는지 |
+| elements·layouts | 내보낸 부품이 모두 표에 있는지, 표에 "대상 요소로 간다"고 적은 칸이 실제로 닿는지, 버튼을 감싼 4개가 스스로 정한 속성을 넘겨받은 값으로 바꾸지 않는지                          | "받지 않는다"·"다른 요소로 간다"고 적은 칸 — 지금 동작을 적어 둔 것이고 고정하지 않는다. 타입에서 뺀 속성을 넘기면 타입 오류가 나는지                  |
 
-계약 밖으로 뺀 atoms 15개는 이렇게 나뉜다. 부품별 이유와 근거(설치본 `파일:줄`)는 테스트 파일의 `ATOMS_OUTSIDE_CONTRACT`에
+계약 밖으로 뺀 atoms는 이렇게 나뉜다. 부품별 이유와 근거(설치본 `파일:줄`)는 테스트 파일의 `ATOMS_OUTSIDE_CONTRACT`에
 있다.
 
-- **자기 DOM 요소가 없는 10개** — `Dialog`·`Select`·`Tooltip`처럼 상태나 포털만 맡는 부품이다.
+- **자기 DOM 요소가 없는 부품** — `Dialog`·`Select`·`Tooltip`처럼 상태나 포털만 맡는다.
 - **jsdom에서 Radix가 그리지 않는 3개** — `AvatarImage`(이미지를 받아 오지 않는다), `SelectScrollUpButton`,
   `SelectScrollDownButton`(스크롤 위치가 없다). 소스는 다른 부품처럼 `forwardRef`로 `ref`·`className`·나머지 속성을 넘기는
   꼴이지만 그려서 확인하지는 못했다.
 - **`SelectValue`** — Radix 부품을 그대로 내보낸 것인데 Radix가 `className`을 받지 않는다.
 - **`Toaster`** — 맨 바깥 요소를 sonner가 그린다.
 
-조립 부품 38개의 표는 다섯으로 나뉜다. 셋 다 대상 요소로 가는 저수준 elements 8개, `className`만 맨 바깥 요소로 가는 14개,
-`className`은 맨 바깥 요소로 가고 나머지 속성은 안쪽 입력으로 가는 `FormInput`·`FormInputPassword`·`FormTextarea`, `ref`만 버튼으로 가는 `ImageAttachmentButton`, 셋 다 받지 않는 12개다.
+조립 부품의 표는 다섯으로 나뉜다. 셋 다 대상 요소로 가는 저수준 elements, `className`만 맨 바깥 요소로 가는 부품,
+`className`은 맨 바깥 요소로 가고 나머지 속성은 안쪽 입력으로 가는 `FormInput`·`FormInputPassword`·`FormTextarea`, `ref`만 버튼으로 가는 `ImageAttachmentButton`, 셋 다 받지 않는 부품이다.
 `KebabMenu`의 `className`은 2026-12-16부터 ⋮ 버튼에 붙는다. 그 전에는 열렸을 때만 있는 메뉴에 붙었고, 메뉴에는 이제
 `contentClassName`을 쓴다.
 
@@ -536,17 +536,17 @@ SEED의 알림 상자와 다르다 — `FeaturedIcon`은 `tone`이 아니라 `va
 
 #### 패키지의 경계
 
-| 항목                    | 정한 것                                                                                                                                                                                                                                                                                                                                                                                  | 지키는 장치                                                                                                                                                                                 |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 형태                    | 이 저장소 안에서는 TS 원본을, 밖에는 빌드한 포장본을 `exports`로 내보낸다([원본과 포장본](#원본과-포장본)). 버전과 이력은 changesets로 관리하고 라이선스는 Apache-2.0이다(2026-12-15, 3b). npm에는 CI가 올린다([`DEPLOY.md`](./DEPLOY.md) "공용 UI 패키지 게시 (npm)")                                                                                                                   | `pnpm pack:ui`의 포장본 검사와 publint·attw, 포장본으로 빌드하는 [예제 앱](#예제-앱)                                                                                                        |
-| 공개 경로               | 폴더 구조 그대로다. `exports`에 적힌 폴더(`atoms`·`elements`·`layouts`·`lib`·`recipes`·`texts`)와 `styles.css`, 생성된 토큰 목록 `tokens`(2026-11-25), `package.json`을 가져올 수 있다. npm으로 설치한 쪽에는 이 가운데 쓰라고 만든 것만 연다(2026-12-16, 1.0.0. `recipes`는 닫고 `lib`은 파일 3개만. [포장본](#포장본dist))                                                             | `exports` 밖 경로는 해석되지 않는다                                                                                                                                                         |
-| 패키지 안 import        | 자기 패키지 이름으로 가리킨다(`@baechan/ui/lib/tailwind/utils`). `@/`(앱 코드)와 상대 경로는 쓰지 않는다                                                                                                                                                                                                                                                                                 | ESLint `no-restricted-imports` 패키지 블록, 상대 경로 금지 규칙, 경계 린트 `custom-design-system/no-app-import-in-generic-ui`                                                               |
-| 의존성 선언             | `react`·`react-dom`(`>=18`), `react-hook-form`(`^7.91.0`, 폼 부품이 앱의 폼 컨텍스트를 읽으려면 앱과 한 벌이어야 한다), `next-themes`(`^0.4.6`, `Toaster`가 앱의 테마를 읽는다. 2026-12-15)는 `peerDependencies`, `@types/react`는 없어도 되는(optional) peer, 나머지는 `dependencies`다. 토큰 CSS가 가져오는 `tw-animate-css`도 `dependencies`에 든다. 버전은 옮길 때의 설치본 그대로다 | dependency-cruiser `no-non-package-json`이 패키지 파일을 가장 가까운 `packages/ui/package.json`으로 판정한다(`pnpm check:deps`). CSS의 `@import`는 이 검사가 보지 않는다(아래 "알게 된 것") |
-| 앱과 함께 선언한 의존성 | 패키지의 `dependencies` 가운데 루트 `package.json`도 선언한 패키지(지금 18개)는 버전 문자열이 같아야 한다. 패키지의 `devDependencies`(테스트·타입 도구)는 대조하지 않는다 — 지금 13개가 루트와 겹치고 3개는 범위 문자열이 다르다                                                                                                                                                         | `src/test/workspace-shared-deps.test.ts`(`pnpm test`). 한쪽만 올리면 실패한다                                                                                                               |
-| 타입 검사               | 패키지 `tsconfig.json`으로 따로 돈다                                                                                                                                                                                                                                                                                                                                                     | `pnpm type-check`가 앱 `tsc -b` 뒤에 패키지 `tsc --noEmit`을 돌린다                                                                                                                         |
-| 테스트                  | 앱 setup·`@` 별칭 없이 도는 Vitest 프로젝트 `ui`(jsdom + jest-dom)                                                                                                                                                                                                                                                                                                                       | `pnpm test`가 `unit`과 함께 돌린다(`packages/ui/vitest.config.ts`)                                                                                                                          |
-| 스토리                  | 앱 Storybook 하나가 함께 읽는다. 제목과 주소는 옮기기 전과 같다(`Shared/UI/Atoms/Button`). 3a PR 4에서 앱 쪽으로 나눈 견본 4개만 주소가 바뀌었다                                                                                                                                                                                                                                         | 제목 규칙 `custom-storybook/title-matches-path`가 `packages/ui/src/`를 `shared/ui/`로 읽는다                                                                                                |
-| 앱에 남는 부품          | 앱 전용 부품 5개와 이미지 확대 창 스토어만 `src/shared/ui`에 둔다. 새 범용 부품은 패키지에 만든다(2026-12-15부터)                                                                                                                                                                                                                                                                        | 앱 계약 테스트 `src/shared/ui/ApiContract.test.tsx`가 폴더의 파일과 앱 전용 목록을 비교한다                                                                                                 |
+| 항목                    | 정한 것                                                                                                                                                                                                                                                                                                                                                                                                                                | 지키는 장치                                                                                                                                                                                 |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 형태                    | 이 저장소 안에서는 TS 원본을, 밖에는 빌드한 포장본을 `exports`로 내보낸다([원본과 포장본](#원본과-포장본)). 버전과 이력은 changesets로 관리하고 라이선스는 Apache-2.0이다(2026-12-15, 3b). npm에는 CI가 올린다([`DEPLOY.md`](./DEPLOY.md) "공용 UI 패키지 게시 (npm)")                                                                                                                                                                 | `pnpm pack:ui`의 포장본 검사와 publint·attw, 포장본으로 빌드하는 [예제 앱](#예제-앱)                                                                                                        |
+| 공개 경로               | 폴더 구조 그대로다. `exports`에 적힌 폴더(`atoms`·`elements`·`layouts`·`lib`·`recipes`·`texts`)와 `styles.css`, 생성된 토큰 목록 `tokens`(2026-11-25), `package.json`을 가져올 수 있다. npm으로 설치한 쪽에는 이 가운데 쓰라고 만든 것만 연다(2026-12-16, 1.0.0. `recipes`는 닫고 `lib`은 일부 파일만. [포장본](#포장본dist))                                                                                                          | `exports` 밖 경로는 해석되지 않는다                                                                                                                                                         |
+| 패키지 안 import        | 자기 패키지 이름으로 가리킨다(`@baechan/ui/lib/tailwind/utils`). `@/`(앱 코드)와 상대 경로는 쓰지 않는다                                                                                                                                                                                                                                                                                                                               | ESLint `no-restricted-imports` 패키지 블록, 상대 경로 금지 규칙, 경계 린트 `custom-design-system/no-app-import-in-generic-ui`                                                               |
+| 의존성 선언             | `react`·`react-dom`(`>=18`), `react-hook-form`(`^7.91.0`, 폼 부품이 앱의 폼 컨텍스트를 읽으려면 앱과 한 벌이어야 한다), `next-themes`(`^0.4.6`, `Toaster`가 앱의 테마를 읽는다. 2026-12-15)는 `peerDependencies`, `@types/react`는 없어도 되는(optional) peer, 나머지는 `dependencies`다. 토큰 CSS가 가져오는 `tw-animate-css`도 `dependencies`에 든다. Radix 버전은 모두 범위로 적는다([이유](#radix-부품의-버전을-범위로-적는-이유)) | dependency-cruiser `no-non-package-json`이 패키지 파일을 가장 가까운 `packages/ui/package.json`으로 판정한다(`pnpm check:deps`). CSS의 `@import`는 이 검사가 보지 않는다(아래 "알게 된 것") |
+| 앱과 함께 선언한 의존성 | 패키지의 `dependencies` 가운데 루트 `package.json`도 선언한 패키지는 버전 문자열이 같아야 한다. 패키지의 `devDependencies`(테스트·타입 도구)는 대조하지 않는다 — 루트와 겹치는 것 가운데 `@vitejs/plugin-react`처럼 범위 문자열이 다른 것이 있다                                                                                                                                                                                       | `src/test/workspace-shared-deps.test.ts`(`pnpm test`). 한쪽만 올리면 실패한다                                                                                                               |
+| 타입 검사               | 패키지 `tsconfig.json`으로 따로 돈다                                                                                                                                                                                                                                                                                                                                                                                                   | `pnpm type-check`가 앱 `tsc -b` 뒤에 패키지 `tsc --noEmit`을 돌린다                                                                                                                         |
+| 테스트                  | 앱 setup·`@` 별칭 없이 도는 Vitest 프로젝트 `ui`(jsdom + jest-dom)                                                                                                                                                                                                                                                                                                                                                                     | `pnpm test`가 `unit`과 함께 돌린다(`packages/ui/vitest.config.ts`)                                                                                                                          |
+| 스토리                  | 앱 Storybook 하나가 함께 읽는다. 제목과 주소는 옮기기 전과 같다(`Shared/UI/Atoms/Button`). 3a PR 4에서 앱 쪽으로 나눈 견본 4개만 주소가 바뀌었다                                                                                                                                                                                                                                                                                       | 제목 규칙 `custom-storybook/title-matches-path`가 `packages/ui/src/`를 `shared/ui/`로 읽는다                                                                                                |
+| 앱에 남는 부품          | 앱 전용 부품 5개와 이미지 확대 창 스토어만 `src/shared/ui`에 둔다. 새 범용 부품은 패키지에 만든다(2026-12-15부터)                                                                                                                                                                                                                                                                                                                      | 앱 계약 테스트 `src/shared/ui/ApiContract.test.tsx`가 폴더의 파일과 앱 전용 목록을 비교한다                                                                                                 |
 
 #### 원본과 포장본
 
@@ -687,7 +687,7 @@ flowchart LR
 
 부품의 클래스가 쓰거나 패키지 코드가 이름을 아는 토큰은 패키지로, 이 앱의 화면에만 있는 것은 앱에 남겼다. 색 토큰(`--color-*`)은
 패키지 27개, 앱 31개다(`grep -c "^\s*--color-"`, 2026-11-25. 2026-11-20에는 같은 명령이 토큰 CSS의 주석 한 줄까지 세어
-28이라고 적었다).
+28이라고 적었다). 2026-12-23에 다시 세면 패키지 45개, 앱 31개다.
 
 - **패키지(`packages/ui/src/styles/tokens.css`)**: 의미 색과 팔레트, 반경, z-index 8단계, 글자 크기(t1~t14 스케일과 역할
   토큰), 다크 변형, `@layer base`의 기본 테두리·커서·텍스트 선택, 동작 줄이기, `--toast-offset-bottom`의 기본값 24px. 이 파일의 `@source '..'`와 `@source '../../dist'`가 패키지의 원본과 포장본을 쓰는 앱의 Tailwind에 등록한다. 맨 위에서 열림·닫힘 애니메이션 CSS(`tw-animate-css`)도
@@ -742,7 +742,7 @@ pnpm --filter @baechan/ui-example dev     # 개발 서버
 - **패키지를 고친 뒤에는 `pnpm build:example`을 쓴다.** 예제 앱은 설치할 때 만들어진 포장본 복사본을 본다. 이 명령이 포장본을 다시 만들고
   `pnpm install --frozen-lockfile`로 복사본을 갈아 끼운 뒤 빌드한다. `next build`만 돌리면 고치기 전 패키지를 빌드한다. 이 앱(루트)은
   링크된 원본이라 바로 반영된다.
-- **복사본에는 저장소 밖에서 설치했을 때와 같은 것만 든다**(`dist`, `src/styles`, `package.json`, `README.md`). pnpm 설정
+- **복사본에는 저장소 밖에서 설치했을 때와 같은 것만 든다**(목록은 [포장본](#포장본dist)의 "묶음에 드는 것"). pnpm 설정
   `syncInjectedDepsAfterScripts`는 빌드 뒤 복사본을 저절로 맞춰 주지만, 시험해 보니 `files`를 따르지 않고 원본까지 복사해 쓰지 않았다
   (2026-12-15, pnpm 10.20.0). 다만 복사본의 `package.json`은 저장소의 것 그대로라 밖에 닫은 경로도 열려 있다. 닫힌 경로를 쓰는지는 예제
   앱이 알려 주지 않으므로 묶음 파일을 저장소 밖 빈 프로젝트에 설치해 본다(2026-12-16 확인).
@@ -830,7 +830,7 @@ npm에 올리기 전(`packages/ui/package.json`의 `private: true`)이라 저장
 **패키지는 Next.js 전용이 아니다.** `examples/next`의 `next`는 예제 앱이 쓰는 프레임워크다. 패키지가 함께 설치하라고 요구하는 것에 `next`는 없고(`packages/ui/package.json`의 `peerDependencies`), `packages/ui/src`에서 `next` 패키지를 가져오는 곳은 없다
 (`grep -rnE "from 'next(/[^']*)?'" packages/ui/src`가 0건, 2026-11-23. `from 'next` 까지만 쓰면 `next-themes`가 걸린다). `next-themes`는 Next.js가 아니라 테마를 바꾸는 라이브러리이고 `sonner.tsx`만 쓰며,
 Vite 앱인 이 앱도 같은 라이브러리를 직접 쓴다(`src/app/providers/ThemeProvider.tsx`). 지금 이 패키지를 쓰는 곳은 이 앱(Vite +
-React 18.3.1)과 예제 앱(Next.js + React 19.3.1) 둘이다.
+React 18.3.1), 예제 앱(Next.js + React 19.3.1), 관리자 사이트(별도 레포 `link-sphere-admin`, Vite + React 19.3.1, npm의 2.0.0) 셋이다.
 
 **이름을 바꿀 때 알게 된 것**
 
@@ -862,7 +862,7 @@ React 18.3.1)과 예제 앱(Next.js + React 19.3.1) 둘이다.
   기본으로 무시하므로, Tailwind로 만든 외부 라이브러리를 스캔해야 할 때 특히 유용하다"_ (번역)고 쓴다. 이 등록을 패키지 토큰 CSS가
   자기 원본과 포장본을 가리키는 `@source` 두 줄로 대신한다. 예제 앱(Next.js 16.4.6, Tailwind 4.3.5)은 따로 등록하지 않고도 부품
   클래스가 모두 만들어졌다([§1.5](#15-분리-리허설에서-알게-된-것과-정한-것) "알게 된 것").
-- **받는 쪽은 패키지 CSS 한 줄을 가져간다.** 부품의 클래스(`bg-primary` 등)는 패키지 토큰 CSS(`packages/ui/src/styles/tokens.css`)가
+- **받는 쪽은 패키지 CSS 한 줄을 가져간다.** 부품의 클래스(`bg-bg-brand-solid` 등)는 패키지 토큰 CSS(`packages/ui/src/styles/tokens.css`)가
   정한 토큰에서 나온다. 받는 쪽 CSS는 `@import 'tailwindcss'` 다음에 `@import '@baechan/ui/styles.css'`를 둔다. 열림·닫힘
   애니메이션 CSS(`tw-animate-css`)도 이 한 줄로 함께 온다. 받는 쪽이 `tw-animate-css`를 한 번 더 가져와도 CSS는 겹치지 않았다(예제
   앱 CSS가 한 번일 때와 두 번일 때 27,265바이트로 바이트까지 같았다, 2026-11-23).
@@ -946,8 +946,8 @@ flowchart TD
 쓰다가 고칠 이름을 여럿 찾은 적이 있고([로드맵 §5](./DESIGN-SYSTEM-ROADMAP.md#5-단계)), `Ready` 부품은 이름 하나를 고칠 때마다 주 버전이 오른다.
 Primer도 주 버전 약속을 `Ready`에만 건다. 들이고 없애는 순서는 [`DESIGN-SYSTEM-OPERATIONS.md`](./DESIGN-SYSTEM-OPERATIONS.md)에 있다.
 
-**지금 패키지 부품은 모두 `Ready`다**(2026-12-16, 1.0.0과 함께. [4단계 계획](./plans/2026-12-16-design-system-docs-stage4.md)). 3a
-PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 앱 전용 부품에는 상태를 붙이지 않는다. 다른 프로젝트가 쓰지 않아 알릴 상대가 없다.
+**1.0.0을 내면서 그때 있던 패키지 부품을 모두 `Ready`로 바꿨다**(2026-12-16, [4단계 계획](./plans/2026-12-16-design-system-docs-stage4.md)). 3a
+PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 그 뒤에 들인 부품에는 `Experimental`이 있다. 앱 전용 부품에는 상태를 붙이지 않는다. 다른 프로젝트가 쓰지 않아 알릴 상대가 없다.
 
 **적는 자리와 보이는 자리**
 
@@ -992,7 +992,7 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 앱 전�
   더했다(알림함의 펼침 창에 쓰려고 만들었다). 또 같은 날 입력칸 아래 문구를 그리는 `FieldMessage`를 `FormField`에서 떼어
   냈다([계획](./plans/2026-12-21-field-limit-message.md)). 2026-12-23에 여러 줄 입력칸 `FormTextarea`를 더했다(메모 칸 세 곳에 쓰려고
   만들었다, [계획](./plans/2026-12-23-post-memo-any-post.md)).
-- "묶인 것" 칸에는 `cn()`(`packages/ui/src/lib/tailwind/utils.ts`, 43개 파일이 쓴다)과 다른 부품을 적지 않았다.
+- "묶인 것" 칸에는 `cn()`(`packages/ui/src/lib/tailwind/utils.ts`, 부품 대부분이 쓴다)과 다른 부품을 적지 않았다.
 - "문구"는 범용 부품이면 `packages/ui/src/texts/ui-texts.ts`의 `UiTexts` 키이고([§1.2](#12-부품이-스스로-보여-주는-글자)), 앱
   전용 부품이면 `src/shared/config/texts.ts`의 `TEXTS` 키다.
 - 앱 전용 부품은 자리를 옮기지 않았다. `scripts/lib/ui-boundary-rule.js`의 `APP_ONLY_UI_FILES`가 이 표의 앱 전용 줄(과 5.4의
@@ -1080,7 +1080,7 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 앱 전�
 | `AuthLayout`  | `packages/ui/src/layouts/AuthLayout.tsx`  | 범용 | —                                      | 없음. 읽히지 않던 라벨 2개는 2026-12-16에 지웠다                                         |
 | `ErrorLayout` | `packages/ui/src/layouts/ErrorLayout.tsx` | 범용 | 홈 버튼은 `homeAction` 속성으로 받는다 | 끝 — 홈 버튼(문구와 링크)은 쓰는 쪽이 넘긴다. 읽히지 않던 라벨 3개는 2026-12-16에 지웠다 |
 
-### 5.4 부품 폴더 안의 스토어 (2개, 59개에 들지 않는다)
+### 5.4 부품 폴더 안의 스토어 (2개, 부품 수에 들지 않는다)
 
 | 스토어                | 파일                                                                | 분류    | 묶인 것                                            | 1단계에서 할 일                         |
 | --------------------- | ------------------------------------------------------------------- | ------- | -------------------------------------------------- | --------------------------------------- |
@@ -1090,7 +1090,7 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 앱 전�
 ### 5.5 함께 옮길 보조 모듈
 
 범용 부품이 가져다 쓰던 앱 코드 가운데 앱 문구·라우터·서비스 기능을 모르는 모듈이다. 11개(파일로는 12개) 모두 React·외부
-패키지·상수 파일만 가져다 쓴다.
+패키지·상수 파일만 가져다 쓴다. 토스트 모듈만 그 뒤에 부품 `SentenceText`와 `lib`의 다른 파일도 쓰게 됐다.
 
 - **2026-12-01(3a단계 PR 2)에 이 표의 앱 모듈을 모두 패키지 `lib/`로 옮겼다.** 앱 것과 섞인 세 파일은 부품이 쓰는 이름만
   떼어 옮겼고, 앱도 새 자리에서 가져다 쓴다. 경계 린트가 앱 모듈을 이름까지 가려 허용하던 목록(9개)은 쓰는 곳이 없어져
@@ -1102,13 +1102,13 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 앱 전�
 
 | 보조 모듈                                                                         | 쓰는 부품                                             | 그 모듈이 가져다 쓰는 것                                                                                               |
 | --------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `packages/ui/src/lib/tailwind/utils.ts` (`cn`)                                    | 43개 파일                                             | `clsx`, `tailwind-merge`                                                                                               |
+| `packages/ui/src/lib/tailwind/utils.ts` (`cn`)                                    | 부품 대부분                                           | `clsx`, `tailwind-merge`                                                                                               |
 | `packages/ui/src/lib/hooks/useClickGuard.ts`                                      | `Select`, `ToggleButton`                              | React, `packages/ui/src/lib/config/timing.ts`                                                                          |
 | `packages/ui/src/lib/hooks/useOpenClickGuard.ts`                                  | `AlertDialog`, `Dialog`                               | React, `packages/ui/src/lib/config/timing.ts`                                                                          |
 | `packages/ui/src/lib/hooks/useMergedRef.ts`                                       | `Input`                                               | React                                                                                                                  |
 | `packages/ui/src/lib/hooks/useDelayedLoading.ts`                                  | `CenteredSpinner`, `DelayedFallback`                  | React                                                                                                                  |
 | `packages/ui/src/lib/config/timing.ts`                                            | `CenteredSpinner`, `DelayedFallback`, 클릭 가드 훅 둘 | 없음. 앱 `src/shared/config/const.ts`에서 상수 둘(`LOADING_INDICATOR_DELAY_MS`, `DOUBLE_CLICK_GUARD_MS`)만 떼어 옮겼다 |
-| `packages/ui/src/lib/toast/toast.ts`, `packages/ui/src/lib/toast/toast-layout.ts` | `TooltipWrapper`                                      | `sonner`                                                                                                               |
+| `packages/ui/src/lib/toast/toast.ts`, `packages/ui/src/lib/toast/toast-layout.ts` | `TooltipWrapper`                                      | React, `sonner`, `SentenceText`, `packages/ui/src/lib/text/sentence.ts`, `packages/ui/src/lib/toast/toast-actions.ts`  |
 | `packages/ui/src/lib/image/failedImageCache.ts`                                   | `LinkThumbnail`                                       | 없음                                                                                                                   |
 | `packages/ui/src/lib/format/number.ts` (`commaizeNumber`)                         | `CharacterCount`                                      | 없음. 앱 `CommonUtil`에서 떼어 옮겼고 앱의 한글 단위 변환도 이 함수를 쓴다                                             |
 | `packages/ui/src/lib/scroll/scroll.util.ts`                                       | `BackToTopButton`                                     | 없음                                                                                                                   |

@@ -2,7 +2,7 @@
 name: responsive-ux
 description: Link-Sphere FE 반응형 UX 규약(모바일+데스크톱). 반응형 분기, 터치 UI, 하단 탭바·safe-area, 데스크톱 sticky·플로팅 버튼, hover 컨테이너 안에 드롭다운·팝오버를 둘 때 관련 작업에 사용.
 when_to_use: 모바일/데스크톱 UI를 만들거나 고칠 때, 반응형 분기를 추가할 때, 고정(fixed/sticky) 요소를 배치할 때, hover 스타일이 있는 컨테이너(카드·행) 안에 드롭다운·팝오버 트리거를 둘 때.
-paths: src/**/*.tsx
+paths: src/**/*.tsx, packages/ui/src/**/*.tsx
 ---
 
 이 코드베이스는 컴포넌트 하나가 Tailwind `md:` 분기로 모바일·데스크톱을 함께 처리한다
@@ -168,20 +168,20 @@ framer-motion 아님, `package.json`에 없음)를 페이지별로 상호 배타
 
 ## z-index 사다리 (실측, 모바일+데스크톱 공용)
 
-토큰 CSS(`packages/ui/src/styles/tokens.css`)가 8단계를 이름 있는 토큰으로 정의하고, `custom-tailwind/no-raw-z-index`
+토큰 원본(`packages/ui/tokens/z-index.tokens.json`)이 8단계를 이름 있는 토큰으로 정의하고, `custom-tailwind/no-raw-z-index`
 ESLint 룰이 `z-50` 같은 raw 숫자 클래스를 pre-commit에서 차단한다 — 아래 값은 참고용,
 실제로는 토큰을 쓴다.
 
 | 토큰        | 값  | 사용처                                                                                                                                                              |
 | ----------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `z-raised`  | 10  | 카드 내부 오버레이 (`DropTargetOverlay.tsx`, `PostCard.tsx`), 필터 응답 대기 중 목록 위 오버레이(`PostList.tsx`)                                                    |
+| `z-raised`  | 10  | 카드 내부 오버레이 (`DropTargetOverlay.tsx`, `PostCard.tsx`), 필터 응답 대기 중 목록 위 오버레이(`PostList.tsx`), 새 댓글 보기 버튼(`NewCommentsButton.tsx`)        |
 | `z-hitbox`  | 20  | 드롭 히트박스 (`DropTargetOverlay.tsx`)                                                                                                                             |
 | `z-panel`   | 40  | `RecentSearchPanel`, `CommentComposer` 접힌 바, `CreatePostForm` 모바일 제출 바                                                                                     |
 | `z-nav`     | 50  | `Navbar`(sticky top), `BottomTabBar`, 플로팅 버튼(`BackToTopButton`)                                                                                                |
 | `z-scrim`   | 55  | `Sidebar` 모바일 오버레이, `CommentComposer` 펼친 시트                                                                                                              |
 | `z-drawer`  | 60  | `Sidebar` 모바일 드로어                                                                                                                                             |
 | `z-modal`   | 70  | `Dialog` 오버레이·콘텐츠(`packages/ui/src/atoms/dialog.tsx`) — 로그인 모달, 이미지 뷰어 등, `AlertDialog`(`packages/ui/src/atoms/alert-dialog.tsx`) — Alert/Confirm |
-| `z-popover` | 80  | 팝오버 — `tooltip`/`dropdown-menu`/`select`(`packages/ui/src/atoms/`), `RecentSearchDropdown.tsx`(widgets, 포털 아님)                                               |
+| `z-popover` | 80  | 팝오버 — `tooltip`/`dropdown-menu`/`select`/`popover`(`packages/ui/src/atoms/`), `RecentSearchDropdown.tsx`(widgets, 포털 아님)                                     |
 
 `z-raised`/`z-hitbox`(10~20)는 카드 내부 지역 스택용이라 화면 고정 UI 사다리
 (`z-panel`~`z-drawer`, 40~60)와 층이 다르다. 모달(`z-modal`)·팝오버(`z-popover`) 층은

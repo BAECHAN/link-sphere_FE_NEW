@@ -8,7 +8,7 @@
 > 라벨("목록으로"/"뒤로가기")이 유입 경로에 따라 어떻게 정해지는지 알고, 새 유입 경로를
 > 추가하거나 버튼의 노출·동작을 바꿀 수 있다.
 >
-> **마지막 검토**: 2026-12-22 (`PostCard.tsx` 줄 번호만. 그 밖은 2026-11-06)
+> **마지막 검토**: 2026-12-23
 
 게시글 상세(`/post/:id`)에서 돌아가는 수단은 화면 크기에 따라 아예 다릅니다 — 데스크톱은
 버튼이 있고, 모바일은 버튼이 없는 대신 하단 탭바를 씁니다. 버튼이 있을 때도 라벨은
@@ -196,7 +196,7 @@ sticky를 걷어내는 과정 자체의 시행착오(0/12/16/24px 후보 비교,
   명시해 같은 replace 동작을 유지하고, `preventScrollReset`으로 맨 위로 올라갔다 내려오지 않게 한다
   (replace를 빼면 돌아가기가 같은 글로 돌아간다 —
   `e2e/comment-icon-scroll.spec.ts`, [`COMMENT.md`](./COMMENT.md) "해시 이동").
-- `backSource`가 없는 유입 경로(북마크·내 댓글 등)는 전부 중립 라벨 "뒤로가기"로
+- 전용 라벨이 없는 유입 경로(북마크·내 댓글 등)는 전부 중립 라벨 "뒤로가기"로
   뭉뚱그려져 있다 — 특정 경로에 전용 라벨을 붙이고 싶으면 §8 레시피를 따른다.
 - **2026-09-19 추가**: `PostList`·`BookmarkPostList`가 가상 스크롤로 바뀌면서, 여기 적힌
   "`navigate(-1)` / `<ScrollRestoration/>`이 위치 복원" 흐름 자체는 그대로지만 그 밑에
@@ -221,13 +221,15 @@ sticky를 걷어내는 과정 자체의 시행착오(0/12/16/24px 후보 비교,
 - **`resolveBackLabel`**: `location`을 보고 버튼 라벨("목록으로"/"뒤로가기")을 고르는
   순수 함수. 동작(`useGoBack`)과는 독립적으로 판단한다.
 - **`location.key === 'default'`**: react-router가 세션의 첫 진입 항목에만 부여하는
-  값 — "앱 내 탐색 이력이 없다"(공유링크·FCM 알림·새로고침으로 바로 들어왔다)는 뜻.
+  값 — "앱 내 탐색 이력이 없다"(공유링크·주소 입력이나, 앱 창이 없을 때 누른 FCM 알림으로 바로 들어왔다)는 뜻.
+  새로고침은 원래 항목의 key와 state가 남아 새로고침 전과 같고, 앱 창이 열려 있을 때 누른 알림은 앱 안 이동이라
+  `'default'`가 아니다.
 - **standalone PWA**: `public/favicons/site.webmanifest`의 `"display": "standalone"` —
   홈 화면에 추가해 브라우저 chrome(주소창·뒤로가기 버튼) 없이 실행하는 모드.
 
 ## 13. 관련 문서
 
 - [`docs/DECISIONS.md`](./DECISIONS.md) — 이 기능의 "왜"(두 차례 결정 배경, 실측치, 검토한 대안)
-- [`CHANGELOG.md`](../CHANGELOG.md) — `[Unreleased] > Fixed`의 관련 항목
+- [`CHANGELOG.md`](../CHANGELOG.md) — `[0.14.0]`·`[0.15.0]`·`[0.18.0]`의 상세 돌아가기 관련 항목
 - [`.claude/skills/responsive-ux/SKILL.md`](../.claude/skills/responsive-ux/SKILL.md) — `md:` 분기·sticky/fixed 관례
 - [`docs/UNSAVED-CHANGES-GUARD.md`](./UNSAVED-CHANGES-GUARD.md) — 같은 "독립 기능 문서" 형식을 먼저 정립한 문서(구조 참고용)
