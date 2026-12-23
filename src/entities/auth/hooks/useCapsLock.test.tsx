@@ -45,15 +45,14 @@ describe('useCapsLock', () => {
     expect(status()).toBe('on');
   });
 
-  // 떼는 순간의 값은 운영체제마다 다르다. 방금 켰는데 꺼짐으로 읽히면 안내가 깜빡인다
-  it('Caps Lock 키를 떼는 순간의 값은 읽지 않는다', () => {
+  // Mac의 Chrome·Safari는 켤 때 keydown만, 끌 때 keyup만 보낸다. 끈 것을 놓치면 확인하려고 친 글자가 비밀번호에 섞인다
+  it('글자를 치지 않아도 Caps Lock을 끄는 순간 꺼짐이다', () => {
     render(<Harness />);
 
     fireEvent.keyDown(input(), { key: 'CapsLock', modifierCapsLock: true });
-    fireEvent.keyUp(input(), { key: 'CapsLock', modifierCapsLock: false });
     expect(status()).toBe('on');
 
-    fireEvent.keyUp(input(), { key: 'a', modifierCapsLock: false });
+    fireEvent.keyUp(input(), { key: 'CapsLock', modifierCapsLock: false });
     expect(status()).toBe('off');
   });
 

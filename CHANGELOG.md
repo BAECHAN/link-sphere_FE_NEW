@@ -229,6 +229,14 @@
 
 ### Fixed
 
+- `auth` Mac에서 Caps Lock을 꺼도 켜져 있다는 안내가 남던 문제
+  <details><summary>배경·구현</summary>
+
+  비밀번호 칸의 "Caps Lock이 켜져 있어요."([PR #821](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/821))가 Caps Lock을 꺼도 다음 글자를 칠 때까지 남았다. 꺼진 줄 모르고 확인하려고 친 글자가 가려진 비밀번호에 섞이고, 그대로 보내면 틀린 횟수가 늘었다. Mac의 Chrome과 Safari는 끌 때 `keyup`만 보내는데 그 신호를 읽지 않은 것이 원인이다. 이제 끄는 순간 사라진다. 로그인·가입·재설정·변경·탈퇴의 비밀번호 칸에 모두 적용된다. 다른 창이나 비밀번호가 아닌 칸에서 끄면 그 신호가 오지 않아, 비밀번호 칸에서 다음 키를 칠 때 사라진다.
+  (`entities/auth/hooks/useCapsLock.ts`, `docs/AUTH.md`, [PR #875](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/875))
+
+  </details>
+
 - `comment` 시스템 알림을 누르면 앱만 앞으로 오고 그 댓글로 가지 않던 문제
   <details><summary>배경·구현</summary>
 
