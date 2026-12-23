@@ -10,7 +10,7 @@
 > 원글의 그 댓글로 이동하는 방식, 복사한 글 링크를 입력칸이 제안하는 조건, "새 댓글 N개 보기" 버튼이 뜨는 조건을 이해하고, 상한·장수·캐시 무효화 범위·실패
 > 문구를 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-23 (`AppRoutes.tsx`·`route-paths.ts` 줄 번호만. 그 전 2026-12-22는 `PostCard.tsx` 줄 번호만. 그 전 2026-12-21은 §5 "입력칸 아래 글자 수"와 그 내용을 적은 §1·§5·§6·§8·§9·§12만. 같은 날 앞서 §5 "목록에 보인 댓글의 알림은 읽음으로 바꾼다"와, §5·§6·§8·§11의 "새 댓글 N개 보기"와 알림 항목만. 그 밖은 2026-12-20)
+> **마지막 검토**: 2026-12-23
 
 게시글 상세(`/post/:id`) 하단의 댓글 섹션과, 내가 쓴 댓글을 모아보는 "내 댓글"
 화면(`/my/comments`)을 다룬다. 게시글 자체(목록·상세·작성)는
@@ -122,7 +122,7 @@ Playwright e2e(`page.route()` 모킹) — §9 참고.
 
 ### API 엔드포인트
 
-경로 정의는 `src/shared/config/api.ts:49-56`, 호출은 `src/entities/comment/api/comment.api.ts`.
+경로는 `src/entities/comment/api/comment.api.ts`의 `specClient` 호출에 스펙 경로 템플릿으로 적는다.
 
 | 메서드   | 경로                         | 용도                                                                                       |
 | -------- | ---------------------------- | ------------------------------------------------------------------------------------------ |
@@ -152,10 +152,10 @@ Playwright e2e(`page.route()` 모킹) — §9 참고.
   (`src/widgets/comment/comment-list/ui/CommentItem.tsx:125`, `canReply`) — 답글에는
   답글 버튼이 없다.
 - 삭제된 댓글(`isDeleted`)은 원래 본문이 아니라 BE가 바꿔 넣은 "삭제된 댓글입니다."가
-  흐린 이탤릭으로 보이고, 액션 줄은 사라진다(같은 파일 41줄·88줄, BE 치환은 §5 "삭제").
-  게시글 작성자가 쓴 댓글엔 "작성자" 배지가 붙는다(66-70줄).
+  흐린 이탤릭으로 보이고, 액션 줄은 사라진다(같은 파일의 `isDeleted`·`canShowActionBar`, BE 치환은 §5 "삭제").
+  게시글 작성자가 쓴 댓글엔 "작성자" 배지가 붙는다(`isPostAuthor`).
 - `temp-`로 시작하는 낙관적 항목은 `opacity-60`이고 좋아요·답글·수정·삭제를 숨긴다 —
-  아직 실제 id가 없어 서버 액션을 걸면 404가 나기 때문이다(37-39줄 주석과 코드).
+  아직 실제 id가 없어 서버 액션을 걸면 404가 나기 때문이다(`isOptimistic`의 주석과 코드).
 
 ### 작성 — 즉시 반영, 실패 시 복원
 
@@ -254,7 +254,7 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
 - 장마다 `uploadImageAndGetUrl`(`src/shared/lib/upload/uploadImageAndGetUrl.ts`)이 1600px WebP로 줄여 올리고, 서버가 파일
   **내용**을 보고 새로 그린 이미지의 주소를 돌려준다(아래 "올린 파일은 검사를 거쳐 공개된다"). 원본은 저장하지 않는다.
   줄이기만 동시에 2장까지 한다 — `createImageBitmap`이 디코드된 픽셀 수만큼 메모리를 쓴다. 예외로 GIF는 댓글 업로드 기본값(`skipGifResize = true`)에서
-  리사이즈 없이 원본을 올린다(`src/shared/lib/image/resizeImage.ts:14-20`, 39-41줄) — 그래서 상한이 10MB로 따로 있다.
+  리사이즈 없이 원본을 올린다(`src/shared/lib/image/resizeImage.ts`의 `shouldSkipResize`) — 그래서 상한이 10MB로 따로 있다.
 - BE가 `content` 끝에 URL을 이어붙여 저장한다 — 본문이 있으면 빈 줄 하나 뒤에, 이미지
   URL은 한 줄에 하나씩(BE [`CommentService.kt`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/src/main/kotlin/com/example/linksphere/domain/comment/CommentService.kt)
   `buildFinalContent`). FE는 낙관적 항목을 같은 규칙으로
@@ -529,7 +529,7 @@ sequenceDiagram
   않고 같은 주소를 쓴다(아래 "올린 파일은 검사를 거쳐 공개된다").
 - **결과 모름이면 목록을 다시 불러온다** — 다시 보낸 요청까지 응답을 못 받은 경우다. 504면 CloudFront가 기다림을 끊었을 뿐 서버는
   저장을 마쳤을 수 있다. 낙관적 댓글을 롤백한 뒤 `handleCommentCreateOutcomeUnknown`
-  (`src/entities/comment/api/comment.keys.ts:37-42`)이 목록과 댓글 수를 다시 불러와, 실제로
+  (`src/entities/comment/api/comment.keys.ts`)이 목록과 댓글 수를 다시 불러와, 실제로
   저장됐다면 다시 보이게 한다. 입력은 그대로 복원되니 목록을 보고 판단하면 된다.
 - **폼이 닫힌 뒤 실패하면 토스트로 대신 알린다** — `mutate` 콜백은 요청 도중 컴포넌트가
   언마운트되면 불리지 않는다. 전역 토스트를 끈 지금 그대로 두면 답글 폼을 취소하거나 모바일
@@ -630,7 +630,7 @@ sequenceDiagram
 (`src/widgets/comment/comment-list/ui/CommentList.tsx`의 `scrollToHashedComment` effect — `behavior: 'smooth'`
 리터럴은 ESLint가 막는다, 아래 "스크롤 방식"). 대상 요소는
 `CommentItem` 루트의 `id="comment-<id>"`이고, sticky navbar에 가리지 않도록
-`scroll-mt-[calc(var(--navbar-height)_+_24px)]`를 둔다(CommentItem.tsx 45·51줄). 상세의
+`scroll-mt-[calc(var(--navbar-height)_+_24px)]`를 둔다(`CommentItem.tsx`의 `CommentItemBase`). 상세의
 돌아가기 버튼 라벨은 [`POST-DETAIL-BACK-NAVIGATION.md`](./POST-DETAIL-BACK-NAVIGATION.md)가
 다룬다.
 
@@ -684,7 +684,7 @@ sequenceDiagram
 - **기다림 줄이기(2026-10-14)** — 게시글을 기다리며 멈추는 `PostDetailContent` 안에 `CommentList`가
   있어, 게시글이 와야 댓글을 요청하는 순차 요청이었다. 두 가지로 줄였다.
   - 상세 진입: 상세 라우트(`PostDetailRoute`, `src/app/routes/AppRoutes.tsx:274`)가
-    `usePrefetchComments`(`src/entities/comment/api/comment.queries.ts:206`)를 불러 댓글을
+    `usePrefetchComments`(`src/entities/comment/api/comment.queries.ts`)를 불러 댓글을
     게시글과 동시에 요청한다. 처음엔 `PostDetailPage`가 경계 바깥에서 불렀다. 2026-10-26부터는 lazy 페이지
     청크도 기다리지 않도록 라우트로 옮겼다([`PERFORMANCE.md`](./PERFORMANCE.md) "LCP 데이터 요청 시점").
     `CommentList`는 같은 키의 캐시를 읽어 다시 요청하지 않는다
@@ -952,12 +952,12 @@ flowchart TD
 - **자리** — 입력칸 안 왼쪽 아래다(`CommentForm.tsx`의 `{suggestedLink && …}` 블록). 폼 높이가 변하지 않는다. 감싼 줄은
   `pointer-events-none`이라 버튼 밖을 누르면 입력칸에 커서가 들어가고, 버튼이 놓인 자리를 누르면 링크가 들어간다. 이미지를
   끌어다 놓는 동안은 `DropTargetOverlay`가 그 위를 덮는다.
-- **모양·문구** — `Button variant="outline"`에 `--info` 색 테두리·글자와 링크 아이콘(`Link2`)을 얹었다. 제목이 길면 버튼이
+- **모양·문구** — `Button variant="outline"`에 `informative` 색 테두리·글자와 링크 아이콘(`Link2`)을 얹었다. 제목이 길면 버튼이
   입력칸 폭에서 멈추고 제목 뒤가 잘리므로 동작("링크 넣기")을 앞에 둔다. 제목이 빈 글은 `복사한 글 링크 넣기`다
   (`TEXTS.comment.form.insertCopiedLink`·`insertCopiedLinkUntitled`).
 - **화면 읽기 프로그램** — 제안이 나타났다고 알리는 영역(live region)은 두지 않는다. 버튼은 입력칸 바로 다음 탭 순서다.
   글자 수 표시(위 "입력칸 아래 글자 수")가 같은 이유로 알림 역할을 주지 않았다.
-- **쓰는 폼** — `CommentForm`을 쓰는 세 곳 모두다: 데스크톱 인라인 폼, 답글 폼, 좁은 창의 하단 시트. 답글 폼과 시트는
+- **쓰는 폼** — `CommentFormView`를 그리는 세 곳 모두다: 데스크톱 인라인 폼, 답글 폼, 좁은 창의 하단 시트. 답글 폼과 시트는
   열리면서 입력칸에 포커스하므로 열자마자 제안이 보인다. 수정 폼(`CommentEditForm`)은 빈 칸으로 시작하지 않아 대상이 아니다.
 
 **왜 클립보드를 읽지 않나.** 처음 요청은 "LinkSphere 링크를 클립보드에 들고 있을 때 붙여넣기 버튼을 보여 주자"였다. 웹
@@ -1135,7 +1135,7 @@ flowchart LR
 
 ## 6. 상태 모델
 
-### `commentKeys` 계층(`src/entities/comment/api/comment.keys.ts:4-12`)
+### `commentKeys` 계층(`src/entities/comment/api/comment.keys.ts`)
 
 | 키                         | 값                     | 데이터                                       |
 | -------------------------- | ---------------------- | -------------------------------------------- |
@@ -1207,7 +1207,7 @@ flowchart LR
 | 올린 이미지 기억                | 12시간               | `uploadImageAndGetUrl.ts`의 `REUSE_HOURS`                                                                                                    |
 | 리사이즈 최대 변 길이           | 1600px               | `uploadImageAndGetUrl`의 `maxDimension` 기본값                                                                                               |
 | 원본 파일 상한                  | 30MB                 | `src/shared/lib/image/resizeImage.ts:11`                                                                                                     |
-| GIF(리사이즈 안 함) 상한        | 10MB(BE와 같게)      | `src/shared/lib/image/resizeImage.ts:19`                                                                                                     |
+| GIF(리사이즈 안 함) 상한        | 10MB(BE와 같게)      | `src/shared/lib/image/resizeImage.ts`의 `MAX_UNRESIZABLE_FILE_SIZE_MB`                                                                       |
 | 해시 이동 강조 시간             | 1600ms               | `src/widgets/comment/comment-list/ui/CommentList.tsx`의 `scrollToHashedComment` 안 `setTimeout`                                              |
 | 해시 이동 강조 페이드           | 200ms / 600ms        | 나타남·사라짐. 같은 effect의 `duration-d4`·`duration-d12` 클래스. 안쪽 정리 타이머도 `DURATION_MS.d12`를 읽는다                              |
 | 빈 제출 강조 시간               | 1300ms               | `src/features/comment/create/ui/CommentForm.tsx`·`src/features/comment/update/ui/CommentEditForm.tsx`의 `highlightEmptyForm` 안 `setTimeout` |
@@ -1237,43 +1237,43 @@ flowchart LR
 
 ## 8. 코드 지도와 자주 하는 수정
 
-| 단계                            | 파일:줄                                                                                                                                                                                                           |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 목록 정렬·개수                  | `src/widgets/comment/comment-list/hooks/useCommentList.ts:6-46`                                                                                                                                                   |
-| 목록 렌더·해시 이동·진입점 배치 | `src/widgets/comment/comment-list/ui/CommentList.tsx`의 `CommentListContent`·`CommentList`                                                                                                                        |
-| 새 댓글 N개 보기                | `src/widgets/comment/comment-list/hooks/useNewCommentNotice.ts`, `src/widgets/comment/comment-list/ui/NewCommentsButton.tsx`(§5 "새 댓글 N개 보기")                                                               |
-| 댓글 한 개(액션·답글 폼·재귀)   | `src/widgets/comment/comment-list/ui/CommentItem.tsx:105-259`                                                                                                                                                     |
-| 내 댓글 메뉴(수정·삭제)         | `CommentItem.tsx:164-179`의 `KebabMenu`(§5 "내 댓글 메뉴")                                                                                                                                                        |
-| 링크 카드                       | `CommentItem.tsx:36-94`의 `LinkCard`, `src/features/comment/update/ui/CommentEditForm.tsx:151-172`(수정 폼). 값은 BE가 고른다(§5)                                                                                 |
-| 크롤링 중 목록 다시 받기        | `src/entities/comment/api/comment.queries.ts:135-173`의 `resolveLinkPreviewRefetchInterval`·`useSuspenseCommentsQuery`, `comment.util.ts`의 `hasPendingLinkPreview`·`hasOptimisticComment`(§5 "링크 카드 채우기") |
-| 크롤링 중 썸네일 자리           | `CommentItem.tsx:45-53`(`isAwaitingPreview`), 실패 여부는 `useCommentList.ts`의 `isLastFetchFailed`                                                                                                               |
-| 댓글 한 개를 다시 그리지 않기   | `CommentItem.tsx:259`의 `memo`                                                                                                                                                                                    |
-| 우리 글 링크를 앱 안에서 열기   | `src/shared/utils/url.util.ts`의 `toInAppPostPath`, `src/shared/ui/elements/MarkdownContent.tsx`의 `InAppPostLink`·`inAppPostLinks`(§5)                                                                           |
-| 댓글이 오는 중인 자리(뼈대)     | `src/widgets/comment/comment-list/ui/CommentItemSkeleton.tsx`                                                                                                                                                     |
-| 작성 검증·제출·복원             | `src/features/comment/create/hooks/useCreateComment.ts`의 `getCommentSubmitError`·`useCreateComment`                                                                                                              |
-| 작성 폼 UI                      | `src/features/comment/create/ui/CommentForm.tsx`의 `CommentFormView`(화면)·`CommentForm`(답글용, 상태를 직접 가짐)                                                                                                |
-| 첨부 버튼·썸네일·도구 줄        | `packages/ui/src/elements/ImageAttachmentButton.tsx`, `ImageAttachmentPreviews.tsx`, 두 폼의 `flex items-center justify-between` 줄                                                                               |
-| 등록 단축키·조합 중 예약        | `src/features/comment/create/ui/CommentForm.tsx`의 `submitByShortcut`·`<Textarea>`의 `onKeyDown`·`onCompositionEnd`                                                                                               |
-| 최상위 작성 칸(인라인·바·시트)  | `src/features/comment/create/ui/CommentComposer.tsx`의 `CommentComposerSession`·`CommentComposer`, 상태는 `hooks/useCommentComposer.ts`                                                                           |
-| 복사한 글 링크 기억             | `src/widgets/post/post-card/hooks/usePostCard.ts`의 `rememberCopiedLink`, `src/shared/store/copiedPostLink.store.ts`                                                                                              |
-| 복사한 글 링크 제안·넣기        | `src/features/comment/create/hooks/useCopiedPostLinkSuggestion.ts`, `CommentForm.tsx`의 `{suggestedLink && …}` 블록                                                                                               |
-| 상세의 맨 위로 버튼 조건        | `src/app/layouts/app-layout/AppLayout.tsx`의 `showBackToTopButton`·`isPostDetailPage`·`isImageViewerOpen`                                                                                                         |
-| 수정 검증·제출                  | `src/features/comment/update/hooks/useUpdateComment.ts`의 `getCommentUpdateSubmitError`·`useUpdateComment`                                                                                                        |
-| 삭제 확인                       | `src/features/comment/delete/hooks/useDeleteComment.ts:9-35`                                                                                                                                                      |
-| 좋아요 버튼·feature 훅          | `src/features/comment/like/ui/LikeCommentButton.tsx`, `src/features/comment/like/hooks/useLikeComment.ts`                                                                                                         |
-| 좋아요 낙관적 반영              | `src/entities/interaction/api/interaction.queries.ts`의 `useLikeCommentMutation`, 실패 무효화는 `interaction.keys.ts`                                                                                             |
-| API·이미지 업로드               | `src/entities/comment/api/comment.api.ts`                                                                                                                                                                         |
-| 쿼리·낙관적 업데이트            | `src/entities/comment/api/comment.queries.ts`(파일 전체 — `buildOptimisticComment`부터 `useUpdateCommentMutation`까지)                                                                                            |
-| 키·무효화 핸들러                | `src/entities/comment/api/comment.keys.ts:4-85`                                                                                                                                                                   |
-| 바이트 스키마·전송량 추정       | `src/entities/comment/model/comment.schema.ts:8-15`, `comment.util.ts`의 `estimateCommentPayloadBytes`                                                                                                            |
-| 실패 원인 판정                  | `comment.util.ts`의 `isOutcomeUnknown`·`resolveSubmitError`, `error.util.ts`의 `ErrorUtil`                                                                                                                        |
-| 한글 기준 글자 수·카운터        | `comment.util.ts`의 `countHangulEquivalentChars`, `packages/ui/src/elements/CharacterCount.tsx`의 `CharacterCount`                                                                                                |
-| 고르는 순간 올리기·지우기       | `uploadImageAndGetUrl.ts`의 `startImageUpload`·`discardUploadedImages`, 부르는 곳은 두 폼 훅의 `onFilesAdded`와 `useImageAttachments.ts`의 `clearImage`·`discardAllImages`                                        |
-| 업로드 단계 실패 분류           | `src/shared/lib/upload/uploadImageAndGetUrl.ts`의 `toImageUploadError`, 문구는 `ErrorUtil.resolveImageUploadMessage`                                                                                              |
-| WAF 403 분류·문구               | `src/shared/api/client.ts:104-113`, `src/shared/lib/react-query/config/error-toast.ts`의 `resolveErrorToast`(`EDGE_BLOCKED` 분기)                                                                                 |
-| 내 댓글 목록·카드               | `src/widgets/comment/my-comment-list/ui/MyCommentList.tsx:12-59`, `src/widgets/comment/my-comment-list/ui/MyCommentCard.tsx`의 `MyCommentCard`                                                                    |
-| 떠날 때 실패 정리               | `comment.keys.ts`의 `commentRemoveQueries`, `src/entities/comment/hooks/useRemoveErrored*OnLeave.ts`                                                                                                              |
-| UI 문구                         | `src/shared/config/texts.ts`의 `TEXTS.comment`                                                                                                                                                                    |
+| 단계                            | 파일:줄                                                                                                                                                                                                   |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 목록 정렬·개수                  | `src/widgets/comment/comment-list/hooks/useCommentList.ts:6-46`                                                                                                                                           |
+| 목록 렌더·해시 이동·진입점 배치 | `src/widgets/comment/comment-list/ui/CommentList.tsx`의 `CommentListContent`·`CommentList`                                                                                                                |
+| 새 댓글 N개 보기                | `src/widgets/comment/comment-list/hooks/useNewCommentNotice.ts`, `src/widgets/comment/comment-list/ui/NewCommentsButton.tsx`(§5 "새 댓글 N개 보기")                                                       |
+| 댓글 한 개(액션·답글 폼·재귀)   | `src/widgets/comment/comment-list/ui/CommentItem.tsx`의 `CommentItemBase`                                                                                                                                 |
+| 내 댓글 메뉴(수정·삭제)         | `CommentItem.tsx`의 `KebabMenu`(§5 "내 댓글 메뉴")                                                                                                                                                        |
+| 링크 카드                       | `CommentItem.tsx:36-94`의 `LinkCard`, `src/features/comment/update/ui/CommentEditForm.tsx`의 `{linkMetadata && …}` 블록(수정 폼). 값은 BE가 고른다(§5)                                                    |
+| 크롤링 중 목록 다시 받기        | `src/entities/comment/api/comment.queries.ts`의 `resolveLinkPreviewRefetchInterval`·`useSuspenseCommentsQuery`, `comment.util.ts`의 `hasPendingLinkPreview`·`hasOptimisticComment`(§5 "링크 카드 채우기") |
+| 크롤링 중 썸네일 자리           | `CommentItem.tsx:45-53`(`isAwaitingPreview`), 실패 여부는 `useCommentList.ts`의 `isLastFetchFailed`                                                                                                       |
+| 댓글 한 개를 다시 그리지 않기   | `CommentItem.tsx`의 `memo`                                                                                                                                                                                |
+| 우리 글 링크를 앱 안에서 열기   | `src/shared/utils/url.util.ts`의 `toInAppPostPath`, `src/shared/ui/elements/MarkdownContent.tsx`의 `InAppPostLink`·`inAppPostLinks`(§5)                                                                   |
+| 댓글이 오는 중인 자리(뼈대)     | `src/widgets/comment/comment-list/ui/CommentItemSkeleton.tsx`                                                                                                                                             |
+| 작성 검증·제출·복원             | `src/features/comment/create/hooks/useCreateComment.ts`의 `getCommentSubmitError`·`useCreateComment`                                                                                                      |
+| 작성 폼 UI                      | `src/features/comment/create/ui/CommentForm.tsx`의 `CommentFormView`(화면)·`CommentForm`(답글용, 상태를 직접 가짐)                                                                                        |
+| 첨부 버튼·썸네일·도구 줄        | `packages/ui/src/elements/ImageAttachmentButton.tsx`, `ImageAttachmentPreviews.tsx`, 두 폼의 `flex items-center justify-between` 줄                                                                       |
+| 등록 단축키·조합 중 예약        | `src/features/comment/create/ui/CommentForm.tsx`의 `submitByShortcut`·`<Textarea>`의 `onKeyDown`·`onCompositionEnd`                                                                                       |
+| 최상위 작성 칸(인라인·바·시트)  | `src/features/comment/create/ui/CommentComposer.tsx`의 `CommentComposerSession`·`CommentComposer`, 상태는 `hooks/useCommentComposer.ts`                                                                   |
+| 복사한 글 링크 기억             | `src/widgets/post/post-card/hooks/usePostCard.ts`의 `rememberCopiedLink`, `src/shared/store/copiedPostLink.store.ts`                                                                                      |
+| 복사한 글 링크 제안·넣기        | `src/features/comment/create/hooks/useCopiedPostLinkSuggestion.ts`, `CommentForm.tsx`의 `{suggestedLink && …}` 블록                                                                                       |
+| 상세의 맨 위로 버튼 조건        | `src/app/layouts/app-layout/AppLayout.tsx`의 `showBackToTopButton`·`isPostDetailPage`·`isImageViewerOpen`                                                                                                 |
+| 수정 검증·제출                  | `src/features/comment/update/hooks/useUpdateComment.ts`의 `getCommentUpdateSubmitError`·`useUpdateComment`                                                                                                |
+| 삭제 확인                       | `src/features/comment/delete/hooks/useDeleteComment.ts:9-35`                                                                                                                                              |
+| 좋아요 버튼·feature 훅          | `src/features/comment/like/ui/LikeCommentButton.tsx`, `src/features/comment/like/hooks/useLikeComment.ts`                                                                                                 |
+| 좋아요 낙관적 반영              | `src/entities/interaction/api/interaction.queries.ts`의 `useLikeCommentMutation`, 실패 무효화는 `interaction.keys.ts`                                                                                     |
+| API·이미지 업로드               | `src/entities/comment/api/comment.api.ts`                                                                                                                                                                 |
+| 쿼리·낙관적 업데이트            | `src/entities/comment/api/comment.queries.ts`(파일 전체 — `buildOptimisticComment`부터 `useUpdateCommentMutation`까지)                                                                                    |
+| 키·무효화 핸들러                | `src/entities/comment/api/comment.keys.ts:4-85`                                                                                                                                                           |
+| 바이트 스키마·전송량 추정       | `src/entities/comment/model/comment.schema.ts`의 `commentContentFormSchema`, `comment.util.ts`의 `estimateCommentPayloadBytes`                                                                            |
+| 실패 원인 판정                  | `comment.util.ts`의 `isOutcomeUnknown`·`resolveSubmitError`, `error.util.ts`의 `ErrorUtil`                                                                                                                |
+| 한글 기준 글자 수·카운터        | `comment.util.ts`의 `countHangulEquivalentChars`, `packages/ui/src/elements/CharacterCount.tsx`의 `CharacterCount`                                                                                        |
+| 고르는 순간 올리기·지우기       | `uploadImageAndGetUrl.ts`의 `startImageUpload`·`discardUploadedImages`, 부르는 곳은 두 폼 훅의 `onFilesAdded`와 `useImageAttachments.ts`의 `clearImage`·`discardAllImages`                                |
+| 업로드 단계 실패 분류           | `src/shared/lib/upload/uploadImageAndGetUrl.ts`의 `toImageUploadError`, 문구는 `ErrorUtil.resolveImageUploadMessage`                                                                                      |
+| WAF 403 분류·문구               | `src/shared/api/client.ts:104-113`, `src/shared/lib/react-query/config/error-toast.ts`의 `resolveErrorToast`(`EDGE_BLOCKED` 분기)                                                                         |
+| 내 댓글 목록·카드               | `src/widgets/comment/my-comment-list/ui/MyCommentList.tsx`의 `MyCommentList`, `src/widgets/comment/my-comment-list/ui/MyCommentCard.tsx`의 `MyCommentCard`                                                |
+| 떠날 때 실패 정리               | `comment.keys.ts`의 `commentRemoveQueries`, `src/entities/comment/hooks/useRemoveErrored*OnLeave.ts`                                                                                                      |
+| UI 문구                         | `src/shared/config/texts.ts`의 `TEXTS.comment`                                                                                                                                                            |
 
 ### 자주 하는 수정
 
@@ -1894,7 +1894,7 @@ Chrome 157, macOS, 사용자가 평소 쓰는 한글 입력기(종류는 기록�
   (§5 "복사한 글 링크 넣기"). 그 밖의 링크는 지금처럼 직접 붙여넣는다. 휴대폰의 공유 버튼은 OS 공유 시트를 열어 기억하지
   않으므로, 이 제안은 사실상 데스크톱 브라우저에서만 보인다.
 - **새 탭으로 연 글과 새로고침 뒤에는 제안이 없다**(2026-11-19) — 탭 메모리에만 기억하기로 한 결정이다. 댓글 속 LinkSphere
-  링크는 데스크톱에서 새 탭으로 열려(`MarkdownContent.tsx`의 링크 렌더) 그 탭에는 기억이 없다.
+  링크는 같은 탭에서 앱 안으로 열리지만(§5 "링크 카드"), ⌘/Ctrl·가운데 클릭으로 새 탭에서 열면 그 탭에는 기억이 없다.
 - **링크 넣기 버튼을 Safari·Firefox와 실제 휴대폰에서 보지 않았다**(2026-11-19) — Chromium(Playwright)에서만 확인했다.
   버튼을 누르는 동안 `onMouseDown`이 입력칸 포커스를 지켜 브라우저마다 다른 포커스 이동에 기대지 않게 했지만, 확인하지 않은 것은
   실제 동작이다. 특히 iPad처럼 데스크톱 UA로 복사한 뒤 손가락으로 누를 때 `mousedown`의 `preventDefault()`가 포커스 이동을

@@ -47,7 +47,7 @@ flowchart LR
   Lambda --> SES
   Lambda --> FCM
   Lambda --> YouTube
-  Lambda -->|"og-thumbnails/ 사본 쓰기"| S3
+  Lambda -->|"og-thumbnails/·uploads/ 쓰기"| S3
 ```
 
 FE·BE가 **같은 오리진(CloudFront)** 을 쓴다. 브라우저는 BE를 직접 호출하지 않고
@@ -174,14 +174,16 @@ flowchart LR
   subgraph fe_deploy [FE Deploy]
     FE_Trigger["push main / paths"]
     FE_Gate["verify job<br/>pnpm check·test(AWS 권한 없음)<br/>PR에서 같은 코드를 검사했으면 건너뜀"]
-    FE_Build["deploy job<br/>pnpm build"]
+    FE_Build["deploy job<br/>환경 변수 확인 · pnpm build · 사전 압축"]
+    FE_FnPrepare["Function 준비<br/>(코드가 바뀌었으면 시험)"]
     FE_S3["S3 sync"]
     FE_CF["CloudFront Invalidation"]
+    FE_FnPublish["Function 게시"]
     FE_Verify["배포 반영 검증<br/>(sha·캐시헤더·entry해시·404.html)"]
     FE_Prune["옛 자산 정리<br/>(실패해도 경고만, run은 성공)"]
     FE_Notify["notify-failure<br/>(옛 자산 정리를 뺀 스텝이 실패 시)"]
     FE_Close["close-resolved-failures<br/>(열린 배포 실패 이슈 종료)"]
-    FE_Trigger --> FE_Gate --> FE_Build --> FE_S3 --> FE_CF --> FE_Verify --> FE_Prune
+    FE_Trigger --> FE_Gate --> FE_Build --> FE_FnPrepare --> FE_S3 --> FE_CF --> FE_FnPublish --> FE_Verify --> FE_Prune
     FE_Verify -.실패.-> FE_Notify
     FE_Prune -.->|deploy job 성공| FE_Close
   end
@@ -204,14 +206,14 @@ flowchart LR
 
 ### FE 배포 (Frontend Deploy)
 
-| 항목            | 내용                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **파일**        | `.github/workflows/deploy.yml` (FE 저장소)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| **트리거**      | `push` to `main`, paths: `src/**`, `public/**`, `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `postcss.config.js`, `index.html`, `tsconfig*.json`, `scripts/inject-csp.js`, `scripts/prune-old-assets.js`, `scripts/lib/prune-assets.js`, `scripts/verified-code.js`, `scripts/lib/verified-code.js`, `.github/workflows/deploy.yml`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| **단계**        | `verify` job(권한 `contents: read`·`actions: read`): Checkout → 이미 검사한 코드인지 확인(맞으면 이 job의 나머지를 건너뜀, [`DEPLOY.md`](./DEPLOY.md) "배포 전 재검사 건너뛰기") → Set up pnpm → Set up Node(`.nvmrc`) → `pnpm install --frozen-lockfile` → `pnpm check`(type-check·lint·format·의존성 검사) → `pnpm test`. `deploy` job(`id-token: write`): 같은 준비 스텝 → `pnpm build`(env: Firebase 6종) → Configure AWS → S3 업로드(순서: assets·fonts 장기 캐시 → 나머지 sync → SW → index.html·404.html(index.html 사본) → version.json, index.html·404.html은 `no-cache`(재검증)·SW·version.json은 무캐시 — HTML이 가리키는 파일을 먼저 올린다, [`DEPLOY.md`](./DEPLOY.md) 6번) → CloudFront invalidation → 배포 반영 검증(sha·캐시헤더·entry해시·404.html entry해시, [`BUILD-VERSION.md`](./BUILD-VERSION.md)) → 옛 자산 정리(지금 빌드에 없고 7일 지난 assets·fonts 삭제, [`DEPLOY.md`](./DEPLOY.md) 9번) → 실패 시 `notify-failure`(옛 자산 정리를 뺀 verify·deploy job의 어느 스텝이든 실패하면 GitHub 이슈 자동 생성 — 정리는 실패해도 경고 주석만 남기고 run은 성공), 성공 시 `close-resolved-failures`(열린 배포 실패 이슈 자동 종료) |
-| **concurrency** | `deploy-main` 그룹, `cancel-in-progress: false`(연속 push는 대기열 처리 — `aws s3 sync --delete` 도중 취소 시 버킷 파손 방지)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| **Secrets**     | `AWS_ROLE_ARN`(OIDC 역할), `S3_BUCKET_NAME`, `CLOUDFRONT_DISTRIBUTION_ID`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| **리전**        | CLI/배포 워크플로우 리전은 ap-northeast-1. **S3 버킷 자체의 리전은 ap-northeast-2**다(`docs/DEPLOY.md` "커스텀 도메인" 절 — ACM 인증서만 CloudFront 요구사항으로 us-east-1 고정)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 항목            | 내용                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **파일**        | `.github/workflows/deploy.yml` (FE 저장소)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **트리거**      | `push` to `main`, paths: 앱 소스, 공용 UI 패키지, 의존성·빌드 설정, 배포가 쓰는 스크립트, CloudFront Function 코드(전체 목록은 `deploy.yml`의 `on.push.paths`). 수동 실행(`workflow_dispatch`)도 된다                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **단계**        | `verify` job(권한 `contents: read`·`actions: read`): Checkout → 이미 검사한 코드인지 확인(맞으면 이 job의 나머지를 건너뜀, [`DEPLOY.md`](./DEPLOY.md) "배포 전 재검사 건너뛰기") → Set up pnpm → Set up Node(`.nvmrc`) → `pnpm install --frozen-lockfile` → `pnpm check`(type-check·lint·format·의존성 검사) → `pnpm test`. `deploy` job(`id-token: write`): 같은 준비 스텝 → 필수 환경 변수 확인 → `pnpm build`(env: Firebase 6종) → 사전 압축(JS·CSS의 brotli 사본) → Configure AWS → Function 준비(CloudFront Function 코드가 바뀌었으면 시험) → S3 업로드(순서: assets·fonts 장기 캐시 → 나머지 sync → SW → index.html·404.html(index.html 사본) → version.json, index.html·404.html은 `no-cache`(재검증)·SW·version.json은 무캐시 — HTML이 가리키는 파일을 먼저 올린다, [`DEPLOY.md`](./DEPLOY.md) 6번) → CloudFront invalidation → Function 게시 → 배포 반영 검증(sha·캐시헤더·entry해시·404.html entry해시, [`BUILD-VERSION.md`](./BUILD-VERSION.md)) → 옛 자산 정리(지금 빌드에 없고 7일 지난 assets·fonts 삭제, [`DEPLOY.md`](./DEPLOY.md) 9번) → 실패 시 `notify-failure`(옛 자산 정리를 뺀 verify·deploy job의 어느 스텝이든 실패하면 GitHub 이슈 자동 생성 — 정리는 실패해도 경고 주석만 남기고 run은 성공), 성공 시 `close-resolved-failures`(열린 배포 실패 이슈 자동 종료) |
+| **concurrency** | `deploy-main` 그룹, `cancel-in-progress: false`(연속 push는 대기열 처리 — `aws s3 sync --delete` 도중 취소 시 버킷 파손 방지)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Secrets**     | `AWS_ROLE_ARN`(OIDC 역할), `S3_BUCKET_NAME`, `CLOUDFRONT_DISTRIBUTION_ID`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_VAPID_KEY`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **리전**        | CLI/배포 워크플로우 리전은 ap-northeast-1. **S3 버킷 자체의 리전은 ap-northeast-2**다(`docs/DEPLOY.md` "커스텀 도메인" 절 — ACM 인증서만 CloudFront 요구사항으로 us-east-1 고정)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ### BE 배포 (Deploy to AWS Lambda)
 
@@ -253,6 +255,7 @@ flowchart TB
     Queries --> Schema
   end
   subgraph shared [Shared]
+    SpecClient["specClient (spec-client.ts)"]
     ApiClient["apiClient (client.ts)"]
     QueryClient["queryClient"]
     Config["config: api, texts, route-paths"]
@@ -262,7 +265,8 @@ flowchart TB
   end
   pages --> FeatureUI
   FeatureHooks --> Queries
-  Api --> ApiClient
+  Api --> SpecClient
+  SpecClient --> ApiClient
   Keys --> QueryClient
   ApiClient --> Config
   ApiClient -->|HTTP| BE
@@ -272,7 +276,7 @@ flowchart TB
 
 | 레이어 | 파일           | 역할                                                       |
 | ------ | -------------- | ---------------------------------------------------------- |
-| 1      | `*.api.ts`     | 순수 async 함수만. React 의존 없음. `apiClient` 사용       |
+| 1      | `*.api.ts`     | 순수 async 함수만. React 의존 없음. `specClient` 사용      |
 | 2      | `*.keys.ts`    | 쿼리 키, invalidation 헬퍼, success 시 invalidation 핸들러 |
 | 3      | `*.queries.ts` | `useQuery` / `useMutation` 래퍼. keys·api·schema 참조      |
 
@@ -285,7 +289,7 @@ Feature 훅은 `*.queries.ts`의 훅을 사용하고, UI는 Feature 훅만 호�
 | Framework    | React 18, TypeScript, Vite 6                                       |
 | Server State | TanStack Query 5                                                   |
 | Client State | Zustand 5                                                          |
-| Form         | React Hook Form 7, Zod 3                                           |
+| Form         | React Hook Form 7, Zod 4                                           |
 | UI           | Shadcn/ui (Radix), TailwindCSS 4, CVA                              |
 | 기타         | Sonner, dayjs, firebase(FCM), next-themes, @tanstack/react-virtual |
 
@@ -293,29 +297,30 @@ Feature 훅은 `*.queries.ts`의 훅을 사용하고, UI는 Feature 훅만 호�
 
 ## 4. BE 아키텍처
 
-백엔드 도메인 구조와 외부 연동입니다. 요청 파이프라인(HTTP 경로와 `linksphereJob` 내부 잡 6종 — 커밋 뒤 self-invoke
-3종, EventBridge 3종)·레이어 규칙·에러 계약·패턴의 정본은 BE 레포
+백엔드 도메인 구조와 외부 연동입니다. 요청 파이프라인(HTTP 경로와 `linksphereJob` 내부 잡 — self-invoke,
+EventBridge, 수동 호출)·레이어 규칙·에러 계약·패턴의 정본은 BE 레포
 [`docs/BE-ARCHITECTURE.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/BE-ARCHITECTURE.md)이고, 아래
 그림은 도메인 구조 요약입니다.
 
 ```mermaid
 flowchart TB
   subgraph layer1 [API Layer]
-    CTRL["Controllers(Auth, Post, LinkPreview, Comment, Interaction, BookmarkFolder, Category, Upload, FcmToken)"]
+    CTRL["주요 Controllers(Auth, Member, Post, LinkPreview, Comment, Interaction, BookmarkFolder, Category, Notification, Upload, FcmToken)"]
   end
   subgraph layer2 [Business Layer]
     SVC["주요 Services(Auth, Post, LinkPreview, Comment, Interaction, BookmarkFolder, Category, Member, PostAI, Upload)"]
   end
   subgraph layer3 [Data Layer]
-    REPO["Repositories(Post, Comment, Reaction, Bookmark, BookmarkFolder, Member, Category)"]
+    REPO["주요 Repositories(Post, Comment, PostReaction, CommentReaction, Bookmark, BookmarkFolder, Member, Category, Notification)"]
   end
   subgraph infra [Global / Infra]
     SEC["Security(세션 인증), Exception"]
-    EXT["SupabaseStorage, Gemini, SES, FCM, YouTube"]
+    EXT["S3, SupabaseStorage, Gemini, SES, FCM, YouTube"]
   end
   subgraph external [External]
     DB[(PostgreSQL)]
-    STORAGE[Supabase Storage]
+    S3_EXT[AWS S3]
+    STORAGE["Supabase Storage<br/>(예전 이미지)"]
     GEMINI[Gemini API]
     SES_EXT[AWS SES]
     FCM_EXT[Firebase Cloud Messaging]
@@ -326,6 +331,7 @@ flowchart TB
   SVC --> EXT
   CTRL --> SEC
   REPO --> DB
+  EXT --> S3_EXT
   EXT --> STORAGE
   EXT --> GEMINI
   EXT --> SES_EXT
@@ -337,26 +343,26 @@ flowchart TB
 
 주요 항목만 담는다 — 서비스·컨트롤러 전체 목록은 BE 저장소 `src/main/kotlin/`이 정본이다.
 
-| 도메인      | Controller               | Service                                 | 비고                                                                                                                                |
-| ----------- | ------------------------ | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| auth        | AuthController           | AuthService                             | 서버 관리 세션(access/refresh), 로그인/회원가입 — JWT는 PR #42로 폐지                                                               |
-| post        | PostController           | PostService, PostAIService              | UrlMetadataExtractor, Jsoup, YouTube Data API                                                                                       |
-| post        | LinkPreviewController    | PostService, LinkPreviewService         | 등록 전 링크 미리보기(`GET /link-preview`, 로그인 전용). 읽힌 결과만 10분 캐시해 등록 때 재사용                                     |
-| comment     | CommentController        | CommentService                          |                                                                                                                                     |
-| interaction | InteractionController    | InteractionService                      | 좋아요, 북마크                                                                                                                      |
-| interaction | BookmarkFolderController | BookmarkFolderService                   | 북마크 폴더                                                                                                                         |
-| category    | CategoryController       | CategoryService                         |                                                                                                                                     |
-| member      | —                        | MemberService                           | Repository만 사용                                                                                                                   |
-| upload      | ImageUploadController    | ImageUploadService                      | 이미지 업로드(격리 S3에서 검사한 뒤 공개)                                                                                           |
-| infra/fcm   | FcmTokenController       | FcmTokenService, FcmNotificationService | FCM 토큰 등록/해제, 댓글·답글 알림 발송. `domain/`이 아니라 `infra/`에 위치                                                         |
-| infra/mail  | —                        | MailClient                              | AWS SES로 비밀번호 재설정·이메일 인증 메일 발송(BE `docs/DEPLOY.md` §9). 컨트롤러 없음, AuthController에서 호출                     |
-| feed        | —                        | FeedCrawlService                        | 컨트롤러 없음 — EventBridge cron(4일 1회)가 직접 호출. 봇 3명이 AI가 고른 블로그·유튜브 글을 등록, 상세는 BE `docs/RSS-FEED-BOT.md` |
+| 도메인      | Controller               | Service                                 | 비고                                                                                                                                  |
+| ----------- | ------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| auth        | AuthController           | AuthService                             | 서버 관리 세션(access/refresh), 로그인/회원가입 — JWT는 PR #42로 폐지                                                                 |
+| post        | PostController           | PostService, PostAIService              | UrlMetadataExtractor, Jsoup, YouTube Data API                                                                                         |
+| post        | LinkPreviewController    | PostService, LinkPreviewService         | 등록 전 링크 미리보기(`GET /link-preview`, 로그인 전용). 읽힌 결과만 10분 캐시해 등록 때 재사용                                       |
+| comment     | CommentController        | CommentService                          |                                                                                                                                       |
+| interaction | InteractionController    | InteractionService                      | 좋아요, 북마크                                                                                                                        |
+| interaction | BookmarkFolderController | BookmarkFolderService                   | 북마크 폴더                                                                                                                           |
+| category    | CategoryController       | CategoryService                         |                                                                                                                                       |
+| member      | MemberController         | MemberService                           | 내 계정 조회·수정, 닉네임 사용 가능 확인                                                                                              |
+| upload      | ImageUploadController    | ImageUploadService                      | 이미지 업로드(격리 S3에서 검사한 뒤 공개)                                                                                             |
+| infra/fcm   | FcmTokenController       | FcmTokenService, FcmNotificationService | FCM 토큰 등록/해제, 댓글·답글 알림 발송. `domain/`이 아니라 `infra/`에 위치                                                           |
+| infra/mail  | —                        | MailClient                              | AWS SES로 비밀번호 재설정·이메일 인증 메일 발송(BE `docs/DEPLOY.md` §9). 컨트롤러 없음, `AuthService`·`PasswordResetService`에서 호출 |
+| feed        | —                        | FeedCrawlService                        | 컨트롤러 없음 — EventBridge cron(4일 1회)가 직접 호출. 봇 3명이 AI가 고른 블로그·유튜브 글을 등록, 상세는 BE `docs/RSS-FEED-BOT.md`   |
 
 ### BE 스택·설정 요약
 
 | 항목      | 기술                                                                                                                                                                                 |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Runtime   | Kotlin 2.4, Java 17, Spring Boot 4.2.1                                                                                                                                               |
+| Runtime   | Kotlin 2.5, Java 17, Spring Boot 4.2.1                                                                                                                                               |
 | 실행 형태 | AWS Lambda (Shadow JAR, SnapStart + CRaC). `LambdaHandler`가 serverless-java-container로 서블릿 필터·`DispatcherServlet`을 호출 — Tomcat 소켓 미사용(2026-11-10부터, 전에는 MockMvc) |
 | Web       | spring-boot-starter-webmvc (서블릿 스택)                                                                                                                                             |
 | Data      | JPA, Hibernate, PostgreSQL + pgvector(`hibernate-vector`) (Supabase pooler)                                                                                                          |
@@ -377,13 +383,13 @@ flowchart TB
 
 장애를 알아채는 장치와 데이터를 되살리는 장치다. 각 항목의 정본은 오른쪽 문서다.
 
-| 무엇            | 어떻게                                                                                                                                    | 알림·결과                              | 정본                                                                                                                      |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 사이트·API 응답 | FE `uptime-check.yml`이 하루 몇 번(10분 간격 예약, GitHub가 보장하지 않음) `https://linksphere.click/`와 `/api/actuator/health`를 확인    | 응답이 없으면 `uptime` 이슈            | [DEPLOY.md "업타임 감시"](./DEPLOY.md#업타임-감시)                                                                        |
-| BE 오류·제한    | CloudWatch 알람 3개 — 앱 500(`GlobalExceptionHandler` ERROR 로그), Lambda `Errors`, `Throttles`                                           | SNS `link-sphere-alerts` → 이메일      | BE [`docs/TRAFFIC-MANAGEMENT.md` 8-2](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/TRAFFIC-MANAGEMENT.md) |
-| DB·Storage 백업 | BE `db-backup.yml`이 매일 public 스키마와 마이그레이션 실행 기록(`flyway`)을 덤프해 빈 컨테이너에 복원 검증 후 비공개 S3로, 이미지도 함께 | 실패하면 `db-backup` 이슈              | BE [`docs/DEPLOY.md` 13장](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md)                        |
-| DB 구조 차이    | BE `schema-drift-check.yml`이 매일 운영 DB의 구조를 저장소의 번호 붙은 SQL로 만든 구조와 비교                                             | 다르면 `schema-drift` 이슈             | BE [`docs/DEPLOY.md` 16장](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md)                        |
-| AWS 설정 차이   | 비공개 저장소 `link-sphere-infra`의 `drift-check.yml`이 매일 CDK 코드·스택·실제를 비교                                                    | 다르면 `iac-drift` 이슈(비공개 저장소) | [DEPLOY.md "AWS 설정 코드화(CDK)"](./DEPLOY.md)                                                                           |
+| 무엇            | 어떻게                                                                                                                                            | 알림·결과                              | 정본                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 사이트·API 응답 | FE `uptime-check.yml`이 하루 몇 번(10분 간격 예약, GitHub가 보장하지 않음) `https://linksphere.click/`와 `/api/actuator/health`를 확인            | 응답이 없으면 `uptime` 이슈            | [DEPLOY.md "업타임 감시"](./DEPLOY.md#업타임-감시)                                                                        |
+| BE 오류·제한    | CloudWatch 알람 — 앱 500(`GlobalExceptionHandler` ERROR 로그), Lambda `Errors`, `Throttles`, API 멈춤(15분 동안 실행 없음), 이미지 검사 함수 오류 | SNS `link-sphere-alerts` → 이메일      | BE [`docs/TRAFFIC-MANAGEMENT.md` 8-2](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/TRAFFIC-MANAGEMENT.md) |
+| DB·Storage 백업 | BE `db-backup.yml`이 매일 public 스키마와 마이그레이션 실행 기록(`flyway`)을 덤프해 빈 컨테이너에 복원 검증 후 비공개 S3로, 이미지도 함께         | 실패하면 `db-backup` 이슈              | BE [`docs/DEPLOY.md` 13장](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md)                        |
+| DB 구조 차이    | BE `schema-drift-check.yml`이 매일 운영 DB의 구조를 저장소의 번호 붙은 SQL로 만든 구조와 비교                                                     | 다르면 `schema-drift` 이슈             | BE [`docs/DEPLOY.md` 16장](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md)                        |
+| AWS 설정 차이   | 비공개 저장소 `link-sphere-infra`의 `drift-check.yml`이 매일 CDK 코드·스택·실제를 비교                                                            | 다르면 `iac-drift` 이슈(비공개 저장소) | [DEPLOY.md "AWS 설정 코드화(CDK)"](./DEPLOY.md)                                                                           |
 
 ---
 

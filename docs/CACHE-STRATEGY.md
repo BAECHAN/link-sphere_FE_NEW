@@ -9,7 +9,7 @@
 > 파일·어느 값으로 다루는지 알고, 신고가 오면 어디부터 확인할지, 파일 종류별 캐시 정책을 어떻게
 > 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-23 (`storage-keys.ts` 줄 번호만. 그 전 2026-10-27)
+> **마지막 검토**: 2026-12-23 (전체를 저장소 코드와 대조. 운영 설정과 측정값은 다시 보지 않음)
 
 배포는 서버(S3·CloudFront)의 파일을 바꾸는 일이지, 사용자 브라우저에 이미 있는 파일과 이미
 실행 중인 코드를 바꾸는 일이 아니다. [2weekhun의 Threads 글](https://www.threads.com/@2weekhun/post/Dec8KBXkzYM)은
@@ -118,7 +118,7 @@ S3에 올린 정적 파일을 CloudFront로 서빙한다는 사실.
   쓰고, MDN의 Cache Busting 예시도 `/assets/*`에 `max-age=31536000, immutable`을 둔다
   ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)).
 - **이 레포**: Vite가 JS를 `assets/js/[name]-[hash].js`로, 폰트·이미지·CSS도 해시를 붙여
-  내보낸다([vite.config.ts:90-101](../vite.config.ts#L90-L101)). 배포의 "Upload to S3" 스텝이
+  내보낸다([vite.config.ts](../vite.config.ts)의 `chunkFileNames`·`entryFileNames`·`assetFileNames`). 배포의 "Upload to S3" 스텝이
   `public, max-age=31536000, immutable`로 올린다.
 - **판정**: 표준과 같다.
 
@@ -334,7 +334,7 @@ aws cloudfront get-cache-policy --id <정책 ID> \
 
 | 단계                  | 위치                                                                                                                                                                                            |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 해시 파일명           | [vite.config.ts:90-101](../vite.config.ts#L90-L101)                                                                                                                                             |
+| 해시 파일명           | [vite.config.ts](../vite.config.ts)의 `chunkFileNames`·`entryFileNames`·`assetFileNames`                                                                                                        |
 | 업로드 순서·헤더      | [deploy.yml:155-217](../.github/workflows/deploy.yml#L155-L217)("Upload to S3")                                                                                                                 |
 | 무효화·배포 반영 검증 | [deploy.yml:219](../.github/workflows/deploy.yml#L219), [:232](../.github/workflows/deploy.yml#L232)                                                                                            |
 | 옛 자산 정리          | [deploy.yml:328](../.github/workflows/deploy.yml#L328), [prune-old-assets.js](../scripts/prune-old-assets.js), [prune-assets.js](../scripts/lib/prune-assets.js)                                |
@@ -419,7 +419,7 @@ aws cloudfront get-cache-policy --id <정책 ID> \
     숨겨진다(`visibilitychange → hidden`). 그래서 탭을 3분 넘게 건드리지 않다가 조작해 `숨김 → 보임` 전환을 얻었다.
     요청 시각은 페이지의 리소스 타이밍(`performance.getEntriesByType('resource')`)으로 읽었다.
   - **여전히 재지 않은 것**: 사람이 손으로 탭·창을 바꾸는 경우와 모바일 기기. 창 `focus`만으로는 재조회하지 않는다는
-    것도 실측이 아니라, 설치본 `@tanstack/query-core` 5.107.1의 `focusManager`가 `visibilitychange`만 등록한다는
+    것도 실측이 아니라, 설치본 `@tanstack/query-core` 5.108.4의 `focusManager`가 `visibilitychange`만 등록한다는
     코드 확인이다.
 
 ## 12. 용어 사전

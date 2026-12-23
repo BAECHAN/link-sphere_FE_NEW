@@ -8,7 +8,7 @@
 > 파일에서 어떤 API를 부르고 어느 캐시를 어떻게 바꾸는지 안다. "등록 직후 새 글이 안 보인다",
 > "좋아요가 목록에 반영 안 된다" 같은 증상을 받았을 때 어디부터 열어볼지 정할 수 있다.
 >
-> **마지막 검토**: 2026-12-23 (§5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
+> **마지막 검토**: 2026-12-23 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
 
 이 앱의 중심 데이터다. 사용자가 링크(URL)를 등록하면 BE가 그 페이지를 크롤링해 제목·설명·
 썸네일을 채우고, 그 뒤 비동기로 AI 요약·태그를 붙인다. FE는 그 결과를 피드(`/post`)에 카드로
@@ -32,8 +32,8 @@
 다음에 목록을 다시 가져올 때 쪽지가 붙어 있으면 보여줄 뿐이다.
 
 수정도 같은 모양이다(제출 → 응답 대기, 0.5초가 넘으면 "수정 중..." → 성공하면 원래 화면으로 복귀 + 캐시 교체). 반대로 **삭제와
-좋아요는 화면을 먼저 바꾸고**(낙관적 업데이트) 서버가 실패하면 되돌린다. 공개/비공개 전환만은
-낙관적이지 않아 서버 응답 뒤 재조회로 반영된다.
+좋아요는 화면을 먼저 바꾸고**(낙관적 업데이트) 서버가 실패하면 되돌린다. 공개/비공개 전환과 내 메모
+저장은 낙관적이지 않아 서버 응답 뒤에 반영된다.
 
 ```mermaid
 flowchart TD
@@ -86,7 +86,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 - 확인창 + 삭제(`useAlertDialog().openConfirm`) → 같은 문서 §10
 - 낙관적 업데이트 순서(`onMutate` → `cancelQueries` → `setQueryData` → 롤백) → 같은 문서 §11
 - 비로그인 사용자의 좋아요를 로그인 유도로 바꾸는 `useAuthGuard`, 미인증 이메일의 글쓰기
-  차단 → [`AUTH.md`](./AUTH.md) 게이트 C·D(§1에선 "문지기"라 부른다)
+  차단 → [`AUTH.md`](./AUTH.md) 게이트 C·D
 - BE가 등록 뒤 AI 요약·태그를 비동기로 채우는 방식 →
   [BE `AI-ASYNC-PROCESSING.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/AI-ASYNC-PROCESSING.md)
 - 레포 전체 지도 → [`ONBOARDING.md`](./ONBOARDING.md)
@@ -120,14 +120,14 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 
 ### mutation별 캐시 전략 한눈에 보기
 
-| 동작      | 화면을 먼저 바꾸나                 | 성공 시 캐시 처리                                                                                  | 실패 시                                                                           |
-| --------- | ---------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| 작성      | 아니요(폼에서 응답 대기)           | 필터 없는 목록 첫 쪽 맨 앞에 끼워 넣기 → 모든 목록 무효화                                          | 원인별 안내, 폼 유지(응답을 못 받으면 목록도 다시 받음)                           |
-| 수정      | 아니요(폼에서 응답 대기)           | 상세 `setQueryData` + 목록 직접 교체(direct patch) → 무효화                                        | 원인별 안내, 폼 유지(응답을 못 받으면 먼저 1회 다시 보냄)                         |
-| 삭제      | 예(목록·북마크 폴더 캐시에서 제거) | 북마크 폴더 목록·게시글 무효화 + 그 글 detail 캐시 제거, 성공 토스트(이미 없는 글이면 정보 토스트) | 스냅샷 롤백 + 에러 토스트 + 목록·폴더 재조회(응답을 못 받으면 먼저 1회 다시 보냄) |
-| 좋아요    | 예(상세·피드·폴더별 게시글 목록)   | 마지막 요청의 응답 값으로 교정                                                                     | 롤백 + 무효화, 토스트 없음(응답을 못 받으면 먼저 1회 다시 보냄)                   |
-| 내 메모   | 아니요(창에서 응답 대기)           | 상세·목록·북마크 폴더 게시글 캐시의 `memo` 교체 → 무효화, 토스트 없음                              | 창과 적은 글 유지 + 전역 에러 토스트(응답을 못 받으면 먼저 1회 다시 보냄)         |
-| 공개 전환 | 아니요                             | 방향별 토스트 → 상세·목록·북마크 폴더 게시글 무효화                                                | 전역 에러 토스트(응답을 못 받으면 먼저 1회 다시 보냄)                             |
+| 동작      | 화면을 먼저 바꾸나                 | 성공 시 캐시 처리                                                                                  | 실패 시                                                                                                                          |
+| --------- | ---------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 작성      | 아니요(폼에서 응답 대기)           | 필터 없는 목록 첫 쪽 맨 앞에 끼워 넣기 → 모든 목록 무효화                                          | 원인별 안내, 폼 유지(응답을 못 받으면 목록도 다시 받음)                                                                          |
+| 수정      | 아니요(폼에서 응답 대기)           | 상세 `setQueryData` + 목록 직접 교체(direct patch) → 무효화                                        | 원인별 안내, 폼 유지(응답을 못 받으면 먼저 1회 다시 보냄)                                                                        |
+| 삭제      | 예(목록·북마크 폴더 캐시에서 제거) | 북마크 폴더 목록·게시글 무효화 + 그 글 detail 캐시 제거, 성공 토스트(이미 없는 글이면 정보 토스트) | 스냅샷 롤백 + 에러 토스트 + 목록·폴더 재조회(응답을 못 받으면 먼저 1회 다시 보냄)                                                |
+| 좋아요    | 예(상세·피드·폴더별 게시글 목록)   | 마지막 요청의 응답 값으로 교정                                                                     | 롤백 + 무효화, 토스트 없음(응답을 못 받으면 먼저 1회 다시 보냄)                                                                  |
+| 내 메모   | 아니요(창에서 응답 대기)           | 상세·목록·북마크 폴더 게시글 캐시의 `memo` 교체 → 무효화, 토스트 없음                              | 창과 적은 글 유지 + 전역 에러 토스트(응답을 못 받으면 먼저 1회 다시 보냄)                                                        |
+| 공개 전환 | 아니요                             | 방향별 토스트 → 상세·목록·북마크 폴더 게시글 무효화                                                | 닫을 때까지 남는 전용 에러 토스트(응답을 못 받으면 먼저 1회 다시 보내고, 그래도 없으면 토스트와 함께 성공 때와 같은 캐시 무효화) |
 
 각 행의 상세와 근거 줄은 아래 하위 절에 있다.
 
@@ -218,10 +218,10 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 
 **판정 신호**
 
-| 신호              | 쓴 것                    | 이유                                                                                                                                                                                                                                                                                 |
-| ----------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 실패했는가        | `failureReason`          | `isFetchNextPageError`는 낙관적 갱신(좋아요 등의 `setQueriesData`)이 쿼리 상태를 `success`로 바꾸면 꺼진다. `failureReason`은 수동 갱신으로 지워지지 않고 다음 요청이 시작될 때만 지워진다(query-core 5.90.16 `query.js:347-351`·`391-401`)                                          |
-| 무엇을 기다리는가 | `!isFetching`(모든 요청) | `!isFetchingNextPage`만 보면 실패 뒤 재조회가 시작돼 실패 기록이 지워진 순간 다음 페이지를 불러, 그 요청이 재조회를 취소한다(`fetchNextPage`의 `cancelRefetch` 기본값 true, `queryObserver.js:171`, `query.js:171-172`). 대가: 재조회 중 끝까지 내리면 재조회가 끝날 때까지 기다린다 |
+| 신호              | 쓴 것                    | 이유                                                                                                                                                                                                                                                                                         |
+| ----------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 실패했는가        | `failureReason`          | `isFetchNextPageError`는 낙관적 갱신(좋아요 등의 `setQueriesData`)이 쿼리 상태를 `success`로 바꾸면 꺼진다. `failureReason`은 수동 갱신으로 지워지지 않고 다음 요청이 시작될 때만 지워진다(query-core 5.108.4 `query.js`의 `#dispatch`·`fetchState`)                                         |
+| 무엇을 기다리는가 | `!isFetching`(모든 요청) | `!isFetchingNextPage`만 보면 실패 뒤 재조회가 시작돼 실패 기록이 지워진 순간 다음 페이지를 불러, 그 요청이 재조회를 취소한다(`fetchNextPage`의 `cancelRefetch` 기본값 true, `queryObserver.js`의 `fetch`, `query.js`의 `fetch`). 대가: 재조회 중 끝까지 내리면 재조회가 끝날 때까지 기다린다 |
 
 **대안 비교**(사용자가 시안 Artifact를 보고 골랐다, 2026-11-03)
 
@@ -251,12 +251,14 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 `src/widgets/post/post-card/ui/PostCard.tsx`는 피드·상세·북마크 화면이 함께 쓴다(`isDetail`로 분기).
 
 - **카드 전체가 상세 링크**(목록만): 제목 `Link`의 `::after`를 카드 전체로 늘리고(`stretchedLinkClassName`),
-  아바타·⋮·내 메모·AI 요약·썸네일·카테고리 칩(`:389`)·푸터 버튼은 `relative z-raised`로 그
+  아바타·작성자 이름·⋮·내 메모·AI 요약·썸네일·카테고리 칩(`:389`)·푸터 버튼은 `relative z-raised`로 그
   위에 올린다. 썸네일은 상세가 아니라 원문 새 탭이고, 카테고리 칩을 누르면 피드를 그
-  카테고리로 거른다([`SEARCH.md`](./SEARCH.md)). 근거는 `docs/DECISIONS.md` 2026-09-30 "게시글
+  카테고리로, 작성자 이름을 누르면 그 사람 글로 거른다([`SEARCH.md`](./SEARCH.md)).
+  근거는 `docs/DECISIONS.md` 2026-09-30 "게시글
   카드: 제목 확대 대신 카드 전체를 상세 진입 영역으로" 항목.
 - **제목**: 목록은 3줄 말줄임(`line-clamp-3`), 상세는 전문(`TitleTag`의 `isDetail` 분기). 요소도 다르다 — 상세에서는 글 제목이
-  화면의 큰 제목이라 `<h1>`, 목록에서는 그 아래 단계인 `<h2>`다(2026-12-16). 글자 크기는 같다. 근거는 `docs/DECISIONS.md`
+  화면의 큰 제목이라 `<h1>`, 목록에서는 그 아래 단계인 `<h2>`다(2026-12-16, 이때 글자 크기는
+  바꾸지 않았다). 근거는 `docs/DECISIONS.md`
   2026-08-04 항목.
 - **프리페치**: 제목 링크의 `onMouseEnter`·`onFocus`가 `prefetchPostDetail`을 부른다
   (`usePostCard.ts`의 `handlePrefetchDetail`). 상세와 같은 키·`queryFn`이라 클릭 시 캐시가 바로 쓰인다.
@@ -277,8 +279,8 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
     재현 절차는 [계획 문서](./plans/2026-11-03-error-toast-followups.md) "재현 절차"에 있다.
   - **지우는 조건**: 실패 시점에 데이터가 없고, 구독자가 0이고, 쿼리 `meta`가 아직 미리 받기의
     것(`manualErrorHandling`)일 때만 지운다. hover 직후 클릭해 상세 화면이 요청을 이어받았으면 화면의 관찰자가
-    렌더 중에 쿼리 옵션을 `meta`까지 자기 것으로 바꾼다(query-core 5.90.16 `queryObserver.js:26`·`:94`). 구독은
-    커밋 뒤라(`:48-50`) 그 사이 구독자 수는 0이다. 이때는 지우지 않고 지금처럼 화면이 토스트·에러 화면으로 처리한다.
+    렌더 중에 쿼리 옵션을 `meta`까지 자기 것으로 바꾼다(query-core 5.108.4 `queryObserver.js`의 `setOptions`). 구독은
+    커밋 뒤라(같은 파일의 `onSubscribe`) 그 사이 구독자 수는 0이다. 이때는 지우지 않고 지금처럼 화면이 토스트·에러 화면으로 처리한다.
     `meta` 조건을 빼면 지운 뒤 화면이 같은 요청을 한 번 더 보내 토스트가 두 번 뜬다(테스트로 확인:
     `post.queries.test.ts`의 "미리 받는 중에 상세 화면이 열린 뒤 실패하면", 조건을 빼면 요청 2회로 실패).
   - 라우트의 `usePrefetchPostDetail`·`usePrefetchComments`는 바꾸지 않았다 — 화면이 곧 붙어 그 화면이 실패를
@@ -357,7 +359,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 
 ### 조회에 실패한 화면에 다시 들어오기 (2026-11-03, #491 3번)
 
-**문제**: 상세·댓글·피드 목록·내 댓글(앱의 suspense 쿼리 4개)이 데이터 없이 실패하면, 서버가 회복된 뒤 5분 안에
+**문제**: 상세·댓글·피드 목록·내 댓글(당시 앱의 suspense 쿼리 4개)이 데이터 없이 실패하면, 서버가 회복된 뒤 5분 안에
 다시 들어와도 요청 없이 같은 에러 화면이 떴다. 실패한 쿼리는 gc(5분) 전까지 캐시에 남는데, 에러 경계가 리셋되기
 전에는 화면이 마운트할 때 다시 요청하지 않고(`@tanstack/react-query` 5.90.16 `build/modern/errorBoundaryUtils.js:8-11`의
 `retryOnMount=false`, query-core `queryObserver.js:442-443`), 라우트의 미리 받기(`usePrefetchQuery`)도 상태가 있으면
@@ -367,12 +369,13 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 
 **고친 것**: 화면을 떠날 때 데이터 없는 실패 쿼리를 지운다. 다시 들어오면 새로 요청한다.
 
-| 화면    | 떠날 때 부르는 훅                                                              | 부르는 곳                                         |
-| ------- | ------------------------------------------------------------------------------ | ------------------------------------------------- |
-| 상세    | `useRemoveErroredPostDetailOnLeave(id)` → `postRemoveQueries.erroredDetail`    | `PostDetailRoute`(`src/app/routes/AppRoutes.tsx`) |
-| 댓글    | `useRemoveErroredCommentsOnLeave(postId)` → `commentRemoveQueries.erroredList` | 같은 곳                                           |
-| 피드    | `useRemoveErroredPostsOnLeave()` → `postRemoveQueries.erroredLists`            | `PostList.tsx`의 `PostList`                       |
-| 내 댓글 | `useRemoveErroredMyCommentsOnLeave()` → `commentRemoveQueries.erroredMy`       | `MyCommentList.tsx`의 `MyCommentList`             |
+| 화면                  | 떠날 때 부르는 훅                                                                  | 부르는 곳                                         |
+| --------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------- |
+| 상세                  | `useRemoveErroredPostDetailOnLeave(id)` → `postRemoveQueries.erroredDetail`        | `PostDetailRoute`(`src/app/routes/AppRoutes.tsx`) |
+| 댓글                  | `useRemoveErroredCommentsOnLeave(postId)` → `commentRemoveQueries.erroredList`     | 같은 곳                                           |
+| 피드                  | `useRemoveErroredPostsOnLeave()` → `postRemoveQueries.erroredLists`                | `PostList.tsx`의 `PostList`                       |
+| 내 댓글               | `useRemoveErroredMyCommentsOnLeave()` → `commentRemoveQueries.erroredMy`           | `MyCommentList.tsx`의 `MyCommentList`             |
+| 알림(2026-12-21 추가) | `useRemoveErroredNotificationsOnLeave()` → `notificationRemoveQueries.erroredList` | `NotificationList.tsx`의 `NotificationList`       |
 
 - **지우는 조건**: `isUnusedFailedQuery`(`src/shared/lib/react-query/unused-failed-query.ts`) — 실패했고, 데이터가 없고,
   보고 있는 화면(관찰자)이 없을 때. 1쪽을 받고 다음 쪽만 실패한 목록은 남긴다 — 돌아오면 1쪽과 "더 불러오지 못했어요."
@@ -452,7 +455,8 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
      (`FOLDER_NOT_FOUND`, 폴더를 고른 등록의 `FORBIDDEN`).
    - 그 외 → 버튼 바로 위 `FormAlert`(`packages/ui/src/elements/FormAlert.tsx`, `role="alert"`): 요청 한도
      (429, `Retry-After`로 풀리는 시각을 안내 — `ErrorUtil.formatRetryTime`), 네트워크, 응답 지연(504 — 이미 저장됐을 수 있어 "홈에서
-     확인하기" 링크), 이메일 미인증, WAF 차단, 로그인 필요(`NOT_LOGGED_IN`·`INVALID_TOKEN`), 수정할 때만 글이
+     확인하기" 링크), 북마크 저장 한도(`BOOKMARK_LIMIT_EXCEEDED`, 글도 등록되지 않는다),
+     이메일 미인증, WAF 차단, 로그인 필요(`NOT_LOGGED_IN`·`INVALID_TOKEN`), 수정할 때만 글이
      삭제됨(`POST_NOT_FOUND`)·남의 글(`FORBIDDEN`), 그 외. 모바일에선 하단 고정 바 안 버튼 위에 붙는다.
    - 로그인이 풀린 채 그 화면에 남아 있는 동안(저장하다 만료됐든, 쓰던 중 다른 탭에서 로그아웃했든) 같은
      `FormAlert`에 `TEXTS.messages.error.signedOutBeforeSave`("로그인이 풀렸어요. 로그인한 뒤 저장해 주세요.")를 띄우고, 다시 로그인하면
@@ -462,8 +466,9 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
    - 로그인이 풀린 채(로그인 창을 닫고) 그 화면에 남아 누르면 요청을 보내지 않고 그 이유의 로그인 창을 다시
      연다 — 제출이 댓글·답글 등록과 같은 `useAuthGuard`로 감싸여 있다(`onSubmit` → `submitPost`).
    - 사용자가 아무 값이나 고치면 안내와 서버 칸 에러가 지워진다(`clearSubmitErrorsOnEdit`).
-   - 저장 중 이탈 확인창에서 "나가기"로 먼저 떠났으면 안내할 폼이 없어 같은 문구를 에러 토스트로 띄운다
-     (2026-10-21 — 전에는 실패가 안 보였다).
+   - 저장 중 이탈 확인창에서 "나가기"로 먼저 떠났으면 안내할 폼이 없어, 닫을 때까지 남는 에러 토스트로 무엇이 실패했는지(제목)와
+     이유·할 일을 알린다. [다시 등록하기]를 누르면 입력과 안내를 되살린 폼으로 돌아간다(2026-10-21 — 전에는 실패가 안
+     보였다. 버튼은 2026-11-02 #487. [`UNSAVED-CHANGES-GUARD.md`](./UNSAVED-CHANGES-GUARD.md) §5 "떠난 뒤 실패 토스트").
    - 표시 위치·박스 모양 결정 근거는 [`DECISIONS.md`](./DECISIONS.md) 2026-10-03 "실패 원인 노출" 항목.
 8. **작성 중 링크 미리보기**(2026-10-03): URL 칸 바로 아래 `LinkPreviewCard`(`entities/post/ui/LinkPreviewCard.tsx`)가
    "이렇게 등록돼요"를 등록 전에 보여준다.
@@ -553,7 +558,8 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 - 제출(`onSubmit`)은 작성과 같이 **응답을 기다린다**(0.5초가 넘으면 버튼이 "수정 중...", [`FE-ARCHITECTURE.md`](./FE-ARCHITECTURE.md) §12-A). 성공하면 `clearNow()` →
   `goBack()`(들어온 화면으로, 목록 스크롤 유지), 실패하면 고친 내용과 이탈 가드를 그대로 남긴다.
   응답 전에 이탈 확인창에서 "나가기"로 떠났으면 `goBack()`하지 않고(전에는 떠난 화면에서 한 칸 더 뒤로 갔다),
-  실패는 에러 토스트로 알린다 — 등록과 같다(2026-10-21).
+  실패는 등록과 같은 토스트로 알린다(2026-10-21). 버튼은 [다시 수정하기]이고, 글이 삭제됐거나 남의 글이면
+  달지 않는다.
   `keepalive`도 같다(`post.api.ts`의 `updatePost`).
 - 성공 시(`post.queries.ts`의 `useUpdatePostMutation` `onSuccess`): 서버가 돌려준 수정본으로 detail을 `setQueryData`, 모든
   목록 캐시에서 그 글을 `setQueriesData`로 **직접 교체**한 뒤, `handlePostUpdateSuccess`(detail +
@@ -713,7 +719,7 @@ _"오류든 성공이든 항상 다시 가져온다"_ (번역)를 실패 경로�
 
 | 두 번째 요청의 결과 | 뜻                       | 안내                                                             | 화면                                        |
 | ------------------- | ------------------------ | ---------------------------------------------------------------- | ------------------------------------------- |
-| 204                 | 첫 요청이 서버에 못 갔다 | 포스트를 삭제했어요.                                             | 사라진 채                                   |
+| 200                 | 첫 요청이 서버에 못 갔다 | 포스트를 삭제했어요.                                             | 사라진 채                                   |
 | 404                 | 첫 요청이 지웠다         | 이미 삭제된 포스트라 화면을 갱신했어요.                          | 사라진 채                                   |
 | 또 응답 없음        | 알 수 없다               | 삭제됐는지 확인하지 못했어요. 연결을 확인하고 다시 시도해주세요. | 되살린 뒤 목록을 다시 받아 서버 기준에 맞춤 |
 | 500 등              | 지우지 못했다            | 포스트 삭제에 실패했어요.                                        | 되살린 뒤 목록을 다시 받음                  |
@@ -730,11 +736,11 @@ _"오류든 성공이든 항상 다시 가져온다"_ (번역)를 실패 경로�
 
 이 출처는 다시 보내도 되는가만 다루고, 화면에 무엇을 띄울지는 정하지 않는다. 위 표의 문구와 재시도 횟수는 우리 판단이다.
 
-- **걸리는 시간:** 재시도 간격은 TanStack Query 기본값으로 첫 재시도가 1초다(`@tanstack/query-core` 5.90.16
-  `build/modern/retryer.js:6-8`의 `defaultRetryDelay`). 그동안 mutation은 pending이라 상세에서 지웠을 때 목록으로 옮겨
+- **걸리는 시간:** 재시도 간격은 TanStack Query 기본값으로 첫 재시도가 1초다(`@tanstack/query-core` 5.108.4
+  `build/modern/retryer.js`의 `defaultRetryDelay`). 그동안 mutation은 pending이라 상세에서 지웠을 때 목록으로 옮겨
   가는 것도 그만큼 늦는다. 카드는 이미 화면에서 빠져 있다.
-- **탭이 안 보이거나 브라우저가 오프라인을 알면** 재시도는 돌아올 때까지 미뤄진다(`retryer.js:41`의 `canContinue`,
-  `retryer.js:96`의 `pause`). 그동안 안내는 뜨지 않는다.
+- **탭이 안 보이거나 브라우저가 오프라인을 알면** 재시도는 돌아올 때까지 미뤄진다(`retryer.js`의 `canContinue`·`pause`).
+  그동안 안내는 뜨지 않는다.
 - **계정이 바뀌면 보내지 않는다.** 다시 보내는 요청은 새 요청이라 그 순간의 로그인으로 나간다(`client.ts`의 `request()`).
   그래서 `mutationFn`이 보내기 전에 `assertMutationAuthEpochUnchanged`로 누른 순간과 비교하고, 달라졌으면
   "로그인 상태가 바뀌어서 처리되지 않았어요." 안내로 끝낸다.
@@ -818,7 +824,7 @@ _"오류든 성공이든 항상 다시 가져온다"_ (번역)를 실패 경로�
 | `postMutationKeys.updateVisibility(id)` | `['post', 'updateVisibility', id]`  |                                            |
 | `postMutationKeys.updateMemo(id)`       | `['post', 'updateMemo', id]`        | 메모 저장 식별(관찰하는 곳 없음)           |
 
-무한 목록 캐시의 원본 shape은 `InfiniteData<PostPageResponse>`(`pages[].content`·`nextCursor`·`correctedSearch`)이고
+무한 목록 캐시의 원본 shape은 `InfiniteData<PostPageResponse>`(`pages[].content`·`nextCursor`·`correctedSearch`·`likedFilterLimit`)이고
 `pageParams`는 첫 쪽이 `null`, 그 뒤는 받은 `nextCursor`다. 컴포넌트는 `select`가 덧붙인 `posts`(중복 제거·평탄화)를
 쓴다(`useSuspensePostsInfiniteQuery`의 `select`). 좋아요 롤백은 이 원본 shape을 통째로 복원한다.
 
@@ -836,6 +842,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 사건                                   | 무효화                                                                 | 위치                                                                                                     |
 | -------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | 댓글 작성·삭제(`commentCount` 변동)    | detail + list                                                          | `src/entities/comment/api/comment.keys.ts:45-68`                                                         |
+| 댓글 알림을 눌러 그 글로 갈 때         | detail                                                                 | `src/entities/comment/api/comment.keys.ts`의 `handleCommentNotificationOpen`                             |
 | 프로필 수정(작성자 닉네임·이미지)      | `post` 전체                                                            | `src/entities/account/api/account.keys.ts:29`                                                            |
 | 세션 복원 성공(비로그인으로 받은 목록) | list                                                                   | `src/entities/auth/api/auth.keys.ts:15-17`                                                               |
 | 북마크 폴더 삭제·소속 변경             | list(+ 소속 변경 시 detail)                                            | `src/entities/bookmark/folder/api/bookmark-folder.keys.ts:81-142`                                        |
@@ -1114,18 +1121,21 @@ stretched link로 풀었다(근거·대안 비교는 `docs/DECISIONS.md` 2026-09
   좋아요·북마크 mutation은 목록을 무효화하지 않고, `patchPostEverywhere`
   ([`interaction.queries.ts`](../src/entities/interaction/api/interaction.queries.ts)의 같은 이름 함수)가
   `setQueriesData`로 모든 `['post','list']` 캐시에서 그 글만 고친다. 그런데 TanStack Query는 이렇게
-  고친 캐시마다 받은 시각을 지금으로 바꾸고 무효 표시를 지운다(query-core 5.90.16 `query.js`의
+  고친 캐시마다 받은 시각을 지금으로 바꾸고 무효 표시를 지운다(query-core 5.108.4 `query.js`의
   `setData` → `successState`, `node_modules`에서 직접 확인). 그래서 ① 칩을 켠 목록에서 해제·취소해도
   카드가 아이콘만 꺼진 채 남고, ② 다른 화면에서 새로 좋아요·북마크한 글이, 이미 캐시된 칩 목록을
   다시 켰을 때 staleTime(3분) 동안 안 보일 수 있다. ①은 실수로 눌러도 바로 되돌릴 수 있어서
   2026-10-14 "좋아요한" 칩을 추가할 때 그대로 두기로 했다
   ([계획](./plans/2026-10-14-liked-filter-chip.md)). ②를 고치려면 성공 시 범위 필터가 든 목록
   캐시만 다시 받지 않고 stale 표시(`refetchType: 'none'`)하는 방법이 있다.
-- **링크 미리보기에 글 제목이 안 나온다.** 탭 제목은 화면이 뜬 뒤 JavaScript로 바꾸는데, 카카오 데브톡
+- **미리보기 봇 목록에 없는 서비스와 비로그인으로 볼 수 없는 글은 링크 미리보기에 글 제목이 안 나온다.**
+  탭 제목은 화면이 뜬 뒤 JavaScript로 바꾸는데, 카카오 데브톡
   [스크랩 체크리스트](https://devtalk.kakao.com/t/scrap-url/116202)는 _"og 태그를 front스크립트로 로딩하거나 응답결과가
   변경될 수 있으므로 curl로 주소를 호출하여 og 태그를 다시 확인"_ 하라고 안내한다 — 스크랩 봇은 서버가 처음 준 HTML을
-  본다는 뜻으로 읽힌다. `index.html`에는 og 태그도 없다. 글마다 미리보기를 띄우려면 CloudFront 엣지에서 HTML의 og
-  태그를 바꿔야 한다. 반대로 Google은 _"JavaScript로 meta description과 `<title>` 요소를 설정하거나 바꿀 수 있다"_
+  본다는 뜻으로 읽힌다. `index.html`에는 og 태그도 없다. 그래서 `infra/cloudfront-functions/spa-fallback.js`의
+  `PREVIEW_BOT`에 맞는 봇(카카오톡·Slack 등)의 글 상세 요청은 BE로 보내 그 글의 제목·설명·이미지가 든 OG HTML을 준다
+  (2026-11-20, #669). 비공개·지운 글은 사이트 이름과 소개만 나온다.
+  반대로 Google은 _"JavaScript로 meta description과 `<title>` 요소를 설정하거나 바꿀 수 있다"_
   (번역, [JavaScript SEO 기본](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics))고
   쓴다.
 - **요청이 끝나기 전에 떠났다가 그 뒤 실패하면 실패가 남는다**(2026-11-03). 떠날 때 지우는 조건은 "실패"인데, 그 순간
@@ -1146,8 +1156,8 @@ stretched link로 풀었다(근거·대안 비교는 `docs/DECISIONS.md` 2026-09
 ## 12. 용어 사전
 
 - **fire-and-forget 제출** — `mutate()`를 부르고 결과를 기다리지 않은 채 다음 화면으로 이동하는
-  방식. 작성·수정이 2026-10-02까지 이 방식이었다(지금은 응답 대기 — §5 "작성"). 결과 처리가
-  전부 entity mutation 레벨(`useMutation({ onSuccess })`)에 있는 건 그 시절 구조가 남은 것이고,
+  방식. 작성·수정이 2026-10-02까지 이 방식이었다(지금은 응답 대기 — §5 "작성"). 캐시 갱신과 성공 토스트가
+  전부 entity mutation 레벨(`useMutation({ onSuccess })`과 `meta`)에 있는 건 그 시절 구조가 남은 것이고,
   이탈 확인창에서 "나가기"로 폼이 먼저 언마운트되는 경우에도 결과가 반영되도록 그대로 둔다.
 - **`listRoot`** — `['post', 'list']`. 필터 조합마다 다른 목록 캐시를 한 번에 가리키는 접두사 키(§6).
 - **라우트 미리 받기** — 라우트 element(`PostFeedRoute`·`PostDetailRoute`, `src/app/routes/AppRoutes.tsx`)가

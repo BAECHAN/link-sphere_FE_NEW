@@ -53,10 +53,12 @@ String을 써서 스펙에 enum이 안 실리는 경우)에만 `Omit` + intersec
 **BE 소스(파일·심볼)와 실제 런타임 확인 결과를 근거로 남긴다**(추측으로 좁히지 않는다):
 
 ```typescript
-// role: BE가 enum class가 아니라 String으로 선언해(AuthDTO.kt의 AccountResponse.role
+// role: BE가 enum class가 아니라 String으로 선언해(MemberDTO.kt의 AccountResponse.role
 // `val role: String = "USER"`) 스펙에 enum이 실리지 않는다. BE를 enum class로 바꾸기 전까지 FE에서 좁힌다.
-export type Account = Omit<components['schemas']['AccountResponse'], 'role'> & {
-  role: 'USER' | 'ADMIN';
+// nickname: BE 선언은 nullable이지만(`val nickname: String? = null`) 가입에서 필수라 실제 계정은 모두 갖는다.
+export type Account = Omit<components['schemas']['AccountResponse'], 'role' | 'nickname'> & {
+  role: 'USER' | 'ADMIN' | 'DEMO';
+  nickname: string;
 };
 ```
 
@@ -87,7 +89,12 @@ export const create<Entity>Schema = z.object({
   name: z.string().check(z.minLength(1, TEXTS.validation.<entity>NameRequired)),
 });
 
+export const update<Entity>Schema = z.object({
+  name: z.string().check(z.minLength(1, TEXTS.validation.<entity>NameRequired)),
+});
+
 export type Create<Entity> = z.infer<typeof create<Entity>Schema>;
+export type Update<Entity> = z.infer<typeof update<Entity>Schema>;
 ```
 
 ## Conventions to follow

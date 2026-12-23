@@ -18,7 +18,7 @@
 ### 워크플로우 상세 단계
 
 1.  **Trigger**: `main` 브랜치에 푸시되면 워크플로우가 시작됩니다 — 단, 경로 필터가
-    걸려 있어 `src/**`·`public/**`·`package.json`·`pnpm-lock.yaml`·`vite.config.ts`·
+    걸려 있어 `src/**`·`packages/**`·`pnpm-workspace.yaml`·`public/**`·`package.json`·`pnpm-lock.yaml`·`vite.config.ts`·
     `postcss.config.js`·`index.html`·`tsconfig*.json`·`scripts/inject-csp.js`·
     `scripts/precompress-assets.js`·`scripts/lib/precompress-assets.js`·
     `scripts/check-build-env.js`·`scripts/lib/build-env.js`·
@@ -46,8 +46,8 @@
       조회하는 `actions: read`뿐입니다
       ([계획](./plans/2026-11-06-mutation-loop-l2.md)).
 4.  **Build**:
-    - `pnpm build`(`package.json`: `tsc -b && vite build && node scripts/inject-csp.js`)로
-      프로젝트를 빌드합니다 — 타입 체크 → Vite 빌드 → 마지막으로 `dist/index.html`에
+    - `pnpm build`(`package.json`: `tsc -b && pnpm --filter @baechan/ui type-check && vite build && node scripts/inject-csp.js`)로
+      프로젝트를 빌드합니다 — 타입 체크(앱, 공용 UI 패키지) → Vite 빌드 → 마지막으로 `dist/index.html`에
       CSP를 `<meta>` 태그로 주입하는 스크립트(`scripts/inject-csp.js`)가 이어서 실행됩니다
       (아래 "CloudFront 응답 헤더 정책" 절 참고).
     - 빌드 시 Firebase(FCM 푸시 알림) 관련 Secrets 6종(`VITE_FIREBASE_*`)이 주입됩니다.
@@ -131,7 +131,8 @@
     - 지워진 청크를 열려 있던 탭이 요청하면, 경로별 1회 자동 새로고침으로
       복구됩니다([NEW-VERSION-RELOAD.md](./NEW-VERSION-RELOAD.md) §4).
     - 권한은 기존 `s3:ListBucket`·`s3:DeleteObject`로 충분합니다. 로컬에서 대상만 확인하려면
-      빌드 후 읽기 전용으로 `node scripts/prune-old-assets.js --bucket <버킷> --dry-run`.
+      빌드 후 읽기 전용으로 `node scripts/prune-old-assets.js --bucket <버킷> --dry-run`. 로컬 키에는 버킷 목록 권한이 없어
+      CDK lookup 역할을 위임받아 돌립니다(아래 "CloudFront 설정 스냅샷과 차이 검사").
     - 정리는 부수 작업이라 실패해도 배포 run을 실패로 만들지 않습니다 — 스텝이
       `|| echo "::warning::옛 자산 정리 실패 …"`로 끝나 경고 주석만 남고, 10번 이슈도 열리지 않습니다.
       버킷이 다시 커지면 run 로그에서 이 경고를 찾습니다([CACHE-STRATEGY.md](./CACHE-STRATEGY.md) §5.8).
@@ -179,10 +180,10 @@ flowchart LR
 
 ### GitHub Actions 수동 재실행
 
-`main` push 시 자동 트리거 외에, `workflow_dispatch`도 열어뒀다 — 아래 "수동
-배포"의 로컬 AWS CLI 방식과 달리 AWS 자격증명 없이, Actions 탭이나 `gh
-workflow run deploy.yml`만으로 CI 파이프라인을 그대로 재실행할 수 있다. 두
-가지 실제 상황에서 이걸로 해결했다:
+`main` push 시 자동 트리거 외에, `workflow_dispatch`도 열어뒀다 — AWS 자격증명
+없이, Actions 탭이나 `gh workflow run deploy.yml`만으로 CI 파이프라인을 그대로
+재실행할 수 있다. 손으로 빌드해 올리는 절차는 두지 않는다. 두 가지 실제 상황에서
+이걸로 해결했다:
 
 - **GitHub Actions 자체 장애로 push 이벤트가 워크플로우를 못 띄운 경우**
   (2026-08-06)
@@ -546,7 +547,7 @@ GitHub은 등록되지 않은 Secret을 오류로 보지 않고 빈 글자로 �
 ### 히스토리 봇 GitHub App
 
 `history.yml`(Gemini History Updater)은 main에 `docs/HISTORY.md`를 직접 push하는 유일한 자동화다. main 규칙셋이
-필수 체크(`check`·`e2e`)를 요구하고 사람에게는 예외가 없어서(`docs/CI-CHECK-GATE.md` §6), 이 봇은 규칙셋 예외로
+필수 체크(`check`·`e2e`·`pr-body`)를 요구하고 사람에게는 예외가 없어서(`docs/CI-CHECK-GATE.md` §6), 이 봇은 규칙셋 예외로
 등록된 사용자 소유 GitHub App의 설치 토큰으로 push한다. 기본 `GITHUB_TOKEN`은 개인 계정 레포에서 규칙셋 예외로
 등록할 수 없다(2026-10-13 실측: HTTP 422 `Actor GitHub Actions integration must be part of the ruleset source or owner organization`).
 
@@ -619,6 +620,9 @@ pnpm check:cloudfront            # 지금 설정과 커밋된 스냅샷 비교 -
 pnpm check:cloudfront --write    # 스냅샷을 지금 설정으로 갱신(콘솔에서 바꾼 뒤 같은 PR로 커밋)
 ```
 
+로컬 키 `link-sphere-user`에는 CloudFront·WAF 조회 권한이 없다. 로컬에서 돌릴 때는 읽기 전용인 CDK lookup 역할을 위임받는다(위임 명령은
+BE [`docs/DEPLOY.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 13-3).
+
 - **담는 것**: 배포 설정 전체(오리진·비헤이비어·Function 연결·인증서·WAF 연결), 쓰는 캐시·오리진 요청 정책의
   설정, Function의 런타임·설명과 **배포된(LIVE) 코드가 `infra/cloudfront-functions/`의 파일과 같은지**, WAF
   기본 동작과 규칙.
@@ -674,26 +678,26 @@ aws iam list-role-policies --role-name "$ROLE"   # deploy와 cloudfront-drift-re
 
 ## AWS 설정 코드화(CDK) — 변경은 PR로 (2026-11-06)
 
-AWS 설정 일부를 비공개 저장소 `BAECHAN/link-sphere-infra`의 CDK 스택 `link-sphere-baseline`(도쿄, 리소스 30개)으로 관리한다. **스택 안 리소스는 그 저장소의 PR로 바꾼다.** 병합하면 GitHub Actions가 같은 계정 서울 리전의 시험 단계를 거쳐 운영에 적용한다. 근거는 [`DECISIONS.md`](./DECISIONS.md) 2026-11-06 항목, 비상 절차와 명령 전체는 그 저장소의 `README.md`, 다른 프로젝트에 같은 구조를 만드는 순서는 `docs/PLAYBOOK.md`다.
+AWS 설정 일부를 비공개 저장소 `BAECHAN/link-sphere-infra`의 CDK 스택 두 개, `link-sphere-baseline`(도쿄)과 관리자 사이트의 `link-sphere-admin-site`(us-east-1)로 관리한다. **스택 안 리소스는 그 저장소의 PR로 바꾼다.** 병합하면 GitHub Actions가 같은 계정 서울 리전의 시험 단계를 거쳐 운영에 적용한다. 근거는 [`DECISIONS.md`](./DECISIONS.md) 2026-11-06 항목, 비상 절차와 명령 전체는 그 저장소의 `README.md`, 다른 프로젝트에 같은 구조를 만드는 순서는 `docs/PLAYBOOK.md`다.
 
 ```mermaid
 flowchart LR
   A["코드 수정, PR<br/>운영과의 차이 표시"] --> B["main 병합"]
   B --> C["시험 단계 배포(서울)"]
   C -->|"성공"| D{"운영 실제 = 스택인가"}
-  D -->|"예"| E["운영 배포(도쿄)"]
+  D -->|"예"| E["운영 배포(도쿄·버지니아)"]
   D -->|"아니오: 콘솔 변경"| F["중단, 코드를 실제 값으로 고친 뒤 revert_drift"]
   C -->|"실패"| G["자동 롤백, 운영으로 안 감, 실패 이슈"]
   H["매일 검사"] -->|"다르면 이슈(라벨 iac-drift)"| F
 ```
 
-| 구분 | 리소스                                                                                                                                                                                 |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 편입 | Lambda 설정·URL·호출 권한, EventBridge 룰, 알람, SNS 토픽·구독, 로그 그룹, IAM 역할 6개(Lambda 실행·FE 배포·BE 배포·infra 3개)와 정책 3개, 로컬 사용자, OIDC 제공자, 배포·백업 S3 버킷 |
-| 제외 | Lambda 코드·별칭·버전, CloudFront·WAF·ACM·Route 53·FE 버킷, SES·RUM                                                                                                                    |
+| 구분 | 리소스                                                                                                                                                                                                                                                                                  |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 편입 | Lambda 설정·URL·호출 권한, EventBridge 룰, 알람, SNS 토픽·구독, 로그 그룹, IAM 역할 6개(Lambda 실행·FE 배포·BE 배포·infra 3개)와 정책 3개, 로컬 사용자, OIDC 제공자, 배포·백업 S3 버킷, 이미지 업로드 검사(격리 버킷·검사 함수·VPC), 관리자 사이트(CloudFront·WAF·인증서·DNS·버킷 포함) |
+| 제외 | API Lambda 코드·별칭·버전, 사용자 사이트의 CloudFront·WAF·ACM·Route 53·FE 버킷, SES·RUM                                                                                                                                                                                                 |
 
 - **콘솔·CloudShell로 바꿨다면**: 다음 인프라 배포가 드리프트 확인에서 멈추고, 매일 검사(01:30 UTC)가 이슈를 연다. 코드를 실제 값으로 고쳐 병합한 뒤 그 저장소에서 `gh workflow run deploy.yml --ref main -f revert_drift=true`를 실행하면 닫힌다. 코드와 다른 채 실행하면 실제 값이 코드 값으로 되돌아간다.
-- **Lambda 메모리·타임아웃·환경변수도 PR로 바꾼다(2026-12-21부터)**: 비밀값을 Parameter Store로 옮기고 남은 환경변수 5개를 코드에 적었다(BE [`docs/DEPLOY.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 4장). 그 전에는 CloudFormation이 함수를 갱신하면 코드에 없는 환경변수가 `$LATEST`에서 모두 지워져 코드로만 바꾸지 못했다(서울 시험 함수로 측정). 지금도 코드에 없는 환경변수는 함수가 갱신될 때 지워진다(2026-12-21, 서울 시험 함수에 넣어 둔 가짜 값이 지워지는 것을 확인). 가드 테스트가 값을 고정해 두었고, `prod`에는 다음 BE 배포로 적용된다. 운영에서 메모리·타임아웃을 PR로 바꿔 본 적은 아직 없다. 코드를 실제 값에 맞춘 뒤 `revert_drift`를 실행하면 함수를 건드리지 않는다(같은 함수로 1회 측정).
+- **Lambda 메모리·타임아웃·환경변수도 PR로 바꾼다(2026-12-21부터)**: 비밀값을 Parameter Store로 옮기고 비밀이 아닌 환경변수를 코드에 적었다(목록은 그 저장소 `lib/config.ts`의 `apiEnvironment`, BE [`docs/DEPLOY.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 4장). 그 전에는 CloudFormation이 함수를 갱신하면 코드에 없는 환경변수가 `$LATEST`에서 모두 지워져 코드로만 바꾸지 못했다(서울 시험 함수로 측정). 지금도 코드에 없는 환경변수는 함수가 갱신될 때 지워진다(2026-12-21, 서울 시험 함수에 넣어 둔 가짜 값이 지워지는 것을 확인). 가드 테스트가 값을 고정해 두었고, `prod`에는 다음 BE 배포로 적용된다. 운영에서 메모리·타임아웃을 PR로 바꿔 본 적은 아직 없다. 코드를 실제 값에 맞춘 뒤 `revert_drift`를 실행하면 함수를 건드리지 않는다(같은 함수로 1회 측정).
 - **인프라 배포가 실패하면**: 그 저장소에 `배포 실패: <커밋>` 이슈가 열리고, 다음 배포가 성공하면 닫힌다.
 - **일반 FE·BE 배포는 영향이 없다**: 코드·별칭·버전은 코드에 없어 배포로 차이가 생기지 않는다. 환경변수는 코드에 있지만 BE 배포가 바꾸지 않는다. 권한 경계를 단 뒤 FE·BE 배포로 확인했다.
 - **쓸 수 있는 권한**: CloudFormation 실행 역할은 `AdministratorAccess` + 권한 경계다. 로컬 키는 조회와 CDK lookup 역할 위임만 된다. 쓰기와 Lambda 호출은 PR이나 CloudShell이다. 이 문서의 CloudFront·RUM·로그 명령도 CloudShell에서 실행한다.
@@ -710,7 +714,7 @@ flowchart LR
 
 [AWS 문서](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/viewing-cloudfront-metrics.html)에 따르면 5xx 비율과
 요청 수는 모든 배포에 추가 비용 없이 들어 있다. 둘을 곱해 5xx 건수를 구하고, Lambda가 돌려준 5xx(`Url5xxCount`)와 시간대별로 맞춘다.
-로컬 계정으로 읽을 수 있다(`date -v`는 macOS 문법이다).
+로컬에서 돌릴 때는 CDK lookup 역할을 위임받는다(위 "CloudFront 설정 스냅샷과 차이 검사". `date -v`는 macOS 문법이다).
 
 ```bash
 DIST_ID=$(aws cloudfront list-distributions \
@@ -826,8 +830,8 @@ S3 오리진과 `/api/*` Lambda 오리진 둘 다 CloudFront Origin Access Contr
 코드로 존재하지 않는다 — 아래 "커스텀 도메인"·"CloudFront Function"·"CloudFront WAF"
 절과 같은 성격.
 
-계정의 OAC는 위 두 개(S3용·Lambda용)뿐이다. 2026-10-14 어느 배포에도 연결되지 않은 3개(콘솔이 앱 버킷용으로
-한 번 더 만든 중복 1개, `link-sphere-fe-test-bucket`용 2개)를 지웠다 — 계정의 배포가 하나뿐이고 그 배포가
+사용자 사이트의 OAC는 위 두 개(S3용·Lambda용)뿐이다. 관리자 사이트는 자기 OAC를 따로 쓴다(`link-sphere-infra`의 `lib/admin-site-stack.ts`). 2026-10-14 어느 배포에도 연결되지 않은 3개(콘솔이 앱 버킷용으로
+한 번 더 만든 중복 1개, `link-sphere-fe-test-bucket`용 2개)를 지웠다 — 그때 계정의 배포가 하나뿐이고 그 배포가
 참조하지 않는 것을 삭제 직전에 다시 확인했다. S3 버킷 정책은 OAC ID가 아니라 배포 ARN을 조건으로 쓰므로
 버킷 접근에는 영향이 없었다(삭제 뒤 사이트·자산·API 200).
 
@@ -839,7 +843,7 @@ FE는 실제 로그인 토큰을 `Authorization` 대신 `X-Access-Token`이라�
 > 자신의 SigV4 서명으로 덮어쓰므로, 실제 토큰은 별도 헤더로 보낸다... Bearer 접두어는
 > 붙이지 않는다 - 커스텀 헤더라 HTTP Authorization 스킴을 흉내 낼 이유가 없다."
 
-GET이 아닌 문자열 바디가 있는 요청에는 `x-amz-content-sha256` 헤더도 함께 실어
+GET이 아닌 요청에는 바디가 없어도(`FormData`만 빼고) `x-amz-content-sha256` 헤더도 함께 실어
 보낸다 — CloudFront가 바디를 오리진으로 스트리밍만 하고 해시는 대신 계산해주지
 않아, Lambda가 unsigned payload를 거절하기 때문이다(`hashRequestBody()` 주석 인용):
 
@@ -1030,7 +1034,7 @@ aws cloudfront publish-function --name link-sphere-spa-fallback --if-match <최�
 
 카카오톡·Slack 같은 링크 미리보기 봇이 글 주소(`/post/<UUID>`)를 GET하면 `spa-fallback`이 오리진을 BE(`link-sphere-be`)로 바꾸고
 주소를 `/api/og/post/<UUID>`로 바꾼다. BE가 그 글의 제목·설명·썸네일을 담은 OG 태그 HTML을 준다(볼 수 없는 글이면 사이트 이름·소개만,
-BE `PostOgController`). 사람과 검색 봇은 지금처럼 `/index.html`을 받는다(2026-11-20 도입, 계획:
+BE `PostOGController`). 사람과 검색 봇은 지금처럼 `/index.html`을 받는다(2026-11-20 도입, 계획:
 [`docs/plans/2026-11-19-post-link-in-app-and-og.md`](./plans/2026-11-19-post-link-in-app-and-og.md)).
 
 - **런타임이 2.0이어야 한다.** 오리진 변경(`cf.selectRequestOriginById`)은 `cloudfront-js-2.0`의 viewer-request에서만 되고 코드 첫 줄에
@@ -1113,10 +1117,10 @@ Function이 빠졌을 때 버킷 루트에서 객체 목록이 노출될 수 있
 
 CloudFront 배포에 `CreatedByCloudFront-bcd729fb`라는 WAF Web ACL(CLOUDFRONT 스코프,
 us-east-1)이 붙어 있다. 이름에서 보이듯 CloudFront 콘솔에서 보안 보호를 켤 때 자동
-생성된 것이고, 레포 어디에도 이 설정이 코드로 없다.
+생성된 것이고, 이 설정을 배포하는 코드는 없다.
 
 - **이 Web ACL은 어떤 파이프라인도 배포하지 않는다** — 콘솔 또는 AWS CLI로만 바꿀 수 있고,
-  바뀐 사실이 git 이력에 전혀 남지 않는다. 바꿀 때마다 이 절을 갱신한다.
+  바뀐 사실은 스냅샷(`infra/cloudfront/snapshot.json`의 `webAcl`)을 갱신해야 git에 남는다. 바꿀 때마다 이 절을 갱신한다.
 - **규칙을 바꾸면 관리자 사이트의 규칙도 함께 바꾼다**([`SYSTEM-ARCHITECTURE.md`](./SYSTEM-ARCHITECTURE.md) "관리자 사이트").
 - **AWS 관리형 룰 `AWSManagedRulesCommonRuleSet`의 `SizeRestrictions_BODY`가 기본값
   그대로면 요청 바디 8,192바이트 초과를 무조건 차단한다.** 이 값은 ALB/AppSync
@@ -1513,29 +1517,3 @@ flowchart LR
 
 - **수동 실행**: `gh workflow run "Uptime Check" --ref main`. `-f force_fail=true`를 붙이면 API 본문 기대값을 일부러
   틀려 이슈 열기 경로를 시험한다. 시험 뒤 일반 실행을 한 번 더 돌리면 그 이슈가 닫힌다.
-
-## 수동 배포 (참고)
-
-로컬 환경에서 수동으로 배포해야 할 경우 아래 절차를 따릅니다 (AWS CLI 설정 필요).
-CI 파이프라인 자체를 재실행하려면(AWS 자격증명 불필요) 위 "GitHub Actions 수동 재실행"을 대신 쓴다.
-
-**주의**: `aws s3 sync dist/ ... --delete` 한 줄로 끝내면 안 된다. `404.html`(`dist/`에 없는 파일 — `deploy.yml`이
-`index.html`을 복사해 따로 올린다, 지워지면 앱 라우트가 아닌 모든 경로가 S3 403 XML이 된다,
-위 "CloudFront Function" 절)이 지워진다. `assets/`의 옛 청크도 지워져 이미 열려 있는 탭이
-다음 페이지로 이동할 때 청크 403을 받는다. 무캐시/장기 캐시 구분 없이 전부 기본 헤더로
-올라가 캐시 정책도 깨지고, 순서 없이 올라가 위 6번의 "새 HTML이 없는 청크를 가리키는
-공백"도 다시 생긴다. 가능하면 로컬 수동 배포 대신 위 "GitHub Actions 수동 재실행"으로
-정식 파이프라인(`deploy.yml`)을 재실행하는 쪽을 권장한다. 그래도 로컬에서 직접 해야 한다면
-명령을 여기 따로 적어 두지 않는다 — 두 곳에 두면 한쪽만 고쳐져 어긋난다. 대신:
-
-```bash
-# 1. 빌드 - CI=true로 CI와 같게 빌드한다(없으면 번들 분석 dist/stats.html이 생겨 운영에 올라간다)
-CI=true pnpm build
-
-# 2. S3 업로드 - .github/workflows/deploy.yml의 "Upload to S3" 스텝 run 블록을 위에서부터
-#    그대로 실행한다. ${{ secrets.S3_BUCKET_NAME }}만 실제 버킷명으로 바꾼다
-#    (순서·헤더·--exclude 목록을 바꾸지 않는다 - 위 6번 참고)
-
-# 3. CloudFront 무효화 (Distribution ID 변경 필요)
-aws cloudfront create-invalidation --distribution-id <YOUR_DISTRIBUTION_ID> --paths "/*"
-```

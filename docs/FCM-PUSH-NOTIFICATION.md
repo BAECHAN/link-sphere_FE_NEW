@@ -7,8 +7,7 @@
 > **읽고 나면**: 토큰 등록/해제부터 알림 클릭 시 딥링크까지 전체 경로를 이해하고,
 > 새 알림 타입을 추가하거나 배포 관련 문제를 진단할 수 있다.
 >
-> **마지막 검토**: 2026-12-21 (알림함이 생겨 §11.3만. 같은 날 앞서 앱이 뒤에 있을 때 화면에도 알리게 하고 "새 댓글 N개 보기"를 더한 §5·§6·§8·§9, 알림을 눌러도 새 댓글이 안 보이는 문제와 알림이 두 개 뜨는 문제를 고치며 닿은 §1·§3·§5·§6·§8·§9·§10·§11, FID 이전에 닿는 §5·§9·§11·§12와, §5의 BE 인증 방식·발송 실패 로그·BE 설정만. 전체 검토는
-> 2026-10-27)
+> **마지막 검토**: 2026-12-23
 
 댓글·답글 작성 시 포스트 작성자 또는 원댓글 작성자에게 FCM(Firebase Cloud
 Messaging) 푸시 알림을 전송하는 기능의 전체 구현 내역과 운영 중 마주친 삽질
@@ -64,7 +63,7 @@ flowchart TD
     Job -- "조건 체크" --> FcmNotiSvc
     FcmNotiSvc --> FcmSvc
     FcmSvc -- "죽은 세션에 묶인 토큰 삭제" --> FcmTokenDB
-    FcmTokenDB -- "회전 계열 생사 확인" --> SessionDB
+    FcmSvc -- "살아 있는 회전 계열 조회" --> SessionDB
     FcmSvc -- "남은 토큰만 MulticastMessage" --> AdminSDK
   end
 
@@ -102,7 +101,7 @@ React 훅·Service Worker의 기본 개념(탭이 닫혀도 백그라운드에�
 **구현·검증 과정에서 쓴 도구**: Vitest — 포그라운드 "보러가기" 클릭 이동 경로
 (`useFcmForegroundMessage.test.tsx`), 서비스 워커가 띄우는 알림과 클릭(`firebase-sw.test.ts`), 누른 뒤 새 댓글로 가는지
 (`useOpenNotifiedComment.test.tsx`, `useServiceWorkerMessage.test.tsx`, e2e `notification-open-comment.spec.ts`), 누르지 않았을 때 버튼이 남는지(e2e `new-comments-button.spec.ts`), 토큰 등록 시 권한을 묻는지/묻지 않는지(`fcm.test.ts`,
-`useAuth.test.tsx`, `auth.queries.test.ts`). 발송 경로 자체는 자동화 테스트가 없다 — §9 참고.
+`useAuth.test.tsx`, `auth.queries.test.ts`). 실제 Google 발송과 기기 표시는 자동화 테스트가 없다 — §9 참고.
 
 ## 4. 왜 만들었나
 
@@ -211,9 +210,10 @@ sequenceDiagram
     Note right of Job: title: "새로운 답글"<br/>body: "회원님의 댓글에 새 답글이 달렸어요."<br/>data: { title, body, type, postId, commentId }
   end
 
-  Job->>TokenDB: deleteStaleTokensForUser(userId)
-  TokenDB->>SessDB: session_family_id가 살아있는 세션에<br/>묶여있는지 확인(EXISTS 서브쿼리)
-  Note right of TokenDB: 안 묶여있으면(레거시 NULL 포함) 삭제 -<br/>이 기기로는 더 이상 발송 안 됨
+  Job->>TokenDB: deleteStaleTokens(userId) - 이 회원의 토큰을 읽음
+  Job->>SessDB: findLiveFamilyIds(userId) - 살아 있는 계열을 물음
+  Job->>TokenDB: 살아 있는 계열에 안 묶인 토큰(레거시 NULL 포함) 삭제
+  Note right of TokenDB: 이 기기로는 더 이상 발송 안 됨
   Job->>FCM: 남은 토큰만 MulticastMessage 발송
 
   FCM-->>PostOwner: Push Message
@@ -243,7 +243,8 @@ SDK가 시스템 알림을 스스로 하나 띄운다(`@firebase/messaging` 0.13
 ```
 src/shared/lib/firebase/
 ├── firebase.ts                  # Firebase 앱 초기화 + messaging 인스턴스
-└── fcm.ts                       # 토큰 등록(fcm.api.ts 호출)·기기 토큰 해제 함수
+├── fcm.ts                       # 토큰 등록(fcm.api.ts 호출)·기기 토큰 해제 함수
+└── push-support.ts              # 이 브라우저가 푸시를 띄울 수 있는지 판정
 
 src/app/hooks/
 ├── useFcmForegroundMessage.ts      # 포그라운드 메시지 수신 훅
@@ -365,6 +366,7 @@ accessToken이 없으면 조용히 return하는 구조라 같은 이유로 요�
 
 ```typescript
 export function useFcmForegroundMessage() {
+  const queryClient = useQueryClient();
   const openNotifiedComment = useOpenNotifiedComment();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const addNotifiedComment = useNotifiedCommentsStore((state) => state.addNotifiedComment);
@@ -409,6 +411,9 @@ export function useFcmForegroundMessage() {
         if (postId && commentId) {
           addNotifiedComment(postId, commentId);
         }
+
+        // 종의 숫자와 알림 목록을 다시 받는다
+        handleNotificationReceived(queryClient);
       });
     }
 
@@ -421,7 +426,7 @@ export function useFcmForegroundMessage() {
       cancelled = true;
       unsubscribe?.();
     };
-  }, [openNotifiedComment, addNotifiedComment, isAuthenticated]);
+  }, [queryClient, openNotifiedComment, addNotifiedComment, isAuthenticated]);
 }
 ```
 
@@ -442,7 +447,7 @@ export function useFcmForegroundMessage() {
 `useFcmForegroundMessage`는 `RootLayout`에서 최상단에 마운트한다 — 호출은 앱 전체에서 한 번뿐이지만,
 실제 FCM 구독은 위 설명대로 로그인 상태에서만 활성화된다. `RootLayout`은 이 훅
 하나만 쓰는 게 아니라 여러 전역 관심사(저장하지 않은 입력 가드, 쓰는 중 회원 변경 처리(`docs/AUTH.md` §8-I), 앱 버전 체크·새
-버전 리로드, 로그인 모달, 이미지 뷰어, 알림창)를 함께 마운트하는 자리다.
+버전 리로드, 브라우저 탭 제목, 로그인 모달, 북마크 폴더 선택 창, 메모 창, 이미지 뷰어, 알림창)를 함께 마운트하는 자리다.
 
 **정정(2026-09-29)**: `LoginDialog`는 직접 렌더링되지 않는다 — 비로그인 방문자
 대다수는 한 번도 열지 않는 모달이라 `lazy()` + 자체 `<Suspense fallback={null}>`로
@@ -469,6 +474,7 @@ export function RootLayout() {
   useUnsavedChangesGuard();
   useLeaveOnMemberChange();
   useAppVersionCheck();
+  useScreenTitle();
 
   const isReloadingForNewVersion = useNewVersionReload();
 
@@ -483,6 +489,7 @@ export function RootLayout() {
       <Suspense fallback={null}>
         <LoginDialog />
       </Suspense>
+      {/* PostBookmarkFolderDialogHost·GlobalPostMemoDialog도 같은 방식(lazy + 자체 Suspense)으로 둔다 */}
       <GlobalImageViewer />
       <RouteAlertDialogs />
     </>
@@ -563,10 +570,10 @@ self.addEventListener('notificationclick', (event) => {
 화면의 `useServiceWorkerMessage`가 한다. Firebase SDK도 맡지 않은 화면까지 찾아 같은 통로로 메시지를 보내므로
 (`@firebase/messaging` 0.13.3 `index.sw.cjs`의 `sendMessagePayloadInternalToWindows`) 이 훅은 아래 두 가지만 받는다. 겪은 일은 §10.9에 있다.
 
-| `type`                  | 언제                        | 화면이 하는 일                                                       |
-| ----------------------- | --------------------------- | -------------------------------------------------------------------- |
-| `NOTIFICATION_CLICK`    | 시스템 알림을 눌렀을 때     | 댓글을 새로 받고 그 댓글로 이동한다                                  |
-| `NOTIFICATION_RECEIVED` | 앱이 뒤에 있는 동안 왔을 때 | 이동하지 않고 기억만 한다. 돌아오면 "새 댓글 N개 보기" 버튼이 보인다 |
+| `type`                  | 언제                        | 화면이 하는 일                                                                           |
+| ----------------------- | --------------------------- | ---------------------------------------------------------------------------------------- |
+| `NOTIFICATION_CLICK`    | 시스템 알림을 눌렀을 때     | 댓글을 새로 받고 그 댓글로 이동한다                                                      |
+| `NOTIFICATION_RECEIVED` | 앱이 뒤에 있는 동안 왔을 때 | 이동하지 않고 기억하고, 종의 숫자를 다시 센다. 돌아오면 "새 댓글 N개 보기" 버튼이 보인다 |
 
 두 번째가 필요한 이유는 Firebase SDK가 보이는 화면이 하나도 없으면 워커에만 알려 주기 때문이다(같은 파일의 `onPush`). 최소화한
 Chrome 창이 이 메시지를 받는 것은 2026-12-21에 확인했다. 폰에서 오래 뒤에 있던 화면은 재지 않았다.
@@ -586,8 +593,9 @@ src/main/kotlin/com/example/linksphere/
 │   ├── FcmNotificationService.kt # 알림 타입별 메시지 조립(닉네임·본문 없는 일반 문구)
 │   ├── FcmTokenController.kt     # POST /fcm/token, POST /fcm/token/deletion
 │   ├── FcmTokenService.kt        # 토큰 CRUD 비즈니스 로직
-│   ├── FcmTokenRepository.kt     # upsertToken·deleteStaleTokensForUser 등
+│   ├── FcmTokenRepository.kt     # upsertToken·죽은 토큰 삭제 쿼리 등
 │   ├── FcmTokenDTO.kt            # Request DTO
+│   ├── FcmTokenMemberEventListener.kt # 탈퇴 신청·영구 삭제 이벤트를 받아 토큰 삭제
 │   └── TableFcmToken.kt          # fcm_tokens 엔티티(session_family_id 포함)
 └── domain/comment/
     └── CommentPostProcessService.kt  # 댓글/답글 저장 후(AFTER_COMMIT) 알림 트리거
@@ -610,7 +618,7 @@ Firebase Admin SDK 초기화(`FcmConfig.kt`)는 환경에 따라 인증 방식�
 등록(`FcmTokenService.registerToken`)은 네이티브 `INSERT ... ON CONFLICT(token)
 DO UPDATE`로 upsert한다 - 같은 토큰이 이미 있으면(기기 재사용·계정 전환 포함)
 소유자·`session_family_id`를 덮어쓴다. 발송(`FcmService.sendToUser`)은 먼저
-`deleteStaleTokensForUser`로 그 유저의 죽은 회전 계열에 묶인 토큰(레거시 NULL
+`deleteStaleTokens`로 그 유저의 죽은 회전 계열에 묶인 토큰(레거시 NULL
 포함)을 지우고, 남은 토큰만 `MulticastMessage`로 동시 발송한다(최대 500개,
 멀티 디바이스). 응답 중 `UNREGISTERED`/`INVALID_ARGUMENT` 에러(만료된 토큰)는
 그 후에도 자동으로 DB에서 삭제한다. 그 밖의 이유로 실패하면(예: Google이 인증을 거절)
@@ -623,11 +631,11 @@ DO UPDATE`로 upsert한다 - 같은 토큰이 이미 있으면(기기 재사용�
 - 자기 댓글에 자기가 답글 → 자기 자신에게 알림 없음(`parent.userId != userId`)
 - 답글(대댓글)에 달리는 대대댓글 → 최대 depth 1 제한으로 원천 차단
 - 그 기기의 로그인 세션이 죽어있음(로그아웃·비밀번호변경·자연만료·재사용탐지) →
-  `deleteStaleTokensForUser`가 발송 직전에 걸러냄(§5 "왜 이렇게 바뀌었나")
+  `FcmService.deleteStaleTokens`가 발송 직전에 걸러냄(§5 "왜 이렇게 바뀌었나")
 - 회원탈퇴를 신청함(14일 유예 진입) → 신청 즉시(퍼지 대기까지 기다리지 않고)
-  `AccountDeletionService.requestDeletion`이 그 회원의 모든 세션을 폐기하면서
-  FCM 토큰도 전부 삭제한다(BE `AccountDeletionService.requestDeletion`의
-  `memberSessionService.revokeAllForMember(id)` 다음 `fcmTokenRepository.deleteByUserId(id)`)
+  `AccountDeletionService.requestDeletion`이 `MemberDeletionRequestedEvent`를 발행하고, 같은
+  트랜잭션에서 세션이 모두 폐기되고 FCM 토큰도 전부 삭제된다(BE `SessionMemberEventListener`,
+  `FcmTokenMemberEventListener`)
 
 ### 배포 설정
 
@@ -702,18 +710,18 @@ FE 쪽에서 토큰 등록에 필요한 상태는 `useAuthStore`(Zustand)의 `ac
 `platform`(`WEB` 고정 사용 중)/`sessionFamilyId`(nullable — 이 컬럼 도입 이전
 레거시 행이거나 세션 정보를 못 읽은 경우 `null`, 즉시 비활성 취급됨)/
 `createdAt`/`updatedAt`. `sessionFamilyId`는 BE `member_sessions.family_id`를
-가리키지만 JPA 연관관계·FK로 묶여있지 않다(리포지토리 레벨 EXISTS 서브쿼리로만 참조 -
+가리키지만 JPA 연관관계·FK로 묶여있지 않다(살아 있는 계열은 `MemberSessionService.findLiveFamilyIds`로 묻는다 -
 회전한 세션 행들이 함께 쓰는 계열 id라 FK로 걸 대상이 없다). 반면 `fcm_tokens.user_id`는
 `members(id)`에 `ON DELETE CASCADE` FK가 있다(BE
 `db/migration/V1__baseline.sql`에 있는 `fcm_tokens_user_id_fkey`).
 
 ## 7. 운영 파라미터
 
-| 파라미터                                    | 값                                              | 실제 위치                                                                                                                                                                                                                 |
-| ------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 한 유저 동시 발송 토큰 수                   | 최대 500(멀티 디바이스)                         | firebase-admin 9.4.2 `MulticastMessage` 생성자의 제약(2026-10-27 설치본 jar를 javap로 확인). BE `FcmService.sendToUser`는 500개 단위로 나눠 보내지 않는다 — 넘으면 생성 시 예외가 나 그 유저 발송 전체가 catch에 흡수된다 |
-| 자동 삭제 대상 에러                         | `UNREGISTERED`, `INVALID_ARGUMENT`              | BE `FcmService.sendToUser`의 실패 응답 필터                                                                                                                                                                               |
-| 세션 절대 수명(=알림 수신 가능 기간의 상한) | 7일(재로그인 없이는 이 기간 지나면 알림도 끊김) | BE `MemberSessionService.REFRESH_TOKEN_VALIDITY`                                                                                                                                                                          |
+| 파라미터                                    | 값                                              | 실제 위치                                                                                                                                                                                                                  |
+| ------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 한 유저 동시 발송 토큰 수                   | 최대 500(멀티 디바이스)                         | firebase-admin 9.12.0 `MulticastMessage` 생성자의 제약(2026-12-23 설치본 jar를 javap로 확인). BE `FcmService.sendToUser`는 500개 단위로 나눠 보내지 않는다 — 넘으면 생성 시 예외가 나 그 유저 발송 전체가 catch에 흡수된다 |
+| 자동 삭제 대상 에러                         | `UNREGISTERED`, `INVALID_ARGUMENT`              | BE `FcmService.sendToUser`의 실패 응답 필터                                                                                                                                                                                |
+| 세션 절대 수명(=알림 수신 가능 기간의 상한) | 7일(재로그인 없이는 이 기간 지나면 알림도 끊김) | BE `SessionSite.MEMBER`의 `refreshValidity`                                                                                                                                                                                |
 
 ## 8. 코드 지도와 자주 하는 수정
 
@@ -726,29 +734,30 @@ FE 쪽에서 토큰 등록에 필요한 상태는 `useAuthStore`(Zustand)의 `ac
 | 새 알림 타입 추가(예: 좋아요 알림)   | BE `FcmNotificationService`에 `send*Notification` 함수 추가 + `data.type` 값 추가, FE 앱은 `type`을 안 쓰므로 기본적으로 손댈 곳 없음(딥링크만 되면 됨, SW는 `commentId`를, 없으면 `type`을 알림 `tag`로 쓴다 — `commentId` 없는 새 타입은 같은 타입끼리 소리 없이 대체되고, `commentId`를 실으면(예: 댓글 좋아요) 그 댓글의 기존 알림을 대체하니 `tag`를 따로 정한다). 새 본문에도 닉네임·컨텐츠 내용을 넣지 않는다(§5 "왜 이렇게 바뀌었나") |
 | 알림 클릭 시 이동 경로 변경          | FE `src/features/comment/open/hooks/useOpenNotifiedComment.ts`를 고치면 토스트·시스템 알림·"새 댓글 N개 보기"가 함께 바뀐다. 열린 화면이 없을 때 여는 주소는 `public/firebase-messaging-sw.js`의 `notificationclick`에 따로 있으니 같이 고친다                                                                                                                                                                                                |
 | 알림 문구 변경                       | `TEXTS.notification.*`(`shared/config/texts.ts`), BE의 `title`/`body` 리터럴(`FcmNotificationService.kt`)                                                                                                                                                                                                                                                                                                                                     |
-| 세션 바인딩 기준(family_id) 조정     | BE `FcmTokenRepository.deleteStaleTokensForUser`의 EXISTS 서브쿼리 조건                                                                                                                                                                                                                                                                                                                                                                       |
+| 세션 바인딩 기준(family_id) 조정     | BE `MemberSessionRepository.findLiveFamilyIds`의 조회 조건                                                                                                                                                                                                                                                                                                                                                                                    |
 | 새 로그인 이벤트에도 FCM 재등록 추가 | FE에서 그 이벤트의 성공 콜백에 추가한다. 로그인 직후처럼 알림 권한을 물어도 되는 시점이면 묻는 `void requestAndRegisterFcmToken()`(선례: 로그인), 그 외에는 묻지 않는 `void reregisterFcmTokenIfGranted()`(선례: 비밀번호 변경·세션 복원)                                                                                                                                                                                                     |
 | VAPID 키 로테이션                    | Firebase Console에서 재발급 → `VITE_FIREBASE_VAPID_KEY` GitHub Secret·로컬 `.env` 갱신 → 재배포(Secret만 바꾸면 `deploy.yml`이 돌지 않으므로 `gh workflow run "Frontend Deploy (S3 + CloudFront)" --ref main`) → 운영에서 알림 등록 확인. 키 교체 순서는 새 값 반영 → 재배포 → 운영 확인 → 옛 값 삭제다(공통 지침 "안전·권한", 어긋났던 사례는 §10.7)                                                                                         |
 
 ## 9. 검증 결과
 
 브라우저 `Notification` 권한, 실제 Service Worker 등록, 실제 FCM 인프라가
-필요한 발송 경로 자체는 자동화 테스트가 없다 — 배포 환경에서 수동으로 검증하며
+필요한 실제 발송과 기기 표시는 자동화 테스트가 없다 — 배포 환경에서 수동으로 검증하며
 실제로 발견한 문제들이 §10 시행착오에 원인·해결과 함께 기록돼 있다. 2026-09-29
 세션 바인딩 도입으로 BE `FcmTokenServiceTest`(신규)가 토큰 등록(upsert)·
 `FcmTokenService`의 유닛 테스트를 커버하기 시작했다. BE에는 그 밖에 `FcmTokenControllerTest`(등록·해제
 응답과 회원 id 위임)와 `FcmServiceIntegrationTest`(토큰 정리가 DB 오류로 실패해도 같은 후처리 잡의
-다른 쓰기는 커밋되는지 — `sendToUser`의 `REQUIRES_NEW` 격리)가 있다. 다만 `deleteStaleTokensForUser`
-쿼리가 실제로 죽은 계열의 토큰만 지우는지와 실제 발송은 여전히 수동 검증 대상이다.
+다른 쓰기는 커밋되는지 — `sendToUser`의 `REQUIRES_NEW` 격리), `FcmStaleTokenIntegrationTest`(죽은 계열과 계열
+없는 토큰만 지우는지, 실제 Postgres), `FcmServiceTest`(FID와 `data`로 보내는지, 발송 실패 처리, 가짜 전송)가
+있다. 실제 발송과 기기 표시는 여전히 수동 검증 대상이다.
 
 FE 테스트:
 
 - `useFcmForegroundMessage.test.tsx`(#297) — 포그라운드 "보러가기" 클릭 이동 경로를 `commentId` 유무
-  두 케이스로 검증한다. 2026-12-21부터는 제목·내용이 `data`에만 있어도 토스트에 나오는지, 어느 댓글인지 기억하는지도 본다.
+  두 케이스로 검증한다. 2026-12-21부터는 제목·내용이 `data`에만 있어도 토스트에 나오는지, 어느 댓글인지 기억하는지, 종의 숫자를 다시 받게 하는지도 본다.
 - `firebase-sw.test.ts` — 서비스 워커를 가짜 전역으로 실행해, 제목·내용을 `data`에서 먼저 읽는지, 댓글마다 알림이 따로 남는지,
   알림이 뜰 때까지 워커가 기다리는지, 뒤에 있을 때 온 알림과 누른 알림을 열린 화면에 알리는지, 열린 화면이 없으면 그 댓글 주소를 여는지 본다.
 - `useOpenNotifiedComment.test.tsx` — 그 글의 댓글 목록과 상세만 다시 받게 하는지, 보고 있던 글이면 방문 기록을 쌓지 않는지 본다.
-- `useServiceWorkerMessage.test.tsx` — 누른 알림이면 이동하고 온 알림이면 기억만 하는지, Firebase SDK의 메시지나 모양이 다른 메시지는 무시하는지 본다.
+- `useServiceWorkerMessage.test.tsx` — 누른 알림이면 이동하고 온 알림이면 이동 없이 기억하고 종의 숫자를 다시 받게 하는지, Firebase SDK의 메시지나 모양이 다른 메시지는 무시하는지 본다.
 - e2e `notification-open-comment.spec.ts` — 댓글을 받아 둔 뒤 새 댓글이 달린 상태에서 워커의 메시지를 흉내 내, 그 글을 보고 있을
   때와 피드에 있을 때 모두 새 댓글이 화면 안에 보이는지 본다.
 - e2e `new-comments-button.spec.ts` — 누르지 않으면 읽던 자리를 밀지 않고 버튼이 뜨는지, 누르면 새 댓글로 가는지 본다.
@@ -911,7 +920,7 @@ onSuccess: (data) => {
 > 2026-09-29 기준 이미 해결된 과거 항목(FCM 발송 동기 실행·`DELETE /fcm/token`
 > 인증 미적용·알림 본문 50자 truncation)은 이 절에서 제거했다 — 발송은 이제
 > `CommentPostProcessService`의 AFTER_COMMIT 이벤트로 요청 경로 밖에서
-> 비동기 처리되고(§5), `DELETE /fcm/token`도 다른 엔드포인트와 동일하게
+> 비동기 처리되고(§5), 토큰 해제(지금은 `POST /fcm/token/deletion`)도 다른 엔드포인트와 동일하게
 > `Authentication`을 요구하며, 알림 본문 자체가 닉네임·댓글 내용을 안 실어
 > truncation 문제가 성립하지 않는다.
 

@@ -126,7 +126,7 @@
 - `shared` 앱을 보고 있지 않을 때 뜨는 알림이 댓글마다 하나씩 남음
   <details><summary>배경·구현</summary>
 
-  우리가 띄우는 시스템 알림은 종류(댓글·답글)가 같으면 새 알림이 앞 알림을 소리 없이 바꿨다. 이제 댓글마다 따로 남고, 누르면 각각 그 댓글로 간다. 우리가 띄우는 알림은 같은 메시지가 두 번 와도 하나만 남는다. 알림이 뜨기 전에 서비스 워커(탭이 닫혀 있어도 도는 스크립트)가 끝나지 않게도 했다. 댓글 하나에 알림이 두 개 뜨는 문제(Firebase가 하나, 우리가 하나)를 고치는 첫 단계이기도 하다. 제목과 내용을 `data`에서 먼저 읽게 해 두었고, BE가 거기에 담아 보내면 하나만 뜬다. 그때까지는 지금처럼 두 개가 뜬다. 계획은 [`docs/plans/2026-12-21-duplicate-system-notification.md`](docs/plans/2026-12-21-duplicate-system-notification.md).
+  우리가 띄우는 시스템 알림은 종류(댓글·답글)가 같으면 새 알림이 앞 알림을 소리 없이 바꿨다. 이제 댓글마다 따로 남고, 누르면 각각 그 댓글로 간다. 우리가 띄우는 알림은 같은 메시지가 두 번 와도 하나만 남는다. 알림이 뜨기 전에 서비스 워커(탭이 닫혀 있어도 도는 스크립트)가 끝나지 않게도 했다. 댓글 하나에 알림이 두 개 뜨는 문제(Firebase가 하나, 우리가 하나)를 고치는 첫 단계이기도 하다. 제목과 내용을 `data`에서 먼저 읽게 해 두었고, BE가 거기에 담아 보내면서([BE PR #318](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/318)) 하나만 뜬다. 계획은 [`docs/plans/2026-12-21-duplicate-system-notification.md`](docs/plans/2026-12-21-duplicate-system-notification.md).
   (`public/firebase-messaging-sw.js`, `shared/lib/firebase/useFcmForegroundMessage.ts`, `src/test/scripts/firebase-sw.test.ts`(신규), `docs/FCM-PUSH-NOTIFICATION.md`, [PR #825](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/825))
 
   </details>
@@ -158,7 +158,7 @@
 - `shared` 폼 안 오류 상자가 좁을 때 문장 앞에서 줄을 바꾸고 링크를 한 덩어리로 옮김
   <details><summary>배경·구현</summary>
 
-  폼 안 오류 상자는 두 문장 문구가 폰에서 문장 중간에 접혔다("요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 / 시도해주세요."). 이제 좁아서 한 줄에 다 들어가지 않을 때만 문장 앞에서 줄이 바뀐다. 넓은 화면에서 한 줄에 들어가던 문구는 그대로 한 줄이다. 문구 끝 링크("홈에서 확인하기")도 중간에서 끊기지 않고 통째로 다음 줄로 간다. 문장 하나를 한 덩어리(`inline-block`)로 묶는 부품 `SentenceText`를 공용 UI 패키지에 더했고(`Experimental`), 오류 상자 `FormAlert`가 문자열로 받은 글을 스스로 이 부품으로 그린다. 그래서 게시글·댓글 폼의 호출부는 고치지 않았다. 넘칠 때만 바꾸는 방식과 링크 묶기는 사용자가 정했다. 토스트·안내 토스트·확인 창은 아직 문장마다 늘 줄을 바꾸고, 실제 화면을 보고 자리마다 정한다. 규칙은 `docs/FE-ARCHITECTURE.md` §30, 계획은 [`docs/plans/2026-12-20-sentence-wrap-unify.md`](docs/plans/2026-12-20-sentence-wrap-unify.md).
+  폼 안 오류 상자는 두 문장 문구가 폰에서 문장 중간에 접혔다("요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 / 시도해주세요."). 이제 좁아서 한 줄에 다 들어가지 않을 때만 문장 앞에서 줄이 바뀐다. 넓은 화면에서 한 줄에 들어가던 문구는 그대로 한 줄이다. 문구 끝 링크("홈에서 확인하기")도 중간에서 끊기지 않고 통째로 다음 줄로 간다. 문장 하나를 한 덩어리(`inline-block`)로 묶는 부품 `SentenceText`를 공용 UI 패키지에 더했고(`Experimental`), 오류 상자 `FormAlert`가 문자열로 받은 글을 스스로 이 부품으로 그린다. 그래서 게시글·댓글 폼의 호출부는 고치지 않았다. 넘칠 때만 바꾸는 방식과 링크 묶기는 사용자가 정했다. 토스트와 안내 토스트는 [PR #814](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/814)에서 같은 방식으로 맞췄고, 확인 창은 문장마다 늘 줄을 바꾼다. 규칙은 `docs/FE-ARCHITECTURE.md` §30, 계획은 [`docs/plans/2026-12-20-sentence-wrap-unify.md`](docs/plans/2026-12-20-sentence-wrap-unify.md).
   (`packages/ui/src/atoms/sentence-text.tsx`(신규), `packages/ui/src/elements/FormAlert.tsx`, `docs/FE-ARCHITECTURE.md`, `docs/DECISIONS.md`, [PR #808](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/808))
 
   </details>
@@ -190,7 +190,7 @@
 - `shared` 요청 한도에 걸리면 남은 시간 대신 다시 할 수 있는 시각을 안내
   <details><summary>배경·구현</summary>
 
-  안내는 막힌 순간에 만든 글자 그대로 떠 있어서, 10분이 지나도 "약 40분 뒤"로 보였다. 이제 글 등록, 댓글, 이미지 올리기, 비밀번호 시도가 막히면 "오후 4시 이후에 다시 시도해주세요."처럼 시각을 알린다. 1분 안에 풀리는 한도도 시각으로 통일했고, 밤 12시는 "자정"으로 쓴다(사용자 결정). 서버가 남은 시간을 주지 않으면 전처럼 "잠시 후"다. 바로 아래 댓글 한도 항목의 "약 N분 뒤"도 시각으로 바뀌었다. 계획은 [`docs/plans/2026-12-20-retry-time-as-clock-time.md`](docs/plans/2026-12-20-retry-time-as-clock-time.md).
+  안내는 막힌 순간에 만든 글자 그대로 떠 있어서, 10분이 지나도 "약 40분 뒤"로 보였다. 이제 글 등록, 댓글, 이미지 올리기, 비밀번호 시도가 막히면 "오후 4시 이후에 다시 시도해주세요."처럼 시각을 알린다. 1분 안에 풀리는 한도도 시각으로 통일했고, 밤 12시는 "자정"으로 쓴다(사용자 결정). 서버가 남은 시간을 주지 않으면 전처럼 "잠시 후"다. 댓글 한도 안내([PR #795](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/795))의 "약 N분 뒤"도 시각으로 바뀌었다. 계획은 [`docs/plans/2026-12-20-retry-time-as-clock-time.md`](docs/plans/2026-12-20-retry-time-as-clock-time.md).
   (`shared/utils/error.util.ts`, `shared/config/texts.ts`, `entities/post/utils/post.util.ts`, `entities/comment/utils/comment.util.ts`, `docs/AUTH.md`, `docs/POST.md`, `docs/COMMENT.md`, [PR #798](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/798))
 
   </details>
@@ -203,10 +203,10 @@
 
   </details>
 
-- `comment` 댓글 횟수 한도에 걸리면 몇 분 뒤에 다시 쓸 수 있는지 안내
+- `comment` 댓글 횟수 한도에 걸리면 언제 다시 쓸 수 있는지 안내
   <details><summary>배경·구현</summary>
 
-  서버가 댓글 쓰기를 회원당 1분 5개, 1시간 60개로 제한하기 시작했다(답글과 링크를 다시 읽는 수정도 함께 센다). 지금까지의 안내 "잠시 후 다시 시도해주세요"는 최대 한 시간을 기다려야 하는 때에 맞지 않는다. 이제 글 등록처럼 "요청이 많아 잠시 막혔어요. 약 N분 뒤 다시 시도해주세요."로 남은 시간을 보여 준다. 서버가 바빠 남은 시간을 모를 때는 전과 같다. 계획은 [`docs/plans/2026-12-20-security-hardening.md`](docs/plans/2026-12-20-security-hardening.md).
+  서버가 댓글 쓰기를 회원당 1분 5개, 1시간 60개로 제한하기 시작했다(답글과 링크를 다시 읽는 수정도 함께 센다). 지금까지의 안내 "잠시 후 다시 시도해주세요"는 최대 한 시간을 기다려야 하는 때에 맞지 않는다. 이제 글 등록처럼 "요청이 많아 잠시 막혔어요. 오후 4시 이후에 다시 시도해주세요."로 다시 쓸 수 있는 시각을 보여 준다. 서버가 바빠 남은 시간을 모를 때는 전과 같다. 계획은 [`docs/plans/2026-12-20-security-hardening.md`](docs/plans/2026-12-20-security-hardening.md).
   (`entities/comment/utils/comment.util.ts`, `shared/config/texts.ts`, `docs/COMMENT.md`, [PR #795](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/795))
 
   </details>
@@ -222,7 +222,7 @@
 - `shared` 두 문장 이상인 안내 문구가 더 많은 자리에서 문장 앞에서 줄이 바뀜
   <details><summary>배경·구현</summary>
 
-  토스트와 폼 오류 상자는 이미 한 줄에 다 들어가지 않을 때 문장 앞에서 줄을 바꾸는데, 화면에 바로 적힌 안내는 "그래도 등록할 수 / 있어요."처럼 문장 중간에서 접혔다. 이제 계정 설정의 이메일 인증 안내, 가입 뒤 메일 확인 안내, 링크 미리보기 실패, 북마크 폴더 이름이 길 때의 안내, 버전 화면의 배포 상태도 같은 부품(`SentenceText`)으로 그린다. 한 줄에 다 들어가면 그대로 한 줄이다. 회원 탈퇴 설명과 폰의 폴더 카드 안내는 바꾸지 않았다. 문장마다 줄을 나누면 PC의 탈퇴 설명은 네 줄이 여섯 줄로, 폰 카드의 안내는 두 줄이 세 줄로 늘어, 전후 화면을 보고 사용자가 이전 모습을 골랐다.
+  토스트와 폼 오류 상자는 이미 한 줄에 다 들어가지 않을 때 문장 앞에서 줄을 바꾸는데, 화면에 바로 적힌 안내는 "그래도 등록할 수 / 있어요."처럼 문장 중간에서 접혔다. 이제 계정 설정의 이메일 인증 안내, 가입 뒤 메일 확인 안내, 링크 미리보기 실패, 버전 화면의 배포 상태도 같은 부품(`SentenceText`)으로 그린다. 한 줄에 다 들어가면 그대로 한 줄이다. 회원 탈퇴 설명은 바꾸지 않았다. 문장마다 줄을 나누면 PC에서 네 줄이 여섯 줄로 늘어, 전후 화면을 보고 사용자가 이전 모습을 골랐다.
   (`features/auth/email-verification/ui/EmailVerificationBanner.tsx`, `features/auth/signup/ui/SignUpForm.tsx`, `entities/post/ui/LinkPreviewCard.tsx`, `features/bookmark/rename/ui/BookmarkFolderTitle.tsx`, `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `widgets/bookmark/folder-nav/ui/BookmarkFolderSidebar.tsx`, `pages/version/VersionPage.tsx`, [PR #850](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/850))
 
   </details>
@@ -401,7 +401,7 @@
 - `auth` 비밀번호를 연속 5번 틀리면 잠기고, 틀릴 때마다 몇 번째인지 알림
   <details><summary>배경·구현</summary>
 
-  로그인이 막혀도 "로그인에 실패했어요."만 나와, 비밀번호가 틀린 것인지 막힌 것인지 알 수 없었다. 이제 로그인·비밀번호 변경·탈퇴에서 틀리면 "5회 실패 시 로그인이 잠겨요. (2/5)"처럼 첫 번째부터 횟수를 알린다. 5번째에는 잠기고, 비밀번호 찾기로 새로 정하면 바로 풀린다고 안내한다(로그인한 채 쓰는 변경·탈퇴에서는 로그아웃한 뒤라고 알린다). 시간이 지나도 풀리지 않는다. 다시 들어오게 할 때 본인인지 확인하라는 국내 안내서를 따랐다. 같은 네트워크에서 로그인 시도가 많아 막히면 "약 10분 뒤 다시 시도해주세요."처럼 남은 시간을 알린다. 잠그는 것은 BE가 하고, 횟수는 사용자가 정했다. 계획은 [`docs/plans/2026-12-17-password-lockout-domestic.md`](docs/plans/2026-12-17-password-lockout-domestic.md).
+  로그인이 막혀도 "로그인에 실패했어요."만 나와, 비밀번호가 틀린 것인지 막힌 것인지 알 수 없었다. 이제 로그인·비밀번호 변경·탈퇴에서 틀리면 "5회 실패 시 로그인이 잠겨요. (2/5)"처럼 첫 번째부터 횟수를 알린다. 5번째에는 잠기고, 비밀번호 찾기로 새로 정하면 바로 풀린다고 안내한다(로그인한 채 쓰는 변경·탈퇴에서는 로그아웃한 뒤라고 알린다). 시간이 지나도 풀리지 않는다. 다시 들어오게 할 때 본인인지 확인하라는 국내 안내서를 따랐다. 같은 네트워크에서 로그인 시도가 많아 막히면 "오후 4시 이후에 다시 시도해주세요."처럼 다시 할 수 있는 시각을 알린다. 잠그는 것은 BE가 하고, 횟수는 사용자가 정했다. 계획은 [`docs/plans/2026-12-17-password-lockout-domestic.md`](docs/plans/2026-12-17-password-lockout-domestic.md).
   (`shared/utils/error.util.ts`, `shared/config/texts.ts`, `shared/types/common.type.ts`, `entities/auth/api/auth.queries.ts`, `entities/account/api/account.queries.ts`, `e2e/login.spec.ts`, `docs/AUTH.md`, [PR #757](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/757), [PR #760](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/760))
 
   </details>

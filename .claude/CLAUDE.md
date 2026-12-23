@@ -376,12 +376,12 @@ git merge --abort   # 확인 끝나면 되돌리기 (커밋 안 남음)
 
 ### 새 mutation 만들 때 토스트 결정표
 
-| 원하는 동작                           | 설정                                  | 결과                                                        |
-| ------------------------------------- | ------------------------------------- | ----------------------------------------------------------- |
-| 일반 에러 토스트면 충분               | (없음)                                | 전역이 `serverError` 1개(응답을 못 받으면 `outcomeUnknown`) |
-| 메시지만 커스텀                       | `meta: { errorMessage }`              | 전역이 그 메시지 1개 (단, 429·WAF 차단은 전용 문구가 우선)  |
-| `onError`/컴포넌트에서 **직접** toast | `meta: { manualErrorHandling: true }` | 내 토스트만 1개                                             |
-| 옵티미스틱 토글(실패 시 롤백만)       | `meta: { manualErrorHandling: true }` | 토스트 없이 롤백                                            |
+| 원하는 동작                           | 설정                                  | 결과                                                                      |
+| ------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------- |
+| 일반 에러 토스트면 충분               | (없음)                                | 전역이 `serverError` 1개(응답을 못 받으면 `outcomeUnknown`)               |
+| 메시지만 커스텀                       | `meta: { errorMessage }`              | 전역이 그 메시지 1개 (단, 429·WAF 차단·응답을 못 받음은 전용 문구가 우선) |
+| `onError`/컴포넌트에서 **직접** toast | `meta: { manualErrorHandling: true }` | 내 토스트만 1개                                                           |
+| 옵티미스틱 토글(실패 시 롤백만)       | `meta: { manualErrorHandling: true }` | 토스트 없이 롤백                                                          |
 
 전역 자동 처리 규칙 상세와 `manualErrorHandling` 코드 예제는
 [`docs/FE-ARCHITECTURE.md`](../docs/FE-ARCHITECTURE.md) §13을 먼저 읽는다.
@@ -416,8 +416,8 @@ Tailwind v4 CSS 변수 기반 테마. 범용 토큰은 공용 UI 패키지의 �
 먼저 읽는다(2026-09-09, CLAUDE.md 길이 감사 후 이 절을 분리했다).
 
 범용 토큰의 값은 CSS에 손으로 적지 않는다(2026-11-25). 원본 `packages/ui/tokens/*.tokens.json`을 고치고 저장소 루트에서
-`pnpm tokens`를 돌려 생성물(`tokens.gen.css`, `packages/ui/src/generated/tokens.gen.ts`, 값 표 `docs/DESIGN-TOKENS.md`)을 함께
-커밋한다. 생성물만 고치거나 원본만 고치면 CI "토큰 생성물 최신성 확인"이 실패한다. 구조와 새 축을 더하는 순서는
+`pnpm tokens`를 돌려 생성물(`tokens.gen.css`, `packages/ui/src/generated/tokens.gen.ts`, 부품 레시피
+`packages/ui/src/recipes/`, 값 표 `docs/DESIGN-TOKENS.md`)을 함께 커밋한다. 생성물만 고치거나 원본만 고치면 CI "토큰 생성물 최신성 확인"이 실패한다. 구조와 새 축을 더하는 순서는
 `docs/DESIGN-SYSTEM.md` §5 "토큰 원본과 생성물"·§8. 앱 전용 토큰은 지금처럼 `globals.css`를 직접 고친다.
 
 ---
@@ -565,7 +565,7 @@ UI 동작이 바뀌는 변경을 커밋하기 전, Playwright MCP로 실제 브�
 
 ## 개발 커맨드
 
-전체 목록은 [`docs/FE-ARCHITECTURE.md`](../docs/FE-ARCHITECTURE.md) §19를 먼저 읽는다. `/api` 프록시
+주요 명령은 [`docs/FE-ARCHITECTURE.md`](../docs/FE-ARCHITECTURE.md) §19를 먼저 읽는다. `/api` 프록시
 대상은 하드코딩된 포트가 아니라 `VITE_API_BASE_URL` 환경변수(`.env`)다.
 
 ---

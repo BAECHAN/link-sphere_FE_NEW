@@ -9,7 +9,7 @@
 > BE 스펙이 바뀌면 무슨 일이 일어나는지, BE nullable 정보가 왜 가끔 유실되는지, BE 입력 제약 값(길이·개수·패턴)을
 > FE가 어떻게 맞추는지(§5-6) 알게 된다.
 >
-> 마지막 검토: 2026-12-23 (§5-6 표의 메모 줄만. 같은 날 앞서 §5-6과 "BE 입력 제약 값이 바뀌었다면"의 테스트 명령만. 2026-12-21에는 §5-6 표의 폴더 이름 줄과 §6 표의 `bookmark-folder`·`interaction` 줄만. 그 전 2026-11-12)
+> 마지막 검토: 2026-12-23 (전체를 저장소 코드와 대조. 외부 문서 인용은 다시 보지 않음)
 
 ## 1. 쉬운 설명
 
@@ -267,8 +267,8 @@ export type { CategoryOption } from '@/entities/category/model/category.dto';
 이 재수출 패턴 덕분에 **소비 파일(`*.api.ts` 등)은 import 경로를 한 줄도 안 바꿔도
 된다** — 마이그레이션 6개 엔티티 전체에서 소비 파일 변경이 0건이었던 이유다(§9).
 
-예외: `interaction`은 폼 검증이 없어 `.schema.ts`가 없다. 그래서 `interaction.api.ts`·
-`interaction.queries.ts`가 `interaction.dto.ts`를 직접 import한다(§6 표).
+예외: `interaction`과 `notification`은 폼 검증이 없어 `.schema.ts`가 없다. 그래서 `interaction.api.ts`·
+`notification.api.ts` 등 소비 파일이 각 엔티티의 `.dto.ts`를 직접 import한다(§6 표).
 
 2026-10-30부터 `*.api.ts`가 돌려주는 값은 `specClient`의 스펙 응답 타입이고, 함수의 반환 타입
 (`Promise<Comment>` 등)은 여전히 이 `.dto.ts`의 도메인 이름이다. 둘이 맞지 않으면 그 `return`에서 컴파일
@@ -277,7 +277,7 @@ export type { CategoryOption } from '@/entities/category/model/category.dto';
 
 ### 5-5. MSW 기본 핸들러도 스펙 타입으로 검사한다
 
-2026-10-30에 추가했다. 단위 테스트의 기본 응답(`src/mocks/handlers/`, 40개)은 손으로 적은 목이라, BE
+2026-10-30에 추가했다. 단위 테스트의 기본 응답(`src/mocks/handlers/`)은 손으로 적은 목이라, BE
 응답과 달라져도 테스트는 계속 통과한다. Martin Fowler는 _"대역으로 테스트하면 그 대역이 실제 외부 서비스를
 정확히 나타내는지, 외부 서비스가 계약을 바꾸면 어떻게 되는지 늘 의문이 남는다"_ (번역,
 [ContractTest](https://martinfowler.com/bliki/ContractTest.html))고 쓴다. 실제로 이 작업 전에도 목 11개가 BE와
@@ -357,7 +357,7 @@ flowchart TD
 둘로 나눠 두고, 최소 길이도 정규식 안(`.{8,}`)에 품는다. 그래서 `auth.contract.test.ts`가 표본 문자열마다 이 스키마와
 스펙 규칙(`signup` > `password`의 길이 범위 + `pattern`)의 통과 여부가 같은지 비교한다(차등 테스트).
 
-**왜 런타임 상수를 손으로 두나**. 값을 런타임에 스펙에서 얻으려면 스펙(`openapi.json`, 91,907바이트)을 번들에 실어야 한다.
+**왜 런타임 상수를 손으로 두나**. 값을 런타임에 스펙에서 얻으려면 스펙(`openapi.json`, 100KB가 넘는다)을 번들에 실어야 한다.
 그 청크 영향은 재지 않았다. 런타임은 손으로 둔 상수만 쓰고, 값이 맞는지는 테스트가 본다.
 
 **헬퍼 규칙**(`src/test/openapi-spec.ts`).
@@ -399,15 +399,16 @@ flowchart TD
 이 기능은 새 스토어나 쿼리 키를 도입하지 않는다. 대신 "타입의 정본이 어디 있는가"가
 엔티티마다 세 갈래로 나뉜다:
 
-| 엔티티            | `.dto.ts` (응답 정본)                                                                                    | `.schema.ts`에 남은 것                                                                                                       |
-| ----------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `category`        | `CategoryOption`                                                                                         | 재수출만(2줄)                                                                                                                |
-| `auth`            | `LoginResponse`                                                                                          | `loginSchema`/`createAccountSchema` 외 비밀번호 재설정·변경, 이메일 인증 스키마(폼), `passwordValidationSchema`(재사용 검증) |
-| `bookmark-folder` | `BookmarkFolder`/`BookmarkFolderListResponse`/`PostBookmarkResponse`                                     | `createBookmarkFolderSchema`/`bookmarkFolderSortEnum`(폼)                                                                    |
-| `comment`         | `Comment`/`MyComment`/`MyCommentListResponse`                                                            | `commentContentFormSchema`(폼)                                                                                               |
-| `account`         | `Account`                                                                                                | `updateAccountSchema`/`deleteAccountSchema`(폼), `nicknameValidationSchema`/`emailValidationSchema`(재사용 검증)             |
-| `post`            | `Post`/`PostListResponse`/`PostListRequest`/`CreatePostResponse`/`LinkPreview`/`UpdatePostRequest`(요청) | `createPostSchema`/`updatePostSchema`(폼)                                                                                    |
-| `interaction`     | `PostLikeResponse`/`CommentLikeResponse`                                                                 | `.schema.ts` 없음 — 소비 파일이 `.dto.ts`를 직접 import(§5-4 예외)                                                           |
+| 엔티티            | `.dto.ts` (응답 정본)                                                                                                                | `.schema.ts`에 남은 것                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `category`        | `CategoryOption`                                                                                                                     | 재수출만(2줄)                                                                                                                |
+| `auth`            | `LoginResponse`                                                                                                                      | `loginSchema`/`createAccountSchema` 외 비밀번호 재설정·변경, 이메일 인증 스키마(폼), `passwordValidationSchema`(재사용 검증) |
+| `bookmark-folder` | `BookmarkFolder`/`BookmarkFolderListResponse`/`PostBookmarkResponse`/`BookmarkFolderPinResponse`                                     | `createBookmarkFolderSchema`/`bookmarkFolderSortEnum`(폼)                                                                    |
+| `comment`         | `Comment`/`MyComment`/`MyCommentListResponse`                                                                                        | `commentContentFormSchema`(폼)                                                                                               |
+| `account`         | `Account`                                                                                                                            | `updateAccountSchema`/`deleteAccountSchema`(폼), `nicknameValidationSchema`/`emailValidationSchema`(재사용 검증)             |
+| `post`            | `Post`/`PostListResponse`/`PostListRequest`/`CreatePostResponse`/`LinkPreview`/`PostMemo`/`PostViewRecord`/`UpdatePostRequest`(요청) | `createPostSchema`/`updatePostSchema`/`updatePostMemoSchema`(폼), `postUrlSchema`(재사용 검증)                               |
+| `interaction`     | `PostLikeResponse`/`CommentLikeResponse`                                                                                             | `.schema.ts` 없음 — 소비 파일이 `.dto.ts`를 직접 import(§5-4 예외)                                                           |
+| `notification`    | `InboxNotification`/`NotificationListResponse`/`NotificationSummary`                                                                 | `.schema.ts` 없음 — 소비 파일이 `.dto.ts`를 직접 import(§5-4 예외)                                                           |
 
 override가 있는 타입(원본 대신 `Omit<...> & {...}`로 재정의한 것)은 `src/shared/api/generated/openapi.gen.ts`를
 직접 읽지 않고 아래 §8 표에서 파일:줄로 찾는다.
@@ -420,7 +421,7 @@ override가 있는 타입(원본 대신 `Omit<...> & {...}`로 재정의한 것)
 | 스펙 fetch 대상(cron)      | `scripts/check-openapi-drift.js`의 `PROD_SPEC_URL` 상수                 | 운영 커스텀 도메인 `linksphere.click`(`README.md`에 이미 공개) — 실제 사용자가 거치는 경로를 그대로 확인, 별도 시크릿 불필요  |
 | 드리프트 cron 주기         | `.github/workflows/openapi-drift-check.yml`의 `cron: '0 0 * * *'`       | 매일 1회(UTC 0시)                                                                                                             |
 | openapi-typescript 버전    | `package.json`의 devDependencies, `save-exact=true`(`.npmrc:23`)로 고정 | 7.13.0                                                                                                                        |
-| openapi-msw 버전           | `package.json`의 devDependencies(정확히 고정)                           | 2.1.1 — peer `msw ^2.10.5 \|\| ^3.0.0`(설치 msw 2.12.10)                                                                      |
+| openapi-msw 버전           | `package.json`의 devDependencies(정확히 고정)                           | 2.1.1 — peer `msw ^2.10.5 \|\| ^3.0.0`(설치 msw 2.15.0)                                                                       |
 | 스펙 규모(2026-09-24 기준) | —                                                                       | `paths` 29개, `components.schemas` 53개, `nullable` 프로퍼티 24개                                                             |
 | 스펙 규모(2026-10-27 기준) | `src/shared/api/generated/openapi.json`(OpenAPI 3.1.0)                  | `paths` 36개, `components.schemas` 63개, nullable 프로퍼티 27개(`type` 배열의 `"null"` 26개 + `oneOf`의 `{type: "null"}` 1개) |
 
@@ -494,13 +495,13 @@ swagger-core 소스로 따라가 확인하지 않았다). 3.0 시절에는 이 �
 통하지 않아(§10) `.dto.ts`에서 직접 override했다. 아래는 지금 `.dto.ts`에 남아 있는
 override 전부다 — 응답 쪽 4건과 요청 쪽 1건:
 
-| 엔티티.필드                  | 방향                                 | 파일:줄                                                       | 근거                                                                                                                                                                                                                                                |
-| ---------------------------- | ------------------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bookmark-folder.lastUsedAt` | 넓힘(`string?` → `string \| null?`)  | `entities/bookmark/folder/model/bookmark-folder.dto.ts:13-15` | `$ref` 아님(원시 타입)이지만 Phase 4 시점엔 BE 컨버터가 아직 없어서 override. 지금은 BE가 이미 처리하므로 이 override는 안전한 중복(제거해도 무방하지만 유지 — §11)                                                                                 |
-| `comment.linkMetadata`       | 넓힘(`X?` → `X \| null?`)            | `entities/comment/model/comment.dto.ts:18-21`                 | 3.0 시절엔 `$ref` 프로퍼티라 nullable이 유실돼 override. 3.1 전환 뒤로는 생성 타입이 이미 `LinkMetadata \| null`이라 안전한 중복(유지 — §11). `CommentDTO.kt`의 실제 타입은 `LinkMetadata? = null`                                                  |
-| `account.role`               | 좁힘(`string` → `'USER' \| 'ADMIN'`) | `entities/account/model/account.dto.ts:18-21`                 | BE가 enum class가 아니라 String으로 선언해(`AuthDTO.kt`의 `AccountResponse.role`) 스펙에 enum이 안 실림                                                                                                                                             |
-| `account.nickname`           | 좁힘(`string \| null?` → `string`)   | `entities/account/model/account.dto.ts:18-21`                 | 스펙은 nullable이지만 계정 생성 경로(`SignupRequest.nickname`, BE `member/MemberDTO.kt`)가 필수라 실제로는 항상 존재. 실측(§9)으로 확인                                                                                                             |
-| `post` 목록 요청 `size`      | 좁힘(선택 → 필수)                    | `entities/post/model/post.dto.ts:27-34`(`PostListRequest`)    | 요청 쪽 override. `size`는 BE에 기본값이 있어 스펙상 선택이지만(`PostController.kt`의 `defaultValue`) FE가 쪽 크기를 항상 정해서 보낸다. 2026-11-05~11-12에는 옛 번들용으로 스펙에 남은 `page`도 뺐다 — BE #196이 스펙에서 지워 지금은 뺄 것이 없다 |
+| 엔티티.필드                  | 방향                                           | 파일:줄                                                       | 근거                                                                                                                                                                                                                                                |
+| ---------------------------- | ---------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bookmark-folder.lastUsedAt` | 넓힘(`string?` → `string \| null?`)            | `entities/bookmark/folder/model/bookmark-folder.dto.ts:13-15` | `$ref` 아님(원시 타입)이지만 Phase 4 시점엔 BE 컨버터가 아직 없어서 override. 지금은 BE가 이미 처리하므로 이 override는 안전한 중복(제거해도 무방하지만 유지 — §11)                                                                                 |
+| `comment.linkMetadata`       | 넓힘(`X?` → `X \| null?`)                      | `entities/comment/model/comment.dto.ts:18-21`                 | 3.0 시절엔 `$ref` 프로퍼티라 nullable이 유실돼 override. 3.1 전환 뒤로는 생성 타입이 이미 `LinkMetadata \| null`이라 안전한 중복(유지 — §11). `CommentDTO.kt`의 실제 타입은 `LinkMetadata? = null`                                                  |
+| `account.role`               | 좁힘(`string` → `'USER' \| 'ADMIN' \| 'DEMO'`) | `entities/account/model/account.dto.ts`의 `Account`           | BE가 enum class가 아니라 String으로 선언해(`member/MemberDTO.kt`의 `AccountResponse.role`) 스펙에 enum이 안 실림                                                                                                                                    |
+| `account.nickname`           | 좁힘(`string \| null?` → `string`)             | `entities/account/model/account.dto.ts`의 `Account`           | 스펙은 nullable이지만 계정 생성 경로(`SignupRequest.nickname`, BE `member/MemberDTO.kt`)가 필수라 실제로는 항상 존재. 실측(§9)으로 확인                                                                                                             |
+| `post` 목록 요청 `size`      | 좁힘(선택 → 필수)                              | `entities/post/model/post.dto.ts:27-34`(`PostListRequest`)    | 요청 쪽 override. `size`는 BE에 기본값이 있어 스펙상 선택이지만(`PostController.kt`의 `defaultValue`) FE가 쪽 크기를 항상 정해서 보낸다. 2026-11-05~11-12에는 옛 번들용으로 스펙에 남은 `page`도 뺐다 — BE #196이 스펙에서 지워 지금은 뺄 것이 없다 |
 
 override 방향을 정하는 기준: **실제 런타임 데이터가 더 넓으면(값이 있을 수도, null일
 수도 있으면) 넓히고, 실제로 존재할 수 없는 상태면 좁힌다.** 좁히기 전에는 항상 실제
@@ -689,7 +690,7 @@ import·재수출·`export *`·동적 import·타입 전용 재수출·타입 �
 - **해결됨(2026-12-16)** — 응답의 시각에 시간대가 없던 문제. `"2026-09-20T17:47:15.905264"`처럼 와서 브라우저가 자기 나라
   시각으로 읽었고, 한국 밖에서는 "몇 분 전"이 틀렸다. 이제 `"2026-12-16T09:55:16Z"`처럼 UTC로 온다([BE #263](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/263)).
   스펙의 타입은 전과 같은 `date-time`이라 생성 타입은 바뀌지 않았다
-- 스펙 타입 MSW(§5-5)는 기본 핸들러 40개만 다룬다. 테스트 파일 안의 인라인 `http.*` 핸들러
+- 스펙 타입 MSW(§5-5)는 기본 핸들러만 다룬다. 테스트 파일 안의 인라인 `http.*` 핸들러
   (2026-10-30 기준 49개 파일, 280개)와 e2e `page.route()` 목은 여전히 스펙과 연결되지 않았다. 새 테스트의
   성공 응답부터 `@/mocks/http`를 쓴다(`docs/TESTING.md` "MSW 핸들러 추가 및 오버라이드"). e2e는
   `src/shared/config/api.ts`를 읽지 못해(`import.meta.env`) 따로 설계해야 한다

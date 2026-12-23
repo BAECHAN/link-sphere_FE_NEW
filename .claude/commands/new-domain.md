@@ -150,9 +150,13 @@ import {
   handle<Entity>UpdateSuccess,
   handle<Entity>DeleteSuccess,
 } from '@/entities/<entity>/api/<entity>.keys';
+import { toast } from '@baechan/ui/lib/toast/toast';
+import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { TEXTS } from '@/shared/config/texts';
 import { assertMutationAuthEpochUnchanged } from '@/shared/lib/react-query/config/mutation-auth-epoch';
 import { shouldRetryIdempotentMutation } from '@/shared/lib/react-query/config/retry-policy';
+import { ApiError } from '@/shared/types/common.type';
+import { ErrorUtil } from '@/shared/utils/error.util';
 import { Create<Entity>, Update<Entity> } from '@/entities/<entity>/model/<entity>.schema';
 
 export const useCreate<Entity>Mutation = () => {
@@ -168,6 +172,12 @@ export const useCreate<Entity>Mutation = () => {
       errorMessage: TEXTS.messages.error.<entity>CreateFailed,
     },
     onSuccess: () => handle<Entity>CreateSuccess(queryClient),
+    onError: (error) => {
+      // 끝내 응답을 못 받았으면 처리됐을 수 있다 - 화면을 서버 기준으로 다시 받는다(§28)
+      if (ErrorUtil.isOutcomeUnknown(error)) {
+        handle<Entity>CreateSuccess(queryClient);
+      }
+    },
   });
 };
 
@@ -200,6 +210,12 @@ export const useUpdate<Entity>Mutation = (id: string) => {
       errorMessage: TEXTS.messages.error.<entity>UpdateFailed,
     },
     onSuccess: () => handle<Entity>UpdateSuccess(queryClient, id),
+    onError: (error) => {
+      // 끝내 응답을 못 받았으면 처리됐을 수 있다 - 화면을 서버 기준으로 다시 받는다(§28)
+      if (ErrorUtil.isOutcomeUnknown(error)) {
+        handle<Entity>UpdateSuccess(queryClient, id);
+      }
+    },
   });
 };
 
@@ -210,19 +226,44 @@ export const useDelete<Entity>Mutation = () => {
     mutationKey: <entity>MutationKeys.delete,
     // 다시 보낸 요청의 404는 첫 요청이 지운 것이다 - 실패로 안내하지 않게 처리한다(useDeleteCommentMutation 참고)
     retry: shouldRetryIdempotentMutation,
-    mutationFn: (id: string, context) => {
+    mutationFn: async (id: string, context) => {
       assertMutationAuthEpochUnchanged(context);
 
-      return <entity>Api.delete<Entity>(id);
+      try {
+        await <entity>Api.delete<Entity>(id);
+
+        return { alreadyDeleted: false };
+      } catch (error) {
+        if (error instanceof ApiError && error.code === SERVER_ERROR_CODE.<ENTITY>_NOT_FOUND) {
+          return { alreadyDeleted: true };
+        }
+
+        throw error;
+      }
     },
     meta: {
+      errorMessage: TEXTS.messages.error.<entity>DeleteFailed,
+      outcomeUnknownMessage: TEXTS.messages.error.deleteOutcomeUnknown,
+    },
+    onSuccess: ({ alreadyDeleted }) => {
+      // 결과에 따라 문구가 갈려 meta.successMessage(정적 문자열)로는 표현할 수 없다.
       // 확인창(openConfirm)을 거친 영구 삭제는 결과가 화면에 보여도 성공 토스트를 띄운다
       // (texts-conventions skill "성공 토스트 표시 기준" 축 4 — useDeletePostMutation의
-      // postDeleted와 같다). 확인창 없이 그 자리에서 바뀌는 가벼운 제거면 successMessage를 뺀다.
-      successMessage: TEXTS.messages.success.<entity>Deleted,
-      errorMessage: TEXTS.messages.error.<entity>DeleteFailed,
+      // postDeleted와 같다). 확인창 없이 그 자리에서 바뀌는 가벼운 제거면 toast.success를 뺀다.
+      if (alreadyDeleted) {
+        toast.info(TEXTS.messages.info.<entity>AlreadyDeleted);
+      } else {
+        toast.success(TEXTS.messages.success.<entity>Deleted);
+      }
+
+      handle<Entity>DeleteSuccess(queryClient);
     },
-    onSuccess: () => handle<Entity>DeleteSuccess(queryClient),
+    onError: (error) => {
+      // 끝내 응답을 못 받았으면 처리됐을 수 있다 - 화면을 서버 기준으로 다시 받는다(§28)
+      if (ErrorUtil.isOutcomeUnknown(error)) {
+        handle<Entity>DeleteSuccess(queryClient);
+      }
+    },
   });
 };
 ```
@@ -235,12 +276,20 @@ export const useDelete<Entity>Mutation = () => {
 `openapi.gen.ts`의 `paths`에 없으면 `pnpm codegen:fetch && pnpm codegen`으로 스펙을 갱신한다
 (`docs/OPENAPI-CODEGEN.md` §5-1).
 
+### `src/shared/config/error-code.ts`
+
+Add `<ENTITY>_NOT_FOUND` to `SERVER_ERROR_CODE` with the code the BE sends when the entity doesn't
+exist (the delete mutation above compares it).
+
 ### `src/shared/config/texts.ts`
 
 Add under `messages`:
 
 ```typescript
 // 해요체로 통일한다(texts.test.ts가 '~습니다'/'~습니까' 어미를 금지 정규식으로 검사한다).
+info: {
+  <entity>AlreadyDeleted: '이미 삭제된 <entity>라 화면을 갱신했어요.',
+},
 success: {
   <entity>Created: '<Entity>를 생성했어요.',
   <entity>Updated: '<Entity>를 수정했어요.',
@@ -268,10 +317,16 @@ After creating these files, tell the user:
 
 1. The TODO fields in the schema file need to be filled in with actual entity fields
 2. Add a route constant to `src/shared/config/route-paths.ts`
-3. Register the route in `src/app/routes/AppRoutes.tsx`
+3. Register the route in `src/app/routes/AppRoutes.tsx` with
+   `handle: { screenName: … } satisfies RouteHandle` (the browser tab title, different from every other screen)
+   - Add the path to `PAGE_A11Y_ROUTES` in `src/test/page-a11y-routes.ts` and a case that opens the
+     screen to `PAGE_CASES` in `e2e/page-a11y.cases.ts` — without the title or the path
+     `src/app/routes/page-coverage.test.ts` fails, and without the case `pnpm type-check` fails
+     (`docs/FE-ARCHITECTURE.md` §22)
    - Also add the path to `APP_ROUTES` (or `APP_ROUTE_PATTERNS` for dynamic segments) in
      `infra/cloudfront-functions/spa-fallback.js` (`deploy.yml` publishes the Function after merge,
      `docs/DEPLOY.md` "CloudFront Function") — otherwise
      `src/app/routes/cloudfront-functions.test.ts` fails and production answers the new route
      with a 404 status
-4. Create the first feature with `/new-feature $ARGUMENTS <feature-name>`
+4. Add each new mutation to the table in `src/test/mutation-outcome-unknown.test.tsx` (FE-ARCHITECTURE §28)
+5. Create the first feature with `/new-feature $ARGUMENTS <feature-name>`

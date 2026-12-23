@@ -6,7 +6,7 @@ $ARGUMENTS
 
 ## Project context
 
-Link-Sphere FE — React 18 + TypeScript, TanStack Query 5, React Hook Form 7 + Zod 3, Zustand 5, TailwindCSS + Shadcn/ui.
+Link-Sphere FE — React 18 + TypeScript, TanStack Query 5, React Hook Form 7 + Zod 4 (`zod/mini`), Zustand 5, TailwindCSS + Shadcn/ui.
 
 Architecture: FSD (Feature-Sliced Design) with strict layer separation:
 
@@ -14,7 +14,7 @@ Architecture: FSD (Feature-Sliced Design) with strict layer separation:
 - `<entity>.keys.ts` — query keys + invalidation + success handlers
 - `<entity>.queries.ts` — React Query mutation/query hooks
 - `features/<domain>/<slice>/hooks/use<FeatureName>.ts` — all business logic
-- `features/<domain>/<slice>/ui/<FeatureName>.tsx` — thin UI, calls hook only
+- `features/<domain>/<slice>/ui/<FeatureName>Form.tsx`·`<FeatureName>Button.tsx` — thin UI, calls hook only
 
 ## Step 1: Locate the issue
 

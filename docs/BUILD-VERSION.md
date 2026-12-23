@@ -8,7 +8,7 @@
 > 코드"와 "서버에 실제로 올라간 코드"를 어떻게 비교하는지, 배지 색이 왜 그 색인지,
 > 검증이 실패하면 어떻게 알림이 오고 언제 닫히는지 알고 판정 조건을 바꿀 수 있다.
 >
-> **마지막 검토**: 2026-11-06
+> **마지막 검토**: 2026-12-23
 
 배포 워크플로우가 success로 끝났다는 것과, 실제로 그 코드가 사용자 화면에 반영된
 것은 다른 사건이다. 이 기능은 그 둘 사이를 사람이 눈으로(`/version` 화면), 그리고
@@ -53,10 +53,16 @@ flowchart TD
     G --> I["curl -I /index.html<br/>no-cache 있고 no-store 없나?"]
     G --> J["curl /index.html entry 해시<br/>== dist/index.html ?"]
     G --> J2["curl /404.html entry 해시<br/>== dist/index.html ?"]
-    H --> K{"넷 다 통과?"}
+    G --> J3["entry .br 사본<br/>content-encoding: br, 본문 == dist ?"]
+    G --> J4["무압축 entry 응답<br/>== dist ?"]
+    G --> J5["br 요청 응답을 푼 본문<br/>== dist ?"]
+    H --> K{"모두 통과?"}
     I --> K
     J --> K
     J2 --> K
+    J3 --> K
+    J4 --> K
+    J5 --> K
     K -->|예| PR["옛 자산 정리<br/>(실패해도 경고만, run은 성공)"]
     PR --> M["배포 성공"]
     M --> M2["close-resolved-failures job<br/>열린 '배포 실패:' 이슈 gh issue close"]
@@ -148,7 +154,7 @@ mode}`(커밋 단위로 결정론적인 값)만 담고, `builtAt`·`runNumber`�
 자체를 호출하지 않아(`useAppVersionCheck.ts:33-35`) 이 문제가 드러난 적이 없었다.
 `VersionPage`는 이 함수를 새로 노출하는 자리라 이 문제가 처음 드러났고, `VersionUtil`
 쪽을 고치는 대신 `VersionPage`가 DEV 모드에서 그 줄 자체를 숨긴다
-([VersionPage.tsx:106-113](../src/pages/version/VersionPage.tsx#L106-L113)) —
+([VersionPage.tsx](../src/pages/version/VersionPage.tsx)의 `loadedEntryScript`를 그리는 줄) —
 `VersionUtil`의 계약은 그대로 유지된다.
 
 ### 배너 색과 세 가지 상태

@@ -16,14 +16,14 @@ https://linksphere.click/post (구 도메인 https://dbw3brui6htwk.cloudfront.ne
 
 https://baechan.github.io/link-sphere_FE_NEW/storybook/
 
-`shared/ui` 중심의 컴포넌트 스토리(55개 파일, 192개 케이스 — 2026-10-27 기준)를 이 저장소의 GitHub Pages에 공개 배포한
+공용 UI 패키지(`packages/ui`) 중심의 컴포넌트 스토리를 이 저장소의 GitHub Pages에 공개 배포한
 것입니다. 로컬에서 보려면 아래 "스토리북" 섹션을 참고하세요.
 
 # API 문서 (Swagger UI)
 
 https://baechan.github.io/link-sphere_BE_NEW/api-docs/
 
-BE 저장소가 main 병합마다 OpenAPI 스펙을 만들어 GitHub Pages에 올리는 읽기 전용 문서입니다("Try it out" 없음).
+BE 저장소가 서버 코드나 빌드 설정이 바뀐 main 병합마다 OpenAPI 스펙을 만들어 GitHub Pages에 올리는 읽기 전용 문서입니다("Try it out" 없음).
 
 # 코드 지도
 
@@ -129,17 +129,17 @@ pnpm storybook
 
 ## 기술 스택
 
-| 항목         | 기술                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------ |
-| Framework    | React 18, TypeScript 5.7, Vite 6                                                     |
-| Routing      | React Router 6                                                                       |
-| Server State | TanStack Query 5                                                                     |
-| Client State | Zustand 5                                                                            |
-| Form         | React Hook Form 7, Zod 3                                                             |
-| UI           | Shadcn/ui (Radix UI), TailwindCSS 4, CVA                                             |
-| 기타         | Sonner, Supabase JS(의존성만 선언돼 있고 코드에서는 쓰지 않음), dayjs, Firebase(FCM) |
-| 개발 도구    | ESLint 9, Prettier 3, Husky, Storybook 10                                            |
-| 테스트       | Vitest 4, jsdom, Testing Library, MSW 2, @vitest/coverage-v8, Playwright(e2e)        |
+| 항목         | 기술                                                                          |
+| ------------ | ----------------------------------------------------------------------------- |
+| Framework    | React 18, TypeScript 5.9, Vite 6                                              |
+| Routing      | React Router 6                                                                |
+| Server State | TanStack Query 5                                                              |
+| Client State | Zustand 5                                                                     |
+| Form         | React Hook Form 7, Zod 4                                                      |
+| UI           | Shadcn/ui (Radix UI), TailwindCSS 4, CVA                                      |
+| 기타         | Sonner, dayjs, Firebase(FCM)                                                  |
+| 개발 도구    | ESLint 9, Prettier 3, Husky, Storybook 10                                     |
+| 테스트       | Vitest 4, jsdom, Testing Library, MSW 2, @vitest/coverage-v8, Playwright(e2e) |
 
 ## 프로젝트 구조
 
@@ -169,7 +169,7 @@ entities/<entity>/api/
 └── *.queries.ts   # useQuery / useMutation 래퍼 훅
 ```
 
-모든 엔티티가 이 세 파일을 갖는다. 다만 `interaction`의 `keys.ts`는 자체 쿼리 키 없이 mutation 키와,
+화면 표시(`ui/`)만 있는 `user`를 뺀 모든 엔티티가 이 세 파일을 갖는다. 다만 `interaction`의 `keys.ts`는 자체 쿼리 키 없이 mutation 키와,
 요청이 실패했을 때 다른 엔티티 캐시를 다시 맞추는 핸들러(그 엔티티의 `@x` 공개 표면 경유)만 둔다.
 `upload`는 엔티티가 아니라 `shared/api/upload.api.ts`로 이동했다(용도별 정책 없이
 업로드 요청만 담당하는 범용 API라 entity가 아니었다). 상세는 FE-ARCHITECTURE.md
@@ -183,7 +183,7 @@ features/<도메인>/<액션>/
 └── ui/            # 얇은 UI 컴포넌트 (hook 사용)
 ```
 
-컴포넌트가 필요 없는 슬라이스(`post/delete`, `comment/delete`)는 `hooks/`만 갖는다.
+컴포넌트가 필요 없는 슬라이스(예: `post/delete`, `comment/delete`)는 `hooks/`만 갖는다.
 
 ## 테스트
 
