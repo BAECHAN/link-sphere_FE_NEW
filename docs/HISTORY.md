@@ -1,4 +1,9 @@
 ### 2026-12-23 (FE)
+- shared/lib 디렉토리 구조 최적화 및 외부 라이브러리 전용 모듈화
+로그:
+- refactor(shared): shared/lib를 외부 라이브러리 전용으로 정리 ([#885](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/885))
+
+### 2026-12-23 (FE)
 - 프로젝트 문서 및 기술 스택 서술을 최신 코드 베이스와 동기화하여 일관성 확보 ([#883](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/883))
 
 ### 2026-12-23 (FE)
