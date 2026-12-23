@@ -1,3 +1,4 @@
+import { type BaseSyntheticEvent, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { useUpdatePostMemoMutation } from '@/entities/post/api/post.queries';
@@ -25,7 +26,16 @@ export function usePostMemoForm({ postId, memo, onClose }: UsePostMemoFormParams
   // 서버가 앞뒤 공백을 떼고 저장하므로 공백만 더한 것은 바꾼 것이 아니다
   const isChanged = value.trim() !== memo;
 
-  const submit = form.handleSubmit(async (values) => {
+  const submittingRef = useRef(false);
+
+  async function save(values: UpdatePostMemo) {
+    // 버튼을 잠그는 isPending은 요청이 시작된 뒤에야 바뀐다 - 그 사이에 또 누른 것은 바로 바뀌는 값으로 막는다
+    if (submittingRef.current) {
+      return;
+    }
+
+    submittingRef.current = true;
+
     // 기다리는 동안 닫고 다시 열면 히스토리 칸이 새로 생긴다 - 요청을 보낸 창이 아직 떠 있을 때만 닫는다
     // (usePostCardBookmarkFolderDialog의 closeIfStillOn과 같은 방식)
     const requestEntry = RouterEvents.getLocation();
@@ -40,8 +50,12 @@ export function usePostMemoForm({ postId, memo, onClose }: UsePostMemoFormParams
       }
     } catch {
       // 안내는 전역 핸들러가 띄운다(mutation의 meta.errorMessage). 창과 적은 글은 그대로 두어 다시 저장할 수 있다
+    } finally {
+      submittingRef.current = false;
     }
-  });
+  }
+
+  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(save)(event);
 
   return {
     form,

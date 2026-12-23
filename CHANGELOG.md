@@ -229,6 +229,14 @@
 
 ### Fixed
 
+- `shared` 저장·메일 보내기 버튼을 연달아 누르면 요청이 두 번 나갈 수 있던 문제
+  <details><summary>배경·구현</summary>
+
+  글 수정·메모·프로필 저장과 비밀번호 재설정 메일·인증 메일 보내기는 요청을 기다리는 동안 버튼을 잠가 두 번째 클릭을 막는다. 그런데 React Query는 요청이 시작된 것을 `setTimeout` 뒤에 알려서, 그 몇 ms 사이에 또 누르면 요청이 두 번 나갔다. 마우스 입력을 약 5ms 간격으로 넣으면 다섯 곳 모두 매번 두 번 나갔다. 보통 속도에서는 34ms부터, CPU를 6배 느리게 하면 73ms부터 재현되지 않아, 사람이 겪을 일은 드물다. 이제 누르는 순간 바뀌는 값으로 한 번 더 막는다. 메일 두 가지는 서버도 같은 키로 중복을 거르고 있었다.
+  (`features/post/update/hooks/useUpdatePost.ts`, `features/post/memo/hooks/usePostMemoForm.ts`, `features/account/update/hooks/useUpdateAccount.ts`, `features/auth/password-reset/hooks/useRequestPasswordReset.ts`, `features/auth/email-verification/hooks/useResendEmailVerification.ts`, [PR #877](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/877))
+
+  </details>
+
 - `shared` 삭제·확인을 빠르게 두 번 누르면 요청이 두 번 나가던 문제
   <details><summary>배경·구현</summary>
 
@@ -379,6 +387,16 @@
 
   `password1!`처럼 조건만 채운 쉬운 비밀번호로 가입할 수 있었다. 이제 가입·비밀번호 재설정·변경에서 같은 글자 반복, 이어지는 숫자나 키보드 줄, 이메일 앞부분, 흔한 단어에 숫자만 붙인 비밀번호를 막는다. 네 조건을 다 채운 순간 조건 목록 위에 "추측하기 쉬운 비밀번호예요."가 뜬다. 지금 쓰는 비밀번호는 쉬워도 그대로 로그인된다. 국내 안내서(KISA 2019, ISMS-P 2023.11)가 피하라고 든 것을 따랐고, 글자 수 경계와 단어 목록은 직접 정했다. BE도 같은 규칙으로 다시 확인한다.
   (`entities/auth/utils/auth.util.ts`, `entities/auth/config/auth.const.ts`, `entities/auth/model/auth.schema.ts`, `entities/auth/hooks/usePasswordFieldsFeedback.ts`, `features/auth/signup/hooks/useSignUp.ts`, `features/auth/password-reset/hooks/useConfirmPasswordReset.ts`, `features/auth/password-change/hooks/useChangePassword.ts`, `e2e/signup.spec.ts`, `docs/AUTH.md`, [PR #760](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/760))
+
+  </details>
+
+### Tests
+
+- `e2e` 쓰기 요청을 보내는 곳을 두 번 눌러 보고, 새로 생긴 곳을 빠뜨리면 실패
+  <details><summary>배경·구현</summary>
+
+  두 번 눌렀을 때의 대처를 기능을 만들 때마다 사람이 챙겨야 했고, 확인 창의 문제([PR #873](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/873))도 그래서 놓쳤다. 이제 화면 코드에서 쓰기 요청 훅을 부르는 34곳을 모두 적어 두고, 22곳과 댓글 단축키 2곳은 브라우저에서 실제로 두 번 눌러 요청이 한 번인지 센다. 나머지 12곳은 두 번 가도 되는 이유를 적었다. 새로 보내는 곳을 더하고 어느 쪽에도 적지 않으면 단위 테스트가, 누르는 법을 빠뜨리면 타입 검사가 실패한다.
+  (`src/test/submit-sites.ts`(신규), `src/test/submit-sites.test.ts`(신규), `e2e/double-press.cases.ts`(신규), `e2e/double-press.spec.ts`(신규), `docs/FE-ARCHITECTURE.md`, `docs/TESTING.md`, [PR #877](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/877))
 
   </details>
 
