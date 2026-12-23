@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { type BaseSyntheticEvent, useState, useEffect, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -256,7 +256,16 @@ export function useUpdateAccount() {
     [nicknameErrorMessage, form]
   );
 
-  const onSubmit = form.handleSubmit((formData) => {
+  const submittingRef = useRef(false);
+
+  function save(formData: UpdateAccount) {
+    // 버튼을 잠그는 isPending은 요청이 시작된 뒤에야 바뀐다 - 그 사이에 또 누른 것은 바로 바뀌는 값으로 막는다
+    if (submittingRef.current) {
+      return;
+    }
+
+    submittingRef.current = true;
+
     updateAccount(
       {
         nickname: formData.nickname,
@@ -272,9 +281,14 @@ export function useUpdateAccount() {
         onError: () => {
           // 아무것도 안 건드린다 - 닉네임·고른 파일·미리보기 그대로 유지돼 바로 재시도 가능
         },
+        onSettled: () => {
+          submittingRef.current = false;
+        },
       }
     );
-  });
+  }
+
+  const onSubmit = (event?: BaseSyntheticEvent) => form.handleSubmit(save)(event);
 
   return {
     form,

@@ -352,6 +352,7 @@ git merge --abort   # 확인 끝나면 되돌리기 (커밋 안 남음)
 | 응답을 못 받은 쓰기 요청 (`retry` 선언)                                            | §28   | 모든 mutation은 `retry`를 `false`(이유 주석) 또는 `shouldRetryIdempotentMutation`(첫 줄 세대 확인)으로 선언한다. 끝내 모르면 `ErrorUtil.resolveFailureMessage`로 사실대로 안내하고 `.keys.ts` 핸들러로 화면을 다시 받는다                                                                                                                                         |
 | 상태·로직 위치 (부품 나누기·`useReducer`·커스텀 훅·스토어)                         | §29   | 역할이 다른 화면 덩어리는 부품을 나누고, 얽힌 상태를 여러 처리기가 바꾸면 `useReducer`로 모은다. 커스텀 훅은 재사용·Effect·외부 시스템일 때만(features·pages는 §6대로 `hooks/`). 계산되는 값은 상태로 두지 않는다. Zustand 스토어는 한 슬라이스에서만 쓰면 그 `hooks/`, 여러 곳이면 `shared/store/`에 두고, 한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다 |
 | 여러 문장 문구 (`SentenceText`)                                                    | §30   | 두 문장 이상인 안내 문구는 `SentenceText`로 그려 넘칠 때만 문장 앞에서 줄을 바꾼다. 문구에 `\n`을 넣지 않는다. 오류 상자 `FormAlert`·토스트 래퍼·안내 토스트는 스스로 그렇게 그리고, 확인 창만 문장마다 줄을 바꾼다. 단위 테스트에서는 `getByText` 대신 감싼 요소의 `toHaveTextContent`로 찾는다                                                                  |
+| 두 번 눌러도 한 번만 (`submit-sites.ts`)                                           | §31   | 화면에서 쓰기 요청을 새로 보내면 `src/test/submit-sites.ts`와 `e2e/double-press.cases.ts`에 적거나, 두 번 가도 되는 이유를 `submit-sites.test.ts`에 적는다. 빠뜨리면 테스트가 실패한다                                                                                                                                                                            |
 
 ---
 

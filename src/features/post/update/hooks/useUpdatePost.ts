@@ -12,7 +12,7 @@ import { TEXTS } from '@/shared/config/texts';
 import { UrlUtil } from '@/shared/utils/url.util';
 import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type BaseSyntheticEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { PostUtil, PostSubmitErrorResolution } from '@/entities/post/utils/post.util';
 import { useLinkPreview } from '@/entities/post/hooks/useLinkPreview';
 import { useSharedTextUrlSplit } from '@/entities/post/hooks/useSharedTextUrlSplit';
@@ -289,7 +289,7 @@ export function useUpdatePost(postId: string) {
   }
 
   // useCreatePost.ts와 같은 이유 - 로그인이 풀린 채 눌렀으면 보내지 않고 로그인 창을 연다
-  const onSubmit = form.handleSubmit(async (formData: UpdatePost) => {
+  const submitForm = form.handleSubmit(async (formData: UpdatePost) => {
     let submitting: Promise<void> | undefined;
 
     guard(() => {
@@ -298,6 +298,25 @@ export function useUpdatePost(postId: string) {
 
     await submitting;
   });
+
+  const submittingRef = useRef(false);
+
+  // 버튼을 잠그는 isUpdating은 요청이 시작된 뒤에야 바뀐다 - 그 사이에 또 누른 것은 바로 바뀌는 값으로 막는다
+  const onSubmit = async (event?: BaseSyntheticEvent) => {
+    event?.preventDefault();
+
+    if (submittingRef.current) {
+      return;
+    }
+
+    submittingRef.current = true;
+
+    try {
+      await submitForm(event);
+    } finally {
+      submittingRef.current = false;
+    }
+  };
 
   return {
     form,
