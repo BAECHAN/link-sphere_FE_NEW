@@ -237,6 +237,14 @@
 
   </details>
 
+- `user` 회원 탈퇴 안내의 삭제 목록에 메모와 받은 알림이 빠져 있던 문제
+  <details><summary>배경·구현</summary>
+
+  탈퇴하고 14일이 지나면 나만 보는 메모와 받은 알림도 지워지는데, 계정 설정의 안내에는 "북마크·좋아요·조회 기록"만 적혀 있었다. 두 기능이 나중에 생기면서 문구가 따라오지 않았다. 되돌릴 수 없는 삭제라 미리 알도록 "북마크·좋아요·조회 기록·메모·받은 알림"으로 고쳤다. 지우는 동작은 그대로다. 문서와 코드를 대조하다 찾았다.
+  (`shared/config/texts.ts`, `docs/MYPAGE.md`, [PR #882](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/882))
+
+  </details>
+
 - `auth` 로그인한 상태에서는 비밀번호 찾기·재설정 화면이 열리지 않던 문제
   <details><summary>배경·구현</summary>
 

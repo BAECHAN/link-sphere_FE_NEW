@@ -302,7 +302,7 @@ const logout = () => {
 (`features/account/delete`) — 비밀번호 입력 후 탈퇴를 신청하는 폼이다. 탈퇴는
 즉시 삭제가 아니라 **14일 유예**다: 신청 즉시 로그아웃되고 작성한 글·댓글은
 "탈퇴한 사용자"로 표시되지만, 14일 안에 다시 로그인하면 탈퇴가 취소된다. 14일이
-지나면 북마크·좋아요·조회 기록이 삭제되고 되돌릴 수 없다. 그 뒤 같은 이메일로 다시
+지나면 북마크·좋아요·조회 기록·메모·받은 알림이 삭제되고 되돌릴 수 없다. 그 뒤 같은 이메일로 다시
 가입하면 옛 글·댓글과 연결되지 않은 새 계정이 된다(재가입 정책과 업계 조사 근거는 BE
 [`docs/ACCOUNT-DELETION.md` §5-3](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/ACCOUNT-DELETION.md#5-3-재가입-정책-2026-11-02))(문구는
 `TEXTS.accountSettings.deleteSectionDescription`, `shared/config/texts.ts` — 이
