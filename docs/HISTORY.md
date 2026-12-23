@@ -1,4 +1,9 @@
 ### 2026-12-23 (BE)
+- 관심사 기반 자동 콘텐츠 큐레이션 봇 기능 구현 ([#338](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/338))
+로그:
+- feat(post): 관심사가 다른 봇 3명이 블로그·유튜브·음악 링크를 골라 올림 ([#338](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/338))
+
+### 2026-12-23 (BE)
 - AI 요약 부재 게시글 재분석을 위한 관리자용 API 추가 ([#337](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/337))
 
 ### 2026-12-23 (BE)
