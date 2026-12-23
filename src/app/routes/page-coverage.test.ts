@@ -5,7 +5,14 @@ import { appRoutes } from '@/app/routes/AppRoutes';
 import type { RouteHandle } from '@/app/routes/route-handle';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
-import { PAGE_A11Y_ROUTES } from '@/test/page-a11y-routes';
+import { PAGE_A11Y_ROUTES, type PageA11yRoute } from '@/test/page-a11y-routes';
+
+/**
+ * 타입 테스트 — 실행하지 않고 `pnpm type-check`가 검사한다. 경로 하나라도 타입이 `string`으로 넓어지면 "Unused directive"로
+ * 실패한다. 넓어지면 새 화면의 사례를 e2e/page-a11y.cases.ts에 빠뜨려도 타입 오류가 나지 않는다.
+ */
+// @ts-expect-error -- 목록에 없는 경로
+export const unknownRoute: PageA11yRoute = '/no-such-page';
 
 /** 화면이 있는 라우트. 홈(`/`)은 글 목록으로 보내기만 해 뺀다 */
 function collectPages(routes: RouteObject[]): RouteObject[] {
