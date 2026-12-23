@@ -229,6 +229,14 @@
 
 ### Fixed
 
+- `shared` 삭제·확인을 빠르게 두 번 누르면 요청이 두 번 나가던 문제
+  <details><summary>배경·구현</summary>
+
+  확인 창은 닫힐 때 0.2초 동안 흐려지는데, 그동안 버튼이 남아 있어 두 번째 클릭이 같은 일을 또 했다. 글을 삭제하면 "포스트를 삭제했어요."와 "이미 삭제된 포스트라 화면을 갱신했어요."가 함께 떴고, 탈퇴는 신청이 두 번 나갔다. 창이 뜬 직후 0.4초의 클릭은 이미 무시했지만 닫히는 동안은 막지 않았다. 이제 닫히는 창 안의 클릭은 무시한다. 글·댓글·폴더 삭제, 탈퇴, 공개 전환, 로그아웃, 이탈 확인 창이 같은 부품이라 함께 고쳐진다. 일반 대화상자와 드롭다운 메뉴도 스토리에서 같은 문제가 재현돼 같은 조건을 넣었다. 처음 누른 클릭의 동작과 닫히는 모양·시간은 그대로다. 계획은 [`docs/plans/2026-12-23-double-submit-guard.md`](docs/plans/2026-12-23-double-submit-guard.md).
+  (`packages/ui/src/atoms/alert-dialog.tsx`, `packages/ui/src/atoms/dialog.tsx`, `packages/ui/src/atoms/dropdown-menu.tsx`, `docs/FE-ARCHITECTURE.md`, [PR #873](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/873))
+
+  </details>
+
 - `auth` Mac에서 Caps Lock을 꺼도 켜져 있다는 안내가 남던 문제
   <details><summary>배경·구현</summary>
 

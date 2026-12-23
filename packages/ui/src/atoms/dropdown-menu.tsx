@@ -305,7 +305,7 @@ interface DropdownMenuContentProps extends React.ComponentPropsWithoutRef<
 const DropdownMenuContent = forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Content>,
   DropdownMenuContentProps
->(({ className, sideOffset = 4, onCloseAutoFocus, ...props }, ref) => {
+>(({ className, sideOffset = 4, onCloseAutoFocus, onClickCapture, ...props }, ref) => {
   const openContext = useContext(DropdownMenuOpenContext);
 
   function mergeContentRef(node: HTMLDivElement | null) {
@@ -363,6 +363,18 @@ const DropdownMenuContent = forwardRef<
             if (openContext?.consumeClosedByScroll()) {
               event.preventDefault();
             }
+          }}
+          onClickCapture={(event) => {
+            // 메뉴가 흐려지며 닫히는 동안 두 번째 클릭이 항목을 한 번 더 실행하는 것을 막는다(dialog.tsx의
+            // onClickCapture와 같은 이유, 2026-12-23)
+            if (event.currentTarget.dataset.state === 'closed') {
+              event.preventDefault();
+              event.stopPropagation();
+
+              return;
+            }
+
+            onClickCapture?.(event);
           }}
           {...props}
         />

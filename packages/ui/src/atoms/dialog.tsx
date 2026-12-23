@@ -182,7 +182,9 @@ const DialogContentPanel = React.forwardRef<
           // <button type="submit">처럼 브라우저 네이티브 동작(네비게이션/제출)까지
           // 겸하는 요소는 React 합성 이벤트 차단만으로는 막히지 않아 preventDefault를
           // 함께 건다.
-          if (isOpenClickGuarded()) {
+          // 닫힐 때도 막는다 — 흐려지며 사라지는 200ms 동안 버튼이 남아 있어, 두 번째 클릭이 저장·삭제를 한 번 더
+          // 실행했다. data-state는 Radix가 붙인다(2026-12-23, docs/FE-ARCHITECTURE.md §10).
+          if (isOpenClickGuarded() || e.currentTarget.dataset.state === 'closed') {
             e.preventDefault();
             e.stopPropagation();
 
