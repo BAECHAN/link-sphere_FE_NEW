@@ -1,4 +1,7 @@
 ### 2026-12-23 (FE)
+- 프로젝트 문서 및 기술 스택 서술을 최신 코드 베이스와 동기화하여 일관성 확보 ([#883](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/883))
+
+### 2026-12-23 (FE)
 - 부품 목록 UI 내 시험 중인 부품 식별 기능 추가 ([#884](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/884))
 
 ### 2026-12-23 (FE)
