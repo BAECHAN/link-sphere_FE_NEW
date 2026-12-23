@@ -8,10 +8,11 @@ interface StoryIndexEntry {
 
 export const STATUS_INFO: Record<
   'experimental' | 'ready' | 'deprecated',
-  { label: string; description: string }
+  { label: string; listLabel: string | null; description: string }
 >;
 export const STATUS_TAGS: (keyof typeof STATUS_INFO)[];
 export function readStatus(story: string): keyof typeof STATUS_INFO | null;
+export function readListLabel(tags: string[]): string | null;
 export function checkStoryStatus(index: { entries: Record<string, StoryIndexEntry> }): {
   checked: number;
   problems: string[];
