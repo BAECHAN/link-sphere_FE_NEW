@@ -1,4 +1,7 @@
 ### 2026-12-23 (BE)
+- AI 요약 부재 게시글 재분석을 위한 관리자용 API 추가 ([#337](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/337))
+
+### 2026-12-23 (BE)
 - 비공개 메모 기능 구현 및 메모 기반 게시글 검색 기능 추가 ([#336](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/336))
 
 ### 2026-12-22 (BE)
