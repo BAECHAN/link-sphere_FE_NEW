@@ -1,3 +1,6 @@
+### 2026-12-23 (BE)
+- 관리자 페이지 내 AI 분석 상태 기반 게시글 필터링 및 조회 기능 구현 ([#343](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/343))
+
 ### 2026-12-23 (FE)
 - shared/lib 디렉토리 구조 최적화 및 외부 라이브러리 전용 모듈화
 로그:
