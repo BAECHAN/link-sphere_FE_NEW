@@ -1,4 +1,7 @@
 ### 2026-12-23 (FE)
+- 부품 목록 UI 내 시험 중인 부품 식별 기능 추가 ([#884](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/884))
+
+### 2026-12-23 (FE)
 - 북마크 폴더 관리 시 네트워크 응답 실패 대응 로직 강화: 폴더 담기·빼기 요청 실패 시 폴더 목록 및 글 상세 데이터의 동기화 상태를 재확인하도록 로직 수정 ([#881](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/881))
 
 ### 2026-12-23 (FE)
