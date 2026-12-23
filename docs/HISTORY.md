@@ -1,4 +1,7 @@
 ### 2026-12-23 (FE)
+- 모달 및 오버레이 컴포넌트의 중복 요청 방지 로직 적용 ([#873](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/873))
+
+### 2026-12-23 (FE)
 - 비밀번호 입력 시 Caps Lock 상태 안내 UI 로직 개선 ([#875](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/875))
 
 ### 2026-12-23 (FE)
