@@ -1,4 +1,7 @@
 ### 2026-12-23 (FE)
+- 비밀번호 입력 시 Caps Lock 상태 안내 UI 로직 개선 ([#875](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/875))
+
+### 2026-12-23 (FE)
 - 북마크 폴더 이름 변경 모달의 테스트 안정성 강화 ([#876](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/876))
 
 ### 2026-12-23 (BE)
