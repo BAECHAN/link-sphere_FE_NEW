@@ -1117,6 +1117,7 @@ us-east-1)이 붙어 있다. 이름에서 보이듯 CloudFront 콘솔에서 보�
 
 - **이 Web ACL은 어떤 파이프라인도 배포하지 않는다** — 콘솔 또는 AWS CLI로만 바꿀 수 있고,
   바뀐 사실이 git 이력에 전혀 남지 않는다. 바꿀 때마다 이 절을 갱신한다.
+- **규칙을 바꾸면 관리자 사이트의 규칙도 함께 바꾼다**([`SYSTEM-ARCHITECTURE.md`](./SYSTEM-ARCHITECTURE.md) "관리자 사이트").
 - **AWS 관리형 룰 `AWSManagedRulesCommonRuleSet`의 `SizeRestrictions_BODY`가 기본값
   그대로면 요청 바디 8,192바이트 초과를 무조건 차단한다.** 이 값은 ALB/AppSync
   기준이고, CloudFront는 원래 16KB(16,384바이트)까지 검사할 수 있는데도 8KB에서

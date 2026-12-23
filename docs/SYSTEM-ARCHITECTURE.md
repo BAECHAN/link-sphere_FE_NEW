@@ -67,7 +67,8 @@ ACL)는 CloudFront 배포 전체(양쪽 비헤이비어 공통)에 붙어 요청
 `docs/DEPLOY.md`의 "CloudFront WAF" 절 참고).
 
 Lambda 설정, EventBridge 룰, 알람, IAM 역할, 배포·백업 버킷은 비공개 저장소 `link-sphere-infra`의 CDK 스택으로 관리한다. PR을 병합하면 서울 시험 단계를
-거쳐 운영에 적용되고, 매일 실제와 비교한다(`docs/DEPLOY.md` "AWS 설정 코드화(CDK)"). CloudFront·WAF는 그 대상이 아니다.
+거쳐 운영에 적용되고, 매일 실제와 비교한다(`docs/DEPLOY.md` "AWS 설정 코드화(CDK)"). 사용자 사이트의 CloudFront·WAF는 그 대상이 아니다.
+관리자 사이트는 CloudFront·WAF까지 이 스택들로 관리한다(아래 "관리자 사이트").
 
 Lambda가 FE 버킷에 쓰는 곳은 `og-thumbnails/`와 `uploads/` 둘이다(API 역할의 권한도 이 접두사의 쓰기·지우기뿐이다). 앱 배포의
 `--delete` 동기화는 두 접두사를 건드리지 않는다(`docs/DEPLOY.md` 6번).
@@ -77,6 +78,32 @@ Lambda가 FE 버킷에 쓰는 곳은 `og-thumbnails/`와 `uploads/` 둘이다(AP
   [`COMMENT.md`](./COMMENT.md) §5 "올린 파일은 검사를 거쳐 공개된다", 리소스는 infra 저장소 `lib/image-upload.ts`에 있다.
 - **`og-thumbnails/`**(2026-11-25): 글을 쓸 때 og 이미지를 가로 960px로 줄인 사본을 두고, 목록 카드가 사이트와 같은
   주소(`/og-thumbnails/…`)로 받는다(BE [`docs/OG-THUMBNAIL.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/OG-THUMBNAIL.md)).
+
+### 관리자 사이트 (`admin.linksphere.click`)
+
+관리자만 쓰는 화면은 별도 레포 [`link-sphere-admin`](https://github.com/BAECHAN/link-sphere-admin)에 있다(2026-12-23). 사용자
+사이트와 화면·주소·CloudFront·WAF·버킷은 따로 쓰고, 서버와 DB는 같다.
+
+```mermaid
+flowchart LR
+  U["회원"] --> D1["linksphere.click<br/>CloudFront + WAF"]
+  A["관리자"] --> D2["admin.linksphere.click<br/>CloudFront + WAF"]
+  D1 -->|"/*"| S1[("S3: 사용자 앱")]
+  D2 -->|"/*"| S2[("S3: 관리자 앱")]
+  D1 -->|"/api/*"| L["Lambda: 같은 서버"]
+  D2 -->|"/api/*"| L
+  L --> DB[("Supabase DB")]
+```
+
+- **로그인이 섞이지 않는다.** 쿠키가 주소마다 따로이고, 관리자 사이트는 관리자용 로그인 API(`/auth/admin/*`)를 쓴다. 관리자가
+  아니면 로그인 자체가 실패하고, 사용자 사이트에서 로그인한 관리자 계정으로는 관리자 기능을 쓸 수 없다.
+- **배포도 따로다.** 화면은 `link-sphere-admin`의 `main`에 병합하면 배포되고, AWS 리소스는 `link-sphere-infra`의 CDK 스택이
+  만든다. 이 레포의 `infra/`와 CloudFront 스냅샷은 사용자 사이트만 다룬다.
+- **WAF 규칙은 두 사이트가 같아야 한다.** 같은 서버로 들어가는 문이 둘이라 한쪽이 약하면 그쪽으로 요청 수 제한을 피할 수 있다. 사용자
+  사이트의 규칙을 바꾸면 `link-sphere-infra`의 관리자 사이트 규칙도 함께 바꾼다.
+
+기능과 결정은 관리자 레포의 [`README.md`](https://github.com/BAECHAN/link-sphere-admin/blob/main/README.md)와
+[`docs/plans/`](https://github.com/BAECHAN/link-sphere-admin/tree/main/docs/plans)에 있다.
 
 ### `infra/` — AWS 인프라 직접 배포 코드
 
@@ -337,12 +364,12 @@ flowchart TB
 | API 문서  | SpringDoc OpenAPI 3.3.0 — 공개 Swagger UI(읽기 전용): https://baechan.github.io/link-sphere_BE_NEW/api-docs/                                                                         |
 | 기타      | Jsoup, Actuator (health)                                                                                                                                                             |
 
-| 설정         | 값                                                                                                                                                                                                                                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 서버 포트    | 8080 (`application.yml`)                                                                                                                                                                                                                                                                                |
-| context-path | `/api` (`application.yml`)                                                                                                                                                                                                                                                                              |
-| DDL          | none (마이그레이션 별도)                                                                                                                                                                                                                                                                                |
-| CORS         | `app.cors.allowed-origins`(`application.yml`)로 관리. `localhost:*`(http·https), CloudFront 기본 도메인, 커스텀 도메인(`linksphere.click`, `www.linksphere.click`) — 새 프론트엔드 도메인을 추가할 때 이 목록 갱신을 빠뜨리면 로그인이 막힌다(BE `docs/DEPLOY.md`의 `APP_CORS_ALLOWED_ORIGINS` 절 참고) |
+| 설정         | 값                                                                                                                                                                                                                                                                                                                                |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 서버 포트    | 8080 (`application.yml`)                                                                                                                                                                                                                                                                                                          |
+| context-path | `/api` (`application.yml`)                                                                                                                                                                                                                                                                                                        |
+| DDL          | none (마이그레이션 별도)                                                                                                                                                                                                                                                                                                          |
+| CORS         | `app.cors.allowed-origins`(`application.yml`)로 관리. `localhost:*`(http·https), CloudFront 기본 도메인, 커스텀 도메인(`linksphere.click`, `www.linksphere.click`, `admin.linksphere.click`) — 새 프론트엔드 도메인을 추가할 때 이 목록 갱신을 빠뜨리면 로그인이 막힌다(BE `docs/DEPLOY.md`의 `APP_CORS_ALLOWED_ORIGINS` 절 참고) |
 
 ---
 
