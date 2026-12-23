@@ -13,6 +13,7 @@
 - 계획에 없던 변경(보강): 가입·재설정 폼의 안내 연결 테스트, 확인 칸 문구의 한글 스토리
 - 계획에 없던 변경(보강): 문서 동기화 — `docs/FE-ARCHITECTURE.md`, `docs/TESTING.md`, `docs/UNSAVED-CHANGES-GUARD.md`, `docs/AUTH.md`의 "자주 하는 수정" 표, `texts-conventions` skill
 - 배포 뒤 확인: 실제 키보드로 안내가 뜨고 사라지는 것을 사용자가 확인함(#826). 첫 답은 배포 전에 열어 둔 창에서 본 실패였고 새로고침하니 떴다(`docs/MANUAL-CHECK.md` §10.4)
+- 대체됨(일부): `docs/plans/2026-12-23-caps-lock-notice-off.md`(#875) — Caps Lock 키 자체의 `keyup`을 읽지 않던 것을 읽게 바꿨다. Mac의 Chrome·Safari는 끌 때 그 신호만 보내, 꺼도 다음 글자를 칠 때까지 안내가 남았다
 
 <!-- plan-result:end -->
 

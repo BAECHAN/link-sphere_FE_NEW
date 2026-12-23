@@ -16,15 +16,9 @@ export function useCapsLock() {
       setCapsLockField(event.getModifierState('CapsLock') ? field : null);
     };
 
-    return {
-      onKeyDown: readCapsLock,
-      onKeyUp: (event: KeyboardEvent<HTMLInputElement>) => {
-        // Caps Lock 키 자체를 떼는 순간의 값은 운영체제마다 달라 믿지 않는다. 다음 글자에서 다시 읽는다
-        if (event.key !== 'CapsLock') {
-          readCapsLock(event);
-        }
-      },
-    };
+    // Mac의 Chrome·Safari는 Caps Lock을 켤 때 keydown만, 끌 때 keyup만 보낸다. 둘 다 읽어야 끄는 순간 안내가 사라진다
+    // (https://iamkate.com/code/caps-lock)
+    return { onKeyDown: readCapsLock, onKeyUp: readCapsLock };
   };
 
   return { capsLockField, getInputProps };
