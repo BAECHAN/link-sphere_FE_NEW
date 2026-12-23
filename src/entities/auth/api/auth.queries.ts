@@ -198,6 +198,35 @@ export const useRequestPasswordResetMutation = () => {
   });
 };
 
+/**
+ * 재설정한 뒤 이 탭의 로그인 상태 - 'signedOut'은 로그인하지 않은 브라우저, 'ended'는 로그인한 그 계정을 재설정했거나
+ * 로그인이 이미 만료된 경우, 'alive'는 다른 계정을 재설정한 경우다(BE는 재설정한 계정의 로그인만 모두 끊는다). 일반
+ * 요청으로 확인하면 만료 안내가 먼저 떠서(AuthUtil.applySessionExpired) refresh를 직접 부른다. 연결·서버 문제로 확인하지
+ * 못했으면 끊긴 것으로 보지 않는다(client.ts handleTokenExpired와 같은 기준).
+ */
+async function checkSignInAfterPasswordReset(): Promise<'signedOut' | 'ended' | 'alive'> {
+  if (!useAuthStore.getState().isAuthenticated) {
+    return 'signedOut';
+  }
+
+  const authEpoch = AuthEpochUtil.ofToken();
+
+  try {
+    const authData = await authApi.refresh();
+
+    // 기다리는 사이 다른 탭이 로그인·로그아웃했으면 받은 토큰은 다른 계정의 것일 수 있다 - 맞추는 일은 useAuthEpochSync가 한다
+    if (authData?.accessToken && !AuthEpochUtil.hasChangedSince(authEpoch)) {
+      useAuthStore.getState().setAuth(authData.accessToken);
+    }
+
+    return 'alive';
+  } catch (error) {
+    return ErrorUtil.isRefreshRejected(error) && !AuthEpochUtil.hasChangedSince(authEpoch)
+      ? 'ended'
+      : 'alive';
+  }
+}
+
 export const useConfirmPasswordResetMutation = () => {
   const navigate = useNavigate();
 
@@ -226,8 +255,16 @@ export const useConfirmPasswordResetMutation = () => {
         );
       }
     },
-    onSuccess: () => {
-      navigate(ROUTES_PATHS.AUTH.LOGIN);
+    onSuccess: async () => {
+      const signIn = await checkSignInAfterPasswordReset();
+
+      if (signIn === 'ended') {
+        AuthUtil.clearAll();
+
+        return;
+      }
+
+      navigate(signIn === 'alive' ? ROUTES_PATHS.POST.ROOT : ROUTES_PATHS.AUTH.LOGIN);
     },
   });
 };

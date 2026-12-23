@@ -1,14 +1,15 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { server } from '@/mocks/server';
 import { http, HttpResponse } from 'msw';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { createTestQueryClient } from '@/test/utils';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { createElement, type ReactNode } from 'react';
 import {
   useChangePasswordMutation,
+  useConfirmPasswordResetMutation,
   useCreateAccountMutation,
   useLoginMutation,
   useLogoutMutation,
@@ -16,8 +17,10 @@ import {
   useRequestPasswordResetMutation,
 } from '@/entities/auth/api/auth.queries';
 import { TEXTS } from '@/shared/config/texts';
+import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { STORAGE_KEYS } from '@/shared/config/storage-keys';
 import { useAuthStore } from '@/shared/store/auth.store';
+import { NavigationService } from '@/shared/lib/router/navigation';
 import { AuthEpochUtil } from '@/shared/utils/auth-epoch.util';
 import { LocalStorageUtil } from '@/shared/utils/storage.util';
 import { ApiError } from '@/shared/types/common.type';
@@ -631,4 +634,140 @@ describe('메일 다시 보내기 실패 토스트', () => {
       );
     }
   );
+});
+
+describe('useConfirmPasswordResetMutation - 재설정한 뒤 갈 곳', () => {
+  const SIGNED_IN_TOKEN = 'token-before-reset';
+  const REFRESHED_TOKEN = 'token-after-reset';
+  const respondOk = (data: unknown) =>
+    HttpResponse.json({ status: 200, message: 'ok', data, timestamp: '' });
+
+  // 끊긴 로그인은 AuthUtil.clearAll이 라우터 밖에서 옮긴다
+  let clearAllNavigate: MockInstance<typeof NavigationService.navigate>;
+  let refreshCount: number;
+
+  beforeEach(() => {
+    clearAllNavigate = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
+    refreshCount = 0;
+    server.use(http.post(url(API_ENDPOINTS.auth.passwordResetConfirm), () => respondOk(null)));
+  });
+
+  afterEach(() => {
+    clearAllNavigate.mockRestore();
+    useAuthStore.getState().clearAuth();
+  });
+
+  function mockRefresh(respond: () => Response) {
+    server.use(
+      http.post(url(API_ENDPOINTS.auth.refresh), () => {
+        refreshCount += 1;
+
+        return respond();
+      })
+    );
+  }
+
+  async function resetPassword() {
+    const { result } = renderHook(
+      () => ({ mutation: useConfirmPasswordResetMutation(), location: useLocation() }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          createElement(
+            QueryClientProvider,
+            { client: createTestQueryClient() },
+            createElement(
+              MemoryRouter,
+              { initialEntries: [ROUTES_PATHS.AUTH.RESET_PASSWORD] },
+              children
+            )
+          ),
+      }
+    );
+
+    await act(async () => {
+      await result.current.mutation.mutateAsync({
+        token: 't',
+        newPassword: 'TestPass1!',
+        confirmPassword: 'TestPass1!',
+      });
+    });
+
+    return result.current.location.pathname;
+  }
+
+  it('로그인하지 않았으면 확인 요청 없이 로그인 화면으로 간다', async () => {
+    mockRefresh(() => respondOk({ accessToken: REFRESHED_TOKEN }));
+
+    expect(await resetPassword()).toBe(ROUTES_PATHS.AUTH.LOGIN);
+    expect(refreshCount).toBe(0);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it('로그인이 살아 있으면(다른 계정을 재설정) 새 토큰으로 로그인을 이어 가고 홈으로 간다', async () => {
+    useAuthStore.getState().setAuth(SIGNED_IN_TOKEN);
+    mockRefresh(() => respondOk({ accessToken: REFRESHED_TOKEN }));
+
+    expect(await resetPassword()).toBe(ROUTES_PATHS.POST.ROOT);
+    expect(useAuthStore.getState().accessToken).toBe(REFRESHED_TOKEN);
+    expect(clearAllNavigate).not.toHaveBeenCalled();
+  });
+
+  it('로그인이 끊겼으면(로그인한 그 계정을 재설정) 로그아웃하고 로그인 화면으로 간다', async () => {
+    useAuthStore.getState().setAuth(SIGNED_IN_TOKEN);
+    mockRefresh(() =>
+      HttpResponse.json(
+        { status: 401, code: 'INVALID_REFRESH_TOKEN', message: '', timestamp: '' },
+        { status: 401 }
+      )
+    );
+
+    await resetPassword();
+
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    // 만료로 처리하면 그 자리에 로그인 창이나 만료 안내가 뜬다
+    expect(useAuthStore.getState().signedOutInPlace).toBeNull();
+    expect(clearAllNavigate).toHaveBeenCalledWith(ROUTES_PATHS.AUTH.LOGIN, { replace: true });
+  });
+
+  it.each([
+    ['연결이 끊기면', () => HttpResponse.error()],
+    [
+      '서버 오류면',
+      () =>
+        HttpResponse.json(
+          { status: 500, code: 'INTERNAL_SERVER_ERROR', message: '', timestamp: '' },
+          { status: 500 }
+        ),
+    ],
+  ])('확인 요청이 %s 로그인을 그대로 두고 홈으로 간다', async (_, respond) => {
+    useAuthStore.getState().setAuth(SIGNED_IN_TOKEN);
+    mockRefresh(respond);
+
+    expect(await resetPassword()).toBe(ROUTES_PATHS.POST.ROOT);
+    expect(useAuthStore.getState().accessToken).toBe(SIGNED_IN_TOKEN);
+    expect(clearAllNavigate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['성공해도 그 토큰을 쓰지 않는다', () => respondOk({ accessToken: REFRESHED_TOKEN })],
+    [
+      '거절돼도 로그아웃하지 않는다',
+      () =>
+        HttpResponse.json(
+          { status: 401, code: 'INVALID_REFRESH_TOKEN', message: '', timestamp: '' },
+          { status: 401 }
+        ),
+    ],
+  ])('확인하는 사이 다른 탭에서 로그인이 바뀌면 %s', async (_, respond) => {
+    useAuthStore.getState().setAuth(SIGNED_IN_TOKEN);
+    mockRefresh(() => {
+      LocalStorageUtil.setItem(STORAGE_KEYS.AUTH.EPOCH, 'in:other-tab');
+
+      return respond();
+    });
+
+    expect(await resetPassword()).toBe(ROUTES_PATHS.POST.ROOT);
+    expect(useAuthStore.getState().accessToken).toBe(SIGNED_IN_TOKEN);
+    expect(clearAllNavigate).not.toHaveBeenCalled();
+  });
 });

@@ -7,7 +7,7 @@
 > **읽고 나면**: "dirty"·"전역 레지스트리"가 정확히 무엇을 가리키는지 알고, 새 폼에
 > 이 가드를 붙이거나 이탈 판정 조건을 바꿀 수 있다.
 >
-> **마지막 검토**: 2026-12-23 (`texts.ts` 줄 번호만. 2026-12-21에는 §5 "떠난 뒤 실패 토스트"의 설명 줄바꿈만. 2026-12-20에는 같은 절의 가입 횟수 한도 문구만. 그 전 검토는 2026-12-16)
+> **마지막 검토**: 2026-12-23 (§1·§5의 "로그인 없이 쓰는 인증 화면" 표현과 `texts.ts` 줄 번호만. 2026-12-21에는 §5 "떠난 뒤 실패 토스트"의 설명 줄바꿈만. 2026-12-20에는 같은 절의 가입 횟수 한도 문구만. 그 전 검토는 2026-12-16)
 
 게시글 등록/수정, 댓글·답글 작성, 댓글 수정, 회원가입 폼에서 저장하지 않은 입력이 있는
 상태로 페이지를 벗어나려 하면 한 번 막습니다. 앱 내 이동은 확인 모달, 새로고침·탭 닫기는
@@ -30,8 +30,8 @@
 ```mermaid
 flowchart TD
   Nav["페이지 이탈 시도"] --> Auth{"로그인 상태?"}
-  Auth -->|"아니오 + 그 화면에 둔 상태(signedOutInPlace)도<br/>게스트 전용 페이지(PUBLIC_PATHS 4개)도 아님"| Allow1["통과<br/>(로그아웃 리다이렉트를 막으면 안 됨)"]
-  Auth -->|"예<br/>또는 로그인이 풀린 채 그 화면에 둔 상태<br/>또는 게스트 전용 페이지"| AlertOpen{"열려 있는<br/>Alert/Confirm 있음?"}
+  Auth -->|"아니오 + 그 화면에 둔 상태(signedOutInPlace)도<br/>로그인 없이 쓰는 인증 화면(PUBLIC_PATHS 4개)도 아님"| Allow1["통과<br/>(로그아웃 리다이렉트를 막으면 안 됨)"]
+  Auth -->|"예<br/>또는 로그인이 풀린 채 그 화면에 둔 상태<br/>또는 로그인 없이 쓰는 인증 화면"| AlertOpen{"열려 있는<br/>Alert/Confirm 있음?"}
   AlertOpen -->|있음| BlockAlert["차단하고 그 대화상자만 취소<br/>이탈 확인 모달은 안 띄움"]
   AlertOpen -->|없음| SamePath{"같은 pathname으로<br/>이동?"}
   SamePath -->|예| Allow2["통과<br/>(쿼리 파라미터만 바뀌는 이동)"]
@@ -93,12 +93,12 @@ Zustand 기본 개념은 안다고 가정한다.
 함수 하나에 그대로 대응한다. 순서가 중요하다:
 
 1. **로그인 상태가 아니면 통과 — 단 로그인이 풀린 채 쓰던 화면에 둔 상태(`useAuthStore`의
-   `signedOutInPlace`)이거나, 현재 페이지가 게스트 전용 페이지(`PUBLIC_PATHS`, `route-paths.ts`:
+   `signedOutInPlace`)이거나, 현재 페이지가 로그인 없이 쓰는 인증 화면(`PUBLIC_PATHS`, `route-paths.ts`:
    로그인·회원가입·비밀번호 찾기·비밀번호 재설정 4개 경로)면 예외.**
    로그아웃 시 `ProtectedRoute`의 강제 리다이렉트까지 막으면 폼에(또는 열린
    대화상자에) 갇힌다 — 이 위험은 로그인이 필요한 페이지에서만 있고, `PUBLIC_PATHS`
-   4곳은 원래도 `GuestGuard`라 비로그인 전용이라 갇힐 인증 자체가 없다(2026-09-29,
-   `isGuestOnlyPage` 추가 — 회원가입 폼 이탈 확인을 붙이려면 이 예외가 먼저 필요했다).
+   4곳은 로그인 없이 쓰는 화면이라 강제 리다이렉트가 없어 갇히지 않는다(2026-09-29,
+   `isPublicAuthPage` 추가 — 회원가입 폼 이탈 확인을 붙이려면 이 예외가 먼저 필요했다).
    `signedOutInPlace`는 로그인이 만료되거나 쓰는 중에 다른 탭이 로그아웃해 **화면을 떠나지 않고
    그 자리에 로그인 창을 띄운** 상태다([AUTH.md](./AUTH.md) §8-I). 이 동안에는 강제 리다이렉트가
    없으므로 평소처럼 막는다 — 막지 않으면 로그인 창을 닫고 다른 메뉴를 누를 때 쓰던 글이 확인 없이
@@ -497,7 +497,7 @@ src/
 ├── widgets/layout/navbar/hooks/useDelayedLogout.ts # 쓰는 중 직접 로그아웃이면 먼저 확인(TEXTS.unsavedChanges.logout)
 ├── shared/store/auth.store.ts            # signedOutInPlace — §5의 1번 예외(로그인이 풀린 채 그 화면에 둠)
 ├── shared/config/texts.ts                # TEXTS.unsavedChanges.* — 확인 모달 문구(.signup은 회원가입 전용, .pending.*은 요청 중, .logout은 직접 로그아웃 확인)
-├── shared/config/route-paths.ts          # PUBLIC_PATHS — §5의 "게스트 전용 페이지" 판정 출처
+├── shared/config/route-paths.ts          # PUBLIC_PATHS — §5의 "로그인 없이 쓰는 인증 화면" 판정 출처
 ├── features/post/create/hooks/useCreatePost.ts
 ├── features/post/update/hooks/useUpdatePost.ts
 ├── features/comment/create/hooks/useCreateComment.ts
@@ -517,7 +517,7 @@ packages/ui/src/elements/dialog/alert-dialog/
 | 특정 상황을 검사에서 제외          | `useUnsavedChangesGuard.ts`의 `shouldBlockNavigation`에 §5 순서대로 분기 추가(순서가 중요 — 로그인 상태 검사보다 먼저 오면 안 됨)                                                                                                                                                                                                                              |
 | 저장 뒤 이동하는 새 폼             | 응답을 기다린 뒤 `useHasLeftPage()`의 반환 함수로 떠났는지 먼저 본다 — 떠났으면 이동하지 않고, 실패는 토스트로(§5 "저장 요청 중 이탈", `useCreatePost.ts` 참고). 요청 중 모달 문구는 `usePendingSubmit`에 `TEXTS.unsavedChanges.pending`의 새 키를 넘긴다(§6)                                                                                                  |
 | 쓰던 글을 버리고 옮기는 새 경로    | 이동 전에 `clearAllUnsavedChanges()`를 부른다(§6, 선례 `useLeaveOnMemberChange.ts`·`useDelayedLogout.ts`·`AuthUtil.signOutForOtherAccount`) — 안 부르면 이 가드가 그 이동을 막는다                                                                                                                                                                             |
-| 떠난 뒤 실패 토스트 문구 변경      | 제목·가입 설명은 `TEXTS.messages.error.leftPageFailure`(`texts.ts:716`), 버튼은 `TEXTS.buttons`의 `signUpAgain`·`createPostAgain`·`updatePostAgain`(`texts.ts:86-89`). 게시글 설명은 `TEXTS.messages.error.postSubmit.*` 그대로다                                                                                                                              |
+| 떠난 뒤 실패 토스트 문구 변경      | 제목·가입 설명은 `TEXTS.messages.error.leftPageFailure`(`texts.ts:715`), 버튼은 `TEXTS.buttons`의 `signUpAgain`·`createPostAgain`·`updatePostAgain`(`texts.ts:86-89`). 게시글 설명은 `TEXTS.messages.error.postSubmit.*` 그대로다                                                                                                                              |
 | 떠난 뒤 실패 토스트 모양 변경      | 글자 모양은 `NoticeToast.tsx:9-13`의 `CLASS_NAMES`, 버튼·X 자리는 `toast-layout.ts:17-23`(버튼 달린 여러 줄 토스트 모두가 함께 바뀐다). sonner 자체 CSS를 덮으려면 `!`가 필요하다. 스토리 `NoticeToast.stories.tsx`의 `NoticeLeftPageFailure`로 경우 7개를 함께 본다                                                                                           |
 | 새 폼에 떠난 뒤 실패 토스트 붙이기 | 제출 전 `form.getValues()`를 받아 두고, `hasLeftPage()`면 `showNoticeToast`에 `variant: 'error'`, id `left-page-failure:<그 폼의 이탈 가드 키>`와 `NavigationService.navigate(폼 경로, { state })` 버튼을 넘긴다. 되살리기는 `useCreatePost.ts:132`의 `restoreSubmissionAfterLeftPageFailure`, 안내까지 내리기는 `:149`의 `revealRestoredSubmitError`를 본뜬다 |
 
