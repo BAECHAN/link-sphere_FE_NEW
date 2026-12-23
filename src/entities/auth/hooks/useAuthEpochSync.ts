@@ -15,7 +15,7 @@ import { ErrorUtil } from '@/shared/utils/error.util';
 // eslint.config.js의 no-restricted-syntax가 막는다(선례: useUnsavedChangesGuard.ts의 shouldBlockNavigation).
 
 /**
- * 쿠키로 지금 세션을 받아 이 탭의 인증으로 삼는다. useAuth().restoreAuth는 렌더 시점 토큰으로 조기
+ * 쿠키로 지금 세션을 받아 이 탭의 인증으로 삼는다. useAuth().restoreAuthWithResult는 렌더 시점 토큰으로 조기
  * 반환해 이벤트 핸들러에서 쓸 수 없고, 실패 때 clearAuth로 다른 탭의 세션 플래그까지 지운다 - 여기서는
  * 실패해도 이 탭만 정리한다(onFailure, 실패 원인을 넘긴다). FCM 등록은 로그인한 탭이 이미 했다.
  */

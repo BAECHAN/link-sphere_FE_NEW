@@ -149,13 +149,13 @@ const ATOMS_OUTSIDE_CONTRACT: Record<string, string> = {
   Tooltip: NO_OWN_ELEMENT,
   TooltipProvider: NO_OWN_ELEMENT,
   AvatarImage:
-    'jsdom은 이미지를 받아 오지 않아 Radix가 img를 그리지 않는다(@radix-ui/react-avatar 1.3.1 dist/index.mjs:123)',
+    'jsdom은 이미지를 받아 오지 않아 Radix가 img를 그리지 않는다(@radix-ui/react-avatar 1.3.4 dist/index.mjs의 AvatarImage)',
   SelectValue:
-    'Radix 부품을 그대로 내보낸 것인데 Radix가 className을 받지 않는다(@radix-ui/react-select 2.4.1 dist/index.mjs:258)',
+    'Radix 부품을 그대로 내보낸 것인데 Radix가 className을 받지 않는다(@radix-ui/react-select 2.5.0 dist/index.mjs의 SelectValue)',
   SelectScrollUpButton:
-    'jsdom에는 스크롤 위치가 없어 Radix가 그리지 않는다(@radix-ui/react-select 2.4.1 dist/index.mjs:1019)',
+    'jsdom에는 스크롤 위치가 없어 Radix가 그리지 않는다(@radix-ui/react-select 2.5.0 dist/index.mjs의 canScrollUp)',
   SelectScrollDownButton:
-    'jsdom에는 스크롤 위치가 없어 Radix가 그리지 않는다(@radix-ui/react-select 2.4.1 dist/index.mjs:1054)',
+    'jsdom에는 스크롤 위치가 없어 Radix가 그리지 않는다(@radix-ui/react-select 2.5.0 dist/index.mjs의 canScrollDown)',
   Toaster:
     '맨 바깥 요소를 sonner가 그리고, className은 토스트가 떴을 때만 있는 안쪽 목록으로 가며 나머지 속성은 버린다(sonner 2.0.8 dist/index.mjs:983·1139-1156)',
 };

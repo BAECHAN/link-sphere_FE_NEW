@@ -39,7 +39,7 @@ export function AppLayout({ children }: Readonly<AppLayoutProps>) {
   // 모바일 검색 패널(RecentSearchPanel)은 시각적으로만 배경을 덮고 스크림·포커스
   // 트랩이 없다 - Tab 키로 배경 게시글·댓글에 그대로 포커스가 넘어간다. main만
   // inert로 막는다(Navbar·Sidebar·BottomTabBar는 main 밖 형제라 검색 중에도
-  // 계속 조작 가능해야 한다 - Navbar.tsx:228 참고).
+  // 계속 조작 가능해야 한다 - Navbar.tsx의 "Mobile 검색 모드" 주석 참고).
   const { isOpen: isMobileSearchOpen } = useBackClosableOverlay('mobileSearchOpen');
 
   useLayoutEffect(

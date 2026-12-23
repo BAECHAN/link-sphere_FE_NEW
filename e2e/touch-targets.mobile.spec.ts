@@ -11,6 +11,8 @@ import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
+import { ENDPOINTS } from './mocks/endpoints';
+import { isApiPath } from './mocks/route-match';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 // 태블릿을 세로로 들면(갤럭시 탭 S6 Lite 세로 약 800px) 폭은 md 이상이라 데스크톱 배치지만 입력은 터치다.
@@ -112,6 +114,40 @@ test.describe('태블릿 세로 폭 — 터치 타깃과 hover 메뉴', () => {
 
     await expect(dialog).toBeVisible();
     await expectTouchTargets(dialog.getByRole('button', { name: mockBookmarkFolder.name }));
+  });
+
+  test('폴더 목록을 기다리는 동안의 행도 도착한 뒤와 높이가 같다', async ({ page }) => {
+    // 나중에 건 route가 먼저 잡힌다 - 응답을 붙잡아 두었다가 beforeEach의 목록 응답으로 넘긴다
+    let releaseFolders = () => {};
+    const foldersHeld = new Promise<void>((resolve) => {
+      releaseFolders = resolve;
+    });
+
+    await page.route(
+      (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
+      async (route) => {
+        await foldersHeld;
+        await route.fallback();
+      }
+    );
+    await page.goto('/post/submit');
+    await page.getByRole('button', { name: TEXTS.post.form.create.bookmarkNone }).click();
+
+    const dialog = page.getByRole('dialog');
+    const waitingList = dialog.locator('ul[aria-busy="true"]');
+    // 첫 행은 "미분류", 마지막 행은 폴더 자리의 골격이다
+    const waitingRow = waitingList.getByRole('button', {
+      name: TEXTS.bookmark.folder.uncategorized,
+    });
+
+    await expectTouchTargets(waitingRow);
+    await expectTouchTargets(waitingList.locator('li').last());
+
+    releaseFolders();
+    await expect(waitingList).toBeHidden();
+    await expectTouchTargets(
+      dialog.getByRole('button', { name: TEXTS.bookmark.folder.uncategorized })
+    );
   });
 
   test('북마크 사이드바 행·⋮·새 폴더 만들기와 제목 연필·정렬이 44px 이상이다', async ({ page }) => {

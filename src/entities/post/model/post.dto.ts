@@ -9,7 +9,7 @@ export type Post = Schemas['PostResponse'];
 
 export type PostListResponse = Schemas['PostPageResponse'];
 
-// BE는 게시글 등록 응답으로 PostResponse를 그대로 돌려준다(PostController.kt:28).
+// BE는 게시글 등록 응답으로 PostResponse를 그대로 돌려준다(PostController.kt의 createPost).
 export type CreatePostResponse = Post;
 
 // PATCH /post/{id} 의 본문. 보낸 칸만 바뀌고, 없거나 null인 칸은 그대로 남는다.

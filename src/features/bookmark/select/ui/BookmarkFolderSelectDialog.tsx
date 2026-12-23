@@ -394,7 +394,7 @@ function FolderListLoading({ isMobile, dangerActionLabel }: FolderListLoadingPro
               type="button"
               variant="ghost"
               disabled
-              className="h-11 w-full justify-start gap-3 rounded-none px-4 text-sm md:h-10"
+              className="h-11 w-full justify-start gap-3 rounded-none px-4 text-sm md:pointer-fine:h-10"
             >
               {/* FolderRow와 같이 아이콘을 span으로 감싼다 — Button은 svg가 직접 자식이면 좌우
                   여백을 줄여(has-[>svg]:px-3) 도착 후 행과 아이콘 위치가 어긋난다 */}
@@ -419,7 +419,7 @@ function FolderListLoading({ isMobile, dangerActionLabel }: FolderListLoadingPro
           </li>
 
           {SKELETON_ROW_WIDTHS.map((widthClassName) => (
-            <li key={widthClassName} className="flex h-11 items-center px-4 md:h-10">
+            <li key={widthClassName} className="flex h-11 items-center px-4 md:pointer-fine:h-10">
               <DelayedFallback className="flex w-full items-center gap-3">
                 <Skeleton className="h-4 w-4 shrink-0" />
                 <Skeleton className={cn('h-3.5', widthClassName)} />

@@ -18,7 +18,7 @@ addons.setConfig({
       }
 
       return (
-        <>
+        <React.Fragment>
           {item.name}{' '}
           {/* 색을 적지 않고 줄의 글자색을 물려받아, Storybook 테마와 강조된 줄에서도 이름과 같은 색으로 보인다 */}
           <span
@@ -33,7 +33,7 @@ addons.setConfig({
           >
             {listLabel}
           </span>
-        </>
+        </React.Fragment>
       );
     },
   },

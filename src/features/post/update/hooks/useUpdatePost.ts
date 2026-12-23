@@ -81,8 +81,8 @@ export function useUpdatePost(postId: string) {
 
       // 고치던 내용은 다시 불러온 서버 값으로 덮지 않는다 - 로그인이 풀린 채 이 화면에 남았다가 다시 로그인하면
       // 무효화 재조회가 새 post 참조를 내려 수정 중이던 내용이 지워졌다(docs/plans/2026-10-28-keep-writing-in-place.md).
-      // formState.isDirty는 렌더 중에 읽혀 구독돼 있고, 이 렌더의 값을 돌려준다(react-hook-form 7.71.0
-      // dist/index.esm.mjs:2931 getProxyFormState). 다른 글로 바뀌었으면 덮는다 - PostEditPage가 같은 라우트에서 폼을
+      // formState.isDirty는 렌더 중에 읽혀 구독돼 있고, 이 렌더의 값을 돌려준다(react-hook-form 7.92.0
+      // dist/index.esm.mjs의 getProxyFormState). 다른 글로 바뀌었으면 덮는다 - PostEditPage가 같은 라우트에서 폼을
       // 다시 마운트하지 않아, 두면 이전 글의 고친 값이 그 글로 저장된다.
       if (initializedPostIdRef.current === post.id && form.formState.isDirty) {
         return;

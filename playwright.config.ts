@@ -48,7 +48,7 @@ export default defineConfig({
     {
       name: 'mobile-chrome',
       // devices['Pixel 5']는 viewport + hasTouch + 모바일 UA를 한 번에 준다.
-      // useIsMobile.ts는 UA 또는 max-width:768px 중 하나만 맞아도 true이므로 viewport만으로도
+      // useIsMobile.ts는 화면 폭만 보므로 viewport만으로도
       // 충분하지만, usePostCard.ts의 navigator.share 분기는 UA만 보므로 device 프리셋이 더 넓다.
       use: { ...devices['Pixel 5'] },
       testMatch: '**/*.mobile.spec.ts',

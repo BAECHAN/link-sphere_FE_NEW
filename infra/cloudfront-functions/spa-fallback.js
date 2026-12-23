@@ -29,7 +29,7 @@ import cf from 'cloudfront';
 // src/app/routes/cloudfront-functions.test.ts가 실패한다.
 //
 // 메신저 링크 미리보기 봇이 글 상세(/post/<UUID>)를 GET하면 오리진을 BE(Lambda)로 바꾸고 주소를
-// /api/og/post/<UUID>로 바꾼다. BE가 그 글의 제목·설명·썸네일을 담은 OG 태그 HTML을 준다(BE PostOgController).
+// /api/og/post/<UUID>로 바꾼다. BE가 그 글의 제목·설명·썸네일을 담은 OG 태그 HTML을 준다(BE PostOGController).
 // 사람과 검색 봇은 지금처럼 /index.html을 받는다 - 검색 봇에 OG만 든 HTML을 주면 앱 본문이 색인되지 않는다.
 // 캐시 키는 바뀐 주소로 잡혀 사람의 /index.html과 섞이지 않는다(FE docs/plans/2026-11-19-post-link-in-app-and-og.md).
 // HEAD는 보내지 않는다 - BE는 이 경로의 GET만 연다.

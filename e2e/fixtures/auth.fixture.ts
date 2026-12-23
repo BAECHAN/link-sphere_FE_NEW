@@ -5,7 +5,7 @@ import { STORAGE_KEYS } from '@/shared/config/storage-keys';
  * has-session 플래그를 시딩하는 test.extend. 내장 `page` 픽스처를 오버라이드해, 이
  * fixture를 import하는 스펙은 모두 "이전 로그인 흔적이 있는" 상태에서 시작한다
  * (useAppInitialization.ts:52-53이 이 플래그를 보고 /auth/refresh를 호출한다).
- * accessToken이 zustand 메모리 전용이라(auth.store.ts:41-64) storageState로 로그인
+ * accessToken이 zustand 메모리 전용이라(auth.store.ts) storageState로 로그인
  * 상태 자체를 저장할 수는 없다 — 이 플래그만 재현해두면 부트스트랩이 알아서
  * /auth/refresh를 호출하고, 그 응답을 모킹하면 accessToken이 세팅된다.
  *

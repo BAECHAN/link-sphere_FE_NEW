@@ -14,10 +14,10 @@ type ConfirmStatus = 'pending' | 'success' | 'error' | 'unknown';
  *
  * 결과는 mutation의 isSuccess/isError나 mutate 콜백이 아니라 mutateAsync의 promise로 받는다.
  * StrictMode가 effect를 정리했다 다시 붙일 때 useMutation의 구독이 잠깐 풀리면서 observer가
- * 진행 중인 mutation에서 떨어지고(@tanstack/query-core 5.90.16 `mutationObserver.js:38-42`),
- * 다시 구독해도 붙지 않는다(`onSubscribe`가 비어 있다, `subscribable.js:18-19`). ref 때문에
- * mutate도 다시 부르지 않으니 observer는 응답을 받지 못해 개발 모드에서 화면이 "확인 중"에
- * 멈췄다. promise는 observer와 상관없이 끝나고, StrictMode의 재실행은 state를 지우지 않는다.
+ * 진행 중인 mutation에서 떨어지는데, @tanstack/query-core 5.90.16은 다시 구독해도 붙지 않았다.
+ * ref 때문에 mutate도 다시 부르지 않으니 observer는 응답을 받지 못해 개발 모드에서 화면이 "확인
+ * 중"에 멈췄다. 5.108.4는 다시 구독하면 붙지만(`mutationObserver.js`의 `onSubscribe`), promise는
+ * observer와 상관없이 끝나고 StrictMode의 재실행은 state를 지우지 않아 이 방식을 그대로 둔다.
  */
 export function useConfirmEmailVerification() {
   const [searchParams] = useSearchParams();

@@ -23,7 +23,7 @@ import {
 export const postApi = {
   /**
    * 포스트 등록
-   * @param payload - 회원 생성 정보
+   * @param payload - 등록할 포스트 정보
    * @param idempotencyKey - 재전송을 서버가 알아보는 키(IdempotencyKeyUtil)
    * @returns CreatePostResponse
    */

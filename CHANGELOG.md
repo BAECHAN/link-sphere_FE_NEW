@@ -229,6 +229,13 @@
 
 ### Fixed
 
+- `bookmark` 터치 태블릿에서 폴더 목록이 뜰 때 행 높이가 바뀌던 문제
+  <details><summary>배경·구현</summary>
+
+  폴더 선택 창은 목록을 기다리는 동안 "미분류" 행과 폴더 자리를 먼저 그린다. 이 자리는 폭으로 높이를 정해, 터치 태블릿이나 가로로 돌린 폰에서는 40px로 그렸다가 목록이 오면 44px로 커졌다. 이제 실제 행처럼 주 입력이 마우스일 때만 40px로 줄인다. 데스크톱과 세로로 든 폰은 그대로다. (`features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, [PR #886](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/886))
+
+  </details>
+
 - `bookmark` 폴더 담기·빼기 중 연결이 끊기면 폴더의 글 수가 틀린 채 남던 문제
   <details><summary>배경·구현</summary>
 

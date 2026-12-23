@@ -57,7 +57,7 @@ export class BookmarkFolderUtil {
     return TEXTS.validation.folderNameTooLong(BOOKMARK_FOLDER_NAME_MAX_LENGTH);
   }
 
-  // 이름 저장 실패 문구 — 같은 이름 폴더가 있으면(409) 그 이유를 알린다. 폴더 만들기 2곳과 이름 바꾸기가 같이 쓴다.
+  // 이름 저장 실패 문구 — 같은 이름 폴더가 있으면(409) 그 이유를 알린다. 폴더 만들기와 이름 바꾸기가 같이 쓴다.
   static resolveNameSaveErrorMessage(error: unknown, failedMessage: string): string {
     if (error instanceof ApiError && error.code === SERVER_ERROR_CODE.DUPLICATE_FOLDER_NAME) {
       return TEXTS.messages.error.folderNameDuplicate;

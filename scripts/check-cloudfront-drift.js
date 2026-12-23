@@ -6,7 +6,7 @@
 // 배포된 CloudFront Function 코드가 infra/cloudfront-functions/의 파일과 같은지도 확인한다.
 //   - 기본: 다르면 차이를 출력하고 exit 1, AWS 호출·설정 오류면 exit 2(CI가 차이와 권한 오류를 나눠 보고한다)
 //   - --write: 스냅샷 파일을 지금 설정으로 갱신(콘솔에서 바꾼 뒤 같은 PR로 커밋한다)
-// 읽기 전용 호출(get-*·list-*·describe-*)만 한다. 로컬 AWS 자격증명으로도, 매일 도는 CI(배포 역할의 읽기 정책,
+// 읽기 전용 호출(get-*·list-*·describe-*)만 한다. 로컬(CDK lookup 역할을 위임받아)에서도, 매일 도는 CI(배포 역할의 읽기 정책,
 // .github/workflows/cloudfront-drift-check.yml)로도 실행된다. 마스킹·비교 규칙은 lib/cloudfront-snapshot.js.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

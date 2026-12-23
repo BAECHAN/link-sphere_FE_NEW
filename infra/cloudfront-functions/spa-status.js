@@ -13,7 +13,7 @@
 // 있던 그 사이트 쿠키를 함께 보낸다 - Lighthouse Best Practices가 third-party-cookies로 77점까지 떨어진
 // 원인이었다(2026-10-26, docs/PERFORMANCE.md "Best Practices 77점 사례"). credentialless는 no-cors 교차 출처
 // 요청에서 쿠키를 빼고 응답 쿠키도 무시한다(https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy).
-// 문서 응답에만 의미가 있는 헤더라 정적 파일(서비스 워커 스크립트 포함)·/storybook에는 붙이지 않는다.
+// 문서 응답에만 의미가 있는 헤더라 정적 파일(서비스 워커 스크립트 포함)에는 붙이지 않는다.
 //
 // 같은 앱 HTML에 보안 헤더도 붙인다. CloudFront Free 요금제는 Response Headers Policy를 못 써서 여기서 붙인다
 // (docs/DEPLOY.md "CloudFront 응답 헤더 정책"). X-Frame-Options와 frame-ancestors는 다른 사이트가 우리 화면을 iframe으로

@@ -1,6 +1,6 @@
 name: Storybook Deploy (GitHub Pages)
 
-# 컴포넌트 스토리(shared/ui 컴포넌트 + Provider 없이 렌더되는 일부 entities·widgets, 범위 기준은
+# 컴포넌트 스토리(packages/ui·shared/ui 컴포넌트 + Provider 없이 렌더되는 일부 entities·widgets, 범위 기준은
 # docs/FE-ARCHITECTURE.md §18)를 정적 빌드로 이 저장소의 GitHub Pages(https://baechan.github.io/link-sphere_FE_NEW/storybook/)에
 # 올려 공개 URL을 만든다. 이 워크플로가 생기기 전에는 로컬 `pnpm storybook`으로만 볼 수 있었다.
 # 사이트 루트는 pages-site/(첫 화면, FE·BE Pages 문서 목록)이고 문서마다 하위 경로를 쓴다.
@@ -75,7 +75,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Storybook
-        # Firebase 시크릿은 주입하지 않는다 - 공개 산출물이고 shared/ui 스토리는
+        # Firebase 시크릿은 주입하지 않는다 - 공개 산출물이고 공용 UI 스토리는
         # firebase 모듈을 import하지 않는다.
         run: pnpm build-storybook
 

@@ -441,8 +441,8 @@ class ApiClient {
             }
 
             // 로그인이 풀린 채 쓰던 화면에 머무는 중이다(auth.store signedOutInPlace) - 로그인 창이 이미 떠 있거나
-            // 사용자가 닫았다. 로그인 페이지로 보내면 쓰던 글이 사라지므로 조용히 끝낸다. 폼은 이 에러를 보고
-            // "로그인이 풀려 저장하지 못했어요"를 띄운다(ErrorUtil.isSessionExpired, 결정 13)
+            // 사용자가 닫았다. 로그인 페이지로 보내면 쓰던 글이 사라지므로 조용히 끝낸다. 폼에는
+            // signedOutInPlace를 보고 안내가 이미 떠 있다(useSignedOutNotice, 결정 13)
             if (useAuthStore.getState().signedOutInPlace) {
               throw new SessionExpiredError();
             }

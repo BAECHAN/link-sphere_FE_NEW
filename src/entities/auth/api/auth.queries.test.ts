@@ -215,7 +215,7 @@ describe('useLoginMutation', () => {
       respondToGuestRequest('guest response');
     });
 
-    // invalidate만으로는 데이터 없이 진행 중인 조회를 다시 부르지 않는다(query-core 5.90.16 query.js:166-177)
+    // invalidate만으로는 데이터 없이 진행 중인 조회를 다시 부르지 않는다(query-core 5.108.4 query.js의 fetch)
     await waitFor(() => expect(result.current.query.data).toBe('signed-in response'));
     expect(queryFn).toHaveBeenCalledTimes(2);
   });

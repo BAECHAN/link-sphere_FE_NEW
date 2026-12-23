@@ -690,7 +690,7 @@ describe('북마크 hover 미리 받기', () => {
   });
 
   // 피드 카드·글 작성 폼은 폴더 창을 닫힌 채 마운트해 꺼진 구독자(enabled: false)로 목록을 지켜본다. 요청 상태가
-  // 바뀌면 다시 그려지며 쿼리 meta를 자기 것으로 덮어써(query-core 5.90.16 queryObserver.js:94) 미리 받기가 단
+  // 바뀌면 다시 그려지며 쿼리 meta를 자기 것으로 덮어써(query-core 5.108.4 queryObserver.js의 setOptions) 미리 받기가 단
   // manualErrorHandling이 지워진다 - 그래서 실패 순간 켜진 구독자가 있는지로 판정한다
   function renderFolderDialogObserver() {
     return renderHook(
@@ -847,7 +847,7 @@ describe('북마크 hover 미리 받기', () => {
       expect(requests.at(-1)).toEqual({ cursor: 'cursor-1', page: null });
     });
 
-    // 설치본 infiniteQueryBehavior.js:64-72(query-core 5.90.16) - 재조회는 첫 쪽만 옛 값을 쓰고 뒤쪽은 다시 계산한다
+    // 설치본 infiniteQueryBehavior.js의 fetchFn(query-core 5.108.4) - 재조회는 첫 쪽만 옛 값을 쓰고 뒤쪽은 다시 계산한다
     it('무효화로 재조회하면 다음 쪽은 다시 받은 첫 쪽의 nextCursor로 받는다', async () => {
       const { requests, changeFirstPageCursor } = mockFolderPostPages();
       const { result } = renderHook(() => useBookmarkFolderPostsInfiniteQuery(FOLDER_A, 'latest'), {

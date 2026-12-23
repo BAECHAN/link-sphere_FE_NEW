@@ -65,7 +65,7 @@
 :root {
   --kbd-in-primary-bg: rgba(255, 255, 255, 0.15);
   --kbd-in-primary-color: rgba(255, 255, 255, 0.6);
-  /* 명도(L)를 낮춘 이유는 패키지 토큰 CSS의 --info·--success 주석과 같다 */
+  /* 명도(L)를 낮춘 이유는 위에 얹는 흰 글자와의 대비다 */
   --category: oklch(0.597 0.256 292);
   --category-foreground: var(--bui-color-palette-white);
   /* 카테고리별 색상 8종(틴트) - id % 8로 배정한다(entities/category/config/category.const.ts).

@@ -23,7 +23,7 @@
       "font-size": {
         "$type": "dimension",
         "$value": { "value": 0.875, "unit": "rem" },
-        "$description": "소제목, 보통 text-muted-foreground와 함께"
+        "$description": "소제목, 보통 text-fg-neutral-muted와 함께"
       },
       "line-height": { "$type": "dimension", "$value": { "value": 1.1875, "unit": "rem" } },
       "font-weight": { "$type": "fontWeight", "$value": 600 }

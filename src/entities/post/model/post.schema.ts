@@ -28,7 +28,7 @@ const postMemoSchema = z
 
 /**
  * 포스트 등록(생성)을 위한 스키마
- * 사용자가 입력하는 url과 categories만 필수값으로 설정합니다.
+ * 사용자가 입력하는 값 가운데 url만 필수입니다.
  */
 export const createPostSchema = z.object({
   url: postUrlSchema,

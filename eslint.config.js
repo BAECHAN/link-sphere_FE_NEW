@@ -835,7 +835,7 @@ export default [
           // components(.styles.ts) 컨벤션 시절 이름이 그대로 남은 것이다. 그 컨벤션은
           // 폐기됐고(레포에 .styles.ts 파일 자체가 없음, 2026-09-09 문서-코드 정합성
           // 감사 중 발견) 로직도 순수 "상대경로 금지"로 단순화했지만, 다른 곳에서
-          // 이 rule key(:501)를 참조하므로 이름 자체는 안 바꿨다.
+          // 이 rule key를 참조하므로 이름 자체는 안 바꿨다.
           'no-relative-import-except-styles': {
             meta: {
               type: 'problem',

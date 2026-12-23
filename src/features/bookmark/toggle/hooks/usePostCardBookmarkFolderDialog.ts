@@ -35,7 +35,7 @@ interface UsePostCardBookmarkFolderDialogParams {
 
 /**
  * PostCardBookmarkFolderDialog의 로직 전부 — 즉시 저장(탭 = 바로 저장/제거 + 닫힘) 동작,
- * 토스트 문구 분기, '삭제하기' 버튼 깜빡임 방지 스냅샷을 소유한다. entities 뮤테이션을
+ * 토스트 문구 분기, '북마크 제거' 버튼 깜빡임 방지 스냅샷을 소유한다. entities 뮤테이션을
  * 감싸는 useBookmarkFolders와는 층이 다르다 — 이 훅이 그걸 호출해 토스트·닫기 같은
  * 모달 UI의 관심사를 덧붙인다.
  */
@@ -53,7 +53,7 @@ export function usePostCardBookmarkFolderDialog({
     useBookmarkFolders(postId, isBookmarked, bookmarkFolderIds);
 
   // 모달을 연 시점의 북마크 여부를 고정한다. 저장 중 낙관적 갱신으로 isBookmarked가
-  // true로 바뀌어도, 닫힘 애니메이션 동안 '삭제하기' 버튼이 깜빡이지 않도록 방지한다.
+  // true로 바뀌어도, 닫힘 애니메이션 동안 '북마크 제거' 버튼이 깜빡이지 않도록 방지한다.
   const [wasBookmarkedOnOpen, setWasBookmarkedOnOpen] = useState(isBookmarked);
   const [prevOpen, setPrevOpen] = useState(open);
 

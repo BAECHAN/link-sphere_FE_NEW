@@ -48,7 +48,7 @@ export class ChunkReloadUtil {
 
   /**
    * 사용자가 누르지 않은 청크 미리 받기 - 실패해도 새로고침하지 않고 조용히 끝낸다. main.tsx는 vite:preloadError마다
-   * 새로고침하는데(Vite 6.4.1 preload 헬퍼는 본 모듈 import 실패에도 이 이벤트를 쏜다), 미리 받기 실패로 보던 화면이
+   * 새로고침하는데(Vite 6.4.6 preload 헬퍼는 본 모듈 import 실패에도 이 이벤트를 쏜다), 미리 받기 실패로 보던 화면이
    * 새로고침되면 안 된다. 실패한 import는 다시 부르면 새로 요청하므로(Chromium 156 실측) 실제로 그 화면에 갈 때 다시
    * 받고, 그때도 실패하면 에러 경계(AppErrorFallback)가 reloadOnce로 복구한다.
    */

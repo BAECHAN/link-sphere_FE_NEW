@@ -1,4 +1,4 @@
-// 공용 UI 패키지의 토큰 원본에서 생성물 두 개를 만든다(2026-11-24, docs/plans/2026-11-24-design-tokens-stage2.md).
+// 공용 UI 패키지의 토큰 원본에서 아래 생성물을 만든다(2026-11-24, docs/plans/2026-11-24-design-tokens-stage2.md).
 //
 //   tokens/*.tokens.json (DTCG 2025.10 형식, 사람이 고친다)
 //     -> src/styles/tokens.gen.css     Tailwind 테마 블록과 :root, .dark 변수

@@ -2005,7 +2005,7 @@ export const TOKENS = [
     resolved: '0.875rem',
     darkValue: null,
     darkResolved: '0.875rem',
-    description: '소제목, 보통 text-muted-foreground와 함께',
+    description: '소제목, 보통 text-fg-neutral-muted와 함께',
     darkDescription: null,
   },
   {
