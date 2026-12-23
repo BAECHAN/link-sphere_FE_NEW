@@ -22,7 +22,7 @@ import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockAccount, mockOtherAccount } from '@/mocks/fixtures/account.fixtures';
 import type { Comment } from '@/entities/comment/model/comment.schema';
 import { useImageViewerStore } from '@/shared/ui/elements/dialog/image-viewer/imageViewer.store';
-import { forgetUploadedImages } from '@/shared/lib/upload/uploadImageAndGetUrl';
+import { forgetUploadedImages } from '@/shared/image/uploadImageAndGetUrl';
 import {
   prefetchComments,
   seedEmptyComments,
@@ -34,7 +34,7 @@ import {
 } from '@/entities/comment/api/comment.queries';
 
 // 업로드 자체는 comment.api.test.ts가 본다 - 여기서는 키를 고르는 데 쓰는 파일 속성만 본다
-vi.mock('@/shared/lib/upload/uploadImageAndGetUrl', () => ({
+vi.mock('@/shared/image/uploadImageAndGetUrl', () => ({
   uploadImageAndGetUrl: vi.fn(async (file: File) => `https://cdn.example.com/${file.name}`),
   forgetUploadedImages: vi.fn(),
 }));

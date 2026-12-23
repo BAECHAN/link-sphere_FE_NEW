@@ -185,7 +185,7 @@ describe('toast 버튼 배치', () => {
     });
   });
 
-  it('UNSAFE_classNames(shared/lib/toast 전용)는 배치 클래스 위에 합쳐 넘기고 sonner에는 그 이름으로 넘기지 않는다', () => {
+  it('UNSAFE_classNames(lib/toast 전용)는 배치 클래스 위에 합쳐 넘기고 sonner에는 그 이름으로 넘기지 않는다', () => {
     toast.error('제목', {
       description: '설명',
       action,

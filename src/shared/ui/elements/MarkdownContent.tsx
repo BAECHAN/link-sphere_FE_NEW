@@ -6,8 +6,8 @@ import { useImageViewerStore } from '@/shared/ui/elements/dialog/image-viewer/im
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { createBackClosableOverlayState } from '@/shared/config/back-closable-overlay';
 import { TEXTS } from '@/shared/config/texts';
-import { getTransformedImageUrl, isTransformableImageUrl } from '@/shared/lib/image/supabaseImage';
-import { isClosedCodeBlock, splitCodeBlocks } from '@/shared/lib/content/codeBlock';
+import { getTransformedImageUrl, isTransformableImageUrl } from '@/shared/image/supabaseImage';
+import { TextUtil } from '@/shared/utils/text.util';
 
 interface MarkdownContentProps {
   /** 그릴 글. 비어 있으면 아무것도 그리지 않는다 */
@@ -39,8 +39,8 @@ function isImageUrl(url: string): boolean {
  * 총 몇 개인지 미리 알아야 한다. 닫힌 코드 블럭 안의 주소는 글자로만 보이므로 세지 않는다.
  */
 function extractImageUrls(content: string): string[] {
-  return splitCodeBlocks(content)
-    .filter((segment) => !isClosedCodeBlock(segment))
+  return TextUtil.splitCodeBlocks(content)
+    .filter((segment) => !TextUtil.isClosedCodeBlock(segment))
     .flatMap((segment) => segment.match(URL_PATTERN) ?? [])
     .filter(isImageUrl);
 }
@@ -229,8 +229,8 @@ function parseMarkdown(
 
   const elements: React.ReactNode[] = [];
 
-  splitCodeBlocks(text).forEach((segment, segIndex) => {
-    if (isClosedCodeBlock(segment)) {
+  TextUtil.splitCodeBlocks(text).forEach((segment, segIndex) => {
+    if (TextUtil.isClosedCodeBlock(segment)) {
       const inner = segment.slice(3, -3);
       const newlineIdx = inner.indexOf('\n');
       // 첫 줄이 언어 힌트(```js 등)이면 제거

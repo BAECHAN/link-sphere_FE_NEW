@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-23 (§31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-24 (`shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -127,7 +127,7 @@ flowchart TD
 | `import/no-default-export`                                                                                     | default export 금지                                                                                                                                                                                                                                                                                                                           |
 | `custom-filename/no-non-ascii-filename`                                                                        | 파일명에 비-ASCII 문자(한글 등) 사용 금지                                                                                                                                                                                                                                                                                                     |
 | `custom-import/no-sonner-toast-direct-import`                                                                  | `sonner` 직접 import — `@baechan/ui/lib/toast/toast` 경유 강제                                                                                                                                                                                                                                                                                |
-| `custom-import/no-toast-unsafe-class-names`                                                                    | 토스트 옵션 `UNSAFE_classNames`를 토스트 폴더(`packages/ui/src/lib/toast/`·`src/shared/lib/toast/`) 밖에서 쓰기 금지 — §14                                                                                                                                                                                                                    |
+| `custom-import/no-toast-unsafe-class-names`                                                                    | 토스트 옵션 `UNSAFE_classNames`를 토스트 폴더(`packages/ui/src/lib/toast/`) 밖에서 쓰기 금지 — §14                                                                                                                                                                                                                                            |
 | `no-restricted-imports` (`src/mocks/handlers/**`)                                                              | MSW 기본 핸들러에서 `msw`의 `http`·`HttpResponse` import 금지 — 스펙 타입 `http`(`src/mocks/http.ts`)와 `MockEnvelopeUtil`만 허용, 스펙 밖 요청은 `http.untyped`(`docs/OPENAPI-CODEGEN.md` §5-5)                                                                                                                                              |
 | `no-restricted-imports` (`packages/ui/src/**`)                                                                 | 공용 UI 패키지에서 앱 코드(`@/**`) import 금지(`DESIGN-SYSTEM-PRINCIPLES.md` §1.5)                                                                                                                                                                                                                                                            |
 | `custom-import/no-relative-import-except-styles`                                                               | 상대 경로 import(`./`·`../`) 모두 금지 — 규칙 이름과 달리 `.styles.ts`도 예외가 아니다. `src/main.tsx`·`src/app/App.tsx`만 제외                                                                                                                                                                                                               |
@@ -361,7 +361,6 @@ src/
     │   ├── client.ts             # HTTP 클라이언트 (apiClient) — fetch 기반, axios 아님
     │   ├── spec-client.ts        # specClient — 스펙 경로가 요청·응답 타입을 정하는 apiClient 래퍼(*.api.ts는 이것만)
     │   ├── spec-types.ts         # specClient가 쓰는 경로→요청·응답 타입 헬퍼(타입만)
-    │   ├── upload.api.ts         # uploadApi — 업로드 주소 발급 + PUT + 검사 결과 확인 요청 함수
     │   ├── fcm.api.ts             # fcmApi — FCM 토큰 등록
     │   └── generated/            # openapi.json(스펙 스냅샷) + openapi.gen.ts(생성 타입) — 커밋됨, 직접 편집 금지
     ├── config/
@@ -378,13 +377,13 @@ src/
     │   ├── const.ts
     │   └── error-code.ts          # SERVER_ERROR_CODE
     ├── hooks/                     # 재사용 훅 (useDebounce, useIntersectionObserver, usePullToRefresh 등)
-    ├── lib/
+    ├── image/                     # 이미지 고르기·줄이기·올리기: useImageAttachments, useImageUploadStates, uploadImageAndGetUrl(리사이즈 + uploadApi 조합),
+    │                               # upload.api.ts(uploadApi — 업로드 주소 발급 + PUT + 검사 결과 확인 요청), resizeImage, imageFormat, supabaseImage
+    ├── lib/                       # 외부 라이브러리에 붙는 코드만
     │   ├── react-query/
     │   │   └── config/                 # queryClient.ts(중앙 QueryClient 인스턴스), error-toast.ts(resolveErrorToast), retry-policy.ts(shouldRetryQuery·shouldRetryIdempotentMutation),
     │   │                               # mutation-auth-epoch.ts(assertMutationAuthEpochUnchanged — §11 6번)
-    │   ├── toast/NoticeToast.tsx  # 앱 전용 안내 토스트(sonner 래퍼 toast.ts는 packages/ui로 옮겼다)
-    │   ├── upload/uploadImageAndGetUrl.ts  # 리사이즈 + uploadApi 조합 편의 함수
-    │   └── firebase/, image/, content/, virtual/, router/
+    │   └── firebase/, router/(React Router), virtual/(TanStack Virtual)
     ├── store/                     # appVersion, auth, copiedPostLink, hideBots, loginDialog, notifiedComments, sidebar, unsavedChanges (.store.ts)
     ├── types/
     │   └── common.type.ts
@@ -392,7 +391,7 @@ src/
     │   ├── elements/              # 앱 전용 부품만(AppErrorFallback, AsyncBoundary, MarkdownContent). 범용은 packages/ui
     │   │   └── dialog/            # alert-dialog/RouteAlertDialogs, image-viewer/GlobalImageViewer·imageViewer.store
     │   └── tokens/                 # DesignTokens.stories.tsx(디자인 토큰 스토리만)
-    └── utils/                     # auth, auth-epoch, build-info, chunk-reload, common, date, error, form, idempotency-key, logout-grace, number, platform, storage, url, version, whats-new (.util.ts)
+    └── utils/                     # auth, auth-epoch, build-info, chunk-reload, common, date, error, form, idempotency-key, logout-grace, number, platform, storage, text, url, version, whats-new (.util.ts)
 ```
 
 범용 공용 UI 부품은 모두 `src` 밖의 저장소 안 패키지 `packages/ui`(`@baechan/ui`)에 있다(2026-11-20 분리 리허설로 시작해
@@ -1444,7 +1443,7 @@ Sonner를 직접 import하지 않는다 — ESLint `custom-import/no-sonner-toas
 문구가 뒷문장 중간에서 줄이 넘어가던 것을, 한 줄에 다 안 들어갈 때만 문장 앞에서 바뀌게 한다(2026-12-21,
 [§30](#30-여러-문장-문구--넘칠-때만-문장-앞에서-줄을-바꾼다-sentencetext)). 그 전(2026-11-02 ~ 12-20)에는 문장 사이를 줄바꿈으로 이어
 두 문장이면 늘 두 줄이었다. 그래서 문구에 `\n`을 직접 넣지 않는다. 한 문장 문구는 문자열 그대로, `description`과 ReactNode
-메시지는 변환하지 않고 넘긴다. 안내 토스트(`src/shared/lib/toast/NoticeToast.tsx`)는 설명을 같은 부품으로 그린다.
+메시지는 변환하지 않고 넘긴다. 안내 토스트(`packages/ui/src/lib/toast/NoticeToast.tsx`)는 설명을 같은 부품으로 그린다.
 `sonner.tsx`의 `style={{ fontFamily: 'inherit' }}`는 sonner CSS가 layer 밖에서 지정한 시스템 글꼴을 덮어 Pretendard를 물려받게 한다.
 
 문장 끝 판정(한글 바로 뒤 `.` `?` `!` 다음 공백)은 `packages/ui/src/lib/text/sentence.ts`의 `splitSentences` 한 곳에 있다.
@@ -1484,15 +1483,15 @@ Sonner를 직접 import하지 않는다 — ESLint `custom-import/no-sonner-toas
   호출부가 `action`을 넘기면 다시 나왔다. 비교한 안은 [`DECISIONS.md`](DECISIONS.md) 2026-11-18 항목.
 - **호출부가 못 넘기는 옵션**: `classNames`·`className`·`style`·`closeButton`·`unstyled`. 공개 타입 `ToastOptions`에서 뺐고,
   변수·스프레드로 넘어와 타입이 못 막은 값은 래퍼가 버린다(`toast.test.ts` "toast 버튼 배치").
-- **새 모양이 필요하면** `shared/lib/toast/` 안에 토스트 함수를 만들고(`showNoticeToast`가 선례) 스토리에 견본을
+- **새 모양이 필요하면** `packages/ui/src/lib/toast/` 안에 토스트 함수를 만들고(`showNoticeToast`가 선례) 스토리에 견본을
   더한다. 그 폴더 안에서만 `UNSAFE_classNames`로 배치 클래스 위에 클래스를 합칠 수 있고, 밖에서 쓰면 ESLint
   `custom-import/no-toast-unsafe-class-names`가 막는다.
 - **색**: 기본·로딩 토스트와 종류별(오류·경고·성공·안내) 토스트의 배경·테두리·글자색은 sonner 고정 색이 아니라 디자인 토큰에서
   만든다(부품 토큰 `packages/ui/tokens/components/sonner.tokens.json` → `SONNER_RECIPE.vars`). 호출부가 색을 넘기지 않는다.
   바꾸는 법은 [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md) §8, 비교한 안은 [`DECISIONS.md`](DECISIONS.md) 2026-11-18 "토스트 색"과
   2026-11-30 "토스트 바탕".
-- **견본**: 스토리 `packages/ui/src/atoms/sonner.stories.tsx`의 `Kinds`·`InlineAction`·`StackedAction`과 앱 전용 안내 토스트의
-  `src/shared/lib/toast/NoticeToast.stories.tsx`(`Notice`·`NoticeLeftPageFailure`). 스토리에 없는 모양은
+- **견본**: 스토리 `packages/ui/src/atoms/sonner.stories.tsx`의 `Kinds`·`InlineAction`·`StackedAction`과 안내 토스트의
+  `packages/ui/src/lib/toast/NoticeToast.stories.tsx`(`Notice`·`NoticeLeftPageFailure`). 스토리에 없는 모양은
   운영에도 없다.
 - **좁은 화면의 같은 줄 배치**: 줄 수는 화면 폭을 재지 않고 호출 시점에 정하므로, 한 줄 문구도 좁은 화면에서는 버튼과
   한 줄에 안 들어갈 수 있다. 그때는 문구를 접지 않고 버튼만 다음 줄 오른쪽으로 내린다(`INLINE_ACTION_CLASS_NAMES`의
@@ -1530,7 +1529,7 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
   `closeButton`이 단다(한 줄 문구에 버튼이 달린 토스트만 빠진다 — 위 "버튼 배치"). 고정 id는 쌓임을 막는다 — 한 번에 보이는 토스트가 3개(같은 파일의
   `VISIBLE_TOASTS_AMOUNT = 3`)라 같은 실패가 반복돼 쌓이면 다른 안내가 가려진다. 같은 id면 한 장이 새 내용으로 바뀐다.
 - **폼을 떠난 뒤 실패**(가입·게시글·댓글)는 제목(무엇이 실패했나)·설명(이유) 모양의 안내 토스트 `showNoticeToast`
-  (`shared/lib/toast/NoticeToast.tsx`)에 `variant: 'error'`와 고정 id를 넘긴다. 이 함수에서 오류·경고는 지속 시간을 넘기지
+  (`packages/ui/src/lib/toast/NoticeToast.tsx`)에 `variant: 'error'`와 고정 id를 넘긴다. 이 함수에서 오류·경고는 지속 시간을 넘기지
   않으면 닫을 때까지 남고, `variant`(오류·경고·성공·안내)와 `icon`으로 다른 용도에도 쓴다
   ([`DECISIONS.md`](DECISIONS.md) 2026-11-18 "안내 토스트").
 - **전역 핸들러를 거치는 mutation**에 적용할 때는 `manualErrorHandling: true`로 빼고 `onError`에서
@@ -1670,8 +1669,8 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
 | Toast 래퍼           | `packages/ui/src/lib/toast/toast.ts`                                | `toast`                |
 | Alert/Confirm 모달   | `packages/ui/src/elements/dialog/alert-dialog/alertDialog.store.ts` | `useAlertDialog`       |
 | Auth 스토어          | `src/shared/store/auth.store.ts`                                    | `useAuthStore`         |
-| 이미지 업로드 요청   | `src/shared/api/upload.api.ts`                                      | `uploadApi`            |
-| 리사이즈+업로드 조합 | `src/shared/lib/upload/uploadImageAndGetUrl.ts`                     | `uploadImageAndGetUrl` |
+| 이미지 업로드 요청   | `src/shared/image/upload.api.ts`                                    | `uploadApi`            |
+| 리사이즈+업로드 조합 | `src/shared/image/uploadImageAndGetUrl.ts`                          | `uploadImageAndGetUrl` |
 
 ---
 
@@ -1794,7 +1793,7 @@ Badge 36, Tag 26, Chip 7, Pill 5, Label 5, Status 2, Lozenge 1, 기타 21이다(
 | 레이어            | 형식                                               | 예                                               |
 | ----------------- | -------------------------------------------------- | ------------------------------------------------ |
 | shared            | `Shared/UI/<세그먼트>/<컴포넌트>`                  | `Shared/UI/Atoms/Button`                         |
-| shared/lib        | `Shared/Lib/<폴더>/<파일>`                         | `Shared/Lib/Toast/NoticeToast`                   |
+| 패키지 `lib/`     | `Shared/UI/Lib/<폴더>/<파일>`                      | `Shared/UI/Lib/Toast/NoticeToast`                |
 | entities          | `Entities/<슬라이스>[/<하위 슬라이스>]/<컴포넌트>` | `Entities/Auth/PasswordConfirmMessage`           |
 | features, widgets | `<레이어>/<도메인>/<슬라이스>/<컴포넌트>`          | `Widgets/Comment/CommentList/<컴포넌트>`(형식만) |
 | pages             | `Pages/<슬라이스>/<컴포넌트>`                      | `Pages/Version/VersionPage`(형식만)              |

@@ -1,4 +1,4 @@
-import { getUtf8ByteLength } from '@/shared/lib/content/textBytes';
+import { TextUtil } from '@/shared/utils/text.util';
 import {
   ESTIMATED_IMAGE_URL_BYTES,
   HANGUL_UTF8_BYTES,
@@ -197,7 +197,7 @@ export class CommentUtil {
     );
     const images = [...existingImageUrls, ...placeholders];
 
-    return getUtf8ByteLength(JSON.stringify({ content, images }));
+    return TextUtil.getUtf8ByteLength(JSON.stringify({ content, images }));
   }
 
   /**
@@ -206,6 +206,6 @@ export class CommentUtil {
    * 3자에 1씩 오르고, MAX_COMMENT_CONTENT_HANGUL_CHARS를 넘는 순간이 바이트 상한을 넘는 순간과 같다.
    */
   static countHangulEquivalentChars(content: string): number {
-    return Math.ceil(getUtf8ByteLength(content) / HANGUL_UTF8_BYTES);
+    return Math.ceil(TextUtil.getUtf8ByteLength(content) / HANGUL_UTF8_BYTES);
   }
 }

@@ -1,6 +1,6 @@
 import { specClient } from '@/shared/api/spec-client';
 import { Account, UpdateAccount, DeleteAccount } from '@/entities/account/model/account.schema';
-import { startImageUpload, uploadImageAndGetUrl } from '@/shared/lib/upload/uploadImageAndGetUrl';
+import { startImageUpload, uploadImageAndGetUrl } from '@/shared/image/uploadImageAndGetUrl';
 
 // 계정 응답은 스펙의 AccountResponse보다 role·nickname을 좁힌 Account라 specClient의 두 번째
 // 제네릭으로 명시한다(근거: account.dto.ts 주석).

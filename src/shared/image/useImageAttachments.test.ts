@@ -2,10 +2,10 @@ import { StrictMode } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { toast } from '@baechan/ui/lib/toast/toast';
-import { useImageAttachments } from '@/shared/hooks/useImageAttachments';
+import { useImageAttachments } from '@/shared/image/useImageAttachments';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { TEXTS } from '@/shared/config/texts';
-import { startImageUpload } from '@/shared/lib/upload/uploadImageAndGetUrl';
+import { startImageUpload } from '@/shared/image/uploadImageAndGetUrl';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { imageFile, mockUploadApi, UPLOAD_SETTLE } from '@/test/image-upload';
 

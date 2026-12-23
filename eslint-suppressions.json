@@ -1,5 +1,5 @@
 {
-  "src/shared/hooks/useImageAttachments.ts": {
+  "src/shared/image/useImageAttachments.ts": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }

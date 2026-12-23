@@ -12,7 +12,7 @@ import { Account, UpdateAccount, DeleteAccount } from '@/entities/account/model/
 import { STALE_TIME_ONE_DAY } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { assertMutationAuthEpochUnchanged } from '@/shared/lib/react-query/config/mutation-auth-epoch';
-import { forgetUploadedImages } from '@/shared/lib/upload/uploadImageAndGetUrl';
+import { forgetUploadedImages } from '@/shared/image/uploadImageAndGetUrl';
 import { shouldRetryIdempotentMutation } from '@/shared/lib/react-query/config/retry-policy';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';

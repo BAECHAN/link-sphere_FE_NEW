@@ -452,9 +452,14 @@ hover 컨테이너 안 드롭다운·팝오버 규약은 `responsive-ux` skill
 | 슬라이스 내부                 | **역할명 단수 소문자**                                                                               | `hooks/`, `ui/`, `utils/`                          | `hook/`, `UI/`, `utils-fn/`       |
 | 도메인 폴더                   | **단수 소문자**                                                                                      | `post/`, `comment/`, `user/`                       | `posts/`, `Post/`, `user-domain/` |
 | 내부 전용 폴더                | **`_` 접두사**                                                                                       | `_base/`                                           | `base/`, `__base__/`              |
-| `shared/lib/`                 | **라이브러리명 그대로**                                                                              | `react-query/`, `firebase/`                        | `reactQuery/`, `query/`           |
+| `shared/lib/`                 | **외부 라이브러리에 붙는 코드만, 라이브러리 이름으로**(아래 각주)                                    | `react-query/`, `firebase/`                        | `reactQuery/`, `query/`           |
 | 에러 페이지                   | **HTTP 상태코드**                                                                                    | `404/`, `500/`                                     | `not-found/`, `error/`            |
 | `pages/` 복합어               | **붙여쓰기**                                                                                         | `myaccount/`, `mycomment/`                         | `my-page/`, `myPage/`             |
+
+**`shared/lib/`에 두는 것 각주** (2026-12-24 사용자 결정) — 이 폴더는 외부 라이브러리에 붙는 코드만 둔다. `router`는 React Router,
+`virtual`은 TanStack Virtual을 줄인 이름이다. 라이브러리가 아닌 것은 관리하기 쉬운 쪽으로 정한다: 같이 고치는 것끼리는
+`shared/<하는 일>/` 하나에 모으고(예: 이미지 고르기·줄이기·올리기는 `shared/image/`), 따로 고치는 순수 함수는
+`shared/utils/<이름>.util.ts`에 둔다.
 
 **`features/<domain>/` 슬라이스의 명사 허용 각주** (2026-09-08 정정) — 이 규칙은
 FSD가 강제하는 게 아니다. FSD 공식 정의([FAQ](https://feature-sliced.design/docs/get-started/faq))는

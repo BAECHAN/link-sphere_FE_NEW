@@ -7,7 +7,7 @@
 > **읽고 나면**: 저장 실패 시 입력값이 유지되는 방식과 닉네임 중복확인이 어떻게
 > 동작하는지 이해하고, 이 폼에 필드를 추가하거나 캐시 무효화 범위를 바꿀 수 있다.
 >
-> **마지막 검토**: 2026-12-23 (§5의 Zod 스키마 표기만. 그 전 2026-12-21은 §5 "닉네임 형식 오류를 띄우는 시점"과 거기 딸린 §6 반환 계약·§7 수정 표·§8·§9·§10만. 그 전은 2026-12-19)
+> **마지막 검토**: 2026-12-24 (이미지 업로드 파일 경로만. 그 전은 2026-12-23 §5의 Zod 스키마 표기만. 그 전 2026-12-21은 §5 "닉네임 형식 오류를 띄우는 시점"과 거기 딸린 §6 반환 계약·§7 수정 표·§8·§9·§10만. 그 전은 2026-12-19)
 
 "계정 설정"(`/my/account`) 페이지 맨 위(이메일 미인증 계정이면 그 위에 이메일 인증
 안내 배너 `EmailVerificationBanner`가 먼저 뜬다), 비밀번호 변경 섹션 바로 위에 있는
@@ -72,12 +72,12 @@ Navbar 드롭다운에서 여는 모달이었는데, 계정 설정(`/my/account`
 
 ### API 엔드포인트
 
-| 메서드   | 경로                                | 설명                                                                                                                                       |
-| -------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PATCH`  | `/auth/account`                     | 닉네임·이미지 URL 업데이트                                                                                                                 |
-| `POST`   | `/upload/image`                     | 파일을 올릴 주소(`uploadId`·`uploadUrl`) 발급 — 아바타 전용이 아니라 이미지 업로드 전반이 쓰는 범용 엔드포인트(`shared/api/upload.api.ts`) |
-| `POST`   | `/upload/image/{uploadId}/complete` | 검사가 끝났는지 확인. 통과하면 공개 주소(`publicUrl`)                                                                                      |
-| `DELETE` | `/upload/image/{uploadId}`          | 올렸다가 다른 사진으로 바꾼 파일 지우기                                                                                                    |
+| 메서드   | 경로                                | 설명                                                                                                                                         |
+| -------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PATCH`  | `/auth/account`                     | 닉네임·이미지 URL 업데이트                                                                                                                   |
+| `POST`   | `/upload/image`                     | 파일을 올릴 주소(`uploadId`·`uploadUrl`) 발급 — 아바타 전용이 아니라 이미지 업로드 전반이 쓰는 범용 엔드포인트(`shared/image/upload.api.ts`) |
+| `POST`   | `/upload/image/{uploadId}/complete` | 검사가 끝났는지 확인. 통과하면 공개 주소(`publicUrl`)                                                                                        |
+| `DELETE` | `/upload/image/{uploadId}`          | 올렸다가 다른 사진으로 바꾼 파일 지우기                                                                                                      |
 
 **PATCH /auth/account**
 
@@ -92,7 +92,7 @@ Navbar 드롭다운에서 여는 모달이었는데, 계정 설정(`/my/account`
 }
 ```
 
-**아바타 저장은 네 단계** — BE에 파일을 직접 올리는 엔드포인트는 없다(`shared/lib/upload/uploadImageAndGetUrl.ts`). 1~3단계는 사진을
+**아바타 저장은 네 단계** — BE에 파일을 직접 올리는 엔드포인트는 없다(`shared/image/uploadImageAndGetUrl.ts`). 1~3단계는 사진을
 고르는 순간 시작하고 4단계만 저장할 때 한다:
 
 ```json
@@ -114,7 +114,7 @@ Navbar 드롭다운에서 여는 모달이었는데, 계정 설정(`/my/account`
 
 §1 순서도의 각 단계가 실제로 어떻게 구현됐는지:
 
-1. **파일 선택 즉시 검증하고 올리기 시작**(`handleAvatarChange`) — 먼저 `isAllowedImageType`(`shared/lib/image/imageFormat.ts`)으로
+1. **파일 선택 즉시 검증하고 올리기 시작**(`handleAvatarChange`) — 먼저 `isAllowedImageType`(`shared/image/imageFormat.ts`)으로
    형식을 확인해 허용 목록 밖이면 `TEXTS.validation.imageFileOnly` 토스트로 거부하고,
    이어서 `getImageFileSizeError`로 용량을 검사한다. 둘 다 통과하면
    `objectURL`로 미리보기를 만들고(`selectedAvatar` 상태 — 파일과 그 blob URL을 한
@@ -377,7 +377,7 @@ src/
 ├── entities/
 │   ├── account/
 │   │   ├── api/
-│   │   │   ├── account.api.ts               # updateAccount API 메서드(파일 업로드는 shared/lib/upload 경유)
+│   │   │   ├── account.api.ts               # updateAccount API 메서드(파일 업로드는 shared/image 경유)
 │   │   │   ├── account.queries.ts           # useUpdateAccountMutation (§5)
 │   │   │   └── account.keys.ts              # handleAccountUpdateSuccess (§6)
 │   │   └── model/
@@ -390,9 +390,9 @@ src/
 │       └── ui/
 │           └── UserAvatar.tsx               # 공통 아바타 컴포넌트
 └── shared/
-    ├── lib/
-    │   ├── image/imageFormat.ts             # isAllowedImageType — 아바타 형식 검증
-    │   └── image/resizeImage.ts             # getImageFileSizeError — 아바타 업로드 전 용량 검증
+    ├── image/
+    │   ├── imageFormat.ts                   # isAllowedImageType — 아바타 형식 검증
+    │   └── resizeImage.ts                   # getImageFileSizeError — 아바타 업로드 전 용량 검증
     └── config/
         ├── api.ts                           # updateAccount 엔드포인트, upload.image(범용)
         └── texts.ts                         # mypage, success/error 텍스트 상수

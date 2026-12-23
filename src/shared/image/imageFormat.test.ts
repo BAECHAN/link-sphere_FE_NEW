@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isAllowedImageType } from '@/shared/lib/image/imageFormat';
+import { isAllowedImageType } from '@/shared/image/imageFormat';
 
 describe('imageFormat', () => {
   it('허용 목록의 MIME은 통과시킨다', () => {

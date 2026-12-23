@@ -126,7 +126,7 @@ export type ImageUploadFailureReason =
 /**
  * 이미지 업로드 단계의 실패. 본 요청(댓글 등록 등)을 보내기 전이라 그 글은 저장되지 않았다 - 같은
  * 429·네트워크 실패라도 본 요청의 실패와 안내가 달라 타입으로 구분한다. 원인은
- * shared/lib/upload/uploadImageAndGetUrl.ts와 upload.api.ts가 판정한다.
+ * shared/image/uploadImageAndGetUrl.ts와 upload.api.ts가 판정한다.
  */
 export class ImageUploadError extends Error {
   reason: ImageUploadFailureReason;

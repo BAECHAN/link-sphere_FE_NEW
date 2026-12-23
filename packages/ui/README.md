@@ -101,6 +101,7 @@ export function SaveButton() {
 | `@baechan/ui/elements/*`              | 검색 입력·폼 필드·확인 창처럼 작은 부품을 엮은 것 |
 | `@baechan/ui/layouts/*`               | 로그인·오류 화면의 틀                             |
 | `@baechan/ui/lib/toast/toast`         | 토스트를 띄우는 함수 `toast`                      |
+| `@baechan/ui/lib/toast/NoticeToast`   | 제목과 설명을 나눠 알리는 함수 `showNoticeToast`  |
 | `@baechan/ui/lib/tailwind/utils`      | 클래스를 합치는 함수 `cn`                         |
 | `@baechan/ui/lib/types/select-option` | 선택지의 타입 `SelectOptionType`                  |
 | `@baechan/ui/lib/text/sentence`       | 문구를 문장으로 나누는 함수 `splitSentences`      |

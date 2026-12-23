@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getTransformedImageUrl, isTransformableImageUrl } from '@/shared/lib/image/supabaseImage';
+import { getTransformedImageUrl, isTransformableImageUrl } from '@/shared/image/supabaseImage';
 
 const UPLOAD_URL = 'https://linksphere.click/uploads/0193c9a2-7b1e-7c5d-9f00-5a1b2c3d4e5f.webp';
 

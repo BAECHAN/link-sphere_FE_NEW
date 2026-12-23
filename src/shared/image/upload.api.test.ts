@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
-import { uploadApi } from '@/shared/api/upload.api';
+import { uploadApi } from '@/shared/image/upload.api';
 import { NetworkError } from '@/shared/types/common.type';
 
 const file = new File(['x'], 'a.png', { type: 'image/png' });

@@ -7,7 +7,7 @@ import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { usePendingSubmit } from '@/shared/hooks/usePendingSubmit';
 import { useHasLeftPage } from '@/shared/hooks/useHasLeftPage';
-import { showNoticeToast } from '@/shared/lib/toast/NoticeToast';
+import { showNoticeToast } from '@baechan/ui/lib/toast/NoticeToast';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { UrlUtil } from '@/shared/utils/url.util';
 import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';

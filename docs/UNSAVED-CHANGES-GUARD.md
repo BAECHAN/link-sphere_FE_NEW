@@ -7,7 +7,7 @@
 > **읽고 나면**: "dirty"·"전역 레지스트리"가 정확히 무엇을 가리키는지 알고, 새 폼에
 > 이 가드를 붙이거나 이탈 판정 조건을 바꿀 수 있다.
 >
-> **마지막 검토**: 2026-12-23 (문서 전체를 코드와 대조. 같은 날 앞서 §1·§5의 "로그인 없이 쓰는 인증 화면" 표현과 `texts.ts` 줄 번호만. 2026-12-21에는 §5 "떠난 뒤 실패 토스트"의 설명 줄바꿈만. 2026-12-20에는 같은 절의 가입 횟수 한도 문구만. 그 전 검토는 2026-12-16)
+> **마지막 검토**: 2026-12-24 (안내 토스트 파일 경로만. 그 전은 2026-12-23 문서 전체를 코드와 대조. 같은 날 앞서 §1·§5의 "로그인 없이 쓰는 인증 화면" 표현과 `texts.ts` 줄 번호만. 2026-12-21에는 §5 "떠난 뒤 실패 토스트"의 설명 줄바꿈만. 2026-12-20에는 같은 절의 가입 횟수 한도 문구만. 그 전 검토는 2026-12-16)
 
 게시글 등록/수정, 댓글·답글 작성, 댓글 수정, 회원가입 폼에서 저장하지 않은 입력이 있는
 상태로 페이지를 벗어나려 하면 한 번 막습니다. 앱 내 이동은 확인 모달, 새로고침·탭 닫기는
@@ -205,7 +205,7 @@ _"페이지의 버튼·링크로 데이터가 사라지는 동작을 하려 할 
 | 모달이 떠 있는 동안 성공  | 모달을 닫고 폼의 평소 성공 동작이 이긴다(가려던 곳이 아니라 피드·들어온 화면, 회원가입은 같은 화면의 가입 완료 화면)                                                                         | `useUnsavedChangesGuard.ts`의 `cancelOutdatedConfirm`                  |
 | 모달이 떠 있는 동안 실패  | 모달을 닫고 화면에 머문다 — 입력과 실패 안내(게시글은 칸 아래·버튼 위 안내, 회원가입은 에러 토스트, 중복·쉬운 비밀번호면 그 칸 오류도)가 남는다. 다시 떠나려 하면 평소 모달이 뜬다           | 같은 곳 — 요청 중에 띄운 모달만(`openedWhilePendingRef`)               |
 | 응답 전에 "나가기" → 성공 | 떠난 화면을 덮어쓰지 않는다. 게시글은 mutation의 `meta.successMessage`가 성공 토스트를 띄운다. 회원가입은 mutation에 성공 토스트가 없어(머물면 완료 화면이 보여준다) 떠났을 때만 훅이 띄운다 | `useCreatePost.ts`·`useUpdatePost.ts`·`useSignUp.ts`의 `hasLeftPage()` |
-| 응답 전에 "나가기" → 실패 | 안내할 폼이 없으니 옮겨 간 화면에 닫을 때까지 남는 실패 토스트를 띄우고, 버튼으로 그 폼에 돌아가 입력을 되살린다(아래 "떠난 뒤 실패 토스트")                                                 | 같은 곳, 토스트 모양은 `shared/lib/toast/NoticeToast.tsx`              |
+| 응답 전에 "나가기" → 실패 | 안내할 폼이 없으니 옮겨 간 화면에 닫을 때까지 남는 실패 토스트를 띄우고, 버튼으로 그 폼에 돌아가 입력을 되살린다(아래 "떠난 뒤 실패 토스트")                                                 | 같은 곳, 토스트 모양은 `packages/ui/src/lib/toast/NoticeToast.tsx`     |
 
 - **"떠났는가"는 마운트 여부만으로 판단하지 않는다.** "나가기" 직후 라우터 위치는 바로 바뀌지만,
   `v7_startTransition` 때문에 다음 화면이 청크·데이터로 suspend하는 동안엔 이전 폼이 마운트된 채
@@ -261,7 +261,7 @@ X·뒤로가기는 모두 머무르기다. 색·자리·포커스는
   `updatePostAgain`. 설명은 문장 조각으로 그려, 한 줄에 다 안 들어갈 때만 문장 앞에서 줄을 바꾼다 — 한 문장이 두 줄로
   쪼개지지 않는다(`showNoticeToast`, [`FE-ARCHITECTURE.md`](FE-ARCHITECTURE.md) §30).
 - **토스트 함수**: 이 토스트 전용 함수는 없다. 제목·설명·버튼 모양의 안내 토스트 `showNoticeToast`
-  (`shared/lib/toast/NoticeToast.tsx`)에 `variant: 'error'`와 아래 고정 id를 넘긴다. 이 함수에서 오류·경고는 지속 시간을
+  (`packages/ui/src/lib/toast/NoticeToast.tsx`)에 `variant: 'error'`와 아래 고정 id를 넘긴다. 이 함수에서 오류·경고는 지속 시간을
   넘기지 않으면 닫을 때까지 남는다(성공·안내는 sonner 기본값대로 사라진다). 2026-11-18에 `showLeftPageFailureToast`를
   일반화했다 — [`DECISIONS.md`](DECISIONS.md) 2026-11-18 "안내 토스트".
 - **응답을 못 받은 실패(연결 끊김·504)**: 저장됐을 수 있어 위 표의 "~하지 못했어요" 제목 대신 `leftPageFailure.outcomeUnknownTitle`
@@ -487,7 +487,6 @@ src/
 │       ├── useUnsavedChangesGuard.ts     # §5 — RootLayout에서 1회만 도는 전역 가드
 │       └── useHasLeftPage.ts             # §5 "저장 요청 중 이탈" — 응답 뒤 떠났는지 판정
 ├── shared/lib/router/router-events.ts    # useHasLeftPage가 읽는 라우터 최신 위치
-├── shared/lib/toast/NoticeToast.tsx      # §5 "떠난 뒤 실패 토스트" — 제목·설명·버튼 모양, 오류는 닫을 때까지 남는다
 ├── shared/lib/router/navigation.ts       # NavigationService — 토스트 버튼이 컴포넌트 밖에서 폼으로 이동
 ├── entities/auth/utils/auth.util.ts      # SignUpUtil.resolveSubmitError — 가입 실패 판정(머물 때·떠난 뒤 공통)
 ├── entities/post/utils/post.util.ts      # PostUtil.resolveSubmitError — retryable·unclassified 표시
@@ -506,6 +505,9 @@ src/
 
 packages/ui/src/elements/dialog/alert-dialog/
 └── alertDialog.store.ts                  # §5의 Alert/Confirm 우선 차단 분기가 참조하는 getOpenAlertDialogId 출처
+
+packages/ui/src/lib/toast/
+└── NoticeToast.tsx                       # §5 "떠난 뒤 실패 토스트" — 제목·설명·버튼 모양, 오류는 닫을 때까지 남는다
 ```
 
 ### 자주 하는 수정

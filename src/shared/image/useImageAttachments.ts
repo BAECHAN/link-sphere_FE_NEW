@@ -1,14 +1,14 @@
 import { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { TEXTS } from '@/shared/config/texts';
-import { getImageFileSizeError } from '@/shared/lib/image/resizeImage';
-import { isAllowedImageType } from '@/shared/lib/image/imageFormat';
+import { getImageFileSizeError } from '@/shared/image/resizeImage';
+import { isAllowedImageType } from '@/shared/image/imageFormat';
 import {
   discardUploadedImages,
   type ImageRejectionReason,
   type ImageUploadState,
-} from '@/shared/lib/upload/uploadImageAndGetUrl';
-import { useImageUploadStates } from '@/shared/lib/upload/useImageUploadStates';
+} from '@/shared/image/uploadImageAndGetUrl';
+import { useImageUploadStates } from '@/shared/image/useImageUploadStates';
 
 interface UseImageAttachmentsOptions {
   /** 총 허용 장수 */

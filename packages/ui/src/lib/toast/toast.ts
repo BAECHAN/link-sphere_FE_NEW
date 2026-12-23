@@ -30,7 +30,7 @@ export type ToastOptions = Omit<
   'classNames' | 'className' | 'style' | 'closeButton' | 'unstyled'
 > & {
   /**
-   * `shared/lib/toast/` 안의 토스트 전용 - 래퍼가 정한 배치 클래스 위에 합친다. 밖에서 쓰면 ESLint
+   * 이 폴더(`lib/toast/`) 안의 토스트 전용 - 래퍼가 정한 배치 클래스 위에 합친다. 밖에서 쓰면 ESLint
    * `custom-import/no-toast-unsafe-class-names`가 막는다(이름은 React Spectrum `UNSAFE_className`을 따랐다).
    */
   UNSAFE_classNames?: ExternalToast['classNames'];

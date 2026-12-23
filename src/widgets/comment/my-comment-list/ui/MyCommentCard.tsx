@@ -4,7 +4,7 @@ import { MyComment } from '@/entities/comment/model/comment.schema';
 import { Card } from '@baechan/ui/atoms/card';
 import { RelativeTime } from '@baechan/ui/elements/RelativeTime';
 import { DateUtil } from '@/shared/utils/date.util';
-import { splitContentImages } from '@/shared/lib/content/imageContent';
+import { TextUtil } from '@/shared/utils/text.util';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { TEXTS } from '@/shared/config/texts';
 import { useMyCommentCard } from '@/widgets/comment/my-comment-list/hooks/useMyCommentCard';
@@ -23,7 +23,7 @@ interface MyCommentCardProps {
  * 알린다(2026-10-02, 시안 비교 후 개수 표시안 채택 - 카드 높이를 지금과 같게 유지).
  */
 export function MyCommentCard({ comment }: MyCommentCardProps) {
-  const { text, imageUrls } = splitContentImages(comment.content);
+  const { text, imageUrls } = TextUtil.splitContentImages(comment.content);
   const imageCount = imageUrls.length;
   const isImageOnly = !text && imageCount > 0;
   const { handlePrefetchDetailWithComments } = useMyCommentCard(comment.postId);

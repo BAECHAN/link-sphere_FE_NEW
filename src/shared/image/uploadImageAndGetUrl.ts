@@ -1,9 +1,9 @@
 import dayjs from 'dayjs';
-import { uploadApi } from '@/shared/api/upload.api';
+import { uploadApi } from '@/shared/image/upload.api';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { TEXTS } from '@/shared/config/texts';
-import { isAllowedImageType } from '@/shared/lib/image/imageFormat';
-import { resizeImageFile } from '@/shared/lib/image/resizeImage';
+import { isAllowedImageType } from '@/shared/image/imageFormat';
+import { resizeImageFile } from '@/shared/image/resizeImage';
 import {
   ApiError,
   ImageUploadError,
