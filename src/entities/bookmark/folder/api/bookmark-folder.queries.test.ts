@@ -1026,3 +1026,85 @@ describe('useUpdateBookmarkFolderMutation - 응답을 못 받았을 때', () => 
     expect(queryClient.getQueryState(bookmarkFolderKeys.list)?.isInvalidated).toBe(true);
   });
 });
+
+describe('폴더 담기·빼기·전부 빼기 - 응답을 못 받았을 때', () => {
+  // 서버는 처리했는데 응답만 끊긴 상황 - 되돌린 화면이 서버와 달라, 폴더 목록과 글 상세까지 다시 받아야 맞는다
+  const SERVER_COUNT = 7;
+
+  const failAll = () => HttpResponse.error();
+
+  const useAdd = () => {
+    const { mutateAsync } = useAddBookmarkFolderMutation(POST_ID);
+
+    return () => mutateAsync(FOLDER_A);
+  };
+
+  const useRemove = () => {
+    const { mutateAsync } = useRemoveBookmarkFolderMutation(POST_ID);
+
+    return () => mutateAsync(FOLDER_A);
+  };
+
+  const useClear = () => {
+    const { mutateAsync } = useClearBookmarkFoldersMutation(POST_ID);
+
+    return () => mutateAsync();
+  };
+
+  it.each([
+    { name: '담기', useSend: useAdd, folderIds: [] },
+    { name: '빼기', useSend: useRemove, folderIds: [FOLDER_A] },
+    { name: '전부 빼기', useSend: useClear, folderIds: [FOLDER_A] },
+  ])(
+    '$name: 되돌린 뒤 폴더 목록과 글 상세를 서버 값으로 다시 받는다',
+    async ({ useSend, folderIds }) => {
+      const seededPost: Post = {
+        ...mockPost,
+        userInteractions: { isLiked: false, isBookmarked: true, bookmarkFolderIds: folderIds },
+      };
+
+      // 열린 화면이 방금 받은 값을 보고 있는 상태 - 무효화하지 않으면 staleTime 동안 다시 받지 않는다
+      queryClient.setDefaultOptions({
+        queries: { ...queryClient.getDefaultOptions().queries, staleTime: Infinity },
+      });
+      queryClient.setQueryData(postKeys.detail(POST_ID), seededPost);
+      queryClient.setQueryData(bookmarkFolderKeys.list, seedFolderList);
+      server.use(
+        http.post(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_A)), failAll),
+        http.delete(url(API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_A)), failAll),
+        http.delete(url(API_ENDPOINTS.bookmark.postFolders(POST_ID)), failAll),
+        http.get(url(API_ENDPOINTS.bookmark.folders), () =>
+          HttpResponse.json({
+            status: 200,
+            message: 'ok',
+            data: {
+              ...seedFolderList,
+              folders: seedFolderList.folders.map((folder) => ({
+                ...folder,
+                bookmarkCount: SERVER_COUNT,
+              })),
+            },
+            timestamp: '',
+          })
+        )
+      );
+
+      const { result } = renderHook(
+        () => ({ folders: useBookmarkFoldersQuery(), send: useSend() }),
+        { wrapper: Wrapper }
+      );
+
+      await act(async () => {
+        await result.current.send().catch(() => undefined);
+      });
+
+      expect(
+        queryClient.getQueryData<Post>(postKeys.detail(POST_ID))?.userInteractions.bookmarkFolderIds
+      ).toEqual(folderIds);
+      await waitFor(() =>
+        expect(result.current.folders.data?.folders[0]?.bookmarkCount).toBe(SERVER_COUNT)
+      );
+      expect(queryClient.getQueryState(postKeys.detail(POST_ID))?.isInvalidated).toBe(true);
+    }
+  );
+});

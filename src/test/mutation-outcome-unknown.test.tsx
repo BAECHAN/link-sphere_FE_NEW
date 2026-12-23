@@ -70,6 +70,12 @@ const POST_ID = mockPost.id;
 const COMMENT_ID = 'comment-uuid-1';
 const COMMENT_LIST_KEY = commentKeys.list(POST_ID);
 const FOLDER_ID = 'folder-uuid-1';
+// 글 상세도 다시 받지만 seedReloads의 빈 값으로는 낙관적 패치가 글을 읽지 못한다 - bookmark-folder.queries.test.ts가 본다
+const FOLDER_MEMBERSHIP_KEYS = [
+  bookmarkFolderKeys.list,
+  bookmarkFolderKeys.posts(FOLDER_ID),
+  postKeys.list(),
+];
 const PASSWORD = 'password1!';
 const CHANGE_PASSWORD = {
   currentPassword: PASSWORD,
@@ -162,18 +168,24 @@ const RESEND_CASES: MutationCase[] = [
     method: 'post',
     path: API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_ID),
     run: mutationRunner(() => useAddBookmarkFolderMutation(POST_ID), FOLDER_ID),
+    reloads: FOLDER_MEMBERSHIP_KEYS,
+    reloadsOnAnyFailure: true,
   },
   {
     name: '폴더에서 빼기',
     method: 'delete',
     path: API_ENDPOINTS.bookmark.postFolder(POST_ID, FOLDER_ID),
     run: mutationRunner(() => useRemoveBookmarkFolderMutation(POST_ID), FOLDER_ID),
+    reloads: FOLDER_MEMBERSHIP_KEYS,
+    reloadsOnAnyFailure: true,
   },
   {
     name: '폴더 전부 빼기',
     method: 'delete',
     path: API_ENDPOINTS.bookmark.postFolders(POST_ID),
     run: mutationRunner(() => useClearBookmarkFoldersMutation(POST_ID), undefined),
+    reloads: FOLDER_MEMBERSHIP_KEYS,
+    reloadsOnAnyFailure: true,
   },
   {
     name: '폴더 이름 변경',

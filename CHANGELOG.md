@@ -229,6 +229,14 @@
 
 ### Fixed
 
+- `bookmark` 폴더 담기·빼기 중 연결이 끊기면 폴더의 글 수가 틀린 채 남던 문제
+  <details><summary>배경·구현</summary>
+
+  글을 폴더에 담거나 뺄 때(전부 빼기 포함) 응답이 끝내 오지 않으면 화면을 누르기 전으로 되돌렸다. 서버가 이미 처리한 경우에는 되돌린 화면이 틀린 것인데, 피드와 폴더 안의 글 목록만 다시 받고 폴더 목록(글 수)과 글 상세는 다시 받지 않아 3분 동안 옛 값으로 보일 수 있었다. 이제 북마크 저장·해제처럼 네 곳을 모두 서버 값으로 다시 받는다. 서버가 실패라고 답했을 때도 같다. 앞선 요청까지 실패했으면 되돌린 값도 틀릴 수 있어서다. 두 번 연달아 끊겨야 생기는 드문 경우다. 문서와 코드를 대조하다 찾았다.
+  (`entities/bookmark/folder/api/bookmark-folder.keys.ts`, `entities/bookmark/folder/api/bookmark-folder.queries.ts`, `docs/POST.md`, `docs/BOOKMARK.md`, [PR #881](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/881))
+
+  </details>
+
 - `auth` 로그인한 상태에서는 비밀번호 찾기·재설정 화면이 열리지 않던 문제
   <details><summary>배경·구현</summary>
 

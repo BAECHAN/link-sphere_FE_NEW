@@ -11,10 +11,10 @@ import {
 import dayjs from 'dayjs';
 import { bookmarkFolderApi } from '@/entities/bookmark/folder/api/bookmark-folder.api';
 import {
-  bookmarkFolderInvalidateQueries,
   bookmarkFolderKeys,
   bookmarkFolderMutationKeys,
   bookmarkPostScope,
+  handleBookmarkFolderChangeFailure,
   handleBookmarkFolderChangeSuccess,
   handleBookmarkFolderCreateSuccess,
   handleBookmarkFolderDeleteSuccess,
@@ -35,13 +35,7 @@ import {
   prefetchInfiniteQueryQuietly,
   prefetchQueryQuietly,
 } from '@/shared/lib/react-query/prefetch-quietly';
-import {
-  POST_PAGE_SIZE,
-  postInvalidateQueries,
-  postKeys,
-  Post,
-  PostListResponse,
-} from '@/entities/post/@x/bookmark';
+import { POST_PAGE_SIZE, postKeys, Post, PostListResponse } from '@/entities/post/@x/bookmark';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { TEXTS } from '@/shared/config/texts';
 import { toast } from '@baechan/ui/lib/toast/toast';
@@ -558,8 +552,7 @@ function rollbackBookmarkFolderMutation(
     queryClient.setQueryData(bookmarkFolderKeys.list, context.previousFolderList);
   }
 
-  bookmarkFolderInvalidateQueries.postsRoot(queryClient);
-  postInvalidateQueries.list(queryClient);
+  handleBookmarkFolderChangeFailure(queryClient, postId);
 }
 
 /**
