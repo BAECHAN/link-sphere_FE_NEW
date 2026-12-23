@@ -9,7 +9,7 @@
 > **읽고 나면**: 요청 하나가 어떤 서비스를 거치는지 설명할 수 있고, 어떤 용어를 만나도 뜻과 우리가 쓰는 자리, 더 볼 문서를
 > 바로 찾을 수 있다.
 >
-> **마지막 검토**: 2026-12-23 (코드와 대조해 틀린 곳만 고침 — 관리자 사이트, 알람, 잡, drift, CDK 범위). 이전 2026-12-21 (Gemini·SES 항목의 BE 클래스 이름만 고침). 같은 날 앞서 (FCM 항목에서 BE도 FID로 보내게 된 것만 고침). 같은 날 앞서 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
+> **마지막 검토**: 2026-12-24 (이미지 파일 경로만 고침). 이전 2026-12-23 (코드와 대조해 틀린 곳만 고침 — 관리자 사이트, 알람, 잡, drift, CDK 범위). 이전 2026-12-21 (Gemini·SES 항목의 BE 클래스 이름만 고침). 같은 날 앞서 (FCM 항목에서 BE도 FID로 보내게 된 것만 고침). 같은 날 앞서 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
 
 코드 용어(FSD, 3-Layer API 등)는 [`ONBOARDING.md` §7](./ONBOARDING.md#7-공통-용어)을, 한 기능에만 나오는 말은 그 기능 문서 끝의
 "용어 사전"을 본다.
@@ -393,7 +393,7 @@ flowchart TD
 - **우리는**: 공개 버킷 `comments`에 예전 댓글 이미지와 아바타가 있다.
 - **없으면**: 예전 댓글 이미지와 아바타를 보여 줄 수 없다.
 - **알아 둘 것**: 이미지 변환은 [공식 문서](https://supabase.com/docs/guides/storage/serving/image-transformations)상 Pro 이상의 기능인데 Free인 우리에게서 지금은 동작한다(2026-10-28 확인). 그래서 FE는 변환이 실패하면 원본 주소로 다시 받는다.
-- **정본**: [COMMENT](./COMMENT.md), [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 11·13장, 코드 [`supabaseImage.ts`](../src/shared/lib/image/supabaseImage.ts)
+- **정본**: [COMMENT](./COMMENT.md), [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 11·13장, 코드 [`supabaseImage.ts`](../src/shared/image/supabaseImage.ts)
 
 | 말          | 뜻                                                                                                                                                                                                                                              |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,4 +1,5 @@
 import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../../.storybook/ComponentStatus';
 import { showNoticeToast } from './NoticeToast';
 import * as NoticeToastStories from './NoticeToast.stories';
 
@@ -6,26 +7,25 @@ import * as NoticeToastStories from './NoticeToast.stories';
 
 # NoticeToast
 
+<ComponentStatus />
+
 무슨 일이 있었는지를 제목으로, 이유와 할 일을 설명으로 나눠 알리는 토스트예요. `showNoticeToast` 함수로 띄워요. 오류와 경고는 닫을 때까지 남아 있어요.
 
 <Canvas of={NoticeToastStories.Default} />
 
 ## 쓰는 법
 
-토스트가 뜨는 자리(`Toaster`)는 `App.tsx`에 이미 있어요. 함수만 부르면 돼요. 글은 `TEXTS`에서 가져와요.
+토스트가 뜨는 자리(`Toaster`)를 앱에 한 번만 둬요. 두는 법은 [Toaster](?path=/docs/shared-ui-atoms-sonner--docs)에 있어요. 그다음에는 함수만 부르면 돼요.
 
 ```tsx
-import { TEXTS } from '@/shared/config/texts';
-import { showNoticeToast } from '@/shared/lib/toast/NoticeToast';
-
-const { leftPageFailure } = TEXTS.messages.error;
+import { showNoticeToast } from '@baechan/ui/lib/toast/NoticeToast';
 
 showNoticeToast({
   variant: 'error',
   id: 'left-page-failure:post-create',
-  title: leftPageFailure.postCreateTitle,
-  description: leftPageFailure.retryLater,
-  action: { label: TEXTS.buttons.createPostAgain, onClick: reopenForm },
+  title: '글을 등록하지 못했어요',
+  description: '잠시 후 다시 시도해주세요.',
+  action: { label: '다시 등록하기', onClick: reopenForm },
 });
 ```
 
@@ -66,7 +66,6 @@ showNoticeToast({
 
 - **보고 있는 폼의 오류는 [FormAlert](?path=/docs/shared-ui-elements-formalert--docs)로 알려요.** 이 토스트는 그 폼이 이미 화면에 없을 때 써요.
 - **되풀이될 수 있는 실패에는 `id`를 정해 넘겨요.** 같은 `id`로 또 띄우면 쌓이지 않고 앞의 것이 바뀌어요.
-- **mutation의 오류를 이 토스트로 직접 알리면 `meta: { manualErrorHandling: true }`를 함께 적어요.** 빼먹으면 공통 오류 토스트까지 두 번 떠요.
 
 ## 접근성
 

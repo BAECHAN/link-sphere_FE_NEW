@@ -18,7 +18,7 @@ import {
   MAX_COMMENT_CONTENT_BYTES,
   MAX_COMMENT_CONTENT_HANGUL_CHARS,
 } from '@/entities/comment/config/comment.const';
-import { getUtf8ByteLength } from '@/shared/lib/content/textBytes';
+import { TextUtil } from '@/shared/utils/text.util';
 import { TEXTS } from '@/shared/config/texts';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
@@ -224,7 +224,7 @@ describe('useUpdateComment', () => {
     // 훨씬 커진다. 앞에 문자 하나를 둬서 trim()이 빈 문자열로 만들지 않게 한다.
     const content = `x${'\n'.repeat(5999)}`;
 
-    expect(getUtf8ByteLength(content)).toBeLessThanOrEqual(MAX_COMMENT_CONTENT_BYTES);
+    expect(TextUtil.getUtf8ByteLength(content)).toBeLessThanOrEqual(MAX_COMMENT_CONTENT_BYTES);
 
     let requested = false;
 

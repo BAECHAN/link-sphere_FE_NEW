@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { uploadApi } from '@/shared/api/upload.api';
+import { uploadApi } from '@/shared/image/upload.api';
 import { ApiError } from '@/shared/types/common.type';
 
 /** 올리기가 끝나기를 기다리는 waitFor 옵션 - uploadImageAndGetUrl이 검사 결과를 1초 뒤에 처음 확인한다 */

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { uploadApi } from '@/shared/api/upload.api';
-import { resizeImageFile } from '@/shared/lib/image/resizeImage';
+import { uploadApi } from '@/shared/image/upload.api';
+import { resizeImageFile } from '@/shared/image/resizeImage';
 import {
   discardUploadedImages,
   forgetUploadedImages,
@@ -8,7 +8,7 @@ import {
   startImageUpload,
   subscribeImageUploadStates,
   uploadImageAndGetUrl,
-} from '@/shared/lib/upload/uploadImageAndGetUrl';
+} from '@/shared/image/uploadImageAndGetUrl';
 import { TEXTS } from '@/shared/config/texts';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import {
@@ -22,7 +22,7 @@ import {
 import { useAuthStore } from '@/shared/store/auth.store';
 import { AuthEpochUtil } from '@/shared/utils/auth-epoch.util';
 
-vi.mock('@/shared/api/upload.api', () => ({
+vi.mock('@/shared/image/upload.api', () => ({
   uploadApi: {
     createImageUpload: vi.fn(),
     putImage: vi.fn(),
@@ -31,7 +31,7 @@ vi.mock('@/shared/api/upload.api', () => ({
   },
 }));
 
-vi.mock('@/shared/lib/image/resizeImage', () => ({ resizeImageFile: vi.fn() }));
+vi.mock('@/shared/image/resizeImage', () => ({ resizeImageFile: vi.fn() }));
 
 function apiError(overrides: Partial<ApiErrorResponse>, retryAfterSeconds?: number): ApiError {
   const error = new ApiError({

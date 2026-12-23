@@ -5,7 +5,7 @@ import { UserAvatar } from '@/entities/user/ui/UserAvatar';
 import { RelativeTime } from '@baechan/ui/elements/RelativeTime';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { TEXTS } from '@/shared/config/texts';
-import { splitContentImages } from '@/shared/lib/content/imageContent';
+import { TextUtil } from '@/shared/utils/text.util';
 import { DateUtil } from '@/shared/utils/date.util';
 
 interface NotificationItemProps {
@@ -23,7 +23,7 @@ function isNewTabClick(event: MouseEvent): boolean {
  */
 export function NotificationItem({ notification, onOpen }: NotificationItemProps) {
   const { type, author, content, postId, postTitle, commentId, createdAt, isRead } = notification;
-  const { text, imageUrls } = splitContentImages(content);
+  const { text, imageUrls } = TextUtil.splitContentImages(content);
   const buildTitle =
     type === 'REPLY' ? TEXTS.notification.replyTitle : TEXTS.notification.commentTitle;
 

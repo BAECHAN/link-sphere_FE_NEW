@@ -17,7 +17,7 @@ import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { usePendingSubmit } from '@/shared/hooks/usePendingSubmit';
 import { useHasLeftPage } from '@/shared/hooks/useHasLeftPage';
 import { toast } from '@baechan/ui/lib/toast/toast';
-import { showNoticeToast } from '@/shared/lib/toast/NoticeToast';
+import { showNoticeToast } from '@baechan/ui/lib/toast/NoticeToast';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';

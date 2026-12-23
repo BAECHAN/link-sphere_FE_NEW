@@ -1,6 +1,6 @@
 import * as z from 'zod/mini';
 import { TEXTS } from '@/shared/config/texts';
-import { getUtf8ByteLength } from '@/shared/lib/content/textBytes';
+import { TextUtil } from '@/shared/utils/text.util';
 import { MAX_COMMENT_CONTENT_BYTES } from '@/entities/comment/config/comment.const';
 
 // 댓글은 이미지만 있고 본문이 비어도 정상이라 content: min(1) 같은 필수 검증을 상속하지
@@ -10,7 +10,7 @@ export const commentContentFormSchema = z.object({
     .string()
     .check(
       z.refine(
-        (value) => getUtf8ByteLength(value) <= MAX_COMMENT_CONTENT_BYTES,
+        (value) => TextUtil.getUtf8ByteLength(value) <= MAX_COMMENT_CONTENT_BYTES,
         TEXTS.validation.commentContentTooLong
       )
     ),

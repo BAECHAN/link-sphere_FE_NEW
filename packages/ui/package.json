@@ -13,7 +13,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json",
-    "check-pack": "node scripts/check-dist.js && pnpm pack --out node_modules/.tmp/baechan-ui.tgz && publint run node_modules/.tmp/baechan-ui.tgz --strict && attw node_modules/.tmp/baechan-ui.tgz --profile esm-only --exclude-entrypoints styles.css --include-entrypoints atoms/button elements/form/FormInput layouts/AuthLayout lib/toast/toast lib/tailwind/utils lib/types/select-option lib/text/sentence",
+    "check-pack": "node scripts/check-dist.js && pnpm pack --out node_modules/.tmp/baechan-ui.tgz && publint run node_modules/.tmp/baechan-ui.tgz --strict && attw node_modules/.tmp/baechan-ui.tgz --profile esm-only --exclude-entrypoints styles.css --include-entrypoints atoms/button elements/form/FormInput layouts/AuthLayout lib/toast/NoticeToast lib/toast/toast lib/tailwind/utils lib/types/select-option lib/text/sentence",
     "type-check": "tsc --noEmit",
     "tokens:build": "node scripts/build-tokens.js"
   },
@@ -46,6 +46,11 @@
       "@baechan/source": "./src/layouts/*.tsx",
       "types": "./dist/layouts/*.d.ts",
       "default": "./dist/layouts/*.js"
+    },
+    "./lib/toast/NoticeToast": {
+      "@baechan/source": "./src/lib/toast/NoticeToast.tsx",
+      "types": "./dist/lib/toast/NoticeToast.d.ts",
+      "default": "./dist/lib/toast/NoticeToast.js"
     },
     "./lib/*": {
       "@baechan/source": "./src/lib/*.ts",
@@ -98,6 +103,10 @@
       "./layouts/*": {
         "types": "./dist/layouts/*.d.ts",
         "default": "./dist/layouts/*.js"
+      },
+      "./lib/toast/NoticeToast": {
+        "types": "./dist/lib/toast/NoticeToast.d.ts",
+        "default": "./dist/lib/toast/NoticeToast.js"
       },
       "./lib/toast/toast": {
         "types": "./dist/lib/toast/toast.d.ts",

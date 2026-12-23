@@ -237,9 +237,8 @@ const VIEWPORT_WIDTH_MESSAGE =
 // 절대 경로 문자열과 상대 경로 접미사(끝이 /react-query/config/queryClient) 둘 다 검사한다.
 const QUERY_CLIENT_SINGLETON_PATH = '@/shared/lib/react-query/config/queryClient';
 
-// sonner의 toast·UNSAFE_classNames를 직접 다뤄도 되는 폴더. 토스트 래퍼(toast.ts)는 공용 UI 패키지로 옮겼고
-// (2026-11-20 분리 리허설), 앱 문구를 쓰는 토스트 함수(NoticeToast)와 그 테스트는 앱에 남았다
-const TOAST_MODULE_DIRS = ['/packages/ui/src/lib/toast/', '/src/shared/lib/toast/'];
+// sonner의 toast·UNSAFE_classNames를 직접 다뤄도 되는 폴더. 토스트 래퍼(toast.ts)와 안내 토스트(NoticeToast)가 있다
+const TOAST_MODULE_DIR = '/packages/ui/src/lib/toast/';
 
 // import 해석기가 exports에서 고를 조건. 공용 UI 패키지(@baechan/ui)를 포장본이 아니라 원본으로 푼다
 // (docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5 "원본과 포장본"). 빠지면 포장본이 없을 때 해석에 실패하는데, import/no-cycle은
@@ -884,8 +883,7 @@ export default [
 
                   const filename = context.getFilename().replace(/\\/g, '/');
 
-                  // 토스트 래퍼(패키지)와 앱에 남은 토스트 함수(NoticeToast)·테스트
-                  if (TOAST_MODULE_DIRS.some((dir) => filename.includes(dir))) return;
+                  if (filename.includes(TOAST_MODULE_DIR)) return;
 
                   const hasToastSpecifier = node.specifiers.some(
                     (specifier) =>
@@ -904,11 +902,11 @@ export default [
               type: 'problem',
               docs: {
                 description:
-                  '토스트 래퍼의 UNSAFE_classNames는 토스트 폴더(packages/ui/src/lib/toast/, src/shared/lib/toast/) 안에서만 쓴다. 버튼 배치는 래퍼가 정한다(docs/FE-ARCHITECTURE.md §14 "버튼 배치")',
+                  '토스트 래퍼의 UNSAFE_classNames는 토스트 폴더(packages/ui/src/lib/toast/) 안에서만 쓴다. 버튼 배치는 래퍼가 정한다(docs/FE-ARCHITECTURE.md §14 "버튼 배치")',
               },
               messages: {
                 unsafeClassNames:
-                  'UNSAFE_classNames는 토스트 폴더(packages/ui/src/lib/toast/, src/shared/lib/toast/) 안에서만 쓸 수 있습니다. 토스트의 버튼 자리·닫기 X는 래퍼가 정합니다. 새 모양이 필요하면 그 폴더에 토스트 함수를 만들고 스토리(sonner.stories.tsx, 앱 전용이면 NoticeToast.stories.tsx)에 견본을 더해주세요.',
+                  'UNSAFE_classNames는 토스트 폴더(packages/ui/src/lib/toast/) 안에서만 쓸 수 있습니다. 토스트의 버튼 자리·닫기 X는 래퍼가 정합니다. 새 모양이 필요하면 그 폴더에 토스트 함수를 만들고 스토리(sonner.stories.tsx나 NoticeToast.stories.tsx)에 견본을 더해주세요.',
               },
             },
             create(context) {
@@ -922,7 +920,7 @@ export default [
 
                   const filename = context.getFilename().replace(/\\/g, '/');
 
-                  if (TOAST_MODULE_DIRS.some((dir) => filename.includes(dir))) {
+                  if (filename.includes(TOAST_MODULE_DIR)) {
                     return;
                   }
 

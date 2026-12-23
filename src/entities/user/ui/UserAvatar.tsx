@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@baechan/ui/atoms/avatar';
 import { Button } from '@baechan/ui/atoms/button';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
-import { getTransformedImageUrl } from '@/shared/lib/image/supabaseImage';
+import { getTransformedImageUrl } from '@/shared/image/supabaseImage';
 import { useImageViewer } from '@/shared/ui/elements/dialog/image-viewer/imageViewer.store';
 import { TEXTS } from '@/shared/config/texts';
 

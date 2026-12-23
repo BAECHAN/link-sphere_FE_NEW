@@ -8,7 +8,7 @@ type ImageUploadStatus = components['schemas']['ImageUploadStatusResponse'];
 /**
  * 이미지를 비공개 저장소(격리 S3)에 올리고 검사 결과를 확인하는 범용 API.
  * 백엔드는 용도(아바타/댓글 이미지 등)를 구분하지 않고, 리사이즈·결과를 기다리는 방식은 이 API를 감싸는
- * `shared/lib/upload/uploadImageAndGetUrl`이 처리한다. 직접 호출하지 말고 그쪽을 거친다.
+ * `shared/image/uploadImageAndGetUrl`이 처리한다. 직접 호출하지 말고 그쪽을 거친다.
  */
 export const uploadApi = {
   /** 파일을 올릴 주소(10분 유효)를 받는다. 형식과 크기가 서명에 묶여 이 파일만 올릴 수 있다 */

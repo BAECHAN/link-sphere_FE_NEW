@@ -3,7 +3,7 @@ import {
   getImageUploadState,
   subscribeImageUploadStates,
   type ImageUploadState,
-} from '@/shared/lib/upload/uploadImageAndGetUrl';
+} from '@/shared/image/uploadImageAndGetUrl';
 
 /**
  * 파일마다 올리는 중인지·거절됐는지를 files와 같은 순서로 돌려준다.

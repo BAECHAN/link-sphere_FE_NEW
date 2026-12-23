@@ -1,7 +1,7 @@
 import { specClient } from '@/shared/api/spec-client';
 import { IDEMPOTENCY_KEY_HEADER } from '@/shared/config/api';
 import { Comment, MyCommentListResponse } from '@/entities/comment/model/comment.schema';
-import { uploadImageAndGetUrl } from '@/shared/lib/upload/uploadImageAndGetUrl';
+import { uploadImageAndGetUrl } from '@/shared/image/uploadImageAndGetUrl';
 import { ImageUploadError, PaginationRequest } from '@/shared/types/common.type';
 
 // 올리기와 검사 결과를 기다리기는 모두 함께 진행한다 - 나눠서 하면 기다림이 쌓인다. 메모리를 많이 쓰는 줄이기만

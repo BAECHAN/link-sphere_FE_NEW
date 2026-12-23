@@ -5,14 +5,14 @@ import { expect, within } from 'storybook/test';
 import { Button } from '@baechan/ui/atoms/button';
 import { Toaster } from '@baechan/ui/atoms/sonner';
 import { toast } from '@baechan/ui/lib/toast/toast';
-import { TEXTS } from '@/shared/config/texts';
-import { showNoticeToast } from '@/shared/lib/toast/NoticeToast';
+import { showNoticeToast } from '@baechan/ui/lib/toast/NoticeToast';
 
 const meta = {
-  title: 'Shared/Lib/Toast/NoticeToast',
+  title: 'Shared/UI/Lib/Toast/NoticeToast',
   component: Toaster,
+  tags: ['experimental'],
   parameters: {
-    // 스토리마다 iframe으로 그려 토스트 저장소를 나눈다 - 이유와 높이는 공용 UI 패키지의 sonner.stories.tsx와 같다
+    // 스토리마다 iframe으로 그려 토스트 저장소를 나눈다 - 이유와 높이는 sonner.stories.tsx와 같다
     docs: { story: { inline: false, height: '480px' } },
   },
 } satisfies Meta<typeof Toaster>;
@@ -212,51 +212,49 @@ export const DescriptionLineBreak: Story = {
   },
 };
 
-const { leftPageFailure, postSubmit } = TEXTS.messages.error;
-
-// 안내 토스트를 쓰는 실제 문구 - 저장 요청 중 떠난 뒤 실패했을 때(useSignUp·useCreatePost·useUpdatePost).
+// 폼에서 저장 요청을 보내고 떠난 뒤 실패했을 때의 문구 견본. 패키지는 앱 문구를 가져올 수 없어 직접 적는다.
 // 버튼은 그 폼으로 돌아가 입력을 되살린다. 글이 삭제돼 다시 수정할 수 없으면 버튼이 없다
 const LEFT_PAGE_FAILURES = [
   {
     label: '가입 - 닉네임 중복',
-    title: leftPageFailure.signUpTitle,
-    description: leftPageFailure.signUpDuplicateNickname,
-    actionLabel: TEXTS.buttons.signUpAgain,
+    title: '가입하지 못했어요',
+    description: '닉네임이 이미 쓰이고 있어요. 다른 닉네임으로 다시 가입해주세요.',
+    actionLabel: '다시 가입하기',
   },
   {
     label: '가입 - 이메일 중복',
-    title: leftPageFailure.signUpTitle,
-    description: TEXTS.auth.signup.emailDuplicate,
-    actionLabel: TEXTS.buttons.login,
+    title: '가입하지 못했어요',
+    description: '이미 가입된 이메일이에요. 탈퇴를 신청했다면 로그인해서 취소할 수 있어요.',
+    actionLabel: '로그인',
   },
   {
     label: '가입 - 그 밖',
-    title: leftPageFailure.signUpTitle,
-    description: leftPageFailure.retryLater,
-    actionLabel: TEXTS.buttons.signUpAgain,
+    title: '가입하지 못했어요',
+    description: '잠시 후 다시 시도해주세요.',
+    actionLabel: '다시 가입하기',
   },
   {
     label: '등록 - 폴더 없음',
-    title: leftPageFailure.postCreateTitle,
-    description: postSubmit.folderNotFound,
-    actionLabel: TEXTS.buttons.createPostAgain,
+    title: '포스트를 등록하지 못했어요',
+    description: '선택한 폴더를 찾을 수 없어요. 폴더를 다시 골라주세요.',
+    actionLabel: '다시 등록하기',
   },
   {
     label: '등록 - 일시적 실패',
-    title: leftPageFailure.postCreateTitle,
-    description: leftPageFailure.retryLater,
-    actionLabel: TEXTS.buttons.createPostAgain,
+    title: '포스트를 등록하지 못했어요',
+    description: '잠시 후 다시 시도해주세요.',
+    actionLabel: '다시 등록하기',
   },
   {
     label: '수정 - 주소 오류',
-    title: leftPageFailure.postUpdateTitle,
-    description: postSubmit.urlUnresolvable,
-    actionLabel: TEXTS.buttons.updatePostAgain,
+    title: '포스트를 수정하지 못했어요',
+    description: '이 주소를 찾을 수 없어요. 도메인에 오타가 없는지 확인해주세요.',
+    actionLabel: '다시 수정하기',
   },
   {
     label: '수정 - 글 삭제됨',
-    title: leftPageFailure.postUpdateTitle,
-    description: postSubmit.postDeleted,
+    title: '포스트를 수정하지 못했어요',
+    description: '이 포스트는 삭제돼서 수정할 수 없어요.',
     actionLabel: null,
   },
 ];

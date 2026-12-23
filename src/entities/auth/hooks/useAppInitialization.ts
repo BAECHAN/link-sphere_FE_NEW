@@ -6,7 +6,7 @@ import { TEXTS } from '@/shared/config/texts';
 import { handleAuthRestoreSuccess } from '@/entities/auth/api/auth.keys';
 import { LocalStorageUtil } from '@/shared/utils/storage.util';
 import { STORAGE_KEYS } from '@/shared/config/storage-keys';
-import { getTransformedImageUrl } from '@/shared/lib/image/supabaseImage';
+import { getTransformedImageUrl } from '@/shared/image/supabaseImage';
 import { AuthUtil } from '@/shared/utils/auth.util';
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resizeImageFile } from '@/shared/lib/image/resizeImage';
+import { resizeImageFile } from '@/shared/image/resizeImage';
 import { TEXTS } from '@/shared/config/texts';
 
 /** File.size는 읽기 전용이라 실제 큰 버퍼를 만들지 않고 원하는 크기로 흉내낸다 */

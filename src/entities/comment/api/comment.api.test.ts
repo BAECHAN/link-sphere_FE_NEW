@@ -4,10 +4,10 @@ import { server } from '@/mocks/server';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { commentApi } from '@/entities/comment/api/comment.api';
 import { IDEMPOTENCY_KEY_HEADER } from '@/shared/config/api';
-import { uploadImageAndGetUrl } from '@/shared/lib/upload/uploadImageAndGetUrl';
+import { uploadImageAndGetUrl } from '@/shared/image/uploadImageAndGetUrl';
 import { ImageUploadError } from '@/shared/types/common.type';
 
-vi.mock('@/shared/lib/upload/uploadImageAndGetUrl', () => ({
+vi.mock('@/shared/image/uploadImageAndGetUrl', () => ({
   uploadImageAndGetUrl: vi.fn(),
 }));
 

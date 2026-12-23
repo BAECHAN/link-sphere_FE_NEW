@@ -12,16 +12,15 @@ import {
   MAX_COMMENT_PAYLOAD_BYTES,
 } from '@/entities/comment/config/comment.const';
 import { MAX_COMMENT_IMAGES } from '@/entities/comment/config/comment.contract';
-import { useImageAttachments } from '@/shared/hooks/useImageAttachments';
+import { useImageAttachments } from '@/shared/image/useImageAttachments';
 import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { useHasLeftPage } from '@/shared/hooks/useHasLeftPage';
-import { startImageUpload } from '@/shared/lib/upload/uploadImageAndGetUrl';
-import { splitContentImages } from '@/shared/lib/content/imageContent';
-import { getUtf8ByteLength } from '@/shared/lib/content/textBytes';
+import { startImageUpload } from '@/shared/image/uploadImageAndGetUrl';
+import { TextUtil } from '@/shared/utils/text.util';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { TEXTS } from '@/shared/config/texts';
 import { toast } from '@baechan/ui/lib/toast/toast';
-import { showNoticeToast } from '@/shared/lib/toast/NoticeToast';
+import { showNoticeToast } from '@baechan/ui/lib/toast/NoticeToast';
 import { ErrorUtil } from '@/shared/utils/error.util';
 
 type FormValues = { content: string };
@@ -62,7 +61,7 @@ export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommen
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   // 편집 세션은 컴포넌트 마운트~언마운트 동안만 유지되므로, 시작 시점 스냅샷은 한 번만 계산한다.
-  const [initialSnapshot] = useState(() => splitContentImages(comment.content));
+  const [initialSnapshot] = useState(() => TextUtil.splitContentImages(comment.content));
   const [existingImageUrls, setExistingImageUrls] = useState(initialSnapshot.imageUrls);
 
   const form = useForm<FormValues>({
@@ -245,7 +244,7 @@ export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommen
     }
   };
 
-  const isOverLimit = getUtf8ByteLength(contentValue) > MAX_COMMENT_CONTENT_BYTES;
+  const isOverLimit = TextUtil.getUtf8ByteLength(contentValue) > MAX_COMMENT_CONTENT_BYTES;
   // 입력칸 아래 글자 수 - useCreateComment.ts와 같다. 본문에서 이미지 줄을 뗀 텍스트만 센다(상한 규칙도 같다)
   const contentLength = CommentUtil.countHangulEquivalentChars(contentValue);
   const contentErrorId = useId();

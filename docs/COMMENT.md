@@ -10,7 +10,7 @@
 > 원글의 그 댓글로 이동하는 방식, 복사한 글 링크를 입력칸이 제안하는 조건, "새 댓글 N개 보기" 버튼이 뜨는 조건을 이해하고, 상한·장수·캐시 무효화 범위·실패
 > 문구를 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-23
+> **마지막 검토**: 2026-12-24 (이미지·글자 함수의 파일 경로만. 그 전은 2026-12-23)
 
 게시글 상세(`/post/:id`) 하단의 댓글 섹션과, 내가 쓴 댓글을 모아보는 "내 댓글"
 화면(`/my/comments`)을 다룬다. 게시글 자체(목록·상세·작성)는
@@ -90,11 +90,11 @@ React Hook Form + zod resolver의 기본 동작은 안다고 가정한다.
   (`useSuspenseInfiniteQuery`), 작성·답글·좋아요 낙관적 업데이트
 - **React Hook Form + Zod** — 작성·수정 폼이 공유하는 바이트 상한 스키마
   (`commentContentFormSchema`)
-- **`useImageAttachments`**(`src/shared/hooks/useImageAttachments.ts`) — 붙여넣기·파일
+- **`useImageAttachments`**(`src/shared/image/useImageAttachments.ts`) — 붙여넣기·파일
   선택·드래그앤드롭 첨부, 장수·용량 검증
 - **스토리지 직접 업로드** — `uploadImageAndGetUrl`(리사이즈 → 주소 발급 → 격리 버킷에 PUT → 검사 결과 확인), 미리 시작하는
   `startImageUpload`, 지우는 `discardUploadedImages`
-- **`useImageUploadStates`**(`src/shared/lib/upload/useImageUploadStates.ts`) — 첨부마다 올리는 중·거절인지 구독
+- **`useImageUploadStates`**(`src/shared/image/useImageUploadStates.ts`) — 첨부마다 올리는 중·거절인지 구독
 - **`IntersectionObserver`** — 내 댓글 다음 페이지 선반입
 - **`ResizeObserver`** — 모바일 댓글 바 높이만큼 토스트 위치를 올림
 - **Zustand**(`useCopiedPostLinkStore`) — 공유 버튼으로 복사한 글 링크를 탭 메모리에 기억(§5 "복사한 글 링크 넣기")
@@ -134,7 +134,7 @@ Playwright e2e(`page.route()` 모킹) — §9 참고.
 | `PUT`    | `/comment/{commentId}/like`  | 좋아요(멱등, `entities/interaction`이 소유)                                                |
 | `DELETE` | `/comment/{commentId}/like`  | 좋아요 취소(멱등). 옛 `POST` 토글은 2026-10-14 제거(BE #92)                                |
 | `GET`    | `/comment/my?cursor&size`    | 내 댓글(`postId`·`postTitle` 포함). 첫 쪽은 `cursor` 없이, 다음 쪽은 응답의 `nextCursor`로 |
-| `DELETE` | `/upload/image/{uploadId}`   | 올렸다가 뺀 이미지 지우기. 올리는 두 요청과 함께 `src/shared/api/upload.api.ts`에 있다     |
+| `DELETE` | `/upload/image/{uploadId}`   | 올렸다가 뺀 이미지 지우기. 올리는 두 요청과 함께 `src/shared/image/upload.api.ts`에 있다   |
 
 응답 타입은 BE OpenAPI 생성 타입의 alias다(`src/entities/comment/model/comment.dto.ts`).
 `Comment`는 `linkMetadata`의 nullable과 `replies` 재귀를 직접 override한다 — 이유는 그
@@ -251,17 +251,17 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
 - 업로드는 **고르는 순간** 시작한다(아래 "고르는 순간 올린다"). 등록할 때 `uploadCommentImages`
   (`src/entities/comment/api/comment.api.ts`)가 모든 첨부의 주소를 **함께** 모은다 — 이미 통과한 것은 기억한 주소를 쓰고, 올리는 중인
   것은 남은 만큼만 기다린다. 결과 배열은 입력 순서를 유지한다.
-- 장마다 `uploadImageAndGetUrl`(`src/shared/lib/upload/uploadImageAndGetUrl.ts`)이 1600px WebP로 줄여 올리고, 서버가 파일
+- 장마다 `uploadImageAndGetUrl`(`src/shared/image/uploadImageAndGetUrl.ts`)이 1600px WebP로 줄여 올리고, 서버가 파일
   **내용**을 보고 새로 그린 이미지의 주소를 돌려준다(아래 "올린 파일은 검사를 거쳐 공개된다"). 원본은 저장하지 않는다.
   줄이기만 동시에 2장까지 한다 — `createImageBitmap`이 디코드된 픽셀 수만큼 메모리를 쓴다. 예외로 GIF는 댓글 업로드 기본값(`skipGifResize = true`)에서
-  리사이즈 없이 원본을 올린다(`src/shared/lib/image/resizeImage.ts`의 `shouldSkipResize`) — 그래서 상한이 10MB로 따로 있다.
+  리사이즈 없이 원본을 올린다(`src/shared/image/resizeImage.ts`의 `shouldSkipResize`) — 그래서 상한이 10MB로 따로 있다.
 - BE가 `content` 끝에 URL을 이어붙여 저장한다 — 본문이 있으면 빈 줄 하나 뒤에, 이미지
   URL은 한 줄에 하나씩(BE [`CommentService.kt`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/src/main/kotlin/com/example/linksphere/domain/comment/CommentService.kt)
   `buildFinalContent`). FE는 낙관적 항목을 같은 규칙으로
   조립하고(comment.queries.ts의 `buildOptimisticComment`), 수정 폼은 역함수
-  `splitContentImages`(`src/shared/lib/content/imageContent.ts:17-41`)로 텍스트와 이미지
+  `splitContentImages`(`src/shared/utils/text.util.ts`의 `TextUtil`)로 텍스트와 이미지
   줄을 다시 나눈다. 닫힌 코드 블록 안의 주소는 화면에 글자로만 보이므로 이미지 줄로 치지 않고
-  본문으로 둔다(`src/shared/lib/content/codeBlock.ts`, `MarkdownContent`도 같은 규칙으로 그린다).
+  본문으로 둔다(`src/shared/utils/text.util.ts`의 `isClosedCodeBlock`, `MarkdownContent`도 같은 규칙으로 그린다).
   테이블을 분리하지 않은 이유는 `docs/DECISIONS.md` 2026-08-10 항목.
 - 렌더링은 `MarkdownContent`가 이미지 확장자 URL과 `blob:` URL을 이미지로 그린다.
   스토리지 이미지는 Supabase 변환 주소(`/render/image/`, 800px 정사각)로 받는다. 이 변환이
@@ -271,7 +271,7 @@ zod가 막는다 — 이유는 `.claude/CLAUDE.md` Critical Rules의 "폼 검증
   지금은 동작해도(2026-10-28 직접 확인) 언제 막힐지 모른다. 아바타(`UserAvatar`)도 같은 순서로
   받고, 원본까지 실패하면 닉네임 첫 글자를 보여 준다.
 - 검사를 거친 새 이미지(`/uploads/<id>.webp`)는 댓글이 `_800`, 아바타가 `_160` 사본을 받고 실패하면 원본을 받는다
-  (`src/shared/lib/image/supabaseImage.ts`). 위 Supabase 설명은 그 전에 올린 이미지에만 해당한다.
+  (`src/shared/image/supabaseImage.ts`). 위 Supabase 설명은 그 전에 올린 이미지에만 해당한다.
 
 ### 고르는 순간 올린다(2026-12-16)
 
@@ -446,10 +446,10 @@ sequenceDiagram
 
 `useUpdateComment`(`src/features/comment/update/hooks/useUpdateComment.ts`):
 
-- 편집 시작 시점에 `splitContentImages`로 한 번만 스냅샷을 뜬다(65-66줄). 기존 이미지는
+- 편집 시작 시점에 `splitContentImages`로 한 번만 스냅샷을 뜬다(64-65줄). 기존 이미지는
   URL 썸네일로, 새로 붙인 것은 `File`로 따로 관리한다.
-- 기존 이미지 장수를 `reservedCount`로 넘겨 합계 5장을 지킨다(107줄).
-- 전송 상한 계산에 기존 URL을 실제 길이로 포함한다(47-49줄).
+- 기존 이미지 장수를 `reservedCount`로 넘겨 합계 5장을 지킨다(106줄).
+- 전송 상한 계산에 기존 URL을 실제 길이로 포함한다(46-48줄).
 - PATCH 바디의 `images`는 `[...남은 기존 URL, ...새 업로드 URL]`이다(comment.api.ts 82-83줄).
 - 성공 시 응답을 통째로 넣지 않고 `content`·`linkMetadata`만 병합한다
   (comment.queries.ts의 `patchCommentRecursively`를 `useUpdateCommentMutation`의 `onSuccess`가 부른다). PATCH 응답은
@@ -1206,8 +1206,8 @@ flowchart LR
 | 검사 기다림 상한                | 60초                 | `uploadImageAndGetUrl.ts`의 `CHECK_TIMEOUT_MS`                                                                                               |
 | 올린 이미지 기억                | 12시간               | `uploadImageAndGetUrl.ts`의 `REUSE_HOURS`                                                                                                    |
 | 리사이즈 최대 변 길이           | 1600px               | `uploadImageAndGetUrl`의 `maxDimension` 기본값                                                                                               |
-| 원본 파일 상한                  | 30MB                 | `src/shared/lib/image/resizeImage.ts:11`                                                                                                     |
-| GIF(리사이즈 안 함) 상한        | 10MB(BE와 같게)      | `src/shared/lib/image/resizeImage.ts`의 `MAX_UNRESIZABLE_FILE_SIZE_MB`                                                                       |
+| 원본 파일 상한                  | 30MB                 | `src/shared/image/resizeImage.ts:11`                                                                                                         |
+| GIF(리사이즈 안 함) 상한        | 10MB(BE와 같게)      | `src/shared/image/resizeImage.ts`의 `MAX_UNRESIZABLE_FILE_SIZE_MB`                                                                           |
 | 해시 이동 강조 시간             | 1600ms               | `src/widgets/comment/comment-list/ui/CommentList.tsx`의 `scrollToHashedComment` 안 `setTimeout`                                              |
 | 해시 이동 강조 페이드           | 200ms / 600ms        | 나타남·사라짐. 같은 effect의 `duration-d4`·`duration-d12` 클래스. 안쪽 정리 타이머도 `DURATION_MS.d12`를 읽는다                              |
 | 빈 제출 강조 시간               | 1300ms               | `src/features/comment/create/ui/CommentForm.tsx`·`src/features/comment/update/ui/CommentEditForm.tsx`의 `highlightEmptyForm` 안 `setTimeout` |
@@ -1269,7 +1269,7 @@ flowchart LR
 | 실패 원인 판정                  | `comment.util.ts`의 `isOutcomeUnknown`·`resolveSubmitError`, `error.util.ts`의 `ErrorUtil`                                                                                                                |
 | 한글 기준 글자 수·카운터        | `comment.util.ts`의 `countHangulEquivalentChars`, `packages/ui/src/elements/CharacterCount.tsx`의 `CharacterCount`                                                                                        |
 | 고르는 순간 올리기·지우기       | `uploadImageAndGetUrl.ts`의 `startImageUpload`·`discardUploadedImages`, 부르는 곳은 두 폼 훅의 `onFilesAdded`와 `useImageAttachments.ts`의 `clearImage`·`discardAllImages`                                |
-| 업로드 단계 실패 분류           | `src/shared/lib/upload/uploadImageAndGetUrl.ts`의 `toImageUploadError`, 문구는 `ErrorUtil.resolveImageUploadMessage`                                                                                      |
+| 업로드 단계 실패 분류           | `src/shared/image/uploadImageAndGetUrl.ts`의 `toImageUploadError`, 문구는 `ErrorUtil.resolveImageUploadMessage`                                                                                           |
 | WAF 403 분류·문구               | `src/shared/api/client.ts:104-113`, `src/shared/lib/react-query/config/error-toast.ts`의 `resolveErrorToast`(`EDGE_BLOCKED` 분기)                                                                         |
 | 내 댓글 목록·카드               | `src/widgets/comment/my-comment-list/ui/MyCommentList.tsx`의 `MyCommentList`, `src/widgets/comment/my-comment-list/ui/MyCommentCard.tsx`의 `MyCommentCard`                                                |
 | 떠날 때 실패 정리               | `comment.keys.ts`의 `commentRemoveQueries`, `src/entities/comment/hooks/useRemoveErrored*OnLeave.ts`                                                                                                      |
@@ -1306,7 +1306,7 @@ flowchart LR
 
 ```bash
 npx vitest run src/entities/comment src/features/comment \
-  src/shared/api/client.test.ts src/shared/hooks/useImageAttachments.test.ts
+  src/shared/api/client.test.ts src/shared/image/useImageAttachments.test.ts
 ```
 
 댓글 전용분은 다음과 같다(개수는 2026-10-02 실행 기준. 2026-10-27에 `it(` 선언을 다시 세어 보니 `comment.queries.test.ts` 10개, `useCreateComment.test.tsx` 10개, `useUpdateComment.test.tsx` 7개로 늘었다 — 이 날은 테스트를 다시 돌리지 않았다).
@@ -1325,7 +1325,7 @@ npx vitest run src/entities/comment src/features/comment \
 실패 안내(§5 "실패 안내")는 2026-10-06에 따로 확인했다.
 
 - 단위 테스트: 분류 표는 `src/entities/comment/utils/comment.util.test.ts`, 스토리지 응답 판정은
-  `src/shared/api/upload.api.test.ts`, 안내가 버튼 위에 그려지고 입력을 고치면 사라지는 것은
+  `src/shared/image/upload.api.test.ts`, 안내가 버튼 위에 그려지고 입력을 고치면 사라지는 것은
   `src/features/comment/update/ui/CommentEditForm.test.tsx`가 본다. 첨부 이미지가 복원돼도 안내가 남는지,
   폼이 닫힌 뒤(다른 화면을 불러오는 동안 포함) 실패하면 토스트로 대신 알리는지는 `useCreateComment.test.tsx`·
   `useUpdateComment.test.tsx`가 본다. 실패 뒤 첨부가 검증에 걸리면 안내가 남고 실제로 들어가면 지워지는지(2026-11-03)도
@@ -1666,7 +1666,7 @@ e2e(이번에 다시 돌리지 않았다, 파일 기준):
   주소가 본문 끝의 이미지가 됐다. 썸네일을 지우고 저장하면 BE `extractManagedImageUrls`의 수정
   전후 비교로 우리 버킷 파일까지 지워질 수 있었다(코드로만 확인, 실행하지 않음)(#574).
 
-판정 규칙을 `src/shared/lib/content/codeBlock.ts`로 모았다. 닫히지 않은 코드 블록은 화면에 이미지로
+판정 규칙을 한 파일로 모았다(지금은 `src/shared/utils/text.util.ts`). 닫히지 않은 코드 블록은 화면에 이미지로
 그려지므로 계속 이미지로 친다. 고칠 때 운영 댓글 145개 중 닫힌 코드 블록 안에 이미지 주소가 있는
 댓글은 0개였다(2026-11-06 읽기 전용 계정으로 개수만 조회, 코드 블록 안에 백틱이 더 있으면 놓치는
 근사치).

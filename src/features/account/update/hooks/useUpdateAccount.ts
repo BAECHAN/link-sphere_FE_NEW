@@ -10,10 +10,10 @@ import { useUpdateAccountMutation } from '@/entities/account/api/account.queries
 import { accountApi } from '@/entities/account/api/account.api';
 import { useAccount } from '@/entities/account/hooks/useAccount';
 import { useDebounce } from '@/shared/hooks/useDebounce';
-import { getImageFileSizeError } from '@/shared/lib/image/resizeImage';
-import { isAllowedImageType } from '@/shared/lib/image/imageFormat';
-import { discardUploadedImages } from '@/shared/lib/upload/uploadImageAndGetUrl';
-import { useImageUploadStates } from '@/shared/lib/upload/useImageUploadStates';
+import { getImageFileSizeError } from '@/shared/image/resizeImage';
+import { isAllowedImageType } from '@/shared/image/imageFormat';
+import { discardUploadedImages } from '@/shared/image/uploadImageAndGetUrl';
+import { useImageUploadStates } from '@/shared/image/useImageUploadStates';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { ImageUploadError } from '@/shared/types/common.type';
 import { ErrorUtil } from '@/shared/utils/error.util';
