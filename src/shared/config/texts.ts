@@ -377,7 +377,7 @@ export const TEXTS = {
         description: '작성자가 지웠거나 나만 보기로 바꿨을 수 있어요.',
       },
       // 유입 경로별로 실제 목적지가 달라 라벨을 그때그때 고른다 (usePostDetail.ts의 resolveBackLabel 참고).
-      // backToList: 피드·검색 유입, 외부(공유링크·FCM·새로고침) 유입 — 실제로 /post로 감,
+      // backToList: 피드·검색 유입, 앱 안 이력 없이 연 경우(공유링크 등) — 실제로 /post로 감,
       //   이름 있는 화면(포스트 목록)이라 약속할 수 있다.
       // 그 외(북마크 - 폴더마다 화면이 달라 하나로 이름 붙일 수 없음, 상세 자기 링크 등
       //   출처 불명)는 목적지를 약속하지 않는 공용 문구 buttons.back을 쓴다.
@@ -779,7 +779,7 @@ export const TEXTS = {
 
       // 댓글 관련
       // 댓글·답글 등록과 댓글 수정 실패 원인 안내(CommentUtil.resolveSubmitError) - 폼의 버튼 위
-      // FormAlert에 남는다(docs/COMMENT.md "이미지 업로드 실패 안내")
+      // FormAlert에 남는다(docs/COMMENT.md "실패 안내 — 원인과 할 일을 버튼 위에")
       commentSubmit: {
         outcomeUnknown:
           '응답이 늦어 등록됐는지 확인하지 못했어요. 목록을 새로 불러왔으니 먼저 확인해주세요.',

@@ -172,7 +172,7 @@ rem 옆의 px는 브라우저 기본 글자 크기(16px)일 때의 값이다.
 | ----------------------- | ------------------ | ------------------ | --------- | ------------------------------------------------------ |
 | `text-screen-title`     | `1.25rem` (20px)   | `1.6875rem` (27px) | `600`     | 페이지 최상위 제목 (h1)                                |
 | `text-section-title`    | `1.125rem` (18px)  | `1.5rem` (24px)    | `600`     | 섹션 제목 (h2), Dialog 제목                            |
-| `text-subsection-title` | `0.875rem` (14px)  | `1.1875rem` (19px) | `600`     | 소제목, 보통 text-muted-foreground와 함께              |
+| `text-subsection-title` | `0.875rem` (14px)  | `1.1875rem` (19px) | `600`     | 소제목, 보통 text-fg-neutral-muted와 함께              |
 | `text-micro`            | `0.6875rem` (11px) | `0.9375rem` (15px) | 묶지 않음 | 배지·단축키·카운트 같은 최소 라벨 (두께는 토큰에 없음) |
 | `text-card-title`       | `0.875rem` (14px)  | `1.1875rem` (19px) | `700`     | 포스트 카드 제목 (md:text-t6과 조합해 반응형)          |
 | `text-detail-title`     | `1.5rem` (24px)    | `2rem` (32px)      | `700`     | 상세 페이지 게시글 제목 (md:text-t11과 조합해 반응형)  |

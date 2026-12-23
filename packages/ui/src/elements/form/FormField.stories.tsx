@@ -20,7 +20,7 @@ import {
 } from '@baechan/ui/atoms/select';
 import { Textarea } from '@baechan/ui/atoms/textarea';
 
-// 폼 부품이 따로 없는 입력 요소(Textarea)를 폼에 잇는 예시. 한 줄 입력칸은 이 틀을 이미 품은 FormInput이 있어 쓰지 않는다.
+// 입력 요소를 이 틀에 직접 넣어 폼에 잇는 예시. 실제 화면의 입력칸은 이 틀을 이미 품은 FormInput·FormTextarea를 쓴다.
 // id·aria-*는 안에 넣는 요소에 직접 준다
 function MemoTextarea({ describedBy, required }: { describedBy?: string; required?: boolean }) {
   const { register } = useFormContext<{ memo: string }>();

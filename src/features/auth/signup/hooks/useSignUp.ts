@@ -163,7 +163,7 @@ export function useSignUp() {
 
   const onSubmit = async (data: CreateAccount) => {
     // reject는 여기서 받아 안내로 바꾸고 다시 던지지 않는다. 던지면 handleSubmit 밖으로 처리되지 않은
-    // rejection이 샌다(react-hook-form 7.71.0은 onValid의 에러를 다시 던진다 - dist/index.esm.mjs:2194-2216,
+    // rejection이 샌다(react-hook-form 7.92.0은 onValid의 에러를 다시 던진다 - dist/index.esm.mjs의 handleSubmit,
     // useCreatePost.ts와 같은 처리)
     try {
       await createMember(data);

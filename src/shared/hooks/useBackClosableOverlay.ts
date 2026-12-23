@@ -105,8 +105,8 @@ export function useBackClosableOverlay(key: BackClosableOverlayKey) {
  * useBackClosableOverlay의 열기만 쓰는 쪽. 열림을 구독하지 않아, 오버레이를 그리는 쪽이 먼저 다시 그려지는
  * 렌더에 끼지 않는다. 여는 버튼이 여럿이고(피드 카드마다 북마크 버튼) 오버레이는 한 곳(호스트)이 그릴 때 쓴다 -
  * 버튼마다 구독하면 열 때 모든 버튼이 그 렌더에 함께 그려진다. 그 뒤 페이지를 다시 그리는 transition에는 다른
- * 컴포넌트처럼 들어간다(useNavigate가 읽는 RouteContext가 위치마다 새 값이다 - react-router 6.30.3
- * dist/umd/react-router.development.js:670-674, :921).
+ * 컴포넌트처럼 들어간다(useNavigate가 읽는 RouteContext가 위치마다 새 값이다 - react-router 6.30.6
+ * dist/umd/react-router.development.js의 _renderMatches·useNavigate).
  *
  * @param key 오버레이를 그리는 쪽이 useBackClosableOverlay에 넘기는 키와 같아야 한다.
  */

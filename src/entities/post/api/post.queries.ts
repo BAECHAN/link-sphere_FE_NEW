@@ -287,7 +287,7 @@ export const prefetchPostDetail = (queryClient: QueryClient, postId: string) => 
  * 화면을 떠났으면 무효화는 다시 받지 않고 떠난 요청은 그대로 남는다. 취소한 재조회는 무효화로 다시 받는다(화면을
  * 떠났으면 다음에 열 때). 받은 시각(updatedAt)은 그대로 둔다 — 지금 시각이 찍히면 이 쓰기가 staleTime을 새로
  * 시작해, 계속 다시 들어오는 글은 재조회되지 않는다
- * (@tanstack/query-core 5.90.16 build/modern/query.js:60-68·:142-152·:342-354, queryClient.js:142-170).
+ * (@tanstack/query-core 5.108.4 build/modern/query.js의 setData·cancel·fetch, queryClient.js의 setQueryData).
  */
 async function applyRecordedViewCount(
   queryClient: QueryClient,

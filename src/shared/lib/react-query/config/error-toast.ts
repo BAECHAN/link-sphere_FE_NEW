@@ -180,8 +180,8 @@ export function resolveErrorToast(
 /**
  * meta.silentWhenInactive를 단 조회가 켜진(enabled) 구독자 없이 실패했는가 - 그 실패를 보여 줄 화면이 없어 토스트를
  * 띄우지 않는다(닫힌 채 마운트된 폴더 선택 창, docs/BOOKMARK.md "hover 프리페치"). 쿼리 옵션은 쿼리당 한 벌이라
- * 구독자가 다시 그려질 때마다 meta를 덮어쓴다(query-core 5.90.16 queryObserver.js:94) - 창마다 열림 여부로 meta를
- * 바꾸면 마지막에 그려진 창이 이기므로, 실패 순간의 구독 상태(query.isActive(), query.js:86-90)로 판정한다.
+ * 구독자가 다시 그려질 때마다 meta를 덮어쓴다(query-core 5.108.4 queryObserver.js의 setOptions) - 창마다 열림 여부로 meta를
+ * 바꾸면 마지막에 그려진 창이 이기므로, 실패 순간의 구독 상태(query.isActive())로 판정한다.
  */
 export function isUnwatchedQueryFailure(query: Query<unknown, unknown, unknown>): boolean {
   const meta = query.meta as CustomMutationMeta | undefined;

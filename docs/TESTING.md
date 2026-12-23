@@ -123,7 +123,7 @@ src/
 들었으나 둘 다 실제로 존재하지 않는 파일이었다 — 이 문서가 자기 레포에 없는 파일을
 규범 예시로 쓰고 있었다.)
 
-**예외 — 요청 여러 개를 표로 도는 테스트**: `src/test/mutation-outcome-unknown.test.tsx`는 mutation 25개의 끊김·실패·계정 변경을 표로
+**예외 — 요청 여러 개를 표로 도는 테스트**: `src/test/mutation-outcome-unknown.test.tsx`는 mutation마다 끊김·실패·계정 변경을 표로
 돈다(`docs/FE-ARCHITECTURE.md` §28). 특정 entity에 속하지 않아 `src/test/`에 둔다. 새 mutation을 만들면 표에 더한다.
 
 **예외 — `src/` 밖 코드의 테스트**: `scripts/**`(배포·검사 스크립트)와 `eslint.config.js`의 커스텀

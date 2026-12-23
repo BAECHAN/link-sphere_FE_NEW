@@ -7,7 +7,7 @@ import {
 import { clearAllUnsavedChanges, hasUnsavedChanges } from '@/shared/store/unsavedChanges.store';
 // 이 파일만 queryClient 싱글턴을 직접 import한다 — clearAll()/clearQueries()가 React 트리
 // 밖에서 호출되기 때문이다(useQueryClient()를 쓸 수 없다):
-//   - shared/api/client.ts의 handleTokenExpired(재시도 상한·refresh 실패)와 request()의 401 분기
+//   - shared/api/client.ts의 401 처리(applySessionExpired·applySessionMismatch와 request()의 clearAll)
 import { queryClient } from '@/shared/lib/react-query/config/queryClient';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { RouterEvents } from '@/shared/lib/router/router-events';

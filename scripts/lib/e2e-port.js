@@ -3,7 +3,7 @@
 import { createServer } from 'net';
 
 // 호스트 없이(모든 주소) 묶어 보는 것만으로는 부족하다. e2e vite는 host를 주지 않아 localhost에만 묶이는데
-// (vite 6.4.1 resolveHostname, macOS는 ::1), 모든 주소로는 그 포트에 또 묶여 "비었다"고 나와 다른 세션의
+// (vite 6.4.6 resolveHostname, macOS는 ::1), 모든 주소로는 그 포트에 또 묶여 "비었다"고 나와 다른 세션의
 // 서버를 Playwright가 재사용했다. 그래서 루프백 주소마다 따로 본다(2026-11-04 재현,
 // docs/TESTING.md "빈 포트를 루프백 주소마다 따로 보는 이유").
 const HOSTS = [undefined, '127.0.0.1', '::1'];

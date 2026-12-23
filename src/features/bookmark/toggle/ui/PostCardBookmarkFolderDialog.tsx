@@ -5,7 +5,7 @@ import { usePostCardBookmarkFolderDialog } from '@/features/bookmark/toggle/hook
 
 /**
  * 폴더 선택 창에 넘기는 값. 창 자체(features/bookmark/select의 BookmarkFolderSelectDialog)는
- * 같은 레이어라 직접 import하지 않고 위층(PostCard)이 renderFolderSelect로 넘긴다 — 위층이
+ * 같은 레이어라 직접 import하지 않고 위층(PostBookmarkFolderDialogHost)이 renderFolderSelect로 넘긴다 — 위층이
  * 이 값을 창에 그대로 넘기므로 모양이 어긋나면 TypeScript가 거기서 잡는다
  * (docs/FE-ARCHITECTURE.md §26).
  */

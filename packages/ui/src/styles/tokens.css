@@ -11,7 +11,7 @@
    docs/DESIGN-SYSTEM-PRINCIPLES.md §1.5). @import는 다른 규칙보다 앞에 와야 해서 맨 위에 둔다 */
 @import 'tw-animate-css';
 
-/* 토큰 선언(테마 블록 5개와 라이트·다크 변수). 생성 파일이라 직접 고치지 않는다 - 값을 바꾸려면 원본을
+/* 토큰 선언(테마 블록과 라이트·다크 변수). 생성 파일이라 직접 고치지 않는다 - 값을 바꾸려면 원본을
    고치고 저장소 루트에서 `pnpm tokens`를 돌린다. 토큰마다의 값과 정한 이유는 docs/DESIGN-TOKENS.md에 있다.
    위 import와 같은 이유로 다른 규칙보다 앞에 둔다 */
 @import './tokens.gen.css';

@@ -28,7 +28,7 @@ export const STACKED_ACTION_CLASS_NAMES = {
 // 문구가 접혀 버튼이 그 옆 세로 가운데에 끼는 모양을 막는다(docs/FE-ARCHITECTURE.md §14 "버튼 배치")
 export const INLINE_ACTION_CLASS_NAMES = {
   toast: '!flex-wrap',
-  // 최대 폭은 아이콘(16px)과 간격(8px)을 뺀 값 - 없으면 더 좁은 화면에서 문구까지 아이콘 아래 줄로 내려간다
+  // 최대 폭은 아이콘(16px)과 간격(sonner의 6px)을 빼고 조금 여유를 둔 값 - 없으면 더 좁은 화면에서 문구까지 아이콘 아래 줄로 내려간다
   content: '!flex-initial max-w-[calc(100%-1.75rem)]',
   actionButton: '!ml-auto',
 };

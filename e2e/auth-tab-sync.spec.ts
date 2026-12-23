@@ -591,7 +591,7 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
 });
 
 // 인증이 바뀌는 순간 첫 로딩 중이던 조회는 바뀌기 전 인증으로 나가 있다. invalidateQueries는 데이터가 없는 진행 중
-// 조회를 다시 부르지 않아(query-core 5.90.16 query.js:166-177), 그 조회가 옛 응답으로 끝나거나 오류 화면으로 남았다
+// 조회를 다시 부르지 않아(query-core 5.108.4 query.js의 fetch), 그 조회가 옛 응답으로 끝나거나 오류 화면으로 남았다
 // (docs/AUTH.md §8-H "인증이 바뀌는 사이 첫 로딩 중이던 조회").
 test.describe('인증이 바뀌는 사이 첫 로딩 중이던 조회', () => {
   const POST_DETAIL_PATH = /^\/api\/post\/[^/]+$/;

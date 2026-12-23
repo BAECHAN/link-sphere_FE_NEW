@@ -18,8 +18,8 @@ export default defineConfig({
     // `pnpm test:related`가 전체를 다시 도는 조건. 절대경로여야 .claude/worktrees/ 안에서도 맞는다(rerun-all-paths.js)
     forceRerunTriggers: RERUN_ALL_PATHS.map((file) => path.join(dirname, file)),
     // 이전엔 단일 프로젝트(jsdom)였다. Storybook addon-vitest로 스토리를 실제
-    // 컴포넌트 테스트로 구성해 a11y 검사를 CI에서 돌리기 위해 두 프로젝트로
-    // 나눈다 - `pnpm test`(unit)는 기존과 동일하게 빠르게 남아있고, 브라우저를
+    // 컴포넌트 테스트로 구성해 a11y 검사를 CI에서 돌리기 위해 프로젝트를
+    // 나눈다(지금은 공용 UI 패키지까지 셋이다) - `pnpm test`(unit)는 기존과 동일하게 빠르게 남아있고, 브라우저를
     // 띄우는 storybook 프로젝트는 `--project=storybook`으로 명시할 때만 돈다
     // (package.json의 test:storybook 스크립트, ci.yml의 별도 스텝 참고).
     projects: [

@@ -536,7 +536,7 @@ async function findViolations(page: Page, scope?: string) {
 }
 
 /**
- * 모든 화면과 열린 상태를 밝은 테마와 어두운 테마로 잰다. 규칙을 끄지 않고, 재는 범위는 펼친 메뉴(scope)만 좁힌다. 프로젝트(데스크톱·Pixel 5)마다
+ * 모든 화면과 열린 상태를 밝은 테마와 어두운 테마로 잰다. 규칙을 끄지 않고, 재는 범위는 펼친 메뉴와 펼침 창(scope)만 좁힌다. 프로젝트(데스크톱·Pixel 5)마다
  * 스펙 파일이 하나씩 이 함수를 부른다 - Playwright 프로젝트가 파일 이름(*.mobile.spec.ts)으로 갈려서다.
  */
 export function describePageA11y(screen: Screen) {

@@ -13,7 +13,7 @@ interface PostDetailLocationState {
 /**
  * 돌아가기 버튼의 라벨을 유입 경로에 맞게 고른다 (동작인 useGoBack의 navigate(-1)/replace
  * 분기와는 별개 - 어디로 가는지와 뭐라고 부를지를 분리했다).
- * - key === 'default': 앱 내 이력 없이 들어옴(공유링크·FCM 알림·새로고침) → useGoBack이
+ * - key === 'default': 앱 내 이력 없이 들어옴(공유링크 등. 새로고침은 key가 남는다) → useGoBack이
  *   실제로 /post로 replace하므로 "목록으로"가 그대로 참이다.
  * - PostCard가 backSource: 'feed'를 state에 실어 보낸 경우(피드/검색에서 옴) → 동일하게
  *   "목록으로"(실제로 이름 있는 화면이라 약속 가능).

@@ -9,8 +9,8 @@ import type {
 
 /**
  * 화면이 이 쿼리를 넘겨받지 않은 채 실패로 남았는가. 화면(관찰자)은 렌더 중에 생기며 쿼리 옵션을 meta까지 자기
- * 것으로 바꾸지만 구독은 커밋 뒤라, 그 사이에는 구독자 수만으로는 가릴 수 없다(query-core 5.90.16
- * queryObserver.js:26·94, 구독 48-50). 넘겨받았으면 지금처럼 그 화면이 토스트·에러 화면으로 처리한다.
+ * 것으로 바꾸지만 구독은 커밋 뒤라, 그 사이에는 구독자 수만으로는 가릴 수 없다(query-core 5.108.4
+ * queryObserver.js의 constructor·setOptions, 구독은 onSubscribe). 넘겨받았으면 지금처럼 그 화면이 토스트·에러 화면으로 처리한다.
  */
 function isLeftByPrefetchOnly(query: Query): boolean {
   return (
@@ -53,8 +53,8 @@ export function prefetchQueryQuietly<
 }
 
 /**
- * prefetchQueryQuietly의 무한 쿼리판 - 첫 쪽만 미리 받는다. fetchInfiniteQuery는 넘긴 옵션 객체에 behavior를 써
- * 넣으므로(query-core 5.90.16 queryClient.js:195-198) 호출부 옵션 대신 meta를 더한 복사본을 넘긴다.
+ * prefetchQueryQuietly의 무한 쿼리판 - 첫 쪽만 미리 받는다. fetchInfiniteQuery는 넘긴 옵션 객체에 _type을 써
+ * 넣으므로(query-core 5.108.4 queryClient.js) 호출부 옵션 대신 meta를 더한 복사본을 넘긴다.
  */
 export function prefetchInfiniteQueryQuietly<
   TQueryFnData = unknown,

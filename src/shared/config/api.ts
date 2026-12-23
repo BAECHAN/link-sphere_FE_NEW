@@ -1,6 +1,6 @@
 // 개발 환경(DEV)에서는 Vite Proxy('/api')를 통해 CORS를 우회하고,
 
-// 배포 환경에서는 환경변수(VITE_API_BASE_URL)를 직접 사용합니다.
+// 빌드본은 환경변수(VITE_API_BASE_URL)가 있으면 그 값을, 없으면 같은 출처의 /api를 씁니다. 운영 배포는 넣지 않아 /api로 갑니다.
 const API_BASE_URL: string = import.meta.env.DEV
   ? '/api'
   : (import.meta.env.VITE_API_BASE_URL ?? '/api');

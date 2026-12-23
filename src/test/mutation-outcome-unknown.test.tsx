@@ -54,9 +54,15 @@ import {
   useLikeCommentMutation,
   useLikePostMutation,
 } from '@/entities/interaction/api/interaction.queries';
+import { notificationKeys } from '@/entities/notification/api/notification.keys';
+import {
+  useMarkNotificationsReadMutation,
+  useMarkNotificationsSeenMutation,
+} from '@/entities/notification/api/notification.queries';
 import { postKeys } from '@/entities/post/api/post.keys';
 import {
   useCreatePostMutation,
+  useUpdatePostMemoMutation,
   useUpdatePostMutation,
   useUpdatePostVisibilityMutation,
 } from '@/entities/post/api/post.queries';
@@ -70,6 +76,7 @@ const POST_ID = mockPost.id;
 const COMMENT_ID = 'comment-uuid-1';
 const COMMENT_LIST_KEY = commentKeys.list(POST_ID);
 const FOLDER_ID = 'folder-uuid-1';
+const NOTIFICATION_ID = 'notification-uuid-1';
 // 글 상세도 다시 받지만 seedReloads의 빈 값으로는 낙관적 패치가 글을 읽지 못한다 - bookmark-folder.queries.test.ts가 본다
 const FOLDER_MEMBERSHIP_KEYS = [
   bookmarkFolderKeys.list,
@@ -232,6 +239,30 @@ const RESEND_CASES: MutationCase[] = [
       isPrivate: false,
     }),
     reloads: [postKeys.detail(POST_ID), postKeys.list(), bookmarkFolderKeys.posts(FOLDER_ID)],
+  },
+  {
+    name: '글 메모 저장',
+    method: 'put',
+    path: `${API_ENDPOINTS.post.base}/${POST_ID}/memo`,
+    run: mutationRunner(() => useUpdatePostMemoMutation(POST_ID), '메모'),
+    reloads: [postKeys.detail(POST_ID), postKeys.list(), bookmarkFolderKeys.posts(FOLDER_ID)],
+  },
+  // 알림 두 요청은 화면이 스스로 보내는 것이라 실패를 알리지 않고, 끝나면 늘 서버 기준으로 다시 센다
+  {
+    name: '알림 확인',
+    method: 'post',
+    path: '/notifications/seen',
+    run: mutationRunner(() => useMarkNotificationsSeenMutation(), NOTIFICATION_ID),
+    reloads: [notificationKeys.summary],
+    reloadsOnAnyFailure: true,
+  },
+  {
+    name: '알림 읽음',
+    method: 'post',
+    path: '/notifications/read',
+    run: mutationRunner(() => useMarkNotificationsReadMutation(), [NOTIFICATION_ID]),
+    reloads: [notificationKeys.list, notificationKeys.summary],
+    reloadsOnAnyFailure: true,
   },
   {
     name: '댓글 수정',
@@ -409,12 +440,12 @@ const respondInOrder = (
   return calls;
 };
 
-// 낙관적 업데이트가 캐시를 읽으므로 모양을 맞춘다 - 댓글 목록은 배열, 나머지는 폴더 목록·글 목록의 빈 값
+// 낙관적 업데이트가 캐시를 읽으므로 모양을 맞춘다 - 댓글 목록은 배열, 나머지는 폴더 목록·글 목록·알림 요약의 빈 값
 const seedReloads = ({ reloads = [] }: MutationCase) => {
   reloads.forEach((key) => {
     queryClient.setQueryData(
       key,
-      key === COMMENT_LIST_KEY ? [] : { folders: [], pages: [], pageParams: [] }
+      key === COMMENT_LIST_KEY ? [] : { folders: [], pages: [], pageParams: [], unread: [] }
     );
   });
 };

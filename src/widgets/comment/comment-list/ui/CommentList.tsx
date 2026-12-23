@@ -56,8 +56,8 @@ function CommentListContent({ postId, postAuthorId, commentCount }: CommentListP
   // 읽을 수 없다. scrollIntoView의 기본 동작 자체가 'start'다(MDN,
   // https://developer.mozilla.org/en/docs/Web/API/Element/scrollIntoView) - 네이티브
   // 앵커 링크(#id) 이동과 같은 "시작부를 위로" 정렬로 맞춘다. sticky navbar에 가려지지
-  // 않도록 앵커 요소(CommentItem 루트)에 scroll-mt-(--navbar-height)를 함께 둔다(아래
-  // CommentForm 컨테이너의 scroll-mt-(--navbar-height)와 동일 패턴).
+  // 않도록 앵커 요소(CommentItem 루트)에 navbar 높이 + 24px의 scroll-mt를 함께 둔다(아래
+  // 작성 폼을 담은 칸은 navbar 높이만큼만 둔다).
   //
   // 게시글 카드의 댓글 아이콘(#comments)은 댓글 하나가 아니라 작성 폼으로 보낸다 -
   // 데스크톱은 부드럽게 스크롤한 뒤 입력창에 포커스하고, 모바일은 제목까지만 온다(좁은 화면의

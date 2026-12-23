@@ -41,6 +41,12 @@
       "storybook/internal/csf"
     ]
   },
-  "include": ["src", "vite.config.ts", "dev-server.config.ts", ".storybook/**/*.{ts,tsx}"],
+  "include": [
+    "src",
+    "vite.config.ts",
+    "dev-server.config.ts",
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx"
+  ],
   "exclude": ["node_modules", "dist"]
 }
