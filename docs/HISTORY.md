@@ -1,3 +1,7 @@
+### 2026-12-23 (FE)
+- 공유 라이브러리 코드 품질 개선 및 기술 부채 제거
+  - 문서 감사 지적 사항 반영 및 레거시 주석 정리 ([#886](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/886))
+
 ### 2026-12-23 (BE)
 - 사용되지 않는 관리자 AI 상태 조회 API 제거를 통한 코드 베이스 최적화 및 불필요한 엔드포인트 정리 ([#345](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/345))
 
