@@ -1,3 +1,6 @@
+### 2026-12-23 (BE)
+- 알람 개수 로직 최적화 및 불필요한 코드 주석 정리 ([#344](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/344))
+
 ### 2026-12-23 (FE)
 - 공유 라이브러리 코드 품질 개선 및 기술 부채 제거
   - 문서 감사 지적 사항 반영 및 레거시 주석 정리 ([#886](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/886))
