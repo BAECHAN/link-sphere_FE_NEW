@@ -7,7 +7,7 @@
 > **읽고 나면**: `pnpm check`가 실제로 어느 시점에 도는지, ignore 패턴을 추가하거나
 > PR 게이트에 스텝을 더할 때 어디를 고치면 되는지 안다.
 >
-> **마지막 검토**: 2026-12-21 (§6 표의 "부품 문서 확인" 줄만. 같은 날 앞서 §6 e2e job 줄의 반복 횟수만. 2026-12-20에는 §6 e2e job·배포 게이트 위치 줄, §7의 검사 스텝 추가 두 줄만. 2026-12-17에는 §6 표의 "부품 문서 확인" 줄, §7 표의 "문서-코드 참조 검사 규칙 추가·수정"·"빌드 환경 변수 추가·필수 여부 변경" 줄, §9.10만. 2026-12-16에는 §6·§7 표의 "공용 UI changeset 확인"·"부품 문서 확인" 줄, §6 e2e job의 Storybook 테스트와 화면 접근성 검사만. 그 전 검토는 2026-12-07)
+> **마지막 검토**: 2026-12-23 (§1 그림의 pre-push 칸, §6 표의 "로컬 단위 테스트 범위" 줄, §9.11만. 2026-12-21에는 §6 표의 "부품 문서 확인" 줄만. 같은 날 앞서 §6 e2e job 줄의 반복 횟수만. 2026-12-20에는 §6 e2e job·배포 게이트 위치 줄, §7의 검사 스텝 추가 두 줄만. 2026-12-17에는 §6 표의 "부품 문서 확인" 줄, §7 표의 "문서-코드 참조 검사 규칙 추가·수정"·"빌드 환경 변수 추가·필수 여부 변경" 줄, §9.10만. 2026-12-16에는 §6·§7 표의 "공용 UI changeset 확인"·"부품 문서 확인" 줄, §6 e2e job의 Storybook 테스트와 화면 접근성 검사만. 그 전 검토는 2026-12-07)
 
 ## 1. 쉬운 설명
 
@@ -29,7 +29,7 @@
 ```mermaid
 flowchart LR
   Commit["git commit"] --> PreCommit["pre-commit 훅<br/>type-check 전체 + lint-staged(변경 파일만)"]
-  Push["git push"] --> PrePush["pre-push 훅<br/>문서 참조 검사 + 테스트"]
+  Push["git push"] --> PrePush["pre-push 훅<br/>문서 참조 검사 + 관련 테스트"]
   PR["Pull Request"] --> CI["ci.yml (신규)<br/>pnpm check + test"]
   Merge["main에 merge"] --> Deploy["deploy.yml<br/>pnpm check 게이트 추가 + test + build + 배포"]
 ```
@@ -132,6 +132,7 @@ ignore 패턴(`'dist/**/*'`, 루트 상대 경로)에 안 걸려서 그대로 �
 | PR 본문 필수 절 검사           | 별도 워크플로 — PR 본문에 요약·영향 범위·의도 대비 결과(또는 계획 대비 구현)·검증 절이 있고 템플릿 안내문 그대로가 아닌지 본다. 계획을 거친 PR은 계획에 없던 변경마다 판정이 있고 승인 없음이 남지 않았는지도 본다(2026-12-15). 본문 수정(`edited`)에도 다시 돌도록 `ci.yml`과 나눴다. 필수 체크다(2026-11-01, `docs/PR-BODY-CHECK.md`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `.github/workflows/pr-body.yml`, `scripts/check-pr-body.js`                                                                                                               |
 | 생성 타입(OpenAPI) 최신성 검사 | 커밋된 `openapi.json`으로 `pnpm codegen` 재실행 후 `src/shared/api/generated/`에 변경·새 파일이 없어야 통과(`git status --porcelain`, 2026-11-02 전에는 `openapi.gen.ts`만 `git diff`). 제약 값만 바뀐 스펙은 생성 타입이 그대로라 이 검사를 통과하고 계약 테스트가 잡는다. 네트워크 미사용 — 운영 BE와의 실제 대조는 별도 cron(`openapi-drift-check.yml`)이 담당                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `ci.yml`의 "생성 타입 최신성 확인" 스텝                                                                                                                                   |
 | 배포 게이트 위치               | `pnpm install` 직후, `pnpm test` 이전. PR CI가 똑같은 코드를 통과시킨 기록이 있으면 설치부터 테스트까지 건너뛴다(2026-12-20, `docs/DEPLOY.md` "배포 전 재검사 건너뛰기")                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `deploy.yml` "Type check, lint & format check" 스텝                                                                                                                       |
+| 로컬 단위 테스트 범위          | `pre-push` 훅과 세션의 검증은 `pnpm test:related`(`origin/main`과 달라진 파일에 import로 이어진 테스트만, 2026-12-23), 전체 `pnpm test`는 PR CI와 배포가 돈다. 설정·의존성·setup·`src/mocks`가 바뀌면 로컬도 전체를 돈다(§9.11)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `package.json`의 `test:related`, `.husky/scripts/pre-push`, `scripts/lib/rerun-all-paths.js`, `src/test/scripts/related-tests.test.ts`                                    |
 | 문서-코드 참조 게이트          | PR CI는 `pnpm test` 이후(배포는 막지 않음). 로컬은 `pre-push` 훅이 테스트보다 먼저 돌린다(2026-10-14, §9.6)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `scripts/check-docs.js`, `ci.yml` "Check docs" 스텝                                                                                                                       |
 | 의존성 규칙 검사               | `pnpm check`의 마지막 단계 `check:deps`(dependency-cruiser) — PR·배포 양쪽 "Type check, lint & format check" 스텝에서 함께 돈다                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `package.json`의 `check`·`check:deps` 스크립트, `scripts/check-deps.js`                                                                                                   |
 | 운영 의존성 감사               | `pnpm audit --prod --audit-level=high` — PR CI "Check docs" 다음(막는 검사 맨 뒤). 운영 의존성(`dependencies`)의 high 이상만 실패하고 devDependencies·moderate 이하는 통과한다(2026-11-12 사용자 결정). 지금 고칠 수 없는 권고는 이유와 함께 무시 목록에 둔다. 배포 게이트에는 없다                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `.github/workflows/ci.yml`의 "운영 의존성 보안 감사" 스텝, `pnpm-workspace.yaml`의 `auditConfig.ignoreGhsas`                                                              |
@@ -440,6 +441,42 @@ BE는 pre-commit이 `ktlintCheck`(검사만)라 파일을 고치지 않으므로
 | 병합 5개에서 없어진 이름 | 126번 중 23번에서 걸리고 그중 5번에 실제로 낡은 서술                         | 알리기만    |
 
 이름은 그대로인데 동작만 바뀐 서술은 두 검사 모두 잡지 못한다.
+
+### 9.11 세션 여러 개가 전체 테스트를 동시에 돌려 CPU가 몰렸다 (2026-12-23)
+
+워크트리마다 세션을 하나씩 띄워 일하는데, 16:22에 CPU를 100% 쓰고 있었다(12코어, `top`). 한 세션의 `pnpm test`, 다른 세션의 e2e,
+BE Gradle 작업이 겹친 것이었다. 테스트 도구는 저마다 컴퓨터를 혼자 쓴다고 보고 작업 프로세스를 띄운다(설치본 소스로 확인: Vitest는
+코어 수 - 1인 11개, Playwright는 절반인 6개). 겹친 단위 테스트는 119초 걸렸다.
+
+최근 7일 FE 로컬 실행을 세션 기록에서 명령 문구로 센 어림값이다.
+
+| 돌린 것                      | 횟수 | 합친 시간                                   |
+| ---------------------------- | ---- | ------------------------------------------- |
+| push (전체 단위 테스트 포함) | 202  | 194분                                       |
+| 전체 단위 테스트를 직접      | 101  | 140분                                       |
+| e2e 일부                     | 270  | 160분                                       |
+| e2e 전체                     | 48   | 24분 이상(백그라운드 실행은 시간이 안 잡힘) |
+
+push 202번 중 81번은 같은 세션이 15분 안에 전체 단위 테스트를 이미 돌린 뒤였고, PR을 열면 CI가 전체를 또 돌았다. 그래서 로컬은
+관련 테스트만 돌고 전체는 CI에 맡겼다(사용자 결정). Stripe도 push 때는 5초 안에 끝나는 린트만 돌리고 테스트는 CI가 골라 돌린다
+([Stripe 글](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents)).
+
+- **줄어드는 양**: 최근 PR 60개를 import로 거슬러 계산하면 19개는 이어진 테스트가 없고, 나머지 41개는 가운데값이 전체의 8%, 최대
+  56%다. `texts.ts`처럼 어디서나 쓰는 파일을 고치면 절반을 넘는다.
+- **잃는 것**: 관련 테스트가 놓친 실패는 push가 아니라 CI에서 안다(최근 성공한 PR 검사 8번은 5~10분 걸렸다). 놓치는 종류는
+  [TESTING.md](./TESTING.md) "git push 시 자동 실행"에 있다.
+- **함정 — 점으로 시작하는 폴더**: Vitest는 `package.json`과 설정 파일이 바뀌면 전체를 다시 돌게 돼 있다(`forceRerunTriggers`). 그런데
+  기본값 `**/package.json/**`은 `.claude/worktrees/` 안에서 맞지 않는다. 판정에 쓰는 picomatch의 `**`가 점으로 시작하는 폴더를
+  건너뛰기 때문이다. 워크트리에서 `package.json`을 고치고 재 보니 295개 중 1개만 골랐고, 절대경로로 바꾸니 295개를 모두 골랐다
+  (Vitest 4.1.12). 그래서 `vitest.config.ts`가 `scripts/lib/rerun-all-paths.js`의 목록을 절대경로로 바꿔 넘긴다.
+
+기각한 대안은 두 가지다.
+
+- **작업 프로세스 수 줄이기**: 혼자 돌 때도 느려진다. [MCP Inspector](https://github.com/modelcontextprotocol/inspector/issues/2336)는
+  전체 검사가 한 번에 하나씩 돌게 줄을 세운 뒤에 재 보니, 4개로 줄이면 단위 테스트가 14% 느려지고 둘 다 줄여 겹쳐 돌려도 전체
+  처리량은 그대로여서 기본값을 유지했다(8코어 Mac).
+- **세션끼리 줄 세우기**(`lockf`): 일의 양은 그대로고 기다림이 생긴다. 먼저 일의 양을 줄이고, 그 뒤에도 e2e가 자주 겹치면 다시
+  본다.
 
 ## 10. 남은 것
 

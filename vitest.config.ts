@@ -4,6 +4,7 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 
+import { RERUN_ALL_PATHS } from './scripts/lib/rerun-all-paths.js';
 import { sharedViteConfig, unitTestConfig } from './vitest.unit';
 
 const dirname = path.resolve(__dirname);
@@ -14,6 +15,8 @@ const STORYBOOK_THEMES = ['light', 'dark'] as const;
 export default defineConfig({
   ...sharedViteConfig,
   test: {
+    // `pnpm test:related`가 전체를 다시 도는 조건. 절대경로여야 .claude/worktrees/ 안에서도 맞는다(rerun-all-paths.js)
+    forceRerunTriggers: RERUN_ALL_PATHS.map((file) => path.join(dirname, file)),
     // 이전엔 단일 프로젝트(jsdom)였다. Storybook addon-vitest로 스토리를 실제
     // 컴포넌트 테스트로 구성해 a11y 검사를 CI에서 돌리기 위해 두 프로젝트로
     // 나눈다 - `pnpm test`(unit)는 기존과 동일하게 빠르게 남아있고, 브라우저를

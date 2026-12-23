@@ -7,11 +7,13 @@ pnpm check:docs || {
   exit 1
 }
 
-echo "🧪 푸시 전 테스트 실행 중..."
+echo "🧪 푸시 전 관련 테스트 실행 중... (전체는 PR CI가 돌린다)"
 
-pnpm test || {
+# 세션 여러 개가 전체 테스트를 동시에 돌리면 CPU가 몰려, origin/main과 달라진 파일에 이어진 테스트만 돈다
+# (docs/CI-CHECK-GATE.md §9.11)
+pnpm test:related || {
   echo "❌ 테스트 실패. 푸시를 중단합니다."
   exit 1
 }
 
-echo "✅ 테스트 통과! 푸시를 진행합니다."
+echo "✅ 관련 테스트 통과! 푸시를 진행합니다."

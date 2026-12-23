@@ -37,6 +37,7 @@
     "validate": "pnpm check:env && pnpm check",
     "check:env": "node -e \"if (!require('fs').existsSync('.env')) { console.error('⚠️ .env missing'); process.exit(1); }\"",
     "test": "vitest run --project=unit --project=ui",
+    "test:related": "vitest run --project=unit --project=ui --changed origin/main",
     "test:watch": "vitest --project=unit --project=ui",
     "test:coverage": "vitest run --project=unit --project=ui --coverage",
     "test:storybook": "vitest run --project=storybook",

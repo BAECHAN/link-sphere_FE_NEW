@@ -9,7 +9,7 @@
 > BE 스펙이 바뀌면 무슨 일이 일어나는지, BE nullable 정보가 왜 가끔 유실되는지, BE 입력 제약 값(길이·개수·패턴)을
 > FE가 어떻게 맞추는지(§5-6) 알게 된다.
 >
-> 마지막 검토: 2026-12-21 (§5-6 표의 폴더 이름 줄과 §6 표의 `bookmark-folder`·`interaction` 줄만. 그 전 2026-11-12)
+> 마지막 검토: 2026-12-23 (§5-6과 "BE 입력 제약 값이 바뀌었다면"의 테스트 명령만. 2026-12-21에는 §5-6 표의 폴더 이름 줄과 §6 표의 `bookmark-folder`·`interaction` 줄만. 그 전 2026-11-12)
 
 ## 1. 쉬운 설명
 
@@ -364,13 +364,13 @@ flowchart TD
 - operationId에서 출발한다. 스키마 이름으로 읽으면 BE가 그 요청의 DTO를 바꿔도 옛 값을 읽어 통과한다.
 - 못 찾으면 항상 throw한다. 없는 패턴을 그대로 쓰면 `new RegExp(undefined)`가 무엇이든 통과시키는 `/(?:)/`가 되어 원인을 가린다.
 - 인자 타입이 `keyof operations`라 operationId 오타는 `pnpm type-check`에서 막힌다. 필드 이름과 키워드 존재는 타입으로 묶지
-  않아 테스트 실행 때 throw한다(pre-push·CI). 2026-11-02 구성에서는 필드 개명·키워드 제거를 tsc가 잡았고, 지금은 그 시점만
+  않아 테스트 실행 때 throw한다(CI. push 전 훅은 `openapi.json`만 바뀌면 이 테스트를 고르지 못한다, 2026-12-23). 2026-11-02 구성에서는 필드 개명·키워드 제거를 tsc가 잡았고, 지금은 그 시점만
   늦어졌다. 병합은 여전히 막힌다.
 - 지금 스펙에 없는 모양(필드의 `$ref`·`anyOf` 등)은 풀지 않고 throw한다. 그런 스펙이 오면 값이 같아도 테스트가 실패하므로
   그때 헬퍼를 넓힌다.
 
 **BE 값이 바뀌면**. BE 배포 뒤 매일 도는 드리프트 검사(§5-1)가 이슈를 연다. 담당자가 `pnpm codegen:fetch`를 돌리면 그 직후
-`pnpm test`의 계약 테스트가 실패해 고칠 상수를 가리키고, TEXTS 문구에 숫자가 박혀 있으면(예: "2~20자") 그 문구도 가리킨다.
+`pnpm exec vitest run --project=unit .contract.test`가 실패해 고칠 상수를 가리키고, TEXTS 문구에 숫자가 박혀 있으면(예: "2~20자") 그 문구도 가리킨다.
 `openapi.gen.ts`는 `pnpm codegen`으로 함께 갱신한다(CI 게이트).
 
 **잡는 것과 못 잡는 것**(직접 측정. 2026-11-07 행은 `openapi.json` 사본을 잠깐 바꿔 `pnpm exec vitest run --project=unit .contract.test`로 확인, §9):
@@ -443,7 +443,8 @@ override가 있는 타입(원본 대신 `Omit<...> & {...}`로 재정의한 것)
 
 ### BE 입력 제약 값이 바뀌었다면
 
-1. `pnpm codegen:fetch && pnpm codegen` 뒤 `pnpm test`를 돌린다. 실패한 `*.contract.test.ts`가 고칠 값을 알려 준다
+1. `pnpm codegen:fetch && pnpm codegen` 뒤 `pnpm exec vitest run --project=unit .contract.test`를 돌린다(테스트가 스펙을
+   파일로 읽어 `pnpm test:related`는 고르지 못한다). 실패한 `*.contract.test.ts`가 고칠 값을 알려 준다
 2. 같은 폴더의 `<entity>.contract.ts` 상수를 고친다(댓글 바이트는 `comment.const.ts`의 `MAX_COMMENT_CONTENT_BYTES`)
 3. 테스트가 TEXTS 문구를 가리키면 `src/shared/config/texts.ts`의 숫자도 고친다
 4. 상수를 쓰는 화면 문서(`docs/BOOKMARK.md` "폴더 이름 길이", `docs/COMMENT.md` 등)에 값이 적혀 있으면 함께 고친다

@@ -8,7 +8,7 @@
 > **읽고 나면**: 서비스 전체 그림을 한 장으로 설명할 수 있고, 어떤 기능을 고쳐야 할 때 어느
 > 레포의 어느 문서·코드부터 보면 되는지 안다.
 >
-> **마지막 검토**: 2026-12-23 (§5 기능 지도의 새로운 기능 행만). 이전 2026-12-21 (같은 표의 알림함 행만). 이전 2026-11-17 (§5 기능 지도의 BE 도메인 열만 — BE 구조 재구성 2단계 반영). 이전 2026-11-15 (같은 열 — 1단계 반영), 2026-11-07 (§7·§9에 서비스 용어 사전 연결만. 전체 검토는 2026-10-30)
+> **마지막 검토**: 2026-12-23 (§8의 FE 검증 순서만. 같은 날 앞서 §5 기능 지도의 새로운 기능 행만). 이전 2026-12-21 (같은 표의 알림함 행만). 이전 2026-11-17 (§5 기능 지도의 BE 도메인 열만 — BE 구조 재구성 2단계 반영). 이전 2026-11-15 (같은 열 — 1단계 반영), 2026-11-07 (§7·§9에 서비스 용어 사전 연결만. 전체 검토는 2026-10-30)
 
 ---
 
@@ -161,7 +161,8 @@ EventBridge, Function URL, OAC, SnapStart처럼 클라우드·외부 서비스 �
 - **새 엔티티·기능 추가**: FE는 [FE-ARCHITECTURE](./FE-ARCHITECTURE.md) §21·§22, BE는
   [BE-ARCHITECTURE](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/BE-ARCHITECTURE.md) §10 체크리스트, Claude Code를 쓰면
   `/add-entity-api`·`/new-feature`·`/new-domain` 슬래시 커맨드가 같은 형태로 뼈대를 만든다.
-- **FE 검증 순서**: `pnpm type-check` → `pnpm test` → `pnpm lint`·`pnpm check:deps` → (문서 수정 시) `pnpm check:docs`.
+- **FE 검증 순서**: `pnpm type-check` → `pnpm test:related` → `pnpm lint`·`pnpm check:deps` → (문서 수정 시) `pnpm check:docs` →
+  (화면 동작 수정 시) 그 화면의 e2e 스펙. 전체 테스트는 PR CI가 돌린다.
 
 ## 9. 관련 문서
 

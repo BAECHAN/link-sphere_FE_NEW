@@ -83,7 +83,10 @@ MSW가 인터셉트(핸들러 등록도 같은 origin 기준) → 가짜 응답 
 # 개발 중 — 파일 변경 시 자동 재실행 (TDD 루프)
 pnpm test:watch
 
-# 전체 1회 실행 (CI/pre-push와 동일)
+# 바뀐 파일과 관련된 테스트만 1회 실행 (pre-push와 동일)
+pnpm test:related
+
+# 전체 1회 실행 (CI와 동일)
 pnpm test
 
 # 커버리지 리포트 생성
@@ -170,7 +173,7 @@ E2E 테스트 5%"_ 정도를 목표로 한다고 쓴다(번역·생략, [Softwar
 
 ```mermaid
 flowchart LR
-  A["커밋 (내 PC)<br/>FE: type-check·ESLint<br/>BE: ktlint(켠 클론만)"] --> B["push (내 PC)<br/>FE: 문서 검사·단위<br/>BE: 없음"]
+  A["커밋 (내 PC)<br/>FE: type-check·ESLint<br/>BE: ktlint(켠 클론만)"] --> B["push (내 PC)<br/>FE: 문서 검사·관련 단위<br/>BE: 없음"]
   B --> C["PR CI (필수 체크)<br/>FE: check·e2e·pr-body<br/>BE: check(단위·통합)·api-compat·serving-path·pr-body"]
   C --> D{"병합<br/>(strict 꺼짐)"}
   D --> E["배포 전 재검증<br/>FE: 정적·단위<br/>BE: 정적·단위·통합"]
@@ -687,9 +690,20 @@ export const mockNotification: Notification = {
 ### git push 시 자동 실행
 
 ```bash
-git push  # → pre-push 훅이 pnpm check:docs(문서 참조 검사) → pnpm test 실행
+git push  # → pre-push 훅이 pnpm check:docs(문서 참조 검사) → pnpm test:related 실행
           # → 실패 시 push 차단
 ```
+
+`pnpm test:related`는 `origin/main`에서 갈라진 뒤 달라진 파일(커밋하지 않은 것과 새 파일 포함)에 import로 이어진 단위 테스트만
+돕니다. 이어진 테스트가 없으면 0개를 돌고 통과합니다. 전체는 PR CI가 돌립니다(2026-12-23, 이유와 측정값은
+[CI-CHECK-GATE.md](./CI-CHECK-GATE.md) §9.11).
+
+- **전체를 도는 때**: 테스트 설정·의존성·setup·`src/mocks`가 바뀌면 관련 테스트를 고르지 않고 전체를 돕니다. 목록은
+  `scripts/lib/rerun-all-paths.js`에 있습니다.
+- **놓치는 것**: import가 아니라 파일을 직접 읽는 테스트(`readFileSync`로 워크플로·훅·설정을 읽는 `src/test/scripts/` 등)는 그
+  파일이 바뀌어도 고르지 못합니다. 그런 파일을 고쳤으면 짝이 되는 테스트를 직접 돌리고, 빠뜨린 것은 PR CI의 `check`가 잡습니다.
+- **e2e**: 자동으로 고르지 않습니다. 고친 화면의 스펙을 `pnpm test:e2e e2e/<스펙>.spec.ts`로 돌리고 전체는 PR CI의 `e2e`에
+  맡깁니다.
 
 ### GitHub Actions (CI/CD)
 

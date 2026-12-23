@@ -59,6 +59,14 @@
 
 ### Changed
 
+- `infra` push할 때 전체가 아니라 바뀐 파일과 관련된 단위 테스트만 실행
+  <details><summary>배경·구현</summary>
+
+  워크트리마다 세션을 띄워 일하면서 전체 테스트가 같은 컴퓨터에서 겹쳐, 2026-12-23에는 CPU를 100% 쓰고 있었다. 최근 7일 push 202번이 저마다 전체 단위 테스트를 돌았고, 그중 81번은 같은 세션이 15분 안에 이미 돌린 뒤였다. 이제 `pre-push` 훅과 로컬 검증은 `pnpm test:related`로 `origin/main`과 달라진 파일에 import로 이어진 테스트만 돈다. 전체는 지금까지처럼 PR CI와 배포가 돌고, CI가 도는 검사는 줄지 않는다. 설정·의존성·setup·`src/mocks`가 바뀌면 로컬도 전체를 돈다. Vitest 기본 조건은 `.claude/worktrees/` 안에서 맞지 않아 절대경로로 넘긴다. 파일을 직접 읽는 테스트는 고르지 못해 CI에서 알게 된다. 경위와 측정값은 `docs/CI-CHECK-GATE.md` §9.11.
+  (`package.json`, `.husky/scripts/pre-push`, `vitest.config.ts`, `scripts/lib/rerun-all-paths.js`(신규), `scripts/lib/rerun-all-paths.d.ts`(신규), `src/test/scripts/related-tests.test.ts`(신규), `.claude/CLAUDE.md`, `docs/TESTING.md`, `docs/CI-CHECK-GATE.md`, `docs/FE-ARCHITECTURE.md`, `docs/ONBOARDING.md`, `docs/OPENAPI-CODEGEN.md`, `docs/DESIGN-SYSTEM-PRINCIPLES.md`, `README.md`, [PR #870](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/870))
+
+  </details>
+
 - `shared` 비회원의 테마 전환을 상단 바 버튼에서 ⋮ 메뉴 안으로 옮김
   <details><summary>배경·구현</summary>
 
