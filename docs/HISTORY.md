@@ -1,4 +1,7 @@
 ### 2026-12-23 (FE)
+- CI 효율성 개선을 위한 로컬 단위 테스트 실행 전략 최적화 ([#870](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/870))
+
+### 2026-12-23 (FE)
 - 접근성 준수 강제화를 위한 타입 시스템 고도화
 로그:
 - test(shared): 화면의 접근성 사례를 빠뜨리면 타입 오류가 나게 함 ([#869](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/869))
