@@ -1,0 +1,91 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentStatus } from '../../../../../.storybook/ComponentStatus';
+import { FormTextarea } from './FormTextarea';
+import * as FormTextareaStories from './FormTextarea.stories';
+
+<Meta of={FormTextareaStories} />
+
+# FormTextarea
+
+<ComponentStatus />
+
+이름표, 여러 줄 입력칸, 안내 글, 글자 수를 한 묶음으로 그려요. [React Hook Form](https://react-hook-form.com)과 연결돼 있어서, 이름만 넘기면 값과 검증 오류를 알아서 읽어요.
+
+<Canvas of={FormTextareaStories.WithCount} />
+
+## 쓰는 법
+
+`useForm`으로 만든 폼을 `FormProvider`로 감싸고, 그 안에서 `name`으로 칸을 가리켜요.
+
+```tsx
+import { FormProvider, useForm } from 'react-hook-form';
+import { Button } from '@baechan/ui/atoms/button';
+import { FormTextarea } from '@baechan/ui/elements/form/FormTextarea';
+
+function MemoForm() {
+  const form = useForm({ defaultValues: { memo: '' }, mode: 'onChange' });
+
+  return (
+    <FormProvider {...form}>
+      <form onSubmit={form.handleSubmit(save)} noValidate>
+        <FormTextarea name="memo" label="메모" maxCount={200} />
+        <Button type="submit">저장</Button>
+      </form>
+    </FormProvider>
+  );
+}
+```
+
+`placeholder`, `autoFocus`, `disabled`처럼 `<textarea>`가 받는 속성도 함께 넘길 수 있어요.
+
+## 예제
+
+### 안내 글
+
+`description`은 입력칸 아래에 나와요.
+
+<Canvas of={FormTextareaStories.WithDescription} />
+
+### 글자 수와 오류
+
+`maxCount`를 주면 입력칸 아래 오른쪽에 글자 수가 보여요. 넘게 적어도 자르지 않아요. 검증 규칙에 같은 한도를 적으면 안내 글 자리에 이유가 나와요.
+
+<Canvas of={FormTextareaStories.OverLimit} />
+
+### 필수 입력
+
+`required`를 주면 이름표 옆에 별표가 붙어요. 값이 있는지는 폼의 검증 규칙에도 적어야 해요.
+
+<Canvas of={FormTextareaStories.Required} />
+
+### 가장 큰 높이 정하기
+
+글이 길어지면 칸도 함께 늘어나요. `className`에 `[&_textarea]:max-h-32`처럼 적으면 그만큼만 늘어나고, 넘치면 안에서 스크롤돼요.
+
+<Canvas of={FormTextareaStories.MaxHeight} />
+
+## 가이드라인
+
+- **한 줄이면 [FormInput](?path=/docs/shared-ui-elements-form-forminput--docs)을 써요.**
+- **창 안에서는 가장 큰 높이를 정해요.** 정하지 않으면 쓰는 만큼 늘어나 아래 버튼이 밀려요.
+- **길이를 셀 때는 앞뒤 공백을 빼요.** 글자 수도 그렇게 세니, 검증 규칙이 다르게 세면 숫자와 오류가 어긋나요.
+- **폼 밖에서 혼자 쓸 칸은 [Textarea](?path=/docs/shared-ui-atoms-textarea--docs)를 써요.** `FormTextarea`는 `FormProvider` 밖에서 오류를 내요.
+
+## 접근성
+
+**기본으로 되는 것**
+
+- 이름표가 입력칸과 연결돼 있어요. 이름표를 누르면 초점이 가고, 화면 낭독기가 입력칸의 이름으로 읽어요.
+- 안내 글, 오류 글, 글자 수가 입력칸의 설명으로 이어져 있어요. 글자 수는 초점이 왔을 때만 읽고, 적을 때마다 읽지는 않아요.
+- 검증에 걸리면 화면 낭독기가 입력칸에 오류가 있다고 알려요.
+
+**쓰는 쪽에서 할 것**
+
+- `label`을 꼭 넣어요. 화면에 보이지 않아야 하면 대신 `aria-label`을 적어요.
+- 한 화면에 같은 `name`을 가진 칸을 둘 이상 두지 않아요. `name`을 `id`로도 써서 이름표가 엉뚱한 칸과 연결돼요.
+
+## 속성
+
+아래에 없는 속성은 `<textarea>`에 그대로 전달돼요. 다만 `className`은 입력칸이 아니라 묶음 전체에 붙고, `onChange`와 `onBlur`는 폼이 쓰고 있어 넘겨도 불리지 않아요.
+
+<ArgTypes of={FormTextarea} />

@@ -27,6 +27,8 @@ interface UsePostCardBookmarkFolderDialogParams {
   postId: string;
   isBookmarked: boolean;
   bookmarkFolderIds: string[];
+  hasMemo: boolean;
+  onWriteMemo: () => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -41,6 +43,8 @@ export function usePostCardBookmarkFolderDialog({
   postId,
   isBookmarked,
   bookmarkFolderIds,
+  hasMemo,
+  onWriteMemo,
   open,
   onOpenChange,
 }: UsePostCardBookmarkFolderDialogParams) {
@@ -70,6 +74,14 @@ export function usePostCardBookmarkFolderDialog({
       label: TEXTS.bookmark.folder.viewAction,
       onClick: () => navigate(`${ROUTES_PATHS.BOOKMARK}?folder=${folderKey}`),
     },
+  });
+
+  // 저장하면서 바로 메모를 적을 수 있게 한다. 이미 메모가 있는 글이면 [보기]만 둔다(2026-12-23 사용자 결정)
+  const savedOptions = (folderKey: string) => ({
+    ...viewSavedOptions(folderKey),
+    ...(!hasMemo && {
+      secondaryAction: { label: TEXTS.post.memo.write, onClick: onWriteMemo },
+    }),
   });
 
   // 한도 안내의 "북마크 보기" - 정리하러 북마크함 전체로 보낸다. 창이 열린 칸에서 떠날 때는 그 칸을 교체한다 -
@@ -193,7 +205,7 @@ export function usePostCardBookmarkFolderDialog({
       } else {
         toast.success(
           TEXTS.messages.success.bookmarkSavedTo(TEXTS.bookmark.folder.uncategorized),
-          viewSavedOptions('uncategorized')
+          savedOptions('uncategorized')
         );
       }
 
@@ -230,10 +242,7 @@ export function usePostCardBookmarkFolderDialog({
       } else if (wasSelected) {
         toast.success(TEXTS.messages.success.bookmarkRemovedFromFolder(folder.name));
       } else {
-        toast.success(
-          TEXTS.messages.success.bookmarkSavedTo(folder.name),
-          viewSavedOptions(folder.id)
-        );
+        toast.success(TEXTS.messages.success.bookmarkSavedTo(folder.name), savedOptions(folder.id));
       }
 
       closeIfStillOn(requestEntry);

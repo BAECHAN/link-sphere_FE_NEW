@@ -8,7 +8,7 @@
 > 파일에서 어떤 API를 부르고 어느 캐시를 어떻게 바꾸는지 안다. "등록 직후 새 글이 안 보인다",
 > "좋아요가 목록에 반영 안 된다" 같은 증상을 받았을 때 어디부터 열어볼지 정할 수 있다.
 >
-> **마지막 검토**: 2026-12-23 (`AppRoutes.tsx` 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
+> **마지막 검토**: 2026-12-23 (§5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
 
 이 앱의 중심 데이터다. 사용자가 링크(URL)를 등록하면 BE가 그 페이지를 크롤링해 제목·설명·
 썸네일을 채우고, 그 뒤 비동기로 AI 요약·태그를 붙인다. FE는 그 결과를 피드(`/post`)에 카드로
@@ -28,8 +28,8 @@
 링크를 열어보고 제목·설명을 채워 넣는 몇 초 동안 사용자는 창구 앞에서 "등록 중..." 버튼을 보며
 기다린다. 다 붙었다는 답이 오면 그때 피드로 돌아가고, FE는 그 포스트잇을 피드 맨 앞에 직접
 끼워 넣는다. 실패하면 적은 내용을 그대로 손에 쥔 채 창구에 남는다(2026-10-03부터 — 그전엔
-링크만 맡기고 곧바로 자리를 떴다). AI 요약은 직원이 나중에 따로 적어 넣는 메모라, FE는 그걸 기다리지 않는다 —
-다음에 목록을 다시 가져올 때 메모가 붙어 있으면 보여줄 뿐이다.
+링크만 맡기고 곧바로 자리를 떴다). AI 요약은 직원이 나중에 따로 적어 넣는 쪽지라, FE는 그걸 기다리지 않는다 —
+다음에 목록을 다시 가져올 때 쪽지가 붙어 있으면 보여줄 뿐이다.
 
 수정도 같은 모양이다(제출 → 응답 대기, 0.5초가 넘으면 "수정 중..." → 성공하면 원래 화면으로 복귀 + 캐시 교체). 반대로 **삭제와
 좋아요는 화면을 먼저 바꾸고**(낙관적 업데이트) 서버가 실패하면 되돌린다. 공개/비공개 전환만은
@@ -126,6 +126,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 | 수정      | 아니요(폼에서 응답 대기)           | 상세 `setQueryData` + 목록 직접 교체(direct patch) → 무효화                                        | 원인별 안내, 폼 유지(응답을 못 받으면 먼저 1회 다시 보냄)                         |
 | 삭제      | 예(목록·북마크 폴더 캐시에서 제거) | 북마크 폴더 목록·게시글 무효화 + 그 글 detail 캐시 제거, 성공 토스트(이미 없는 글이면 정보 토스트) | 스냅샷 롤백 + 에러 토스트 + 목록·폴더 재조회(응답을 못 받으면 먼저 1회 다시 보냄) |
 | 좋아요    | 예(상세·피드·폴더별 게시글 목록)   | 마지막 요청의 응답 값으로 교정                                                                     | 롤백 + 무효화, 토스트 없음(응답을 못 받으면 먼저 1회 다시 보냄)                   |
+| 내 메모   | 아니요(창에서 응답 대기)           | 상세·목록·북마크 폴더 게시글 캐시의 `memo` 교체 → 무효화, 토스트 없음                              | 창과 적은 글 유지 + 전역 에러 토스트(응답을 못 받으면 먼저 1회 다시 보냄)         |
 | 공개 전환 | 아니요                             | 방향별 토스트 → 상세·목록·북마크 폴더 게시글 무효화                                                | 전역 에러 토스트(응답을 못 받으면 먼저 1회 다시 보냄)                             |
 
 각 행의 상세와 근거 줄은 아래 하위 절에 있다.
@@ -144,6 +145,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 | `PATCH`  | `/post/{id}`            | `updatePost`           | 바꾼 칸만 싣는다(§5 "수정"). `keepalive: true`, 빈 제목을 `null`로 바꾸지 않는 `keepEmptyStrings: true` |
 | `GET`    | `/link-preview?url=`    | `fetchLinkPreview`     | 작성 중 미리보기. 로그인 전용이라 `/post` 밖에 있다. 회원당 시간 60회                                   |
 | `PATCH`  | `/post/{id}/visibility` | `updatePostVisibility` | body `{ isPrivate }`                                                                                    |
+| `PUT`    | `/post/{id}/memo`       | `updatePostMemo`       | 내 메모 저장(멱등). body `{ memo }`, 빈 글자면 지움. 볼 수 있는 글이면 남의 글도 된다. 응답 `{ memo }`  |
 | `DELETE` | `/post/{id}`            | `deletePost`           |                                                                                                         |
 | `PUT`    | `/post/{id}/like`       | `likePost`             | 좋아요(멱등). 응답 `{ isLiked, likeCount }`                                                             |
 | `DELETE` | `/post/{id}/like`       | `unlikePost`           | 좋아요 취소(멱등). 응답은 PUT과 같다. 옛 `POST` 토글은 2026-10-14 제거(BE #92)                          |
@@ -249,7 +251,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 `src/widgets/post/post-card/ui/PostCard.tsx`는 피드·상세·북마크 화면이 함께 쓴다(`isDetail`로 분기).
 
 - **카드 전체가 상세 링크**(목록만): 제목 `Link`의 `::after`를 카드 전체로 늘리고(`stretchedLinkClassName`),
-  아바타·소유자 액션·AI 요약·썸네일·카테고리 칩(`:308`)·푸터 버튼은 `relative z-raised`로 그
+  아바타·⋮·내 메모·AI 요약·썸네일·카테고리 칩(`:389`)·푸터 버튼은 `relative z-raised`로 그
   위에 올린다. 썸네일은 상세가 아니라 원문 새 탭이고, 카테고리 칩을 누르면 피드를 그
   카테고리로 거른다([`SEARCH.md`](./SEARCH.md)). 근거는 `docs/DECISIONS.md` 2026-09-30 "게시글
   카드: 제목 확대 대신 카드 전체를 상세 진입 영역으로" 항목.
@@ -282,14 +284,16 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   - 라우트의 `usePrefetchPostDetail`·`usePrefetchComments`는 바꾸지 않았다 — 화면이 곧 붙어 그 화면이 실패를
     처리한다. 그 실패가 캐시에 남아 다시 들어와도 같은 에러가 뜨던 것은 2026-11-03 화면을 떠날 때 지우도록
     고쳤다(아래 "조회에 실패한 화면에 다시 들어오기").
-- **소유자 액션**(`isOwner`일 때만): 비공개 글이면 자물쇠 버튼(누르면 공개 전환),
-  그리고 ⋮(`KebabMenu`) 안에 수정·공개/비공개 전환·삭제.
+- **⋮ 메뉴**(`KebabMenu`, 로그인했을 때만): 맨 위에 메모 추가·메모 수정이 있고, 남의 글에는 이 항목만 있다. 내 글(`isOwner`)이면
+  그 아래에 수정·공개/비공개 전환·삭제가 이어지고, 비공개 글이면 ⋮ 왼쪽에 자물쇠 버튼(누르면 공개 전환)이 있다. 2026-12-23
+  전에는 내 글에만 ⋮가 있었다.
 - **AI 결과 표시**: `aiSummary`가 있을 때만 접이식 "AI 요약" 블록. 설명이 없고
   `aiStatus === 'NONE'`(1차 크롤링이 본문을 못 얻음)이면 "이 링크의 정보를 가져오지 못했어요"
   한 줄(`TEXTS.post.card.metadataUnavailable`). **AI 처리 대기 중 표시나 폴링은 없다** — §11.
+- **내 메모**: 내가 적은 메모가 있으면 설명 위에 회색 상자로 늘 보이고, 누르면 고치는 창이 열린다(아래 "나만 보는 메모").
 - **수정 중 오버레이**: 같은 글의 수정 mutation이 진행 중이면(`useIsMutating`, 500ms 지연 +
   최소 400ms 유지, `usePostCard.ts`의 `isUpdating`) 내용을 흐리게 하고 "수정 중..." 오버레이로 클릭을
-  막는다(`PostCard.tsx:85`, `:100-107`). 2026-10-03부터 수정 폼이 응답을 기다리므로 평소엔 보일
+  막는다(`PostCard.tsx:91`, `:108-113`). 2026-10-03부터 수정 폼이 응답을 기다리므로 평소엔 보일
   일이 없고, 저장 중에 이탈 확인창에서 "나가기"를 골라 목록으로 먼저 돌아간 경우에만 뜬다.
 
 ### 상세
@@ -399,9 +403,9 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
      뒤 지연 로딩(Suspense)을 거쳐 마운트되므로, iPhone에서는 칸을 한 번 탭해야 할 것으로 본다(실기기
      미확인). Android Chrome에서 키보드가 바로 뜨는지도 아직 확인하지 못했다. 포커스 자체는
      `e2e/post-create.spec.ts`·`post-create.mobile.spec.ts`가 확인한다.
-2. 스키마(`src/entities/post/model/post.schema.ts:9-27`): `url`은 `.url()` + http/https 스킴만
+2. 스키마(`src/entities/post/model/post.schema.ts:10-44`): `url`은 `.url()` + http/https 스킴만
    허용하는 `refine`(BE `SafeUrlValidator`와 같은 제한). `title`은 선택(비우면 BE가 크롤링
-   제목을 쓴다), `categoryIds`·`isPrivate`·`bookmark`·`folderIds`. **제목 길이 상한은 없다** — 카드는
+   제목을 쓴다), `memo`(200자, 아래 "나만 보는 메모")·`categoryIds`·`isPrivate`·`bookmark`·`folderIds`. **제목 길이 상한은 없다** — 카드는
    3줄 말줄임, 상세는 전문을 보여준다([`DECISIONS.md`](./DECISIONS.md) 2026-08-04).
 3. 제출(`useCreatePost.ts`의 `onSubmit`):
    - 계정의 `emailVerified === false`면 서버로 보내지 않고 버튼 위 `FormAlert`에 인증 안내를 남긴다(7번과
@@ -534,7 +538,8 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
     코드(`client.ts`)는 빈 글자를 `null`로 바꾸므로 이 요청에만 `keepEmptyStrings`를 켠다(`post.api.ts`의 `updatePost`).
   - 손대지 않은 칸은 저장하기 전까지 옛값으로 보일 수 있다. 저장하면 최신 값이 보인다. 두 곳에서 같은 칸을 바꾸면 나중에 저장한
     값이 남는다.
-- **URL을 바꾸면 제목·카테고리를 비운다**(`clearDerivedFieldsOnUrlChange`) — 둘 다 옛 링크 기준이기 때문이다. 초기
+- **URL을 바꾸면 제목·카테고리를 비운다**(`clearDerivedFieldsOnUrlChange`) — 둘 다 옛 링크 기준이기 때문이다. 메모는
+  직접 쓴 글이라 비우지 않는다. 초기
   `reset` 직후의 오탐을 막으려 `form.getValues('url')`을 다시 읽어 비교한다.
 - 앞에 글자가 붙은 공유 문구는 작성 9번과 같이 나눈다. URL을 처음 바꾸는 순간 위 규칙이 옛 제목을 비우므로, 그 빈
   제목에 앞 글자를 넣고(`willClearTitleOnUrlChange`) URL 칸 아래에는 "다시 가져와요" 대신 옮겼다는 안내를 띄운다 — 제목을
@@ -556,6 +561,58 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   교체가 먼저라 재조회 응답을 기다리지 않고 바로 새 제목이 보인다.
 - **URL을 바꿨을 때만** 작성과 같은 미리보기 카드가 뜬다(`useUpdatePost.ts`의 `isUrlChanged`). URL이
   원래 값과 같으면 조회하지 않는다 — 다시 크롤링할 일이 없기 때문이다.
+
+### 나만 보는 메모 (2026-12-23, BE [#336](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/336)·[#339](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/339))
+
+로그인한 사람은 볼 수 있는 글이면 내 글이든 남의 글이든 메모(200자, 여러 줄)를 적는다. 적은 메모는 카드와 상세에 늘 보이고, 그
+말로 글을 찾을 수도 있다. 쓴 사람에게만 보인다.
+
+```mermaid
+flowchart LR
+  Save["북마크 저장"] --> Toast["저장 안내<br/>[보기] [메모 쓰기]"]
+  Kebab["카드 ⋮<br/>메모 추가 · 메모 수정"] --> Open["useOpenPostMemoDialog<br/>스토어에 대상을 넣고 연다"]
+  Box["카드의 내 메모 상자"] --> Open
+  Toast --> Open
+  Open --> Win["GlobalPostMemoDialog<br/>(RootLayout에 하나)"]
+  Win -->|"PUT /post/{id}/memo"| API["useUpdatePostMemoMutation"]
+  API --> Cache["상세·목록·폴더 목록의<br/>카드가 바뀐다"]
+```
+
+- **누가 보나**: 쓴 사람만. BE가 보는 사람의 메모만 응답에 싣고(`memo`), 남의 검색에도 걸리지 않게 한다. 글쓴이도 자기 글에 남이 적은
+  메모를 받지 못한다. FE는 따로 거르지 않는다.
+- **적는 곳**: 북마크 저장 안내의 [메모 쓰기]([`BOOKMARK.md`](./BOOKMARK.md) §5 "저장 안내의 메모 쓰기"), 카드 ⋮의 "메모 추가"(있으면
+  "메모 수정"), 카드의 메모 상자. 셋 다 같은 창을 연다. 내 글은 등록·수정 폼에서도 적는다. 로그인하지 않으면 ⋮가 없다.
+- **보이는 자리**(`PostCard.tsx`): 검색과 상관없이 늘 보인다. 메모가 꼭 필요한 글인데 검색했을 때만 보이면 필요한 순간에 놓친다. 목록은
+  세 줄에서 줄이고 상세는 전문이다. 응답의 `isMemoMatch`는 화면을 바꾸지 않는다.
+- **모양**: 회색 상자에 메모지 아이콘과 "내 메모". 상자 없는 글자는 글 설명의 첫 줄처럼 읽히고, 파란 바탕은 "AI 요약" 상자와
+  섞여 보여 고르지 않았다(세 모양을 AI 요약이 있는 카드와 나란히 보고 고름). 목록에서는 카드 전체를 덮은 제목 링크보다 위에 올려,
+  눌러도 상세로 가지 않는다.
+- **메모 창**(`features/post/memo`): 폰에서는 화면 키보드 바로 위에, 넓은 화면에서는 가운데에 뜬다(폴더 이름 창과 같은
+  `SheetDialogContent` + `useKeyboardInset`). 가운데에 두면 폰 키보드가 [저장]을 가릴 수 있다. Enter는 줄바꿈이고 저장은 버튼이다.
+  - 카드 안이 아니라 RootLayout에 하나만 둔다. 메모를 고쳐 검색 결과에서 빠진 카드와 함께 창이 사라지지 않게 한다(북마크 폴더
+    창과 같은 구조).
+  - 고친 글이 있으면 바깥을 눌러도 닫히지 않는다. [취소]·Esc·뒤로가기로는 닫히고, 쓰던 글은 저장하지 않는다.
+  - 닫은 뒤 초점은 연 요소로 돌아간다. 그 요소가 사라졌으면(비워서 없어진 메모 상자, 닫힌 저장 안내) 그 글의 ⋮로 간다.
+  - 로그아웃하면 스토어의 대상을 비운다. 남기면 앞으로 가기로 창을 다시 열었을 때 앞 회원의 메모가 보인다.
+- **저장**: 응답을 받은 뒤 상세·목록·폴더 목록 캐시의 메모를 바꾸고 창을 닫는다. 카드에 바로 보여 성공 토스트는 없다. 실패하면 창과
+  적은 글을 그대로 두고 오류 토스트를 띄운다. 먼저 바꾸고 되돌리는 방식은 실패했을 때 카드에 보이던 글이 사라져 쓰지 않는다.
+- **지우기**: 글자를 비우고 저장한다. 빈 글자(`""`)를 그대로 보내야 해서 `keepEmptyStrings`를 켠다. 폼에서 비우고 저장해도 같다.
+- **글자 수**: 앞뒤 공백을 뗀 코드포인트 200개까지(`post.schema.ts`의 `postMemoSchema`, BE와 같은 셈법). 칸 아래에 `37 / 200`이 보이고,
+  넘으면 그 자리 왼쪽에 이유가 뜬다. 등록 폼은 꺼진 버튼의 안내(`TooltipWrapper`)도 URL 형식 대신 이 이유를 보여 준다. 값은 스펙과
+  대조한다([`OPENAPI-CODEGEN.md`](./OPENAPI-CODEGEN.md) §5-6).
+- **글 수정 폼**: 메모를 안 바꾸면 요청에 싣지 않아 서버가 그대로 둔다. 링크를 바꿔도 메모는 남는다.
+
+| 고르지 않은 안                        | 이유                                                                              |
+| ------------------------------------- | --------------------------------------------------------------------------------- |
+| 공개 태그·설명·제목에 적기            | 저장한 개인 사정이 남에게 보인다                                                  |
+| 내 글에만 메모 달기(처음 정한 범위)   | 남의 글을 저장할 때 적을 곳이 없다                                                |
+| 검색에 걸릴 때만 보이기(처음 정한 안) | 메모가 필요한 순간에 안 보인다                                                    |
+| 상세에서만 적기                       | 저장한 뒤 상세까지 들어가야 한다                                                  |
+| ⋮에만 두기                            | 기능이 생긴 것을 모를 수 있다. 저장한 직후의 안내가 메모를 떠올리는 순간과 맞는다 |
+| 링크를 바꾸면 비우기                  | 직접 쓴 글을 되살릴 수 없다. 대신 옛 메모가 남을 수 있다                          |
+
+검색 규칙은 [`SEARCH.md`](./SEARCH.md) §5, 결정 과정은 [처음 계획](./plans/2026-12-23-post-memo.md)과 이를 바꾼
+[새 계획](./plans/2026-12-23-post-memo-any-post.md)에 있다.
 
 ### 삭제
 
@@ -759,10 +816,17 @@ _"오류든 성공이든 항상 다시 가져온다"_ (번역)를 실패 경로�
 | `postMutationKeys.update(id)`           | `['post', 'update', id]`            | 카드 "수정 중" 오버레이                    |
 | `postMutationKeys.delete`               | `['post', 'delete']`                |                                            |
 | `postMutationKeys.updateVisibility(id)` | `['post', 'updateVisibility', id]`  |                                            |
+| `postMutationKeys.updateMemo(id)`       | `['post', 'updateMemo', id]`        | 메모 저장 식별(관찰하는 곳 없음)           |
 
 무한 목록 캐시의 원본 shape은 `InfiniteData<PostPageResponse>`(`pages[].content`·`nextCursor`·`correctedSearch`)이고
 `pageParams`는 첫 쪽이 `null`, 그 뒤는 받은 `nextCursor`다. 컴포넌트는 `select`가 덧붙인 `posts`(중복 제거·평탄화)를
 쓴다(`useSuspensePostsInfiniteQuery`의 `select`). 좋아요 롤백은 이 원본 shape을 통째로 복원한다.
+
+### 메모 창의 대상(`src/features/post/memo/hooks/postMemoDialog.store.ts`)
+
+어느 글의 메모를 고치는지(`target`)와 연 요소(`opener`), 연 횟수(`openCount`, 열 때마다 폼을 새로 만드는 `key`)를 담는 Zustand 스토어다.
+열림은 여기 없고 히스토리 칸(`useBackClosableOverlay`)이 정한다. 저장하면 `syncMemo`로 대상의 메모도 바꿔, 앞으로 가기로 다시 열어도
+저장한 글이 보인다. 로그인이 풀리면 비운다.
 
 ### 다른 엔티티가 post 캐시를 무효화하는 지점
 
@@ -786,53 +850,55 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 ### 폼 값
 
 `CreatePost`·`UpdatePost`는 `post.schema.ts`의 `z.infer` 타입이다. 작성 폼 기본값은
-`useCreatePost.ts`의 `DEFAULT_VALUES`(`url`·`title` 빈 문자열, `categoryIds`·`folderIds` 빈 배열,
+`useCreatePost.ts`의 `DEFAULT_VALUES`(`url`·`title`·`memo` 빈 문자열, `categoryIds`·`folderIds` 빈 배열,
 `isPrivate`·`bookmark` false).
 
 ## 7. 운영 파라미터
 
-| 파라미터                                | 값                   | 실제 위치                                                         |
-| --------------------------------------- | -------------------- | ----------------------------------------------------------------- |
-| 목록 페이지 크기                        | 10                   | `src/entities/post/config/post.const.ts:1`                        |
-| 다음 페이지 선행 로드 행 수             | 5행                  | `src/widgets/post/post-list/hooks/usePostList.ts:21`              |
-| 행 높이 추정 기본값(열 수 매핑 없을 때) | 600px                | `src/widgets/post/post-list/hooks/usePostList.ts:22`              |
-| 카드 최소 폭 / 최대 열 수               | 292px / 3            | `src/widgets/post/post-card/config/post-card-grid.const.ts:27-28` |
-| 행 간격(md 이상 / 미만)                 | 16px / 12px          | `src/widgets/post/post-card/config/post-card-grid.const.ts:29-32` |
-| 열 수별 행 높이 추정치(3·2·1열)         | 654 / 635 / 582px    | `src/widgets/post/post-card/config/post-card-grid.const.ts:33-37` |
-| 스켈레톤 카드 수                        | 6                    | `src/widgets/post/post-list/ui/PostCardSkeleton.tsx:64`           |
-| 조회 로딩 표시 지연                     | 500ms                | `packages/ui/src/lib/config/timing.ts:9`                          |
-| mutation 진행 표시 지연 / 최소 노출     | 500ms / 400ms        | `src/shared/config/const.ts:15-18`                                |
-| 쿼리 기본 staleTime / gcTime / retry    | 3분 / 5분 / 1회      | `src/shared/lib/react-query/config/queryClient.ts:93-95`          |
-| 상세 조회 재시도                        | 없음(`retry: false`) | `src/entities/post/api/post.queries.ts:259`                       |
-| 미리보기 조회 디바운스                  | 500ms                | `src/entities/post/hooks/useLinkPreview.ts:9`                     |
-| 미리보기 staleTime / 재시도             | 10분 / 없음          | `src/entities/post/api/post.queries.ts:232-244`                   |
-| 카테고리 옵션 staleTime                 | 24시간               | `src/entities/category/api/category.queries.ts:14`                |
+| 파라미터                                | 값                   | 실제 위치                                                                                         |
+| --------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------- |
+| 목록 페이지 크기                        | 10                   | `src/entities/post/config/post.const.ts:1`                                                        |
+| 메모 최대 길이(코드포인트)              | 200                  | `src/entities/post/config/post.contract.ts:4`(BE `PostMemoLimits.MAX_LENGTH`, 계약 테스트가 대조) |
+| 다음 페이지 선행 로드 행 수             | 5행                  | `src/widgets/post/post-list/hooks/usePostList.ts:21`                                              |
+| 행 높이 추정 기본값(열 수 매핑 없을 때) | 600px                | `src/widgets/post/post-list/hooks/usePostList.ts:22`                                              |
+| 카드 최소 폭 / 최대 열 수               | 292px / 3            | `src/widgets/post/post-card/config/post-card-grid.const.ts:27-28`                                 |
+| 행 간격(md 이상 / 미만)                 | 16px / 12px          | `src/widgets/post/post-card/config/post-card-grid.const.ts:29-32`                                 |
+| 열 수별 행 높이 추정치(3·2·1열)         | 654 / 635 / 582px    | `src/widgets/post/post-card/config/post-card-grid.const.ts:33-37`                                 |
+| 스켈레톤 카드 수                        | 6                    | `src/widgets/post/post-list/ui/PostCardSkeleton.tsx:64`                                           |
+| 조회 로딩 표시 지연                     | 500ms                | `packages/ui/src/lib/config/timing.ts:9`                                                          |
+| mutation 진행 표시 지연 / 최소 노출     | 500ms / 400ms        | `src/shared/config/const.ts:15-18`                                                                |
+| 쿼리 기본 staleTime / gcTime / retry    | 3분 / 5분 / 1회      | `src/shared/lib/react-query/config/queryClient.ts:93-95`                                          |
+| 상세 조회 재시도                        | 없음(`retry: false`) | `src/entities/post/api/post.queries.ts:259`                                                       |
+| 미리보기 조회 디바운스                  | 500ms                | `src/entities/post/hooks/useLinkPreview.ts:9`                                                     |
+| 미리보기 staleTime / 재시도             | 10분 / 없음          | `src/entities/post/api/post.queries.ts:232-244`                                                   |
+| 카테고리 옵션 staleTime                 | 24시간               | `src/entities/category/api/category.queries.ts:14`                                                |
 
 행 높이 추정치와 최소 카드 폭은 직접 측정한 값이다 — 측정 방법은 `post-card-grid.const.ts`의 주석과
 그 주석이 가리키는 `docs/plans/` 파일에 있다.
 
 ## 8. 코드 지도와 자주 하는 수정
 
-| 단계                         | 파일                                                                                                                                                                                                                 |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 피드 페이지 배치             | `src/pages/post/PostFeedPage.tsx`                                                                                                                                                                                    |
-| 피드·상세 미리 받기          | `src/app/routes/AppRoutes.tsx`의 `PostFeedRoute`·`PostDetailRoute`, `src/widgets/post/post-list/hooks/usePostFeedPrefetch.ts`, 조건 계산은 `src/widgets/post/post-list/utils/post-list-payload.ts`                   |
-| 목록 조회·가상화·다음 페이지 | `src/widgets/post/post-list/hooks/usePostList.ts:192-267`, `src/widgets/post/post-list/ui/PostList.tsx`                                                                                                              |
-| 카드 UI / 카드 동작          | `src/widgets/post/post-card/ui/PostCard.tsx`, `src/widgets/post/post-card/hooks/usePostCard.ts`                                                                                                                      |
-| 상세 / 404                   | `src/pages/post/PostDetailPage.tsx:65-104`                                                                                                                                                                           |
-| 조회 기록·조회수 반영        | `src/pages/post/hooks/usePostDetail.ts:87-96`, `src/entities/post/api/post.queries.ts:292-335`의 `applyRecordedViewCount`·`recordPostView`, `src/entities/post/api/post.api.ts:88-90`                                |
-| 떠날 때 실패 정리            | 조건 `src/shared/lib/react-query/unused-failed-query.ts`, 지우는 함수 `post.keys.ts`의 `postRemoveQueries`, 훅 `src/entities/post/hooks/useRemoveErrored*OnLeave.ts`                                                 |
-| 작성 폼 / 제출               | `src/features/post/create/ui/CreatePostForm.tsx`, `src/features/post/create/hooks/useCreatePost.ts`의 `onSubmit`                                                                                                     |
-| 수정 폼 / 제출               | `src/features/post/update/ui/UpdatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`의 `onSubmit`, 보낼 칸 고르기는 `src/features/post/update/utils/post-update.util.ts`                              |
-| 삭제 확인창                  | `src/features/post/delete/hooks/useDeletePost.ts:10-26`                                                                                                                                                              |
-| 좋아요 버튼 / mutation       | `src/features/post/like/ui/LikePostButton.tsx`, `src/features/post/like/hooks/useLikePost.ts`, `src/entities/interaction/api/interaction.queries.ts`의 `useLikePostMutation`, 키·실패 무효화는 `interaction.keys.ts` |
-| 등록 성공 캐시 처리          | `src/entities/post/api/post.queries.ts`의 `useCreatePostMutation`                                                                                                                                                    |
-| 삭제 낙관적 처리             | `src/entities/post/api/post.queries.ts`의 `useDeletePostMutation`                                                                                                                                                    |
-| 수정 성공 캐시 처리          | `src/entities/post/api/post.queries.ts`의 `useUpdatePostMutation`                                                                                                                                                    |
-| 공개 전환                    | `src/entities/post/api/post.queries.ts`의 `useUpdatePostVisibilityMutation`, `src/widgets/post/post-card/hooks/usePostCard.ts`의 `handleToggleVisibility`                                                            |
-| 제출 대기(응답 대기·라벨)    | `useCreatePost.ts` `onSubmit`, `useUpdatePost.ts` `onSubmit`                                                                                                                                                         |
-| 작성 중 미리보기             | `src/entities/post/hooks/useLinkPreview.ts`, `src/entities/post/ui/LinkPreviewCard.tsx`, 폼 연결은 두 훅의 `showPreviewUrlErrorOnField`                                                                              |
-| 입력 검증                    | `src/entities/post/model/post.schema.ts:9-35`                                                                                                                                                                        |
+| 단계                         | 파일                                                                                                                                                                                                                              |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 피드 페이지 배치             | `src/pages/post/PostFeedPage.tsx`                                                                                                                                                                                                 |
+| 피드·상세 미리 받기          | `src/app/routes/AppRoutes.tsx`의 `PostFeedRoute`·`PostDetailRoute`, `src/widgets/post/post-list/hooks/usePostFeedPrefetch.ts`, 조건 계산은 `src/widgets/post/post-list/utils/post-list-payload.ts`                                |
+| 목록 조회·가상화·다음 페이지 | `src/widgets/post/post-list/hooks/usePostList.ts:192-267`, `src/widgets/post/post-list/ui/PostList.tsx`                                                                                                                           |
+| 카드 UI / 카드 동작          | `src/widgets/post/post-card/ui/PostCard.tsx`, `src/widgets/post/post-card/hooks/usePostCard.ts`                                                                                                                                   |
+| 상세 / 404                   | `src/pages/post/PostDetailPage.tsx:65-104`                                                                                                                                                                                        |
+| 조회 기록·조회수 반영        | `src/pages/post/hooks/usePostDetail.ts:87-96`, `src/entities/post/api/post.queries.ts:292-335`의 `applyRecordedViewCount`·`recordPostView`, `src/entities/post/api/post.api.ts:89-91`                                             |
+| 떠날 때 실패 정리            | 조건 `src/shared/lib/react-query/unused-failed-query.ts`, 지우는 함수 `post.keys.ts`의 `postRemoveQueries`, 훅 `src/entities/post/hooks/useRemoveErrored*OnLeave.ts`                                                              |
+| 작성 폼 / 제출               | `src/features/post/create/ui/CreatePostForm.tsx`, `src/features/post/create/hooks/useCreatePost.ts`의 `onSubmit`                                                                                                                  |
+| 수정 폼 / 제출               | `src/features/post/update/ui/UpdatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`의 `onSubmit`, 보낼 칸 고르기는 `src/features/post/update/utils/post-update.util.ts`                                           |
+| 나만 보는 메모               | 창은 `src/features/post/memo/`(여는 쪽은 `useOpenPostMemoDialog.ts`), 카드의 상자는 `PostCard.tsx`, 길이는 `src/entities/post/config/post.contract.ts`, 문구는 `TEXTS.post.memo`·`TEXTS.post.form.*.memo*`·`TEXTS.post.card.memo` |
+| 삭제 확인창                  | `src/features/post/delete/hooks/useDeletePost.ts:10-26`                                                                                                                                                                           |
+| 좋아요 버튼 / mutation       | `src/features/post/like/ui/LikePostButton.tsx`, `src/features/post/like/hooks/useLikePost.ts`, `src/entities/interaction/api/interaction.queries.ts`의 `useLikePostMutation`, 키·실패 무효화는 `interaction.keys.ts`              |
+| 등록 성공 캐시 처리          | `src/entities/post/api/post.queries.ts`의 `useCreatePostMutation`                                                                                                                                                                 |
+| 삭제 낙관적 처리             | `src/entities/post/api/post.queries.ts`의 `useDeletePostMutation`                                                                                                                                                                 |
+| 수정 성공 캐시 처리          | `src/entities/post/api/post.queries.ts`의 `useUpdatePostMutation`                                                                                                                                                                 |
+| 공개 전환                    | `src/entities/post/api/post.queries.ts`의 `useUpdatePostVisibilityMutation`, `src/widgets/post/post-card/hooks/usePostCard.ts`의 `handleToggleVisibility`                                                                         |
+| 제출 대기(응답 대기·라벨)    | `useCreatePost.ts` `onSubmit`, `useUpdatePost.ts` `onSubmit`                                                                                                                                                                      |
+| 작성 중 미리보기             | `src/entities/post/hooks/useLinkPreview.ts`, `src/entities/post/ui/LinkPreviewCard.tsx`, 폼 연결은 두 훅의 `showPreviewUrlErrorOnField`                                                                                           |
+| 입력 검증                    | `src/entities/post/model/post.schema.ts:10-57`                                                                                                                                                                                    |
 
 ### 자주 하는 수정
 
@@ -843,7 +909,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 카드 최소 폭·최대 열 수 변경      | `post-card-grid.const.ts`의 `POST_CARD_GRID`(피드·북마크 목록과 스켈레톤이 페이지를 거쳐 같은 값을 받는다). 푸터 줄바꿈 회귀는 `e2e/post-card-footer-layout.spec.ts`가 잡는다                                                                      |
 | 폼 필드 추가                      | `post.schema.ts`의 `createPostSchema`/`updatePostSchema` + `useCreatePost`의 `DEFAULT_VALUES`·`useUpdatePost`의 `form.reset` + 수정에서 보낼 칸을 고르는 `PostUpdateUtil.pickChangedFields` + 폼 UI + BE 요청 DTO                                  |
 | 새 mutation 뒤에 post 캐시 갱신   | 자기 엔티티 `.keys.ts`에 `handle<Event>Success`를 만들고 그 안에서 `postInvalidateQueries.*`를 `@x/<엔티티>.ts` 경유로 호출(§6 표 참고)                                                                                                            |
-| 카드에 소유자 전용 메뉴 항목 추가 | `PostCard.tsx`의 `KebabMenu` 안 + 동작은 `usePostCard.ts`                                                                                                                                                                                          |
+| 카드에 소유자 전용 메뉴 항목 추가 | `PostCard.tsx`의 `KebabMenu` 안 `isOwner` 묶음 + 동작은 `usePostCard.ts`                                                                                                                                                                           |
 | 등록·수정 성공/실패 문구 변경     | `TEXTS.messages.success.postCreated`·`postUpdated`, 실패 원인별 문구는 `TEXTS.messages.error.postSubmit.*`(`src/shared/config/texts.ts`, 이메일 미인증·WAF 차단·로그인 필요는 공용 `TEXTS.messages.error.*`), 분류는 `PostUtil.resolveSubmitError` |
 | 테스트 실행                       | `npx vitest run src/entities/post src/entities/interaction src/features/post src/widgets/post src/pages/post`. §9의 실행 기록(2026-10-02~14)은 `src/pages/post`를 넣기 전 명령 기준이다                                                            |
 
@@ -861,6 +927,13 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 - `src/features/post/update/hooks/useUpdatePost.test.tsx` — 초기 로드 시 제목·카테고리 유지,
   URL 변경 시 비움. 바꾼 칸만 보내는 것은 2026-12-16에 더했다(같은 파일과
   `src/features/post/update/utils/post-update.util.test.ts`)
+- 나만 보는 메모(2026-12-23) — `post.contract.test.ts`(200 ≡ 스펙), `post.schema.test.ts`(200자·201자·공백·이모지),
+  `post-update.util.test.ts`·`useUpdatePost.test.tsx`(채우기, 링크를 바꿔도 유지), `CreatePostForm.test.tsx`(이유 안내),
+  `post.queries.test.ts`(저장 뒤 세 캐시), `PostCard.test.tsx`(늘 보이는 상자, 남의 글·내 글·비로그인 메뉴),
+  `GlobalPostMemoDialog.test.tsx`(저장·실패·닫기·초점·로그아웃). 브라우저는 `e2e/post-memo.spec.ts`·`post-memo.mobile.spec.ts`(두 길로
+  적기, 고치기, 지우기, 저장 실패, 긴 폴더 이름의 안내)와 `e2e/post-create.spec.ts`·`post-update.spec.ts`(폼), 뒤로가기는 행렬
+- ⋮를 남의 글에도 두기 전후로 카드 높이는 같다 — 폰 393px에서 335px, 컴퓨터 1280px에서 376px(2026-12-23, 같은 카드에서 ⋮ 묶음을
+  감추기 전후를 Playwright로 잼)
 - `src/features/post/create/hooks/useCreatePost.guard.test.tsx`(9)·
   `src/features/post/update/hooks/useUpdatePost.guard.test.tsx` — 저장 중 이탈 확인창과 응답이 겹치는
   경우(2026-10-21 추가, 목록은 [`UNSAVED-CHANGES-GUARD.md`](./UNSAVED-CHANGES-GUARD.md) §9가 정본)
@@ -1062,6 +1135,14 @@ stretched link로 풀었다(근거·대안 비교는 `docs/DECISIONS.md` 2026-09
   `usePostDetailQuery`로 같은 키를 읽고, 수정 페이지에는 떠날 때 정리 훅이 없다. 수정 페이지에서 조회가 실패한
   뒤 그 글의 상세로 가면 상세가 요청 없이 에러를 보여줄 수 있다.
 
+- **메모는 적은 글자로만 찾는다**(2026-12-23). "생신"이라고 적은 메모는 "생일"로 나오지 않는다. 글의 임베딩은 모든 회원이 함께 써서
+  메모를 넣지 않았다. 메모를 안 적은 옛 글은 직접 적어야 찾을 수 있다.
+- **다른 곳으로 링크를 바꾸면 옛 메모가 남는다**(2026-12-23 사용자 결정, §5 "나만 보는 메모").
+- **쓰던 메모는 닫으면 되살리지 않는다**(2026-12-23). [취소]·Esc·뒤로가기로 닫으면 사라진다. 쓰는 동안 로그인이 만료돼 저장이
+  실패하면 로그인 창이 열리고 이때도 사라진다. 메모는 그 회원만 보는 글이라, 다른 회원이 로그인했을 때 보일 위험을 만들지 않으려고
+  남겨 두지 않는다.
+- **글을 지우면 남이 적은 메모도 함께 지워진다**(2026-12-23). 글이 없으면 메모를 볼 자리가 없다.
+
 ## 12. 용어 사전
 
 - **fire-and-forget 제출** — `mutate()`를 부르고 결과를 기다리지 않은 채 다음 화면으로 이동하는
@@ -1094,7 +1175,7 @@ stretched link로 풀었다(근거·대안 비교는 `docs/DECISIONS.md` 2026-09
   `src/entities/bookmark/folder/api/bookmark-folder.keys.ts:43`). 피드 목록(`listRoot`)과 별개
   캐시라 post 수정·삭제 때 따로 무효화한다.
 - **`KebabMenu`** — `packages/ui/src/elements/KebabMenu.tsx`. 카드의 ⋮ 드롭다운 공통
-  컴포넌트(소유자 메뉴).
+  컴포넌트(메모는 로그인한 모두에게, 수정·공개 전환·삭제는 글쓴이에게만 보인다).
 - **`AsyncBoundary` / `DelayedFallback`** — `AsyncBoundary`(`src/shared/ui/elements/`)는
   Suspense + 에러 경계를 묶은 래퍼, `DelayedFallback`(`packages/ui/src/elements/`)은 로딩 표시를 500ms 뒤에만 보여주는 래퍼.
 - **`isUnusedFailedQuery`** — `src/shared/lib/react-query/unused-failed-query.ts`. 실패했고 데이터가 없고 보고 있는

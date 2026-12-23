@@ -58,7 +58,7 @@ export function useUpdatePost(postId: string) {
 
   const form = useForm<UpdatePost>({
     resolver: zodResolver(updatePostSchema),
-    defaultValues: { url: '', title: '', categoryIds: [], isPrivate: false },
+    defaultValues: { url: '', title: '', memo: '', categoryIds: [], isPrivate: false },
     mode: 'onChange',
   });
   // 서버 글로 폼을 처음 채운 값 - 저장할 때 바꾼 칸을 고르는 기준이다. 최신 post와 비교하면 손대지 않은 칸이 바꾼 칸으로
@@ -91,6 +91,7 @@ export function useUpdatePost(postId: string) {
       const fetchedValues: UpdatePost = {
         url: post.url,
         title: post.title,
+        memo: post.memo ?? '',
         categoryIds: (post.categories?.map((c) => String(c.id)) ?? []) as unknown as number[],
         isPrivate: post.isPrivate,
       };

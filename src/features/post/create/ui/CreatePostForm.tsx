@@ -4,6 +4,8 @@ import { Button } from '@baechan/ui/atoms/button';
 import { useCreatePost } from '@/features/post/create/hooks/useCreatePost';
 import { FormProvider } from 'react-hook-form';
 import { FormInput } from '@baechan/ui/elements/form/FormInput';
+import { FormTextarea } from '@baechan/ui/elements/form/FormTextarea';
+import { POST_MEMO_MAX_LENGTH } from '@/entities/post/config/post.contract';
 import { FormCheckboxGroup } from '@baechan/ui/elements/form/FormCheckboxGroup';
 import { FormCheckbox } from '@baechan/ui/elements/form/FormCheckbox';
 import {
@@ -46,7 +48,7 @@ export function CreatePostForm({ renderFolderSelect }: CreatePostFormProps) {
   const barRef = useRef<HTMLDivElement>(null);
 
   const {
-    formState: { isDirty, isValid },
+    formState: { isDirty, isValid, errors },
   } = form;
 
   const canSubmit = isDirty && isValid && !isCreating;
@@ -136,6 +138,13 @@ export function CreatePostForm({ renderFolderSelect }: CreatePostFormProps) {
                 label={TEXTS.post.form.create.titleLabel}
                 placeholder={TEXTS.post.form.create.titlePlaceholder}
               />
+              <FormTextarea
+                name="memo"
+                label={TEXTS.post.form.create.memoLabel}
+                placeholder={TEXTS.post.form.create.memoPlaceholder}
+                description={TEXTS.post.form.create.memoDescription}
+                maxCount={POST_MEMO_MAX_LENGTH}
+              />
               <FormCheckboxGroup
                 name="categoryIds"
                 label={TEXTS.post.form.create.categoryLabel}
@@ -178,7 +187,7 @@ export function CreatePostForm({ renderFolderSelect }: CreatePostFormProps) {
                     !isDirty
                       ? TEXTS.validation.urlRequired
                       : !isValid
-                        ? TEXTS.validation.urlFormat
+                        ? (errors.memo?.message ?? TEXTS.validation.urlFormat)
                         : null
                   }
                   disabled={!canSubmit}

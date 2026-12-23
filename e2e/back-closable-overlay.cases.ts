@@ -76,6 +76,19 @@ const BACK_CLOSABLE_OVERLAY_CASES = {
     overlay: (page) => page.getByRole('dialog'),
     closeOnScreen: closeDialogWithX,
   },
+  postMemoDialogOpen: {
+    name: '카드 메뉴의 메모 창',
+    goToScreen: goToFeed,
+    open: async (page) => {
+      await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).first().click();
+      await page.getByRole('menuitem', { name: TEXTS.post.memo.add }).click();
+    },
+    overlay: (page) => page.getByRole('dialog', { name: TEXTS.post.memo.title }),
+    closeOnScreen: async (page) => {
+      await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+      await page.getByRole('dialog').getByRole('button', { name: TEXTS.buttons.cancel }).click();
+    },
+  },
   postCreateBookmarkFolderOpen: {
     name: '글 등록 폼의 폴더 선택 창',
     goToScreen: async (page) => {

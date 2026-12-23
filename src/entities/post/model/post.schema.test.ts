@@ -147,3 +147,26 @@ describe('updatePostSchema', () => {
     }
   });
 });
+
+describe('나만 보는 메모 길이', () => {
+  const memoError = (memo: string) => {
+    const result = updatePostSchema.safeParse({
+      url: 'https://example.com',
+      isPrivate: false,
+      memo,
+    });
+
+    return result.success ? null : result.error.issues[0]?.message;
+  };
+
+  it('200자까지 되고, 201자부터는 상한을 담은 문구를 돌려준다', () => {
+    expect(memoError('가'.repeat(200))).toBeNull();
+    expect(memoError('가'.repeat(201))).toBe('메모는 200자까지 쓸 수 있어요.');
+  });
+
+  it('앞뒤 공백은 세지 않고, 이모지는 한 글자로 센다', () => {
+    expect(memoError(`  ${'가'.repeat(200)}  `)).toBeNull();
+    expect(memoError('😀'.repeat(200))).toBeNull();
+    expect(memoError('😀'.repeat(201))).not.toBeNull();
+  });
+});

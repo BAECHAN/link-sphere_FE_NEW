@@ -10,6 +10,8 @@ export interface PostBookmarkFolderDialogTarget {
   postId: Post['id'];
   isBookmarked: boolean;
   bookmarkFolderIds: string[];
+  /** 이 글에 내 메모가 있는지 - 있으면 저장 안내에 [메모 쓰기]를 넣지 않는다 */
+  hasMemo: boolean;
 }
 
 interface PostBookmarkFolderDialogState {
@@ -30,6 +32,7 @@ function isSameTarget(a: PostBookmarkFolderDialogTarget, b: PostBookmarkFolderDi
   return (
     a.postId === b.postId &&
     a.isBookmarked === b.isBookmarked &&
+    a.hasMemo === b.hasMemo &&
     a.bookmarkFolderIds.length === b.bookmarkFolderIds.length &&
     a.bookmarkFolderIds.every((id, index) => id === b.bookmarkFolderIds[index])
   );

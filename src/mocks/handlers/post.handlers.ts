@@ -40,6 +40,13 @@ export const postHandlers = [
     return MockEnvelopeUtil.json({ ...mockPost, id: params.id });
   }),
 
+  // PUT /post/{id}/memo (나만 보는 메모 저장) - 앞뒤 공백을 떼고, 비었으면 지운 뒤 null을 준다
+  http.put('/post/{id}/memo', async ({ request }) => {
+    const { memo } = await request.json();
+
+    return MockEnvelopeUtil.json({ memo: memo.trim() || null });
+  }),
+
   // DELETE /post/{id} (삭제) — 실제 BE는 204가 아니라 200 + 봉투(ApiResponse<Unit>)
   http.delete('/post/{id}', () => {
     return MockEnvelopeUtil.unit();

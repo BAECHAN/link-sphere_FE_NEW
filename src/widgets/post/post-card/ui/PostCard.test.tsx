@@ -1,10 +1,14 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { screen } from '@testing-library/react';
-import { renderWithProviders } from '@/test/utils';
+import { createTestQueryClient, renderWithProviders, userEvent } from '@/test/utils';
 import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
+import { mockAccount } from '@/mocks/fixtures/account.fixtures';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
+import { accountKeys } from '@/entities/account/api/account.keys';
+import type { Account } from '@/entities/account/model/account.schema';
 import type { Post } from '@/entities/post/model/post.dto';
 import { PostCard } from '@/widgets/post/post-card/ui/PostCard';
+import { useAuthStore } from '@/shared/store/auth.store';
 import { TEXTS } from '@/shared/config/texts';
 
 // 목록 카드는 BE가 줄여 둔 사본(가로 960px 안팎)을, 상세 카드는 원본을 그린다(docs/plans/2026-11-25-og-thumbnail.md "쓰는 곳")
@@ -67,6 +71,88 @@ describe('PostCard - 작성자 이름', () => {
     expect(screen.getByText(TEXTS.post.card.withdrawnAuthor)).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: new RegExp(TEXTS.post.card.withdrawnAuthor) })
+    ).not.toBeInTheDocument();
+  });
+});
+
+// 메모는 서버가 쓴 사람의 응답에만 싣는다. 목록에서도 상세에서도 늘 보인다
+describe('PostCard - 나만 보는 메모', () => {
+  const MEMO = '부모님 생신 때 갈 곳';
+
+  function renderCard(
+    post: Partial<Post>,
+    { isDetail = false, viewer = mockAccount }: { isDetail?: boolean; viewer?: Account | null } = {}
+  ) {
+    const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
+
+    if (viewer) {
+      queryClient.setQueryData(accountKeys.root, viewer);
+      useAuthStore.setState({ isAuthenticated: true });
+    }
+
+    renderWithProviders(
+      <TooltipProvider>
+        <PostCard post={{ ...mockPost, ...post }} isDetail={isDetail} />
+      </TooltipProvider>,
+      { wrapperOptions: { queryClient } }
+    );
+  }
+
+  const memoBox = () => screen.queryByRole('button', { name: new RegExp(TEXTS.post.card.memo) });
+
+  afterEach(() => {
+    useAuthStore.setState({ isAuthenticated: false });
+  });
+
+  it.each([
+    ['목록', false],
+    ['상세', true],
+  ])('%s 카드는 검색과 상관없이 내 메모라고 알리며 보인다', (_name, isDetail) => {
+    renderCard({ memo: MEMO, isMemoMatch: false }, { isDetail });
+
+    expect(memoBox()).toHaveTextContent(`${TEXTS.post.card.memo} ${MEMO}`);
+  });
+
+  it('메모가 없으면 상자가 없다', () => {
+    renderCard({ memo: null }, { isDetail: true });
+
+    expect(memoBox()).not.toBeInTheDocument();
+  });
+
+  async function openMenu() {
+    await userEvent.click(screen.getByRole('button', { name: TEXTS.ariaLabels.postMenu }));
+
+    return screen.getAllByRole('menuitem').map((item) => item.textContent);
+  }
+
+  it('남의 글 메뉴에는 메모 추가만 있다', async () => {
+    renderCard({ memo: null, author: { ...mockPost.author, id: 'someone-else' } });
+
+    expect(await openMenu()).toEqual([TEXTS.post.memo.add]);
+  });
+
+  it('내 글 메뉴에는 메모가 맨 위에 있고 수정·공개 설정·삭제가 그대로 이어진다', async () => {
+    renderCard({ memo: null, author: { ...mockPost.author, id: mockAccount.id } });
+
+    expect(await openMenu()).toEqual([
+      TEXTS.post.memo.add,
+      TEXTS.post.card.edit,
+      TEXTS.post.card.privateLabel,
+      TEXTS.buttons.delete,
+    ]);
+  });
+
+  it('이미 메모가 있으면 메뉴 이름이 메모 수정이다', async () => {
+    renderCard({ memo: MEMO, author: { ...mockPost.author, id: 'someone-else' } });
+
+    expect(await openMenu()).toEqual([TEXTS.post.memo.edit]);
+  });
+
+  it('로그인하지 않으면 메뉴가 없다', () => {
+    renderCard({}, { viewer: null });
+
+    expect(
+      screen.queryByRole('button', { name: TEXTS.ariaLabels.postMenu })
     ).not.toBeInTheDocument();
   });
 });

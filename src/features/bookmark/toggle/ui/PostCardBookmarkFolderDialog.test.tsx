@@ -83,6 +83,8 @@ function renderDialog(
       postId={POST_ID}
       isBookmarked
       bookmarkFolderIds={[FOLDER_A]}
+      hasMemo
+      onWriteMemo={vi.fn()}
       open
       onOpenChange={onOpenChange}
       renderFolderSelect={renderFolderSelect}
@@ -662,6 +664,8 @@ describe('PostCardBookmarkFolderDialog', () => {
         postId={POST_ID}
         isBookmarked={isBookmarked}
         bookmarkFolderIds={[]}
+        hasMemo
+        onWriteMemo={vi.fn()}
         open={open}
         onOpenChange={vi.fn()}
         renderFolderSelect={renderFolderSelect}
@@ -1190,6 +1194,8 @@ describe('폴더 이름 검색 (docs/BOOKMARK.md §5 "폴더 이름 검색")', (
       postId: POST_ID,
       isBookmarked: true,
       bookmarkFolderIds: [FOLDER_A],
+      hasMemo: true,
+      onWriteMemo: vi.fn(),
       onOpenChange: vi.fn(),
       renderFolderSelect,
     };

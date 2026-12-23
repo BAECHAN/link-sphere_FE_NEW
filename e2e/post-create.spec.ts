@@ -12,6 +12,7 @@ import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 const NEW_URL = 'https://newlink.example.com/article';
 const NEW_TITLE = '새로 등록한 링크';
+const NEW_MEMO = '부모님 생신 때 갈 곳';
 const NEW_POST = { ...mockPost, id: 'post-uuid-new', url: NEW_URL, title: NEW_TITLE };
 
 // 케이스 "등록 직후 시작된 목록 재조회가 취소돼, 뒤늦게 온 옛 응답이 새 글을 지우지 못한다"는
@@ -60,6 +61,7 @@ test.describe('게시글 등록', () => {
       await expect(page.getByLabel(/^URL/)).toBeVisible();
 
       await page.getByLabel(/^URL/).fill(NEW_URL);
+      await page.getByLabel(TEXTS.post.form.create.memoLabel).fill(NEW_MEMO);
       const submitButton = page.getByRole('button', { name: TEXTS.post.form.create.submit });
 
       await expect(submitButton).toBeEnabled();
@@ -77,6 +79,7 @@ test.describe('게시글 등록', () => {
       const createdRequestBody = (await created).request().postDataJSON();
 
       expect(createdRequestBody.url).toBe(NEW_URL);
+      expect(createdRequestBody.memo).toBe(NEW_MEMO);
 
       // 응답 후: /post로 이동하고, clearNow()가 blocker를 풀어 이탈 확인창이 뜨지 않는다 - 제목으로
       // 고르지 않는다: 요청 중 확인창(unsavedChanges.pending)은 제목이 달라 잘못 떠도 놓친다.

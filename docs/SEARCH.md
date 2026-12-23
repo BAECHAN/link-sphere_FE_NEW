@@ -9,7 +9,7 @@
 > `#닉네임`·`#"닉네임"` 태그가 어떻게 분해되는지 이해하고, 검색 관련 동작(유지·초기화·오타 보정)을
 > 어느 파일에서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-23 (§5 작성자 이름의 읽는 이름, §8의 `AppRoutes.tsx` 줄 번호, §11 계정 추천 후속만). 그 전 2026-12-22는 (§1 순서도, §5 "게시글 카드의 작성자 이름", §8 코드 지도와 밀린 줄 번호, §11 작성자 거르기 한계만. 그 전 2026-12-19는 §5 데스크톱 최근 검색어의 입력 중 거르기·시각 초점·단축키 안내·리듀서, §6 상태 표, §7·§8 줄 번호와 레시피, §9·§11 해당 항목만. 그 전 검토는 2026-11-24)
+> **마지막 검토**: 2026-12-23 (§5 "내 메모로 찾기", §8의 안내 줄과 밀린 줄 번호. 같은 날 앞서 §5 작성자 이름의 읽는 이름, §8의 `AppRoutes.tsx` 줄 번호, §11 계정 추천 후속만). 그 전 2026-12-22는 (§1 순서도, §5 "게시글 카드의 작성자 이름", §8 코드 지도와 밀린 줄 번호, §11 작성자 거르기 한계만. 그 전 2026-12-19는 §5 데스크톱 최근 검색어의 입력 중 거르기·시각 초점·단축키 안내·리듀서, §6 상태 표, §7·§8 줄 번호와 레시피, §9·§11 해당 항목만. 그 전 검토는 2026-11-24)
 
 ## 1. 쉬운 설명
 
@@ -249,7 +249,7 @@ history 항목의 `location.key`를 그대로 되돌려주므로, 커밋 전에 
 | 필터 칩과 동일(토글) | 기존 태그에 추가, 이미 있으면 해제                              | 기각. 이미 그 카테고리로 필터 중일 때 카드에서 누르면 필터가 **풀려**, 카드를 누르는 의도("이거 더 보기")와 반대로 동작한다 |
 
 태그 배지는 이 동작이 없다 — 누르면 카드 전체 클릭(stretched link)의 일부로 상세로 간다.
-자유 검색어는 BE에서 제목·설명·태그를 한꺼번에 부분 일치로 찾고 의미 검색까지 섞어서,
+자유 검색어는 BE에서 제목·설명·태그(와 내 메모)를 한꺼번에 부분 일치로 찾고 의미 검색까지 섞어서,
 태그를 검색으로 연결하면 "이 태그가 붙은 글"이 아닌 결과가 나오기 때문이다
 ([`docs/DECISIONS.md`](./DECISIONS.md) 2026-09-30 항목의 "후속으로 남긴 것").
 
@@ -258,7 +258,7 @@ history 항목의 `location.key`를 그대로 되돌려주므로, 커밋 전에 
 [WCAG 2.2의 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)은
 대상 크기를 _"최소 24×24 CSS 픽셀"_ (번역)로 요구하고, 겹치는 대상은 _"같은 동작을 하지 않으면
 겹친 영역을 측정에서 제외"_ (번역)한다 — 카드 전체가 상세 링크라서 칩은 간격 예외를 받을 수
-없다. 음수 마진으로 레이아웃 기여분을 없애는 기법은 같은 파일의 소유자 액션 버튼에서 가져왔다.
+없다. 음수 마진으로 레이아웃 기여분을 없애는 기법은 같은 파일의 ⋮ 메뉴에서 가져왔다.
 hover 표현은 제목과 같은 밑줄이다(3안 비교 후 사용자 선택:
 https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 
@@ -393,6 +393,16 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 같은 부수 효과는 컴포넌트에 남는다. 입력창과 드롭다운 두 부품은 그대로 둔다. 커스텀 훅으로 빼지 않은 이유와 기준은
 [`FE-ARCHITECTURE.md`](./FE-ARCHITECTURE.md) §29.
 
+### 내 메모로 찾기 (2026-12-23)
+
+자유 검색어는 로그인한 사람이 글에 적은 메모에서도 찾는다(내 글·남의 글 모두). FE가 보내는 요청은 그대로고 BE가 찾는다.
+
+- 보는 사람의 메모만 본다. 다른 회원과 비로그인은 같은 말로 그 글을 찾지 못한다.
+- 메모에 걸린 글은 응답의 `isMemoMatch`가 `true`다. 카드의 "내 메모"는 검색과 상관없이 늘 보여 화면은 이 값을 쓰지 않는다. 이때 `isSemanticMatch`는 `false`라 "검색어와 의미가
+  비슷한 글이에요"는 함께 뜨지 않는다.
+- 메모는 글자로만 찾고 의미로는 찾지 않는다. 북마크 폴더 내 검색도 같다.
+- 입력·수정·표시 모양은 [`POST.md`](./POST.md) §5 "나만 보는 메모"가 정본이다.
+
 ## 6. 상태 모델
 
 이 기능은 새 zustand 스토어나 React Query 키 계층을 도입하지 않는다 — 검색어 자체는 URL이,
@@ -436,8 +446,8 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 | 화살표로 고른 칸의 강조색·입력창 초점 링 끄기 바꾸기             | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `activeCellClass`, 링 끄기는 [`NavbarSearch.tsx`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx)의 `data-list-focused` 클래스                                                                                                                                                                       |
 | 단축키 안내 줄 문구·숨김 조건 바꾸기                             | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `aria-hidden` 안내 줄, 문구는 `TEXTS.recentSearch.keyboardHint`·`TEXTS.shortcuts`                                                                                                                                                                                                                      |
 | 드롭다운 목록 마크업(헤더 고정·행·삭제 버튼) 바꾸기              | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)                                                                                                                                                                                                                                                                                                          |
-| 카드의 카테고리 칩을 눌렀을 때 동작 바꾸기                       | [`usePostCard.ts`](../src/widgets/post/post-card/hooks/usePostCard.ts) — `handleCategoryClick`, 칩 마크업은 [`ActionChip.tsx`](../packages/ui/src/elements/ActionChip.tsx), 쓰는 곳은 [`PostCard.tsx:344`](../src/widgets/post/post-card/ui/PostCard.tsx#L344) 이하                                                                                                                             |
-| 카드의 작성자 이름을 눌렀을 때 동작·생김새 바꾸기                | [`usePostCard.ts`](../src/widgets/post/post-card/hooks/usePostCard.ts) — `handleAuthorClick`(경로 분기는 같은 파일의 `searchFeedBy`), 버튼은 [`PostCard.tsx:129-148`](../src/widgets/post/post-card/ui/PostCard.tsx#L129-L148), 화면 읽기 이름은 `TEXTS.ariaLabels.postAuthorFilterBy`                                                                                                          |
+| 카드의 카테고리 칩을 눌렀을 때 동작 바꾸기                       | [`usePostCard.ts`](../src/widgets/post/post-card/hooks/usePostCard.ts) — `handleCategoryClick`, 칩 마크업은 [`ActionChip.tsx`](../packages/ui/src/elements/ActionChip.tsx), 쓰는 곳은 [`PostCard.tsx:389`](../src/widgets/post/post-card/ui/PostCard.tsx#L389) 이하                                                                                                                             |
+| 카드의 작성자 이름을 눌렀을 때 동작·생김새 바꾸기                | [`usePostCard.ts`](../src/widgets/post/post-card/hooks/usePostCard.ts) — `handleAuthorClick`(경로 분기는 같은 파일의 `searchFeedBy`), 버튼은 [`PostCard.tsx:132-151`](../src/widgets/post/post-card/ui/PostCard.tsx#L132-L151), 화면 읽기 이름은 `TEXTS.ariaLabels.postAuthorFilterBy`                                                                                                          |
 | `@카테고리`/`#닉네임`/`#"닉네임"`/키워드 분해 규칙 바꾸기        | [`search-parser.ts`](../src/widgets/post/post-list/utils/search-parser.ts) — `parseSearchQuery`                                                                                                                                                                                                                                                                                                 |
 | 범위 칩(북마크한·좋아요한 등) 추가·순서·색 바꾸기                | [`PostListFilter.tsx:49-81`](../src/widgets/post/post-list/ui/PostListFilter.tsx#L49-L81) — 칩 마크업, 키는 [`post-list-payload.ts:9`](../src/widgets/post/post-list/utils/post-list-payload.ts#L9) `SCOPE_FILTERS`에도 넣는다(로그인 전용으로 취급된다)                                                                                                                                        |
 | 로그아웃 상태에서 범위 칩을 눌렀을 때 동작 바꾸기                | [`usePostListFilter.ts:91-111`](../src/widgets/post/post-list/hooks/usePostListFilter.ts#L91-L111) — `handleToggleFilter`의 가드, 로그인 뒤 재개는 같은 파일의 `turnFilterOnAfterLogin`과 [`usePostList.ts:90-108`](../src/widgets/post/post-list/hooks/usePostList.ts#L90-L108) `turnFilterOn`                                                                                                 |
@@ -454,7 +464,8 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 | 모바일 검색 패널 열림 상태                                       | [`useMobileSearchPanel.ts:16-20`](../src/widgets/layout/navbar/hooks/useMobileSearchPanel.ts#L16-L20) — `useBackClosableOverlay('mobileSearchOpen')`. 뒤로가기 동작의 정본은 [BACK-NAVIGATION.md](./BACK-NAVIGATION.md) 5장                                                                                                                                                                     |
 | 검색 중 하단 댓글바 숨김 동작 바꾸기                             | [`useCommentComposer.ts`](../src/features/comment/create/hooks/useCommentComposer.ts)의 `useBackClosableOverlay('mobileSearchOpen')` 구독부, [`CommentComposer.tsx`](../src/features/comment/create/ui/CommentComposer.tsx)의 시트·접힌 바 두 곳 `cn(...)` 조건부 `hidden`                                                                                                                      |
 | 검색 중 배경 클릭·포커스 차단 범위 바꾸기                        | [`AppLayout.tsx`](../src/app/layouts/app-layout/AppLayout.tsx) — `main` ref에 건 `inert` 동기화 `useLayoutEffect`                                                                                                                                                                                                                                                                               |
-| "검색어와 의미가 비슷한 글이에요" 안내 문구·표시 조건 바꾸기     | [`PostCard.tsx:237-245`](../src/widgets/post/post-card/ui/PostCard.tsx#L237-L245) — `post.isSemanticMatch`, 문구는 `TEXTS.post.card.semanticMatch`                                                                                                                                                                                                                                              |
+| "검색어와 의미가 비슷한 글이에요" 안내 문구·표시 조건 바꾸기     | [`PostCard.tsx:258-266`](../src/widgets/post/post-card/ui/PostCard.tsx#L258-L266) — `post.isSemanticMatch`, 문구는 `TEXTS.post.card.semanticMatch`                                                                                                                                                                                                                                              |
+| 카드의 "내 메모" 바꾸기                                          | [`PostCard.tsx:268-291`](../src/widgets/post/post-card/ui/PostCard.tsx#L268-L291) — 어느 글이 메모에 걸리는지는 BE가 판정한다. 동작은 [`POST.md`](./POST.md) §5 "나만 보는 메모"                                                                                                                                                                                                                |
 | 필터 카드 카테고리 칩 미리 받기 바꾸기                           | [`src/app/routes/AppRoutes.tsx:257`](../src/app/routes/AppRoutes.tsx#L257) — `PostFeedRoute`(페이지 청크 요청과 같은 렌더에서 요청), 훅은 [`category.queries.ts:24`](../src/entities/category/api/category.queries.ts#L24) `usePrefetchCategoryOptions`                                                                                                                                         |
 | 목록 첫 페이지 미리 받기 바꾸기                                  | [`usePostFeedPrefetch.ts`](../src/widgets/post/post-list/hooks/usePostFeedPrefetch.ts)(라우트의 `PostFeedPrefetch`가 부른다 — 로그아웃 상태에서 주소에 범위 필터가 있으면 부르지 않는다). 조건 계산은 목록과 같은 [`post-list-payload.ts`](../src/widgets/post/post-list/utils/post-list-payload.ts)의 `toPostListPayload`를 써야 키가 같다                                                     |
 | 카테고리 응답 캐시 시간 바꾸기                                   | BE `CategoryController.kt`의 `CATEGORY_LIST_CACHE_CONTROL`(BE #102)                                                                                                                                                                                                                                                                                                                             |

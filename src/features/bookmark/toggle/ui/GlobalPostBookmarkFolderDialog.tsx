@@ -8,6 +8,8 @@ import { useGlobalPostBookmarkFolderDialog } from '@/features/bookmark/toggle/ho
 interface GlobalPostBookmarkFolderDialogProps {
   /** 폴더 선택 창을 그리는 함수 - 위층(PostBookmarkFolderDialogHost)이 넘긴다 (docs/FE-ARCHITECTURE.md §26) */
   renderFolderSelect: (props: BookmarkFolderSelectRenderProps) => ReactNode;
+  /** 저장 안내의 [메모 쓰기] - 메모 창(features/post/memo)을 여는 함수도 위층이 넘긴다 */
+  onWriteMemo: (postId: string) => void;
 }
 
 /**
@@ -18,6 +20,7 @@ interface GlobalPostBookmarkFolderDialogProps {
  */
 export function GlobalPostBookmarkFolderDialog({
   renderFolderSelect,
+  onWriteMemo,
 }: GlobalPostBookmarkFolderDialogProps) {
   const { target, isOpen, handleOpenChange, handleCloseAutoFocus } =
     useGlobalPostBookmarkFolderDialog();
@@ -32,6 +35,8 @@ export function GlobalPostBookmarkFolderDialog({
       postId={target.postId}
       isBookmarked={target.isBookmarked}
       bookmarkFolderIds={target.bookmarkFolderIds}
+      hasMemo={target.hasMemo}
+      onWriteMemo={() => onWriteMemo(target.postId)}
       open={isOpen}
       onOpenChange={handleOpenChange}
       onCloseAutoFocus={handleCloseAutoFocus}

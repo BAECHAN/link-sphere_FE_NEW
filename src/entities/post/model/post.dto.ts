@@ -15,6 +15,9 @@ export type CreatePostResponse = Post;
 // PATCH /post/{id} 의 본문. 보낸 칸만 바뀌고, 없거나 null인 칸은 그대로 남는다.
 export type UpdatePostRequest = Schemas['PostUpdateRequest'];
 
+// 나만 보는 메모 저장(PUT /post/{id}/memo) 응답. 비워서 지웠으면 memo가 null이다.
+export type PostMemo = Schemas['PostMemoResponse'];
+
 // 작성 중 링크 미리보기(GET /link-preview). BE가 읽은 결과는 10분 캐시돼 같은 URL로 등록할 때 재사용된다.
 export type LinkPreview = Schemas['LinkPreviewResponse'];
 

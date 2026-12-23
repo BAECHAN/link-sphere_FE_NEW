@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-23 (§19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-23 (§14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -243,6 +243,7 @@ src/
 │   │   ├── create/{hooks,ui}     # useCreatePost, usePostCreateBookmarkFolderField, CreatePostForm, PostCreateBookmarkFolderField
 │   │   ├── update/{hooks,ui,utils} # useUpdatePost, UpdatePostForm, PostUpdateUtil(바꾼 칸 고르기)
 │   │   ├── delete/hooks          # useDeletePost
+│   │   ├── memo/{hooks,ui}       # useOpenPostMemoDialog, usePostMemoForm, GlobalPostMemoDialog(RootLayout이 마운트)
 │   │   └── like/{hooks,ui}       # useLikePost, LikePostButton
 │   ├── comment/
 │   │   ├── create/{hooks,ui}     # useCreateComment, useCommentComposer, CommentForm, CommentComposer
@@ -277,7 +278,7 @@ src/
 │   │   ├── @x/                   # comment·account·auth·bookmark·interaction 각각에 공개하는 표면
 │   │   ├── api/                  # post.api.ts, post.keys.ts, post.queries.ts
 │   │   ├── model/                # post.dto.ts(응답 타입) + post.schema.ts(폼 검증)
-│   │   ├── config/                # post.const.ts (POST_PAGE_SIZE)
+│   │   ├── config/                # post.const.ts (POST_PAGE_SIZE) + post.contract.ts (메모 길이)
 │   │   ├── hooks/                # useLinkPreview (등록·수정 폼의 작성 중 링크 미리보기 조회)
 │   │   ├── ui/                   # LinkPreviewCard (링크 미리보기 카드)
 │   │   └── utils/                # post.util.ts (PostUtil.resolveSubmitError — 등록·수정 실패 분류)
@@ -1428,6 +1429,10 @@ Sonner를 직접 import하지 않는다 — ESLint `custom-import/no-sonner-toas
 | 한 줄(문자열 한 문장, `description` 없음)                          | 같은 줄(`inline`)  | 문구 오른쪽(좁아서 안 들어가면 아래 줄 오른쪽) | 없음      |
 | 여러 줄(문장이 둘 이상이거나 `description`이 있거나 문자열이 아님) | 아래 줄(`stacked`) | 문구 아래 줄 오른쪽                            | 오른쪽 위 |
 
+- **버튼이 둘일 때**(2026-12-23): `action`에 더해 `secondaryAction`(`{ label, onClick }`)을 넘기면 그 오른쪽에 나란히 놓인다. 자리는
+  위 표 그대로고 두 버튼은 한 묶음이라 자리가 좁아도 갈라지지 않고 함께 내려간다. sonner의 `cancel`을 두 번째 버튼으로 쓰면 문구가 길
+  때 두 버튼이 서로 다른 줄로 나뉜다. 그래서 sonner의 버튼 자리에 묶음을 직접 그려 넣는다(`toast-actions.ts`). 선례는 북마크 저장
+  안내의 [보기] [메모 쓰기]다.
 - **왜 래퍼가 정하나**: 여러 줄 문구 옆 세로 가운데에 버튼이 끼는 모양(sonner 기본)은 2026-11-02에 버린 안인데
   ([`UNSAVED-CHANGES-GUARD.md`](UNSAVED-CHANGES-GUARD.md) §5 "모양"), 그 결정이 떠난 뒤 실패 토스트 한 곳에만 들어 있어 다른
   호출부가 `action`을 넘기면 다시 나왔다. 비교한 안은 [`DECISIONS.md`](DECISIONS.md) 2026-11-18 항목.
@@ -1511,13 +1516,14 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `FormField`         | 레이블, 설명, 에러 메시지 관리 (모든 form 컴포넌트의 기반)                                                                                                                          |
 | `FormInput`         | 일반 텍스트 입력 필드                                                                                                                                                               |
+| `FormTextarea`      | 여러 줄 입력 필드. `maxCount`를 주면 칸 아래 오른쪽에 글자 수(`37 / 200`)가 보인다. 넘게 적어도 자르지 않으니 폼 스키마에도 상한을 적는다                                           |
 | `FormInputPassword` | 비밀번호 입력 필드 (토글 표시). `deps`(함께 재검증할 필드)·`hideErrorMessage`·`belowInput`(입력칸 아래 자체 안내)으로 비밀번호 조건 체크리스트를 붙인다 — [`AUTH.md`](AUTH.md) §8-G |
 | `FormCheckbox`      | 단일 체크박스                                                                                                                                                                       |
 | `FormCheckboxGroup` | 체크박스 그룹                                                                                                                                                                       |
 
 ### 입력칸을 폼에 연결하는 방식
 
-- **ref가 실제 입력(`input`·`select`·`textarea`)까지 닿으면 `register`**: `FormInput`·`FormInputPassword`.
+- **ref가 실제 입력(`input`·`select`·`textarea`)까지 닿으면 `register`**: `FormInput`·`FormInputPassword`·`FormTextarea`.
   값은 DOM이 들고 있어서, 입력할 때마다 컴포넌트가 다시 그려지지 않는다.
 - **값과 `onChange`로만 다루는 UI는 `useController`**: `FormCheckbox`·`FormCheckboxGroup`(Radix 체크박스는
   `<button>`이라 DOM에 값이 없다), 게시글 북마크 폴더 칸(모달로 고른다, `usePostCreateBookmarkFolderField.ts`).
@@ -1576,7 +1582,7 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
   announcement)는 이 속성이 담당하고, `RequiredMark`는 `aria-hidden="true"`라 "별표"로
   읽히지 않는다([W3C WAI](https://www.w3.org/WAI/tutorials/forms/validation/): `required`
   속성이 필수임을 프로그래밍적으로 알린다).
-- **안내 글·오류 글**: `FormInput`·`FormInputPassword`가 글을 입력칸의 `aria-describedby`로 잇고, 검증 오류가 있으면
+- **안내 글·오류 글**: `FormInput`·`FormInputPassword`·`FormTextarea`가 글을 입력칸의 `aria-describedby`로 잇고, 검증 오류가 있으면
   `aria-invalid`를 켠다(`packages/ui/src/lib/form/form-field-message.ts`,
   [ARIA1](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA1)·[ARIA21](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA21)).
   쓰는 쪽이 넘긴 `aria-describedby`는 함께 이어지고 `aria-invalid`는 넘긴 값이 먼저다. 오류 테두리와 초점 고리는

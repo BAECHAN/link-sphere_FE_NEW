@@ -9,6 +9,7 @@ interface BookmarkPostButtonProps {
   postId: Post['id'];
   isBookmarked: boolean;
   bookmarkFolderIds: string[];
+  hasMemo: boolean;
 }
 
 /**
@@ -22,11 +23,13 @@ export function BookmarkPostButton({
   postId,
   isBookmarked,
   bookmarkFolderIds,
+  hasMemo,
 }: BookmarkPostButtonProps) {
   const { handleClick, handlePrefetch } = useBookmarkPostButton({
     postId,
     isBookmarked,
     bookmarkFolderIds,
+    hasMemo,
   });
 
   return (

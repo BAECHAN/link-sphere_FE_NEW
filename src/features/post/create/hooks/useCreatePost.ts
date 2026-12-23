@@ -52,6 +52,7 @@ function showSubmitError(
 const DEFAULT_VALUES: CreatePost = {
   url: '',
   title: '',
+  memo: '',
   categoryIds: [],
   isPrivate: false,
   bookmark: false,

@@ -11,6 +11,14 @@
 
 ### Added
 
+- `post` 어느 글에나 나만 보는 메모를 적고, 카드에서 늘 보기
+  <details><summary>배경·구현</summary>
+
+  저장한 글을 저장한 이유로 검색하면 나오지 않았고, 공개 설명·태그에는 개인 사정을 적기 어려웠다. 이제 볼 수 있는 글이면 내 글이든 남의 글이든 나만 보는 메모(200자, 여러 줄)를 적는다. 북마크에 저장한 직후 안내의 [메모 쓰기], 카드 ⋮의 "메모 추가", 카드의 메모 상자가 같은 창을 연다. 내 글은 등록·수정 폼에서도 적을 수 있다. 적은 메모는 새로고침 없이 카드와 상세에 회색 상자로 늘 보이고, 피드와 북마크 폴더에서 그 말로 검색된다. 글자를 비우고 저장하면 지워지고, 링크를 바꿔도 남는다. 다른 회원과 글쓴이에게는 보이지 않는다. 폰에서는 창이 화면 키보드 바로 위에 붙고, 고치던 글이 있으면 바깥을 눌러도 닫히지 않는다. 저장에 실패하면 적은 글이 창에 남는다(로그인이 만료돼 실패하면 로그인 창이 열리고 글은 사라진다). 메모는 글자로만 찾는다("생신"이라고 적은 메모는 "생일"로 나오지 않는다). 이 메뉴 때문에 로그인하면 남의 글 카드에도 ⋮가 생겼다. 등록 버튼이 꺼진 이유 안내도 메모가 길 때는 URL 형식 대신 메모 길이를 알린다. "새로운 기능" 화면에도 올렸다.
+  (`features/post/memo/`(신규), `entities/post/api/post.queries.ts`, `entities/post/config/post.contract.ts`(신규), `entities/post/model/post.schema.ts`, `widgets/post/post-card/ui/PostCard.tsx`, `features/bookmark/toggle/hooks/usePostCardBookmarkFolderDialog.ts`, `widgets/bookmark/post-folder-dialog/ui/PostBookmarkFolderDialogHost.tsx`, `features/post/create/ui/CreatePostForm.tsx`, `features/post/update/hooks/useUpdatePost.ts`, `packages/ui/src/elements/form/FormTextarea.tsx`(신규), `packages/ui/src/lib/toast/toast.ts`, `shared/config/whats-new-entries.ts`, `docs/POST.md`, [PR #871](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/871))
+
+  </details>
+
 - `shared` 추가된 기능과 고친 문제를 앱 안에서 보는 "새로운 기능" 화면
   <details><summary>배경·구현</summary>
 
@@ -360,6 +368,7 @@
 
 ### Notes
 
+- BE API 의존: `link-sphere_BE_NEW` [PR #336](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/336)(글 요청·응답에 `memo`, 2026-12-23 배포)과 [PR #339](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/339)(`PUT /post/{id}/memo`) 필요. **배포 순서: BE 먼저 → FE.** 거꾸로면 메모 창의 저장이 실패한다. 되돌릴 때는 FE 먼저.
 - BE API 의존: `link-sphere_BE_NEW` [PR #331](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/331) 필요(`GET /post`에 넣어도 되고 빼도 되는 쿼리 `author` 추가, 2026-12-22 배포). **배포 순서: BE 먼저 → FE.** 거꾸로면 BE가 모르는 `author`를 무시해 이름을 눌러도 걸러지지 않은 전체 목록이 나온다. 되돌릴 때는 FE 먼저.
 
 ## [0.22.0] - 2026-12-17

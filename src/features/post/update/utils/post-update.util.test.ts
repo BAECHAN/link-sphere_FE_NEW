@@ -5,6 +5,7 @@ import { PostUpdateUtil } from '@/features/post/update/utils/post-update.util';
 const INITIAL: UpdatePost = {
   url: 'https://example.com/article',
   title: '처음 제목',
+  memo: '처음 메모',
   // 체크박스가 문자열로 다뤄 폼을 채운 값은 문자열 id다(useUpdatePost의 resetFormWithFetchedPost)
   categoryIds: ['1', '2'] as unknown as number[],
   isPrivate: false,
@@ -21,6 +22,8 @@ describe('PostUpdateUtil.pickChangedFields', () => {
   it.each<{ field: string; change: Partial<UpdatePost> }>([
     { field: '제목', change: { title: '고친 제목' } },
     { field: '비운 제목', change: { title: '' } },
+    { field: '메모', change: { memo: '고친 메모' } },
+    { field: '비운 메모', change: { memo: '' } },
     { field: '관심 분야', change: { categoryIds: [1, 3] } },
     { field: '모두 지운 관심 분야', change: { categoryIds: [] } },
     { field: '공개 여부', change: { isPrivate: true } },
@@ -34,7 +37,7 @@ describe('PostUpdateUtil.pickChangedFields', () => {
     ).toEqual({});
   });
 
-  it('링크를 바꾸면 처음과 같은 제목·관심 분야도 함께 고르고, 공개 여부는 고르지 않는다', () => {
+  it('링크를 바꾸면 처음과 같은 제목·관심 분야도 함께 고르고, 메모·공개 여부는 고르지 않는다', () => {
     const url = 'https://example.com/another';
 
     expect(PostUpdateUtil.pickChangedFields(INITIAL, { ...UNCHANGED, url })).toEqual({
