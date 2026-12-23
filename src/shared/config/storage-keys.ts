@@ -31,6 +31,10 @@ const STORAGE_KEYS = {
     // 응답을 못 받은 등록 요청의 키 - 같은 내용을 다시 보낼 때 재사용한다(idempotency-key.util.ts)
     PENDING: `${STORAGE_PREFIX}:idempotency:pending`,
   },
+  WHATS_NEW: {
+    // "새로운 기능" 화면에서 마지막으로 본 기능의 id - 메뉴의 점을 정한다(whats-new.util.ts)
+    LAST_SEEN: `${STORAGE_PREFIX}:whats-new:last-seen`,
+  },
   THEME: `${STORAGE_PREFIX}:theme`,
 } as const;
 

@@ -1714,6 +1714,7 @@ export default [
     files: ['src/**/*.{ts,tsx}', 'packages/ui/src/**/*.{ts,tsx}'],
     ignores: [
       'src/shared/config/texts.ts', // TEXTS 단일 소스
+      'src/shared/config/whats-new-entries.ts', // "새로운 기능" 화면의 글(첫 로딩에 싣지 않으려고 TEXTS와 나눔)
       'packages/ui/src/texts/ko-ui-texts.ts', // 공용 UI 부품의 한국어 문구 묶음(앱 문구를 import할 수 없다)
       'src/test/**/*.{ts,tsx}', // 테스트 인프라
       'src/mocks/**/*.{ts,tsx}', // MSW 목/픽스처

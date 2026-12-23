@@ -24,6 +24,8 @@ import { useMobileSearchPanel } from '@/widgets/layout/navbar/hooks/useMobileSea
 import { TEXTS } from '@/shared/config/texts';
 import { useLoginDialogStore } from '@/shared/store/loginDialog.store';
 import { useBackClosableOverlayOpen } from '@/shared/hooks/useBackClosableOverlay';
+import { WhatsNewMenuItem } from '@/widgets/layout/navbar/ui/WhatsNewMenuItem';
+import { KebabMenu } from '@baechan/ui/elements/KebabMenu';
 import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 
@@ -50,6 +52,12 @@ export function Navbar({ notificationBell }: NavbarProps) {
 
   const { isMobileSearchOpen, openMobileSearch, closeMobileSearch, handleSearchSubmit } =
     useMobileSearchPanel(addRecentSearch);
+
+  const isGuest = !isAuthenticated && !isLoggingOut;
+  const themeSwitchLabel =
+    resolvedTheme === 'dark' ? TEXTS.nav.switchToLight : TEXTS.nav.switchToDark;
+
+  const switchTheme = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
 
   const navRef = useRef<HTMLElement>(null);
 
@@ -133,18 +141,14 @@ export function Navbar({ notificationBell }: NavbarProps) {
               <span className="sr-only">{TEXTS.nav.openSearch}</span>
             </Button>
 
-            <ToggleButton
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9"
-              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-            >
-              <Sun className="h-4 w-4 md:h-5 md:w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-4 w-4 md:h-5 md:w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-              <span className="sr-only">
-                {resolvedTheme === 'dark' ? TEXTS.nav.switchToLight : TEXTS.nav.switchToDark}
-              </span>
-            </ToggleButton>
+            {/* 비회원은 로그인 버튼 옆 ⋮ 메뉴 안에 둔다 - 버튼을 따로 두면 320px 폰에서 상단 바가 화면보다 30px 넓다 */}
+            {!isGuest && (
+              <ToggleButton variant="ghost" size="icon" className="h-9 w-9" onClick={switchTheme}>
+                <Sun className="h-4 w-4 md:h-5 md:w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                <Moon className="absolute h-4 w-4 md:h-5 md:w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                <span className="sr-only">{themeSwitchLabel}</span>
+              </ToggleButton>
+            )}
 
             {isAuthenticated && !isLoggingOut && notificationBell}
 
@@ -187,21 +191,31 @@ export function Navbar({ notificationBell }: NavbarProps) {
                   <DropdownMenuItem onClick={() => navigate(ROUTES_PATHS.MY_COMMENTS)}>
                     {TEXTS.buttons.myComments}
                   </DropdownMenuItem>
+                  <WhatsNewMenuItem />
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout}>{TEXTS.nav.logOut}</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button
-                onClick={() => {
-                  setLoginOnSuccess(undefined);
-                  openLoginDialog();
-                }}
-                size="sm"
-                className="ml-2"
-              >
-                {TEXTS.nav.logIn}
-              </Button>
+              <>
+                <Button
+                  onClick={() => {
+                    setLoginOnSuccess(undefined);
+                    openLoginDialog();
+                  }}
+                  size="sm"
+                  className="ml-2"
+                >
+                  {TEXTS.nav.logIn}
+                </Button>
+                <KebabMenu
+                  aria-label={TEXTS.ariaLabels.moreMenu}
+                  className="h-9 w-9 -mr-2 [&_svg]:size-5"
+                >
+                  <DropdownMenuItem onClick={switchTheme}>{themeSwitchLabel}</DropdownMenuItem>
+                  <WhatsNewMenuItem />
+                </KebabMenu>
+              </>
             )}
           </div>
         </div>

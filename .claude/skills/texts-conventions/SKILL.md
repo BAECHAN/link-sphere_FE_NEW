@@ -41,6 +41,7 @@ TEXTS
 ├── bookmark.* (folder.myFolders/create/all/uncategorized, empty.all/uncategorized/folder, ...)
 ├── errors.* (notFound/forbidden/unexpected — title+description, serverError — description만)
 ├── notification.* (defaultTitle, viewAction)
+├── whatsNew.* (pageTitle, fixesTitle, unseen) — 화면의 글은 `whats-new-entries.ts`
 ├── validation.urlFormat / urlRequired / titleRequired / passwordRegex / emailRegex / ...
 ├── messages.info.noData / noPosts / signedOutForOtherAccount / switchedToOtherAccount / postAlreadyDeleted / commentAlreadyDeleted / folderAlreadyDeleted
 ├── messages.warning.postDeleteConfirm / commentDeleteConfirm / memberDeleteConfirm
@@ -61,9 +62,10 @@ TEXTS
 
 `custom-i18n/no-hardcoded-hangul`(`eslint.config.js`)이 한글 UI 문자열 하드코딩을
 pre-commit(lint-staged)과 CI·배포의 `pnpm check`에서 차단한다(`pnpm build` 자체는 ESLint를
-돌리지 않는다). 예외 8개(`eslint.config.js` ignores와 1:1):
+돌리지 않는다). 예외 9개(`eslint.config.js` ignores와 1:1):
 
 - `src/shared/config/texts.ts` — TEXTS 단일 소스 자기 자신
+- `src/shared/config/whats-new-entries.ts` — "새로운 기능" 화면의 글. 쌓일수록 첫 로딩이 무거워지지 않게 `TEXTS`에 넣지 않고 여기에 둔다(화면 제목 같은 고정 문구는 `TEXTS.whatsNew`)
 - `packages/ui/src/texts/ko-ui-texts.ts` — 공용 UI 부품의 한국어 문구 묶음(아래 "공용 UI 부품이 스스로 보여 주는 글자")
 - `src/test/**/*.{ts,tsx}` — 테스트 인프라
 - `src/mocks/**/*.{ts,tsx}` — MSW 목/픽스처

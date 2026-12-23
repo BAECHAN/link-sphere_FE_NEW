@@ -59,6 +59,9 @@ const NotificationPage = lazy(() =>
     default: module.NotificationPage,
   }))
 );
+const WhatsNewPage = lazy(() =>
+  import('@/pages/whatsnew/WhatsNewPage').then((module) => ({ default: module.WhatsNewPage }))
+);
 const SignUpPage = lazy(() =>
   import('@/pages/auth/SignUpPage').then((module) => ({ default: module.SignUpPage }))
 );
@@ -305,6 +308,11 @@ export const appRoutes: RouteObject[] = [
             path: '/post/:id',
             handle: { screenName: null } satisfies RouteHandle,
             element: <PostDetailRoute />,
+          },
+          {
+            path: ROUTES_PATHS.WHATS_NEW,
+            handle: { screenName: TEXTS.whatsNew.pageTitle } satisfies RouteHandle,
+            element: withSuspense(WhatsNewPage),
           },
         ],
       },

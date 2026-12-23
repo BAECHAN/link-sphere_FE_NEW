@@ -7,7 +7,7 @@
 > **읽고 나면**: "dirty"·"전역 레지스트리"가 정확히 무엇을 가리키는지 알고, 새 폼에
 > 이 가드를 붙이거나 이탈 판정 조건을 바꿀 수 있다.
 >
-> **마지막 검토**: 2026-12-21 (§5 "떠난 뒤 실패 토스트"의 설명 줄바꿈만. 2026-12-20에는 같은 절의 가입 횟수 한도 문구만. 그 전 검토는 2026-12-16)
+> **마지막 검토**: 2026-12-23 (`texts.ts` 줄 번호만. 2026-12-21에는 §5 "떠난 뒤 실패 토스트"의 설명 줄바꿈만. 2026-12-20에는 같은 절의 가입 횟수 한도 문구만. 그 전 검토는 2026-12-16)
 
 게시글 등록/수정, 댓글·답글 작성, 댓글 수정, 회원가입 폼에서 저장하지 않은 입력이 있는
 상태로 페이지를 벗어나려 하면 한 번 막습니다. 앱 내 이동은 확인 모달, 새로고침·탭 닫기는
@@ -517,7 +517,7 @@ packages/ui/src/elements/dialog/alert-dialog/
 | 특정 상황을 검사에서 제외          | `useUnsavedChangesGuard.ts`의 `shouldBlockNavigation`에 §5 순서대로 분기 추가(순서가 중요 — 로그인 상태 검사보다 먼저 오면 안 됨)                                                                                                                                                                                                                              |
 | 저장 뒤 이동하는 새 폼             | 응답을 기다린 뒤 `useHasLeftPage()`의 반환 함수로 떠났는지 먼저 본다 — 떠났으면 이동하지 않고, 실패는 토스트로(§5 "저장 요청 중 이탈", `useCreatePost.ts` 참고). 요청 중 모달 문구는 `usePendingSubmit`에 `TEXTS.unsavedChanges.pending`의 새 키를 넘긴다(§6)                                                                                                  |
 | 쓰던 글을 버리고 옮기는 새 경로    | 이동 전에 `clearAllUnsavedChanges()`를 부른다(§6, 선례 `useLeaveOnMemberChange.ts`·`useDelayedLogout.ts`·`AuthUtil.signOutForOtherAccount`) — 안 부르면 이 가드가 그 이동을 막는다                                                                                                                                                                             |
-| 떠난 뒤 실패 토스트 문구 변경      | 제목·가입 설명은 `TEXTS.messages.error.leftPageFailure`(`texts.ts:690`), 버튼은 `TEXTS.buttons`의 `signUpAgain`·`createPostAgain`·`updatePostAgain`(`texts.ts:83-86`). 게시글 설명은 `TEXTS.messages.error.postSubmit.*` 그대로다                                                                                                                              |
+| 떠난 뒤 실패 토스트 문구 변경      | 제목·가입 설명은 `TEXTS.messages.error.leftPageFailure`(`texts.ts:694`), 버튼은 `TEXTS.buttons`의 `signUpAgain`·`createPostAgain`·`updatePostAgain`(`texts.ts:83-86`). 게시글 설명은 `TEXTS.messages.error.postSubmit.*` 그대로다                                                                                                                              |
 | 떠난 뒤 실패 토스트 모양 변경      | 글자 모양은 `NoticeToast.tsx:9-13`의 `CLASS_NAMES`, 버튼·X 자리는 `toast-layout.ts:17-23`(버튼 달린 여러 줄 토스트 모두가 함께 바뀐다). sonner 자체 CSS를 덮으려면 `!`가 필요하다. 스토리 `NoticeToast.stories.tsx`의 `NoticeLeftPageFailure`로 경우 7개를 함께 본다                                                                                           |
 | 새 폼에 떠난 뒤 실패 토스트 붙이기 | 제출 전 `form.getValues()`를 받아 두고, `hasLeftPage()`면 `showNoticeToast`에 `variant: 'error'`, id `left-page-failure:<그 폼의 이탈 가드 키>`와 `NavigationService.navigate(폼 경로, { state })` 버튼을 넘긴다. 되살리기는 `useCreatePost.ts:131`의 `restoreSubmissionAfterLeftPageFailure`, 안내까지 내리기는 `:148`의 `revealRestoredSubmitError`를 본뜬다 |
 

@@ -200,6 +200,10 @@ const PAGE_CASES: Record<PageA11yRoute, PageA11yCase> = {
     name: '알림',
     open: (page) => goToTitledPage(page, '/notifications', mockNotification.content),
   },
+  '/whats-new': {
+    name: '새로운 기능',
+    open: (page) => goToTitledPage(page, '/whats-new', TEXTS.whatsNew.pageTitle),
+  },
   '/auth/login': {
     name: '로그인',
     signedOutOnly: true,
@@ -278,6 +282,16 @@ const STATE_CASES: PageA11yCase[] = [
       await goToFeed(page);
       await page.getByRole('button', { name: TEXTS.ariaLabels.accountMenu }).click();
       await expect(page.getByRole('menuitem', { name: TEXTS.nav.logOut })).toBeVisible();
+    },
+  },
+  {
+    name: '글 목록 - 비회원의 더보기 메뉴',
+    signedOutOnly: true,
+    scope: OPEN_MENU,
+    open: async (page) => {
+      await goToFeed(page);
+      await page.getByRole('button', { name: TEXTS.ariaLabels.moreMenu }).click();
+      await expect(page.getByRole('menuitem', { name: TEXTS.whatsNew.pageTitle })).toBeVisible();
     },
   },
   {
