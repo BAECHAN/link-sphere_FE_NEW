@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+  '/admin/post': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 글 목록 조회
+     * @description 최신 글부터 page(1부터)·size(최대 50)로 읽는다. status 를 여러 개 주면 그 상태들만 준다. status 와 query 가 모두 없으면 올릴 때 요약된 글(SUMMARIZED_ON_UPLOAD)을 뺀다. query 는 글 주소, 제목, 원문 링크, 닉네임으로 찾는다. ids(최대 50개)를 주면 다른 조건과 상관없이 그 글들만 준다. 다른 쪽을 읽을 때 응답의 openedAt 을 그대로 보내면, 그 뒤에 다시 맡긴 글은 상태가 바뀌어도 목록에 남아 쪽이 밀리지 않는다. query 와 함께 주면 쓰지 않는다. counts 는 조건과 상관없는 상태별 전체 수다. analysisLogs 는 그 글을 분석할 때마다의 기록이고 최신부터다. 다른 회원의 비공개 글은 글 주소로만 찾아지고 title·url·nickname 이 null 이다. 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님) · 400 INVALID_INPUT(ids 가 50개를 넘음) · 400 INVALID_PATH_VARIABLE(모르는 status 나 잘못된 형식)
+     */
+    get: operations['getPosts'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/post/ai-analysis': {
     parameters: {
       query?: never;
@@ -15,29 +35,9 @@ export interface paths {
     put?: never;
     /**
      * AI 분석 다시 요청
-     * @description 고른 글(1~10개)의 링크를 다시 읽어 분석하도록 맡긴다. 분석은 응답 뒤에 이어진다. 실패했거나 본문이 없었거나 멈춘 글만 맡기고(requestedIds), 이미 처리 중이거나 분석이 끝났거나 없는 글은 건너뛴다(skippedIds). 실패: 403 ACCESS_DENIED(관리자가 아님) · 400 INVALID_INPUT(postIds 가 비었거나 10개를 넘음)
+     * @description 고른 글(1~10개)의 링크를 다시 읽어 분석하도록 맡긴다. 분석은 응답 뒤에 이어진다. GET /admin/post 의 status 가 FAILED·SUMMARY_MISSING·NOT_ANALYZED·UNREACHABLE·STALLED 인 글만 맡기고(requestedIds), 나머지와 없는 글은 건너뛴다(skippedIds). 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님) · 400 INVALID_INPUT(postIds 가 비었거나 10개를 넘음)
      */
     post: operations['retryAIAnalysis'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/post/ai-status': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * AI 요약이 없는 글 조회
-     * @description 분석에 실패했거나(FAILED), 읽을 본문이 없었거나(NONE), 1시간 넘게 끝나지 않았거나(STALLED), 처리 중인(PROCESSING) 글을 최신 글부터 cursor·size 로 이어 읽는다. status 를 주면 그 상태만 준다. counts 는 status 와 상관없는 상태별 전체 수다. 다른 회원의 비공개 글은 title 과 url 이 null 이다. 실패: 403 ACCESS_DENIED(관리자가 아님) · 400 INVALID_INPUT(잘못된 cursor) · 400 INVALID_PATH_VARIABLE(모르는 status)
-     */
-    get: operations['getAIStatuses'];
-    put?: never;
-    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -126,6 +126,66 @@ export interface paths {
      * @description 현재 비밀번호 확인 후 변경한다. 성공하면 이 기기를 포함한 모든 세션이 폐기되고 이 기기에는 새 세션이 발급된다(쿠키도 새로 세팅됨) - 다른 기기는 재로그인이 필요하다. 실패: 400 INVALID_INPUT · 400 WEAK_PASSWORD(추측하기 쉬운 비밀번호) · 401 INVALID_CREDENTIALS(현재 비밀번호 불일치) · 403 ACCESS_DENIED(데모 계정처럼 이 권한이 없는 역할) · 429 PASSWORD_LOCKED(변경과 탈퇴를 합쳐 현재 비밀번호를 이어서 5번 틀림, 메일로 재설정해야 풀림)
      */
     patch: operations['changePassword'];
+    trace?: never;
+  };
+  '/auth/admin/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 관리자 로그인
+     * @description accessToken(5분)은 본문으로, 갱신용 토큰(35분)은 HttpOnly·Secure·SameSite=Lax 쿠키로 내려간다. 관리자가 아니거나 탈퇴를 신청한 회원은 비밀번호가 맞아도 틀린 것과 같은 응답을 받는다(탈퇴 신청은 취소되지 않는다). 틀린 횟수는 일반 로그인과 따로 센다. 실패: 401 INVALID_CREDENTIALS(failedAttempts번째로 실패) · 429 PASSWORD_LOCKED(이어서 5번 실패, 메일로 재설정해야 풀림) · 429 RATE_LIMIT_EXCEEDED(같은 IP의 실패가 많음, 일반 로그인과 합쳐서 셈)
+     */
+    post: operations['login_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/admin/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 관리자 로그아웃
+     * @description 이 기기의 관리자 로그인만 끝내고 쿠키를 만료시킨다. 일반 사이트의 로그인은 그대로다. 쿠키가 없거나 이미 무효해도 200을 반환한다.
+     */
+    post: operations['logout_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/admin/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 관리자 액세스 토큰 갱신
+     * @description 요청 본문이 아니라 관리자 사이트의 쿠키를 읽는다. 갱신하면 쿠키가 다시 35분을 가고, 로그인한 때부터 8시간이 지나면 다시 로그인해야 한다. 일반 사이트의 토큰은 받지 않는다. 나머지는 POST /auth/refresh와 같다. 실패: 401 MISSING_REFRESH_TOKEN(쿠키 없음) · 401 INVALID_REFRESH_TOKEN(만료·위조·이미 소비됨·관리자가 아니게 됨) · 409 SESSION_MISMATCH(X-Access-Token의 회원이 쿠키의 회원과 다름)
+     */
+    post: operations['refresh_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/auth/email-availability': {
@@ -1062,8 +1122,18 @@ export interface components {
       nickname?: string | null;
       role: string;
     };
+    AdminTokenResponse: {
+      accessToken: string;
+    };
     ApiResponseAccountResponse: {
       data: components['schemas']['AccountResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponseAdminTokenResponse: {
+      data: components['schemas']['AdminTokenResponse'];
       message: string;
       /** Format: int32 */
       status: number;
@@ -1195,8 +1265,8 @@ export interface components {
       status: number;
       timestamp: string;
     };
-    ApiResponsePostAIStatusPageResponse: {
-      data: components['schemas']['PostAIStatusPageResponse'];
+    ApiResponsePostAdminPageResponse: {
+      data: components['schemas']['PostAdminPageResponse'];
       message: string;
       /** Format: int32 */
       status: number;
@@ -1440,6 +1510,38 @@ export interface components {
       /** Format: email */
       email: string;
     };
+    PostAIAnalysisLogResponse: {
+      /** Format: int32 */
+      contentLength?: number | null;
+      /** @enum {string|null} */
+      reason?:
+        | 'SITE_BLOCKED'
+        | 'SITE_TIMEOUT'
+        | 'PAGE_NOT_FOUND'
+        | 'SITE_ERROR'
+        | 'CONTENT_TOO_SHORT'
+        | 'SUMMARY_EMPTY'
+        | 'AI_QUOTA_EXCEEDED'
+        | 'AI_REFUSED'
+        | 'AI_TRUNCATED'
+        | 'AI_ERROR'
+        | null;
+      /** Format: date-time */
+      requestedAt: string;
+      /** @enum {string} */
+      status:
+        | 'FAILED'
+        | 'SUMMARY_MISSING'
+        | 'NOT_ANALYZED'
+        | 'UNREACHABLE'
+        | 'STALLED'
+        | 'PROCESSING'
+        | 'INSUFFICIENT_CONTENT'
+        | 'COMPLETED'
+        | 'SUMMARIZED_ON_UPLOAD';
+      /** @enum {string} */
+      trigger: 'UPLOAD' | 'EDIT' | 'ADMIN';
+    };
     PostAIRetryRequest: {
       postIds: string[];
     };
@@ -1447,33 +1549,71 @@ export interface components {
       requestedIds: string[];
       skippedIds: string[];
     };
-    PostAIStatusCounts: {
+    PostAdminPageResponse: {
+      content: components['schemas']['PostAdminResponse'][];
+      counts: components['schemas']['PostAdminStatusCounts'];
+      /** Format: date-time */
+      openedAt: string;
+      /** Format: int64 */
+      totalCount: number;
+    };
+    PostAdminResponse: {
+      analysisLogs: components['schemas']['PostAIAnalysisLogResponse'][];
+      /** Format: int32 */
+      contentLength?: number | null;
+      /** Format: date-time */
+      createdAt: string;
+      hasSummary: boolean;
+      /** Format: uuid */
+      id: string;
+      isPrivate: boolean;
+      nickname?: string | null;
+      /** @enum {string|null} */
+      reason?:
+        | 'SITE_BLOCKED'
+        | 'SITE_TIMEOUT'
+        | 'PAGE_NOT_FOUND'
+        | 'SITE_ERROR'
+        | 'CONTENT_TOO_SHORT'
+        | 'SUMMARY_EMPTY'
+        | 'AI_QUOTA_EXCEEDED'
+        | 'AI_REFUSED'
+        | 'AI_TRUNCATED'
+        | 'AI_ERROR'
+        | null;
+      /** Format: date-time */
+      requestedAt?: string | null;
+      /** @enum {string} */
+      status:
+        | 'FAILED'
+        | 'SUMMARY_MISSING'
+        | 'NOT_ANALYZED'
+        | 'UNREACHABLE'
+        | 'STALLED'
+        | 'PROCESSING'
+        | 'INSUFFICIENT_CONTENT'
+        | 'COMPLETED'
+        | 'SUMMARIZED_ON_UPLOAD';
+      title?: string | null;
+      url?: string | null;
+    };
+    PostAdminStatusCounts: {
+      /** Format: int64 */
+      completed: number;
       /** Format: int64 */
       failed: number;
       /** Format: int64 */
-      none: number;
+      insufficientContent: number;
+      /** Format: int64 */
+      notAnalyzed: number;
       /** Format: int64 */
       processing: number;
       /** Format: int64 */
       stalled: number;
-    };
-    PostAIStatusPageResponse: {
-      content: components['schemas']['PostAIStatusResponse'][];
-      counts: components['schemas']['PostAIStatusCounts'];
-      nextCursor?: string | null;
-    };
-    PostAIStatusResponse: {
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: uuid */
-      id: string;
-      isPrivate: boolean;
-      /** Format: date-time */
-      requestedAt?: string | null;
-      /** @enum {string} */
-      status: 'FAILED' | 'NONE' | 'STALLED' | 'PROCESSING';
-      title?: string | null;
-      url?: string | null;
+      /** Format: int64 */
+      summaryMissing: number;
+      /** Format: int64 */
+      unreachable: number;
     };
     PostBookmarkResponse: {
       folderIds: string[];
@@ -1604,6 +1744,43 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getPosts: {
+    parameters: {
+      query?: {
+        status?: (
+          | 'FAILED'
+          | 'SUMMARY_MISSING'
+          | 'NOT_ANALYZED'
+          | 'UNREACHABLE'
+          | 'STALLED'
+          | 'PROCESSING'
+          | 'INSUFFICIENT_CONTENT'
+          | 'COMPLETED'
+          | 'SUMMARIZED_ON_UPLOAD'
+        )[];
+        query?: string;
+        ids?: string[];
+        page?: number;
+        size?: number;
+        openedAt?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponsePostAdminPageResponse'];
+        };
+      };
+    };
+  };
   retryAIAnalysis: {
     parameters: {
       query?: never;
@@ -1624,30 +1801,6 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ApiResponsePostAIRetryResponse'];
-        };
-      };
-    };
-  };
-  getAIStatuses: {
-    parameters: {
-      query?: {
-        status?: 'FAILED' | 'NONE' | 'STALLED' | 'PROCESSING';
-        cursor?: string;
-        size?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['ApiResponsePostAIStatusPageResponse'];
         };
       };
     };
@@ -1762,6 +1915,76 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ApiResponseTokenResponse'];
+        };
+      };
+    };
+  };
+  login_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LoginRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseAdminTokenResponse'];
+        };
+      };
+    };
+  };
+  logout_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        '__Host-adminRefreshToken'?: string;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseUnit'];
+        };
+      };
+    };
+  };
+  refresh_1: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Access-Token'?: string;
+      };
+      path?: never;
+      cookie: {
+        '__Host-adminRefreshToken': string;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseAdminTokenResponse'];
         };
       };
     };

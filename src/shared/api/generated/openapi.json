@@ -25,10 +25,38 @@
         "required": ["email", "emailVerified", "id", "role"],
         "type": "object"
       },
+      "AdminTokenResponse": {
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          }
+        },
+        "required": ["accessToken"],
+        "type": "object"
+      },
       "ApiResponseAccountResponse": {
         "properties": {
           "data": {
             "$ref": "#/components/schemas/AccountResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["data", "message", "status", "timestamp"],
+        "type": "object"
+      },
+      "ApiResponseAdminTokenResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AdminTokenResponse"
           },
           "message": {
             "type": "string"
@@ -392,10 +420,10 @@
         "required": ["data", "message", "status", "timestamp"],
         "type": "object"
       },
-      "ApiResponsePostAIStatusPageResponse": {
+      "ApiResponsePostAdminPageResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PostAIStatusPageResponse"
+            "$ref": "#/components/schemas/PostAdminPageResponse"
           },
           "message": {
             "type": "string"
@@ -1124,6 +1152,53 @@
         "required": ["email"],
         "type": "object"
       },
+      "PostAIAnalysisLogResponse": {
+        "properties": {
+          "contentLength": {
+            "format": "int32",
+            "type": ["integer", "null"]
+          },
+          "reason": {
+            "enum": [
+              "SITE_BLOCKED",
+              "SITE_TIMEOUT",
+              "PAGE_NOT_FOUND",
+              "SITE_ERROR",
+              "CONTENT_TOO_SHORT",
+              "SUMMARY_EMPTY",
+              "AI_QUOTA_EXCEEDED",
+              "AI_REFUSED",
+              "AI_TRUNCATED",
+              "AI_ERROR"
+            ],
+            "type": ["string", "null"]
+          },
+          "requestedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "FAILED",
+              "SUMMARY_MISSING",
+              "NOT_ANALYZED",
+              "UNREACHABLE",
+              "STALLED",
+              "PROCESSING",
+              "INSUFFICIENT_CONTENT",
+              "COMPLETED",
+              "SUMMARIZED_ON_UPLOAD"
+            ],
+            "type": "string"
+          },
+          "trigger": {
+            "enum": ["UPLOAD", "EDIT", "ADMIN"],
+            "type": "string"
+          }
+        },
+        "required": ["requestedAt", "status", "trigger"],
+        "type": "object"
+      },
       "PostAIRetryRequest": {
         "properties": {
           "postIds": {
@@ -1159,13 +1234,116 @@
         "required": ["requestedIds", "skippedIds"],
         "type": "object"
       },
-      "PostAIStatusCounts": {
+      "PostAdminPageResponse": {
         "properties": {
+          "content": {
+            "items": {
+              "$ref": "#/components/schemas/PostAdminResponse"
+            },
+            "type": "array"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/PostAdminStatusCounts"
+          },
+          "openedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "totalCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": ["content", "counts", "openedAt", "totalCount"],
+        "type": "object"
+      },
+      "PostAdminResponse": {
+        "properties": {
+          "analysisLogs": {
+            "items": {
+              "$ref": "#/components/schemas/PostAIAnalysisLogResponse"
+            },
+            "type": "array"
+          },
+          "contentLength": {
+            "format": "int32",
+            "type": ["integer", "null"]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "hasSummary": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isPrivate": {
+            "type": "boolean"
+          },
+          "nickname": {
+            "type": ["string", "null"]
+          },
+          "reason": {
+            "enum": [
+              "SITE_BLOCKED",
+              "SITE_TIMEOUT",
+              "PAGE_NOT_FOUND",
+              "SITE_ERROR",
+              "CONTENT_TOO_SHORT",
+              "SUMMARY_EMPTY",
+              "AI_QUOTA_EXCEEDED",
+              "AI_REFUSED",
+              "AI_TRUNCATED",
+              "AI_ERROR"
+            ],
+            "type": ["string", "null"]
+          },
+          "requestedAt": {
+            "format": "date-time",
+            "type": ["string", "null"]
+          },
+          "status": {
+            "enum": [
+              "FAILED",
+              "SUMMARY_MISSING",
+              "NOT_ANALYZED",
+              "UNREACHABLE",
+              "STALLED",
+              "PROCESSING",
+              "INSUFFICIENT_CONTENT",
+              "COMPLETED",
+              "SUMMARIZED_ON_UPLOAD"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": ["string", "null"]
+          },
+          "url": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["analysisLogs", "createdAt", "hasSummary", "id", "isPrivate", "status"],
+        "type": "object"
+      },
+      "PostAdminStatusCounts": {
+        "properties": {
+          "completed": {
+            "format": "int64",
+            "type": "integer"
+          },
           "failed": {
             "format": "int64",
             "type": "integer"
           },
-          "none": {
+          "insufficientContent": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "notAnalyzed": {
             "format": "int64",
             "type": "integer"
           },
@@ -1176,58 +1354,26 @@
           "stalled": {
             "format": "int64",
             "type": "integer"
+          },
+          "summaryMissing": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unreachable": {
+            "format": "int64",
+            "type": "integer"
           }
         },
-        "required": ["failed", "none", "processing", "stalled"],
-        "type": "object"
-      },
-      "PostAIStatusPageResponse": {
-        "properties": {
-          "content": {
-            "items": {
-              "$ref": "#/components/schemas/PostAIStatusResponse"
-            },
-            "type": "array"
-          },
-          "counts": {
-            "$ref": "#/components/schemas/PostAIStatusCounts"
-          },
-          "nextCursor": {
-            "type": ["string", "null"]
-          }
-        },
-        "required": ["content", "counts"],
-        "type": "object"
-      },
-      "PostAIStatusResponse": {
-        "properties": {
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "isPrivate": {
-            "type": "boolean"
-          },
-          "requestedAt": {
-            "format": "date-time",
-            "type": ["string", "null"]
-          },
-          "status": {
-            "enum": ["FAILED", "NONE", "STALLED", "PROCESSING"],
-            "type": "string"
-          },
-          "title": {
-            "type": ["string", "null"]
-          },
-          "url": {
-            "type": ["string", "null"]
-          }
-        },
-        "required": ["createdAt", "id", "isPrivate", "status"],
+        "required": [
+          "completed",
+          "failed",
+          "insufficientContent",
+          "notAnalyzed",
+          "processing",
+          "stalled",
+          "summaryMissing",
+          "unreachable"
+        ],
         "type": "object"
       },
       "PostBookmarkResponse": {
@@ -1628,9 +1774,102 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/post": {
+      "get": {
+        "description": "최신 글부터 page(1부터)·size(최대 50)로 읽는다. status 를 여러 개 주면 그 상태들만 준다. status 와 query 가 모두 없으면 올릴 때 요약된 글(SUMMARIZED_ON_UPLOAD)을 뺀다. query 는 글 주소, 제목, 원문 링크, 닉네임으로 찾는다. ids(최대 50개)를 주면 다른 조건과 상관없이 그 글들만 준다. 다른 쪽을 읽을 때 응답의 openedAt 을 그대로 보내면, 그 뒤에 다시 맡긴 글은 상태가 바뀌어도 목록에 남아 쪽이 밀리지 않는다. query 와 함께 주면 쓰지 않는다. counts 는 조건과 상관없는 상태별 전체 수다. analysisLogs 는 그 글을 분석할 때마다의 기록이고 최신부터다. 다른 회원의 비공개 글은 글 주소로만 찾아지고 title·url·nickname 이 null 이다. 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님) · 400 INVALID_INPUT(ids 가 50개를 넘음) · 400 INVALID_PATH_VARIABLE(모르는 status 나 잘못된 형식)",
+        "operationId": "getPosts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "FAILED",
+                  "SUMMARY_MISSING",
+                  "NOT_ANALYZED",
+                  "UNREACHABLE",
+                  "STALLED",
+                  "PROCESSING",
+                  "INSUFFICIENT_CONTENT",
+                  "COMPLETED",
+                  "SUMMARIZED_ON_UPLOAD"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ids",
+            "required": false,
+            "schema": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "openedAt",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePostAdminPageResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "글 목록 조회",
+        "tags": ["관리자 - 글 관리"]
+      }
+    },
     "/admin/post/ai-analysis": {
       "post": {
-        "description": "고른 글(1~10개)의 링크를 다시 읽어 분석하도록 맡긴다. 분석은 응답 뒤에 이어진다. 실패했거나 본문이 없었거나 멈춘 글만 맡기고(requestedIds), 이미 처리 중이거나 분석이 끝났거나 없는 글은 건너뛴다(skippedIds). 실패: 403 ACCESS_DENIED(관리자가 아님) · 400 INVALID_INPUT(postIds 가 비었거나 10개를 넘음)",
+        "description": "고른 글(1~10개)의 링크를 다시 읽어 분석하도록 맡긴다. 분석은 응답 뒤에 이어진다. GET /admin/post 의 status 가 FAILED·SUMMARY_MISSING·NOT_ANALYZED·UNREACHABLE·STALLED 인 글만 맡기고(requestedIds), 나머지와 없는 글은 건너뛴다(skippedIds). 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님) · 400 INVALID_INPUT(postIds 가 비었거나 10개를 넘음)",
         "operationId": "retryAIAnalysis",
         "requestBody": {
           "content": {
@@ -1655,55 +1894,6 @@
           }
         },
         "summary": "AI 분석 다시 요청",
-        "tags": ["관리자 - AI 요약"]
-      }
-    },
-    "/admin/post/ai-status": {
-      "get": {
-        "description": "분석에 실패했거나(FAILED), 읽을 본문이 없었거나(NONE), 1시간 넘게 끝나지 않았거나(STALLED), 처리 중인(PROCESSING) 글을 최신 글부터 cursor·size 로 이어 읽는다. status 를 주면 그 상태만 준다. counts 는 status 와 상관없는 상태별 전체 수다. 다른 회원의 비공개 글은 title 과 url 이 null 이다. 실패: 403 ACCESS_DENIED(관리자가 아님) · 400 INVALID_INPUT(잘못된 cursor) · 400 INVALID_PATH_VARIABLE(모르는 status)",
-        "operationId": "getAIStatuses",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "status",
-            "required": false,
-            "schema": {
-              "enum": ["FAILED", "NONE", "STALLED", "PROCESSING"],
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "cursor",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "size",
-            "required": false,
-            "schema": {
-              "default": 10,
-              "format": "int32",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponsePostAIStatusPageResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "summary": "AI 요약이 없는 글 조회",
         "tags": ["관리자 - AI 요약"]
       }
     },
@@ -1846,6 +2036,107 @@
         },
         "summary": "비밀번호 변경",
         "tags": ["인증"]
+      }
+    },
+    "/auth/admin/login": {
+      "post": {
+        "description": "accessToken(5분)은 본문으로, 갱신용 토큰(35분)은 HttpOnly·Secure·SameSite=Lax 쿠키로 내려간다. 관리자가 아니거나 탈퇴를 신청한 회원은 비밀번호가 맞아도 틀린 것과 같은 응답을 받는다(탈퇴 신청은 취소되지 않는다). 틀린 횟수는 일반 로그인과 따로 센다. 실패: 401 INVALID_CREDENTIALS(failedAttempts번째로 실패) · 429 PASSWORD_LOCKED(이어서 5번 실패, 메일로 재설정해야 풀림) · 429 RATE_LIMIT_EXCEEDED(같은 IP의 실패가 많음, 일반 로그인과 합쳐서 셈)",
+        "operationId": "login_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminTokenResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [],
+        "summary": "관리자 로그인",
+        "tags": ["관리자 인증"]
+      }
+    },
+    "/auth/admin/logout": {
+      "post": {
+        "description": "이 기기의 관리자 로그인만 끝내고 쿠키를 만료시킨다. 일반 사이트의 로그인은 그대로다. 쿠키가 없거나 이미 무효해도 200을 반환한다.",
+        "operationId": "logout_1",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "__Host-adminRefreshToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [],
+        "summary": "관리자 로그아웃",
+        "tags": ["관리자 인증"]
+      }
+    },
+    "/auth/admin/refresh": {
+      "post": {
+        "description": "요청 본문이 아니라 관리자 사이트의 쿠키를 읽는다. 갱신하면 쿠키가 다시 35분을 가고, 로그인한 때부터 8시간이 지나면 다시 로그인해야 한다. 일반 사이트의 토큰은 받지 않는다. 나머지는 POST /auth/refresh와 같다. 실패: 401 MISSING_REFRESH_TOKEN(쿠키 없음) · 401 INVALID_REFRESH_TOKEN(만료·위조·이미 소비됨·관리자가 아니게 됨) · 409 SESSION_MISMATCH(X-Access-Token의 회원이 쿠키의 회원과 다름)",
+        "operationId": "refresh_1",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "__Host-adminRefreshToken",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Access-Token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminTokenResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [],
+        "summary": "관리자 액세스 토큰 갱신",
+        "tags": ["관리자 인증"]
       }
     },
     "/auth/email-availability": {
@@ -3796,6 +4087,18 @@
   ],
   "tags": [
     {
+      "description": "글마다 AI 분석이 어떻게 됐는지 보고 글을 찾는다(관리자 전용)",
+      "name": "관리자 - 글 관리"
+    },
+    {
+      "description": "기기 푸시 토큰 등록·해제",
+      "name": "FCM 토큰"
+    },
+    {
+      "description": "고른 글의 AI 분석을 다시 요청(관리자 전용)",
+      "name": "관리자 - AI 요약"
+    },
+    {
       "description": "게시글·댓글 좋아요, 게시글 북마크, 북마크-폴더 소속 관리",
       "name": "좋아요·북마크"
     },
@@ -3808,16 +4111,8 @@
       "name": "링크 미리보기 HTML"
     },
     {
-      "description": "기기 푸시 토큰 등록·해제",
-      "name": "FCM 토큰"
-    },
-    {
       "description": "댓글·답글 작성·조회·수정·삭제",
       "name": "댓글"
-    },
-    {
-      "description": "AI 요약이 없는 글의 상태 조회와 다시 분석 요청(관리자 전용)",
-      "name": "관리자 - AI 요약"
     },
     {
       "description": "회원가입·로그인·토큰 갱신·계정 조회",
@@ -3834,6 +4129,10 @@
     {
       "description": "북마크를 담는 폴더의 생성·조회·수정·삭제",
       "name": "북마크 폴더"
+    },
+    {
+      "description": "관리자 사이트의 로그인·토큰 갱신·로그아웃",
+      "name": "관리자 인증"
     },
     {
       "description": "게시글 등록·조회·수정·삭제",
