@@ -49,6 +49,19 @@ paths: CHANGELOG.md, .changeset/**
   `pnpm format:check`(또는 `pnpm check` 전체)를 직접 실행해 확인한다 — lint 통과가
   format:check 통과를 보장하지 않는다.
 
+**"새로운 기능" 화면** (`/whats-new`, 2026-12-23)
+
+`CHANGELOG.md`는 개발자가 읽고, 앱의 "새로운 기능" 화면은 앱을 쓰는 사람이 읽는다. 사용자가 체감하는 `feat`·`fix`를 만들면 이 화면에도
+올릴지 정한다.
+
+- **올리는 것**: 써 볼 수 있는 새 기능과 크게 바뀐 동작, 사용자가 겪었을 문제를 고친 것. 문구·간격·성능처럼 써 볼 것이 없는 변경은
+  올리지 않는다.
+- **확인받기**: 올릴지와 문구(제목·설명·버튼)를 계획에 적어 승인받는다. 계획이 없는 작업이면 PR을 열기 전에 대화로 묻는다.
+- **고칠 곳**: 같은 PR에서 `src/shared/config/whats-new-entries.ts`의 맨 위에 더하고, 기능이면 `src/shared/config/whats-new.ts`의
+  `LATEST_WHATS_NEW_ID`도 그 id로 바꾼다. 메뉴의 점이 이 값으로 뜬다. 고친 문제만 올리면 id를 바꾸지 않아 점이 뜨지 않는다.
+- **날짜**: 병합하는 날이다. 병합이 다음 날로 넘어가면 날짜도 고친다.
+- **문장**: 해요체로, 무엇을 할 수 있는지와 어디를 누르는지를 적는다. 버전 번호와 PR 번호는 적지 않는다.
+
 **릴리즈 시점** (버전 확정)
 
 1. `changelog-format` skill "버전 승격"대로 승격한다. 하단 compare 링크의 저장소는 `https://github.com/BAECHAN/link-sphere_FE_NEW`다

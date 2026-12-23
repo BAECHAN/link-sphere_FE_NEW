@@ -10,7 +10,7 @@
 > 원글의 그 댓글로 이동하는 방식, 복사한 글 링크를 입력칸이 제안하는 조건, "새 댓글 N개 보기" 버튼이 뜨는 조건을 이해하고, 상한·장수·캐시 무효화 범위·실패
 > 문구를 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-22 (`PostCard.tsx` 줄 번호만. 그 전 2026-12-21은 §5 "입력칸 아래 글자 수"와 그 내용을 적은 §1·§5·§6·§8·§9·§12만. 같은 날 앞서 §5 "목록에 보인 댓글의 알림은 읽음으로 바꾼다"와, §5·§6·§8·§11의 "새 댓글 N개 보기"와 알림 항목만. 그 밖은 2026-12-20)
+> **마지막 검토**: 2026-12-23 (`AppRoutes.tsx`·`route-paths.ts` 줄 번호만. 그 전 2026-12-22는 `PostCard.tsx` 줄 번호만. 그 전 2026-12-21은 §5 "입력칸 아래 글자 수"와 그 내용을 적은 §1·§5·§6·§8·§9·§12만. 같은 날 앞서 §5 "목록에 보인 댓글의 알림은 읽음으로 바꾼다"와, §5·§6·§8·§11의 "새 댓글 N개 보기"와 알림 항목만. 그 밖은 2026-12-20)
 
 게시글 상세(`/post/:id`) 하단의 댓글 섹션과, 내가 쓴 댓글을 모아보는 "내 댓글"
 화면(`/my/comments`)을 다룬다. 게시글 자체(목록·상세·작성)는
@@ -602,7 +602,7 @@ sequenceDiagram
 ### 내 댓글(`/my/comments`)
 
 - `MyCommentPage`(`src/pages/mycomment/MyCommentPage.tsx`) → `MyCommentList` →
-  `useMyCommentList`. 보호 경로다(`src/shared/config/route-paths.ts:47`).
+  `useMyCommentList`. 보호 경로다(`src/shared/config/route-paths.ts:48`).
 - `useSuspenseMyCommentsInfiniteQuery`(comment.queries.ts)가 10개씩 가져온다. 첫 쪽은 `cursor` 없이, 다음 쪽은 직전 응답의
   `nextCursor`로 받고([BE `docs/PAGINATION.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/PAGINATION.md)), `select`에서 쪽 경계 중복 id를 걸러 낸다.
 - 다음 페이지는 목록 끝 감시 요소가 화면 아래 1200px 안에 들어오면 미리 부른다
@@ -683,7 +683,7 @@ sequenceDiagram
 
 - **기다림 줄이기(2026-10-14)** — 게시글을 기다리며 멈추는 `PostDetailContent` 안에 `CommentList`가
   있어, 게시글이 와야 댓글을 요청하는 순차 요청이었다. 두 가지로 줄였다.
-  - 상세 진입: 상세 라우트(`PostDetailRoute`, `src/app/routes/AppRoutes.tsx:271`)가
+  - 상세 진입: 상세 라우트(`PostDetailRoute`, `src/app/routes/AppRoutes.tsx:274`)가
     `usePrefetchComments`(`src/entities/comment/api/comment.queries.ts:206`)를 불러 댓글을
     게시글과 동시에 요청한다. 처음엔 `PostDetailPage`가 경계 바깥에서 불렀다. 2026-10-26부터는 lazy 페이지
     청크도 기다리지 않도록 라우트로 옮겼다([`PERFORMANCE.md`](./PERFORMANCE.md) "LCP 데이터 요청 시점").

@@ -21,6 +21,7 @@ const ROUTES_PATHS = {
   MY_COMMENTS: '/my/comments',
   MY_ACCOUNT: '/my/account',
   NOTIFICATIONS: '/notifications',
+  WHATS_NEW: '/whats-new',
   VERSION: '/version',
   // Error
   FORBIDDEN: '/403',

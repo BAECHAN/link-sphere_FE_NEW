@@ -8,7 +8,7 @@
 > **읽고 나면**: 화면 요소마다 뒤로가기에 무엇이 일어나야 하는지 표에서 찾고, 새 오버레이를 같은 방식으로
 > 더하고, 어긋났을 때 어느 검사가 잡는지 알 수 있다.
 >
-> **마지막 검토**: 2026-12-21 (5장 표의 폰 폴더 이름 창·이름 입력 행. 같은 날 앞서 5장 표의 알림 펼침 창 행과 용어 사전의 호스트 이름만. 그 전 2026-11-10)
+> **마지막 검토**: 2026-12-23 (`Navbar.tsx`·`AppRoutes.tsx` 줄 번호만. 그 전 2026-12-21은 5장 표의 폰 폴더 이름 창·이름 입력 행. 같은 날 앞서 5장 표의 알림 펼침 창 행과 용어 사전의 호스트 이름만. 그 전 2026-11-10)
 
 뒤로가기(브라우저 뒤로 버튼, Android 뒤로 버튼·제스처, iOS 가장자리 스와이프)를 눌렀을 때 화면 요소마다
 무엇이 일어나야 하는지의 정본입니다. 요소별 표는 [5장](#화면-요소별-정본-표)에 있고, 다른 문서는 이 표를
@@ -181,7 +181,7 @@ sequenceDiagram
     닫는 컴포넌트가 둘이어도(메뉴의 X와 메뉴 링크 — `Sidebar.tsx:23`, `:170`) 변수가 하나라 한 번만 나간다.
 - **여는 쪽과 그리는 쪽이 다를 때** — 피드는 카드마다 북마크 버튼이 있고 창은 `RootLayout`의 호스트 하나가 그린다.
   버튼은 `useBackClosableOverlayOpen`(`:113`)으로 열기만 하고 열림을 구독하지 않는다. 버튼마다 구독하면 열 때 모든
-  버튼이 창과 같은 동기 렌더에 끼어 창이 늦게 뜬다. 내비게이션 바의 메뉴·로그인 버튼(`Navbar.tsx:42`, `:44`)과
+  버튼이 창과 같은 동기 렌더에 끼어 창이 늦게 뜬다. 내비게이션 바의 메뉴·로그인 버튼(`Navbar.tsx:44`, `:46`)과
   로그인 가드(`useAuthGuard.ts:42`)도 이 훅을 쓴다.
 - **다른 오버레이의 칸에서 이어 열 때** — `useBackClosableOverlayOpenReplacingCurrent`(`:124`)는 칸을 더 넣지 않고
   지금 칸을 바꾼다. 폰 메뉴에서 로그인이 필요한 링크를 누르면 메뉴 칸이 로그인 창 칸으로 바뀐다
@@ -207,7 +207,7 @@ sequenceDiagram
     화면을 덮고 있었다. 지금은 누르자마자 닫히고, 흐려진 이전 목록 위에 "결과를 불러오는 중이에요"가 보인다.
   - **새 화면의 코드를 받아 와야 하는 이동**(메뉴의 [북마크], 로그인 창의 [회원가입]) — 전과 같다. 전에도 지금도
     누르자마자 닫히고 새 화면 자리에 스피너가 보인다. 라우트마다 지연 로딩 화면을 `Suspense`로 감싸는데
-    (`src/app/routes/AppRoutes.tsx:88-92`), react.dev는 _"Transition은 모든 콘텐츠가 로드되기를 기다리지 않는다.
+    (`src/app/routes/AppRoutes.tsx:91-97`), react.dev는 _"Transition은 모든 콘텐츠가 로드되기를 기다리지 않는다.
     이미 드러난 콘텐츠를 숨기지 않을 만큼만 기다린다"_ 고 쓰고 새로 생긴 `Suspense` 경계는 기다리지 않는다고
     설명한다(번역, 이 세션에서 받은 발췌,
     [Suspense](https://react.dev/reference/react/Suspense#preventing-already-revealed-content-from-hiding)).
@@ -293,9 +293,9 @@ React Router는 칸마다 `history.state`에 `{ usr, key, idx }`를 적는다. `
 | 카드 창을 그리는 쪽           | `src/features/bookmark/toggle/hooks/useGlobalPostBookmarkFolderDialog.ts:21`                                                                                                                                                   |
 | 카드 창을 여는 버튼           | `src/features/bookmark/toggle/hooks/useBookmarkPostButton.ts:33`                                                                                                                                                               |
 | 글 등록 폼의 창               | `src/features/post/create/hooks/usePostCreateBookmarkFolderField.ts:42`                                                                                                                                                        |
-| 폰 메뉴                       | `src/widgets/layout/sidebar/ui/Sidebar.tsx:170`(그리는 쪽), `:21`(링크가 칸을 바꿈), `src/widgets/layout/navbar/ui/Navbar.tsx:42`(여는 버튼)                                                                                   |
+| 폰 메뉴                       | `src/widgets/layout/sidebar/ui/Sidebar.tsx:170`(그리는 쪽), `:21`(링크가 칸을 바꿈), `src/widgets/layout/navbar/ui/Navbar.tsx:44`(여는 버튼)                                                                                   |
 | 로그인 창을 그리는 쪽         | `src/widgets/layout/login-dialog/hooks/useLoginDialog.ts:42`                                                                                                                                                                   |
-| 로그인 창을 여는 쪽           | `src/widgets/layout/navbar/ui/Navbar.tsx:44`, `src/entities/auth/hooks/useAuthGuard.ts:42`, `src/entities/auth/hooks/useProtectedNavigate.ts:19`, `src/shared/utils/auth.util.ts:329`, `src/app/routes/ProtectedRoute.tsx:161` |
+| 로그인 창을 여는 쪽           | `src/widgets/layout/navbar/ui/Navbar.tsx:46`, `src/entities/auth/hooks/useAuthGuard.ts:42`, `src/entities/auth/hooks/useProtectedNavigate.ts:19`, `src/shared/utils/auth.util.ts:329`, `src/app/routes/ProtectedRoute.tsx:161` |
 | 로그인 창이 닫힌 것을 보는 쪽 | `src/app/routes/ProtectedRoute.tsx:67`(열림 읽기), `:121`(로그인 없이 닫히면 피드로)                                                                                                                                           |
 | 이미지 확대 창                | `src/shared/ui/elements/dialog/image-viewer/GlobalImageViewer.tsx:19`(열림을 읽어 `ImageViewer`에 넘기는 쪽), `imageViewer.store.ts:49`·`src/shared/ui/elements/MarkdownContent.tsx:148`(여는 쪽)                              |
 | 폰의 검색창                   | `src/widgets/layout/navbar/hooks/useMobileSearchPanel.ts:20`(여닫기), `:32`(제출이 칸을 바꿈)                                                                                                                                  |

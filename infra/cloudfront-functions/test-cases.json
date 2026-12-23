@@ -122,6 +122,11 @@
         "expect": { "uri": "/index.html" }
       },
       {
+        "uri": "/whats-new",
+        "acceptEncoding": "gzip, deflate, br, zstd",
+        "expect": { "uri": "/index.html" }
+      },
+      {
         "uri": "/post/abc123",
         "acceptEncoding": "gzip, deflate, br, zstd",
         "expect": { "uri": "/index.html" }

@@ -11,6 +11,14 @@
 
 ### Added
 
+- `shared` 추가된 기능과 고친 문제를 앱 안에서 보는 "새로운 기능" 화면
+  <details><summary>배경·구현</summary>
+
+  새 기능이 생겨도 기존 회원이 알 곳이 앱에 없었다. `CHANGELOG.md`는 개발자가 읽는 글이라 앱에서 볼 수 없고 문장도 어렵다. 이제 프로필 메뉴의 "내 댓글" 아래, 비회원은 로그인 버튼 옆 ⋮ 메뉴에서 "새로운 기능"(`/whats-new`)을 연다. 날짜별로 무엇이 생겼는지 짧게 적고, 써 볼 수 있는 기능에는 그 화면으로 가는 버튼을 둔다. 비회원이 로그인이 필요한 화면의 버튼을 누르면 로그인 창이 먼저 뜬다. 고친 문제는 날짜 아래에 작게 모은다. 아직 안 본 기능이 있으면 메뉴 안 "새로운 기능" 글자 옆에만 점이 뜨고, 화면을 열면 사라진다. 프로필 사진과 ⋮ 버튼에는 점을 두지 않는다. 본 기록은 이 브라우저에만 남아서 기기를 바꾸면 점이 다시 보인다. 고친 문제만 올린 날에는 점이 뜨지 않는다. 하단 탭에 넣지 않은 것은 자주 여는 화면이 아니어서다. 글은 첫 로딩에 싣지 않으려고 `TEXTS`가 아닌 파일에 두고, 메뉴는 최신 기능의 id 하나만 읽는다. 앞으로 글을 올리는 순서는 `changelog-release` skill에 있다. 계획은 [`docs/plans/2026-12-23-whats-new.md`](docs/plans/2026-12-23-whats-new.md).
+  (`pages/whatsnew/`(신규), `shared/config/whats-new-entries.ts`(신규), `shared/config/whats-new.ts`(신규), `shared/utils/whats-new.util.ts`(신규), `widgets/layout/navbar/ui/WhatsNewMenuItem.tsx`(신규), `widgets/layout/navbar/ui/Navbar.tsx`, `app/routes/AppRoutes.tsx`, `infra/cloudfront-functions/spa-fallback.js`, [PR #868](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/868))
+
+  </details>
+
 - `post` 글 카드의 작성자 이름을 누르면 그 사람이 쓴 글만 검색
   <details><summary>배경·구현</summary>
 
@@ -50,6 +58,14 @@
   </details>
 
 ### Changed
+
+- `shared` 비회원의 테마 전환을 상단 바 버튼에서 ⋮ 메뉴 안으로 옮김
+  <details><summary>배경·구현</summary>
+
+  비회원 상단 바에 "새로운 기능"을 여는 ⋮ 버튼을 더하면서 테마 버튼까지 두면 320px 폰에서 30px 넘쳤다. 비회원은 ⋮ 메뉴에서 "다크 모드로 전환"을 고르므로 한 번 누르던 것이 두 번이 된다. 회원의 테마 버튼은 그대로다.
+  (`widgets/layout/navbar/ui/Navbar.tsx`, [PR #868](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/868))
+
+  </details>
 
 - `bookmark` 폰에서 새 폴더·이름 바꾸기를 카드 안 대신 아래에서 올라오는 창에서 함
   <details><summary>배경·구현</summary>

@@ -9,7 +9,7 @@
 > 파일·어느 값으로 다루는지 알고, 신고가 오면 어디부터 확인할지, 파일 종류별 캐시 정책을 어떻게
 > 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-10-27
+> **마지막 검토**: 2026-12-23 (`storage-keys.ts` 줄 번호만. 그 전 2026-10-27)
 
 배포는 서버(S3·CloudFront)의 파일을 바꾸는 일이지, 사용자 브라우저에 이미 있는 파일과 이미
 실행 중인 코드를 바꾸는 일이 아니다. [2weekhun의 Threads 글](https://www.threads.com/@2weekhun/post/Dec8KBXkzYM)은
@@ -277,7 +277,7 @@ Threads 글의 네 군데에는 없지만 §5.3의 반대편이다 — HTML이 �
 | S3 `og-thumbnails/`                                   | BE가 줄여 둔 og 썸네일 사본            | 그 글이 그 원본 주소를 쓰는 동안      | 원본 주소가 바뀌거나 글이 지워지면 BE가 지운다. 배포의 `--delete`는 건드리지 않는다(DEPLOY.md 6번) |
 | 탭 메모리                                             | 실행 중인 JS 번들                      | 탭을 닫거나 새로고침할 때까지         | 감지 → 다음 이동 때 새로고침                                                                       |
 | `sessionStorage` `linksphere:version:last-detected`   | 마지막으로 감지한 entry                | 탭 세션                               | 같은 값 재감지 루프 가드([storage-keys.ts:28](../src/shared/config/storage-keys.ts#L28))           |
-| `sessionStorage` `linksphere:chunk-reload:<pathname>` | 그 경로에서 새로고침했음               | 탭 세션                               | 청크 실패 새로고침 루프 가드([storage-keys.ts:34](../src/shared/config/storage-keys.ts#L34))       |
+| `sessionStorage` `linksphere:chunk-reload:<pathname>` | 그 경로에서 새로고침했음               | 탭 세션                               | 청크 실패 새로고침 루프 가드([storage-keys.ts:42](../src/shared/config/storage-keys.ts#L42))       |
 | 모듈 변수 `isReloadInFlight`                          | 이 페이지에서 새로고침을 걸었음        | 페이지 수명                           | 새로고침되면 초기화([chunk-reload.util.ts:8](../src/shared/utils/chunk-reload.util.ts#L8))         |
 | 모듈 변수 `quietPreloadCount`                         | 진행 중인 조용한 미리 받기 수          | 페이지 수명                           | 미리 받기가 끝나면 줄어듦([chunk-reload.util.ts:11](../src/shared/utils/chunk-reload.util.ts#L11)) |
 

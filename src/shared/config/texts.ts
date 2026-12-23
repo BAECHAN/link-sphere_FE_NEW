@@ -498,6 +498,13 @@ export const TEXTS = {
     pushUnsupported:
       '이 브라우저는 새 댓글을 바로 알려드리지 못해요. 새 소식은 이 화면에서 확인해주세요.',
   },
+  // 화면의 글은 첫 로딩에 싣지 않으려고 whats-new-entries.ts에 따로 둔다
+  whatsNew: {
+    pageTitle: '새로운 기능',
+    fixesTitle: '고친 문제',
+    // 점으로만 보이는 상태를 화면 낭독기에 알린다
+    unseen: '새로 올라옴',
+  },
   validation: {
     urlFormat: 'http:// 또는 https://로 시작하는 웹 주소만 등록할 수 있어요.',
     urlRequired: 'URL을 입력해주세요.',
@@ -888,6 +895,7 @@ export const TEXTS = {
     homeLink: '홈으로 이동',
     accountMenu: '계정 메뉴',
     accountMenuUnverified: '계정 메뉴 (이메일 인증 필요)',
+    moreMenu: '더보기 메뉴',
     notificationBell: '알림',
     // 종 위에 보이는 숫자를 그대로 넣는다 - 99를 넘으면 '99+'다
     notificationBellWithCount: (count: string) => `알림, 새 알림 ${count}`,

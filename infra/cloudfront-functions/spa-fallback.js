@@ -50,6 +50,7 @@ var APP_ROUTES = {
   '/my/comments': true,
   '/my/account': true,
   '/notifications': true,
+  '/whats-new': true,
   '/version': true,
   '/403': true,
   '/500': true,

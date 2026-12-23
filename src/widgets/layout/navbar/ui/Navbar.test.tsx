@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { renderWithProviders, userEvent } from '@/test/utils';
 import { STORAGE_KEYS } from '@/shared/config/storage-keys';
 import { TEXTS } from '@/shared/config/texts';
 import { useAuthStore } from '@/shared/store/auth.store';
+import { WhatsNewUtil } from '@/shared/utils/whats-new.util';
 import { Navbar } from '@/widgets/layout/navbar/ui/Navbar';
 
 // sonner.tsx:9가 useTheme()으로 읽는 값은 화면에 안 보이므로, DOM의 .dark와 어긋났던
@@ -42,6 +43,11 @@ afterEach(() => {
 });
 
 describe('Navbar — 테마 토글', () => {
+  // 버튼은 회원에게만 있다. 비회원은 ⋮ 메뉴 안에서 바꾼다(아래 "비회원의 ⋮ 메뉴")
+  beforeEach(() => {
+    useAuthStore.setState({ isAuthenticated: true });
+  });
+
   it('토글하면 선택이 localStorage에 저장돼 새로고침 후에도 살아남는다', async () => {
     const user = userEvent.setup();
 
@@ -162,5 +168,95 @@ describe('Navbar — 알림 종', () => {
     renderNavbar();
 
     expect(screen.getByTestId('notification-bell')).toBeInTheDocument();
+  });
+});
+
+describe('Navbar — 비회원의 ⋮ 메뉴', () => {
+  it('테마 버튼 대신 메뉴 안에서 테마를 바꾸고, 다시 열면 반대 동작을 읽는다', async () => {
+    const user = userEvent.setup();
+
+    // 위의 "OS가 다크면" 테스트가 바꾼 matchMedia가 남아 있어 시작 테마를 직접 정한다
+    window.localStorage.setItem(STORAGE_KEYS.THEME, 'light');
+    renderNavbar();
+
+    expect(screen.queryByRole('button', { name: TEXTS.nav.switchToDark })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: TEXTS.ariaLabels.moreMenu }));
+    await user.click(screen.getByRole('menuitem', { name: TEXTS.nav.switchToDark }));
+
+    expect(window.localStorage.getItem(STORAGE_KEYS.THEME)).toBe('dark');
+    expect(document.documentElement).toHaveClass('dark');
+
+    await user.click(screen.getByRole('button', { name: TEXTS.ariaLabels.moreMenu }));
+
+    expect(screen.getByRole('menuitem', { name: TEXTS.nav.switchToLight })).toBeInTheDocument();
+  });
+
+  it('회원에게는 없다', () => {
+    useAuthStore.setState({ isAuthenticated: true });
+    renderNavbar();
+
+    expect(
+      screen.queryByRole('button', { name: TEXTS.ariaLabels.moreMenu })
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('Navbar — 새로운 기능', () => {
+  const UNSEEN_ITEM_NAME = `${TEXTS.whatsNew.pageTitle} ${TEXTS.whatsNew.unseen}`;
+
+  it('아직 안 본 회원에게는 메뉴 안에만 표시하고, 메뉴를 여는 버튼에는 표시하지 않는다', async () => {
+    const user = userEvent.setup();
+
+    useAuthStore.setState({ isAuthenticated: true });
+    renderNavbar();
+
+    const accountMenu = screen.getByRole('button', { name: TEXTS.ariaLabels.accountMenu });
+
+    expect(accountMenu.querySelector('.rounded-full.bg-bg-brand-solid')).toBeNull();
+    expect(screen.queryByText(TEXTS.whatsNew.unseen)).not.toBeInTheDocument();
+
+    await user.click(accountMenu);
+
+    expect(screen.getByRole('menuitem', { name: UNSEEN_ITEM_NAME })).toBeInTheDocument();
+  });
+
+  it('본 뒤에 메뉴를 다시 열면 표시가 없다', async () => {
+    const user = userEvent.setup();
+
+    useAuthStore.setState({ isAuthenticated: true });
+    renderNavbar();
+
+    const accountMenu = screen.getByRole('button', { name: TEXTS.ariaLabels.accountMenu });
+
+    await user.click(accountMenu);
+    await user.keyboard('{Escape}');
+    WhatsNewUtil.markSeen();
+    await user.click(accountMenu);
+
+    expect(screen.getByRole('menuitem', { name: TEXTS.whatsNew.pageTitle })).toBeInTheDocument();
+  });
+
+  it('처음 들른 비회원에게는 메뉴에 있지만 표시가 없다', async () => {
+    const user = userEvent.setup();
+
+    renderNavbar();
+    await user.click(screen.getByRole('button', { name: TEXTS.ariaLabels.moreMenu }));
+
+    expect(screen.getByRole('menuitem', { name: TEXTS.whatsNew.pageTitle })).toBeInTheDocument();
+  });
+
+  it('예전에 본 적 있는 비회원에게는 메뉴 안에만 표시하고, 상단 바에는 표시하지 않는다', async () => {
+    const user = userEvent.setup();
+
+    window.localStorage.setItem(STORAGE_KEYS.WHATS_NEW.LAST_SEEN, JSON.stringify('older-feature'));
+
+    const { container } = renderNavbar();
+
+    expect(container.querySelector('.rounded-full.bg-bg-brand-solid')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: TEXTS.ariaLabels.moreMenu }));
+
+    expect(screen.getByRole('menuitem', { name: UNSEEN_ITEM_NAME })).toBeInTheDocument();
   });
 });
