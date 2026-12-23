@@ -1,7 +1,7 @@
 const ROUTES_BASE = {
   POST: '/post',
   AUTH: '/auth',
-};
+} as const;
 
 const ROUTES_PATHS = {
   HOME: '/',
