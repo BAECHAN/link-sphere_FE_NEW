@@ -1,4 +1,7 @@
 ### 2026-12-23 (BE)
+- 관리자 페이지 접근 권한 설정 및 CORS 화이트리스트 추가 ([#340](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/340))
+
+### 2026-12-23 (BE)
 - 관심사 기반 자동 콘텐츠 큐레이션 봇 기능 구현 ([#338](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/338))
 로그:
 - feat(post): 관심사가 다른 봇 3명이 블로그·유튜브·음악 링크를 골라 올림 ([#338](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/338))
