@@ -26,6 +26,9 @@ interface PostCardBookmarkFolderDialogProps {
   postId: string;
   isBookmarked: boolean;
   bookmarkFolderIds: string[];
+  hasMemo: boolean;
+  /** 저장 안내의 [메모 쓰기] - 메모 창을 연다 */
+  onWriteMemo: () => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCloseAutoFocus?: (event: Event) => void;
@@ -43,6 +46,8 @@ export function PostCardBookmarkFolderDialog({
   postId,
   isBookmarked,
   bookmarkFolderIds,
+  hasMemo,
+  onWriteMemo,
   open,
   onOpenChange,
   onCloseAutoFocus,
@@ -53,6 +58,8 @@ export function PostCardBookmarkFolderDialog({
       postId,
       isBookmarked,
       bookmarkFolderIds,
+      hasMemo,
+      onWriteMemo,
       open,
       onOpenChange,
     });

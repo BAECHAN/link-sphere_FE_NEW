@@ -31,6 +31,7 @@ TEXTS
 ├── post.form.create.* (title, description1/2, urlLabel, urlPlaceholder, titleLabel, ...)
 ├── post.form.update.* (title, description, titleLabel, titlePlaceholder, update, ...)
 ├── post.form.preview.* (placeholder, loading, failed, ariaLabel) — 등록·수정 폼 공용 링크 미리보기
+├── post.memo.* (title, description, placeholder, save, add, edit, write) — 나만 보는 메모 창과 그 창을 여는 버튼
 ├── post.card.* (withdrawnAuthor, visitWebsite, aiSummary, edit, saving, ...)
 ├── post.detail.* (notFound, backToList, documentTitle(title) — 브라우저 탭 제목, ...) — 중립 "뒤로가기"는 공용 buttons.back
 ├── post.search.corrected(query) / appliedCount(count) / applying

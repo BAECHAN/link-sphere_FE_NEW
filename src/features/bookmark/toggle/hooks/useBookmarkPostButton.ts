@@ -26,6 +26,7 @@ export function useBookmarkPostButton({
   postId,
   isBookmarked,
   bookmarkFolderIds,
+  hasMemo,
 }: PostBookmarkFolderDialogTarget) {
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -46,9 +47,9 @@ export function useBookmarkPostButton({
         return;
       }
 
-      syncTarget({ postId, isBookmarked, bookmarkFolderIds });
+      syncTarget({ postId, isBookmarked, bookmarkFolderIds, hasMemo });
     },
-    [isTarget, postId, isBookmarked, bookmarkFolderIds, syncTarget]
+    [isTarget, postId, isBookmarked, bookmarkFolderIds, hasMemo, syncTarget]
   );
 
   const handleClick = (e: React.MouseEvent) => {
@@ -56,7 +57,7 @@ export function useBookmarkPostButton({
     e.stopPropagation();
     guard(
       () => {
-        setTarget({ postId, isBookmarked, bookmarkFolderIds });
+        setTarget({ postId, isBookmarked, bookmarkFolderIds, hasMemo });
         setOrigin(BookmarkReturnFocusUtil.captureOrigin());
         openOverlay();
       },

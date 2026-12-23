@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect } from 'react';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { Toaster } from '@baechan/ui/atoms/sonner';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { Button } from '@baechan/ui/atoms/button';
@@ -109,10 +109,41 @@ const INLINE_ACTIONS: ToastSample[] = [
         action: logAction('되돌리기'),
       }),
   },
+  {
+    label: '저장 + 보기 + 메모 쓰기',
+    show: () =>
+      toast.success('개발에 저장했어요.', {
+        action: logAction('보기'),
+        secondaryAction: logAction('메모 쓰기'),
+      }),
+  },
+  {
+    // 버튼이 둘이고 문구가 가장 길 때 - 두 버튼이 갈라지지 않고 함께 아래 줄로 내려간다
+    label: '15자 폴더 + 버튼 두 개',
+    show: () =>
+      toast.success('가나다라마바사아자차카타파하가에 저장했어요.', {
+        action: logAction('보기'),
+        secondaryAction: logAction('메모 쓰기'),
+      }),
+  },
 ];
 
 export const InlineAction: Story = {
   render: () => <ToastSamples samples={INLINE_ACTIONS} />,
+  play: async ({ canvas, userEvent }) => {
+    const body = within(document.body);
+
+    await userEvent.click(canvas.getByRole('button', { name: '15자 폴더 + 버튼 두 개' }));
+
+    const view = await body.findByRole('button', { name: '보기' });
+    const memo = body.getByRole('button', { name: '메모 쓰기' });
+
+    await expect(memo.getBoundingClientRect().top).toBe(view.getBoundingClientRect().top);
+
+    // sonner는 직접 만든 버튼을 눌러도 닫아 주지 않는다 - 래퍼가 닫는다
+    await userEvent.click(memo);
+    await waitFor(() => expect(memo).not.toBeInTheDocument());
+  },
 };
 
 // 문구가 여러 줄(문장이 둘 이상이거나 설명이 있다)이면 버튼은 문구 아래 줄 오른쪽, 닫기 X는 오른쪽 위다.

@@ -49,11 +49,12 @@ const OPEN_POPOVER = '[role="dialog"]';
 
 const RECENT_SEARCH = 'recent query';
 
-// 글과 댓글은 모양이 다른 조각(AI 요약·비공개·의미 검색 안내·답글·삭제된 댓글·본문 링크)이 한 화면에 모두 나오게 한다
+// 글과 댓글은 모양이 다른 조각(AI 요약·비공개·의미 검색 안내·나만 보는 메모·답글·삭제된 댓글·본문 링크)이 한 화면에 모두 나오게 한다
 const summarizedPost: Post = {
   ...mockPost,
   aiSummary: 'This is a test summary',
   aiStatus: 'COMPLETED',
+  memo: 'Memo only the writer sees',
   // 좋아요 수는 두 자리로 둔다 - axe는 글자가 하나뿐이면 대비를 판정하지 않는다
   stats: { viewCount: 3, likeCount: 12, commentCount: 4, bookmarkCount: 1 },
   userInteractions: { isLiked: true, isBookmarked: true, bookmarkFolderIds: [] },
@@ -334,6 +335,22 @@ const STATE_CASES: PageA11yCase[] = [
       await expect(
         page.getByRole('dialog').getByText(mockBookmarkFolder.name, { exact: true }).first()
       ).toBeVisible();
+    },
+  },
+  {
+    name: '글 목록 - 글자 수가 보이는 메모 창',
+    open: async (page) => {
+      await goToFeed(page);
+      await page.getByRole('button', { name: TEXTS.post.card.memo }).click();
+      await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue(summarizedPost.memo!);
+    },
+  },
+  {
+    name: '글 목록 - 마우스를 올린 내 메모',
+    only: 'desktop',
+    open: async (page) => {
+      await goToFeed(page);
+      await page.getByRole('button', { name: TEXTS.post.card.memo }).hover();
     },
   },
   // 마우스를 올리면 색이 바뀌는 빨간 글자. 폰은 마우스가 없어 컴퓨터에서만 잰다

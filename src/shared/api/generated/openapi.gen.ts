@@ -4,6 +4,46 @@
  */
 
 export interface paths {
+  '/admin/post/ai-analysis': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * AI 분석 다시 요청
+     * @description 고른 글(1~10개)의 링크를 다시 읽어 분석하도록 맡긴다. 분석은 응답 뒤에 이어진다. 실패했거나 본문이 없었거나 멈춘 글만 맡기고(requestedIds), 이미 처리 중이거나 분석이 끝났거나 없는 글은 건너뛴다(skippedIds). 실패: 403 ACCESS_DENIED(관리자가 아님) · 400 INVALID_INPUT(postIds 가 비었거나 10개를 넘음)
+     */
+    post: operations['retryAIAnalysis'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/post/ai-status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * AI 요약이 없는 글 조회
+     * @description 분석에 실패했거나(FAILED), 읽을 본문이 없었거나(NONE), 1시간 넘게 끝나지 않았거나(STALLED), 처리 중인(PROCESSING) 글을 최신 글부터 cursor·size 로 이어 읽는다. status 를 주면 그 상태만 준다. counts 는 status 와 상관없는 상태별 전체 수다. 다른 회원의 비공개 글은 title 과 url 이 null 이다. 실패: 403 ACCESS_DENIED(관리자가 아님) · 400 INVALID_INPUT(잘못된 cursor) · 400 INVALID_PATH_VARIABLE(모르는 status)
+     */
+    get: operations['getAIStatuses'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/auth/account': {
     parameters: {
       query?: never;
@@ -775,7 +815,7 @@ export interface paths {
     };
     /**
      * 게시글 목록 조회
-     * @description category·search·filter·nickname·author 로 필터링하고 cursor·size 로 이어 읽는다. 첫 쪽은 cursor 없이 요청하고, nickname 은 닉네임에 그 글자가 든 회원(부분 일치), author 는 쉼표로 나눈 닉네임과 대소문자만 빼고 똑같은 회원의 글이다. 다음 쪽은 응답의 nextCursor 를 그대로 보낸다. nextCursor 가 null 이면 마지막 쪽이다. 인증 토큰을 보내면 본인의 좋아요·북마크 여부가 응답에 반영된다. size 는 최대 50 으로 잘린다. filter=isLiked 는 최근 좋아요 10,000개 안에서 거르고, 좋아요가 더 있어 잘랐을 때만 likedFilterLimit 이 10000 이다(평소 null). 같은 IP의 검색이 몰리면 의미 검색을 건너뛰고 키워드 검색 결과만 돌려준다(에러 아님). 실패: 400 INVALID_INPUT(잘못된 cursor, 검색어 유무가 달라진 cursor), 401 NOT_LOGGED_IN(토큰 없이 filter 에 isMyPosts·isPrivate·isBookmarked·isLiked 를 보냄)
+     * @description category·search·filter·nickname·author 로 필터링하고 cursor·size 로 이어 읽는다. nickname 은 닉네임에 그 글자가 든 회원(부분 일치), author 는 쉼표로 나눈 닉네임과 대소문자만 빼고 똑같은 회원의 글이다. 첫 쪽은 cursor 없이 요청하고, 다음 쪽은 응답의 nextCursor 를 그대로 보낸다. nextCursor 가 null 이면 마지막 쪽이다. 인증 토큰을 보내면 본인의 좋아요·북마크 여부가 응답에 반영된다. size 는 최대 50 으로 잘린다. filter=isLiked 는 최근 좋아요 10,000개 안에서 거르고, 좋아요가 더 있어 잘랐을 때만 likedFilterLimit 이 10000 이다(평소 null). 같은 IP의 검색이 몰리면 의미 검색을 건너뛰고 키워드 검색 결과만 돌려준다(에러 아님). 실패: 400 INVALID_INPUT(잘못된 cursor, 검색어 유무가 달라진 cursor), 401 NOT_LOGGED_IN(토큰 없이 filter 에 isMyPosts·isPrivate·isBookmarked·isLiked 를 보냄)
      */
     get: operations['getAllPosts'];
     put?: never;
@@ -816,6 +856,26 @@ export interface paths {
      * @description 보낸 칸만 바꾼다. 없거나 null인 칸은 그대로 둔다. title에 빈 글자를 보내면 링크에서 제목을 다시 가져오고, categoryIds에 빈 목록을 보내면 모두 지운다. URL을 바꾸면 크롤링을 다시 하고(10분 안에 미리 본 URL이면 그 결과를 쓴다), title을 안 보냈으면 새 링크의 제목을 쓴다. 실패: 404 POST_NOT_FOUND · 403 FORBIDDEN(작성자 아님) · 400 INVALID_URL · 400 URL_UNRESOLVABLE · 400 URL_NOT_ALLOWED(URL을 바꾼 경우) · 429 RATE_LIMIT_EXCEEDED(URL을 바꾸거나 title을 비운 수정이 회원당 1시간 20번을 넘음)
      */
     patch: operations['updatePost'];
+    trace?: never;
+  };
+  '/post/{id}/memo': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * 나만 보는 메모 저장
+     * @description 이 글에 적은 내 메모를 통째로 바꾼다(멱등). 내 글이 아니어도 볼 수 있는 글이면 적을 수 있고, 적은 사람의 응답에만 실린다. 빈 글자를 보내면 지운다 — 지울 때는 글 공개 여부를 확인하지 않는다. data 는 {"memo": "저장된 메모"} 형태이고 지웠으면 null 이다. 실패: 404 POST_NOT_FOUND(없거나 볼 수 없는 글) · 400 INVALID_INPUT(200자 초과)
+     */
+    put: operations['updateMemo'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/post/{id}/view': {
@@ -1128,6 +1188,20 @@ export interface components {
       status: number;
       timestamp: string;
     };
+    ApiResponsePostAIRetryResponse: {
+      data: components['schemas']['PostAIRetryResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponsePostAIStatusPageResponse: {
+      data: components['schemas']['PostAIStatusPageResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
     ApiResponsePostBookmarkResponse: {
       data: components['schemas']['PostBookmarkResponse'];
       message: string;
@@ -1137,6 +1211,13 @@ export interface components {
     };
     ApiResponsePostLikeResponse: {
       data: components['schemas']['PostLikeResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponsePostMemoResponse: {
+      data: components['schemas']['PostMemoResponse'];
       message: string;
       /** Format: int32 */
       status: number;
@@ -1359,6 +1440,41 @@ export interface components {
       /** Format: email */
       email: string;
     };
+    PostAIRetryRequest: {
+      postIds: string[];
+    };
+    PostAIRetryResponse: {
+      requestedIds: string[];
+      skippedIds: string[];
+    };
+    PostAIStatusCounts: {
+      /** Format: int64 */
+      failed: number;
+      /** Format: int64 */
+      none: number;
+      /** Format: int64 */
+      processing: number;
+      /** Format: int64 */
+      stalled: number;
+    };
+    PostAIStatusPageResponse: {
+      content: components['schemas']['PostAIStatusResponse'][];
+      counts: components['schemas']['PostAIStatusCounts'];
+      nextCursor?: string | null;
+    };
+    PostAIStatusResponse: {
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      id: string;
+      isPrivate: boolean;
+      /** Format: date-time */
+      requestedAt?: string | null;
+      /** @enum {string} */
+      status: 'FAILED' | 'NONE' | 'STALLED' | 'PROCESSING';
+      title?: string | null;
+      url?: string | null;
+    };
     PostBookmarkResponse: {
       folderIds: string[];
       isBookmarked: boolean;
@@ -1370,6 +1486,7 @@ export interface components {
       categoryIds?: number[] | null;
       folderIds?: string[] | null;
       isPrivate?: boolean;
+      memo?: string | null;
       title?: string | null;
       url: string;
     };
@@ -1377,6 +1494,12 @@ export interface components {
       isLiked: boolean;
       /** Format: int32 */
       likeCount: number;
+    };
+    PostMemoResponse: {
+      memo?: string | null;
+    };
+    PostMemoUpdateRequest: {
+      memo: string;
     };
     PostPageResponse: {
       content: components['schemas']['PostResponse'][];
@@ -1396,8 +1519,10 @@ export interface components {
       description?: string | null;
       /** Format: uuid */
       id: string;
+      isMemoMatch: boolean;
       isPrivate: boolean;
       isSemanticMatch: boolean;
+      memo?: string | null;
       ogImage?: string | null;
       ogImageThumbnail?: string | null;
       stats: components['schemas']['PostStats'];
@@ -1419,6 +1544,7 @@ export interface components {
     PostUpdateRequest: {
       categoryIds?: number[] | null;
       isPrivate?: boolean | null;
+      memo?: string | null;
       title?: string | null;
       url?: string | null;
     };
@@ -1478,6 +1604,54 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  retryAIAnalysis: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PostAIRetryRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponsePostAIRetryResponse'];
+        };
+      };
+    };
+  };
+  getAIStatuses: {
+    parameters: {
+      query?: {
+        status?: 'FAILED' | 'NONE' | 'STALLED' | 'PROCESSING';
+        cursor?: string;
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponsePostAIStatusPageResponse'];
+        };
+      };
+    };
+  };
   getAccount: {
     parameters: {
       query?: never;
@@ -2625,6 +2799,32 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ApiResponsePostResponse'];
+        };
+      };
+    };
+  };
+  updateMemo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PostMemoUpdateRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponsePostMemoResponse'];
         };
       };
     };

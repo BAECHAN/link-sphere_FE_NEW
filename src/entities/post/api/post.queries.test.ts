@@ -26,6 +26,7 @@ import {
   usePostDetailQuery,
   usePrefetchPostDetail,
   useSuspensePostDetailQuery,
+  useUpdatePostMemoMutation,
   useUpdatePostMutation,
   useUpdatePostVisibilityMutation,
 } from '@/entities/post/api/post.queries';
@@ -300,6 +301,117 @@ describe('useUpdatePostVisibilityMutation', () => {
     await waitFor(() =>
       expect(successSpy).toHaveBeenCalledWith(TEXTS.messages.success.postSetToPrivate)
     );
+  });
+});
+
+describe('useUpdatePostMemoMutation', () => {
+  const otherPost: Post = { ...mockPost, id: 'other-post', memo: '다른 글의 메모' };
+  const listKey = postKeys.list({ search: '' });
+  const memoUrl = url(`${API_ENDPOINTS.post.base}/${POST_ID}/memo`);
+
+  const pageOf = (post: Post) => ({
+    pages: [{ content: [otherPost, post], nextCursor: null }],
+    pageParams: [null],
+  });
+
+  /** 상세, 피드 목록, 폴더별 글 목록에 실린 그 글의 메모 */
+  const cachedMemos = () => {
+    const memoIn = (key: readonly unknown[]) =>
+      queryClient
+        .getQueryData<{ pages: PostListResponse[] }>(key)
+        ?.pages[0]?.content.find((post) => post.id === POST_ID)?.memo;
+
+    return {
+      detail: queryClient.getQueryData<Post>(postKeys.detail(POST_ID))?.memo,
+      list: memoIn(listKey),
+      folder: memoIn(FOLDER_POSTS_KEY),
+    };
+  };
+
+  let sentBody: unknown;
+
+  const seedMemo = (memo: string) => {
+    queryClient.setQueryData(postKeys.detail(POST_ID), { ...mockPost, memo });
+    queryClient.setQueryData(listKey, pageOf({ ...mockPost, memo }));
+    queryClient.setQueryData(FOLDER_POSTS_KEY, pageOf({ ...mockPost, memo }));
+  };
+
+  const respondWithMemo = (memo: string | null) => {
+    server.use(
+      http.put(memoUrl, async ({ request }) => {
+        sentBody = await request.json();
+
+        return HttpResponse.json({ status: 200, message: 'ok', data: { memo }, timestamp: '' });
+      })
+    );
+  };
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    sentBody = undefined;
+    queryClient = createTestQueryClient({ gcTime: Infinity });
+    seedMemo('옛 메모');
+  });
+
+  afterEach(() => {
+    appQueryClient.clear();
+  });
+
+  it('저장하면 서버가 돌려준 메모가 상세, 목록, 폴더 목록에 바로 실린다', async () => {
+    respondWithMemo('부모님 생신 때 갈 곳');
+
+    const { result } = renderHook(() => useUpdatePostMemoMutation(POST_ID), { wrapper: Wrapper });
+
+    await act(() => result.current.mutateAsync('  부모님 생신 때 갈 곳 '));
+
+    expect(cachedMemos()).toEqual({
+      detail: '부모님 생신 때 갈 곳',
+      list: '부모님 생신 때 갈 곳',
+      folder: '부모님 생신 때 갈 곳',
+    });
+    expect(
+      queryClient.getQueryData<{ pages: PostListResponse[] }>(listKey)?.pages[0]?.content[0]
+    ).toEqual(otherPost);
+  });
+
+  it('메모를 비우면 빈 글자를 그대로 보내고(null로 바꾸면 서버가 400을 준다) 화면에서도 사라진다', async () => {
+    respondWithMemo(null);
+
+    const { result } = renderHook(() => useUpdatePostMemoMutation(POST_ID), { wrapper: Wrapper });
+
+    await act(() => result.current.mutateAsync(''));
+
+    expect(sentBody).toEqual({ memo: '' });
+    expect(cachedMemos()).toEqual({ detail: null, list: null, folder: null });
+  });
+
+  it('저장하면 메모로 찾은 검색 결과가 낡을 수 있어 목록과 폴더 목록을 다시 받게 한다', async () => {
+    respondWithMemo('회식');
+
+    const { result } = renderHook(() => useUpdatePostMemoMutation(POST_ID), { wrapper: Wrapper });
+
+    await act(() => result.current.mutateAsync('회식'));
+
+    expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(FOLDER_POSTS_KEY)?.isInvalidated).toBe(true);
+  });
+
+  it('실패하면 메모를 그대로 두고 실패 안내를 한 번만 띄운다', async () => {
+    server.use(http.put(memoUrl, () => HttpResponse.json({ status: 500 }, { status: 500 })));
+    // 실패 안내는 앱의 전역 핸들러가 띄운다 - 테스트용 클라이언트에는 그 핸들러가 없다
+    queryClient = appQueryClient;
+    seedMemo('옛 메모');
+    const errorSpy = vi.spyOn(toast, 'error');
+
+    const { result } = renderHook(() => useUpdatePostMemoMutation(POST_ID), { wrapper: Wrapper });
+
+    await act(async () => {
+      await result.current.mutateAsync('회식').catch(() => {});
+    });
+
+    expect(cachedMemos()).toEqual({ detail: '옛 메모', list: '옛 메모', folder: '옛 메모' });
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy.mock.calls[0]?.[0]).toBe(TEXTS.messages.error.postMemoSaveFailed);
   });
 });
 

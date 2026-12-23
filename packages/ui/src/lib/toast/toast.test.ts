@@ -1,5 +1,6 @@
 import { createElement, isValidElement, type ReactElement } from 'react';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast as sonnerToast } from 'sonner';
 import { SentenceText } from '@baechan/ui/atoms/sentence-text';
@@ -11,7 +12,12 @@ import {
 
 // 래퍼가 sonner에 넘긴 인자를 그대로 확인한다
 vi.mock('sonner', () => ({
-  toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn(), info: vi.fn() }),
+  toast: Object.assign(vi.fn(), {
+    error: vi.fn(),
+    success: vi.fn(),
+    info: vi.fn(),
+    dismiss: vi.fn(),
+  }),
 }));
 
 const TWO_SENTENCES = '로그인이 만료됐어요. 다시 로그인하면 이어서 이용할 수 있어요.';
@@ -192,5 +198,78 @@ describe('toast 버튼 배치', () => {
       action,
       classNames: { ...STACKED_ACTION_CLASS_NAMES, title: 'custom-title' },
     });
+  });
+});
+
+// 버튼이 둘이면 래퍼가 한 묶음 요소를 만들어 sonner의 버튼 자리에 넘긴다. sonner는 직접 만든 요소에 배치 클래스도, 누른 뒤
+// 닫기도 붙여 주지 않는다(sonner 2.0.8 dist/index.mjs:876)
+describe('toast 버튼 두 개', () => {
+  const MESSAGE = '개발에 저장했어요.';
+
+  function showWithTwoActions(options?: { id?: string; description?: string }) {
+    const action = { label: '보기', onClick: vi.fn() };
+    const secondaryAction = { label: '메모 쓰기', onClick: vi.fn() };
+
+    toast.success(MESSAGE, { ...options, action, secondaryAction });
+
+    const [, passed] = vi.mocked(sonnerToast.success).mock.calls.at(-1) ?? [];
+
+    return { action, secondaryAction, passed };
+  }
+
+  it('두 버튼을 한 묶음으로, action이 먼저 오게 그린다', () => {
+    const { passed } = showWithTwoActions();
+
+    render(passed?.action as ReactElement);
+
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      '보기',
+      '메모 쓰기',
+    ]);
+  });
+
+  it('배치 규칙은 버튼이 하나일 때와 같고, 자리 클래스는 묶음이 갖는다', () => {
+    const inline = showWithTwoActions().passed;
+
+    expect(inline).toMatchObject({ closeButton: false, classNames: INLINE_ACTION_CLASS_NAMES });
+    expect(render(inline?.action as ReactElement).container.firstElementChild).toHaveClass(
+      INLINE_ACTION_CLASS_NAMES.actionButton
+    );
+
+    const stacked = showWithTwoActions({ description: '설명' }).passed;
+
+    expect(stacked).toMatchObject({ classNames: STACKED_ACTION_CLASS_NAMES });
+    expect(stacked).not.toHaveProperty('closeButton');
+    expect(render(stacked?.action as ReactElement).container.firstElementChild).toHaveClass(
+      ...STACKED_ACTION_CLASS_NAMES.actionButton.split(' ')
+    );
+  });
+
+  it('누르면 그 버튼의 일만 하고 그 토스트를 닫는다', async () => {
+    const user = userEvent.setup();
+    const { action, secondaryAction, passed } = showWithTwoActions();
+
+    render(passed?.action as ReactElement);
+    await user.click(screen.getByRole('button', { name: '메모 쓰기' }));
+
+    expect(secondaryAction.onClick).toHaveBeenCalledTimes(1);
+    expect(action.onClick).not.toHaveBeenCalled();
+    expect(passed?.id).toBeDefined();
+    expect(sonnerToast.dismiss).toHaveBeenCalledExactlyOnceWith(passed?.id);
+  });
+
+  it('호출부가 정한 id가 있으면 그 id로 띄우고 닫는다', async () => {
+    const user = userEvent.setup();
+    const { passed } = showWithTwoActions({ id: 'saved' });
+
+    render(passed?.action as ReactElement);
+    await user.click(screen.getByRole('button', { name: '보기' }));
+
+    expect(passed?.id).toBe('saved');
+    expect(sonnerToast.dismiss).toHaveBeenCalledExactlyOnceWith('saved');
+  });
+
+  it('id를 안 정한 토스트끼리는 서로 다른 id를 쓴다 - 같으면 뒤 토스트가 앞 토스트를 바꿔 버린다', () => {
+    expect(showWithTwoActions().passed?.id).not.toBe(showWithTwoActions().passed?.id);
   });
 });

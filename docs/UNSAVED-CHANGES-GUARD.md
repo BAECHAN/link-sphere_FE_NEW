@@ -273,7 +273,7 @@ X·뒤로가기는 모두 머무르기다. 색·자리·포커스는
 - **어떻게 돌아가나**: 버튼은 폼이 언마운트된 뒤 눌린다. 그래서 컴포넌트 밖 이동인 `NavigationService.navigate`로 그
   폼 경로에 가고, 되살릴 입력은 `location.state`에 싣는다(선례: 가입 화면이 로그인 화면에 이메일을 넘기는
   `useLogin.ts`). 되살릴 값은 `handleSubmit`이 주는 값이 아니라 제출 때 받아 둔 `form.getValues()`다
-  (`useCreatePost.ts:177`). zod가 `categoryIds`를 숫자로 바꿔(`post.schema.ts:21`) 폼 값과 모양이 다르기 때문이다.
+  (`useCreatePost.ts:178`). zod가 `categoryIds`를 숫자로 바꿔(`post.schema.ts:38`) 폼 값과 모양이 다르기 때문이다.
 - **비밀번호는 되살리지 않는다**(사용자 결정): `location.state`는 브라우저 방문 기록(`history.state`)에 저장돼
   새로고침·뒤로가기 뒤에도 남는다. 가입은 닉네임·이메일만 싣는다.
 - **폼이 비어 있을 때만 되살린다**: 같은 경로 이동은 이 가드가 막지 않는다(`useUnsavedChangesGuard.ts:39`). 그래서 새로
@@ -287,7 +287,7 @@ X·뒤로가기는 모두 머무르기다. 색·자리·포커스는
   확인이 다시 돌아 칸 아래에 뜬다.
 - **수정은 그 글일 때만 덮는다**: state에 `postId`를 함께 싣는다. 서버 글로 폼을 처음 채운 직후에 같은 글일 때만
   덮는다(`useUpdatePost.ts`의 `resetFormWithFetchedPost`). URL을 바꿨던 입력이면 `wasUrlChangedRef`도 맞춘다
-  (`useUpdatePost.ts:110`). 맞추지 않으면 URL 변경 감지가 제목·관심 분야를 비운다. state에는 바꾼 칸만 싣고 나머지는 새로
+  (`useUpdatePost.ts:111`). 맞추지 않으면 URL 변경 감지가 제목·관심 분야를 비운다. state에는 바꾼 칸만 싣고 나머지는 새로
   받은 글로 채운다 — 모두 실으면 돌아온 사이 다른 곳에서 바뀐 칸이 바꾼 칸으로 잡혀 옛값으로 저장된다(2026-12-16).
 - **이미 로그인 화면에 있을 때**: 가입 화면에서 "로그인" 링크로 떠난 뒤 이메일 중복으로 실패하면, [로그인]을 누를 때
   이미 로그인 화면이다. 폼이 다시 마운트되지 않아 `defaultValues`가 다시 읽히지 않으므로 `useLogin`의
@@ -517,9 +517,9 @@ packages/ui/src/elements/dialog/alert-dialog/
 | 특정 상황을 검사에서 제외          | `useUnsavedChangesGuard.ts`의 `shouldBlockNavigation`에 §5 순서대로 분기 추가(순서가 중요 — 로그인 상태 검사보다 먼저 오면 안 됨)                                                                                                                                                                                                                              |
 | 저장 뒤 이동하는 새 폼             | 응답을 기다린 뒤 `useHasLeftPage()`의 반환 함수로 떠났는지 먼저 본다 — 떠났으면 이동하지 않고, 실패는 토스트로(§5 "저장 요청 중 이탈", `useCreatePost.ts` 참고). 요청 중 모달 문구는 `usePendingSubmit`에 `TEXTS.unsavedChanges.pending`의 새 키를 넘긴다(§6)                                                                                                  |
 | 쓰던 글을 버리고 옮기는 새 경로    | 이동 전에 `clearAllUnsavedChanges()`를 부른다(§6, 선례 `useLeaveOnMemberChange.ts`·`useDelayedLogout.ts`·`AuthUtil.signOutForOtherAccount`) — 안 부르면 이 가드가 그 이동을 막는다                                                                                                                                                                             |
-| 떠난 뒤 실패 토스트 문구 변경      | 제목·가입 설명은 `TEXTS.messages.error.leftPageFailure`(`texts.ts:694`), 버튼은 `TEXTS.buttons`의 `signUpAgain`·`createPostAgain`·`updatePostAgain`(`texts.ts:83-86`). 게시글 설명은 `TEXTS.messages.error.postSubmit.*` 그대로다                                                                                                                              |
+| 떠난 뒤 실패 토스트 문구 변경      | 제목·가입 설명은 `TEXTS.messages.error.leftPageFailure`(`texts.ts:716`), 버튼은 `TEXTS.buttons`의 `signUpAgain`·`createPostAgain`·`updatePostAgain`(`texts.ts:86-89`). 게시글 설명은 `TEXTS.messages.error.postSubmit.*` 그대로다                                                                                                                              |
 | 떠난 뒤 실패 토스트 모양 변경      | 글자 모양은 `NoticeToast.tsx:9-13`의 `CLASS_NAMES`, 버튼·X 자리는 `toast-layout.ts:17-23`(버튼 달린 여러 줄 토스트 모두가 함께 바뀐다). sonner 자체 CSS를 덮으려면 `!`가 필요하다. 스토리 `NoticeToast.stories.tsx`의 `NoticeLeftPageFailure`로 경우 7개를 함께 본다                                                                                           |
-| 새 폼에 떠난 뒤 실패 토스트 붙이기 | 제출 전 `form.getValues()`를 받아 두고, `hasLeftPage()`면 `showNoticeToast`에 `variant: 'error'`, id `left-page-failure:<그 폼의 이탈 가드 키>`와 `NavigationService.navigate(폼 경로, { state })` 버튼을 넘긴다. 되살리기는 `useCreatePost.ts:131`의 `restoreSubmissionAfterLeftPageFailure`, 안내까지 내리기는 `:148`의 `revealRestoredSubmitError`를 본뜬다 |
+| 새 폼에 떠난 뒤 실패 토스트 붙이기 | 제출 전 `form.getValues()`를 받아 두고, `hasLeftPage()`면 `showNoticeToast`에 `variant: 'error'`, id `left-page-failure:<그 폼의 이탈 가드 키>`와 `NavigationService.navigate(폼 경로, { state })` 버튼을 넘긴다. 되살리기는 `useCreatePost.ts:132`의 `restoreSubmissionAfterLeftPageFailure`, 안내까지 내리기는 `:149`의 `revealRestoredSubmitError`를 본뜬다 |
 
 ## 9. 검증 결과
 

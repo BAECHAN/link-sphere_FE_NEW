@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import { renderWithDataRouter, userEvent } from '@/test/utils';
@@ -43,7 +43,10 @@ function Screen({ cards }: { cards: PostBookmarkFolderDialogTarget[] }) {
       {cards.map((card) => (
         <BookmarkPostButton key={card.postId} {...card} />
       ))}
-      <GlobalPostBookmarkFolderDialog renderFolderSelect={renderFolderSelect} />
+      <GlobalPostBookmarkFolderDialog
+        renderFolderSelect={renderFolderSelect}
+        onWriteMemo={vi.fn()}
+      />
       <LocationState />
     </>
   );
@@ -53,11 +56,13 @@ const cardA: PostBookmarkFolderDialogTarget = {
   postId: 'post-a',
   isBookmarked: false,
   bookmarkFolderIds: [],
+  hasMemo: false,
 };
 const cardB: PostBookmarkFolderDialogTarget = {
   postId: 'post-b',
   isBookmarked: true,
   bookmarkFolderIds: ['folder-1'],
+  hasMemo: false,
 };
 
 async function openCard(index: number) {

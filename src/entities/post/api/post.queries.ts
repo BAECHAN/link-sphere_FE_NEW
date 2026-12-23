@@ -567,6 +567,56 @@ export const useUpdatePostMutation = (postId: string) => {
   });
 };
 
+const withMemo =
+  (postId: string, memo: Post['memo']) =>
+  (post: Post): Post =>
+    post.id === postId ? { ...post, memo } : post;
+
+/**
+ * 나만 보는 메모 저장. 응답을 받은 뒤에 카드를 바꾼다 - 먼저 바꿨다가 실패하면 카드에 보이던 글이 사라지는데, 적은 글은
+ * 메모 창에 남아 있어 다시 저장하면 된다(docs/POST.md "나만 보는 메모").
+ */
+export const useUpdatePostMemoMutation = (postId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: postMutationKeys.updateMemo(postId),
+    retry: shouldRetryIdempotentMutation,
+    mutationFn: async (memo: string, context) => {
+      assertMutationAuthEpochUnchanged(context);
+
+      return await postApi.updatePostMemo(postId, memo);
+    },
+    meta: { errorMessage: TEXTS.messages.error.postMemoSaveFailed },
+    onSuccess: ({ memo }) => {
+      const update = withMemo(postId, memo ?? null);
+
+      queryClient.setQueryData<Post>(postKeys.detail(postId), (post) => post && update(post));
+
+      for (const queryKey of [postKeys.listRoot, bookmarkFolderKeys.postsRoot]) {
+        queryClient.setQueriesData<InfiniteData<PostListResponse>>(
+          { queryKey },
+          (old) =>
+            old && {
+              ...old,
+              pages: old.pages.map((page) => ({ ...page, content: page.content.map(update) })),
+            }
+        );
+      }
+
+      // 메모로 찾은 검색 결과는 메모가 바뀌면 들어오거나 빠질 수 있어 다시 받는다
+      handlePostUpdateSuccess(queryClient, postId);
+      handlePostContentUpdateSuccess(queryClient);
+    },
+    onError: (error) => {
+      if (ErrorUtil.isOutcomeUnknown(error)) {
+        handlePostUpdateSuccess(queryClient, postId);
+        handlePostContentUpdateSuccess(queryClient);
+      }
+    },
+  });
+};
+
 export const useUpdatePostVisibilityMutation = (postId: string) => {
   const queryClient = useQueryClient();
 

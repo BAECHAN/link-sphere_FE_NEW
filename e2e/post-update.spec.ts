@@ -3,6 +3,8 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
+import { mockComments } from './mocks/comment.mock';
+import { mockRecordPostView } from './mocks/post.mock';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
 import { ENDPOINTS } from './mocks/endpoints';
@@ -63,7 +65,7 @@ test.describe('게시글 수정', () => {
       await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
       // handleNavigateToEdit는 e.preventDefault() 후 PUSH 이동한다(usePostCard.ts) — 이
       // 진입 방식이어야 제출 후 goBack()이 POP으로 목록에 복귀한다(직접 goto라면 replace).
-      await page.getByRole('menuitem', { name: TEXTS.post.card.edit }).click();
+      await page.getByRole('menuitem', { name: TEXTS.post.card.edit, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`/post/edit/${mockPost.id}$`));
 
       // 준비 게이트 — ProtectedRoute의 토큰 만료 판정으로 인한 한 틱의 스피너와, 폼
@@ -127,7 +129,7 @@ test.describe('게시글 수정', () => {
 
     await page.goto('/post');
     await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
-    await page.getByRole('menuitem', { name: TEXTS.post.card.edit }).click();
+    await page.getByRole('menuitem', { name: TEXTS.post.card.edit, exact: true }).click();
 
     const titleInput = page.getByLabel(TEXTS.post.form.update.titleLabel);
 
@@ -170,7 +172,7 @@ test.describe('게시글 수정', () => {
 
     await page.goto('/post');
     await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
-    await page.getByRole('menuitem', { name: TEXTS.post.card.edit }).click();
+    await page.getByRole('menuitem', { name: TEXTS.post.card.edit, exact: true }).click();
 
     const titleInput = page.getByLabel(TEXTS.post.form.update.titleLabel);
 
@@ -241,7 +243,7 @@ test.describe('게시글 수정', () => {
     await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
 
     await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
-    await page.getByRole('menuitem', { name: TEXTS.post.card.edit }).click();
+    await page.getByRole('menuitem', { name: TEXTS.post.card.edit, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/post/edit/${mockPost.id}$`));
 
     const titleInput = page.getByLabel(TEXTS.post.form.update.titleLabel);
@@ -267,4 +269,44 @@ test.describe('게시글 수정', () => {
     expect(listRequestCount).toBe(2);
     await expect(page.getByRole('link', { name: NEW_TITLE })).toBeVisible({ timeout: 500 });
   });
+});
+
+test('메모를 비우고 저장하면 빈 글자만 보내고, 상세에서 메모가 사라진다', async ({ page }) => {
+  const MEMO = '부모님 생신 때 갈 곳';
+  let memo: string | null = MEMO;
+  const bodies: unknown[] = [];
+
+  await installCatchAll(page);
+  await mockAuthRefresh(page);
+  await mockAccountQuery(page);
+  await mockCategoryOptions(page);
+  await mockRecordPostView(page);
+  await mockComments(page);
+  await page.route(
+    (url) => /^\/api\/post\/[^/]+$/.test(url.pathname),
+    (route) => {
+      if (route.request().method() === 'PATCH') {
+        bodies.push(route.request().postDataJSON());
+        memo = null;
+      }
+
+      return route.fulfill({ json: wrapResponse({ ...mockPost, memo }) });
+    }
+  );
+
+  await page.goto(`/post/${mockPost.id}`);
+  await expect(page.getByText(MEMO)).toBeVisible();
+
+  await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
+  await page.getByRole('menuitem', { name: TEXTS.post.card.edit, exact: true }).click();
+  const memoInput = page.getByLabel(TEXTS.post.form.update.memoLabel);
+
+  await expect(memoInput).toHaveValue(MEMO);
+  await memoInput.fill('');
+  await page.getByRole('button', { name: TEXTS.post.form.update.update }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/post/${mockPost.id}$`));
+  await expect(page.getByRole('heading', { name: mockPost.title })).toBeVisible();
+  await expect(page.getByText(TEXTS.post.card.memo)).toHaveCount(0);
+  expect(bodies).toEqual([{ memo: '' }]);
 });

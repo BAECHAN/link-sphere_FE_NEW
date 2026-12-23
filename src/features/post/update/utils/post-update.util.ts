@@ -26,6 +26,7 @@ export class PostUpdateUtil {
       ...((isUrlChanged || !hasSameCategories(initial.categoryIds, current.categoryIds)) && {
         categoryIds: current.categoryIds,
       }),
+      ...(current.memo !== initial.memo && { memo: current.memo }),
       ...(current.isPrivate !== initial.isPrivate && { isPrivate: current.isPrivate }),
     };
   }

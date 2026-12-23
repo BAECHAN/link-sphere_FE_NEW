@@ -1,4 +1,5 @@
 import * as z from 'zod/mini';
+import { POST_MEMO_MAX_LENGTH } from '@/entities/post/config/post.contract';
 import { TEXTS } from '@/shared/config/texts';
 import { UrlUtil } from '@/shared/utils/url.util';
 
@@ -15,6 +16,16 @@ export const postUrlSchema = z
     )
   );
 
+// 나만 보는 메모. 앞뒤 공백을 뗀 뒤 문자(코드포인트) 수로 센다 - BE PostMemoService와 같은 셈법이다.
+const postMemoSchema = z
+  .string()
+  .check(
+    z.refine(
+      (value) => [...value.trim()].length <= POST_MEMO_MAX_LENGTH,
+      TEXTS.validation.memoTooLong(POST_MEMO_MAX_LENGTH)
+    )
+  );
+
 /**
  * 포스트 등록(생성)을 위한 스키마
  * 사용자가 입력하는 url과 categories만 필수값으로 설정합니다.
@@ -22,6 +33,7 @@ export const postUrlSchema = z
 export const createPostSchema = z.object({
   url: postUrlSchema,
   title: z.optional(z.string()),
+  memo: z.optional(postMemoSchema),
   // zod 4의 z.coerce 입력 타입은 기본 unknown이라 폼 타입이 어긋난다. <number>로 입력 타입을 되돌린다.
   categoryIds: z.optional(z.array(z.coerce.number<number>())),
   isPrivate: z.boolean(),
@@ -35,12 +47,18 @@ export const updatePostSchema = z.object({
   url: postUrlSchema,
   // 제목을 비우면 서버가 링크에서 제목을 다시 가져오므로 비워둘 수 있다.
   title: z.optional(z.string()),
+  // 비워서 보내면 서버가 메모를 지운다. 링크를 바꿔도 비우지 않는다.
+  memo: z.optional(postMemoSchema),
   categoryIds: z.optional(z.array(z.coerce.number<number>())),
   isPrivate: z.boolean(),
 });
 
+/** 메모 창 - 비워서 보내면 서버가 메모를 지운다 */
+export const updatePostMemoSchema = z.object({ memo: postMemoSchema });
+
 export type CreatePost = z.infer<typeof createPostSchema>;
 export type UpdatePost = z.infer<typeof updatePostSchema>;
+export type UpdatePostMemo = z.infer<typeof updatePostMemoSchema>;
 
 // 기존 import 경로 호환 — 응답 타입은 dto.ts(BE 스펙 생성)에서 가져간다.
 export type {
@@ -49,6 +67,7 @@ export type {
   PostListResponse,
   CreatePostResponse,
   LinkPreview,
+  PostMemo,
   PostViewRecord,
   UpdatePostRequest,
 } from '@/entities/post/model/post.dto';

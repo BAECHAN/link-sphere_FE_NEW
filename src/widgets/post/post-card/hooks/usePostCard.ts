@@ -12,6 +12,7 @@ import {
 } from '@/entities/post/api/post.queries';
 import { postMutationKeys } from '@/entities/post/api/post.keys';
 import { useDeletePost } from '@/features/post/delete/hooks/useDeletePost';
+import { useOpenPostMemoDialog } from '@/features/post/memo/hooks/useOpenPostMemoDialog';
 import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
 import { useMinimumLoading } from '@/shared/hooks/useMinimumLoading';
@@ -39,9 +40,11 @@ export function usePostCard(post: Post, isDetail = false) {
   const { updateSearchParams } = useSearchParamsDraft();
   const queryClient = useQueryClient();
 
+  const isSignedIn = !!account;
   const isOwner = account?.id === post.author?.id;
 
   const { onDelete } = useDeletePost();
+  const openPostMemoDialog = useOpenPostMemoDialog();
   // 결과를 기다리지 않아 mutate를 쓴다 - mutateAsync는 실패를 던져 처리되지 않은 rejection이 샌다
   const { mutate: updateVisibility, isPending: isUpdatingVisibility } =
     useUpdatePostVisibilityMutation(post.id);
@@ -71,6 +74,8 @@ export function usePostCard(post: Post, isDetail = false) {
   // 빠른 수정은 표시하지 않고(지연), 한 번 표시되면 최소 시간은 유지한다(깜빡임 방지)
   const isUpdatingDelayed = useDelayedLoading(isUpdatingMutation, MUTATION_PROGRESS_DELAY_MS);
   const isUpdating = useMinimumLoading(isUpdatingDelayed, LOADING_INDICATOR_MIN_DURATION_MS);
+
+  const handleOpenMemo = () => openPostMemoDialog({ postId: post.id, memo: post.memo ?? '' });
 
   const handleDelete = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -243,6 +248,7 @@ export function usePostCard(post: Post, isDetail = false) {
   };
 
   return {
+    isSignedIn,
     isOwner,
     isUpdating,
     isUpdatingVisibility,
@@ -250,6 +256,7 @@ export function usePostCard(post: Post, isDetail = false) {
     setIsAiSummaryExpanded,
     isMenuOpen,
     setIsMenuOpen,
+    handleOpenMemo,
     handleDelete,
     handleToggleVisibility,
     handleCopyLink,

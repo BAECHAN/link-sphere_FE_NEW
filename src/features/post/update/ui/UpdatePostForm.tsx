@@ -2,6 +2,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@baec
 import { Button } from '@baechan/ui/atoms/button';
 import { FormProvider } from 'react-hook-form';
 import { FormInput } from '@baechan/ui/elements/form/FormInput';
+import { FormTextarea } from '@baechan/ui/elements/form/FormTextarea';
+import { POST_MEMO_MAX_LENGTH } from '@/entities/post/config/post.contract';
 import { FormCheckboxGroup } from '@baechan/ui/elements/form/FormCheckboxGroup';
 import { FormCheckbox } from '@baechan/ui/elements/form/FormCheckbox';
 import { useCategoryOptions } from '@/entities/category/hooks/useCategoryOptions';
@@ -82,6 +84,13 @@ export function UpdatePostForm({ postId }: UpdatePostFormProps) {
                 description={
                   showTitleClearedNotice ? TEXTS.post.form.update.titleClearedNotice : undefined
                 }
+              />
+              <FormTextarea
+                name="memo"
+                label={TEXTS.post.form.update.memoLabel}
+                placeholder={TEXTS.post.form.update.memoPlaceholder}
+                description={TEXTS.post.form.update.memoDescription}
+                maxCount={POST_MEMO_MAX_LENGTH}
               />
               <FormCheckboxGroup
                 name="categoryIds"

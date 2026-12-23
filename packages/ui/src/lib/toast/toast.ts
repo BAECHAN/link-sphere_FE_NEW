@@ -1,7 +1,8 @@
 import { createElement } from 'react';
-import { toast as sonnerToast, type ExternalToast } from 'sonner';
+import { toast as sonnerToast, type Action, type ExternalToast } from 'sonner';
 import { SentenceText } from '@baechan/ui/atoms/sentence-text';
 import { splitSentences } from '@baechan/ui/lib/text/sentence';
+import { createToastActionPair } from '@baechan/ui/lib/toast/toast-actions';
 import {
   INLINE_ACTION_CLASS_NAMES,
   resolveActionLayout,
@@ -33,7 +34,26 @@ export type ToastOptions = Omit<
    * `custom-import/no-toast-unsafe-class-names`가 막는다(이름은 React Spectrum `UNSAFE_className`을 따랐다).
    */
   UNSAFE_classNames?: ExternalToast['classNames'];
+  /**
+   * `action` 오른쪽에 나란히 놓을 두 번째 버튼. `action`이 글과 할 일(`{ label, onClick }`)일 때만 그린다. 자리는 버튼이
+   * 하나일 때와 같은 규칙으로 정한다.
+   */
+  secondaryAction?: Action;
 };
+
+function isAction(action: ExternalToast['action']): action is Action {
+  return typeof action === 'object' && action !== null && 'label' in action;
+}
+
+let pairCount = 0;
+
+// 버튼이 둘인 토스트는 누른 뒤 래퍼가 직접 닫아야 해서, 띄우기 전에 id를 알아야 한다. sonner가 스스로 매기는 id는 숫자라
+// 글자를 붙여 겹치지 않게 한다
+function nextPairId() {
+  pairCount += 1;
+
+  return `toast-pair-${pairCount}`;
+}
 
 // 호출자가 명시한 옵션(예: PostDetailPage의 dedup id)이 항상 정책 기본값을 이긴다.
 const at = (
@@ -44,6 +64,7 @@ const at = (
   // 타입은 객체 리터럴만 막는다 - 변수·스프레드로 넘어온 모양 옵션은 여기서 버린다
   const {
     UNSAFE_classNames,
+    secondaryAction,
     classNames: _classNames,
     className: _className,
     style: _style,
@@ -58,11 +79,27 @@ const at = (
     ...UNSAFE_classNames,
   };
 
-  return {
+  const base = {
     position,
     ...rest,
     ...(layout === 'inline' && { closeButton: false }),
     ...(Object.keys(classNames).length > 0 && { classNames }),
+  };
+
+  if (!secondaryAction || !isAction(rest.action)) {
+    return base;
+  }
+
+  const id = rest.id ?? nextPairId();
+
+  return {
+    ...base,
+    id,
+    action: createToastActionPair({
+      actions: [rest.action, secondaryAction],
+      toastId: id,
+      className: classNames.actionButton,
+    }),
   };
 };
 

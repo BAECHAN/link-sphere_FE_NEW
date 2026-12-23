@@ -15,6 +15,7 @@ import {
   Loader2,
   MessageSquare,
   Share2,
+  StickyNote,
 } from 'lucide-react';
 import { UserAvatar } from '@/entities/user/ui/UserAvatar';
 import { DateUtil } from '@/shared/utils/date.util';
@@ -64,6 +65,7 @@ export const PostCard = memo(function PostCard({
   const authorNickname = author?.nickname;
 
   const {
+    isSignedIn,
     isOwner,
     isUpdating,
     isUpdatingVisibility,
@@ -71,6 +73,7 @@ export const PostCard = memo(function PostCard({
     setIsAiSummaryExpanded,
     isMenuOpen,
     setIsMenuOpen,
+    handleOpenMemo,
     handleDelete,
     handleToggleVisibility,
     handleCopyLink,
@@ -111,7 +114,7 @@ export const PostCard = memo(function PostCard({
 
       <CardHeader
         className={cn(
-          // 제목이 카드 가로폭을 온전히 쓰도록 2열 그리드로 둔다. 소유자 액션(자물쇠·⋮)은
+          // 제목이 카드 가로폭을 온전히 쓰도록 2열 그리드로 둔다. 자물쇠·⋮는
           // 1행 우측 셀에만 들어간다 - CardAction 슬롯(packages/ui/src/atoms/card.tsx)은
           // row-span-2라 두 행 모두에 우측 거터를 예약해버려 이 목적엔 쓸 수 없다.
           'p-3 pb-1 grid grid-cols-[1fr_auto] items-start space-y-0',
@@ -154,7 +157,8 @@ export const PostCard = memo(function PostCard({
           />
         </div>
 
-        {isOwner && (
+        {isSignedIn && (
+          // 메모는 남의 글에도 적으므로 메뉴는 로그인한 모두에게 보이고, 글을 고치는 항목만 글쓴이에게 보인다.
           // 음수 마진으로 아이콘 버튼(28/32px)이 작성자 행(아바타 24px) 높이를 밀어올려
           // 카드가 커지는 것을 막는다 - 히트 영역은 그대로고 레이아웃 기여분만 줄인다
           <div
@@ -162,8 +166,10 @@ export const PostCard = memo(function PostCard({
               'flex items-center gap-0.5 md:gap-1 shrink-0 -my-0.5 md:-my-1',
               raisedClassName
             )}
+            // 메모 창을 닫을 때 이 글의 메뉴 버튼을 다시 찾는 표시(useGlobalPostMemoDialog.ts)
+            data-post-menu-id={post.id}
           >
-            {post.isPrivate && (
+            {isOwner && post.isPrivate && (
               <Button
                 variant="ghost"
                 size="icon"
@@ -184,35 +190,46 @@ export const PostCard = memo(function PostCard({
               open={isMenuOpen}
               onOpenChange={setIsMenuOpen}
             >
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavigateToEdit();
-                }}
-              >
-                <Pencil className="mr-2 h-4 w-4" />
-                {TEXTS.post.card.edit}
+              <DropdownMenuItem onClick={handleOpenMemo}>
+                <StickyNote className="mr-2 h-4 w-4" />
+                {post.memo ? TEXTS.post.memo.edit : TEXTS.post.memo.add}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleToggleVisibility} disabled={isUpdatingVisibility}>
-                {post.isPrivate ? (
-                  <>
-                    <Unlock className="mr-2 h-4 w-4" />
-                    {TEXTS.post.card.publicLabel}
-                  </>
-                ) : (
-                  <>
-                    <Lock className="mr-2 h-4 w-4" />
-                    {TEXTS.post.card.privateLabel}
-                  </>
-                )}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={handleDelete}
-                className="text-fg-critical focus:text-fg-critical-contrast"
-              >
-                <Trash className="mr-2 h-4 w-4" />
-                {TEXTS.buttons.delete}
-              </DropdownMenuItem>
+              {isOwner && (
+                <>
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigateToEdit();
+                    }}
+                  >
+                    <Pencil className="mr-2 h-4 w-4" />
+                    {TEXTS.post.card.edit}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={handleToggleVisibility}
+                    disabled={isUpdatingVisibility}
+                  >
+                    {post.isPrivate ? (
+                      <>
+                        <Unlock className="mr-2 h-4 w-4" />
+                        {TEXTS.post.card.publicLabel}
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="mr-2 h-4 w-4" />
+                        {TEXTS.post.card.privateLabel}
+                      </>
+                    )}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={handleDelete}
+                    className="text-fg-critical focus:text-fg-critical-contrast"
+                  >
+                    <Trash className="mr-2 h-4 w-4" />
+                    {TEXTS.buttons.delete}
+                  </DropdownMenuItem>
+                </>
+              )}
             </KebabMenu>
           </div>
         )}
@@ -246,6 +263,31 @@ export const PostCard = memo(function PostCard({
             <Lightbulb className="h-3 w-3 text-fg-informative shrink-0" />
             {TEXTS.post.card.semanticMatch}
           </p>
+        )}
+
+        {post.memo && (
+          // 나만 보는 메모 - 서버가 쓴 사람의 응답에만 싣는다. 목록에서도 늘 보인다 - 검색에 걸릴 때만 보이면 메모가
+          // 필요한 순간에 보이지 않는다(2026-12-23 사용자 결정, docs/POST.md "나만 보는 메모")
+          // 회색 상자 - 내가 쓴 메모가 글 설명의 첫 줄처럼 읽히거나, 파란 AI 요약 상자와 섞이지 않게 한다
+          // (세 가지 모양을 나란히 보고 고름, 2026-12-23)
+          <Button
+            type="button"
+            variant="none"
+            onClick={handleOpenMemo}
+            className={cn(
+              'mb-2 flex h-auto w-full items-start justify-start gap-1 rounded-md bg-bg-neutral-muted p-2 text-left text-xs font-normal whitespace-normal text-fg-neutral-muted hover:bg-bg-neutral-muted/80',
+              raisedClassName
+            )}
+          >
+            <StickyNote className="mt-0.5 h-3 w-3 shrink-0" />
+            <span
+              className={cn('min-w-0 break-words whitespace-pre-line', !isDetail && 'line-clamp-3')}
+            >
+              <span className="font-medium text-fg-neutral">{TEXTS.post.card.memo}</span>{' '}
+              {post.memo}
+            </span>
+            <span className="sr-only">{TEXTS.post.memo.edit}</span>
+          </Button>
         )}
 
         {post.description && (
@@ -415,6 +457,7 @@ export const PostCard = memo(function PostCard({
             postId={post.id}
             isBookmarked={post.userInteractions.isBookmarked}
             bookmarkFolderIds={post.userInteractions.bookmarkFolderIds}
+            hasMemo={!!post.memo}
           />
           <Button
             variant="ghost"

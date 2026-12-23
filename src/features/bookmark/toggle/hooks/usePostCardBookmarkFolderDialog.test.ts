@@ -54,6 +54,9 @@ function renderDialogHook(overrides: Partial<HookProps> = {}) {
     postId: POST_ID,
     isBookmarked: true,
     bookmarkFolderIds: [FOLDER_A],
+    // 메모가 있는 글 - 저장 안내에 [보기]만 있다. [메모 쓰기]는 아래 "저장 안내의 메모 쓰기"가 본다
+    hasMemo: true,
+    onWriteMemo: vi.fn(),
     open: true,
     onOpenChange,
     ...overrides,
@@ -188,6 +191,68 @@ describe('usePostCardBookmarkFolderDialog', () => {
 
       rerender({ ...initialProps, isBookmarked: true, open: true });
       expect(result.current.wasBookmarkedOnOpen).toBe(true);
+    });
+  });
+
+  describe('저장 안내의 메모 쓰기', () => {
+    const secondaryAction = () =>
+      lastSuccessToast().options?.secondaryAction as unknown as CapturedAction | undefined;
+
+    it('메모가 없는 글을 폴더에 저장하면 [메모 쓰기]가 메모 창을 연다', async () => {
+      server.use(postFolder(FOLDER_B, () => envelope(foldersResponse(true, [FOLDER_B]))));
+      const onWriteMemo = vi.fn();
+      const { result } = renderDialogHook({
+        isBookmarked: false,
+        bookmarkFolderIds: [],
+        hasMemo: false,
+        onWriteMemo,
+      });
+
+      await act(() => result.current.handleSelectFolder(folderB));
+
+      expect(lastSuccessToast().action?.label).toBe(TEXTS.bookmark.folder.viewAction);
+      expect(secondaryAction()?.label).toBe(TEXTS.post.memo.write);
+
+      secondaryAction()?.onClick();
+
+      expect(onWriteMemo).toHaveBeenCalledTimes(1);
+    });
+
+    it('메모가 없는 글을 미분류에 저장해도 [메모 쓰기]가 있다', async () => {
+      server.use(putBookmark(() => envelope(foldersResponse(true, []))));
+      const { result } = renderDialogHook({
+        isBookmarked: false,
+        bookmarkFolderIds: [],
+        hasMemo: false,
+      });
+
+      await act(() => result.current.handleSelectUncategorized());
+
+      expect(secondaryAction()?.label).toBe(TEXTS.post.memo.write);
+    });
+
+    it('이미 메모가 있는 글이면 [보기]만 있다', async () => {
+      server.use(postFolder(FOLDER_B, () => envelope(foldersResponse(true, [FOLDER_B]))));
+      const { result } = renderDialogHook({
+        isBookmarked: false,
+        bookmarkFolderIds: [],
+        hasMemo: true,
+      });
+
+      await act(() => result.current.handleSelectFolder(folderB));
+
+      expect(lastSuccessToast().action?.label).toBe(TEXTS.bookmark.folder.viewAction);
+      expect(secondaryAction()).toBeUndefined();
+    });
+
+    it('새로 저장한 것이 아니면(모든 폴더에서 빼기) 메모가 없어도 [보기]만 있다', async () => {
+      server.use(clearFolders(() => envelope(foldersResponse(true, []))));
+      const { result } = renderDialogHook({ hasMemo: false });
+
+      await act(() => result.current.handleSelectUncategorized());
+
+      expect(lastSuccessToast().message).toBe(TEXTS.messages.success.bookmarkClearedAllFolders);
+      expect(secondaryAction()).toBeUndefined();
     });
   });
 

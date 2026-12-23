@@ -18,6 +18,9 @@ const COMMON_TEXT = {
 // post 폼 create/update 공통 필드
 const POST_FORM_COMMON = {
   titleLabel: '제목 (선택사항)',
+  memoLabel: '메모 (선택사항)',
+  memoPlaceholder: '예: 부모님 생신 때 갈 곳',
+  memoDescription: '나만 볼 수 있어요. 여기 적은 말로 이 글을 검색할 수 있어요.',
   categoryLabel: '관심 분야 (선택사항)',
   privateLabel: '나만 보기 (비공개)',
   privateDescription: '체크하면 다른 사람에게 공개되지 않고 나만 볼 수 있는 게시물로 저장돼요.',
@@ -286,6 +289,9 @@ export const TEXTS = {
         urlPlaceholder: 'https://example.com/amazing-article',
         titleLabel: POST_FORM_COMMON.titleLabel,
         titlePlaceholder: '제목 (비워두면 자동으로 가져와요)',
+        memoLabel: POST_FORM_COMMON.memoLabel,
+        memoPlaceholder: POST_FORM_COMMON.memoPlaceholder,
+        memoDescription: POST_FORM_COMMON.memoDescription,
         categoryLabel: POST_FORM_COMMON.categoryLabel,
         bookmarkLabel: '북마크',
         bookmarkSelect: '폴더를 탭하면 선택돼요.',
@@ -296,7 +302,7 @@ export const TEXTS = {
       },
       update: {
         title: '링크 수정하기',
-        description: 'URL, 제목, 관심 분야, 공개 설정을 수정할 수 있어요.',
+        description: 'URL, 제목, 메모, 관심 분야, 공개 설정을 수정할 수 있어요.',
         urlLabel: 'URL',
         urlPlaceholder: 'https://example.com/amazing-article',
         urlChangedNotice: 'URL을 바꾸면 제목·설명·이미지·AI 요약을 새 링크에서 다시 가져와요.',
@@ -305,6 +311,9 @@ export const TEXTS = {
           '제목을 비우면 링크에서 제목을 다시 가져와요. 가져오지 못하면 기존 제목이 유지돼요.',
         titleLabel: POST_FORM_COMMON.titleLabel,
         titlePlaceholder: '제목 (비워두면 자동으로 가져와요)',
+        memoLabel: POST_FORM_COMMON.memoLabel,
+        memoPlaceholder: POST_FORM_COMMON.memoPlaceholder,
+        memoDescription: POST_FORM_COMMON.memoDescription,
         categoryLabel: POST_FORM_COMMON.categoryLabel,
         privateLabel: POST_FORM_COMMON.privateLabel,
         privateDescription: POST_FORM_COMMON.privateDescription,
@@ -323,12 +332,24 @@ export const TEXTS = {
         urlOnly: '제목이 이미 있어서 URL 앞 글자는 지웠어요.',
       },
     },
+    // 나만 보는 메모 창과 그 창을 여는 버튼. 카드 상자의 이름표는 card.memo
+    memo: {
+      title: '메모',
+      description: '나만 볼 수 있어요.',
+      placeholder: POST_FORM_COMMON.memoPlaceholder,
+      save: '저장',
+      add: '메모 추가',
+      edit: '메모 수정',
+      // 북마크 저장 안내(토스트)의 버튼
+      write: '메모 쓰기',
+    },
     card: {
       // 댓글(CommentAuthor, BE가 채워주는 "탈퇴한 사용자")과 표시를 통일한다 - 예전엔
       // 게시글만 "Anonymous"로 따로 표시됐다(2026-09-29 발견한 불일치).
       withdrawnAuthor: '탈퇴한 사용자',
       visitWebsite: 'Visit Website',
       aiSummary: 'AI 요약',
+      memo: '내 메모',
       semanticMatch: '검색어와 의미가 비슷한 글이에요',
       makePublic: '전체 공개로 전환',
       makePrivate: '비공개로 전환',
@@ -524,6 +545,7 @@ export const TEXTS = {
     // 않고 짧게 쓴다 - 길면 라벨과 한 줄에 안 들어가 줄바꿈되면서 레이아웃이 밀린다.
     nicknameLength: '2자 이상 20자 이하로 입력해주세요.',
     nicknameCharset: '한글·영문·숫자·_ . -만 사용해주세요.',
+    memoTooLong: (max: number) => `메모는 ${max}자까지 쓸 수 있어요.`,
     folderNameRequired: '폴더 이름을 입력해주세요.',
     folderNameTooLong: (max: number) => `폴더 이름은 ${max}자까지 쓸 수 있어요.`,
     categoryNameRequired: '카테고리 이름을 입력해주세요.',
@@ -708,6 +730,7 @@ export const TEXTS = {
       // 무엇을 못 받았는지는 화면이 알려준다(LoadMoreError)
       loadMoreFailed: '더 불러오지 못했어요.',
       postDeleteFailed: '포스트 삭제에 실패했어요.',
+      postMemoSaveFailed: '메모를 저장하지 못했어요. 다시 시도해주세요.',
       // 글·댓글 삭제를 두 번 보내도 응답을 못 받았을 때 - 첫 요청이 지웠을 수 있어 "실패"라고 하지 않는다
       deleteOutcomeUnknown: '삭제됐는지 확인하지 못했어요. 연결을 확인하고 다시 시도해주세요.',
       postVisibilityUpdateFailed: '게시물 공개 설정 변경에 실패했어요.',

@@ -9,7 +9,7 @@
 > BE 스펙이 바뀌면 무슨 일이 일어나는지, BE nullable 정보가 왜 가끔 유실되는지, BE 입력 제약 값(길이·개수·패턴)을
 > FE가 어떻게 맞추는지(§5-6) 알게 된다.
 >
-> 마지막 검토: 2026-12-23 (§5-6과 "BE 입력 제약 값이 바뀌었다면"의 테스트 명령만. 2026-12-21에는 §5-6 표의 폴더 이름 줄과 §6 표의 `bookmark-folder`·`interaction` 줄만. 그 전 2026-11-12)
+> 마지막 검토: 2026-12-23 (§5-6 표의 메모 줄만. 같은 날 앞서 §5-6과 "BE 입력 제약 값이 바뀌었다면"의 테스트 명령만. 2026-12-21에는 §5-6 표의 폴더 이름 줄과 §6 표의 `bookmark-folder`·`interaction` 줄만. 그 전 2026-11-12)
 
 ## 1. 쉬운 설명
 
@@ -349,6 +349,7 @@ flowchart TD
 | 닉네임 2~20자·허용 문자 | `entities/account/config/account.contract.ts` `NICKNAME_*`             | `signup`·`updateAccount` > `nickname` > `minLength`·`maxLength`·`pattern`                       | DTO `@Size`·`@Pattern`                 |
 | 비밀번호 8~64자·패턴    | `entities/auth/config/auth.contract.ts` `PASSWORD_MIN/MAX_LENGTH`      | `signup` > `password`, `changePassword`·`confirmPasswordReset` > `newPassword` > 같은 세 키워드 | DTO `@Size`, `PasswordPattern.REGEXP`  |
 | 폴더 이름 15자          | `entities/bookmark/folder/config/bookmark-folder.contract.ts`          | `createBookmarkFolder`·`updateBookmarkFolder` > `name` > `maxLength`                            | `BookmarkFolderLimits.MAX_NAME_LENGTH` |
+| 글 메모 200자           | `entities/post/config/post.contract.ts` `POST_MEMO_MAX_LENGTH`         | `createPost`·`updatePost`·`updateMemo` > `memo` > `maxLength`                                   | `PostMemoLimits.MAX_LENGTH`            |
 | 댓글 이미지 5장         | `entities/comment/config/comment.contract.ts` `MAX_COMMENT_IMAGES`     | `createComment`·`createReply`·`updateComment` > `images` > `maxItems`                           | `CommentLimits.MAX_IMAGES`             |
 | 댓글 본문 6,000바이트   | `entities/comment/config/comment.const.ts` `MAX_COMMENT_CONTENT_BYTES` | 같은 세 요청 > `content` > `x-max-bytes`                                                        | `CommentLimits.MAX_CONTENT_BYTES`      |
 
@@ -499,7 +500,7 @@ override 전부다 — 응답 쪽 4건과 요청 쪽 1건:
 | `comment.linkMetadata`       | 넓힘(`X?` → `X \| null?`)            | `entities/comment/model/comment.dto.ts:18-21`                 | 3.0 시절엔 `$ref` 프로퍼티라 nullable이 유실돼 override. 3.1 전환 뒤로는 생성 타입이 이미 `LinkMetadata \| null`이라 안전한 중복(유지 — §11). `CommentDTO.kt`의 실제 타입은 `LinkMetadata? = null`                                                  |
 | `account.role`               | 좁힘(`string` → `'USER' \| 'ADMIN'`) | `entities/account/model/account.dto.ts:18-21`                 | BE가 enum class가 아니라 String으로 선언해(`AuthDTO.kt`의 `AccountResponse.role`) 스펙에 enum이 안 실림                                                                                                                                             |
 | `account.nickname`           | 좁힘(`string \| null?` → `string`)   | `entities/account/model/account.dto.ts:18-21`                 | 스펙은 nullable이지만 계정 생성 경로(`SignupRequest.nickname`, BE `member/MemberDTO.kt`)가 필수라 실제로는 항상 존재. 실측(§9)으로 확인                                                                                                             |
-| `post` 목록 요청 `size`      | 좁힘(선택 → 필수)                    | `entities/post/model/post.dto.ts:24-31`(`PostListRequest`)    | 요청 쪽 override. `size`는 BE에 기본값이 있어 스펙상 선택이지만(`PostController.kt`의 `defaultValue`) FE가 쪽 크기를 항상 정해서 보낸다. 2026-11-05~11-12에는 옛 번들용으로 스펙에 남은 `page`도 뺐다 — BE #196이 스펙에서 지워 지금은 뺄 것이 없다 |
+| `post` 목록 요청 `size`      | 좁힘(선택 → 필수)                    | `entities/post/model/post.dto.ts:27-34`(`PostListRequest`)    | 요청 쪽 override. `size`는 BE에 기본값이 있어 스펙상 선택이지만(`PostController.kt`의 `defaultValue`) FE가 쪽 크기를 항상 정해서 보낸다. 2026-11-05~11-12에는 옛 번들용으로 스펙에 남은 `page`도 뺐다 — BE #196이 스펙에서 지워 지금은 뺄 것이 없다 |
 
 override 방향을 정하는 기준: **실제 런타임 데이터가 더 넓으면(값이 있을 수도, null일
 수도 있으면) 넓히고, 실제로 존재할 수 없는 상태면 좁힌다.** 좁히기 전에는 항상 실제

@@ -284,3 +284,49 @@ describe('CreatePostForm 링크를 붙여 넣으면 화면 키보드 닫기', ()
     expect(urlInput).toHaveFocus();
   });
 });
+
+describe('CreatePostForm 나만 보는 메모', () => {
+  const { memoLabel, memoDescription } = TEXTS.post.form.create;
+
+  beforeEach(() => {
+    useAuthStore.getState().setAuth('test-access-token');
+  });
+
+  it('적은 메모를 등록 요청에 싣는다', async () => {
+    let body: Record<string, unknown> | undefined;
+
+    server.use(
+      http.post(`${API_BASE_URL}${API_ENDPOINTS.post.base}`, async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+
+        return HttpResponse.json({ status: 201, message: 'ok', data: mockPost }, { status: 201 });
+      })
+    );
+    const user = userEvent.setup();
+    const { urlInput, submitButton } = renderForm();
+
+    expect(screen.getByText(memoDescription)).toBeInTheDocument();
+    await user.type(urlInput, 'https://example.com/a');
+    await user.type(screen.getByLabelText(memoLabel), '부모님 생신 때 갈 곳');
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    await user.click(submitButton);
+
+    await waitFor(() => expect(body).toMatchObject({ memo: '부모님 생신 때 갈 곳' }));
+  });
+
+  it('200자를 넘으면 등록을 막고, 칸 아래와 버튼 안내가 모두 메모 길이를 이유로 댄다', async () => {
+    const user = userEvent.setup();
+    const { urlInput, submitButton } = renderForm();
+
+    await user.type(urlInput, 'https://example.com/a');
+    await user.click(screen.getByLabelText(memoLabel));
+    await user.paste('가'.repeat(201));
+
+    expect(await screen.findByText('메모는 200자까지 쓸 수 있어요.')).toBeInTheDocument();
+    expect(submitButton).toBeDisabled();
+
+    // 막힌 버튼은 감싼 요소가 마우스를 받는다(TooltipWrapper)
+    await user.hover(submitButton.parentElement!);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('메모는 200자까지 쓸 수 있어요.');
+  });
+});

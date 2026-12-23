@@ -15,6 +15,7 @@ import {
   PostListResponse,
   PostListRequest,
   Post,
+  PostMemo,
   PostViewRecord,
   UpdatePostRequest,
 } from '@/entities/post/model/post.schema';
@@ -103,6 +104,18 @@ export const postApi = {
       '/post/{id}',
       { path: { id: postId }, body: payload },
       // keepEmptyStrings: 빈 제목은 "링크에서 다시 가져오기", null은 "그대로 두기"라 빈 글자를 그대로 보낸다
+      { keepalive: true, keepEmptyStrings: true }
+    );
+  },
+
+  /**
+   * 이 글에 적은 내 메모를 바꾼다. 내 글이 아니어도 볼 수 있는 글이면 된다. 빈 글자를 보내면 지운다.
+   */
+  updatePostMemo: async (postId: string, memo: string): Promise<PostMemo> => {
+    return await specClient.put(
+      '/post/{id}/memo',
+      { path: { id: postId }, body: { memo } },
+      // keepEmptyStrings: 빈 글자가 "지우기"라 그대로 보낸다. null로 바뀌면 서버가 400을 준다
       { keepalive: true, keepEmptyStrings: true }
     );
   },

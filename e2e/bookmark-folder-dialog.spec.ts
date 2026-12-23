@@ -260,6 +260,17 @@ test.describe('로그인 상태 — 좁은 화면의 폴더 저장 토스트', (
   });
 
   test('한 줄에 들어가는 폭(375px)이면 버튼이 문구와 같은 줄에 있다', async ({ page }) => {
+    // 이미 메모가 있는 글이라 버튼이 [보기] 하나다 - [메모 쓰기]까지 둘이면 이 폭에서 한 줄에 안 들어간다(post-memo.mobile.spec.ts)
+    await page.route(
+      (url) => isApiPath(url, ENDPOINTS.post.base),
+      (route) =>
+        route.fulfill({
+          json: wrapResponse({
+            ...mockPostListResponse,
+            content: [{ ...mockPost, memo: '생신' }],
+          }),
+        })
+    );
     await page.setViewportSize({ width: 375, height: 740 });
 
     const layout = await saveAndMeasureToast(page);

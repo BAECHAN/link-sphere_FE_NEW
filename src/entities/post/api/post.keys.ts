@@ -9,6 +9,7 @@ export const postMutationKeys = {
   update: (postId: string) => [...rootKey, 'update', postId] as const,
   delete: [...rootKey, 'delete'] as const,
   updateVisibility: (postId: string) => [...rootKey, 'updateVisibility', postId] as const,
+  updateMemo: (postId: string) => [...rootKey, 'updateMemo', postId] as const,
 };
 
 export const postKeys = {

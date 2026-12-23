@@ -377,6 +377,13 @@ const ASSEMBLY_CONTRACTS: Record<string, AssemblyContract> = {
     wrap: inForm,
     props: { name: 'field' },
   },
+  FormTextarea: {
+    ref: 'none',
+    rest: 'elsewhere',
+    className: 'target',
+    wrap: inForm,
+    props: { name: 'field' },
+  },
 
   // ref만 버튼으로 간다 - 마지막 이미지를 뺀 뒤 쓰는 쪽이 초점을 옮긴다
   ImageAttachmentButton: {
@@ -509,6 +516,8 @@ const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
   FormInput: 'Input과 FormField를 감싼다. 오류일 때 테두리와 링 색만 의미 색 클래스로 덧칠한다',
   FormInputPassword:
     'PasswordInput과 FormField를 감싼다. 오류일 때 테두리와 링 색만 의미 색 클래스로 덧칠한다',
+  FormTextarea:
+    'Textarea, FormField, FieldMessage, CharacterCount를 감싼다. 색은 없고 안내 글과 글자 수를 한 줄에 놓는 배치·간격만 직접 적는다',
   GlobalAlertDialogs:
     'AlertDialog와 Button을 조립한다. 창의 폭, 머리말과 버튼 줄의 정렬·간격, 버튼 폭을 배치하고, 설명 글을 본문 글자색(의미 색 클래스)·가운데 정렬·두께로 덧칠한다. 설명 글의 줄바꿈을 살리고 제목이 없으면 위 여백을 준다',
   ImageAttachmentButton:

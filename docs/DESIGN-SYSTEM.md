@@ -672,7 +672,8 @@ flowchart LR
     FormField를 쓰지 않는 칸 여덟 곳이 같은 글을 손으로 그리고 있어서다. FormField도 이 부품을 쓰고, 토큰 묶음에는 틀의 간격만
     남았다. 크기 축을 더했다. `default`는 옮기기 전 값(14px, 줄 높이 20px)이고 `sm`은 좁은 칸용(12px, 줄 높이 16px, 보통
     굵기)이다. FormField를 쓰는 폼 스토리 8개의 계산된 스타일은 옮기기 전후가 같았다(Playwright로 직접 비교).
-  - 토큰 파일 없이 이유를 적은 부품은 여섯이다(계약 테스트의 이유 표). FormInput·FormInputPassword는 입력칸과 FormField를 감싸고
+  - 토큰 파일 없이 이유를 적은 부품은 일곱이다(계약 테스트의 이유 표. 2026-12-23에 Textarea·FormField·CharacterCount를 감싸 배치만 하는
+    FormTextarea가 늘었다). FormInput·FormInputPassword는 입력칸과 FormField를 감싸고
     오류일 때 테두리·링 색만 덧칠한다. PasswordInput은 보기 버튼의 자리·둥근 모양·글자색을, SearchInput은 검색칸의 배경·테두리
     없앰·초점 색과 아이콘 자리를 덧칠한다(단축키 표시는 2026-12-16에 없앴고, 테두리를 남기고 배경만 채우는 모양 `outline`을
     2026-12-19에 더했다). FormCheckbox는 Checkbox와 Label을 감싸고 안내·오류

@@ -32,6 +32,13 @@ const PostBookmarkFolderDialogHost = lazy(() =>
   )
 );
 
+// 카드의 메모 창 - 같은 이유로 카드 밖에 하나만 두고 진입 청크에서 뺀다
+const GlobalPostMemoDialog = lazy(() =>
+  import('@/features/post/memo/ui/GlobalPostMemoDialog').then((module) => ({
+    default: module.GlobalPostMemoDialog,
+  }))
+);
+
 /**
  * Root Layout
  * Provides ScrollRestoration for the entire router
@@ -63,6 +70,9 @@ export function RootLayout() {
       </Suspense>
       <Suspense fallback={null}>
         <PostBookmarkFolderDialogHost />
+      </Suspense>
+      <Suspense fallback={null}>
+        <GlobalPostMemoDialog />
       </Suspense>
       <GlobalImageViewer />
       <RouteAlertDialogs />

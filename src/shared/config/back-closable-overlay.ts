@@ -7,6 +7,8 @@
 export type BackClosableOverlayKey =
   /** 카드 북마크 버튼의 폴더 선택 창 */
   | 'bookmarkFolderDialogOpen'
+  /** 카드 메뉴, 카드의 메모 상자, 북마크 저장 안내가 여는 메모 창 */
+  | 'postMemoDialogOpen'
   /** 글 등록 폼의 폴더 선택 창 */
   | 'postCreateBookmarkFolderOpen'
   /** 폰 폴더 목록의 새 폴더·이름 바꾸기 창 */

@@ -278,6 +278,37 @@ describe('useUpdatePost', () => {
     ]);
   });
 
+  it('링크를 바꿔도 메모는 남고, 비우면 지우라고 빈 글자를 보낸다', async () => {
+    const bodies = captureUpdateBodies();
+
+    queryClient.setQueryData(postKeys.detail(mockPost.id), { ...mockPost, memo: '처음 메모' });
+    const { result } = renderHook(() => useUpdatePost(mockPost.id), {
+      wrapper: createWrapper(queryClient),
+    });
+
+    await waitFor(() => expect(result.current.form.getValues('memo')).toBe('처음 메모'));
+
+    act(() => {
+      result.current.form.setValue('url', 'https://example.com/another', {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    });
+    await waitFor(() => expect(result.current.form.getValues('title')).toBe(''));
+    expect(result.current.form.getValues('memo')).toBe('처음 메모');
+
+    act(() => {
+      result.current.form.setValue('memo', '', { shouldDirty: true, shouldValidate: true });
+    });
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+
+    expect(bodies).toEqual([
+      { url: 'https://example.com/another', title: '', categoryIds: [], memo: '' },
+    ]);
+  });
+
   it('수정이 실패하면 돌아가지 않고 고친 값을 그대로 남긴다', async () => {
     server.use(
       http.patch(url(`${API_ENDPOINTS.post.base}/:id`), () =>

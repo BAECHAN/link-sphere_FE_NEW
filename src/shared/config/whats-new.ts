@@ -4,4 +4,4 @@
  * 글 목록(whats-new-entries.ts)과 파일을 나눈 이유는 첫 로딩이다 - 상단 메뉴는 모든 화면에 실리므로, 목록을 import하면 쌓인 글이
  * 모두 첫 로딩에 함께 실린다. 기능을 새로 올리면 여기도 고친다. 목록의 첫 기능과 다르면 whats-new-entries.test.ts가 실패한다.
  */
-export const LATEST_WHATS_NEW_ID = 'author-posts';
+export const LATEST_WHATS_NEW_ID = 'post-memo';

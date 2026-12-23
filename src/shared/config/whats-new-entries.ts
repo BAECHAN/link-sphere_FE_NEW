@@ -23,6 +23,17 @@ export interface WhatsNewDay {
  */
 export const WHATS_NEW_DAYS: WhatsNewDay[] = [
   {
+    date: '2026-12-23',
+    features: [
+      {
+        id: 'post-memo',
+        title: '글에 나만 보는 메모를 붙일 수 있어요',
+        body: '글 카드의 ⋮에서 "메모 추가"를 눌러보세요. 북마크한 뒤 뜨는 안내에서도 적을 수 있어요.',
+      },
+    ],
+    fixes: [],
+  },
+  {
     date: '2026-12-22',
     features: [
       {
