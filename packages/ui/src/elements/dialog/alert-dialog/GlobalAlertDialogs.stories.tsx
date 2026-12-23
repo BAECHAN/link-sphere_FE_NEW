@@ -7,6 +7,7 @@ import {
   useAlertDialogStore,
 } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { Button } from '@baechan/ui/atoms/button';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 const meta = {
   title: 'Shared/UI/Elements/Dialog/AlertDialog/GlobalAlertDialogs',
@@ -110,6 +111,60 @@ export const Confirm: Story = {
     await expect(getComputedStyle(confirmButton).backgroundColor).toBe(filledColor);
     await expect(getComputedStyle(cancelButton).backgroundColor).not.toBe(filledColor);
     await waitFor(() => expect(cancelButton).toHaveFocus());
+  },
+};
+
+function PressTwiceDemo() {
+  const { openConfirm } = useAlertDialog();
+  const [confirmed, setConfirmed] = useState(0);
+  const [canceled, setCanceled] = useState(0);
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <GlobalAlertDialogs />
+      <p>
+        삭제 {confirmed}번, 취소 {canceled}번
+      </p>
+      <Button
+        variant="outline"
+        onClick={() =>
+          openConfirm({
+            title: '글을 삭제할까요?',
+            message: '버튼을 빠르게 두 번 눌러도 한 번만 실행돼요.',
+            confirmText: '삭제',
+            onConfirm: () => setConfirmed((count) => count + 1),
+            onCancel: () => setCanceled((count) => count + 1),
+          })
+        }
+      >
+        확인창 열기
+      </Button>
+    </div>
+  );
+}
+
+export const PressTwice: Story = {
+  render: () => <PressTwiceDemo />,
+  // 창이 흐려지며 닫히는 동안에도 버튼은 화면에 남아 있다. jsdom에는 그 시간이 없어 실제 브라우저에서 본다
+  play: async ({ canvas, userEvent }) => {
+    for (const [name, result] of [
+      ['삭제', '삭제 1번, 취소 0번'],
+      ['취소', '삭제 1번, 취소 1번'],
+    ] as const) {
+      await userEvent.click(canvas.getByRole('button', { name: '확인창 열기' }));
+
+      const dialog = await within(document.body).findByRole('alertdialog');
+      const button = within(dialog).getByRole('button', { name });
+
+      // 창이 뜬 직후의 클릭은 따로 무시하므로 그 시간이 지난 뒤에 누른다
+      await new Promise((resolve) => setTimeout(resolve, DOUBLE_CLICK_GUARD_MS));
+      await userEvent.click(button);
+      await expect(dialog).toHaveAttribute('data-state', 'closed');
+      await userEvent.click(button);
+
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      await expect(canvas.getByText(result)).toBeInTheDocument();
+    }
   },
 };
 

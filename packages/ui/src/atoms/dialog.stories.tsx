@@ -14,6 +14,7 @@ import {
 import { Button } from '@baechan/ui/atoms/button';
 import { Input } from '@baechan/ui/atoms/input';
 import { Label } from '@baechan/ui/atoms/label';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 const meta = {
   title: 'Shared/UI/Atoms/Dialog',
@@ -98,6 +99,56 @@ function ControlledDialog() {
 /** 열림 상태를 쓰는 쪽이 가진다. 저장이 성공했을 때만 닫는 것처럼 코드로 여닫아야 할 때 쓴다. */
 export const Controlled: Story = {
   render: () => <ControlledDialog />,
+};
+
+function PressTwiceDialog() {
+  const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(0);
+
+  const save = () => {
+    setSaved((count) => count + 1);
+    setOpen(false);
+  };
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <p>저장 {saved}번</p>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline">이름 바꾸기</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>이름 바꾸기</DialogTitle>
+            <DialogDescription>저장을 빠르게 두 번 눌러도 한 번만 저장돼요.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button onClick={save}>저장</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+/** 창이 흐려지며 닫히는 동안 안쪽 버튼을 또 눌러도 다시 실행되지 않는다. */
+export const PressTwice: Story = {
+  render: () => <PressTwiceDialog />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '이름 바꾸기' }));
+
+    const dialog = await within(document.body).findByRole('dialog');
+    const saveButton = within(dialog).getByRole('button', { name: '저장' });
+
+    // 창이 뜬 직후의 클릭은 따로 무시하므로 그 시간이 지난 뒤에 누른다
+    await new Promise((resolve) => setTimeout(resolve, DOUBLE_CLICK_GUARD_MS));
+    await userEvent.click(saveButton);
+    await expect(dialog).toHaveAttribute('data-state', 'closed');
+    await userEvent.click(saveButton);
+
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await expect(canvas.getByText('저장 1번')).toBeInTheDocument();
+  },
 };
 
 /** 바깥(오버레이)을 눌러도 닫히지 않는다. Esc 키와 닫기 버튼으로만 닫힌다. */

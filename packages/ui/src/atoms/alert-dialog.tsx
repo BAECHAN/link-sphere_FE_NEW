@@ -90,7 +90,8 @@ const AlertDialogContentPanel = React.forwardRef<
     ref
   ) => {
     // 열린 직후(더블클릭/더블탭) 확인창 안의 취소·확인 버튼에 두 번째 클릭이 떨어져
-    // 의도치 않게 확정되는 것을 막는다 — dialog.tsx의 onClickCapture 가드와 같다.
+    // 의도치 않게 확정되는 것을 막는다 — dialog.tsx의 onClickCapture 가드와 같다. 흐려지며 닫히는 동안의 클릭도
+    // 같은 자리에서 막는다.
     const isOpenClickGuarded = useOpenClickGuard(true);
     const uiTexts = useUiTexts();
     const returnFocus = useReturnFocus();
@@ -129,7 +130,7 @@ const AlertDialogContentPanel = React.forwardRef<
           returnFocus(e);
         }}
         onClickCapture={(e) => {
-          if (isOpenClickGuarded()) {
+          if (isOpenClickGuarded() || e.currentTarget.dataset.state === 'closed') {
             e.preventDefault();
             e.stopPropagation();
 

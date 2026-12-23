@@ -314,6 +314,44 @@ export const Controlled: Story = {
   render: () => <ControlledComponent />,
 };
 
+const PressTwiceComponent = () => {
+  const [copied, setCopied] = useState(0);
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <p>복사 {copied}번</p>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline">글 메뉴</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-40" align="start">
+          <DropdownMenuItem onClick={() => setCopied((count) => count + 1)}>
+            주소 복사
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+};
+
+/** 메뉴가 흐려지며 닫히는 동안 항목을 또 눌러도 다시 실행되지 않는다. */
+export const PressTwice: Story = {
+  render: () => <PressTwiceComponent />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '글 메뉴' }));
+
+    const menu = await within(document.body).findByRole('menu');
+    const item = within(menu).getByRole('menuitem', { name: '주소 복사' });
+
+    await userEvent.click(item);
+    await expect(menu).toHaveAttribute('data-state', 'closed');
+    await userEvent.click(item);
+
+    await waitFor(() => expect(menu).not.toBeInTheDocument());
+    await expect(canvas.getByText('복사 1번')).toBeInTheDocument();
+  },
+};
+
 const KeepOpenComponent = () => {
   const [size, setSize] = useState(16);
 
