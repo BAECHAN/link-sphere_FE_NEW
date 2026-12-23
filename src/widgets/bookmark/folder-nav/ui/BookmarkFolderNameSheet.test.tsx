@@ -68,7 +68,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
-  vi.unstubAllGlobals();
 });
 
 function renderList(
@@ -365,6 +364,8 @@ describe('BookmarkFolderNameSheet — 히스토리 칸과 대상', () => {
 });
 
 describe('BookmarkFolderNameSheet — 화면 키보드', () => {
+  const originalInnerHeight = window.innerHeight;
+
   // jsdom에는 visualViewport가 없다. 800px 화면에서 키보드가 300px를 덮은 상태를 만든다
   function stubKeyboard() {
     vi.stubGlobal('innerHeight', 800);
@@ -373,6 +374,12 @@ describe('BookmarkFolderNameSheet — 화면 키보드', () => {
       Object.assign(new EventTarget(), { height: 500, offsetTop: 0, scale: 1 })
     );
   }
+
+  // vi.unstubAllGlobals()는 setup.ts의 matchMedia 스텁까지 걷어내, 목록이 늦게 도착한 다음 테스트가 가끔 실패한다
+  afterEach(() => {
+    vi.stubGlobal('innerHeight', originalInnerHeight);
+    vi.stubGlobal('visualViewport', undefined);
+  });
 
   it('좁은 화면에서는 키보드가 덮은 만큼 창을 올린다', async () => {
     stubKeyboard();
