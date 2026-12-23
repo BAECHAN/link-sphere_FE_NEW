@@ -1,4 +1,7 @@
 ### 2026-12-23 (FE)
+- 게시글 내 프라이빗 메모 기능 추가 및 카드 뷰 연동 ([#871](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/871))
+
+### 2026-12-23 (FE)
 - CI 효율성 개선을 위한 로컬 단위 테스트 실행 전략 최적화 ([#870](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/870))
 
 ### 2026-12-23 (FE)
