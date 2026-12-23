@@ -1,3 +1,6 @@
+### 2026-12-23 (BE)
+- 게시글 내 개인 메모 저장 기능 구현 ([#339](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/339))
+
 ### 2026-12-23 (FE)
 - 신규 기능 업데이트 및 사용자 피드백 개선
   - "새로운 기능" 화면 구현: 업데이트된 기능 및 해결된 이슈를 사용자에게 안내하는 전용 UI 추가 ([#868](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/868))
