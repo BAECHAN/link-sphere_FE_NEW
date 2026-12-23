@@ -1,4 +1,9 @@
 ### 2026-12-23 (BE)
+- 게시글 관리 기능 개선 및 페이지네이션 오류 수정
+로그:
+- fix(post): 관리자가 글을 다시 맡긴 뒤 다음 쪽에서 글을 건너뛰지 않게 함 ([#346](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/346))
+
+### 2026-12-23 (BE)
 - 알람 개수 로직 최적화 및 불필요한 코드 주석 정리 ([#344](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/344))
 
 ### 2026-12-23 (FE)
