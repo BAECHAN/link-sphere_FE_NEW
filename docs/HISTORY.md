@@ -1,4 +1,9 @@
 ### 2026-12-24 (BE)
+- 게시글 검색 기능 개선: 다중 닉네임 검색 지원
+로그:
+- fix(post): 닉네임을 여러 개 넣어도 검색되게 함 ([#347](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/347))
+
+### 2026-12-24 (BE)
 - 게시글 분석 시 이력 추적 기능 추가 및 관리자용 목록 조회 데이터 통합 ([#348](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/348))
 
 ### 2026-12-23 (BE)
