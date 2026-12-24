@@ -16,6 +16,7 @@
 - 계획에 없던 변경(보강): `docs/SEARCH.md`에 `#닉네임`과 `#"닉네임"` 비교 표, 정확 일치 표기를 고른 과정(기각한 안 4개), Google·Jira·GitHub·NN/g 사례 인용을 더했다
 - 계획에 없던 변경(보강): `CHANGELOG.md` Notes에 BE 먼저 배포하는 순서를 적었다
 - 계획에 없던 변경(보강): 문서 동기화 — `docs/COMMENT.md`·`docs/POST-DETAIL-BACK-NAVIGATION.md`·`docs/POST.md`·`docs/TESTING.md`·`docs/SEARCH.md`의 밀린 줄 번호와 마지막 검토, `docs/SEARCH.md` 순서도·상태 표
+- 대체됨(일부): BE `docs/plans/2026-12-24-multi-nickname-search.md`(BE #347) — `#닉네임`과 `#"닉네임"`을 함께 쓰면 둘 다 맞는 회원만 남기지 않고 찾은 회원을 모두 합친다
 
 <!-- plan-result:end -->
 

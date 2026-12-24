@@ -3164,7 +3164,7 @@
     },
     "/post": {
       "get": {
-        "description": "category·search·filter·nickname·author 로 필터링하고 cursor·size 로 이어 읽는다. nickname 은 닉네임에 그 글자가 든 회원(부분 일치), author 는 쉼표로 나눈 닉네임과 대소문자만 빼고 똑같은 회원의 글이다. 첫 쪽은 cursor 없이 요청하고, 다음 쪽은 응답의 nextCursor 를 그대로 보낸다. nextCursor 가 null 이면 마지막 쪽이다. 인증 토큰을 보내면 본인의 좋아요·북마크 여부가 응답에 반영된다. size 는 최대 50 으로 잘린다. filter=isLiked 는 최근 좋아요 10,000개 안에서 거르고, 좋아요가 더 있어 잘랐을 때만 likedFilterLimit 이 10000 이다(평소 null). 같은 IP의 검색이 몰리면 의미 검색을 건너뛰고 키워드 검색 결과만 돌려준다(에러 아님). 실패: 400 INVALID_INPUT(잘못된 cursor, 검색어 유무가 달라진 cursor), 401 NOT_LOGGED_IN(토큰 없이 filter 에 isMyPosts·isPrivate·isBookmarked·isLiked 를 보냄)",
+        "description": "category·search·filter·nickname·author 로 필터링하고 cursor·size 로 이어 읽는다. nickname 은 닉네임에 그 글자가 든 회원(부분 일치, 앞 10개까지), author 는 닉네임이 대소문자만 빼고 똑같은 회원의 글이다. 둘 다 쉼표로 여러 개를 받고, 함께 보내면 어느 하나에라도 맞는 회원의 글을 모두 돌려준다. 첫 쪽은 cursor 없이 요청하고, 다음 쪽은 응답의 nextCursor 를 그대로 보낸다. nextCursor 가 null 이면 마지막 쪽이다. 인증 토큰을 보내면 본인의 좋아요·북마크 여부가 응답에 반영된다. size 는 최대 50 으로 잘린다. filter=isLiked 는 최근 좋아요 10,000개 안에서 거르고, 좋아요가 더 있어 잘랐을 때만 likedFilterLimit 이 10000 이다(평소 null). 같은 IP의 검색이 몰리면 의미 검색을 건너뛰고 키워드 검색 결과만 돌려준다(에러 아님). 실패: 400 INVALID_INPUT(잘못된 cursor, 검색어 유무가 달라진 cursor), 401 NOT_LOGGED_IN(토큰 없이 filter 에 isMyPosts·isPrivate·isBookmarked·isLiked 를 보냄)",
         "operationId": "getAllPosts",
         "parameters": [
           {

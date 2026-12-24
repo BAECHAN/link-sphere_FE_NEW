@@ -44,16 +44,13 @@ export const parseSearchQuery = (query: string): SearchParams => {
     : undefined;
 
   // #으로 시작하는 태그를 제거하고 콤마로 연결
-  // 주의: 백엔드는 이 콤마 구분 문자열을 split하지 않고 통째로 부분 일치 검색에 넣는다
-  // (BE PostService.kt의 resolveAuthorFilter) - 즉 닉네임을 2개 이상
-  // 지정하면 결과가 0건이 된다.
-  // 알려진 백엔드 버그이며 이 함수의 책임 밖이다 (docs/SEARCH.md §11 참고)
+  // BE가 쉼표로 나눠 앞 10개까지 부분 일치로 찾고, author로 찾은 회원과 합친다(docs/SEARCH.md §5)
   const nicknameTags = tags.filter((tag) => tag.startsWith('#') && !EXACT_NICKNAME_TAG.test(tag));
   const nickname = nicknameTags.length
     ? nicknameTags.map((tag) => tag.substring(1)).join(',')
     : undefined;
 
-  // #"닉네임"은 BE가 쉼표로 나눠 그중 누구의 글이든 돌려준다(#닉네임과 달리 여러 개도 된다)
+  // #"닉네임"은 BE가 쉼표로 나눠 그중 누구의 글이든 돌려준다(#닉네임과 달리 개수 한도가 없다)
   const authorNames = tags.flatMap((tag) => tag.match(EXACT_NICKNAME_TAG)?.[1] ?? []);
   const author = authorNames.length ? authorNames.join(',') : undefined;
 
