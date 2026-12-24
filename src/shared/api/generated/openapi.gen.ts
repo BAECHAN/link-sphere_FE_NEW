@@ -4,6 +4,130 @@
  */
 
 export interface paths {
+  '/admin/feed': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 봇과 출처 조회
+     * @description 봇과 출처를 한 번에 모두 준다. 출처의 lastError 는 마지막 수집이 실패한 이유이고 성공하면 null 로 돌아간다. postCount 는 지워진 글을 뺀 수다. 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님)
+     */
+    get: operations['getFeed'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/feed/bot/{botId}/topic': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * 봇의 관심사 수정
+     * @description AI 가 이 문장을 보고 봇마다 올릴 글을 고른다. 앞뒤 공백을 떼고 1~300자다. 실패: 403 ACCESS_DENIED · 400 INVALID_INPUT(비었거나 300자를 넘음, 없는 봇)
+     */
+    put: operations['updateBotTopic'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/feed/source': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 출처 추가
+     * @description 주소를 다시 확인한 뒤 찾은 주소로 저장한다. 켜진 채로 더해지고 다음 수집부터 읽는다. 실패: 주소 확인의 실패 이유 전부 · 400 INVALID_INPUT(이름이 비었거나 100자를 넘음, 없는 봇) · 409 DUPLICATE_FEED_SOURCE(이미 있는 주소)
+     */
+    post: operations['createSource'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/feed/source/check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 출처 주소 확인
+     * @description 피드 주소, 블로그 주소, 유튜브 채널 주소(/@이름, /channel/UC…)를 읽어 저장될 주소, 이름, 최근 글 제목(최대 5개)을 준다. 저장하지 않는다. 실패: 403 ACCESS_DENIED · 400 FEED_UNREACHABLE(접속하지 못했거나 오류로 답함) · 400 FEED_NOT_DETECTED(피드나 채널을 찾지 못함) · 400 FEED_EMPTY(글이 없거나, 최근 영상 가운데 3분을 넘는 것이 없음) · 400 INVALID_URL · 400 URL_UNRESOLVABLE · 400 URL_NOT_ALLOWED(내부망 주소) · 400 INVALID_INPUT
+     */
+    post: operations['checkSource'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/feed/source/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * 출처 수정
+     * @description 이름, 주소, 봇을 고친다. 주소가 그대로면 사이트를 읽지 않는다. 주소가 바뀌면 다시 확인하고 lastFetchedAt·lastError 를 비운다. 이미 올린 글의 작성자는 바뀌지 않는다. 실패: 404 FEED_SOURCE_NOT_FOUND · 그 밖은 출처 추가와 같다
+     */
+    put: operations['updateSource'];
+    post?: never;
+    /**
+     * 출처 삭제
+     * @description 올린 글은 남고, 이미 올린 글을 다시 올리지 않는 기록도 남는다. 실패: 403 ACCESS_DENIED · 404 FEED_SOURCE_NOT_FOUND
+     */
+    delete: operations['deleteSource'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/feed/source/{id}/enabled': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * 출처 켜고 끄기
+     * @description 꺼진 출처는 수집이 읽지 않는다. 이미 그 상태여도 200 이다(멱등). 실패: 403 ACCESS_DENIED · 404 FEED_SOURCE_NOT_FOUND
+     */
+    put: operations['putSourceEnabled'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/post': {
     parameters: {
       query?: never;
@@ -13,7 +137,7 @@ export interface paths {
     };
     /**
      * 글 목록 조회
-     * @description 최신 글부터 page(1부터)·size(최대 50)로 읽는다. status 를 여러 개 주면 그 상태들만 준다. status 와 query 가 모두 없으면 올릴 때 요약된 글(SUMMARIZED_ON_UPLOAD)을 뺀다. query 는 글 주소, 제목, 원문 링크, 닉네임으로 찾는다. ids(최대 50개)를 주면 다른 조건과 상관없이 그 글들만 준다. 다른 쪽을 읽을 때 응답의 openedAt 을 그대로 보내면, 그 뒤에 다시 맡긴 글은 상태가 바뀌어도 목록에 남아 쪽이 밀리지 않는다. query 와 함께 주면 쓰지 않는다. counts 는 조건과 상관없는 상태별 전체 수다. analysisLogs 는 그 글을 분석할 때마다의 기록이고 최신부터다. 다른 회원의 비공개 글은 글 주소로만 찾아지고 title·url·nickname 이 null 이다. 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님) · 400 INVALID_INPUT(ids 가 50개를 넘음) · 400 INVALID_PATH_VARIABLE(모르는 status 나 잘못된 형식)
+     * @description page(1부터)·size(최대 50)로 읽는다. sort 는 LATEST(기본, 올린 날 최신순) · OLDEST(올린 날 오래된순) · ANALYSIS_LATEST(마지막 분석 최신순) · ANALYSIS_OLDEST(마지막 분석 오래된순)이고, 분석한 시각이 없는 글은 분석순에서 늘 맨 뒤다. status 를 여러 개 주면 그 상태들만 준다. status 와 query 가 모두 없으면 올릴 때 요약된 글(SUMMARIZED_ON_UPLOAD)을 뺀다. query 는 글 주소, 제목, 원문 링크, 닉네임으로 찾는다. ids(최대 50개)를 주면 다른 조건과 상관없이 그 글들만 준다. 다른 쪽을 읽을 때 응답의 openedAt 을 그대로 보내면, 그 뒤에 다시 맡긴 글은 상태가 바뀌어도 목록에 남아 쪽이 밀리지 않는다. 분석순에서는 그 글들이 맨 앞에 온다. query 와 함께 주면 분석순의 순서에만 쓴다. counts 는 조건과 상관없는 상태별 전체 수다. analysisLogs 는 그 글을 분석할 때마다의 기록이고 최신부터다. 다른 회원의 비공개 글은 글 주소로만 찾아지고 title·url·nickname 이 null 이다. 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님) · 400 INVALID_INPUT(ids 가 50개를 넘음) · 400 INVALID_PATH_VARIABLE(모르는 status·sort 나 잘못된 형식)
      */
     get: operations['getPosts'];
     put?: never;
@@ -35,7 +159,7 @@ export interface paths {
     put?: never;
     /**
      * AI 분석 다시 요청
-     * @description 고른 글(1~10개)의 링크를 다시 읽어 분석하도록 맡긴다. 분석은 응답 뒤에 이어진다. GET /admin/post 의 status 가 FAILED·SUMMARY_MISSING·NOT_ANALYZED·UNREACHABLE·STALLED 인 글만 맡기고(requestedIds), 나머지와 없는 글은 건너뛴다(skippedIds). 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님) · 400 INVALID_INPUT(postIds 가 비었거나 10개를 넘음)
+     * @description 고른 글(1~50개)의 링크를 다시 읽어 분석하도록 맡긴다. 분석은 응답 뒤에 이어진다. GET /admin/post 의 status 가 FAILED·SUMMARY_MISSING·NOT_ANALYZED·UNREACHABLE·STALLED 인 글만 맡기고(requestedIds), 나머지와 없는 글은 건너뛴다(skippedIds). 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님) · 400 INVALID_INPUT(postIds 가 비었거나 50개를 넘음)
      */
     post: operations['retryAIAnalysis'];
     delete?: never;
@@ -1195,6 +1319,27 @@ export interface components {
       status: number;
       timestamp: string;
     };
+    ApiResponseFeedAdminResponse: {
+      data: components['schemas']['FeedAdminResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponseFeedSourceCheckResponse: {
+      data: components['schemas']['FeedSourceCheckResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponseFeedSourceCreateResponse: {
+      data: components['schemas']['FeedSourceCreateResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
     ApiResponseImageUploadResponse: {
       data: components['schemas']['ImageUploadResponse'];
       message: string;
@@ -1415,6 +1560,56 @@ export interface components {
     EmailVerificationRequest: {
       /** Format: email */
       email: string;
+    };
+    FeedAdminResponse: {
+      bots: components['schemas']['FeedBotResponse'][];
+      sources: components['schemas']['FeedSourceResponse'][];
+    };
+    FeedBotResponse: {
+      /** Format: uuid */
+      id: string;
+      nickname: string;
+      topic: string;
+    };
+    FeedBotTopicRequest: {
+      topic: string;
+    };
+    FeedSourceCheckRequest: {
+      url: string;
+    };
+    FeedSourceCheckResponse: {
+      name?: string | null;
+      recentTitles: string[];
+      url: string;
+    };
+    FeedSourceCreateResponse: {
+      /** Format: uuid */
+      id: string;
+    };
+    FeedSourceEnabledRequest: {
+      enabled: boolean;
+    };
+    FeedSourceResponse: {
+      /** Format: uuid */
+      botId: string;
+      enabled: boolean;
+      /** Format: uuid */
+      id: string;
+      lastError?: string | null;
+      /** Format: date-time */
+      lastFetchedAt?: string | null;
+      /** Format: date-time */
+      lastPostedAt?: string | null;
+      name: string;
+      /** Format: int64 */
+      postCount: number;
+      url: string;
+    };
+    FeedSourceSaveRequest: {
+      /** Format: uuid */
+      botId: string;
+      name: string;
+      url: string;
     };
     ImageUploadRequest: {
       contentType: string;
@@ -1744,6 +1939,174 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getFeed: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseFeedAdminResponse'];
+        };
+      };
+    };
+  };
+  updateBotTopic: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        botId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeedBotTopicRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseUnit'];
+        };
+      };
+    };
+  };
+  createSource: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeedSourceSaveRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseFeedSourceCreateResponse'];
+        };
+      };
+    };
+  };
+  checkSource: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeedSourceCheckRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseFeedSourceCheckResponse'];
+        };
+      };
+    };
+  };
+  updateSource: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeedSourceSaveRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseUnit'];
+        };
+      };
+    };
+  };
+  deleteSource: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseUnit'];
+        };
+      };
+    };
+  };
+  putSourceEnabled: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeedSourceEnabledRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseUnit'];
+        };
+      };
+    };
+  };
   getPosts: {
     parameters: {
       query?: {
@@ -1763,6 +2126,7 @@ export interface operations {
         page?: number;
         size?: number;
         openedAt?: string;
+        sort?: 'LATEST' | 'OLDEST' | 'ANALYSIS_LATEST' | 'ANALYSIS_OLDEST';
       };
       header?: never;
       path?: never;
