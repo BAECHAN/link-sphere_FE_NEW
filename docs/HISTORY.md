@@ -1,4 +1,7 @@
 ### 2026-12-24 (BE)
+- 관리자용 봇 출처 및 관심사 관리 API 구현 ([#351](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/351))
+
+### 2026-12-24 (BE)
 - 관리자용 게시글 목록 정렬 기능 개선 (작성일 및 최종 분석일 기준 정렬 지원) ([#350](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/350))
 
 ### 2026-12-24 (FE)
