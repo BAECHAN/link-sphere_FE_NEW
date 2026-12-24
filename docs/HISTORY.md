@@ -1,3 +1,6 @@
+### 2026-12-24 (BE)
+- 관리자용 출처 목록 내 데이터 등록 시각 표시 기능 추가 ([#355](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/355))
+
 ### 2026-12-24 (FE)
 - 봇 관리 API 운영 스펙 변경 사항을 반영하여 API 문서 동기화 완료 ([#890](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/890))
 
