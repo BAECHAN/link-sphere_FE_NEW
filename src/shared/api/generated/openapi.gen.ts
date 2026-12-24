@@ -13,7 +13,7 @@ export interface paths {
     };
     /**
      * 봇과 출처 조회
-     * @description 봇과 출처를 한 번에 모두 준다. 출처의 lastError 는 마지막 수집이 실패한 이유이고 성공하면 null 로 돌아간다. postCount 는 지워진 글을 뺀 수다. 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님)
+     * @description 봇과 출처를 한 번에 모두 준다. 출처의 lastError 는 마지막 수집이 실패한 이유, lastErrorAt 은 그 시각이고 성공하면 둘 다 null 로 돌아간다. lastFetchedAt 은 마지막으로 성공한 시각이라 실패해도 남는다. postCount 는 지워진 글을 뺀 수다. 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님)
      */
     get: operations['getFeed'];
     put?: never;
@@ -94,7 +94,7 @@ export interface paths {
     get?: never;
     /**
      * 출처 수정
-     * @description 이름, 주소, 봇을 고친다. 주소가 그대로면 사이트를 읽지 않는다. 주소가 바뀌면 다시 확인하고 lastFetchedAt·lastError 를 비운다. 이미 올린 글의 작성자는 바뀌지 않는다. 실패: 404 FEED_SOURCE_NOT_FOUND · 그 밖은 출처 추가와 같다
+     * @description 이름, 주소, 봇을 고친다. 주소가 그대로면 사이트를 읽지 않는다. 주소가 바뀌면 다시 확인하고 lastFetchedAt·lastError·lastErrorAt 을 비운다. 이미 올린 글의 작성자는 바뀌지 않는다. 실패: 404 FEED_SOURCE_NOT_FOUND · 그 밖은 출처 추가와 같다
      */
     put: operations['updateSource'];
     post?: never;
@@ -1596,6 +1596,8 @@ export interface components {
       /** Format: uuid */
       id: string;
       lastError?: string | null;
+      /** Format: date-time */
+      lastErrorAt?: string | null;
       /** Format: date-time */
       lastFetchedAt?: string | null;
       /** Format: date-time */
