@@ -1,4 +1,7 @@
 ### 2026-12-24 (FE)
+- 관리자 API 명세 변경에 따른 생성 스펙 동기화 및 API 데이터 모델 최적화 ([#887](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/887))
+
+### 2026-12-24 (FE)
 - 검색 기능 정책 변경에 따른 API 명세 및 가이드 문서 현행화 ([#888](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/888))
 
 ### 2026-12-24 (BE)
