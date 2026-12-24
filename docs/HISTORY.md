@@ -1,3 +1,6 @@
+### 2026-12-24 (BE)
+- 봇 출처별 마지막 수집 실패 시각 기록 기능 구현 ([#353](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/353))
+
 ### 2026-12-24 (FE)
 - 관리자 API 명세 최신화 반영 ([#889](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/889))
 
