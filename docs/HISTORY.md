@@ -1,4 +1,8 @@
 ### 2026-12-24 (BE)
+- 관리자용 대량 분석 기능 구현 ([#352](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/352))
+  - 관리자가 최대 50건의 게시글을 동시에 재분석할 수 있도록 처리 로직 최적화
+
+### 2026-12-24 (BE)
 - 관리자용 봇 출처 및 관심사 관리 API 구현 ([#351](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/351))
 
 ### 2026-12-24 (BE)
