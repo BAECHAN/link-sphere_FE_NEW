@@ -1,3 +1,6 @@
+### 2026-12-24 (BE)
+- 관리자용 게시글 목록 정렬 기능 개선 (작성일 및 최종 분석일 기준 정렬 지원) ([#350](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/350))
+
 ### 2026-12-24 (FE)
 - 관리자 API 명세 변경에 따른 생성 스펙 동기화 및 API 데이터 모델 최적화 ([#887](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/887))
 
