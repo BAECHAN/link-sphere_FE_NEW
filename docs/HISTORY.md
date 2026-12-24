@@ -1,3 +1,6 @@
+### 2026-12-24 (FE)
+- 관리자 API 명세 최신화 반영 ([#889](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/889))
+
 ### 2026-12-24 (BE)
 - 관리자용 대량 분석 기능 구현 ([#352](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/352))
   - 관리자가 최대 50건의 게시글을 동시에 재분석할 수 있도록 처리 로직 최적화
