@@ -9,7 +9,7 @@
 > **읽고 나면**: 요청 하나가 어떤 서비스를 거치는지 설명할 수 있고, 어떤 용어를 만나도 뜻과 우리가 쓰는 자리, 더 볼 문서를
 > 바로 찾을 수 있다.
 >
-> **마지막 검토**: 2026-12-24 (이미지 파일 경로만 고침). 이전 2026-12-23 (코드와 대조해 틀린 곳만 고침 — 관리자 사이트, 알람, 잡, drift, CDK 범위). 이전 2026-12-21 (Gemini·SES 항목의 BE 클래스 이름만 고침). 같은 날 앞서 (FCM 항목에서 BE도 FID로 보내게 된 것만 고침). 같은 날 앞서 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
+> **마지막 검토**: 2026-12-26 (EventBridge·잡·YouTube Data API 항목에 유튜브 정보 확인만 더함). 이전 2026-12-24 (이미지 파일 경로만 고침). 이전 2026-12-23 (코드와 대조해 틀린 곳만 고침 — 관리자 사이트, 알람, 잡, drift, CDK 범위). 이전 2026-12-21 (Gemini·SES 항목의 BE 클래스 이름만 고침). 같은 날 앞서 (FCM 항목에서 BE도 FID로 보내게 된 것만 고침). 같은 날 앞서 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
 
 코드 용어(FSD, 3-Layer API 등)는 [`ONBOARDING.md` §7](./ONBOARDING.md#7-공통-용어)을, 한 기능에만 나오는 말은 그 기능 문서 끝의
 "용어 사전"을 본다.
@@ -266,11 +266,11 @@ flowchart TD
 - **무엇인가**: [AWS 문서](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rules.html)는 _"규칙은 처리를 위해 어떤 이벤트를 어떤 타깃으로 보낼지 지정한다"_ (번역)고 쓴다. 규칙이 "언제"를, 타깃이 "누구를"을 정한다.
 - **우리는**: 규칙 2개가 `prod` 별칭을 부른다.
   - `link-sphere-api-warmup`: `rate(5 minutes)`로 [워밍 핑](#워밍-핑)을 보낸다.
-  - `link-sphere-feed-crawl`: `cron(0 22 */4 * ? *)`로 약 4일마다(UTC 22시, 한국 오전 7시) 잡 3개를 부른다. 탈퇴 만료 정리, RSS 수집, 고아 이미지 정리다.
+  - `link-sphere-feed-crawl`: `cron(0 22 */4 * ? *)`로 약 4일마다(UTC 22시, 한국 오전 7시) 잡 4개를 부른다. 탈퇴 만료 정리, RSS 수집, 고아 이미지 정리, 유튜브 정보 확인이다.
   - 이 둘과 별개로 `link-sphere-image-processor-keep-alive`가 하루 한 번 이미지 검사 함수를 깨운다.
-- **없으면**: 콜드 스타트가 늘고, RSS 글이 안 들어오고, 정리 작업이 멈춘다.
+- **없으면**: 콜드 스타트가 늘고, RSS 글이 안 들어오고, 정리 작업과 유튜브 정보 확인이 멈춘다.
 - **알아 둘 것**:
-  - 뒤쪽 잡 3개는 규칙을 공유해 주기를 따로 바꿀 수 없다.
+  - 뒤쪽 잡 4개는 규칙을 공유해 주기를 따로 바꿀 수 없다.
   - 일(day) 필드가 `*/4`라서 월말에는 간격이 4일보다 짧아질 수 있다.
   - CDK 시험 단계(서울)에서는 규칙이 꺼져 있다.
 - **다른 선택지**: EventBridge Scheduler. [AWS 문서](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-rule-schedule.html)는 우리가 쓰는 예약 규칙을 _"EventBridge의 레거시 기능"_ (번역)이라 부르고 Scheduler 사용을 권장한다. 그 페이지에 지원 종료 일정은 없다(2026-11-07 확인).
@@ -316,6 +316,7 @@ flowchart TD
 | `feed-crawl`            | EventBridge                                                          | 피드에서 새 글 후보를 모아 Gemini로 고르고, 봇마다 `feed-item`으로 맡긴다 |
 | `account-purge`         | EventBridge                                                          | 탈퇴 유예가 끝난 계정 정리                                                |
 | `orphan-image-gc`       | EventBridge                                                          | 어디에도 쓰이지 않는 업로드 이미지 정리                                   |
+| `youtube-refresh`       | EventBridge                                                          | 글·댓글의 유튜브 제목을 새로 확인하고, 사라진 영상의 정보를 지움          |
 | `og-thumbnail`          | 글 등록·og 이미지 변경 뒤 self-invoke                                | og 이미지를 가로 960px로 줄여 S3 `og-thumbnails/`에 저장                  |
 | `og-thumbnail-backfill` | 사람이 CloudShell에서 직접 호출                                      | 사본이 없는 기존 글을 차례로 처리                                         |
 
@@ -473,9 +474,9 @@ flowchart TD
 **YouTube 영상 정보를 프로그램으로 받아 오는 Google API다.**
 
 - **무엇인가**: [YouTube 문서](https://developers.google.com/youtube/v3/getting-started)는 YouTube와 상호작용하는 애플리케이션을 만드는 개발자를 위한 API로 소개한다.
-- **우리는**: 글로 등록한 YouTube 링크의 영상 설명을 가져와 AI 분석 재료로 쓰고, 피드 봇이 채널의 최근 영상을 찾는 데도 쓴다. BE `YoutubeVideoClient.kt`가 호출한다.
+- **우리는**: 글로 등록한 YouTube 링크의 영상 설명을 가져와 AI 분석 재료로 쓰고, 피드 봇이 채널의 최근 영상을 찾는 데도 쓴다. 받은 제목은 4일마다 다시 물어 맞추고, 사라진 영상이면 제목과 그림을 지운다(YouTube 규정이 30일 안에 새로 받거나 지우라고 한다). BE `YoutubeVideoClient.kt`가 호출한다.
 - **없으면**: YouTube가 Lambda에서 온 요청에는 영상 페이지 내용을 비워 보내 설명을 얻기 어렵고, 그 글의 AI 요약 재료가 부족해진다.
-- **정본**: [BE AI-ASYNC-PROCESSING](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/AI-ASYNC-PROCESSING.md) 5.7장
+- **정본**: [BE AI-ASYNC-PROCESSING](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/AI-ASYNC-PROCESSING.md) 5.7장, 새로 확인하고 지우는 규칙은 [BE YOUTUBE-DATA](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/YOUTUBE-DATA.md)
 
 ---
 
