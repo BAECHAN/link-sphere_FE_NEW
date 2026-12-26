@@ -1,3 +1,6 @@
+### 2026-12-26 (BE)
+- 유튜브 영상 제목 주기적 검증 및 유효하지 않은 데이터 자동 정리 로직 구현 ([#356](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/356))
+
 ### 2026-12-24 (BE)
 - 관리자용 출처 목록 내 데이터 등록 시각 표시 기능 추가 ([#355](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/355))
 
