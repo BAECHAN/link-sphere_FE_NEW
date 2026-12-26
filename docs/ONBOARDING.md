@@ -8,7 +8,7 @@
 > **읽고 나면**: 서비스 전체 그림을 한 장으로 설명할 수 있고, 어떤 기능을 고쳐야 할 때 어느
 > 레포의 어느 문서·코드부터 보면 되는지 안다.
 >
-> **마지막 검토**: 2026-12-24 (§5 기능 지도의 RSS 피드 봇 행만). 이전 2026-12-23 (§8의 FE 검증 순서만. 같은 날 앞서 §5 기능 지도의 새로운 기능 행만). 이전 2026-12-21 (같은 표의 알림함 행만). 이전 2026-11-17 (§5 기능 지도의 BE 도메인 열만 — BE 구조 재구성 2단계 반영). 이전 2026-11-15 (같은 열 — 1단계 반영), 2026-11-07 (§7·§9에 서비스 용어 사전 연결만. 전체 검토는 2026-10-30)
+> **마지막 검토**: 2026-12-26 (EventBridge 룰을 함께 쓰는 작업과 §5 기능 지도의 유튜브 행만). 이전 2026-12-24 (§5 기능 지도의 RSS 피드 봇 행만). 이전 2026-12-23 (§8의 FE 검증 순서만. 같은 날 앞서 §5 기능 지도의 새로운 기능 행만). 이전 2026-12-21 (같은 표의 알림함 행만). 이전 2026-11-17 (§5 기능 지도의 BE 도메인 열만 — BE 구조 재구성 2단계 반영). 이전 2026-11-15 (같은 열 — 1단계 반영), 2026-11-07 (§7·§9에 서비스 용어 사전 연결만. 전체 검토는 2026-10-30)
 
 ---
 
@@ -32,11 +32,11 @@ flowchart LR
   L --> AI["Gemini<br/>요약·태그·임베딩"]
   L --> EXT["SES 메일 · FCM 푸시"]
   EB1["EventBridge 5분 간격"] -->|"워밍 핑"| L
-  EB2["EventBridge 룰 1개 (4일 간격)"] -->|"RSS 수집 + 탈퇴 만료 정리<br/>+ 고아 이미지 정리"| L
+  EB2["EventBridge 룰 1개 (4일 간격)"] -->|"RSS 수집 + 탈퇴 만료 정리<br/>+ 고아 이미지 정리<br/>+ 유튜브 정보 확인"| L
 ```
 
 - FE와 BE는 **같은 도메인(CloudFront)** 을 쓰고, 경로로 갈린다(`/api/*`만 BE).
-- **RSS 수집·탈퇴 만료 정리·고아 업로드 이미지 정리는 EventBridge 룰 하나를 공유한다** — 한쪽 주기를 바꾸면 나머지도 바뀐다
+- **RSS 수집·탈퇴 만료 정리·고아 업로드 이미지 정리·유튜브 정보 확인은 EventBridge 룰 하나를 공유한다** — 한쪽 주기를 바꾸면 나머지도 바뀐다
   ([RSS-FEED-BOT](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/RSS-FEED-BOT.md), 룰 조작은 [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md)). 이 인프라의 설정값은 이 레포에 없다. 비공개 저장소 `link-sphere-infra`의 CDK 코드가 관리하고, 값은 그 저장소 PR로 바꾼다([`DEPLOY.md`](./DEPLOY.md) "AWS 설정 코드화(CDK)").
 - 인프라·배포 파이프라인 상세: [`SYSTEM-ARCHITECTURE.md`](./SYSTEM-ARCHITECTURE.md) §1(시스템), §2(배포), §3(FE), §4(BE)
 - FE 내부 코드 구조(FSD 레이어): [`FE-ARCHITECTURE.md`](./FE-ARCHITECTURE.md) §1·§3
@@ -92,6 +92,7 @@ flowchart LR
 | 알림함                                         | 상단 종, `/notifications`                                 | `pages/notification/`, `widgets/notification/*`, `features/notification/read/`, `entities/notification/` | `notification`                              | [NOTIFICATION-INBOX](./NOTIFICATION-INBOX.md)                                                                             | —                                                                                                                                                                                                                                            |
 | 새로운 기능(추가된 기능·고친 문제 안내)        | 프로필 메뉴·비회원 ⋮ 메뉴, `/whats-new`                   | `pages/whatsnew/`, `shared/config/whats-new-entries.ts`                                                  | —                                           | 글을 올리는 법은 `changelog-release` skill                                                                                | —                                                                                                                                                                                                                                            |
 | RSS 피드 자동 수집 봇                          | 회원 사이트에는 없음, 관리자 사이트의 "봇 관리"(`/bots`)  | —                                                                                                        | `feed`, `linkpreview`                       | [관리자 레포 `README.md`](https://github.com/BAECHAN/link-sphere-admin/blob/main/README.md)의 "봇 관리"                   | [RSS-FEED-BOT](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/RSS-FEED-BOT.md)                                                                                                                                                 |
+| 유튜브 제목 새로 확인, 사라진 영상 정리        | (화면 없음, 카드의 제목·그림이 바뀜)                      | —                                                                                                        | `linkrefresh`, `post`, `comment`            | —                                                                                                                         | [YOUTUBE-DATA](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/YOUTUBE-DATA.md)                                                                                                                                                 |
 | 레이아웃(상단바·사이드바·하단 탭바)            | 전 화면                                                   | `widgets/layout/*`, `src/app/layouts/app-layout/`, `src/app/routes/layouts/`                             | —                                           | 없음(아래 요약), 반응형 규약은 `responsive-ux` skill                                                                      | —                                                                                                                                                                                                                                            |
 | 뒤로가기로 닫히는 창·시트·메뉴                 | 전 화면                                                   | `shared/hooks/useBackClosableOverlay.ts`, `shared/config/back-closable-overlay.ts`                       | —                                           | [BACK-NAVIGATION](./BACK-NAVIGATION.md)(화면 요소별 정본 표)                                                              | —                                                                                                                                                                                                                                            |
 | 에러 페이지                                    | `/403`, `/500`, 그 외 404                                 | `pages/403/`, `pages/404/`, `pages/500/`                                                                 | —                                           | 없음(아래 요약)                                                                                                           | —                                                                                                                                                                                                                                            |

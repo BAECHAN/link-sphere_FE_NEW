@@ -906,7 +906,8 @@ zstd`로 `curl` 1회씩 받은 전송 크기. "전"은 같은 날 `bb8d49e0`에�
 (`ogImage`)을 그린다. 상세 화면은 카드를 최대 896px로 크게 그려 원본을 쓴다(`PostCard.tsx`의 `isDetail`). 고른 이유와 기각한
 안은 [`DECISIONS.md`](./DECISIONS.md) 2026-11-25 "피드 외부 썸네일", 사본을 만드는 흐름은 BE
 [`docs/OG-THUMBNAIL.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/OG-THUMBNAIL.md)에 있다. 2026-11-26부터 BE는
-줄인 결과가 받은 원본보다 작을 때만 사본을 둔다(아래 "원본보다 큰 사본 정리").
+줄인 결과가 받은 원본보다 작을 때만 사본을 둔다(아래 "원본보다 큰 사본 정리"). 2026-12-26부터 유튜브 그림은 크기와 상관없이 사본을
+두지 않고 원본을 그린다(유튜브 규정, BE `docs/OG-THUMBNAIL.md` §5-3).
 
 ```mermaid
 flowchart LR

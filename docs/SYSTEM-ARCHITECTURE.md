@@ -357,6 +357,7 @@ flowchart TB
 | infra/fcm   | FcmTokenController       | FcmTokenService, FcmNotificationService | FCM 토큰 등록/해제, 댓글·답글 알림 발송. `domain/`이 아니라 `infra/`에 위치                                                                                                                                                      |
 | infra/mail  | —                        | MailClient                              | AWS SES로 비밀번호 재설정·이메일 인증 메일 발송(BE `docs/DEPLOY.md` §9). 컨트롤러 없음, `AuthService`·`PasswordResetService`에서 호출                                                                                            |
 | feed        | FeedAdminController      | FeedAdminService, FeedCrawlService      | 수집은 컨트롤러 없이 EventBridge cron(4일 1회)이 `FeedCrawlService`를 직접 호출. 봇 3명이 AI가 고른 블로그·유튜브 글을 등록. `/admin/feed`는 관리자 사이트가 출처와 봇의 관심사를 관리하는 API. 상세는 BE `docs/RSS-FEED-BOT.md` |
+| linkrefresh | —                        | YoutubeRefreshService                   | EventBridge cron(4일 1회)이 잡 `youtube-refresh`로 호출. 글·댓글의 유튜브 제목을 새로 확인하고, 사라진 영상은 받은 정보를 지움. 상세는 BE `docs/YOUTUBE-DATA.md`                                                                 |
 
 ### BE 스택·설정 요약
 
