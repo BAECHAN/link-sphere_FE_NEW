@@ -1,3 +1,6 @@
+### 2026-12-27 (BE)
+- 게시글 링크 데이터(제목, 설명, 이미지 주소)에 글자 수 제한을 설정하여 데이터 정합성 강화 ([#357](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/357))
+
 ### 2026-12-26 (BE)
 - 유튜브 영상 제목 주기적 검증 및 유효하지 않은 데이터 자동 정리 로직 구현 ([#356](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/356))
 
