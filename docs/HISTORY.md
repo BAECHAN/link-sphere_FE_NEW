@@ -1,4 +1,7 @@
 ### 2026-12-27 (BE)
+- 게시글 미리보기 성능 최적화: 외부 사이트 응답 대기 시간 10초 제한 및 처리 시간 1분 타임아웃 적용 ([#358](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/358))
+
+### 2026-12-27 (BE)
 - 게시글 링크 데이터(제목, 설명, 이미지 주소)에 글자 수 제한을 설정하여 데이터 정합성 강화 ([#357](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/357))
 
 ### 2026-12-26 (BE)
