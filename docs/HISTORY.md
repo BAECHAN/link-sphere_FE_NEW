@@ -1,3 +1,6 @@
+### 2026-12-28 (BE)
+- 관리자 보안 강화를 위해 패스키(Passkey) 인증 체계 도입 및 접속 IP/주소 제한 기능 구현 ([#360](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/360))
+
 ### 2026-12-28 (FE)
 - 링크 미리보기 기능의 1분 제한 사항을 반영하여 문서 및 API 스펙 업데이트 ([#896](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/896))
 
