@@ -879,7 +879,7 @@ export interface paths {
     };
     /**
      * 링크 미리보기
-     * @description 등록 전에 URL의 제목·설명·썸네일을 가져온다. 결과는 10분간 캐시돼 같은 URL로 등록·수정할 때 재사용된다. 페이지를 읽지 못한 결과는 캐시하지 않아 등록·수정할 때 다시 읽는다. 실패: 400 INVALID_URL · 400 URL_UNRESOLVABLE(도메인 없음) · 400 URL_NOT_ALLOWED(내부망) · 403 EMAIL_NOT_VERIFIED · 429 RATE_LIMIT_EXCEEDED(회원당 시간당 한도)
+     * @description 등록 전에 URL의 제목·설명·썸네일을 가져온다. 결과는 10분간 캐시돼 같은 URL로 등록·수정할 때 재사용된다. 페이지를 읽지 못한 결과는 캐시하지 않아 등록·수정할 때 다시 읽는다. 실패: 400 INVALID_URL · 400 URL_UNRESOLVABLE(도메인 없음) · 400 URL_NOT_ALLOWED(내부망) · 403 EMAIL_NOT_VERIFIED · 429 RATE_LIMIT_EXCEEDED(회원당 1분·1시간 한도)
      */
     get: operations['previewLink'];
     put?: never;
