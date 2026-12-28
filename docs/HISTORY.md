@@ -1,3 +1,6 @@
+### 2026-12-28 (FE)
+- 링크 미리보기 기능의 1분 제한 사항을 반영하여 문서 및 API 스펙 업데이트 ([#896](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/896))
+
 ### 2026-12-27 (BE)
 - 게시글 미리보기 성능 최적화: 외부 사이트 응답 대기 시간 10초 제한 및 처리 시간 1분 타임아웃 적용 ([#358](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/358))
 
