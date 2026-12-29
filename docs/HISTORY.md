@@ -1,3 +1,6 @@
+### 2026-12-29 (FE)
+- 라디오 버튼 컴포넌트 추가 및 단일 선택 기능 구현 ([#900](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/900))
+
 ### 2026-12-29 (BE)
 - 게시물 및 댓글 관리 기능 구현
 - 운영자 전용 API를 통한 게시물/댓글 숨김 및 복구 기능 추가 ([#359](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/359))
