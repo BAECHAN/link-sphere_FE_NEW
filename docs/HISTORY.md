@@ -1,4 +1,7 @@
 ### 2026-12-29 (BE)
+- 관리자 및 회원 API의 보안 강화를 위해 출처(Origin) 기반 접근 제어 분리 적용 ([#365](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/365))
+
+### 2026-12-29 (BE)
 - 신고 및 숨기기 처리 결과 통보와 이의 제기 처리를 위한 API 구현 ([#364](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/364))
 
 ### 2026-12-29 (BE)
