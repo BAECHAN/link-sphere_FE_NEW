@@ -1,3 +1,6 @@
+### 2026-12-29 (BE)
+- 게시물 및 댓글 신고 기능 구현 및 운영자 처리 API 추가 ([#362](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/362))
+
 ### 2026-12-29 (FE)
 - 공용 UI 패키지 버전 2.1.0 배포를 통한 컴포넌트 라이브러리 업데이트 ([#903](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/903))
 
