@@ -193,6 +193,19 @@ describe('BookmarkFolderUtil', () => {
       );
     });
 
+    it('폴더 수가 한도에 닿았다는 응답이면 몇 개까지인지와 할 일을 돌려준다', () => {
+      const error = new ApiError({
+        status: 409,
+        code: SERVER_ERROR_CODE.BOOKMARK_FOLDER_LIMIT_EXCEEDED,
+        message: '',
+        timestamp: '',
+      });
+
+      expect(BookmarkFolderUtil.resolveNameSaveErrorMessage(error, '실패')).toBe(
+        '폴더는 200개까지 만들 수 있어요. 안 쓰는 폴더를 지운 뒤 다시 시도해 주세요.'
+      );
+    });
+
     it('그 밖의 실패는 호출한 곳의 실패 문구를 돌려준다', () => {
       const error = new ApiError({ status: 500, code: '500', message: '', timestamp: '' });
 

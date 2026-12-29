@@ -107,6 +107,20 @@ describe('CommentUtil.resolveSubmitError', () => {
     expect(CommentUtil.resolveSubmitError(error, 'reply')).toBe(MESSAGES.duplicate);
   });
 
+  it('글의 댓글이 가득 찼으면(COMMENT_LIMIT_EXCEEDED) 등록·답글과 수정의 안내가 다르다', () => {
+    const error = apiError({ status: 409, code: SERVER_ERROR_CODE.COMMENT_LIMIT_EXCEEDED });
+
+    expect(CommentUtil.resolveSubmitError(error, 'create')).toBe(
+      '이 글에는 댓글을 더 달 수 없어요.'
+    );
+    expect(CommentUtil.resolveSubmitError(error, 'reply')).toBe(
+      '이 글에는 댓글을 더 달 수 없어요.'
+    );
+    expect(CommentUtil.resolveSubmitError(error, 'update')).toBe(
+      '이 글의 댓글이 가득 차서 더 길게 고칠 수 없어요.'
+    );
+  });
+
   it('글이 삭제됐으면(POST_NOT_FOUND) 댓글을 달 수 없다고 안내한다', () => {
     expect(
       CommentUtil.resolveSubmitError(

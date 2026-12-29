@@ -436,6 +436,14 @@
 
 ### Security
 
+- `bookmark` 폴더나 글의 댓글이 한도에 닿으면 이유를 알림
+  <details><summary>배경·구현</summary>
+
+  한 사람이 끝없이 만들 수 있던 폴더와 댓글에 BE가 한도를 두었다. 폴더는 회원당 200개, 댓글은 글 하나에 500개와 본문 합계 500KB까지다. 닿으면 일반 실패 문구 대신 이유를 알린다. 폴더는 "폴더는 200개까지 만들 수 있어요. 안 쓰는 폴더를 지운 뒤 다시 시도해 주세요.", 댓글과 답글은 "이 글에는 댓글을 더 달 수 없어요.", 본문 합계가 찬 글에서 댓글을 더 길게 고치면 "이 글의 댓글이 가득 차서 더 길게 고칠 수 없어요."다. 쓰던 내용은 남는다. 정할 때 가장 많은 것이 폴더 27개, 댓글 45개라 평소에는 볼 일이 없다. 계획은 [`docs/plans/2026-12-29-usage-limits.md`](docs/plans/2026-12-29-usage-limits.md).
+  (`entities/bookmark/folder/utils/bookmark-folder.util.ts`, `entities/comment/utils/comment.util.ts`, `shared/config/error-code.ts`, `shared/config/texts.ts`, `docs/BOOKMARK.md` §5, `docs/COMMENT.md`, [PR #906](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/906))
+
+  </details>
+
 - `auth` 비밀번호를 연속 5번 틀리면 잠기고, 틀릴 때마다 몇 번째인지 알림
   <details><summary>배경·구현</summary>
 

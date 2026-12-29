@@ -856,7 +856,7 @@ export interface paths {
     put?: never;
     /**
      * 북마크 폴더 생성
-     * @description HTTP 상태와 본문 status 모두 201 이다. 실패: 400 INVALID_INPUT(이름 공백·15자 초과) · 409 DUPLICATE_FOLDER_NAME
+     * @description HTTP 상태와 본문 status 모두 201 이다. 실패: 400 INVALID_INPUT(이름 공백·15자 초과) · 409 DUPLICATE_FOLDER_NAME · 409 BOOKMARK_FOLDER_LIMIT_EXCEEDED(회원당 폴더 200개 한도)
      */
     post: operations['createBookmarkFolder'];
     delete?: never;
@@ -922,7 +922,7 @@ export interface paths {
     };
     /**
      * 폴더별 북마크 게시글 조회
-     * @description folderKey 는 all(전체) · uncategorized(미분류) · 폴더 UUID 중 하나다. cursor·size 로 이어 읽는다. 첫 쪽은 cursor 없이 요청하고, 다음 쪽은 응답의 nextCursor 를 그대로 보낸다. nextCursor 가 null 이면 마지막 쪽이다. sort 는 latest · oldest · title · viewed 다. 실패: 400 INVALID_INPUT(잘못된 key, 잘못된 cursor, 정렬이 달라진 cursor) · 403 FORBIDDEN(남의 폴더) · 404 FOLDER_NOT_FOUND
+     * @description folderKey 는 all(전체) · uncategorized(미분류) · 폴더 UUID 중 하나다. cursor·size 로 이어 읽는다. 첫 쪽은 cursor 없이 요청하고, 다음 쪽은 응답의 nextCursor 를 그대로 보낸다. nextCursor 가 null 이면 마지막 쪽이다. sort 는 latest · oldest · title · viewed 다. 한 회원의 검색이 몰리면 의미 검색을 건너뛰고 키워드 검색 결과만 돌려준다(에러 아님). 실패: 400 INVALID_INPUT(잘못된 key, 잘못된 cursor, 정렬이 달라진 cursor) · 403 FORBIDDEN(남의 폴더) · 404 FOLDER_NOT_FOUND
      */
     get: operations['getBookmarkedPosts'];
     put?: never;
@@ -1016,7 +1016,7 @@ export interface paths {
     head?: never;
     /**
      * 댓글 수정
-     * @description 실패: 404 COMMENT_NOT_FOUND(댓글 없음, 쓴 사람에게도 숨긴 데모 계정의 댓글) · 400 INVALID_INPUT(content·images 가 둘 다 비어 있음, 이미지 개수·본문 길이 초과) · 403 FORBIDDEN(작성자가 아님) · 409 COMMENT_DELETED(이미 삭제된 댓글) · 429 RATE_LIMIT_EXCEEDED(외부 링크를 다시 읽는 수정만 센다 - 링크를 넣거나 바꿨거나, 아직 읽지 못한 링크가 있을 때. 댓글 작성과 같은 한도)
+     * @description 실패: 404 COMMENT_NOT_FOUND(댓글 없음, 쓴 사람에게도 숨긴 데모 계정의 댓글) · 400 INVALID_INPUT(content·images 가 둘 다 비어 있음, 이미지 개수·본문 길이 초과) · 403 FORBIDDEN(작성자가 아님) · 409 COMMENT_DELETED(이미 삭제된 댓글) · 409 COMMENT_LIMIT_EXCEEDED(더 길게 고쳐서 글의 댓글 본문 합계가 500,000바이트를 넘음) · 429 RATE_LIMIT_EXCEEDED(외부 링크를 다시 읽는 수정만 센다 - 링크를 넣거나 바꿨거나, 아직 읽지 못한 링크가 있을 때. 댓글 작성과 같은 한도)
      */
     patch: operations['updateComment'];
     trace?: never;
@@ -1056,7 +1056,7 @@ export interface paths {
     put?: never;
     /**
      * 답글 작성
-     * @description 답글의 답글은 허용하지 않는다(최대 depth 1). HTTP 상태와 본문 status 모두 201 이다. Idempotency-Key 헤더(UUID)가 필수다. 같은 회원이 같은 키로 다시 보내면 새로 만들지 않고 처음 답글을 201로 돌려준다. 실패: 404 COMMENT_NOT_FOUND(부모 댓글이 없거나, 지워지거나, 숨겨짐) · 404 POST_NOT_FOUND(글이 비공개로 바뀜) · 404 POST_HIDDEN·POST_HIDDEN_FOR_RIGHTS(운영자가 숨긴 글) · 400 INVALID_INPUT(키 없음, content·images 가 둘 다 비어 있음, depth 초과, 이미지 개수·본문 길이 초과) · 400 INVALID_PATH_VARIABLE(키가 UUID 아님) · 409 DUPLICATE_COMMENT(다른 키로 1분 안에 같은 대상에 같은 본문을 등록함, 이미지 없는 답글만) · 429 RATE_LIMIT_EXCEEDED(댓글 작성과 같은 한도)
+     * @description 답글의 답글은 허용하지 않는다(최대 depth 1). HTTP 상태와 본문 status 모두 201 이다. Idempotency-Key 헤더(UUID)가 필수다. 같은 회원이 같은 키로 다시 보내면 새로 만들지 않고 처음 답글을 201로 돌려준다. 실패: 404 COMMENT_NOT_FOUND(부모 댓글이 없거나, 지워지거나, 숨겨짐) · 404 POST_NOT_FOUND(글이 비공개로 바뀜) · 404 POST_HIDDEN·POST_HIDDEN_FOR_RIGHTS(운영자가 숨긴 글) · 400 INVALID_INPUT(키 없음, content·images 가 둘 다 비어 있음, depth 초과, 이미지 개수·본문 길이 초과) · 400 INVALID_PATH_VARIABLE(키가 UUID 아님) · 409 DUPLICATE_COMMENT(다른 키로 1분 안에 같은 대상에 같은 본문을 등록함, 이미지 없는 답글만) · 409 COMMENT_LIMIT_EXCEEDED(댓글 작성과 같은 한도) · 429 RATE_LIMIT_EXCEEDED(댓글 작성과 같은 한도)
      */
     post: operations['createReply'];
     delete?: never;
@@ -1413,7 +1413,7 @@ export interface paths {
     put?: never;
     /**
      * 댓글 작성
-     * @description HTTP 상태와 본문 status 모두 201 이다. Idempotency-Key 헤더(UUID)가 필수다. 같은 회원이 같은 키로 다시 보내면 새로 만들지 않고 처음 댓글을 201로 돌려준다. 실패: 404 POST_NOT_FOUND · 404 POST_HIDDEN·POST_HIDDEN_FOR_RIGHTS(운영자가 숨긴 글) · 400 INVALID_INPUT(키 없음, content·images 가 둘 다 비어 있음, 이미지 개수·본문 길이 초과) · 400 INVALID_PATH_VARIABLE(키가 UUID 아님) · 409 DUPLICATE_COMMENT(다른 키로 1분 안에 같은 대상에 같은 본문을 등록함, 이미지 없는 댓글만) · 429 RATE_LIMIT_EXCEEDED(회원당 1분 5개 또는 1시간 60개를 넘음. 답글과 링크를 다시 읽는 수정도 함께 센다)
+     * @description HTTP 상태와 본문 status 모두 201 이다. Idempotency-Key 헤더(UUID)가 필수다. 같은 회원이 같은 키로 다시 보내면 새로 만들지 않고 처음 댓글을 201로 돌려준다. 실패: 404 POST_NOT_FOUND · 404 POST_HIDDEN·POST_HIDDEN_FOR_RIGHTS(운영자가 숨긴 글) · 400 INVALID_INPUT(키 없음, content·images 가 둘 다 비어 있음, 이미지 개수·본문 길이 초과) · 400 INVALID_PATH_VARIABLE(키가 UUID 아님) · 409 DUPLICATE_COMMENT(다른 키로 1분 안에 같은 대상에 같은 본문을 등록함, 이미지 없는 댓글만) · 409 COMMENT_LIMIT_EXCEEDED(글 하나에 댓글·답글 500개 또는 본문 합계 500,000바이트 한도. 지운 댓글과 숨긴 댓글은 세지 않는다) · 429 RATE_LIMIT_EXCEEDED(회원당 1분 5개 또는 1시간 60개를 넘음. 답글과 링크를 다시 읽는 수정도 함께 센다)
      */
     post: operations['createComment'];
     delete?: never;
