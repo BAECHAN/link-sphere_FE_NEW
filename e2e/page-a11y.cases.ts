@@ -205,6 +205,10 @@ const PAGE_CASES: Record<PageA11yRoute, PageA11yCase> = {
     name: '새로운 기능',
     open: (page) => goToTitledPage(page, '/whats-new', TEXTS.whatsNew.pageTitle),
   },
+  '/guidelines': {
+    name: '운영 원칙',
+    open: (page) => goToTitledPage(page, '/guidelines', TEXTS.guidelines.pageTitle),
+  },
   '/auth/login': {
     name: '로그인',
     signedOutOnly: true,

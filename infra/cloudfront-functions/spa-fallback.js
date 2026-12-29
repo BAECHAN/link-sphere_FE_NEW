@@ -51,6 +51,7 @@ var APP_ROUTES = {
   '/my/account': true,
   '/notifications': true,
   '/whats-new': true,
+  '/guidelines': true,
   '/version': true,
   '/403': true,
   '/500': true,

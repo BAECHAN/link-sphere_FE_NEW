@@ -22,6 +22,7 @@ const ROUTES_PATHS = {
   MY_ACCOUNT: '/my/account',
   NOTIFICATIONS: '/notifications',
   WHATS_NEW: '/whats-new',
+  GUIDELINES: '/guidelines',
   VERSION: '/version',
   // Error
   FORBIDDEN: '/403',

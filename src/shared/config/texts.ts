@@ -526,6 +526,11 @@ export const TEXTS = {
     // 점으로만 보이는 상태를 화면 낭독기에 알린다
     unseen: '새로 올라옴',
   },
+  // 화면의 글은 whatsNew와 같은 이유로 guidelines.ts에 따로 둔다
+  guidelines: {
+    pageTitle: '운영 원칙',
+    effectiveDate: (date: string) => `시행일: ${date}`,
+  },
   validation: {
     urlFormat: 'http:// 또는 https://로 시작하는 웹 주소만 등록할 수 있어요.',
     urlRequired: 'URL을 입력해주세요.',

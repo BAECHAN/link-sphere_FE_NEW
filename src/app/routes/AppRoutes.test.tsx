@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
+import { TEXTS } from '@/shared/config/texts';
 import { createTestQueryClient, render, screen, waitFor } from '@/test/utils';
 import { mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
 import { appRoutes } from '@/app/routes/AppRoutes';
@@ -121,5 +122,23 @@ describe('피드 라우트 — 목록 미리 받기', () => {
     renderFeedRoute('?filter=isPrivate');
 
     await waitFor(() => expect(filters).toEqual(['isPrivate']));
+  });
+});
+
+describe('운영 원칙 라우트', () => {
+  it('로그인하지 않아도 화면이 열린다', async () => {
+    const router = createMemoryRouter(appRoutes, { initialEntries: [ROUTES_PATHS.GUIDELINES] });
+
+    RouterEvents.setSource(router);
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <RouterProvider router={router} future={{ v7_startTransition: true }} />
+      </QueryClientProvider>
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: TEXTS.guidelines.pageTitle, level: 1 })
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(ROUTES_PATHS.GUIDELINES);
   });
 });
