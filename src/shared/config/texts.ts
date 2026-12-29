@@ -30,6 +30,11 @@ const POST_FORM_COMMON = {
 const SITE_NAME = 'Link Sphere';
 const withSiteName = (name: string) => `${name} - ${SITE_NAME}`;
 
+// 숨기거나 신고한 대상. 두 이름 모두 ㄹ 받침으로 끝나 뒤에 붙는 조사가 같다
+const CONTENT_NAME = { POST: '글', COMMENT: '댓글' } as const;
+
+type ContentTarget = keyof typeof CONTENT_NAME;
+
 export const TEXTS = {
   common: { ...COMMON_TEXT },
   pages: {
@@ -376,6 +381,12 @@ export const TEXTS = {
         title: '삭제됐거나 볼 수 없는 포스트예요',
         description: '작성자가 지웠거나 나만 보기로 바꿨을 수 있어요.',
       },
+      // 운영자가 숨긴 글을 남이 열었을 때
+      hidden: {
+        title: '운영자가 숨긴 포스트예요',
+        description: '운영 원칙에 맞지 않아 지금은 볼 수 없어요.',
+        descriptionForRights: '권리를 침해했다는 요청을 받아 지금은 볼 수 없어요.',
+      },
       // 유입 경로별로 실제 목적지가 달라 라벨을 그때그때 고른다 (usePostDetail.ts의 resolveBackLabel 참고).
       // backToList: 피드·검색 유입, 앱 안 이력 없이 연 경우(공유링크 등) — 실제로 /post로 감,
       //   이름 있는 화면(포스트 목록)이라 약속할 수 있다.
@@ -518,6 +529,63 @@ export const TEXTS = {
     loadError: '알림을 불러오는데 실패했어요.',
     pushUnsupported:
       '이 브라우저는 새 댓글을 바로 알려드리지 못해요. 새 소식은 이 화면에서 확인해주세요.',
+    // 운영자가 내 글·댓글이나 내가 신고한 것을 처리했을 때의 알림
+    contentHidden: (target: ContentTarget) =>
+      `운영 원칙에 맞지 않아 ${CONTENT_NAME[target]}을 숨겼어요`,
+    contentHiddenForRights: (target: ContentTarget) =>
+      `권리를 침해했다는 요청을 받아 ${CONTENT_NAME[target]}을 숨겼어요`,
+    contentRestored: (target: ContentTarget) =>
+      `숨겼던 ${CONTENT_NAME[target]}을 다시 보이게 했어요`,
+    contentDeleted: (target: ContentTarget) =>
+      `불법촬영물로 확인돼 ${CONTENT_NAME[target]}을 완전히 지웠어요`,
+    contentDeletedNote: '되돌릴 수 없어요.',
+    appealRejected: (target: ContentTarget) =>
+      `다시 확인했지만 ${CONTENT_NAME[target]}을 그대로 숨겨 두기로 했어요`,
+    appealRejectedNote: (target: ContentTarget) =>
+      `${CONTENT_NAME[target]} 위에서 운영자의 답을 볼 수 있어요.`,
+    reportHidden: (target: ContentTarget) => `신고한 ${CONTENT_NAME[target]}을 확인하고 숨겼어요`,
+    reportDeleted: (target: ContentTarget) => `신고한 ${CONTENT_NAME[target]}을 확인하고 지웠어요`,
+    reportThanks: '알려 줘서 고마워요.',
+    reportNoViolation: (target: ContentTarget) => `신고한 ${CONTENT_NAME[target]}을 확인했어요`,
+    reportNoViolationNote: '살펴보고 그대로 두기로 했어요.',
+    reportAlreadyGone: (target: ContentTarget) =>
+      `신고한 ${CONTENT_NAME[target]}은 이미 지워졌어요`,
+    reportRestored: (target: ContentTarget) =>
+      `신고한 ${CONTENT_NAME[target]}을 다시 확인하고 보이게 했어요`,
+  },
+  // 운영자가 숨긴 내 글·댓글 위의 안내. 쓴 사람에게만 보인다
+  hiddenContent: {
+    label: (target: ContentTarget) => `숨긴 ${CONTENT_NAME[target]}`,
+    title: '운영 원칙에 맞지 않아 숨긴 글이에요',
+    titleForRights: '권리를 침해했다는 요청을 받아 숨긴 글이에요',
+    reasonLabel: {
+      SPAM: '광고·도배',
+      ABUSE: '욕설·괴롭힘·혐오',
+      SEXUAL: '음란물',
+      PRIVACY: '개인정보 노출',
+      FRAUD: '사기·불법 정보',
+      SELF_HARM: '자살·자해',
+      RIGHTS: '권리 침해 요청',
+    },
+    reason: (label: string) => `이유: ${label}`,
+    onlyMe: '나에게만 보여요.',
+    onlyMeNow: '지금은 나에게만 보여요.',
+    viewGuidelines: '운영 원칙 보기',
+  },
+  // 숨긴 글·댓글을 다시 봐 달라고 하기
+  appeal: {
+    available: '잘못됐다고 생각하면 다시 봐 달라고 할 수 있어요.',
+    open: '다시 봐 달라고 하기',
+    sent: '다시 봐 달라고 했어요. 확인하는 대로 알려 드려요.',
+    rejected: '다시 확인했지만 그대로 두기로 했어요.',
+    answer: (answer: string) => `운영자 답: ${answer}`,
+    title: '다시 봐 달라고 할까요?',
+    description: (target: ContentTarget) =>
+      `잘못 숨겼다고 생각하는 이유를 적어 주세요. ${CONTENT_NAME[target]}이 숨겨져 있는 동안 한 번만 보낼 수 있어요. 운영자가 한 명이라 같은 사람이 다시 봐요.`,
+    message: '이유',
+    placeholder: '예: 파는 물건이 아니라 써 보고 좋아서 올렸어요.',
+    submit: '보내기',
+    submitting: '보내는 중...',
   },
   // 화면의 글은 첫 로딩에 싣지 않으려고 whats-new-entries.ts에 따로 둔다
   whatsNew: {
@@ -550,6 +618,8 @@ export const TEXTS = {
     // 않고 짧게 쓴다 - 길면 라벨과 한 줄에 안 들어가 줄바꿈되면서 레이아웃이 밀린다.
     nicknameLength: '2자 이상 20자 이하로 입력해주세요.',
     nicknameCharset: '한글·영문·숫자·_ . -만 사용해주세요.',
+    appealMessageRequired: '이유를 적어 주세요.',
+    appealMessageTooLong: (max: number) => `이유는 ${max}자까지 쓸 수 있어요.`,
     memoTooLong: (max: number) => `메모는 ${max}자까지 쓸 수 있어요.`,
     folderNameRequired: '폴더 이름을 입력해주세요.',
     folderNameTooLong: (max: number) => `폴더 이름은 ${max}자까지 쓸 수 있어요.`,
@@ -585,6 +655,10 @@ export const TEXTS = {
       commentAlreadyDeleted: '이미 삭제된 댓글이라 화면을 갱신했어요.',
       // 폴더 삭제가 404로 끝났을 때 - 다른 탭·기기에서 이미 지운 경우다(docs/BOOKMARK.md §5)
       folderAlreadyDeleted: '이미 삭제된 폴더라 화면을 갱신했어요.',
+      // 숨긴 글·댓글을 다시 봐 달라고 보냈는데 그 사이 운영자가 되돌렸거나 지워졌을 때
+      contentAlreadyRestored: '이미 다시 보이게 됐어요.',
+      hiddenContentAlreadyDeleted: (target: ContentTarget) =>
+        `이미 지워진 ${CONTENT_NAME[target]}이에요.`,
     },
     warning: {
       memberDeleteConfirm: '정말 이 회원을 삭제할까요? 삭제된 데이터는 복구할 수 없어요.',
@@ -792,7 +866,8 @@ export const TEXTS = {
           `요청이 많아 잠시 막혔어요. ${time} 이후에 다시 시도해주세요.`,
         duplicate: '같은 내용을 방금 등록했어요. 목록을 새로 불러왔으니 확인해주세요.',
         postDeleted: '이 글이 삭제돼 댓글을 달 수 없어요.',
-        parentDeleted: '답글을 달 댓글이 삭제됐어요.',
+        postHidden: '이 글이 숨겨져 댓글을 달 수 없어요.',
+        parentDeleted: '답글을 달 댓글이 지워졌거나 숨겨졌어요.',
         commentDeleted: '이 댓글은 삭제돼 수정할 수 없어요.',
         createFailed: '일시적인 문제로 등록하지 못했어요. 잠시 후 다시 시도해주세요.',
         updateFailed: '일시적인 문제로 수정하지 못했어요. 잠시 후 다시 시도해주세요.',

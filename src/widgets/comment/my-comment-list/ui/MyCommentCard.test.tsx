@@ -48,6 +48,17 @@ describe('MyCommentCard', () => {
     expect(screen.getByText(TEXTS.ariaLabels.myCommentImageCount(1))).toBeInTheDocument();
   });
 
+  it('숨긴 댓글이면 맨 위에 이유를 보여준다. 다시 봐 달라는 버튼은 글 화면에 있다', () => {
+    renderWithProviders(
+      <MyCommentCard comment={{ ...buildComment('숨긴 댓글'), hiddenReason: 'ABUSE' }} />
+    );
+
+    expect(screen.getByRole('link')).toHaveTextContent(
+      /^숨긴 댓글 · 나에게만 보여요. 이유: 욕설·괴롭힘·혐오/
+    );
+    expect(screen.queryByText(TEXTS.appeal.open)).not.toBeInTheDocument();
+  });
+
   it('이미지가 없으면 개수 표시를 두지 않는다', () => {
     renderWithProviders(<MyCommentCard comment={buildComment('텍스트만 있는 댓글')} />);
 

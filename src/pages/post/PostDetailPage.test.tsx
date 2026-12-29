@@ -13,13 +13,13 @@ import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
 
 const DELETED_POST_PATH = '/post/deleted-post-id';
 
-function mockPostDetailNotFound() {
+function mockPostDetailNotFound(code = 'POST_NOT_FOUND') {
   server.use(
     http.get(`${API_BASE_URL}${API_ENDPOINTS.post.base}/:id`, () =>
       HttpResponse.json(
         {
           status: 404,
-          code: 'POST_NOT_FOUND',
+          code,
           message: 'not found',
           timestamp: new Date().toISOString(),
         },
@@ -77,6 +77,24 @@ describe('PostDetailPage - 삭제·비공개 포스트(404)', () => {
 
     expect(screen.getByTestId('location')).toHaveTextContent(ROUTES_PATHS.POST.ROOT);
     expect(document.head.querySelector('meta[name="robots"][content="noindex"]')).toBeNull();
+  });
+});
+
+describe('PostDetailPage - 운영자가 숨긴 포스트(404)', () => {
+  it.each([
+    ['POST_HIDDEN', '운영 원칙에 맞지 않아 지금은 볼 수 없어요.'],
+    ['POST_HIDDEN_FOR_RIGHTS', '권리를 침해했다는 요청을 받아 지금은 볼 수 없어요.'],
+  ])('%s이면 숨겼다고 알리고, 검색엔진 색인에서 뺀다', async (code, description) => {
+    mockPostDetailNotFound(code);
+    renderPostDetail();
+
+    expect(
+      await screen.findByRole('heading', { name: '운영자가 숨긴 포스트예요' })
+    ).toBeInTheDocument();
+    expect(screen.getByText(description)).toBeInTheDocument();
+    expect(screen.queryByText(TEXTS.post.detail.notFound.title)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: TEXTS.post.detail.backToList })).toBeInTheDocument();
+    expect(document.head.querySelector('meta[name="robots"][content="noindex"]')).not.toBeNull();
   });
 });
 

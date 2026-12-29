@@ -36,6 +36,10 @@ export const SERVER_ERROR_CODE = {
   // 회원당 북마크 저장 한도(10,000개)에 닿음 - 북마크 저장·폴더 담기·북마크와 함께 글 등록(BE BookmarkLimitExceededException, 409)
   BOOKMARK_LIMIT_EXCEEDED: 'BOOKMARK_LIMIT_EXCEEDED',
   POST_NOT_FOUND: 'POST_NOT_FOUND',
+  // 운영자가 숨긴 글을 글쓴이가 아닌 사람이 열거나 댓글을 달려 함(BE PostHiddenException, 404). 권리 침해 요청으로
+  // 숨겼으면 코드가 다르다
+  POST_HIDDEN: 'POST_HIDDEN',
+  POST_HIDDEN_FOR_RIGHTS: 'POST_HIDDEN_FOR_RIGHTS',
   FORBIDDEN: 'FORBIDDEN',
   // 키가 다른데 같은 회원이 1시간 안에 같은 URL을 또 등록(BE DuplicatePostException, 409)
   DUPLICATE_POST: 'DUPLICATE_POST',
@@ -45,6 +49,9 @@ export const SERVER_ERROR_CODE = {
   COMMENT_DELETED: 'COMMENT_DELETED',
   // 키가 다른데 같은 회원이 1분 안에 같은 대상에 같은 본문을 또 등록(BE DuplicateCommentException, 409)
   DUPLICATE_COMMENT: 'DUPLICATE_COMMENT',
+
+  // 다시 봐 달라고 한 글·댓글이 이미 다시 보이게 됨(BE ContentNotHiddenException, 409)
+  CONTENT_NOT_HIDDEN: 'CONTENT_NOT_HIDDEN',
 
   // Upload - 올린 파일을 내용으로 검사한 결과(BE InvalidImageException)
   INVALID_IMAGE: 'INVALID_IMAGE',

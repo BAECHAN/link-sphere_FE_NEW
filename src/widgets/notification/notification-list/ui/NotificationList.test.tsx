@@ -1,15 +1,32 @@
 import { describe, expect, it, vi } from 'vitest';
 import { NotificationList } from '@/widgets/notification/notification-list/ui/NotificationList';
 import { NotificationListSkeleton } from '@/widgets/notification/notification-list/ui/NotificationListSkeleton';
-import type { InboxNotification } from '@/entities/notification/model/notification.dto';
+import type {
+  CommentNotification,
+  InboxNotification,
+} from '@/entities/notification/model/notification.dto';
 import { http } from '@/mocks/http';
 import { MockEnvelopeUtil } from '@/mocks/mock-envelope.util';
 import { server } from '@/mocks/server';
-import { mockNotification } from '@/mocks/fixtures/notification.fixtures';
+import {
+  mockModerationNotification,
+  mockNotification,
+} from '@/mocks/fixtures/notification.fixtures';
+import { appealKeys } from '@/entities/appeal/api/appeal.keys';
+import { mockPostAppeal } from '@/mocks/fixtures/appeal.fixtures';
+import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
-import { renderWithDataRouter, screen, userEvent, waitFor, within } from '@/test/utils';
+import {
+  createTestQueryClient,
+  fireEvent,
+  renderWithDataRouter,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from '@/test/utils';
 
-const reply: InboxNotification = {
+const reply: CommentNotification = {
   ...mockNotification,
   id: 'n-reply',
   type: 'REPLY',
@@ -131,6 +148,112 @@ describe('NotificationList', () => {
       'href',
       `/post/${mockNotification.postId}#comment-${mockNotification.commentId}`
     );
+  });
+
+  describe('운영자가 처리했다는 알림', () => {
+    const hiddenPost = mockModerationNotification;
+    const reportDone: InboxNotification = {
+      ...hiddenPost,
+      id: 'n-report',
+      type: 'REPORT_HIDDEN',
+      hideReason: null,
+      postId: null,
+      postTitle: null,
+    };
+
+    it('무슨 일이 왜 있었는지와 글 제목을 보여준다. 볼 수 없는 글이면 제목이 없다', async () => {
+      mockNotifications([hiddenPost, reportDone]);
+      renderWithDataRouter(<NotificationList />);
+
+      const hiddenRow = within(await findRow(TEXTS.notification.contentHidden('POST')));
+
+      expect(
+        hiddenRow.getByText('이유: 광고·도배. 잘못됐다고 생각하면 다시 봐 달라고 할 수 있어요.')
+      ).toBeInTheDocument();
+      expect(hiddenRow.getByText(mockNotification.postTitle)).toBeInTheDocument();
+
+      const reportRow = within(await findRow(TEXTS.notification.reportHidden('POST')));
+
+      expect(reportRow.getByText(TEXTS.notification.reportThanks)).toBeInTheDocument();
+      expect(reportRow.queryByText('·')).not.toBeInTheDocument();
+    });
+
+    it('누르면 읽음으로 바꾸고 그 글로 가며, 다시 봐 달라고 한 상태를 새로 받는다', async () => {
+      const requestedIds = recordReadRequests();
+
+      mockNotifications([hiddenPost]);
+      const queryClient = createTestQueryClient({ gcTime: Infinity });
+      const { router } = renderWithDataRouter(<NotificationList />, {
+        wrapperOptions: { queryClient },
+      });
+
+      queryClient.setQueryData(appealKeys.list, [mockPostAppeal]);
+      await userEvent.click(await findRow(TEXTS.notification.contentHidden('POST')));
+
+      await waitFor(() => expect(requestedIds).toEqual([[hiddenPost.id]]));
+      expect(router.state.location).toMatchObject({
+        pathname: `/post/${hiddenPost.postId}`,
+        hash: '',
+      });
+      expect(queryClient.getQueryState(appealKeys.list)?.isInvalidated).toBe(true);
+    });
+
+    it('댓글을 숨겼다는 알림은 그 댓글로 간다', async () => {
+      mockNotifications([{ ...hiddenPost, targetType: 'COMMENT', commentId: 'c-hidden' }]);
+      const { router } = renderWithDataRouter(<NotificationList />);
+
+      await userEvent.click(await findRow(TEXTS.notification.contentHidden('COMMENT')));
+
+      expect(router.state.location.hash).toBe('#comment-c-hidden');
+    });
+
+    it('볼 수 없는 글의 알림은 운영 원칙으로 간다', async () => {
+      const requestedIds = recordReadRequests();
+      const onOpenNotification = vi.fn();
+
+      mockNotifications([reportDone]);
+      const { router } = renderWithDataRouter(
+        <NotificationList onOpenNotification={onOpenNotification} />
+      );
+
+      await userEvent.click(await findRow(TEXTS.notification.reportHidden('POST')));
+
+      expect(router.state.location.pathname).toBe(ROUTES_PATHS.GUIDELINES);
+      expect(onOpenNotification).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(requestedIds).toEqual([[reportDone.id]]));
+    });
+
+    // 새로 열린 화면은 댓글 알림만 읽음으로 바꿔 준다
+    it.each([
+      ['Meta를 누른 클릭', { metaKey: true }, 'click'],
+      ['가운데 버튼', { button: 1 }, 'auxclick'],
+    ] as const)('%s으로 새 탭에 열어도 읽음으로 바꾼다', async (_name, init, eventName) => {
+      const requestedIds = recordReadRequests();
+
+      mockNotifications([reportDone]);
+      const { router } = renderWithDataRouter(<NotificationList />);
+      const row = await findRow(TEXTS.notification.reportHidden('POST'));
+
+      window.addEventListener(eventName, (event) => event.preventDefault(), { once: true });
+      fireEvent(row, new MouseEvent(eventName, { bubbles: true, cancelable: true, ...init }));
+
+      await waitFor(() => expect(requestedIds).toEqual([[reportDone.id]]));
+      expect(router.state.location.pathname).toBe('/');
+    });
+
+    it('오른쪽 버튼은 읽음으로 바꾸지 않는다', async () => {
+      const requestedIds = recordReadRequests();
+
+      mockNotifications([reportDone]);
+      renderWithDataRouter(<NotificationList />);
+      const row = await findRow(TEXTS.notification.reportHidden('POST'));
+
+      fireEvent(row, new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+      // 요청이 나갔다면 이 클릭의 요청보다 먼저 적힌다
+      await userEvent.click(row);
+
+      await waitFor(() => expect(requestedIds).toHaveLength(1));
+    });
   });
 
   it('개수를 정하면 그만큼만 보이고 다음 쪽을 받지 않는다', async () => {

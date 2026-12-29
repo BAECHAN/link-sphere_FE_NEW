@@ -116,6 +116,16 @@ describe('CommentUtil.resolveSubmitError', () => {
     ).toBe(MESSAGES.postDeleted);
   });
 
+  it.each([SERVER_ERROR_CODE.POST_HIDDEN, SERVER_ERROR_CODE.POST_HIDDEN_FOR_RIGHTS])(
+    '글이 숨겨졌으면(%s) 등록·답글 모두 댓글을 달 수 없다고 안내한다',
+    (code) => {
+      const error = apiError({ status: 404, code });
+
+      expect(CommentUtil.resolveSubmitError(error, 'create')).toBe(MESSAGES.postHidden);
+      expect(CommentUtil.resolveSubmitError(error, 'reply')).toBe(MESSAGES.postHidden);
+    }
+  );
+
   it('COMMENT_NOT_FOUND는 답글이면 부모 댓글, 수정이면 그 댓글이 삭제된 것이다', () => {
     const error = apiError({ status: 404, code: SERVER_ERROR_CODE.COMMENT_NOT_FOUND });
 

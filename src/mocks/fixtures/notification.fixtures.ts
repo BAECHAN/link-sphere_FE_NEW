@@ -1,5 +1,6 @@
 import type {
-  InboxNotification,
+  CommentNotification,
+  ModerationNotification,
   NotificationListResponse,
   NotificationSummary,
 } from '@/entities/notification/model/notification.dto';
@@ -7,7 +8,7 @@ import { mockOtherAccount } from '@/mocks/fixtures/account.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 
-export const mockNotification: InboxNotification = {
+export const mockNotification: CommentNotification = {
   id: 'notification-uuid-1',
   type: 'COMMENT',
   author: { id: mockOtherAccount.id, nickname: mockOtherAccount.nickname, image: null },
@@ -15,6 +16,18 @@ export const mockNotification: InboxNotification = {
   postId: mockPost.id,
   postTitle: mockPost.title,
   commentId: mockComment.id,
+  createdAt: '2025-01-01T00:00:00.000Z',
+  isRead: false,
+};
+
+/** 운영자가 내 글을 숨겼다는 알림 */
+export const mockModerationNotification: ModerationNotification = {
+  id: 'notification-uuid-2',
+  type: 'CONTENT_HIDDEN',
+  targetType: 'POST',
+  hideReason: 'SPAM',
+  postId: mockPost.id,
+  postTitle: mockPost.title,
   createdAt: '2025-01-01T00:00:00.000Z',
   isRead: false,
 };

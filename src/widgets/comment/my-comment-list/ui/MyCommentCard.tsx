@@ -5,6 +5,7 @@ import { Card } from '@baechan/ui/atoms/card';
 import { RelativeTime } from '@baechan/ui/elements/RelativeTime';
 import { DateUtil } from '@/shared/utils/date.util';
 import { TextUtil } from '@/shared/utils/text.util';
+import { HiddenBand } from '@/features/appeal/create/ui/HiddenBand';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { TEXTS } from '@/shared/config/texts';
 import { useMyCommentCard } from '@/widgets/comment/my-comment-list/hooks/useMyCommentCard';
@@ -35,7 +36,14 @@ export function MyCommentCard({ comment }: MyCommentCardProps) {
       onMouseEnter={handlePrefetchDetailWithComments}
       onFocus={handlePrefetchDetailWithComments}
     >
-      <Card className="p-3 gap-2 hover:shadow-s3 transition-shadow">
+      <Card className="p-3 gap-2 overflow-hidden hover:shadow-s3 transition-shadow">
+        {comment.hiddenReason && (
+          <HiddenBand
+            targetType="COMMENT"
+            reason={comment.hiddenReason}
+            className="-mx-3 -mt-3 mb-1"
+          />
+        )}
         <p
           className={cn(
             'text-sm leading-relaxed line-clamp-3',

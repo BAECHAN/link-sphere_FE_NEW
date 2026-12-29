@@ -5,6 +5,7 @@ import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
 import { mockAccount } from '@/mocks/fixtures/account.fixtures';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { accountKeys } from '@/entities/account/api/account.keys';
+import { appealKeys } from '@/entities/appeal/api/appeal.keys';
 import type { Account } from '@/entities/account/model/account.schema';
 import type { Post } from '@/entities/post/model/post.dto';
 import { PostCard } from '@/widgets/post/post-card/ui/PostCard';
@@ -154,5 +155,39 @@ describe('PostCard - 나만 보는 메모', () => {
     expect(
       screen.queryByRole('button', { name: TEXTS.ariaLabels.postMenu })
     ).not.toBeInTheDocument();
+  });
+});
+
+// 숨긴 이유는 글쓴이의 응답에만 실린다
+describe('PostCard - 운영자가 숨긴 내 글', () => {
+  function renderCard(post: Partial<Post>, isDetail = false) {
+    return renderWithProviders(
+      <TooltipProvider>
+        <PostCard post={{ ...mockPost, ...post }} isDetail={isDetail} />
+      </TooltipProvider>
+    );
+  }
+
+  it('목록 카드는 한 줄로 이유만 알리고, 다시 봐 달라고 했는지는 묻지 않는다', () => {
+    const { queryClient } = renderCard({ hiddenReason: 'RIGHTS' });
+
+    expect(screen.getByText(/나에게만 보여요/)).toHaveTextContent(
+      '숨긴 글 · 나에게만 보여요. 이유: 권리 침해 요청'
+    );
+    expect(screen.queryByText(TEXTS.hiddenContent.viewGuidelines)).not.toBeInTheDocument();
+    expect(queryClient.getQueryState(appealKeys.list)).toBeUndefined();
+  });
+
+  it('글 화면은 안내 상자를 보여준다', () => {
+    renderCard({ hiddenReason: 'SPAM' }, true);
+
+    expect(screen.getByText(TEXTS.hiddenContent.title)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: TEXTS.hiddenContent.viewGuidelines })).toBeVisible();
+  });
+
+  it('숨기지 않은 글에는 안내가 없다', () => {
+    renderCard({ hiddenReason: null }, true);
+
+    expect(screen.queryByText(TEXTS.hiddenContent.title)).not.toBeInTheDocument();
   });
 });

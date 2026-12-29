@@ -10,7 +10,7 @@
 > 원글의 그 댓글로 이동하는 방식, 복사한 글 링크를 입력칸이 제안하는 조건, "새 댓글 N개 보기" 버튼이 뜨는 조건을 이해하고, 상한·장수·캐시 무효화 범위·실패
 > 문구를 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-28 (`AppRoutes.tsx`·`route-paths.ts` 줄 번호만. 그 전 2026-12-24는 이미지·글자 함수의 파일 경로만. 그 전은 2026-12-23)
+> **마지막 검토**: 2026-12-29 (§5 "운영자가 숨긴 댓글"과 이를 가리키는 실패 안내 표·§8, 밀린 줄 번호만. 그 전 2026-12-28은 `AppRoutes.tsx`·`route-paths.ts` 줄 번호만. 그 전 2026-12-24는 이미지·글자 함수의 파일 경로만. 그 전은 2026-12-23)
 
 게시글 상세(`/post/:id`) 하단의 댓글 섹션과, 내가 쓴 댓글을 모아보는 "내 댓글"
 화면(`/my/comments`)을 다룬다. 게시글 자체(목록·상세·작성)는
@@ -148,8 +148,8 @@ Playwright e2e(`page.route()` 모킹) — §9 참고.
 - 헤딩 옆 개수(`countComments`, 같은 파일 6-8줄)는 답글과 **삭제된 톰스톤까지** 센다 —
   `PostCard`의 `commentCount`와 맞추기 위해서다.
 - 답글은 한 단계만 허용한다. 답글 버튼 조건은
-  `depth < 1 && !isDeleted && !isOptimistic`
-  (`src/widgets/comment/comment-list/ui/CommentItem.tsx:125`, `canReply`) — 답글에는
+  `depth < 1`이고, 지웠거나 숨겼거나 등록 중인 댓글에는 동작 줄(`canShowActionBar`)이 아예 없다
+  (`src/widgets/comment/comment-list/ui/CommentItem.tsx:131`, `canReply`) — 답글에는
   답글 버튼이 없다.
 - 삭제된 댓글(`isDeleted`)은 원래 본문이 아니라 BE가 바꿔 넣은 "삭제된 댓글입니다."가
   흐린 이탤릭으로 보이고, 액션 줄은 사라진다(같은 파일의 `isDeleted`·`canShowActionBar`, BE 치환은 §5 "삭제").
@@ -498,7 +498,7 @@ sequenceDiagram
 | 업로드  | 연결 끊김                                                                     | `fetch` reject → `NetworkError`                                                                                                                                                                                                                      | `uploadSubmit.register.network`                                                                                                                                                                                                                                                                                                              |
 | 본 요청 | 결과 모름(등록·답글만)                                                        | 504, `NetworkError`                                                                                                                                                                                                                                  | `commentSubmit.outcomeUnknown` + 목록 재조회                                                                                                                                                                                                                                                                                                 |
 | 본 요청 | 1분 안에 같은 내용을 또 등록(등록·답글만, BE 필수화 뒤 발생)                  | 키가 다른데 같은 대상·같은 본문이면 BE가 409 `DUPLICATE_COMMENT`                                                                                                                                                                                     | `commentSubmit.duplicate` + 목록 재조회                                                                                                                                                                                                                                                                                                      |
-| 본 요청 | 글 삭제 / 답글 대상 삭제 / 수정 대상                                          | `POST_NOT_FOUND` / 답글의 `COMMENT_NOT_FOUND` / 수정의 `COMMENT_NOT_FOUND`·`COMMENT_DELETED`                                                                                                                                                         | `commentSubmit.postDeleted`·`parentDeleted`·`commentDeleted`                                                                                                                                                                                                                                                                                 |
+| 본 요청 | 글 삭제 / 글 숨김 / 답글 대상 삭제·숨김 / 수정 대상                           | `POST_NOT_FOUND` / `POST_HIDDEN`·`POST_HIDDEN_FOR_RIGHTS` / 답글의 `COMMENT_NOT_FOUND` / 수정의 `COMMENT_NOT_FOUND`·`COMMENT_DELETED`                                                                                                                | `commentSubmit.postDeleted`·`postHidden`·`parentDeleted`·`commentDeleted`                                                                                                                                                                                                                                                                    |
 | 본 요청 | 회원당 1분 5개 / 1시간 60개 초과(등록·답글과 링크를 다시 읽는 수정을 합쳐 셈) | 429 `RATE_LIMIT_EXCEEDED` + `Retry-After`(값과 세는 기준은 BE `docs/TRAFFIC-MANAGEMENT.md` 7-1)                                                                                                                                                      | `commentSubmit.rateLimitedUntil`(풀리는 시각)                                                                                                                                                                                                                                                                                                |
 | 본 요청 | 우리 서버가 바쁨(동시 실행 포화)                                              | `Retry-After`가 없는 429                                                                                                                                                                                                                             | `rateLimited`                                                                                                                                                                                                                                                                                                                                |
 | 본 요청 | 이메일 미인증·WAF 차단·로그인 필요                                            | `EMAIL_NOT_VERIFIED`·`EDGE_BLOCKED`·`NOT_LOGGED_IN`·`INVALID_TOKEN`                                                                                                                                                                                  | 기존 문구 그대로                                                                                                                                                                                                                                                                                                                             |
@@ -635,7 +635,7 @@ sequenceDiagram
 다룬다.
 
 - **카드 댓글 아이콘(`#comments`, 2026-10-14)** — 피드·북마크·상세 카드의 💬은
-  `/post/:id#comments`로 간다(`PostCard.tsx:441`). 대상은 댓글 제목과 데스크톱 작성 폼을 감싼
+  `/post/:id#comments`로 간다(`PostCard.tsx:451`). 대상은 댓글 제목과 데스크톱 작성 폼을 감싼
   컨테이너(`formContainerRef`)라 배경 강조 없이 플로팅 버튼처럼 부드럽게 스크롤한 뒤 입력창에 포커스한다.
   모바일은 인라인 폼이 없어 제목까지만 오고 하단 바는 접힌 채다.
 - **`#comments`는 DOM id가 아니라 신호다** — 같은 id의 요소가 있으면 react-router
@@ -849,6 +849,21 @@ flowchart TD
   말줄임된다. 잘린 이름을 보는 사람은 본인뿐이라 그대로 두었다(사용자 결정, §9 표).
 - 수정을 고르면 메뉴가 닫히며 ⋮가 사라지고, 포커스는 수정 폼 입력칸(`autoFocus`)으로 간다. 삭제를 고르면 메뉴가 닫히고 확인
   창이 뜬다(§5 "삭제").
+
+### 운영자가 숨긴 댓글(2026-12-29)
+
+숨긴 댓글의 자리는 답글이 없어도 남는다. 지운 댓글처럼 댓글 수에도 센다.
+
+| 보는 사람    | 보이는 것                                                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| 쓴 사람      | 이름 아래 노란 띠에 이유와 다시 봐 달라고 한 상태(`HiddenCommentNotice`), 그 아래 본문. ⋮(수정·삭제)는 있고 좋아요·답글 줄은 없다 |
+| 그 밖의 사람 | 가린 눈 아이콘과 "운영자가 숨긴 댓글이에요."만. 이름·시각·⋮·좋아요·답글 줄이 없다. 이미 달린 답글은 그대로 보인다                 |
+
+- 그 밖의 사람에게는 서버가 본문을 그 문장으로 바꾸고 이름·사진·링크 카드를 비워 보낸다. 화면은 `isHidden`인데 `hiddenReason`이 없으면
+  남이 보는 것으로 본다(`CommentItem.tsx`의 `isHiddenByOthers`).
+- "내 댓글"의 카드에는 이유 한 줄만 있고, 카드를 눌러 간 글 화면에서 다시 봐 달라고 한다.
+- 다시 봐 달라고 하는 창과 상태는 글과 같다([`POST.md`](./POST.md) "다시 봐 달라고 하기"가 정본).
+- 화면을 연 뒤 글이 숨겨졌으면 등록할 때 "이 글이 숨겨져 댓글을 달 수 없어요."라고 알린다(위 "실패 안내" 표).
 
 ### 모바일 시트 높이 — 시트 70%, 입력칸 40%(2026-11-04)
 
@@ -1212,7 +1227,7 @@ flowchart LR
 | 해시 이동 강조 페이드           | 200ms / 600ms        | 나타남·사라짐. 같은 effect의 `duration-d4`·`duration-d12` 클래스. 안쪽 정리 타이머도 `DURATION_MS.d12`를 읽는다                              |
 | 빈 제출 강조 시간               | 1300ms               | `src/features/comment/create/ui/CommentForm.tsx`·`src/features/comment/update/ui/CommentEditForm.tsx`의 `highlightEmptyForm` 안 `setTimeout` |
 | 내 댓글 선반입 거리             | 아래 1200px          | `src/widgets/comment/my-comment-list/hooks/useMyCommentList.ts:24`                                                                           |
-| 해시 도착 여백                  | navbar + 24px        | `src/widgets/comment/comment-list/ui/CommentItem.tsx:136`                                                                                    |
+| 해시 도착 여백                  | navbar + 24px        | `src/widgets/comment/comment-list/ui/CommentItem.tsx:141`                                                                                    |
 | 댓글 뼈대 최대 개수             | 10                   | `src/widgets/comment/comment-list/ui/CommentItemSkeleton.tsx:7`                                                                              |
 | 댓글 뼈대 표시 지연             | 500ms                | `LOADING_INDICATOR_DELAY_MS`(`packages/ui/src/lib/config/timing.ts:9`)                                                                       |
 | 모바일 바 ↔ 토스트 간격         | 8px                  | `src/features/comment/create/hooks/useCommentComposer.ts:8`                                                                                  |
@@ -1244,9 +1259,10 @@ flowchart LR
 | 새 댓글 N개 보기                | `src/widgets/comment/comment-list/hooks/useNewCommentNotice.ts`, `src/widgets/comment/comment-list/ui/NewCommentsButton.tsx`(§5 "새 댓글 N개 보기")                                                       |
 | 댓글 한 개(액션·답글 폼·재귀)   | `src/widgets/comment/comment-list/ui/CommentItem.tsx`의 `CommentItemBase`                                                                                                                                 |
 | 내 댓글 메뉴(수정·삭제)         | `CommentItem.tsx`의 `KebabMenu`(§5 "내 댓글 메뉴")                                                                                                                                                        |
-| 링크 카드                       | `CommentItem.tsx:36-94`의 `LinkCard`, `src/features/comment/update/ui/CommentEditForm.tsx`의 `{linkMetadata && …}` 블록(수정 폼). 값은 BE가 고른다(§5)                                                    |
+| 운영자가 숨긴 댓글              | `CommentItem.tsx`의 `isHiddenByOthers`, 띠는 `src/features/appeal/create/ui/HiddenCommentNotice.tsx`(§5 "운영자가 숨긴 댓글")                                                                             |
+| 링크 카드                       | `CommentItem.tsx:37-95`의 `LinkCard`, `src/features/comment/update/ui/CommentEditForm.tsx`의 `{linkMetadata && …}` 블록(수정 폼). 값은 BE가 고른다(§5)                                                    |
 | 크롤링 중 목록 다시 받기        | `src/entities/comment/api/comment.queries.ts`의 `resolveLinkPreviewRefetchInterval`·`useSuspenseCommentsQuery`, `comment.util.ts`의 `hasPendingLinkPreview`·`hasOptimisticComment`(§5 "링크 카드 채우기") |
-| 크롤링 중 썸네일 자리           | `CommentItem.tsx:45-53`(`isAwaitingPreview`), 실패 여부는 `useCommentList.ts`의 `isLastFetchFailed`                                                                                                       |
+| 크롤링 중 썸네일 자리           | `CommentItem.tsx:46-54`(`isAwaitingPreview`), 실패 여부는 `useCommentList.ts`의 `isLastFetchFailed`                                                                                                       |
 | 댓글 한 개를 다시 그리지 않기   | `CommentItem.tsx`의 `memo`                                                                                                                                                                                |
 | 우리 글 링크를 앱 안에서 열기   | `src/shared/utils/url.util.ts`의 `toInAppPostPath`, `src/shared/ui/elements/MarkdownContent.tsx`의 `InAppPostLink`·`inAppPostLinks`(§5)                                                                   |
 | 댓글이 오는 중인 자리(뼈대)     | `src/widgets/comment/comment-list/ui/CommentItemSkeleton.tsx`                                                                                                                                             |
@@ -1281,10 +1297,10 @@ flowchart LR
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 이미지 장수 변경                    | BE `CommentLimits.MAX_IMAGES`를 먼저 바꿔 배포하고, FE codegen 뒤 `comment.contract.ts`의 `MAX_COMMENT_IMAGES`를 맞춘다. 늘리면 7,500B 전송 상한 안에 들어가는지 다시 계산                                                                                                                                             |
 | 본문 길이 상한 변경                 | BE `CommentLimits.MAX_CONTENT_BYTES`를 먼저 바꿔 배포하고, FE codegen 뒤 `comment.const.ts`의 `MAX_COMMENT_CONTENT_BYTES`와 `TEXTS.validation.commentContentTooLong`을 한 커밋에서 맞춘다(§7 "함께 바꿔야 하는 값"). WAF 8,192B를 넘기는 값은 불가(`.claude/CLAUDE.md` WAF 항목)                                       |
-| 답글 깊이 늘리기                    | BE 변경이 먼저다 — BE `CommentService.kt`가 답글에 대한 답글을 "Max Depth 1"로 거절한다(답글 등록의 Depth Check). FE도 `CommentItem.tsx:125`의 `depth < 1`만으로는 안 되고, `useCreateReplyMutation`이 루트의 `replies`만 찾으므로(comment.queries.ts의 `useCreateReplyMutation` `onMutate`·`onSuccess`) 함께 고친다   |
+| 답글 깊이 늘리기                    | BE 변경이 먼저다 — BE `CommentService.kt`가 답글에 대한 답글을 "Max Depth 1"로 거절한다(답글 등록의 Depth Check). FE도 `CommentItem.tsx:131`의 `depth < 1`만으로는 안 되고, `useCreateReplyMutation`이 루트의 `replies`만 찾으므로(comment.queries.ts의 `useCreateReplyMutation` `onMutate`·`onSuccess`) 함께 고친다   |
 | 루트 정렬을 오래된순으로            | `useCommentList.ts`의 `sorted` 비교 순서를 뒤집는다. 낙관적 삽입 위치(맨 앞)도 함께 맞춘다                                                                                                                                                                                                                             |
 | 무효화 범위 조정                    | `comment.keys.ts`의 `handleComment*Success`만 고친다(feature 훅에서 직접 무효화 금지)                                                                                                                                                                                                                                  |
-| 해시 이동 정렬·강조 시간            | `CommentList.tsx`의 `scrollToHashedComment`(`block`·강조 `setTimeout` 시간·페이드 `duration-*`), 도착 여백은 `CommentItem.tsx:136`                                                                                                                                                                                     |
+| 해시 이동 정렬·강조 시간            | `CommentList.tsx`의 `scrollToHashedComment`(`block`·강조 `setTimeout` 시간·페이드 `duration-*`), 도착 여백은 `CommentItem.tsx:141`                                                                                                                                                                                     |
 | 실패 문구 바꾸기                    | `texts.ts`의 `messages.error.commentSubmit`(본 요청)·`uploadSubmit`(업로드 단계, 등록·저장 두 벌). 새 원인을 나누려면 `CommentUtil.resolveSubmitError`에 분기를 더한다                                                                                                                                                 |
 | 글자 수 문구·자리 바꾸기            | 숫자 뒤 문구는 `TEXTS.comment.form.contentCountSuffix`, 넘침 문구는 `TEXTS.validation.commentContentTooLong`, 자리와 보이는 조건(`isOverLimit`)은 `CommentForm.tsx`·`CommentEditForm.tsx`의 `<FieldMessage>`와 `<CharacterCount>`를 감싼 줄(두 폼을 함께 고친다). 세는 방법은 `CommentUtil.countHangulEquivalentChars` |
 | 모바일 시트 높이 바꾸기             | `CommentComposer.tsx`의 `SHEET_MAX_HEIGHT`(시트)·`SHEET_TEXTAREA_MAX_HEIGHT`(입력칸). 입력칸 상한을 올리면 2,001자에서 글자 수·등록 버튼이 시트 밖으로 밀리는지 `e2e/comment-sheet-height.mobile.spec.ts`로 확인한다(§5 "시트 높이")                                                                                   |

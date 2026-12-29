@@ -35,7 +35,7 @@ TEXTS
 ├── post.form.sharedText.* (movedToTitle, urlOnly) — 공유 문구에서 URL을 나눈 뒤의 안내
 ├── post.memo.* (title, description, placeholder, save, add, edit, write) — 나만 보는 메모 창과 그 창을 여는 버튼
 ├── post.card.* (withdrawnAuthor, visitWebsite, aiSummary, edit, saving, ...)
-├── post.detail.* (notFound, backToList, documentTitle(title) — 브라우저 탭 제목, ...) — 중립 "뒤로가기"는 공용 buttons.back
+├── post.detail.* (notFound, hidden.*, backToList, documentTitle(title) — 브라우저 탭 제목, ...) — 중립 "뒤로가기"는 공용 buttons.back
 ├── post.search.corrected(query) / appliedCount(count) / likedFilterLimited(limit) / applying
 ├── comment.list.* (loadError, heading, empty, showNew(count))
 ├── comment.form.* (replyPlaceholder, commentPlaceholder, preview, cancel, save, ...)
@@ -43,11 +43,13 @@ TEXTS
 ├── comment.myList.* (pageTitle, empty, loadError, imageOnly(count))
 ├── bookmark.* (folder.myFolders/create/all/uncategorized, empty.all/uncategorized/folder, ...)
 ├── errors.* (notFound/forbidden/unexpected — title+description, serverError — screenName+description)
-├── notification.* (defaultTitle, viewAction, pageTitle, commentTitle(nickname), replyTitle(nickname), unread, viewAll, empty, loadError, pushUnsupported)
+├── notification.* (defaultTitle, viewAction, pageTitle, commentTitle(nickname), replyTitle(nickname), unread, viewAll, empty, loadError, pushUnsupported, contentHidden·contentHiddenForRights·contentRestored·contentDeleted·appealRejected·report* — 운영자가 보낸 알림)
+├── hiddenContent.* (label(target), title, reasonLabel.*, onlyMe, viewGuidelines, ...) — 숨긴 내 글·댓글의 이유
+├── appeal.* (available, open, sent, rejected, answer(answer), title, description(target), submit, ...) — "다시 봐 달라고 하기"
 ├── whatsNew.* (pageTitle, fixesTitle, unseen) — 화면의 글은 `whats-new-entries.ts`
 ├── guidelines.* (pageTitle, effectiveDate(date)) — 화면의 글은 `guidelines.ts`
 ├── validation.urlFormat / urlRequired / titleRequired / passwordRegex / emailRegex / ...
-├── messages.info.noData / noPosts / signedOutForOtherAccount / switchedToOtherAccount / sessionExpired / postAlreadyDeleted / commentAlreadyDeleted / folderAlreadyDeleted
+├── messages.info.noData / noPosts / signedOutForOtherAccount / switchedToOtherAccount / sessionExpired / postAlreadyDeleted / commentAlreadyDeleted / folderAlreadyDeleted / contentAlreadyRestored / hiddenContentAlreadyDeleted(target)
 ├── messages.warning.postDeleteConfirm / commentDeleteConfirm / memberDeleteConfirm
 ├── messages.success.postCreated / postUpdated / accountUpdated / linkCopied / accountDeleted / bookmarkSavedTo / ...
 ├── messages.error.defaultError / loginFailed / postDeleteFailed / linkCopyFailed / ...
@@ -56,7 +58,7 @@ TEXTS
 ├── messages.error.leftPageFailure.* (signUpTitle, outcomeUnknownTitle, ...) — 폼을 떠난 뒤의 실패 토스트
 ├── messages.error.postSubmit.* (urlUnresolvable, rateLimitedUntil(time), createFailed, updateFailed, ...) — 등록·수정 실패 원인 안내
 ├── messages.error.uploadSubmit.* (image, imageAt(position), imageUnsupportedType(image), imageTooManyFrames(image), retryAfterTime(time), retrySoon, register.*, save.* — imageTooLarge(image), imageLimitPerMinute(when), imageLimitPerHour(when), imageServerBusy, imageCheckDelayed, storageUnavailable, network) — 이미지 업로드 단계 실패. 끝맺음을 폼 버튼(등록·저장)에 맞춰 두 벌
-├── messages.error.commentSubmit.* (outcomeUnknown, rateLimitedUntil(time), duplicate, postDeleted, parentDeleted, commentDeleted, createFailed, updateFailed) — 댓글 등록·수정 실패 원인 안내
+├── messages.error.commentSubmit.* (outcomeUnknown, rateLimitedUntil(time), duplicate, postDeleted, postHidden, parentDeleted, commentDeleted, createFailed, updateFailed) — 댓글 등록·수정 실패 원인 안내
 ├── unsavedChanges.* (title, message, confirm, cancel, signup.*, pending.*, logout.*)
 ├── shortcuts.sidebarToggle / sidebarToggleMac / commentSubmit / commentSubmitMac / arrowUpDown / arrowLeftRight / enter / escape
 └── ariaLabels.* (레이아웃, 헤더, 사이드바, 입력 필드 등)

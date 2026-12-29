@@ -8,7 +8,8 @@ import { UrlUtil } from '@/shared/utils/url.util';
 import { LikeCommentButton } from '@/features/comment/like/ui/LikeCommentButton';
 import { CommentForm } from '@/features/comment/create/ui/CommentForm';
 import { CommentEditForm } from '@/features/comment/update/ui/CommentEditForm';
-import { MessageSquare, Pencil, Trash } from 'lucide-react';
+import { HiddenCommentNotice } from '@/features/appeal/create/ui/HiddenCommentNotice';
+import { EyeOff, MessageSquare, Pencil, Trash } from 'lucide-react';
 import { useAccountQuery } from '@/entities/account/api/account.queries';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { TEXTS } from '@/shared/config/texts';
@@ -122,8 +123,12 @@ function CommentItemBase({
   // 서버 응답을 기다리는 동안 목록에 낙관적으로 꽂아 넣은 임시 댓글 - 아직 실제 id가 없어
   // 좋아요/수정/삭제/답글 같은 서버 액션을 걸면 404가 난다.
   const isOptimistic = comment.id.startsWith('temp-');
-  const canReply = depth < 1 && !isDeleted && !isOptimistic;
-  const canShowActionBar = !isDeleted && !isOptimistic && !isEditing;
+  // 숨긴 이유는 쓴 사람의 응답에만 실린다. 남에게는 이름·사진·본문이 빈 채로 와서 자리만 남긴다
+  const isHiddenByOthers = comment.isHidden && !comment.hiddenReason;
+  const canShowMenu = isOwner && !isDeleted && !isOptimistic && !isEditing;
+  // 숨긴 댓글에는 쓴 사람도 좋아요와 답글을 달 수 없다
+  const canShowActionBar = !isDeleted && !comment.isHidden && !isOptimistic && !isEditing;
+  const canReply = depth < 1;
 
   return (
     <div
@@ -138,50 +143,72 @@ function CommentItemBase({
         isOptimistic && 'opacity-60'
       )}
     >
-      <UserAvatar
-        image={comment.author.image}
-        nickname={comment.author.nickname}
-        className={cn('shrink-0', depth > 0 && 'h-6 w-6 md:h-8 md:w-8')}
-        zoomable
-      />
+      {isHiddenByOthers ? (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'flex size-8 shrink-0 items-center justify-center rounded-full bg-bg-neutral-muted text-fg-neutral-muted',
+            depth > 0 && 'size-6 md:size-8'
+          )}
+        >
+          <EyeOff className="size-4" />
+        </span>
+      ) : (
+        <UserAvatar
+          image={comment.author.image}
+          nickname={comment.author.nickname}
+          className={cn('shrink-0', depth > 0 && 'h-6 w-6 md:h-8 md:w-8')}
+          zoomable
+        />
+      )}
 
       <div className="flex-1 min-w-0 space-y-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="font-semibold truncate">{comment.author.nickname}</span>
-          {isPostAuthor && (
-            <Badge
-              variant="default"
-              className="px-1.5 py-0 text-micro h-4 bg-category text-category-foreground shrink-0"
-            >
-              {TEXTS.comment.item.authorBadge}
-            </Badge>
-          )}
-          <RelativeTime
-            date={comment.createdAt}
-            format={(date, now) => DateUtil.formatRelativeShort(date, now)}
-            className="text-xs text-fg-neutral-muted shrink-0"
-          />
-          {isOwner && canShowActionBar && (
-            // 수정·삭제를 동작 줄에 두면 좁은 폰(381px 미만)에서 줄이 화면 밖으로 밀린다(docs/COMMENT.md §5 "내 댓글 메뉴").
-            // 음수 마진으로 터치 영역(44px)은 두고 이름 줄 높이(20px)는 밀어 올리지 않는다 - PostCard.tsx의 ⋮와 같다
-            <KebabMenu
-              aria-label={TEXTS.ariaLabels.commentMenu}
-              className="ml-auto -my-3 size-11 md:pointer-fine:-my-1.5 md:pointer-fine:size-8"
-            >
-              <DropdownMenuItem onClick={() => setIsEditing(true)}>
-                <Pencil className="mr-2 h-4 w-4" />
-                {TEXTS.comment.item.edit}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => onDelete(comment.id)}
-                className="text-fg-critical focus:text-fg-critical-contrast"
+        {!isHiddenByOthers && (
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-semibold truncate">{comment.author.nickname}</span>
+            {isPostAuthor && (
+              <Badge
+                variant="default"
+                className="px-1.5 py-0 text-micro h-4 bg-category text-category-foreground shrink-0"
               >
-                <Trash className="mr-2 h-4 w-4" />
-                {TEXTS.buttons.delete}
-              </DropdownMenuItem>
-            </KebabMenu>
-          )}
-        </div>
+                {TEXTS.comment.item.authorBadge}
+              </Badge>
+            )}
+            <RelativeTime
+              date={comment.createdAt}
+              format={(date, now) => DateUtil.formatRelativeShort(date, now)}
+              className="text-xs text-fg-neutral-muted shrink-0"
+            />
+            {canShowMenu && (
+              // 수정·삭제를 동작 줄에 두면 좁은 폰(381px 미만)에서 줄이 화면 밖으로 밀린다(docs/COMMENT.md §5 "내 댓글 메뉴").
+              // 음수 마진으로 터치 영역(44px)은 두고 이름 줄 높이(20px)는 밀어 올리지 않는다 - PostCard.tsx의 ⋮와 같다
+              <KebabMenu
+                aria-label={TEXTS.ariaLabels.commentMenu}
+                className="ml-auto -my-3 size-11 md:pointer-fine:-my-1.5 md:pointer-fine:size-8"
+              >
+                <DropdownMenuItem onClick={() => setIsEditing(true)}>
+                  <Pencil className="mr-2 h-4 w-4" />
+                  {TEXTS.comment.item.edit}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => onDelete(comment.id)}
+                  className="text-fg-critical focus:text-fg-critical-contrast"
+                >
+                  <Trash className="mr-2 h-4 w-4" />
+                  {TEXTS.buttons.delete}
+                </DropdownMenuItem>
+              </KebabMenu>
+            )}
+          </div>
+        )}
+
+        {comment.hiddenReason && (
+          <HiddenCommentNotice
+            commentId={comment.id}
+            postId={postId}
+            reason={comment.hiddenReason}
+          />
+        )}
 
         {isEditing ? (
           <CommentEditForm
@@ -196,7 +223,12 @@ function CommentItemBase({
               content={comment.content}
               isMobile={isMobile}
               inAppPostLinks
-              className={cn('text-fg-neutral', isDeleted && 'text-fg-neutral-muted italic')}
+              className={cn(
+                'text-fg-neutral',
+                isDeleted && 'text-fg-neutral-muted italic',
+                // 이름 줄이 없어 가린 눈 원의 가운데에 글을 맞춘다
+                isHiddenByOthers && 'pt-1.5 text-fg-neutral-muted'
+              )}
             />
             {!isDeleted && comment.linkMetadata && (
               <LinkCard linkMetadata={comment.linkMetadata} isListFetchFailed={isListFetchFailed} />

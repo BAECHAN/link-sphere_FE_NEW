@@ -39,6 +39,13 @@ const GlobalPostMemoDialog = lazy(() =>
   }))
 );
 
+// 숨긴 글·댓글을 다시 봐 달라고 하는 창 - 같은 이유로 하나만 두고 진입 청크에서 뺀다
+const GlobalAppealDialog = lazy(() =>
+  import('@/features/appeal/create/ui/GlobalAppealDialog').then((module) => ({
+    default: module.GlobalAppealDialog,
+  }))
+);
+
 /**
  * Root Layout
  * Provides ScrollRestoration for the entire router
@@ -73,6 +80,9 @@ export function RootLayout() {
       </Suspense>
       <Suspense fallback={null}>
         <GlobalPostMemoDialog />
+      </Suspense>
+      <Suspense fallback={null}>
+        <GlobalAppealDialog />
       </Suspense>
       <GlobalImageViewer />
       <RouteAlertDialogs />

@@ -9,6 +9,7 @@ import { mockCategoryOptions } from './mocks/common.mock';
 import { mockPostDetail, mockPosts, mockRecordPostView } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { mockBookmarkFolderPosts, mockBookmarkFolders } from './mocks/bookmark-folder.mock';
+import { mockAppeals, mockHiddenPost } from './mocks/appeal.mock';
 import { ENDPOINTS } from './mocks/endpoints';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
@@ -177,6 +178,23 @@ const SUBMIT_CASES: Record<SubmitSite, DoublePressCase> = {
       await page.getByRole('menuitem', { name: TEXTS.post.card.privateLabel }).click();
 
       return confirmButton(page, TEXTS.post.card.visibilityConfirmButtonToPrivate);
+    },
+  },
+  'useAppealForm › useCreateAppealMutation': {
+    name: '숨긴 글을 다시 봐 달라고 하기',
+    isTargetRequest: matches('POST', ENDPOINTS.appeal),
+    respond: okWith(null),
+    prepare: async (page) => {
+      await mockHiddenPost(page);
+      await page.goto(`/post/${mockPost.id}`);
+      await page.getByRole('button', { name: TEXTS.appeal.open }).click();
+
+      const dialog = page.getByRole('dialog', { name: TEXTS.appeal.title });
+
+      await waitForClickable(page, dialog);
+      await dialog.getByRole('textbox').fill(NEW_NAME);
+
+      return dialog.getByRole('button', { name: TEXTS.appeal.submit });
     },
   },
   'usePostMemoForm › useUpdatePostMemoMutation': {
@@ -470,6 +488,7 @@ const waitForPaint = (page: Page) =>
   );
 
 async function mockScreens(page: Page) {
+  await mockAppeals(page);
   await mockCategoryOptions(page);
   await mockPosts(page);
   await mockPostDetail(page);

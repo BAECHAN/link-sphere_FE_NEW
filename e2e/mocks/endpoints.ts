@@ -30,6 +30,7 @@ export const ENDPOINTS = {
     seen: '/notifications/seen',
     read: '/notifications/read',
   },
+  appeal: '/appeal',
   bookmark: {
     folders: '/bookmark/folders',
     folderPosts: (folderKey: string) => `/bookmark/folders/${folderKey}/posts`,

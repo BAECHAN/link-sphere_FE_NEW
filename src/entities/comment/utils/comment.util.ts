@@ -129,6 +129,14 @@ export class CommentUtil {
       return TEXTS.messages.error.commentSubmit.postDeleted;
     }
 
+    if (
+      !isUpdate &&
+      (error.code === SERVER_ERROR_CODE.POST_HIDDEN ||
+        error.code === SERVER_ERROR_CODE.POST_HIDDEN_FOR_RIGHTS)
+    ) {
+      return TEXTS.messages.error.commentSubmit.postHidden;
+    }
+
     if (mode === 'reply' && error.code === SERVER_ERROR_CODE.COMMENT_NOT_FOUND) {
       return TEXTS.messages.error.commentSubmit.parentDeleted;
     }

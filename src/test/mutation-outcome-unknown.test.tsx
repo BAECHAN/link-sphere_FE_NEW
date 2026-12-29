@@ -19,6 +19,8 @@ import { rememberMutationAuthEpoch } from '@/shared/lib/react-query/config/mutat
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { ApiError, NetworkError, SessionChangedError } from '@/shared/types/common.type';
 import { AuthEpochUtil } from '@/shared/utils/auth-epoch.util';
+import { appealKeys } from '@/entities/appeal/api/appeal.keys';
+import { useCreateAppealMutation } from '@/entities/appeal/api/appeal.queries';
 import { accountKeys } from '@/entities/account/api/account.keys';
 import {
   useDeleteAccountMutation,
@@ -246,6 +248,17 @@ const RESEND_CASES: MutationCase[] = [
     path: `${API_ENDPOINTS.post.base}/${POST_ID}/memo`,
     run: mutationRunner(() => useUpdatePostMemoMutation(POST_ID), '메모'),
     reloads: [postKeys.detail(POST_ID), postKeys.list(), bookmarkFolderKeys.posts(FOLDER_ID)],
+  },
+  // 숨겨져 있는 동안 한 번만 저장되고, 이미 보냈으면 서버가 그대로 성공으로 답한다
+  {
+    name: '숨긴 글을 다시 봐 달라고 하기',
+    method: 'post',
+    path: '/appeal',
+    run: mutationRunner(() => useCreateAppealMutation(), {
+      target: { targetType: 'POST' as const, targetId: POST_ID, postId: POST_ID },
+      message: '이유',
+    }),
+    reloads: [appealKeys.list],
   },
   // 알림 두 요청은 화면이 스스로 보내는 것이라 실패를 알리지 않고, 끝나면 늘 서버 기준으로 다시 센다
   {

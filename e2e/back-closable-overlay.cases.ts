@@ -7,6 +7,7 @@ import { mockCategoryOptions } from './mocks/common.mock';
 import { mockPostDetail, mockPosts, mockRecordPostView } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
+import { mockAppeals, mockHiddenPost } from './mocks/appeal.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import type { BackClosableOverlayKey } from '@/shared/config/back-closable-overlay';
@@ -84,6 +85,23 @@ const BACK_CLOSABLE_OVERLAY_CASES = {
       await page.getByRole('menuitem', { name: TEXTS.post.memo.add }).click();
     },
     overlay: (page) => page.getByRole('dialog', { name: TEXTS.post.memo.title }),
+    closeOnScreen: async (page) => {
+      await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+      await page.getByRole('dialog').getByRole('button', { name: TEXTS.buttons.cancel }).click();
+    },
+  },
+  appealDialogOpen: {
+    name: '숨긴 내 글의 다시 봐 달라고 하기 창',
+    goToScreen: async (page) => {
+      await mockHiddenPost(page);
+      await mockAppeals(page);
+      await mockComments(page, []);
+      await mockRecordPostView(page);
+      await page.goto(`/post/${mockPost.id}`);
+      await expect(page.getByRole('button', { name: TEXTS.appeal.open })).toBeVisible();
+    },
+    open: (page) => page.getByRole('button', { name: TEXTS.appeal.open }).click(),
+    overlay: (page) => page.getByRole('dialog', { name: TEXTS.appeal.title }),
     closeOnScreen: async (page) => {
       await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
       await page.getByRole('dialog').getByRole('button', { name: TEXTS.buttons.cancel }).click();

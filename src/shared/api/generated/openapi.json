@@ -183,6 +183,25 @@
         "required": ["data", "message", "status", "timestamp"],
         "type": "object"
       },
+      "ApiResponseAppealPageResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AppealPageResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["data", "message", "status", "timestamp"],
+        "type": "object"
+      },
       "ApiResponseBatchResultResponse": {
         "properties": {
           "data": {
@@ -449,6 +468,28 @@
         "required": ["data", "message", "status", "timestamp"],
         "type": "object"
       },
+      "ApiResponseListAppealStatusResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/AppealStatusResponse"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["data", "message", "status", "timestamp"],
+        "type": "object"
+      },
       "ApiResponseListCategoryResponse": {
         "properties": {
           "data": {
@@ -554,6 +595,25 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/NotificationSummaryResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["data", "message", "status", "timestamp"],
+        "type": "object"
+      },
+      "ApiResponsePendingReportResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PendingReportResponse"
           },
           "message": {
             "type": "string"
@@ -721,6 +781,44 @@
         "required": ["data", "message", "status", "timestamp"],
         "type": "object"
       },
+      "ApiResponseReportCountResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReportCountResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["data", "message", "status", "timestamp"],
+        "type": "object"
+      },
+      "ApiResponseReportPageResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReportPageResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["data", "message", "status", "timestamp"],
+        "type": "object"
+      },
       "ApiResponseTokenResponse": {
         "properties": {
           "data": {
@@ -754,6 +852,107 @@
           }
         },
         "required": ["message", "status", "timestamp"],
+        "type": "object"
+      },
+      "AppealCardResponse": {
+        "properties": {
+          "appealedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "hiddenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "hideId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "note": {
+            "type": ["string", "null"]
+          },
+          "reason": {
+            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS"],
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/ModerationTargetResponse"
+          }
+        },
+        "required": ["appealedAt", "hiddenAt", "hideId", "message", "reason", "target"],
+        "type": "object"
+      },
+      "AppealPageResponse": {
+        "properties": {
+          "content": {
+            "items": {
+              "$ref": "#/components/schemas/AppealCardResponse"
+            },
+            "type": "array"
+          },
+          "totalCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": ["content", "totalCount"],
+        "type": "object"
+      },
+      "AppealRejectRequest": {
+        "properties": {
+          "answer": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": ["string", "null"]
+          }
+        },
+        "type": "object"
+      },
+      "AppealRequest": {
+        "properties": {
+          "message": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "targetId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "targetType": {
+            "enum": ["POST", "COMMENT"],
+            "type": "string"
+          }
+        },
+        "required": ["message", "targetId", "targetType"],
+        "type": "object"
+      },
+      "AppealStatusResponse": {
+        "properties": {
+          "answer": {
+            "type": ["string", "null"]
+          },
+          "appealedAt": {
+            "format": "date-time",
+            "type": ["string", "null"]
+          },
+          "reason": {
+            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS"],
+            "type": "string"
+          },
+          "targetId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "targetType": {
+            "enum": ["POST", "COMMENT"],
+            "type": "string"
+          }
+        },
+        "required": ["reason", "targetId", "targetType"],
         "type": "object"
       },
       "BatchDeleteBookmarksRequest": {
@@ -1330,6 +1529,128 @@
         "required": ["throughId"],
         "type": "object"
       },
+      "ModerationContentResponse": {
+        "properties": {
+          "imageUrls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "text": {
+            "type": ["string", "null"]
+          },
+          "title": {
+            "type": ["string", "null"]
+          },
+          "url": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["imageUrls"],
+        "type": "object"
+      },
+      "ModerationHideResponse": {
+        "properties": {
+          "note": {
+            "type": ["string", "null"]
+          },
+          "reason": {
+            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS"],
+            "type": "string"
+          }
+        },
+        "required": ["reason"],
+        "type": "object"
+      },
+      "ModerationPostResponse": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": ["string", "null"]
+          },
+          "isHidden": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": ["isHidden", "title"],
+        "type": "object"
+      },
+      "ModerationTargetResponse": {
+        "properties": {
+          "authorHiddenCommentCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "authorHiddenPostCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "authorNickname": {
+            "type": ["string", "null"]
+          },
+          "content": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ModerationContentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": ["string", "null"]
+          },
+          "exists": {
+            "type": "boolean"
+          },
+          "hide": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ModerationHideResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isPrivate": {
+            "type": "boolean"
+          },
+          "post": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ModerationPostResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "enum": ["POST", "COMMENT"],
+            "type": "string"
+          }
+        },
+        "required": [
+          "authorHiddenCommentCount",
+          "authorHiddenPostCount",
+          "exists",
+          "id",
+          "isPrivate",
+          "type"
+        ],
+        "type": "object"
+      },
       "MyCommentPageResponse": {
         "properties": {
           "content": {
@@ -1416,18 +1737,29 @@
       "NotificationResponse": {
         "properties": {
           "author": {
-            "$ref": "#/components/schemas/NotificationAuthor"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotificationAuthor"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "commentId": {
             "format": "uuid",
-            "type": "string"
+            "type": ["string", "null"]
           },
           "content": {
-            "type": "string"
+            "type": ["string", "null"]
           },
           "createdAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "hideReason": {
+            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS"],
+            "type": ["string", "null"]
           },
           "id": {
             "format": "uuid",
@@ -1438,27 +1770,33 @@
           },
           "postId": {
             "format": "uuid",
-            "type": "string"
+            "type": ["string", "null"]
           },
           "postTitle": {
-            "type": "string"
+            "type": ["string", "null"]
+          },
+          "targetType": {
+            "enum": ["POST", "COMMENT"],
+            "type": ["string", "null"]
           },
           "type": {
-            "enum": ["COMMENT", "REPLY"],
+            "enum": [
+              "COMMENT",
+              "REPLY",
+              "CONTENT_HIDDEN",
+              "CONTENT_RESTORED",
+              "CONTENT_DELETED",
+              "APPEAL_REJECTED",
+              "REPORT_HIDDEN",
+              "REPORT_DELETED",
+              "REPORT_NO_VIOLATION",
+              "REPORT_ALREADY_GONE",
+              "REPORT_RESTORED"
+            ],
             "type": "string"
           }
         },
-        "required": [
-          "author",
-          "commentId",
-          "content",
-          "createdAt",
-          "id",
-          "isRead",
-          "postId",
-          "postTitle",
-          "type"
-        ],
+        "required": ["createdAt", "id", "isRead", "type"],
         "type": "object"
       },
       "NotificationSummaryResponse": {
@@ -1633,6 +1971,26 @@
           }
         },
         "required": ["email"],
+        "type": "object"
+      },
+      "PendingReportResponse": {
+        "properties": {
+          "commentIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "postIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": ["commentIds", "postIds"],
         "type": "object"
       },
       "PostAIAnalysisLogResponse": {
@@ -2155,6 +2513,162 @@
         "required": ["token"],
         "type": "object"
       },
+      "ReportCardResponse": {
+        "properties": {
+          "badge": {
+            "enum": [
+              "HIDDEN",
+              "RESTORED",
+              "GONE_AFTER_HIDDEN",
+              "DELETED",
+              "NO_VIOLATION",
+              "ALREADY_GONE"
+            ],
+            "type": ["string", "null"]
+          },
+          "reportedContent": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ModerationContentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/ReportResponse"
+            },
+            "type": "array"
+          },
+          "resolvedAt": {
+            "format": "date-time",
+            "type": ["string", "null"]
+          },
+          "target": {
+            "$ref": "#/components/schemas/ModerationTargetResponse"
+          }
+        },
+        "required": ["reports", "target"],
+        "type": "object"
+      },
+      "ReportCountResponse": {
+        "properties": {
+          "appealCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "openCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "resolvedCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": ["appealCount", "openCount", "resolvedCount"],
+        "type": "object"
+      },
+      "ReportDismissRequest": {
+        "properties": {
+          "reportIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": ["reportIds"],
+        "type": "object"
+      },
+      "ReportPageResponse": {
+        "properties": {
+          "content": {
+            "items": {
+              "$ref": "#/components/schemas/ReportCardResponse"
+            },
+            "type": "array"
+          },
+          "totalCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": ["content", "totalCount"],
+        "type": "object"
+      },
+      "ReportRequest": {
+        "properties": {
+          "detail": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": ["string", "null"]
+          },
+          "reason": {
+            "enum": [
+              "SPAM",
+              "ABUSE",
+              "SEXUAL",
+              "NONCONSENSUAL_IMAGE",
+              "PRIVACY",
+              "FRAUD",
+              "SELF_HARM",
+              "RIGHTS",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "targetId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "targetType": {
+            "enum": ["POST", "COMMENT"],
+            "type": "string"
+          }
+        },
+        "required": ["reason", "targetId", "targetType"],
+        "type": "object"
+      },
+      "ReportResponse": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "detail": {
+            "type": ["string", "null"]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "SPAM",
+              "ABUSE",
+              "SEXUAL",
+              "NONCONSENSUAL_IMAGE",
+              "PRIVACY",
+              "FRAUD",
+              "SELF_HARM",
+              "RIGHTS",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "reporterNickname": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["createdAt", "id", "reason"],
+        "type": "object"
+      },
       "SignupRequest": {
         "properties": {
           "email": {
@@ -2265,9 +2779,123 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/appeal": {
+      "get": {
+        "description": "답을 기다리는 요청을 오래된 것부터 page(1부터)·size(최대 50)로 읽는다. 대상이 지워졌으면 target 의 exists 가 false 이고 createdAt 이 null 이다. 다른 회원의 비공개 글과 거기 단 댓글은 target 의 authorNickname·content·post 가 null 이다. 부를 때마다 접속 기록에 남는다. 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님) · 400 INVALID_PATH_VARIABLE(잘못된 형식)",
+        "operationId": "getPendingAppeals",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAppealPageResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "다시 봐 달라는 요청 목록 조회",
+        "tags": ["관리자 - 이의"]
+      }
+    },
+    "/admin/appeal/{hideId}/rejection": {
+      "post": {
+        "description": "answer 는 쓴 회원에게 보이고, 대상이 남아 있으면 꼭 적는다. 대상이 지워졌으면 알리지 않고 닫기만 한다. 다시 보이게 하려면 숨기기를 되돌린다. 실패: 403 ACCESS_DENIED · 409 APPEAL_NOT_PENDING(이미 답했거나 되돌렸거나 없는 요청) · 400 INVALID_INPUT(answer 가 없거나 500자를 넘음)",
+        "operationId": "reject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "hideId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealRejectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "그대로 숨겨 두기로 답하기",
+        "tags": ["관리자 - 이의"]
+      }
+    },
+    "/admin/comment/{commentId}": {
+      "delete": {
+        "description": "글 완전히 지우기와 같다. 답글이 있으면 자리는 남고, 댓글에 든 사진 파일은 다른 곳이 써도 지운다. 실패: 403 ACCESS_DENIED · 404 COMMENT_NOT_FOUND(지워져 자리만 남은 댓글 포함)",
+        "operationId": "deleteComment_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "commentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "댓글 완전히 지우기",
+        "tags": ["관리자 - 숨기기"]
+      }
+    },
     "/admin/comment/{commentId}/hide": {
       "delete": {
-        "description": "다시 모두에게 보이게 한다. 숨기지 않은 댓글이어도 200 이다(멱등). 실패: 403 ACCESS_DENIED · 404 COMMENT_NOT_FOUND(지워져 자리만 남은 댓글 포함)",
+        "description": "다시 모두에게 보이게 한다. 숨기지 않은 댓글이어도 200 이다(멱등). 알림과 이의는 글과 같다. 실패: 403 ACCESS_DENIED · 404 COMMENT_NOT_FOUND(지워져 자리만 남은 댓글 포함)",
         "operationId": "restoreComment",
         "parameters": [
           {
@@ -2700,9 +3328,40 @@
         "tags": ["관리자 - AI 요약"]
       }
     },
+    "/admin/post/{postId}": {
+      "delete": {
+        "description": "불법촬영물일 때만 쓴다. 되돌릴 수 없다. 숨기지 않은 글도 지운다. 딸린 댓글, 좋아요, 북마크도 사라지고, 신고할 때 저장한 글자도 비운다. 글쓴이와 신고한 회원에게 알리고 답을 기다리던 이의는 답 없이 닫는다. 실패: 403 ACCESS_DENIED · 404 POST_NOT_FOUND",
+        "operationId": "deletePost_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "postId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "글 완전히 지우기",
+        "tags": ["관리자 - 숨기기"]
+      }
+    },
     "/admin/post/{postId}/hide": {
       "delete": {
-        "description": "다시 모두에게 보이게 한다. 비공개 글은 되돌려도 글쓴이에게만 보인다. 숨기지 않은 글이어도 200 이다(멱등). 실패: 403 ACCESS_DENIED · 404 POST_NOT_FOUND",
+        "description": "다시 모두에게 보이게 한다. 비공개 글은 되돌려도 글쓴이에게만 보인다. 숨기지 않은 글이어도 200 이다(멱등). 글쓴이와, 숨겼다고 알린 신고한 회원에게 알리고 답을 기다리던 이의는 닫힌다. 실패: 403 ACCESS_DENIED · 404 POST_NOT_FOUND",
         "operationId": "restorePost",
         "parameters": [
           {
@@ -2731,7 +3390,7 @@
         "tags": ["관리자 - 숨기기"]
       },
       "put": {
-        "description": "글쓴이에게만 보이게 한다. reason 은 글쓴이에게도 보이고 note 는 관리자만 본다. 이미 숨긴 글이면 이유와 메모를 바꾸지 않고 200 이다(멱등). 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님) · 404 POST_NOT_FOUND · 400 INVALID_INPUT(note 가 500자를 넘음) · 400 INVALID_REQUEST_BODY(reason 이 없거나 모르는 값)",
+        "description": "글쓴이에게만 보이게 하고 처리하지 않은 신고를 모두 닫는다. reason 은 글쓴이에게도 보이고 note 는 관리자만 본다. 이미 숨긴 글이면 이유와 메모를 바꾸지 않고 200 이다(멱등). 글쓴이와 신고한 회원에게 결과를 알림함으로 알린다. 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님) · 404 POST_NOT_FOUND · 400 INVALID_INPUT(note 가 500자를 넘음) · 400 INVALID_REQUEST_BODY(reason 이 없거나 모르는 값)",
         "operationId": "hidePost",
         "parameters": [
           {
@@ -2768,6 +3427,156 @@
         },
         "summary": "글 숨기기",
         "tags": ["관리자 - 숨기기"]
+      }
+    },
+    "/admin/report": {
+      "get": {
+        "description": "같은 글이나 댓글의 신고를 카드 하나로 묶어 page(1부터)·size(최대 50)로 읽는다. status 는 OPEN(기본, 처리할 신고. 급한 이유부터, 같으면 오래 기다린 것부터) · RESOLVED(처리한 신고. 최근에 처리한 것부터)다. 처리한 뒤 다시 신고되면 카드가 따로 생긴다. reportedContent 는 가장 최근 신고가 저장해 둔 글자이고, 신고한 지 90일이 지났거나 완전히 지운 대상이면 null 이다. 유튜브 영상 글은 유튜브의 제목과 설명을 저장하지 않는다. 다른 회원의 비공개 글과 거기 단 댓글은 target 의 authorNickname·content·post 가 null 이다. 부를 때마다 접속 기록에 남는다. 실패: 403 ACCESS_DENIED(관리자 사이트의 관리자 로그인이 아님) · 400 INVALID_PATH_VARIABLE(모르는 status 나 잘못된 형식)",
+        "operationId": "getReports",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "OPEN",
+              "enum": ["OPEN", "RESOLVED"],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseReportPageResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "신고 목록 조회",
+        "tags": ["관리자 - 신고"]
+      }
+    },
+    "/admin/report/count": {
+      "get": {
+        "description": "처리할 신고와 처리한 신고의 카드 수, 답을 기다리는 다시 봐 달라는 요청의 수. 접속 기록에 남기지 않는다. 실패: 403 ACCESS_DENIED",
+        "operationId": "getCounts",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseReportCountResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "신고 수 조회",
+        "tags": ["관리자 - 신고"]
+      }
+    },
+    "/admin/report/dismissal": {
+      "post": {
+        "description": "화면에서 본 신고의 id(최대 100개)를 보낸다. 결과는 서버가 지금 상태로 정한다 - 지워졌으면 이미 지워짐, 숨겨져 있으면 숨김, 아니면 문제없음이다. 신고한 회원에게 결과를 알림함으로 알린다. 이미 닫힌 신고는 넘기고 200 이다(멱등). 실패: 403 ACCESS_DENIED · 400 INVALID_INPUT(reportIds 가 비었거나 100개를 넘음) · 400 INVALID_REQUEST_BODY(reportIds 가 없거나 id 형식이 아님)",
+        "operationId": "dismiss",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDismissRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "신고를 문제없음으로 닫기",
+        "tags": ["관리자 - 신고"]
+      }
+    },
+    "/appeal": {
+      "get": {
+        "description": "운영자가 숨긴 내 글과 댓글을 최근에 숨긴 것부터 100개까지 준다. 지워진 것은 뺀다. appealedAt 이 null 이면 아직 보내지 않았고, answer 가 있으면 그대로 두기로 답한 것이다.",
+        "operationId": "getAppeals",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListAppealStatusResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "숨겨진 내 글과 댓글의 이의 상태 조회",
+        "tags": ["이의"]
+      },
+      "post": {
+        "description": "숨겨져 있는 동안 한 번 보낼 수 있다. 이미 보냈으면 바꾸지 않고 200 이다(멱등). 결과는 알림함으로 알린다. 실패: 404 POST_NOT_FOUND·COMMENT_NOT_FOUND(없거나 지운 댓글) · 409 CONTENT_NOT_HIDDEN(숨겨져 있지 않거나 내가 쓰지 않음) · 400 INVALID_INPUT(message 가 비었거나 500자를 넘음) · 400 INVALID_REQUEST_BODY(빠진 값이나 모르는 값)",
+        "operationId": "appeal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "다시 봐 달라고 하기",
+        "tags": ["이의"]
       }
     },
     "/auth/account": {
@@ -4270,7 +5079,7 @@
     },
     "/notifications": {
       "get": {
-        "description": "내 글에 달린 댓글과 내 댓글에 달린 답글의 알림을 최신순으로 cursor·size 로 이어 읽는다. 첫 쪽은 cursor 없이 요청하고, 다음 쪽은 응답의 nextCursor 를 그대로 보낸다. nextCursor 가 null 이면 마지막 쪽이다. 지워진 댓글과 볼 수 없게 된 글의 알림은 나오지 않는다. 90일이 지난 알림은 지워진다. 실패: 400 INVALID_INPUT(잘못된 cursor)",
+        "description": "내 글에 달린 댓글, 내 댓글에 달린 답글, 운영자가 내 글이나 댓글 또는 내가 신고한 것을 처리한 결과의 알림을 최신순으로 cursor·size 로 이어 읽는다. 첫 쪽은 cursor 없이 요청하고, 다음 쪽은 응답의 nextCursor 를 그대로 보낸다. nextCursor 가 null 이면 마지막 쪽이다. 지워진 댓글과 볼 수 없게 된 글의 알림은 나오지 않는다. author·content 는 댓글·답글 알림에만, targetType 은 운영자가 처리한 알림에만 있다. 운영자가 처리한 알림에서 postId 가 null 이면 볼 수 없는 것의 결과다. 90일이 지난 알림은 지워진다. 실패: 400 INVALID_INPUT(잘못된 cursor)",
         "operationId": "getNotifications",
         "parameters": [
           {
@@ -4370,7 +5179,7 @@
     },
     "/notifications/summary": {
       "get": {
-        "description": "확인하지 않은 알림 수(unseenCount)와 읽지 않은 알림(unread, 최근 100건까지)을 돌려준다.",
+        "description": "확인하지 않은 알림 수(unseenCount)와 읽지 않은 댓글·답글 알림(unread, 최근 100건까지)을 돌려준다. unseenCount 는 운영자가 처리한 알림까지 센다.",
         "operationId": "getSummary",
         "responses": {
           "200": {
@@ -4953,6 +5762,56 @@
         "tags": ["좋아요·북마크"]
       }
     },
+    "/report": {
+      "post": {
+        "description": "누가 신고했는지는 글쓴이에게 알리지 않는다. detail 은 reason 이 RIGHTS(내 권리 침해)나 OTHER(기타)면 꼭 적는다. 처리하지 않은 내 신고가 이미 있으면 바꾸지 않고 200 이다(멱등). 실패: 403 ACCESS_DENIED(데모 계정) · 403 EMAIL_NOT_VERIFIED · 404 POST_NOT_FOUND·COMMENT_NOT_FOUND(없거나 볼 수 없음. 숨겼거나 지운 댓글 포함) · 404 POST_HIDDEN·POST_HIDDEN_FOR_RIGHTS(운영자가 숨긴 글이거나 그 글의 댓글) · 400 INVALID_INPUT(내가 쓴 것, detail 이 없거나 500자를 넘음) · 400 INVALID_REQUEST_BODY(빠진 값이나 모르는 값) · 429 RATE_LIMIT_EXCEEDED(하루 20건을 넘음. 한국 시각 자정에 풀린다)",
+        "operationId": "report",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "글이나 댓글 신고하기",
+        "tags": ["신고"]
+      }
+    },
+    "/report/pending": {
+      "get": {
+        "description": "아직 처리하지 않은 내 신고의 글과 댓글 id 를 최근 100개까지 준다.",
+        "operationId": "getPendingReports",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePendingReportResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "처리 전인 내 신고 조회",
+        "tags": ["신고"]
+      }
+    },
     "/upload/image": {
       "post": {
         "description": "파일을 직접 올릴 주소를 준다(10분 유효). 실패: 400 INVALID_IMAGE · 400 IMAGE_TOO_LARGE · 429 UPLOAD_LIMIT_PER_MINUTE(회원당 1분 10장) · 429 UPLOAD_LIMIT_PER_HOUR(회원당 1시간 30장)",
@@ -5061,28 +5920,40 @@
       "name": "FCM 토큰"
     },
     {
+      "description": "운영 원칙에 맞지 않는 글과 댓글을 숨기고 되돌리고, 불법촬영물은 완전히 지운다(관리자 전용)",
+      "name": "관리자 - 숨기기"
+    },
+    {
       "description": "고른 글의 AI 분석을 다시 요청(관리자 전용)",
       "name": "관리자 - AI 요약"
+    },
+    {
+      "description": "운영자가 숨긴 내 글이나 댓글을 다시 봐 달라고 한다",
+      "name": "이의"
     },
     {
       "description": "봇이 읽는 출처(블로그·유튜브 채널)와 봇의 관심사를 관리한다(관리자 전용)",
       "name": "관리자 - 봇 관리"
     },
     {
-      "description": "운영 원칙에 맞지 않는 글과 댓글을 숨기고 되돌린다(관리자 전용)",
-      "name": "관리자 - 숨기기"
-    },
-    {
       "description": "게시글·댓글 좋아요, 게시글 북마크, 북마크-폴더 소속 관리",
       "name": "좋아요·북마크"
     },
     {
-      "description": "댓글·답글 알림함 조회와 확인·읽음 처리",
-      "name": "알림"
+      "description": "회원이 신고한 글과 댓글을 보고 처리한다(관리자 전용)",
+      "name": "관리자 - 신고"
     },
     {
       "description": "메신저 미리보기 봇이 읽는 글 주소의 OG 태그",
       "name": "링크 미리보기 HTML"
+    },
+    {
+      "description": "다시 봐 달라는 요청을 보고 답한다(관리자 전용)",
+      "name": "관리자 - 이의"
+    },
+    {
+      "description": "운영 원칙에 맞지 않는 글과 댓글을 운영자에게 알린다",
+      "name": "신고"
     },
     {
       "description": "댓글·답글 작성·조회·수정·삭제",
@@ -5103,6 +5974,10 @@
     {
       "description": "북마크를 담는 폴더의 생성·조회·수정·삭제",
       "name": "북마크 폴더"
+    },
+    {
+      "description": "알림함 조회와 확인·읽음 처리. 댓글·답글과 운영자가 처리한 결과가 온다",
+      "name": "알림"
     },
     {
       "description": "관리자 사이트의 로그인·토큰 갱신·로그아웃",
