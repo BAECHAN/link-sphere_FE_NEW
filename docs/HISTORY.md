@@ -1,4 +1,7 @@
 ### 2026-12-29 (BE)
+- 신고 및 숨기기 처리 결과 통보와 이의 제기 처리를 위한 API 구현 ([#364](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/364))
+
+### 2026-12-29 (BE)
 - 게시물 및 댓글 신고 기능 구현 및 운영자 처리 API 추가 ([#362](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/362))
 
 ### 2026-12-29 (FE)
