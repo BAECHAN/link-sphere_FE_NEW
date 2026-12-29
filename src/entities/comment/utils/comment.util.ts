@@ -96,6 +96,12 @@ export class CommentUtil {
       return TEXTS.messages.error.commentSubmit.duplicate;
     }
 
+    if (error.code === SERVER_ERROR_CODE.COMMENT_LIMIT_EXCEEDED) {
+      return isUpdate
+        ? TEXTS.messages.error.commentSubmit.postFullOnUpdate
+        : TEXTS.messages.error.commentSubmit.postFull;
+    }
+
     // 회원별 댓글 한도는 BE가 남은 시간(Retry-After)을 싣는다. 없으면 Lambda 동시 실행 포화 등이다 - 업로드 한도(429)는
     // 위에서 ImageUploadError로 따로 안내한다
     if (error.status === 429) {

@@ -865,6 +865,9 @@ export const TEXTS = {
         rateLimitedUntil: (time: string) =>
           `요청이 많아 잠시 막혔어요. ${time} 이후에 다시 시도해주세요.`,
         duplicate: '같은 내용을 방금 등록했어요. 목록을 새로 불러왔으니 확인해주세요.',
+        // 글 하나의 댓글 한도에 닿은 경우(409 COMMENT_LIMIT_EXCEEDED). 수정은 더 길게 고칠 때만 걸린다
+        postFull: '이 글에는 댓글을 더 달 수 없어요.',
+        postFullOnUpdate: '이 글의 댓글이 가득 차서 더 길게 고칠 수 없어요.',
         postDeleted: '이 글이 삭제돼 댓글을 달 수 없어요.',
         postHidden: '이 글이 숨겨져 댓글을 달 수 없어요.',
         parentDeleted: '답글을 달 댓글이 지워졌거나 숨겨졌어요.',
@@ -881,6 +884,10 @@ export const TEXTS = {
       folderCreateFailed: '폴더 생성에 실패했어요.',
       folderCreateFailedFull: '폴더 생성에 실패했어요.',
       folderNameDuplicate: '이미 같은 이름의 폴더가 있어요.',
+      // 회원당 폴더 한도에 닿은 경우(409 BOOKMARK_FOLDER_LIMIT_EXCEEDED). 숫자는 BE
+      // BookmarkFolderLimits.MAX_FOLDERS_PER_MEMBER와 같아야 한다 - 스펙에 실을 자리가 없어 손으로 맞춘다
+      folderLimitExceeded:
+        '폴더는 200개까지 만들 수 있어요. 안 쓰는 폴더를 지운 뒤 다시 시도해 주세요.',
       bookmarkSaveFailed: '저장에 실패했어요.',
       bookmarkRemoveFailed: '북마크 제거에 실패했어요.',
       bookmarkRemoveFromFolderFailed: '폴더에서 제거하지 못했어요.',
