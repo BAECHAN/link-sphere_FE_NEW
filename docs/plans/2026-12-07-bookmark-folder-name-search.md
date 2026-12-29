@@ -20,6 +20,8 @@
 - 남은 것의 결정: 실기기 화면 키보드 확인은 하지 않기로 했다(사용자 결정). `manual-check` 이슈는 열지 않았다
 - 대체됨(일부): `docs/plans/2026-12-19-bookmark-sheet-keyboard.md`(#783) — 결과가 없을 때의 `"검색어" 폴더 만들기`와
   `useCreateFolderFromQuery`를 없애고, 여기서 기각했던 "새 폴더 만들기 입력칸에 검색어 채우기"로 바꿨다
+- 대체됨(일부): `docs/plans/2026-12-29-mobile-folder-name-search.md`(#898) — 여기서 두지 않기로 한 모바일 폴더 목록에도 폴더 이름
+  검색을 넣었다
 
 <!-- plan-result:end -->
 

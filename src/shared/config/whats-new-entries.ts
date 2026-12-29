@@ -23,6 +23,18 @@ export interface WhatsNewDay {
  */
 export const WHATS_NEW_DAYS: WhatsNewDay[] = [
   {
+    date: '2026-12-29',
+    features: [
+      {
+        id: 'mobile-folder-name-search',
+        title: '폰 북마크 화면에서도 폴더 이름을 검색할 수 있어요',
+        body: '폴더가 9개 이상이면 북마크 제목 옆에 검색칸이 생겨요.',
+        link: { to: ROUTES_PATHS.BOOKMARK, label: '북마크 보기' },
+      },
+    ],
+    fixes: [],
+  },
+  {
     date: '2026-12-23',
     features: [
       {

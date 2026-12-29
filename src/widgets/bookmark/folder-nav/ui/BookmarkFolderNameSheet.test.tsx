@@ -8,6 +8,8 @@ import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { createBackClosableOverlayState } from '@/shared/config/back-closable-overlay';
 import { TEXTS } from '@/shared/config/texts';
 import { toast } from '@baechan/ui/lib/toast/toast';
+import { useBookmarkFoldersQuery } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
+import { useBookmarkFolderNameSearch } from '@/entities/bookmark/folder/hooks/useBookmarkFolderNameSearch';
 import { MobileBookmarkFolderList } from '@/widgets/bookmark/folder-nav/ui/MobileBookmarkFolderList';
 
 // 창은 폴더 목록이 연다 - 여는 버튼과 닫은 뒤의 목록까지 함께 보려고 목록째 그린다
@@ -20,6 +22,14 @@ vi.mock('@baechan/ui/lib/hooks/useOpenClickGuard', () => ({
 const { mockIsMobile } = vi.hoisted(() => ({ mockIsMobile: vi.fn(() => true) }));
 
 vi.mock('@/shared/hooks/useIsMobile', () => ({ useIsMobile: () => mockIsMobile() }));
+
+// 검색어는 목록 밖(useBookmarkPage)이 든다 - 여기서는 같은 훅으로 잇기만 한다
+function FolderList() {
+  const { data } = useBookmarkFoldersQuery();
+  const nameSearch = useBookmarkFolderNameSearch(data?.folders);
+
+  return <MobileBookmarkFolderList onSelect={vi.fn()} nameSearch={nameSearch} />;
+}
 
 const FOLDERS_URL = `${API_BASE_URL}${API_ENDPOINTS.bookmark.folders}`;
 const FOLDER_URL = `${FOLDERS_URL}/:folderId`;
@@ -75,7 +85,7 @@ function renderList(
     wrapperOptions: { initialEntries: ['/post', '/bookmark'] },
   }
 ) {
-  return renderWithDataRouter(<MobileBookmarkFolderList onSelect={vi.fn()} />, initialEntries);
+  return renderWithDataRouter(<FolderList />, initialEntries);
 }
 
 const createButton = () => screen.findByRole('button', { name: TEXTS.bookmark.folder.new });

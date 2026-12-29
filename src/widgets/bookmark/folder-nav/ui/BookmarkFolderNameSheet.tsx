@@ -24,6 +24,10 @@ interface BookmarkFolderNameSheetProps {
   folder: BookmarkFolder | null;
   /** 열 때마다 달라지는 값 - 입력을 새로 시작한다 */
   formKey: number;
+  /** 새 폴더 칸에 처음 채울 이름 - 폴더 이름을 검색하다 열면 그 검색어다 */
+  initialName?: string;
+  /** 새 폴더를 만든 뒤 할 일 */
+  onCreated?: (folder: BookmarkFolder) => void;
 }
 
 /**
@@ -35,6 +39,8 @@ export function BookmarkFolderNameSheet({
   onClose,
   folder,
   formKey,
+  initialName,
+  onCreated,
 }: BookmarkFolderNameSheetProps) {
   const isMobile = useIsMobile();
   const keyboardInset = useKeyboardInset();
@@ -64,17 +70,28 @@ export function BookmarkFolderNameSheet({
         {folder ? (
           <RenameForm key={formKey} folder={folder} onClose={onClose} />
         ) : (
-          <CreateForm key={formKey} onClose={onClose} />
+          <CreateForm
+            key={formKey}
+            onClose={onClose}
+            initialName={initialName}
+            onCreated={onCreated}
+          />
         )}
       </SheetDialogContent>
     </Dialog>
   );
 }
 
-function CreateForm({ onClose }: { onClose: () => void }) {
+type CreateFormProps = Pick<BookmarkFolderNameSheetProps, 'onClose' | 'initialName' | 'onCreated'>;
+
+function CreateForm({ onClose, initialName, onCreated }: CreateFormProps) {
   const { rememberEntry, closeIfStillOn } = useCloseRequestedSheet(onClose);
   const { name, setName, nameError, nameErrorId, isPending, submit } = useCreateFolderForm({
-    onCreated: closeIfStillOn,
+    initialName,
+    onCreated: (created) => {
+      closeIfStillOn();
+      onCreated?.(created);
+    },
   });
 
   return (

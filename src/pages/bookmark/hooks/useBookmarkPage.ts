@@ -9,6 +9,8 @@ import {
   BookmarkFolderSort,
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { useBookmarkFoldersQuery } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
+import { useBookmarkFolderNameSearch } from '@/entities/bookmark/folder/hooks/useBookmarkFolderNameSearch';
+import { BookmarkFolderUtil } from '@/entities/bookmark/folder/utils/bookmark-folder.util';
 import type { PostCreateLocationState } from '@/features/post/create/hooks/useCreatePost';
 
 export const VALID_SORTS: BookmarkFolderSort[] = ['latest', 'oldest', 'title', 'viewed'];
@@ -45,6 +47,11 @@ export function useBookmarkPage() {
 
   const { data: folderData } = useBookmarkFoldersQuery();
   const folders = folderData?.folders;
+  // 모바일 폴더 목록의 이름 검색 - 목록은 폴더에 들어가면 내려가므로, ←로 돌아왔을 때 검색어가 남도록 여기서 든다
+  // (docs/BOOKMARK.md §5 "폴더 이름 검색")
+  const folderNameSearch = useBookmarkFolderNameSearch(
+    folders && BookmarkFolderUtil.orderPinnedFirst(folders)
+  );
 
   // 모바일: folder 쿼리 없으면 폴더 목록 모드 / 데스크탑: 항상 'all' 디폴트
   const isMobileListMode = isMobile && !folderKey;
@@ -139,6 +146,7 @@ export function useBookmarkPage() {
     currentFolderName,
     sort,
     search,
+    folderNameSearch,
     setFolderKey,
     setSort,
     goToFolderList,

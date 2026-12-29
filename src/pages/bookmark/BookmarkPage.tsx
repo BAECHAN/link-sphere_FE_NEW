@@ -42,6 +42,7 @@ export function BookmarkPage() {
     currentFolderName,
     sort,
     search,
+    folderNameSearch,
     setFolderKey,
     setSort,
     goToFolderList,
@@ -71,8 +72,7 @@ export function BookmarkPage() {
       )}
       {regions.folderList.render && (
         <div className={cn('px-4 py-4', regions.folderList.hidden && 'hidden')}>
-          <h1 className="text-screen-title mb-4">{TEXTS.bookmark.folder.pageTitle}</h1>
-          <MobileBookmarkFolderList onSelect={setFolderKey} />
+          <MobileBookmarkFolderList onSelect={setFolderKey} nameSearch={folderNameSearch} />
         </div>
       )}
       {regions.posts.render && (
