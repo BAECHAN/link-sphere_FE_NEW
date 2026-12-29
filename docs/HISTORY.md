@@ -1,4 +1,7 @@
 ### 2026-12-29 (FE)
+- 북마크 메인 화면 내 폴더명 기반 필터링 기능 추가 ([#898](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/898))
+
+### 2026-12-29 (FE)
 - 관리자 로그인 프로세스 2단계 전환에 따른 문서 및 API 스펙 동기화 ([#897](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/897))
 
 ### 2026-12-28 (BE)
