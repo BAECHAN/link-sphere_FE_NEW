@@ -1,3 +1,8 @@
+### 2026-12-29 (BE)
+- 인증 시스템의 IP 기반 요청 제한 로직 개선 (IPv6 주소의 서브넷 마스킹 적용)
+로그:
+- fix(auth): 인터넷 주소로 횟수를 셀 때 IPv6은 앞 64비트로 묶음 ([#361](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/361))
+
 ### 2026-12-29 (FE)
 - 북마크 메인 화면 내 폴더명 기반 필터링 기능 추가 ([#898](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/898))
 
