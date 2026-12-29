@@ -1,3 +1,6 @@
+### 2026-12-29 (FE)
+- 관리자 로그인 프로세스 2단계 전환에 따른 문서 및 API 스펙 동기화 ([#897](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/897))
+
 ### 2026-12-28 (BE)
 - 관리자 보안 강화를 위해 패스키(Passkey) 인증 체계 도입 및 접속 IP/주소 제한 기능 구현 ([#360](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/360))
 
