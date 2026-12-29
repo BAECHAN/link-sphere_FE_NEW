@@ -1,4 +1,7 @@
 ### 2026-12-29 (FE)
+- 공용 UI 패키지 버전 2.1.0 배포를 통한 컴포넌트 라이브러리 업데이트 ([#903](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/903))
+
+### 2026-12-29 (FE)
 - 글 및 댓글 숨기기 기능 추가를 위한 운영 API 명세 반영 및 관련 데이터 스펙 업데이트 ([#902](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/902))
 
 ### 2026-12-29 (BE)
