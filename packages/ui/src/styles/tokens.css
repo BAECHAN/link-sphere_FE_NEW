@@ -72,6 +72,11 @@
   :is([role='checkbox'], [role='radio']) ~ label {
     cursor: pointer;
   }
+
+  /* 네이티브 라디오를 감싼 label도 같다 (FormRadioGroup 의 `<label><input type="radio" />` 구조) */
+  label:has(input[type='radio']:not(:disabled)) {
+    cursor: pointer;
+  }
 }
 
 /* 클릭 가능한 요소는 드래그해도 텍스트가 선택되지 않게 한다.

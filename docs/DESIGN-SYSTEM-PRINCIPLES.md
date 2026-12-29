@@ -10,7 +10,7 @@
 > 이유, 부품의 속성 이름과 `className`을 어떻게 맞추는지, 어느 부품이 `ref`와 나머지 속성을 받는지, 지금 부품이 어느 분류에
 > 속하는지 안다.
 >
-> **마지막 검토**: 2026-12-24 (안내 토스트를 패키지로 옮긴 것에 맞춰 §1.5와 §5.5만. 그 전은 2026-12-23 코드와 대조해 §1.2~§2·§4·§5의 개수와 낡은 서술만. 같은 날 앞서 `FormTextarea`를 더하며 §1.4의 조립 부품 수, §1.5·§5의 부품 수와 §5.2의 줄만. 같은 날 앞서 §1.4의 계약 테스트가 도는 곳만. 2026-12-21에는 `FieldMessage`를 더하며 §1.4의 조립 부품 수, §1.5·§5의 부품 수와 §5.2의 줄만. 같은 날 앞서 §1.4의 `Badge` `destructive` 삭제 문장과, `Popover`를 더하며 §1.5·§5의 부품 수와 §5.1의 줄만. 2026-12-17에는 §1.4의 `tone`, §1.5의 포장본 명령·묶음 목록·검사, Radix 버전, "AI가 읽을 글", 예제 앱 CI 조건과 §4만. 2026-12-16에는 §1.5의 원본 수와 묶음 목록, §1.5의 패키지 이름 "다시 볼 조건"과 게시 서술, §4의 부품 문서·배지 자리·`Ready` 전환, §1과 §1.5의 공개 경로만. 2026-12-15에는 범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
+> **마지막 검토**: 2026-12-28 (`FormRadioGroup`을 더하며 §1.5·§5의 부품 수와 §5.2·§5.5의 줄만. 그 전은 2026-12-24 안내 토스트를 패키지로 옮긴 것에 맞춰 §1.5와 §5.5만. 그 전은 2026-12-23 코드와 대조해 §1.2~§2·§4·§5의 개수와 낡은 서술만. 같은 날 앞서 `FormTextarea`를 더하며 §1.4의 조립 부품 수, §1.5·§5의 부품 수와 §5.2의 줄만. 같은 날 앞서 §1.4의 계약 테스트가 도는 곳만. 2026-12-21에는 `FieldMessage`를 더하며 §1.4의 조립 부품 수, §1.5·§5의 부품 수와 §5.2의 줄만. 같은 날 앞서 §1.4의 `Badge` `destructive` 삭제 문장과, `Popover`를 더하며 §1.5·§5의 부품 수와 §5.1의 줄만. 2026-12-17에는 §1.4의 `tone`, §1.5의 포장본 명령·묶음 목록·검사, Radix 버전, "AI가 읽을 글", 예제 앱 CI 조건과 §4만. 2026-12-16에는 §1.5의 원본 수와 묶음 목록, §1.5의 패키지 이름 "다시 볼 조건"과 게시 서술, §4의 부품 문서·배지 자리·`Ready` 전환, §1과 §1.5의 공개 경로만. 2026-12-15에는 범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
 
 **읽는 법**
 
@@ -604,9 +604,9 @@ pnpm build:example   # 위를 마친 뒤 예제 앱에 다시 깔고 빌드한�
 ```
 
 - **형태**: Vite 라이브러리 모드로 원본 파일마다 JS 하나를 내고(`packages/ui/vite.config.ts`), 타입 선언은 TypeScript가 만든다
-  (`packages/ui/tsconfig.build.json`). 원본 116개가 JS 116개와 `.d.ts` 116개가 된다(2026-12-24). 형식은 ESM뿐이고 압축하지 않는다. 외부 패키지는
+  (`packages/ui/tsconfig.build.json`). 원본 117개가 JS 117개와 `.d.ts` 117개가 된다(2026-12-28). 형식은 ESM뿐이고 압축하지 않는다. 외부 패키지는
   묶지 않고 import로 남긴다.
-- **`'use client'`는 빌드가 붙인다.** 원본이 `.tsx`인 61개(부품 59개와 문구 Provider, 안내 토스트 `NoticeToast`)의 첫 줄에만 붙는다. 보조 함수·레시피·토큰 목록·문구
+- **`'use client'`는 빌드가 붙인다.** 원본이 `.tsx`인 62개(부품 60개와 문구 Provider, 안내 토스트 `NoticeToast`)의 첫 줄에만 붙는다. 보조 함수·레시피·토큰 목록·문구
   데이터(`.ts`)에 붙이면 서버 컴포넌트가 그 값을 읽지 못한다. 소스에 적으면 ESLint `custom-design-system/no-use-client`가 막는다. 대가로
   훅이 없는 `Button`도 클라이언트 부품이 된다.
 - **묶음에 드는 것**: `dist`, `src/styles`(`files`)와 `package.json`, `README.md`, `CHANGELOG.md`, `LICENSE`, `NOTICE`다(1.0.0은 파일 217개). 1.1.0부터 `dist/docs`에 [AI가 읽을 글](#ai가-읽을-글)이 함께 든다(57개, 2026-12-17). `pnpm pack`이 `exports`를 `publishConfig.exports`로 바꿔 싣는다.
@@ -663,7 +663,7 @@ pnpm build:example   # 위를 마친 뒤 예제 앱에 다시 깔고 빌드한�
 
 ```mermaid
 flowchart LR
-    doc["부품 문서 .mdx<br/>스토리 .stories.tsx<br/>속성 주석<br/>토큰 목록"] -- "scripts/generate-ui-docs.js" --> out["llms.txt(목차)<br/>부품별 .md 60개<br/>getting-started.md(README)<br/>colors.md(색 이름)"]
+    doc["부품 문서 .mdx<br/>스토리 .stories.tsx<br/>속성 주석<br/>토큰 목록"] -- "scripts/generate-ui-docs.js" --> out["llms.txt(목차)<br/>부품별 .md 61개<br/>getting-started.md(README)<br/>colors.md(색 이름)"]
     out -- "pnpm pack:ui" --> pack["packages/ui/dist/docs<br/>npm 패키지"]
     out -- "deploy-storybook.yml" --> pages["공개 주소 /ui/llms.txt"]
 ```
@@ -978,10 +978,10 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 그 뒤�
 
 | 분류    | 뜻                                                                                                         | 개수   |
 | ------- | ---------------------------------------------------------------------------------------------------------- | ------ |
-| 범용    | 패키지 대상. 0단계의 39개, 1단계 첫 PR에서 고친 12개, 둘째 PR에서 나눈 `ImageViewer`, 그 뒤에 늘어난 7개다 | 59     |
+| 범용    | 패키지 대상. 0단계의 39개, 1단계 첫 PR에서 고친 12개, 둘째 PR에서 나눈 `ImageViewer`, 그 뒤에 늘어난 8개다 | 60     |
 | 앱 전용 | 앱에 남긴다                                                                                                | 5      |
 | 보류    | 지금은 없다                                                                                                | 0      |
-| **합**  |                                                                                                            | **64** |
+| **합**  |                                                                                                            | **65** |
 
 - 0단계에는 55개였고 "범용(1단계 수정)"이 12개 있었다. 1단계 첫 PR에서 12개를 모두 고쳐 범용이 됐고("1단계에서 할 일" 칸이
   "끝"인 줄), 라우터와 잇는 앱 전용 부품 `RouteAlertDialogs`가 하나 늘었다.
@@ -994,7 +994,9 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 그 뒤�
   `SentenceText`를 더했다([계획](./plans/2026-12-20-sentence-wrap-unify.md)). 같은 날 버튼 옆에 작은 창을 펼치는 `Popover`를
   더했다(알림함의 펼침 창에 쓰려고 만들었다). 또 같은 날 입력칸 아래 문구를 그리는 `FieldMessage`를 `FormField`에서 떼어
   냈다([계획](./plans/2026-12-21-field-limit-message.md)). 2026-12-23에 여러 줄 입력칸 `FormTextarea`를 더했다(메모 칸 세 곳에 쓰려고
-  만들었다, [계획](./plans/2026-12-23-post-memo-any-post.md)).
+  만들었다, [계획](./plans/2026-12-23-post-memo-any-post.md)). 2026-12-28에 여러 항목을 펼쳐 보이고 하나를 고르는 `FormRadioGroup`을
+  더했다(회원 사이트의 신고 창과 관리자 사이트의 숨기는 창에서 이유를 고르는 데 쓰려고 만들었다,
+  [계획](./plans/2026-12-26-report-and-hide.md)).
 - "묶인 것" 칸에는 `cn()`(`packages/ui/src/lib/tailwind/utils.ts`, 부품 대부분이 쓴다)과 다른 부품을 적지 않았다.
 - "문구"는 범용 부품이면 `packages/ui/src/texts/ui-texts.ts`의 `UiTexts` 키이고([§1.2](#12-부품이-스스로-보여-주는-글자)), 앱
   전용 부품이면 `src/shared/config/texts.ts`의 `TEXTS` 키다.
@@ -1034,7 +1036,7 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 그 뒤�
 | `Textarea`       | `packages/ui/src/atoms/textarea.tsx`        | 범용 | —                                                                                                                                                                | 없음                                                                       |
 | `Tooltip`        | `packages/ui/src/atoms/tooltip.tsx`         | 범용 | —                                                                                                                                                                | 없음                                                                       |
 
-### 5.2 elements (37개)
+### 5.2 elements (38개)
 
 | 부품                      | 파일                                                                  | 분류    | 묶인 것                                                                                                                                                                                      | 1단계에서 할 일                                                                       |
 | ------------------------- | --------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -1073,6 +1075,7 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 그 뒤�
 | `FormInput`               | `packages/ui/src/elements/form/FormInput.tsx`                         | 범용    | —                                                                                                                                                                                            | 없음                                                                                  |
 | `FormInputPassword`       | `packages/ui/src/elements/form/FormInputPassword.tsx`                 | 범용    | —                                                                                                                                                                                            | 없음                                                                                  |
 | `FormTextarea`            | `packages/ui/src/elements/form/FormTextarea.tsx`                      | 범용    | —                                                                                                                                                                                            | 없음                                                                                  |
+| `FormRadioGroup`          | `packages/ui/src/elements/form/FormRadioGroup.tsx`                    | 범용    | 보조: 타입 `SelectOptionType`                                                                                                                                                                | 없음                                                                                  |
 | `FieldMessage`            | `packages/ui/src/elements/FieldMessage.tsx`                           | 범용    | —                                                                                                                                                                                            | 없음                                                                                  |
 | `FormField`               | `packages/ui/src/elements/form/FormField.tsx`                         | 범용    | —                                                                                                                                                                                            | 없음                                                                                  |
 
@@ -1115,7 +1118,7 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 그 뒤�
 | `packages/ui/src/lib/image/failedImageCache.ts`                                   | `LinkThumbnail`                                       | 없음                                                                                                                   |
 | `packages/ui/src/lib/format/number.ts` (`commaizeNumber`)                         | `CharacterCount`                                      | 없음. 앱 `CommonUtil`에서 떼어 옮겼고 앱의 한글 단위 변환도 이 함수를 쓴다                                             |
 | `packages/ui/src/lib/scroll/scroll.util.ts`                                       | `BackToTopButton`                                     | 없음                                                                                                                   |
-| `packages/ui/src/lib/types/select-option.ts`                                      | `FormCheckboxGroup`                                   | 없음. 앱 `common.type.ts`에서 타입 하나(`SelectOptionType`)만 떼어 옮겼다                                              |
+| `packages/ui/src/lib/types/select-option.ts`                                      | `FormCheckboxGroup`, `FormRadioGroup`                 | 없음. 앱 `common.type.ts`에서 타입 하나(`SelectOptionType`)만 떼어 옮겼다                                              |
 
 2026-12-24에 안내 토스트 함수 `showNoticeToast`(`packages/ui/src/lib/toast/NoticeToast.tsx`)도 앱에서 이 폴더로 옮겼다. 부품이 가져다
 쓰는 모듈이 아니라 위 표에 없고, 화면에 놓는 컴포넌트가 아니라 부르는 함수라 §5.1~§5.3의 부품 수에도 넣지 않는다. 스토리와 부품
