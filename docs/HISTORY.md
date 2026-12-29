@@ -1,4 +1,7 @@
 ### 2026-12-29 (BE)
+- 댓글, 폴더, 북마크함 조회 시 데이터 반환 한도(Limit) 설정으로 성능 최적화 ([#366](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/366))
+
+### 2026-12-29 (BE)
 - 관리자 및 회원 API의 보안 강화를 위해 출처(Origin) 기반 접근 제어 분리 적용 ([#365](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/365))
 
 ### 2026-12-29 (BE)
