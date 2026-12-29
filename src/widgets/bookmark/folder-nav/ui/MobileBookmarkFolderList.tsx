@@ -12,6 +12,7 @@ import { Divider } from '@baechan/ui/atoms/divider';
 import { Spinner } from '@baechan/ui/atoms/spinner';
 import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
 import { KebabMenu } from '@baechan/ui/elements/KebabMenu';
+import { SearchInput } from '@baechan/ui/elements/SearchInput';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { TEXTS } from '@/shared/config/texts';
 import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
@@ -21,16 +22,26 @@ import {
 } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { useFolderActions } from '@/widgets/bookmark/folder-nav/hooks/useFolderActions';
 import { useFolderNavHiddenGuard } from '@/widgets/bookmark/folder-nav/hooks/useFolderNavHiddenGuard';
-import { useMobileBookmarkFolderList } from '@/widgets/bookmark/folder-nav/hooks/useMobileBookmarkFolderList';
+import {
+  useMobileBookmarkFolderList,
+  type BookmarkFolderNameSearch,
+} from '@/widgets/bookmark/folder-nav/hooks/useMobileBookmarkFolderList';
 import { BookmarkFolderNameSheet } from '@/widgets/bookmark/folder-nav/ui/BookmarkFolderNameSheet';
 
 interface MobileBookmarkFolderListProps {
   onSelect: (key: BookmarkFolderKey) => void;
+  /** 폴더 이름 검색 — 폴더에 들어갔다 돌아와도 검색어가 남도록 페이지가 든다 */
+  nameSearch: BookmarkFolderNameSearch;
   className?: string;
 }
 
 /** 모바일 — 폴더 목록 페이지 (drill-down 패턴) */
-export function MobileBookmarkFolderList({ onSelect, className }: MobileBookmarkFolderListProps) {
+export function MobileBookmarkFolderList({
+  onSelect,
+  nameSearch,
+  className,
+}: MobileBookmarkFolderListProps) {
+  const { query, setQuery, isSearching, showSearch, clear } = nameSearch;
   const {
     folders,
     folderListRef,
@@ -39,26 +50,72 @@ export function MobileBookmarkFolderList({ onSelect, className }: MobileBookmark
     isPending,
     isFolderListFailed,
     retryFolderList,
+    isUncategorizedVisible,
+    searchResultCount,
+    hasNoSearchResult,
+    handleFolderCreated,
     nameSheet,
-  } = useMobileBookmarkFolderList();
+  } = useMobileBookmarkFolderList(nameSearch);
 
   return (
     <div className={cn('space-y-6', className)}>
-      {/* 고정 항목 */}
-      <section className="rounded-lg border bg-bg-layer-default">
-        <FixedRow
-          icon={<FolderIcon className="h-5 w-5" />}
-          label={TEXTS.bookmark.folder.all}
-          onClick={() => onSelect('all')}
-        />
-        <Divider />
-        <FixedRow
-          icon={<Inbox className="h-5 w-5" />}
-          label={TEXTS.bookmark.folder.uncategorized}
-          count={uncategorizedCount}
-          onClick={() => onSelect('uncategorized')}
-        />
-      </section>
+      {/* 폴더 이름 검색은 제목과 같은 줄에 둔다. 폴더가 몇 개인지는 목록을 받아야 알아 칸이 늦게 나타나는데, 줄 높이를
+          미리 잡아 둬 아래가 밀리지 않는다(2026-12-29 사용자 선택, docs/BOOKMARK.md §5 "폴더 이름 검색") */}
+      <div className="mb-4 flex min-h-10 items-center gap-3">
+        <h1 className="shrink-0 text-screen-title">{TEXTS.bookmark.folder.pageTitle}</h1>
+        {showSearch && (
+          <>
+            <SearchInput
+              aria-label={TEXTS.ariaLabels.folderNameSearch}
+              placeholder={TEXTS.placeholders.folderNameSearch}
+              enterKeyHint="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) {
+                  return;
+                }
+
+                // 칠 때마다 이미 걸러지므로 Enter("검색" 키)는 커서를 빼 화면 키보드만 내린다(저장 창과 같음)
+                if (e.key === 'Enter') {
+                  e.currentTarget.blur();
+                }
+
+                if (e.key === 'Escape') {
+                  clear();
+                }
+              }}
+              onClear={clear}
+            />
+            {/* 걸러질 때마다 결과 수를 읽어 준다. 검색칸과 함께 늘 두어야 바뀐 글자를 알린다 */}
+            <p role="status" className="sr-only">
+              {isSearching ? TEXTS.ariaLabels.folderSearchResultCount(searchResultCount) : ''}
+            </p>
+          </>
+        )}
+      </div>
+
+      {/* 고정 항목 — 검색 중에는 전체를 숨기고, 미분류는 이름이 맞을 때만 둔다 */}
+      {isUncategorizedVisible && (
+        <section className="rounded-lg border bg-bg-layer-default">
+          {!isSearching && (
+            <>
+              <FixedRow
+                icon={<FolderIcon className="h-5 w-5" />}
+                label={TEXTS.bookmark.folder.all}
+                onClick={() => onSelect('all')}
+              />
+              <Divider />
+            </>
+          )}
+          <FixedRow
+            icon={<Inbox className="h-5 w-5" />}
+            label={TEXTS.bookmark.folder.uncategorized}
+            count={uncategorizedCount}
+            onClick={() => onSelect('uncategorized')}
+          />
+        </section>
+      )}
 
       {/* 최근 저장한 폴더 — split menu 상단 구획. 아래 본 그리드에서 빼지 않고 그대로 중복 표시한다 */}
       {recentFolders.length > 0 && (
@@ -81,9 +138,17 @@ export function MobileBookmarkFolderList({ onSelect, className }: MobileBookmark
 
       {/* 내 폴더 그리드 */}
       <section className="space-y-3">
-        <h2 className="text-subsection-title text-fg-neutral-muted px-1 select-none">
-          {TEXTS.bookmark.folder.myFolders}
-        </h2>
+        {!isSearching && (
+          <h2 className="text-subsection-title text-fg-neutral-muted px-1 select-none">
+            {TEXTS.bookmark.folder.myFolders}
+          </h2>
+        )}
+        {/* 만들기는 아래 "새 폴더" 카드가 맡는다 — 누르면 검색어를 채워 연다(저장 창·사이드바와 같음) */}
+        {hasNoSearchResult && (
+          <p className="px-1 text-sm text-fg-neutral-muted">
+            {TEXTS.bookmark.folder.searchNoMatch(query.trim())}
+          </p>
+        )}
         {isPending ? (
           <DelayedFallback className="flex items-center justify-center py-12">
             <Spinner />
@@ -109,6 +174,7 @@ export function MobileBookmarkFolderList({ onSelect, className }: MobileBookmark
               {folders?.map((folder) => (
                 <FolderCard
                   key={folder.id}
+                  data-folder-id={folder.id}
                   folder={folder}
                   onSelect={onSelect}
                   onRename={nameSheet.openRename}
@@ -127,6 +193,8 @@ export function MobileBookmarkFolderList({ onSelect, className }: MobileBookmark
           onClose={nameSheet.close}
           folder={nameSheet.folder}
           formKey={nameSheet.openCount}
+          initialName={query.trim()}
+          onCreated={handleFolderCreated}
         />
       )}
     </div>
@@ -159,20 +227,31 @@ function FixedRow({ icon, label, count, onClick }: FixedRowProps) {
 }
 
 interface FolderCardProps {
+  /** 새로 만든 폴더 카드를 찾는 표시(useScrollToCreatedBookmarkFolder) — "내 폴더" 목록의 카드에만 넘긴다 */
+  'data-folder-id'?: string;
   folder: BookmarkFolder;
   onSelect: (key: BookmarkFolderKey) => void;
   onRename: (folder: BookmarkFolder) => void;
 }
 
-function FolderCard({ folder, onSelect, onRename }: FolderCardProps) {
+function FolderCard({
+  'data-folder-id': dataFolderId,
+  folder,
+  onSelect,
+  onRename,
+}: FolderCardProps) {
   const { isPinned, queuePinToggle, handleMenuCloseAutoFocus, handleDelete } = useFolderActions({
     folder,
   });
   const { menuOpen, setMenuOpen } = useFolderNavHiddenGuard({ shownOn: 'narrow' });
 
-  // scroll-mt — 고정·해제로 옮겨 간 카드를 화면이 따라갈 때 상단바 뒤에 숨지 않게 한다(CommentList.tsx와 같은 방식)
+  // scroll-mt·scroll-mb — 고정·해제로 옮겨 가거나 새로 만든 카드를 화면이 따라갈 때 상단바와 하단 탭(4rem) 뒤에 숨지
+  // 않게 한다(CommentList.tsx와 같은 방식)
   return (
-    <div className="relative rounded-lg border bg-bg-layer-default overflow-hidden scroll-mt-(--navbar-height)">
+    <div
+      data-folder-id={dataFolderId}
+      className="relative rounded-lg border bg-bg-layer-default overflow-hidden scroll-mt-(--navbar-height) scroll-mb-[calc(5rem+env(safe-area-inset-bottom))]"
+    >
       <Button
         type="button"
         variant="ghost"

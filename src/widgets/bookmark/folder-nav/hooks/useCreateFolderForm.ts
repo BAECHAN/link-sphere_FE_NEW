@@ -7,7 +7,7 @@ import type { BookmarkFolder } from '@/entities/bookmark/folder/model/bookmark-f
 import { BookmarkFolderUtil } from '@/entities/bookmark/folder/utils/bookmark-folder.util';
 
 interface UseCreateFolderFormParams {
-  /** 처음 채울 이름 — 사이드바에서 폴더 이름을 검색하다 열면 그 검색어다 */
+  /** 처음 채울 이름 — 사이드바나 모바일 폴더 목록에서 폴더 이름을 검색하다 열면 그 검색어다 */
   initialName?: string;
   /** 생성 성공 직후 실행 — 데스크탑은 입력 닫기(onClose), 모바일은 창 닫기 */
   onCreated: (folder: BookmarkFolder) => void;

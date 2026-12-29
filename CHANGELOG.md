@@ -11,6 +11,14 @@
 
 ### Added
 
+- `bookmark` 폰 북마크 첫 화면에서도 폴더 이름으로 거르기
+  <details><summary>배경·구현</summary>
+
+  폴더 이름 검색은 저장 창과 데스크톱 사이드바에만 있어, 폴더가 많으면 폰에서는 카드를 여러 화면 내려야 했다. 이제 폴더가 9개 이상이면 "북마크" 제목 오른쪽에 검색칸이 보인다. 치는 동안 전체·최근 저장한 폴더 구획을 숨기고 맞는 폴더만 보인다(미분류는 이름이 맞을 때만). 폴더를 열어 보고 ←로 돌아오면 검색어가 남고, 북마크 화면을 벗어나면 지워진다. "새 폴더"를 누르면 검색어가 이름 칸에 채워지고, 만들면 검색이 풀리며 새 카드까지 내려간다. 목록이 늦게 와도 아래가 밀리지 않게 제목 줄 높이를 40px로 잡아 두어, 폴더가 적은 사람도 제목 줄이 조금 높아진다. 폴더 목록은 이미 한 번에 받으므로 서버 요청은 늘지 않는다. "새로운 기능" 화면에도 올렸다.
+  (`widgets/bookmark/folder-nav/ui/MobileBookmarkFolderList.tsx`, `widgets/bookmark/folder-nav/hooks/useMobileBookmarkFolderList.ts`, `widgets/bookmark/folder-nav/ui/BookmarkFolderNameSheet.tsx`, `pages/bookmark/hooks/useBookmarkPage.ts`, `pages/bookmark/BookmarkPage.tsx`, `shared/config/whats-new-entries.ts`, `docs/BOOKMARK.md` §5, [PR #898](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/898))
+
+  </details>
+
 - `post` 어느 글에나 나만 보는 메모를 적고, 카드에서 늘 보기
   <details><summary>배경·구현</summary>
 
