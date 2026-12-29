@@ -49,6 +49,23 @@ describe('uploadApi.putImage', () => {
     expect(contentType).toBe('image/png');
   });
 
+  // 받은 주소 하나로 한 번만 올리는 조건이다. 서버가 서명에 이 조건을 넣으면, 빠뜨린 요청은 저장소가 403으로 거절한다
+  it('같은 이름이 없을 때만 저장하라는 조건을 헤더에 싣는다', async () => {
+    let ifNoneMatch: string | null = null;
+
+    server.use(
+      http.put(uploadUrl, ({ request }) => {
+        ifNoneMatch = request.headers.get('If-None-Match');
+
+        return new HttpResponse(null, { status: 200 });
+      })
+    );
+
+    await uploadApi.putImage(uploadUrl, file);
+
+    expect(ifNoneMatch).toBe('*');
+  });
+
   it.each([
     [503, 'storageUnavailable'],
     [403, 'failed'],

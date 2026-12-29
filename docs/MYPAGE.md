@@ -100,7 +100,7 @@ Navbar 드롭다운에서 여는 모달이었는데, 계정 설정(`/my/account`
 // Response
 { "uploadId": "...", "uploadUrl": "https://..." }
 
-// 2) uploadUrl로 파일을 격리 버킷에 직접 PUT(BE를 거치지 않음)
+// 2) uploadUrl로 파일을 격리 버킷에 직접 PUT(BE를 거치지 않음, 헤더 If-None-Match: *, 주소 하나로 한 번만)
 // 3) POST /upload/image/{uploadId}/complete 를 READY가 될 때까지 반복
 { "status": "READY", "publicUrl": "https://linksphere.click/uploads/<id>.webp" }
 
