@@ -262,10 +262,70 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * 관리자 로그인
-     * @description accessToken(5분)은 본문으로, 갱신용 토큰(35분)은 HttpOnly·Secure·SameSite=Lax 쿠키로 내려간다. 관리자가 아니거나 탈퇴를 신청한 회원은 비밀번호가 맞아도 틀린 것과 같은 응답을 받는다(탈퇴 신청은 취소되지 않는다). 틀린 횟수는 일반 로그인과 따로 센다. 실패: 401 INVALID_CREDENTIALS(failedAttempts번째로 실패) · 429 PASSWORD_LOCKED(이어서 5번 실패, 메일로 재설정해야 풀림) · 429 RATE_LIMIT_EXCEEDED(같은 IP의 실패가 많음, 일반 로그인과 합쳐서 셈)
+     * 관리자 로그인 1단계: 비밀번호
+     * @description 비밀번호가 맞으면 다음에 할 일(step)과 5분 동안 한 번 쓰는 token을 준다. 로그인은 아직 되지 않았고 쿠키도 없다. VERIFY면 requestOptions로 패스키를 확인해 /auth/admin/login/passkey로, REGISTER(등록한 패스키 없음)면 creationOptions로 만들어 /auth/admin/login/passkey/registration으로 보낸다. 관리자가 아니거나 탈퇴를 신청한 회원은 비밀번호가 맞아도 틀린 것과 같은 응답을 받는다(탈퇴 신청은 취소되지 않는다). 틀린 횟수는 일반 로그인과 따로 센다. 실패: 403 ADMIN_NETWORK_NOT_ALLOWED(허용하지 않은 인터넷 주소, clientNetwork) · 401 INVALID_CREDENTIALS(failedAttempts번째로 실패) · 429 PASSWORD_LOCKED(이어서 5번 실패, 메일로 재설정해야 풀림) · 429 RATE_LIMIT_EXCEEDED(같은 IP의 실패가 많음, 일반 로그인과 합쳐서 셈)
      */
     post: operations['login_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/admin/login/passkey': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 관리자 로그인 2단계: 패스키 확인
+     * @description credential은 navigator.credentials.get()이 돌려준 값의 toJSON()을 글자로 바꾼 것이다. accessToken(5분)은 본문으로, 갱신용 토큰(35분)은 HttpOnly·Secure·SameSite=Lax 쿠키로 내려가고, 로그인했다는 메일을 보낸다. 실패: 403 ADMIN_NETWORK_NOT_ALLOWED · 401 INVALID_ACTION_TOKEN(token이 끝났거나 이미 씀, 비밀번호부터 다시) · 401 INVALID_PASSKEY(token은 남아 있어 다시 할 수 있음)
+     */
+    post: operations['verifyPasskey'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/admin/login/passkey/registration': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 관리자 로그인 2단계: 패스키 등록
+     * @description credential은 navigator.credentials.create()가 돌려준 값의 toJSON()을 글자로 바꾼 것이다. 등록하면 바로 로그인되고 recoveryCode를 한 번만 준다. 쿠키와 메일, 실패 응답은 패스키 확인과 같다.
+     */
+    post: operations['registerPasskey'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/admin/login/recovery': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 관리자 로그인 2단계: 복구 코드
+     * @description VERIFY 단계의 token과 복구 코드를 보내면 예전 패스키와 그 코드를 지우고 REGISTER 단계를 준다. 사용했다는 메일을 보낸다. 실패: 403 ADMIN_NETWORK_NOT_ALLOWED · 401 INVALID_ACTION_TOKEN(비밀번호부터 다시) · 401 INVALID_RECOVERY_CODE · 429 RATE_LIMIT_EXCEEDED(1시간에 10번)
+     */
+    post: operations['recover'];
     delete?: never;
     options?: never;
     head?: never;
@@ -303,7 +363,7 @@ export interface paths {
     put?: never;
     /**
      * 관리자 액세스 토큰 갱신
-     * @description 요청 본문이 아니라 관리자 사이트의 쿠키를 읽는다. 갱신하면 쿠키가 다시 35분을 가고, 로그인한 때부터 8시간이 지나면 다시 로그인해야 한다. 일반 사이트의 토큰은 받지 않는다. 나머지는 POST /auth/refresh와 같다. 실패: 401 MISSING_REFRESH_TOKEN(쿠키 없음) · 401 INVALID_REFRESH_TOKEN(만료·위조·이미 소비됨·관리자가 아니게 됨) · 409 SESSION_MISMATCH(X-Access-Token의 회원이 쿠키의 회원과 다름)
+     * @description 요청 본문이 아니라 관리자 사이트의 쿠키를 읽는다. 갱신하면 쿠키가 다시 35분을 가고, 로그인한 때부터 8시간이 지나면 다시 로그인해야 한다. 일반 사이트의 토큰은 받지 않는다. 나머지는 POST /auth/refresh와 같다. 실패: 401 MISSING_REFRESH_TOKEN(쿠키 없음) · 401 INVALID_REFRESH_TOKEN(만료·위조·이미 소비됨·관리자가 아니게 됨) · 409 SESSION_MISMATCH(X-Access-Token의 회원이 쿠키의 회원과 다름) · 403 ADMIN_NETWORK_NOT_ALLOWED(허용하지 않은 인터넷 주소, 쿠키는 그대로)
      */
     post: operations['refresh_1'];
     delete?: never;
@@ -1246,11 +1306,44 @@ export interface components {
       nickname?: string | null;
       role: string;
     };
+    AdminLoginStepResponse: {
+      creationOptions?: components['schemas']['PasskeyCreationOptions'] | null;
+      requestOptions?: components['schemas']['PasskeyRequestOptions'] | null;
+      /** @enum {string} */
+      step: 'VERIFY' | 'REGISTER';
+      token: string;
+    };
+    AdminPasskeyRegistrationResponse: {
+      accessToken: string;
+      recoveryCode: string;
+    };
+    AdminPasskeyRequest: {
+      credential: string;
+      token: string;
+    };
+    AdminRecoveryRequest: {
+      recoveryCode: string;
+      token: string;
+    };
     AdminTokenResponse: {
       accessToken: string;
     };
     ApiResponseAccountResponse: {
       data: components['schemas']['AccountResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponseAdminLoginStepResponse: {
+      data: components['schemas']['AdminLoginStepResponse'];
+      message: string;
+      /** Format: int32 */
+      status: number;
+      timestamp: string;
+    };
+    ApiResponseAdminPasskeyRegistrationResponse: {
+      data: components['schemas']['AdminPasskeyRegistrationResponse'];
       message: string;
       /** Format: int32 */
       status: number;
@@ -1700,6 +1793,47 @@ export interface components {
       unread: components['schemas']['UnreadNotification'][];
       /** Format: int32 */
       unseenCount: number;
+    };
+    PasskeyAlgorithm: {
+      /** Format: int64 */
+      alg: number;
+      type: string;
+    };
+    PasskeyAuthenticatorSelection: {
+      requireResidentKey: boolean;
+      residentKey: string;
+      userVerification: string;
+    };
+    PasskeyCreationOptions: {
+      attestation: string;
+      authenticatorSelection: components['schemas']['PasskeyAuthenticatorSelection'];
+      challenge: string;
+      pubKeyCredParams: components['schemas']['PasskeyAlgorithm'][];
+      rp: components['schemas']['PasskeyRelyingParty'];
+      /** Format: int64 */
+      timeout: number;
+      user: components['schemas']['PasskeyUser'];
+    };
+    PasskeyDescriptor: {
+      id: string;
+      type: string;
+    };
+    PasskeyRelyingParty: {
+      id: string;
+      name: string;
+    };
+    PasskeyRequestOptions: {
+      allowCredentials: components['schemas']['PasskeyDescriptor'][];
+      challenge: string;
+      rpId: string;
+      /** Format: int64 */
+      timeout: number;
+      userVerification: string;
+    };
+    PasskeyUser: {
+      displayName: string;
+      id: string;
+      name: string;
     };
     PasswordResetConfirmRequest: {
       newPassword: string;
@@ -2306,7 +2440,79 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
+          '*/*': components['schemas']['ApiResponseAdminLoginStepResponse'];
+        };
+      };
+    };
+  };
+  verifyPasskey: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminPasskeyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
           '*/*': components['schemas']['ApiResponseAdminTokenResponse'];
+        };
+      };
+    };
+  };
+  registerPasskey: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminPasskeyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseAdminPasskeyRegistrationResponse'];
+        };
+      };
+    };
+  };
+  recover: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminRecoveryRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseAdminLoginStepResponse'];
         };
       };
     };

@@ -97,6 +97,10 @@ flowchart LR
 
 - **로그인이 섞이지 않는다.** 쿠키가 주소마다 따로이고, 관리자 사이트는 관리자용 로그인 API(`/auth/admin/*`)를 쓴다. 관리자가
   아니면 로그인 자체가 실패하고, 사용자 사이트에서 로그인한 관리자 계정으로는 관리자 기능을 쓸 수 없다.
+- **로그인은 두 단계다**(2026-12-28). 비밀번호 다음에 패스키(지문이나 기기 잠금 해제)를 로그인할 때마다 확인하고, 허용한 인터넷 주소에서만
+  받는다. 기기를 잃어버렸을 때는 한 번만 쓰는 복구 코드로 들어가 새로 등록한다. 로그인하거나 복구 코드를 쓰면 메일로 알린다. 흐름은 BE
+  [`docs/BE-ARCHITECTURE.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/BE-ARCHITECTURE.md) §5, 주소를 더하거나
+  패스키를 지우는 SQL은 BE [`docs/DEPLOY.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 17장에 있다.
 - **배포도 따로다.** 화면은 `link-sphere-admin`의 `main`에 병합하면 배포되고, AWS 리소스는 `link-sphere-infra`의 CDK 스택이
   만든다. 이 레포의 `infra/`와 CloudFront 스냅샷은 사용자 사이트만 다룬다.
 - **WAF 규칙은 두 사이트가 같아야 한다.** 같은 서버로 들어가는 문이 둘이라 한쪽이 약하면 그쪽으로 요청 수 제한을 피할 수 있다. 사용자

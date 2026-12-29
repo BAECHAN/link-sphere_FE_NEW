@@ -9,7 +9,7 @@
 > **읽고 나면**: 요청 하나가 어떤 서비스를 거치는지 설명할 수 있고, 어떤 용어를 만나도 뜻과 우리가 쓰는 자리, 더 볼 문서를
 > 바로 찾을 수 있다.
 >
-> **마지막 검토**: 2026-12-26 (EventBridge·잡·YouTube Data API 항목에 유튜브 정보 확인만 더함). 이전 2026-12-24 (이미지 파일 경로만 고침). 이전 2026-12-23 (코드와 대조해 틀린 곳만 고침 — 관리자 사이트, 알람, 잡, drift, CDK 범위). 이전 2026-12-21 (Gemini·SES 항목의 BE 클래스 이름만 고침). 같은 날 앞서 (FCM 항목에서 BE도 FID로 보내게 된 것만 고침). 같은 날 앞서 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
+> **마지막 검토**: 2026-12-29 (SES 항목에 관리자 로그인 알림만 더함). 이전 2026-12-26 (EventBridge·잡·YouTube Data API 항목에 유튜브 정보 확인만 더함). 이전 2026-12-24 (이미지 파일 경로만 고침). 이전 2026-12-23 (코드와 대조해 틀린 곳만 고침 — 관리자 사이트, 알람, 잡, drift, CDK 범위). 이전 2026-12-21 (Gemini·SES 항목의 BE 클래스 이름만 고침). 같은 날 앞서 (FCM 항목에서 BE도 FID로 보내게 된 것만 고침). 같은 날 앞서 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
 
 코드 용어(FSD, 3-Layer API 등)는 [`ONBOARDING.md` §7](./ONBOARDING.md#7-공통-용어)을, 한 기능에만 나오는 말은 그 기능 문서 끝의
 "용어 사전"을 본다.
@@ -460,7 +460,7 @@ flowchart TD
 **우리 도메인 이름으로 메일을 보내는 AWS 서비스다.**
 
 - **무엇인가**: [AWS 문서](https://docs.aws.amazon.com/ses/latest/dg/Welcome.html)는 _"사용자 자신의 이메일 주소와 도메인으로 이메일을 보내고 받을 수 있게 해 주는, 쉽고 비용 효율적인 이메일 플랫폼"_ (번역)이라고 쓴다.
-- **우리는**: BE `MailClient`가 비밀번호 재설정과 이메일 인증 메일을 `noreply@linksphere.click`으로 보낸다.
+- **우리는**: BE `MailClient`가 비밀번호 재설정과 이메일 인증, 관리자 로그인 알림 메일을 `noreply@linksphere.click`으로 보낸다.
 - **없으면**: 비밀번호를 찾을 수 없고 이메일 인증을 끝낼 수 없다.
 - **정본**: [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 9장
 
