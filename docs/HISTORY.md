@@ -1,4 +1,9 @@
 ### 2026-12-29 (FE)
+- 운영 원칙 안내 페이지 신설을 통한 투명성 강화
+로그:
+- feat(shared): 어떤 글과 댓글을 숨기는지 알리는 운영 원칙 화면 ([#901](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/901))
+
+### 2026-12-29 (FE)
 - 라디오 버튼 컴포넌트 추가 및 단일 선택 기능 구현 ([#900](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/900))
 
 ### 2026-12-29 (BE)
