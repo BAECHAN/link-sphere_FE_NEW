@@ -1,3 +1,6 @@
+### 2026-12-29 (FE)
+- 숨김 처리된 게시글 및 댓글의 사유 조회 기능 구현 및 재검토 요청 기능 추가 ([#905](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/905))
+
 ### 2026-12-29 (BE)
 - 댓글, 폴더, 북마크함 조회 시 데이터 반환 한도(Limit) 설정으로 성능 최적화 ([#366](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/366))
 
