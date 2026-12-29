@@ -60,6 +60,7 @@ function buildOptimisticComment({
     id: `temp-${crypto.randomUUID()}`,
     content: finalContent,
     isDeleted: false,
+    isHidden: false,
     createdAt: dayjs().toISOString(),
     author,
     replies: [],
