@@ -1,4 +1,7 @@
 ### 2026-12-29 (FE)
+- 북마크 내 폴더 및 게시글 댓글 작성 한도 초과 시 안내 기능 추가 ([#906](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/906))
+
+### 2026-12-29 (FE)
 - 숨김 처리된 게시글 및 댓글의 사유 조회 기능 구현 및 재검토 요청 기능 추가 ([#905](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/905))
 
 ### 2026-12-29 (BE)
