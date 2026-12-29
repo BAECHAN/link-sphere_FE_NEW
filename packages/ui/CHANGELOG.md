@@ -1,5 +1,55 @@
 # @baechan/ui
 
+## 2.1.0
+
+### Minor Changes
+
+- 2885243: 입력칸 아래에 안내나 오류 글을 한 줄로 보이는 `FieldMessage`를 더했습니다(`Experimental`).
+
+  - `@baechan/ui/elements/FieldMessage`에서 가져옵니다. `variant`(`default`, `success`, `error`)로 색을, `size`(`default` 14px, `sm` 12px)로 글자 크기를 정합니다.
+  - `FormField`와 `FormInput`처럼 react-hook-form에 묶인 부품 밖에서도 같은 모양의 글을 그릴 때 씁니다. 입력칸의 `aria-describedby`에 `id`를 이어 주세요.
+  - `FormField`도 안에서 이 부품을 씁니다. 화면에 보이는 모습과 `id`는 그대로입니다.
+  - `Experimental`이라 다음 부 버전에서 이름과 모양이 바뀔 수 있습니다.
+
+- a802705: 제목과 설명을 나눠 알리는 토스트 `showNoticeToast`를 더했습니다(`Experimental`).
+
+  - `@baechan/ui/lib/toast/NoticeToast`에서 가져옵니다. 한 줄로 끝나는 알림은 지금처럼 `toast`를 씁니다.
+  - 종류는 `variant`(`error`·`warning`·`success`·`info`)로 고릅니다. 오류와 경고는 닫을 때까지 남고, 나머지는 잠시 뒤 사라집니다. `duration`으로 바꿀 수 있습니다.
+  - `Experimental`이라 다음 부 버전에서 이름과 모양이 바뀔 수 있습니다.
+
+- cba88dd: 여러 항목을 펼쳐 보이고 그 가운데 하나를 고르는 라디오 묶음 `FormRadioGroup`을 더했습니다(`Experimental`).
+
+  - `@baechan/ui/elements/form/FormRadioGroup`에서 가져옵니다. `FormInput`처럼 react-hook-form과 이어지고, 값은 고른 항목의 `value` 하나입니다.
+  - 항목마다 이름 아래의 설명(`description`)과, 고른 동안 바로 아래에 보일 내용(`content`)을 넣을 수 있습니다.
+  - `columns={2}`로 한 줄에 둘씩 놓고, `hideLabel`로 묶음의 이름을 화면 낭독기에만 읽히게 합니다.
+  - 토큰 CSS가 라디오를 감싼 `label`에도 손 모양 커서를 붙입니다. 막힌 라디오는 빼고, 직접 만든 라디오에도 적용됩니다.
+  - `Experimental`이라 다음 부 버전에서 이름과 모양이 바뀔 수 있습니다.
+
+- 723bf65: 버튼 옆에 작은 창을 펼치는 `Popover`를 더했습니다(`Experimental`).
+
+  - `@baechan/ui/atoms/popover`에서 `Popover`, `PopoverTrigger`, `PopoverContent`를 가져옵니다. 안에는 링크, 입력, 글을 무엇이든 넣을 수 있습니다. 할 일을 고르는 목록이면 지금처럼 `DropdownMenu`를 씁니다.
+  - Esc를 누르거나 바깥을 누르면 닫히고 초점이 버튼으로 돌아갑니다. 바깥을 누를 때 그 자리에 있던 것은 눌리지 않습니다.
+  - 창의 이름은 `PopoverContent`에 `aria-label`이나 `aria-labelledby`로 적어 주세요.
+  - 의존성 `@radix-ui/react-popover`가 늘어납니다.
+  - `Experimental`이라 다음 부 버전에서 이름과 모양이 바뀔 수 있습니다.
+
+- 3cb1a16: 여러 줄 입력칸 `FormTextarea`와 토스트의 두 번째 버튼을 더했습니다.
+
+  - `@baechan/ui/elements/form/FormTextarea`에서 가져옵니다(`Experimental`). `FormInput`처럼 react-hook-form과 이어지고, `maxCount`를 주면 입력칸 아래 오른쪽에 글자 수를 보입니다. 앞뒤 공백은 빼고 세며, 넘게 적어도 자르지 않습니다.
+  - `toast`에 `secondaryAction`을 넘기면 `action` 오른쪽에 두 번째 버튼이 놓입니다. 자리가 좁으면 두 버튼이 함께 아래 줄로 내려갑니다. 버튼이 하나이거나 없는 토스트는 그대로입니다.
+  - `Experimental`인 `FormTextarea`는 다음 부 버전에서 이름과 모양이 바뀔 수 있습니다.
+
+### Patch Changes
+
+- 2eda803: 창이나 메뉴가 닫히는 동안 안쪽 버튼을 또 누르면 같은 동작이 두 번 실행되던 것을 고쳤습니다.
+
+  - `Dialog`, `AlertDialog`, `DropdownMenu`와 이 부품으로 만든 것(`GlobalAlertDialogs`, `SheetDialogContent`, `ImageViewer`, `KebabMenu`)이 해당합니다.
+  - 흐려지며 닫히는 동안에는 안쪽의 클릭을 무시합니다. 확인 창의 `onConfirm`과 메뉴 항목의 `onClick`이 빠르게 두 번 눌러도 한 번만 불립니다.
+  - 코드에서 고칠 것은 없습니다.
+
+- bf2d4aa: 소제목 글자 토큰의 설명이 지금은 없는 클래스 `text-muted-foreground`를 함께 쓰라고 안내하던 것을 `text-fg-neutral-muted`로 바로잡았습니다. 토큰 값은 그대로입니다.
+- 172c0a1: 그림자 토큰 `s3`과 `s4`의 설명에서 드롭다운 메뉴와 하위 메뉴가 서로 뒤바뀐 것을 바로잡았습니다. 그림자 값은 그대로입니다.
+
 ## 2.0.0
 
 ### Major Changes
