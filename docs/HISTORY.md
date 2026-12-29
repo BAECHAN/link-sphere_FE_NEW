@@ -1,3 +1,7 @@
+### 2026-12-29 (BE)
+- 게시물 및 댓글 관리 기능 구현
+- 운영자 전용 API를 통한 게시물/댓글 숨김 및 복구 기능 추가 ([#359](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/359))
+
 ### 2026-12-29 (FE)
 - 북마크 '새 폴더' 카드 텍스트 정렬 방식 수정 ([#899](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/899))
 
