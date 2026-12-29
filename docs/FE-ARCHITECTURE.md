@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-24 (`shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-28 (§16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -1558,19 +1558,21 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
 
 `packages/ui/src/elements/form/`
 
-| 컴포넌트            | 용도                                                                                                                                                                                |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FormField`         | 레이블, 설명, 에러 메시지 관리 (모든 form 컴포넌트의 기반)                                                                                                                          |
-| `FormInput`         | 일반 텍스트 입력 필드                                                                                                                                                               |
-| `FormTextarea`      | 여러 줄 입력 필드. `maxCount`를 주면 칸 아래 오른쪽에 글자 수(`37 / 200`)가 보인다. 넘게 적어도 자르지 않으니 폼 스키마에도 상한을 적는다                                           |
-| `FormInputPassword` | 비밀번호 입력 필드 (토글 표시). `deps`(함께 재검증할 필드)·`hideErrorMessage`·`belowInput`(입력칸 아래 자체 안내)으로 비밀번호 조건 체크리스트를 붙인다 — [`AUTH.md`](AUTH.md) §8-G |
-| `FormCheckbox`      | 단일 체크박스                                                                                                                                                                       |
-| `FormCheckboxGroup` | 체크박스 그룹                                                                                                                                                                       |
+| 컴포넌트            | 용도                                                                                                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `FormField`         | 레이블, 설명, 에러 메시지 관리 (모든 form 컴포넌트의 기반)                                                                                                                                                                     |
+| `FormInput`         | 일반 텍스트 입력 필드                                                                                                                                                                                                          |
+| `FormTextarea`      | 여러 줄 입력 필드. `maxCount`를 주면 칸 아래 오른쪽에 글자 수(`37 / 200`)가 보인다. 넘게 적어도 자르지 않으니 폼 스키마에도 상한을 적는다                                                                                      |
+| `FormInputPassword` | 비밀번호 입력 필드 (토글 표시). `deps`(함께 재검증할 필드)·`hideErrorMessage`·`belowInput`(입력칸 아래 자체 안내)으로 비밀번호 조건 체크리스트를 붙인다 — [`AUTH.md`](AUTH.md) §8-G                                            |
+| `FormCheckbox`      | 단일 체크박스                                                                                                                                                                                                                  |
+| `FormCheckboxGroup` | 체크박스 그룹                                                                                                                                                                                                                  |
+| `FormRadioGroup`    | 여러 항목을 펼쳐 보이고 하나를 고르는 라디오 묶음. 항목마다 설명(`description`)과 고른 동안 바로 아래에 보일 내용(`content`)을 넣는다. 값은 고른 항목의 `value`이고, 처음 값을 빈 글자로 두면 아무것도 고르지 않은 채 시작한다 |
 
 ### 입력칸을 폼에 연결하는 방식
 
-- **ref가 실제 입력(`input`·`select`·`textarea`)까지 닿으면 `register`**: `FormInput`·`FormInputPassword`·`FormTextarea`.
-  값은 DOM이 들고 있어서, 입력할 때마다 컴포넌트가 다시 그려지지 않는다.
+- **ref가 실제 입력(`input`·`select`·`textarea`)까지 닿으면 `register`**: `FormInput`·`FormInputPassword`·`FormTextarea`·`FormRadioGroup`.
+  값은 DOM이 들고 있어서, 입력할 때마다 컴포넌트가 다시 그려지지 않는다. `FormRadioGroup`만 고른 항목에 딸린 내용(`content`)을
+  그리려고 `useWatch`로 값까지 구독해, 고를 때마다 다시 그린다.
 - **값과 `onChange`로만 다루는 UI는 `useController`**: `FormCheckbox`·`FormCheckboxGroup`(Radix 체크박스는
   `<button>`이라 DOM에 값이 없다), 게시글 북마크 폴더 칸(모달로 고른다, `usePostCreateBookmarkFolderField.ts`).
 - **에러만 필요하면 `useFormState({ name, exact: true })`**: `FormField`·`FormInput`처럼 에러 문구·테두리만 그리는
@@ -1634,7 +1636,10 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
   쓰는 쪽이 넘긴 `aria-describedby`는 함께 이어지고 `aria-invalid`는 넘긴 값이 먼저다. 오류 테두리와 초점 고리는
   `Input`의 `aria-invalid:` 클래스가 그리므로 부품마다 따로 칠하지 않는다. `FormCheckbox`도 같은 함수로 잇는다.
   `FormCheckboxGroup`은 항목이 여럿이라 `role="group"` 칸에 이름표(`aria-labelledby`)와 오류 글(`aria-describedby`)을 잇는다.
-  둘 다 `useController`의 `ref`를 체크박스(묶음은 첫 항목)에 넘겨, 검증에 걸리면 폼이 초점을 준다(2026-12-16).
+  `FormRadioGroup`은 `fieldset`에 오류 글을 잇고 `legend`가 이름이 된다. 오류 글은 첫 항목 위에 그린다. 검증에 걸리면 초점이 첫
+  항목으로 가는데, 항목이 많으면 맨 아래는 화면 밖이기 때문이다. 폼은 초점을 먼저 옮기고 오류 글을 그 뒤에 그린다. 그래서
+  라디오에 위쪽 여유(`scroll-mt-16`)를 둬, 스크롤되는 상자에서도 그 글이 들어갈 자리까지 올라가게 한다.
+  두 체크박스 부품은 `useController`의 `ref`를 체크박스(묶음은 첫 항목)에 넘겨, 검증에 걸리면 폼이 초점을 준다(2026-12-16).
 - **선택**: 별도 컴포넌트 없이 라벨 텍스트 자체에 "(선택사항)"을 붙인다(예: `texts.ts`의
   `POST_FORM_COMMON.titleLabel`, `categoryLabel`).
 - **근거**: 필수·선택 모두 명시하는 이유는
@@ -1937,6 +1942,7 @@ pnpm build:example  # pack:ui를 마친 뒤 예제 앱(examples/next)에 다시 
 | 태그       | `button`, `summary`, `select`, `input[type=checkbox\|radio\|file]`                                                     |
 | ARIA role  | `button`, `link`, `menuitem`, `menuitemcheckbox`, `menuitemradio`, `option`, `tab`, `switch`, `checkbox`, `radio`      |
 | 형제 label | `[role=checkbox]`/`[role=radio]` 뒤따르는 형제 `label`(`~` 결합자, 인접 아님. 예: `FormCheckbox`, `FormCheckboxGroup`) |
+| 감싼 label | 막히지 않은 `input[type=radio]`를 감싼 `label`(`:has()`. 예: `FormRadioGroup`)                                         |
 
 태그 셀렉터(`button`/`select`/`input`)는 `:disabled`를, ARIA role 셀렉터는
 `aria-disabled="true"`/`[data-disabled]`를 각각 제외한다(`summary`는 제외 조건 없음).

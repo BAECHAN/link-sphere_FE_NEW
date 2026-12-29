@@ -218,6 +218,7 @@ Tailwind v4 preflight엔 v3에 있던 `button, [role="button"] { cursor: pointer
 | 태그       | `button`, `summary`, `select`, `input[type=checkbox\|radio\|file]`                                                |
 | ARIA role  | `button`, `link`, `menuitem`, `menuitemcheckbox`, `menuitemradio`, `option`, `tab`, `switch`, `checkbox`, `radio` |
 | 형제 label | `[role=checkbox]`/`[role=radio]` 뒤따르는 형제 `label`(`~` 결합자, 인접 아님. 예: `FormCheckbox`)                 |
+| 감싼 label | 막히지 않은 `input[type=radio]`를 감싼 `label`(`:has()`. 예: `FormRadioGroup`)                                    |
 
 태그 셀렉터(`button`/`select`/`input`)는 `:disabled`를, ARIA role 셀렉터는
 `aria-disabled="true"`/`[data-disabled]`를 각각 제외한다(`summary`는 제외 조건 없음).
