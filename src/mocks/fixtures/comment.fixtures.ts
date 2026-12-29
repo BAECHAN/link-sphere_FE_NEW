@@ -9,6 +9,7 @@ export const mockComment: Comment = {
   id: 'comment-uuid-1',
   content: 'This is a test comment',
   isDeleted: false,
+  isHidden: false,
   createdAt: '2025-01-01T00:00:00.000Z',
   author: {
     id: mockAccount.id,
