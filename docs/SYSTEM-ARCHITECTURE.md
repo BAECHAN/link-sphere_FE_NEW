@@ -53,7 +53,7 @@ flowchart LR
 FE·BE가 **같은 오리진(CloudFront)** 을 쓴다. 브라우저는 BE를 직접 호출하지 않고
 CloudFront가 경로로 분기한다(`/api/*` → Lambda, 그 외 → S3). **다만 같은 오리진이어도
 CORS 문제가 완전히 없는 건 아니다** — BE가 `Origin` 헤더를 직접 검사해 허용 목록에
-없는 도메인의 요청은 막는다(`app.cors.allowed-origins`). 커스텀 도메인(`linksphere.click`)
+없는 도메인의 요청은 막는다(회원 API는 `app.cors.allowed-origins`, 관리자 API는 `app.admin.url` 하나). 커스텀 도메인(`linksphere.click`)
 연결 직후 이 허용 목록에 새 도메인을 추가하는 걸 빠뜨려 로그인 자체가 막힌 실제 장애가
 있었다 — 새 프론트엔드 도메인을 추가할 때마다 BE의 CORS 허용 목록도 함께 갱신해야
 한다(`docs/DEPLOY.md`의 "커스텀 도메인" 절, BE `docs/DEPLOY.md`의 `APP_CORS_ALLOWED_ORIGINS`
@@ -375,12 +375,12 @@ flowchart TB
 | API 문서  | SpringDoc OpenAPI 3.3.0 — 공개 Swagger UI(읽기 전용): https://baechan.github.io/link-sphere_BE_NEW/api-docs/                                                                         |
 | 기타      | Jsoup, Actuator (health)                                                                                                                                                             |
 
-| 설정         | 값                                                                                                                                                                                                                                                                                                                                |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 서버 포트    | 8080 (`application.yml`)                                                                                                                                                                                                                                                                                                          |
-| context-path | `/api` (`application.yml`)                                                                                                                                                                                                                                                                                                        |
-| DDL          | none (마이그레이션 별도)                                                                                                                                                                                                                                                                                                          |
-| CORS         | `app.cors.allowed-origins`(`application.yml`)로 관리. `localhost:*`(http·https), CloudFront 기본 도메인, 커스텀 도메인(`linksphere.click`, `www.linksphere.click`, `admin.linksphere.click`) — 새 프론트엔드 도메인을 추가할 때 이 목록 갱신을 빠뜨리면 로그인이 막힌다(BE `docs/DEPLOY.md`의 `APP_CORS_ALLOWED_ORIGINS` 절 참고) |
+| 설정         | 값                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 서버 포트    | 8080 (`application.yml`)                                                                                                                                                                                                                                                                                                                                                                          |
+| context-path | `/api` (`application.yml`)                                                                                                                                                                                                                                                                                                                                                                        |
+| DDL          | none (마이그레이션 별도)                                                                                                                                                                                                                                                                                                                                                                          |
+| CORS         | `app.cors.allowed-origins`(`application.yml`)로 관리. `localhost:*`(http·https), CloudFront 기본 도메인, 커스텀 도메인(`linksphere.click`, `www.linksphere.click`). 관리자 API(`/admin/**`, `/auth/admin/**`)는 관리자 사이트(`app.admin.url`) 하나만 받는다 — 새 프론트엔드 도메인을 추가할 때 이 목록 갱신을 빠뜨리면 로그인이 막힌다(BE `docs/DEPLOY.md`의 `APP_CORS_ALLOWED_ORIGINS` 절 참고) |
 
 ---
 
