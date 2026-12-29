@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-28 (§16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-28 (§2·§3의 "운영 원칙" 화면만. 같은 날 앞서 §16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -58,7 +58,7 @@ features·widgets는 같은 레이어의 다른 슬라이스를 import하지 않
 
 ```mermaid
 flowchart TD
-  App["app<br/>providers · routes · layouts"] --> Pages["pages<br/>post · auth · bookmark · myaccount · mycomment · notification · version · whatsnew · 403 · 404 · 500"]
+  App["app<br/>providers · routes · layouts"] --> Pages["pages<br/>post · auth · bookmark · myaccount · mycomment · notification · version · whatsnew · guidelines · 403 · 404 · 500"]
   Pages --> Widgets["widgets<br/>post · comment · bookmark · notification · layout"]
   Widgets --> Features["features<br/>post · comment · auth · account · bookmark · notification"]
   Features --> Entities["entities<br/>post · comment · interaction · auth · account · user · bookmark/folder · category · notification"]
@@ -108,7 +108,7 @@ flowchart TD
 | `custom-query-rules/scope-mutation-auth-epoch`                                                                 | `scope`·`mutationFn`을 함께 가진 객체에서 첫 줄의 `assertMutationAuthEpochUnchanged(context)` 누락 — §11 6번. 본체는 `scripts/lib/`, 옵션을 변수·스프레드로 넘기면 못 잡음                                                                                                                                                                    |
 | `custom-query-rules/mutation-retry-declared`                                                                   | `mutationFn`을 가진 객체에서 `retry` 누락, `false`·`shouldRetryIdempotentMutation` 외의 값, 재전송인데 첫 줄의 `assertMutationAuthEpochUnchanged(context)` 누락 — §28. 본체는 `scripts/lib/`, 옵션을 변수·스프레드로 넘기면 못 잡음                                                                                                           |
 | `custom-zustand/group-store-selectors`                                                                         | 한 함수에서 같은 스토어 훅(`use…Store`)을 두 번 이상 부르기, 셀렉터 없이 통째로 꺼내기, `useShallow` 없이 새 객체·배열을 돌려주는 셀렉터 — §29. 스토리·테스트는 제외. 본체는 `scripts/lib/`, `useShallow` 안에서 `map` 등으로 새 배열을 만드는 것은 못 잡음                                                                                   |
-| `custom-i18n/no-hardcoded-hangul`                                                                              | 한글 UI 문자열 하드코딩 — `TEXTS`·`whats-new-entries.ts`, 공용 UI 문구 `ko-ui-texts.ts`, 형식 문자열이 든 `date.util.ts`·`common.util.ts`만 허용(테스트·스토리·목은 제외)                                                                                                                                                                     |
+| `custom-i18n/no-hardcoded-hangul`                                                                              | 한글 UI 문자열 하드코딩 — `TEXTS`·`whats-new-entries.ts`·`guidelines.ts`, 공용 UI 문구 `ko-ui-texts.ts`, 형식 문자열이 든 `date.util.ts`·`common.util.ts`만 허용(테스트·스토리·목은 제외)                                                                                                                                                     |
 | `custom-i18n/no-literal-a11y-name`                                                                             | 글자를 직접 적은 `aria-label`·`alt`(객체의 `alt:` 포함)와 `sr-only` 요소 안 글자(영어 포함) — `TEXTS`만 허용. 본체는 `scripts/lib/`, `title`은 못 잡음                                                                                                                                                                                        |
 | `custom-i18n/no-literal-jsx-text`                                                                              | JSX 요소 사이에 직접 적은 글자(영어 포함) — `TEXTS`만 허용. 본체는 `scripts/lib/`, `texts.ts` 안의 값은 못 잡음                                                                                                                                                                                                                               |
 | `custom-design-system/no-app-import-in-generic-ui`                                                             | 범용 공용 UI 부품(공용 UI 패키지와, `src/shared/ui`에서 앱 전용 목록 밖의 파일)이 앱 모듈(`@/`)이나 라우터를 import. 앱 전용 목록은 `scripts/lib/ui-boundary-rule.js`의 `APP_ONLY_UI_FILES`, 스토리·테스트는 제외. 본체는 `scripts/lib/`(`DESIGN-SYSTEM-PRINCIPLES.md` §3)                                                                    |
@@ -212,6 +212,7 @@ src/
 │   ├── version/                  # VersionPage
 │   ├── whatsnew/                 # WhatsNewPage ("새로운 기능" 화면)
 │   │   └── hooks/                # useWhatsNewPage
+│   ├── guidelines/               # GuidelinesPage ("운영 원칙" 화면)
 │   ├── 403/                      # ForbiddenPage
 │   ├── 404/                      # NotFoundPage
 │   └── 500/                      # ServerErrorPage
@@ -367,6 +368,7 @@ src/
     │   ├── texts.ts               # 모든 UI 문자열 (TEXTS)
     │   ├── whats-new-entries.ts   # "새로운 기능" 화면의 글 — 첫 로딩에 싣지 않으려고 TEXTS와 나눔
     │   ├── whats-new.ts           # LATEST_WHATS_NEW_ID — 메뉴의 점이 읽는 최신 기능 id
+    │   ├── guidelines.ts          # "운영 원칙" 화면의 글과 시행일 — whats-new-entries.ts와 같은 이유로 나눔
     │   ├── api.ts                 # API 엔드포인트 상수 (API_ENDPOINTS — client.ts 인증 판별·테스트용, *.api.ts는 specClient)
     │   ├── route-paths.ts         # 라우트 경로 상수 (ROUTES_PATHS)
     │   ├── build-info.ts          # BUILD_INFO — 이 번들이 빌드된 커밋(빌드타임 주입)

@@ -2,7 +2,7 @@
 name: texts-conventions
 description: Link-Sphere FE 사용자 노출 문구(`TEXTS.*`) 네임스페이스 구조와 톤 규칙. 새 UI 문자열을 추가하거나 성공 토스트가 필요한지 판단할 때 사용.
 when_to_use: TEXTS.*에 새 키를 추가할 때, 사용자 노출 문구의 톤(해요체)을 맞출 때, 새 성공 토스트를 추가할지 판단할 때.
-paths: src/shared/config/texts.ts, src/shared/config/whats-new-entries.ts, packages/ui/src/texts/**
+paths: src/shared/config/texts.ts, src/shared/config/whats-new-entries.ts, src/shared/config/guidelines.ts, packages/ui/src/texts/**
 ---
 
 2026-09-09, `.claude/CLAUDE.md`가 984줄로 길어져 [공식 권장 목표치(~200줄)](https://code.claude.com/docs/en/memory)를
@@ -45,6 +45,7 @@ TEXTS
 ├── errors.* (notFound/forbidden/unexpected — title+description, serverError — screenName+description)
 ├── notification.* (defaultTitle, viewAction, pageTitle, commentTitle(nickname), replyTitle(nickname), unread, viewAll, empty, loadError, pushUnsupported)
 ├── whatsNew.* (pageTitle, fixesTitle, unseen) — 화면의 글은 `whats-new-entries.ts`
+├── guidelines.* (pageTitle, effectiveDate(date)) — 화면의 글은 `guidelines.ts`
 ├── validation.urlFormat / urlRequired / titleRequired / passwordRegex / emailRegex / ...
 ├── messages.info.noData / noPosts / signedOutForOtherAccount / switchedToOtherAccount / sessionExpired / postAlreadyDeleted / commentAlreadyDeleted / folderAlreadyDeleted
 ├── messages.warning.postDeleteConfirm / commentDeleteConfirm / memberDeleteConfirm
@@ -65,10 +66,11 @@ TEXTS
 
 `custom-i18n/no-hardcoded-hangul`(`eslint.config.js`)이 한글 UI 문자열 하드코딩을
 pre-commit(lint-staged)과 CI·배포의 `pnpm check`에서 차단한다(`pnpm build` 자체는 ESLint를
-돌리지 않는다). 예외 9개(`eslint.config.js` ignores와 1:1):
+돌리지 않는다). 예외 10개(`eslint.config.js` ignores와 1:1):
 
 - `src/shared/config/texts.ts` — TEXTS 단일 소스 자기 자신
 - `src/shared/config/whats-new-entries.ts` — "새로운 기능" 화면의 글. 쌓일수록 첫 로딩이 무거워지지 않게 `TEXTS`에 넣지 않고 여기에 둔다(화면 제목 같은 고정 문구는 `TEXTS.whatsNew`)
+- `src/shared/config/guidelines.ts` — "운영 원칙" 화면의 글. 같은 이유로 여기에 둔다(화면 제목과 시행일 문구는 `TEXTS.guidelines`). 말투는 `guidelines.test.ts`가 검사한다
 - `packages/ui/src/texts/ko-ui-texts.ts` — 공용 UI 부품의 한국어 문구 묶음(아래 "공용 UI 부품이 스스로 보여 주는 글자")
 - `src/test/**/*.{ts,tsx}` — 테스트 인프라
 - `src/mocks/**/*.{ts,tsx}` — MSW 목/픽스처

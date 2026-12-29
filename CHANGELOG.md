@@ -11,6 +11,14 @@
 
 ### Added
 
+- `shared` 어떤 글과 댓글을 숨기는지 알리는 "운영 원칙" 화면
+  <details><summary>배경·구현</summary>
+
+  곧 회원이 글과 댓글을 신고할 수 있게 되는데, 무엇을 숨기는지 미리 읽을 곳이 없었다. `/guidelines`에 숨기는 글 여섯 가지, 완전히 지우는 불법촬영물, 신고하면 어떻게 되는지, 다시 봐 달라고 하는 방법, 도움받을 바깥 기관, 기록을 보관하는 기간을 적었다. 로그인하지 않아도 읽는다. 신고하기가 열리기 전이라 아직 메뉴에는 없고 시행일도 보이지 않는다. 글은 첫 로딩에 싣지 않으려고 `TEXTS`가 아닌 파일에 두고, 그 대신 말투를 보는 테스트를 더했다. 신고와 숨기기를 아홉 개의 PR로 나눈 작업의 6번째다.
+  (`pages/guidelines/`(신규), `shared/config/guidelines.ts`(신규), `app/routes/AppRoutes.tsx`, `infra/cloudfront-functions/spa-fallback.js`, [PR #901](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/901))
+
+  </details>
+
 - `bookmark` 폰 북마크 첫 화면에서도 폴더 이름으로 거르기
   <details><summary>배경·구현</summary>
 
