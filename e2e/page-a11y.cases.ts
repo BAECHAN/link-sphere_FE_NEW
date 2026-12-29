@@ -9,6 +9,7 @@ import { mockRecordPostView } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
 import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { mockInbox } from './mocks/notification.mock';
+import { mockAppeals, mockHiddenPost } from './mocks/appeal.mock';
 import { ENDPOINTS } from './mocks/endpoints';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
@@ -16,7 +17,11 @@ import type { PageA11yRoute } from '@/test/page-a11y-routes';
 import { mockOtherAccount } from '@/mocks/fixtures/account.fixtures';
 import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { mockComment, mockMyCommentListResponse } from '@/mocks/fixtures/comment.fixtures';
-import { mockNotification } from '@/mocks/fixtures/notification.fixtures';
+import { mockCommentAppeal, mockPostAppeal } from '@/mocks/fixtures/appeal.fixtures';
+import {
+  mockModerationNotification,
+  mockNotification,
+} from '@/mocks/fixtures/notification.fixtures';
 import { mockPost, mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
 import type { Comment } from '@/entities/comment/model/comment.schema';
 import type { InboxNotification } from '@/entities/notification/model/notification.dto';
@@ -64,6 +69,8 @@ const privatePost: Post = {
   id: 'post-uuid-2',
   title: 'Private Article',
   isPrivate: true,
+  // 운영자가 숨긴 내 글이기도 하다
+  hiddenReason: 'SPAM',
 };
 const otherAuthorPost: Post = {
   ...mockPost,
@@ -75,6 +82,7 @@ const otherAuthorPost: Post = {
   author: { id: mockOtherAccount.id, nickname: mockOtherAccount.nickname, image: undefined },
 };
 
+const HIDDEN_COMMENT_ID = 'comment-uuid-5';
 const comments: Comment[] = [
   {
     ...mockComment,
@@ -91,12 +99,23 @@ const comments: Comment[] = [
     ],
   },
   { ...mockComment, id: 'comment-uuid-3', isDeleted: true, content: '' },
+  // 남이 보는 숨긴 댓글과 숨긴 내 댓글
+  {
+    ...mockComment,
+    id: 'comment-uuid-4',
+    isHidden: true,
+    content: '운영자가 숨긴 댓글이에요.',
+    author: { id: '00000000-0000-0000-0000-000000000000', nickname: '', image: null },
+  },
+  { ...mockComment, id: HIDDEN_COMMENT_ID, isHidden: true, hiddenReason: 'ABUSE' },
 ];
 
 // 읽은 줄과 읽지 않은 줄은 글자색이 다르다
 const notifications: InboxNotification[] = [
   mockNotification,
   { ...mockNotification, id: 'notification-uuid-2', type: 'REPLY', isRead: true },
+  { ...mockModerationNotification, id: 'notification-uuid-3' },
+  { ...mockModerationNotification, id: 'notification-uuid-4', isRead: true },
 ];
 
 async function mockPageApis(page: Page) {
@@ -130,6 +149,7 @@ async function mockPageApis(page: Page) {
   await mockComments(page, comments);
   await mockBookmarkFolders(page);
   await mockInbox(page, { notifications, unseenCount: 12 });
+  await mockAppeals(page, [mockPostAppeal, { ...mockCommentAppeal, targetId: HIDDEN_COMMENT_ID }]);
 }
 
 async function goToFeed(page: Page) {
@@ -153,6 +173,12 @@ async function seedRecentSearch(page: Page) {
 async function goToTitledPage(page: Page, path: string, title: string) {
   await page.goto(path);
   await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
+}
+
+async function goToHiddenPost(page: Page) {
+  await mockHiddenPost(page);
+  await page.goto(`/post/${mockPost.id}`);
+  await expect(page.getByRole('button', { name: TEXTS.appeal.open }).first()).toBeVisible();
 }
 
 async function openPostMenu(page: Page) {
@@ -329,6 +355,15 @@ const STATE_CASES: PageA11yCase[] = [
       await openPostMenu(page);
       await page.getByRole('menuitem', { name: TEXTS.buttons.delete }).click();
       await expect(page.getByRole('alertdialog')).toBeVisible();
+    },
+  },
+  { name: '글 상세 - 숨긴 내 글', open: goToHiddenPost },
+  {
+    name: '글 상세 - 다시 봐 달라고 하기 창',
+    open: async (page) => {
+      await goToHiddenPost(page);
+      await page.getByRole('button', { name: TEXTS.appeal.open }).first().click();
+      await expect(page.getByRole('dialog').getByRole('textbox')).toBeFocused();
     },
   },
   {

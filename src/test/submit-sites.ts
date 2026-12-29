@@ -8,6 +8,7 @@ export const SUBMIT_SITES = [
   'useDeletePost › useDeletePostMutation',
   'usePostCard › useUpdatePostVisibilityMutation',
   'usePostMemoForm › useUpdatePostMemoMutation',
+  'useAppealForm › useCreateAppealMutation',
   'useCreateComment › useCreateCommentMutation',
   'useCreateComment › useCreateReplyMutation',
   'useUpdateComment › useUpdateCommentMutation',

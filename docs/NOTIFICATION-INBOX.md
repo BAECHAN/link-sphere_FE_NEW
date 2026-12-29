@@ -7,9 +7,9 @@
 > **읽고 나면**: 종의 숫자와 줄의 점이 왜 따로 사라지는지, 어떤 댓글을 "봤다"고 치는지, 숫자를 언제 다시 세는지 알고, 한 줄의
 > 모양·보이는 개수·읽음 조건을 어디서 고치는지 찾을 수 있다.
 >
-> **마지막 검토**: 2026-12-21
+> **마지막 검토**: 2026-12-29 (§5 "운영자가 보낸 알림"과 이를 가리키는 읽음 표·§8·§9만). 그 전 2026-12-21
 
-내 글에 달린 댓글과 내 댓글에 달린 답글의 알림을 다시 보는 곳이다. 로그인하면 상단 바에 종이 생긴다. 기기에 뜨는 시스템 알림과
+내 글에 달린 댓글과 내 댓글에 달린 답글, 그리고 운영자가 글·댓글을 숨기거나 신고를 처리한 결과를 다시 보는 곳이다. 로그인하면 상단 바에 종이 생긴다. 기기에 뜨는 시스템 알림과
 토스트(푸시)는 [FCM-PUSH-NOTIFICATION.md](./FCM-PUSH-NOTIFICATION.md)가, 저장하고 지우는 서버 쪽은 BE `domain/notification`이
 맡는다.
 
@@ -121,6 +121,25 @@ flowchart TD
 둘 다 화면을 먼저 바꾸고, 끝나면 서버에서 다시 받아 맞춘다. 사용자가 시킨 일이 아니라서 실패해도 토스트를 띄우지 않는다. 다시
 받으면 숫자나 점이 되살아난다.
 
+### 운영자가 보낸 알림(2026-12-29)
+
+운영자가 글·댓글을 숨기거나 되돌리거나 신고에 답하면 알림이 온다. 휴대폰 푸시는 없고 알림함에만 온다. 보낸 사람이 없어 프로필 사진
+자리에 아이콘을 둔다.
+
+| 종류(`type`)                                                                                       | 받는 사람   | 아이콘  |
+| -------------------------------------------------------------------------------------------------- | ----------- | ------- |
+| `CONTENT_HIDDEN`, `APPEAL_REJECTED`                                                                | 쓴 사람     | 가린 눈 |
+| `CONTENT_RESTORED`                                                                                 | 쓴 사람     | 뜬 눈   |
+| `CONTENT_DELETED`(불법촬영물이라 완전히 지움)                                                      | 쓴 사람     | 휴지통  |
+| `REPORT_HIDDEN`, `REPORT_DELETED`, `REPORT_NO_VIOLATION`, `REPORT_ALREADY_GONE`, `REPORT_RESTORED` | 신고한 사람 | 깃발    |
+
+- **글 id가 있으면 그 글이나 댓글이, 없으면 운영 원칙이 열린다.** 받는 사람이 볼 수 없는 글이면 서버가 id와 제목을 비워 보낸다. 그때는
+  "다시 봐 달라고 할 수 있어요."처럼 글에서만 할 수 있는 일도 문구에서 뺀다(`moderation-notification.util.ts`).
+- **읽음은 눌렀을 때만 바뀐다.** 댓글 알림과 달리 화면에 댓글이 나와도 바뀌지 않으므로, 새 탭으로 여는 클릭(⌘·Ctrl·가운데 버튼)에서도
+  읽음을 보낸다.
+- **누르면 다시 봐 달라고 한 상태도 새로 받는다.** 보고 있던 글의 알림이면 화면이 그대로라 운영자의 답이 저절로 나타나지 않는다.
+- 둘째 줄은 이유를 알리는 글이라 한 줄로 자르지 않는다.
+
 ### 숫자를 다시 세는 때
 
 앱을 열 때, 푸시가 왔을 때, 그리고 센 지 3분이 지나 창·탭으로 돌아왔거나, 글 상세를 열었거나, 로그인 없이 보는 화면(피드 등)과
@@ -206,12 +225,12 @@ flowchart TD
 | 요청·캐시      | `src/entities/notification/api/notification.api.ts`, `src/entities/notification/api/notification.keys.ts`, `src/entities/notification/api/notification.queries.ts`              |
 | 푸시가 왔을 때 | `src/app/hooks/useFcmForegroundMessage.ts`(앱이 앞에 있을 때), `src/app/hooks/useServiceWorkerMessage.ts`(뒤에 있을 때) → `notification.keys.ts`의 `handleNotificationReceived` |
 
-| 이렇게 고치려면                 | 여기를                                                                                                                                 |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 한 줄의 모양이나 문구           | `NotificationItem.tsx`, `texts.ts`의 `notification`                                                                                    |
-| 알림 종류를 더하기(좋아요 등)   | BE가 `type`을 더한 뒤 `pnpm codegen:fetch`·`pnpm codegen`, `NotificationItem.tsx`의 `buildTitle`. 댓글이 아니면 누를 때 갈 곳도 정한다 |
-| 숫자를 다시 세는 주기           | `notification.queries.ts`의 `useNotificationSummaryQuery`에 `staleTime`                                                                |
-| e2e에서 알림이 있는 상황 만들기 | `e2e/mocks/notification.mock.ts`의 `mockInbox`. 아무것도 안 하면 `catch-all.ts`가 온 알림이 없는 요약을 준다                           |
+| 이렇게 고치려면                 | 여기를                                                                                                                                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 한 줄의 모양이나 문구           | `NotificationItem.tsx`, `texts.ts`의 `notification`. 운영자가 보낸 알림의 문구를 고르는 곳은 `moderation-notification.util.ts`                                                           |
+| 알림 종류를 더하기(좋아요 등)   | BE가 `type`을 더한 뒤 `pnpm codegen:fetch`·`pnpm codegen`, 댓글 쪽은 `NotificationItem.tsx`의 `buildTitle`, 운영자가 보낸 것은 `moderation-notification.util.ts`. 누를 때 갈 곳도 정한다 |
+| 숫자를 다시 세는 주기           | `notification.queries.ts`의 `useNotificationSummaryQuery`에 `staleTime`                                                                                                                  |
+| e2e에서 알림이 있는 상황 만들기 | `e2e/mocks/notification.mock.ts`의 `mockInbox`. 아무것도 안 하면 `catch-all.ts`가 온 알림이 없는 요약을 준다                                                                             |
 
 ## 9. 검증 결과
 
@@ -222,6 +241,8 @@ flowchart TD
   펼침 창은 0·3·10건 모두 열린 순간부터 목록이 나올 때까지 400px이고, 종에 마우스를 올리면 누르기 전에 목록을 한 번 받는다.
 - `e2e/notification-inbox.mobile.spec.ts` — 종이 알림 화면으로 가고, 푸시 기능이 없는 브라우저에만 안내가 뜬다.
 - `e2e/page-a11y.cases.ts` — 알림 화면과 펼침 창을 밝은·어두운 테마로 자동 검사해 위반이 없다.
+- `NotificationList.test.tsx` — 운영자가 보낸 알림을 누르면 그 글이나 댓글로, 글을 알려 주지 않는 알림은 운영 원칙으로 간다. 새 탭으로 열어도
+  읽음으로 바뀐다(2026-12-29).
 - 확인 범위, 읽음 범위, 실패 뒤 되풀이 막기 등 여덟 군데를 일부러 깨서 단위 테스트가 실패하는 것을 확인했다.
 
 ## 10. 시행착오

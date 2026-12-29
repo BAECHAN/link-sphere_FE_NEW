@@ -31,6 +31,8 @@ import { BookmarkPostButton } from '@/features/bookmark/toggle/ui/BookmarkPostBu
 import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
 import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
+import { HiddenBand } from '@/features/appeal/create/ui/HiddenBand';
+import { HiddenPostNotice } from '@/features/appeal/create/ui/HiddenPostNotice';
 import { usePostCard } from '@/widgets/post/post-card/hooks/usePostCard';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import {
@@ -111,6 +113,14 @@ export const PostCard = memo(function PostCard({
           <span className="text-sm font-medium text-fg-neutral-muted">{TEXTS.common.updating}</span>
         </div>
       )}
+
+      {/* 숨긴 이유는 글쓴이의 응답에만 실린다. 음수 여백은 카드의 위 여백(py-6)을 지워 띠를 맨 위에 붙인다 */}
+      {post.hiddenReason &&
+        (isDetail ? (
+          <HiddenPostNotice postId={post.id} reason={post.hiddenReason} className="mx-3 -mt-3" />
+        ) : (
+          <HiddenBand targetType="POST" reason={post.hiddenReason} className="-mt-6" />
+        ))}
 
       <CardHeader
         className={cn(

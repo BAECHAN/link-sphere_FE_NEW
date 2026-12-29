@@ -1,4 +1,5 @@
 import { setupServer } from 'msw/node';
+import { appealHandlers } from '@/mocks/handlers/appeal.handlers';
 import { authHandlers } from '@/mocks/handlers/auth.handlers';
 import { accountHandlers } from '@/mocks/handlers/account.handlers';
 import { bookmarkFolderHandlers } from '@/mocks/handlers/bookmark-folder.handlers';
@@ -21,5 +22,6 @@ export const server = setupServer(
   ...commentHandlers,
   ...bookmarkFolderHandlers,
   ...notificationHandlers,
+  ...appealHandlers,
   ...uploadHandlers
 );

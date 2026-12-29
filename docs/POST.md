@@ -8,7 +8,7 @@
 > 파일에서 어떤 API를 부르고 어느 캐시를 어떻게 바꾸는지 안다. "등록 직후 새 글이 안 보인다",
 > "좋아요가 목록에 반영 안 된다" 같은 증상을 받았을 때 어디부터 열어볼지 정할 수 있다.
 >
-> **마지막 검토**: 2026-12-28 (`AppRoutes.tsx` 줄 번호만). 그 전 2026-12-27 (API 표의 미리보기 한도에 1분 5회만. 같은 날 앞서 §5 작성의 제목·설명 길이 상한만). 그 전 2026-12-23 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
+> **마지막 검토**: 2026-12-29 (§5 "운영자가 숨긴 글"과 이를 가리키는 404 처리·API 표·§8, 밀린 줄 번호만). 그 전 2026-12-28 (`AppRoutes.tsx` 줄 번호만). 그 전 2026-12-27 (API 표의 미리보기 한도에 1분 5회만. 같은 날 앞서 §5 작성의 제목·설명 길이 상한만). 그 전 2026-12-23 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
 
 이 앱의 중심 데이터다. 사용자가 링크(URL)를 등록하면 BE가 그 페이지를 크롤링해 제목·설명·
 썸네일을 채우고, 그 뒤 비동기로 AI 요약·태그를 붙인다. FE는 그 결과를 피드(`/post`)에 카드로
@@ -40,7 +40,7 @@ flowchart TD
   Feed["피드 /post<br/>useSuspenseInfiniteQuery<br/>GET /post?size=10"] -->|"마지막 렌더 행이<br/>끝에서 5행 이내"| Next["fetchNextPage<br/>GET /post?cursor=nextCursor&size=10"]
   Feed -->|"카드 hover·focus"| Prefetch["prefetchPostDetail<br/>GET /post/{id} 미리 캐시"]
   Feed -->|"카드 클릭"| Detail["상세 /post/:id<br/>useSuspenseQuery retry:false"]
-  Detail -->|"404"| NotFound["그 자리 안내 화면(PostNotFound)<br/>주소 유지·noindex"]
+  Detail -->|"404"| NotFound["그 자리 안내 화면(PostUnavailable)<br/>주소 유지·noindex"]
 
   Feed -->|"링크 공유"| Create["작성 /post/submit"]
   Create -->|"URL 입력, 0.5초 멈춤·형식 OK"| Preview["GET /link-preview?url=<br/>URL 칸 아래 카드 미리보기<br/>(읽힌 결과만 BE가 10분 캐시)"]
@@ -149,6 +149,8 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 | `DELETE` | `/post/{id}`            | `deletePost`           |                                                                                                         |
 | `PUT`    | `/post/{id}/like`       | `likePost`             | 좋아요(멱등). 응답 `{ isLiked, likeCount }`                                                             |
 | `DELETE` | `/post/{id}/like`       | `unlikePost`           | 좋아요 취소(멱등). 응답은 PUT과 같다. 옛 `POST` 토글은 2026-10-14 제거(BE #92)                          |
+
+"다시 봐 달라고 하기"의 `GET`·`POST /appeal`은 `src/entities/appeal/api/appeal.api.ts`에 있다(댓글과 함께 쓴다).
 
 응답 타입은 BE OpenAPI 스펙에서 생성된 `PostResponse`·`PostPageResponse`의 별칭이다
 (`src/entities/post/model/post.dto.ts:8-13`). 생성 파이프라인은
@@ -295,7 +297,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 - **내 메모**: 내가 적은 메모가 있으면 설명 위에 회색 상자로 늘 보이고, 누르면 고치는 창이 열린다(아래 "나만 보는 메모").
 - **수정 중 오버레이**: 같은 글의 수정 mutation이 진행 중이면(`useIsMutating`, 500ms 지연 +
   최소 400ms 유지, `usePostCard.ts`의 `isUpdating`) 내용을 흐리게 하고 "수정 중..." 오버레이로 클릭을
-  막는다(`PostCard.tsx:91`, `:108-113`). 2026-10-03부터 수정 폼이 응답을 기다리므로 평소엔 보일
+  막는다(`PostCard.tsx:93`, `:110-115`). 2026-10-03부터 수정 폼이 응답을 기다리므로 평소엔 보일
   일이 없고, 저장 중에 이탈 확인창에서 "나가기"를 골라 목록으로 먼저 돌아간 경우에만 뜬다.
 
 ### 상세
@@ -312,9 +314,10 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 - **썸네일**: 상세 카드의 썸네일이 이 페이지의 LCP 요소라 `priorityThumbnail`로 `loading="eager"`·
   `fetchPriority="high"`를 준다(2026-10-26, 그 전에는 목록과 같은 `lazy`). 피드는 첫 행(최대 3장)만 같은 우선
   로딩을 받고 나머지 카드는 `lazy`다(`pages/post/PostFeedPage.tsx`의 `renderFeedPost`, #195).
-- **404 처리**: `PostDetailPage.tsx:86-92`의 에러 폴백이 `ApiError.status === 404`면 주소를 그대로 둔 채
-  그 자리에 안내 화면(`PostDetailPage.tsx:65-80`의 `PostNotFound`)을 그린다 — 아이콘·"삭제됐거나 볼 수 없는
-  포스트예요"·"목록으로". BE가 삭제와 비공개를 같은 404로 응답하므로 문구도 둘을 함께 덮는다. "목록으로"는
+- **404 처리**: `PostDetailPage.tsx:93-119`의 에러 폴백이 `ApiError.status === 404`면 주소를 그대로 둔 채
+  그 자리에 안내 화면(`PostDetailPage.tsx:73-87`의 `PostUnavailable`)을 그린다 — 아이콘·"삭제됐거나 볼 수 없는
+  포스트예요"·"목록으로". BE가 삭제와 비공개를 같은 404로 응답하므로 문구도 둘을 함께 덮는다. 운영자가 숨긴 글은 코드가 달라
+  문구도 다르다(아래 "운영자가 숨긴 글"). "목록으로"는
   이동이라 버튼 모양의 링크(`Button asChild` + `Link`)로 `/post`에 간다. 화면이 떠 있는 동안 `useNoIndex`로
   `noindex` 메타를 단다(200으로 응답하는 에러 화면이 검색엔진에 색인되는 soft 404 방지). 메타는 화면이
   그려지기 전에(`useLayoutEffect`) 붙는다(§10 "noindex 메타가 안내 화면보다 늦게 붙던 문제"). 2026-10-05 이전에는
@@ -621,6 +624,51 @@ flowchart LR
 검색 규칙은 [`SEARCH.md`](./SEARCH.md) §5, 결정 과정은 [처음 계획](./plans/2026-12-23-post-memo.md)과 이를 바꾼
 [새 계획](./plans/2026-12-23-post-memo-any-post.md)에 있다.
 
+### 운영자가 숨긴 글 (2026-12-29, BE [#364](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/364))
+
+운영자가 숨긴 글은 글쓴이에게만 이유와 함께 보인다. 누구에게 무엇을 줄지는 서버가 정하고, 화면은 응답에 `hiddenReason`이 있는지만
+본다(글쓴이의 응답에만 실린다). 숨기는 기준은 앱의 "운영 원칙"(`/guidelines`), 서버 쪽 규칙은 BE
+[`CONTENT-MODERATION.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/CONTENT-MODERATION.md)가 정본이다.
+
+| 보는 사람    | 목록 카드                             | 글 화면                                                                  |
+| ------------ | ------------------------------------- | ------------------------------------------------------------------------ |
+| 글쓴이       | 카드 맨 위에 이유 한 줄(`HiddenBand`) | 글 위에 이유, 다시 봐 달라고 한 상태, 운영 원칙 링크(`HiddenPostNotice`) |
+| 그 밖의 사람 | 서버가 목록에서 뺀다                  | "운영자가 숨긴 포스트예요"(404 `POST_HIDDEN`·`POST_HIDDEN_FOR_RIGHTS`)   |
+
+- 권리를 침해했다는 요청으로 숨긴 글은 두 화면 모두 문구가 다르다. 그 밖의 이유는 다른 사람에게 알리지 않는다.
+- 비공개이면서 숨긴 글은 다른 사람에게 지금까지처럼 "삭제됐거나 볼 수 없는 포스트예요"다. 숨겼다고 하면 비공개 글이 있다는 것이
+  드러난다.
+- 글쓴이는 숨긴 글도 고치고 지울 수 있다. 고쳐도 저절로 다시 보이지 않는다.
+
+#### 다시 봐 달라고 하기
+
+글쓴이는 글이나 댓글이 숨겨져 있는 동안 한 번, 잘못 숨겼다고 생각하는 이유(500자)를 운영자에게 보낸다. 댓글도 같은 창을 쓴다
+([`COMMENT.md`](./COMMENT.md) "운영자가 숨긴 댓글").
+
+```mermaid
+flowchart TD
+  Notice["숨긴 글 위 안내"] --> Ask["GET /appeal<br/>숨겨져 있는 내 글·댓글의 상태"]
+  Ask -->|"받는 중·실패"| Reason["이유와 운영 원칙만"]
+  Ask -->|"아직 안 보냄"| Button["다시 봐 달라고 하기"]
+  Ask -->|"보냄"| Sent["확인하는 대로 알려 드려요"]
+  Ask -->|"답을 받음"| Answer["운영자 답"]
+  Button --> Dialog["창에 이유를 적음<br/>POST /appeal"]
+  Dialog -->|"성공(이미 보냈어도 같음)"| Sent
+  Dialog -->|"409 CONTENT_NOT_HIDDEN"| Restored["'이미 다시 보이게 됐어요.'<br/>창을 닫고 글·댓글을 다시 받음"]
+  Dialog -->|"404"| Gone["'이미 지워진 글이에요.'<br/>창을 닫고 글·댓글을 다시 받음"]
+  Dialog -->|"그 밖의 실패"| Keep["창과 적은 글이 남음"]
+```
+
+- **상태를 모르면 버튼을 보이지 않는다.** 이미 보낸 사람이 또 적으면 서버가 저장하지 않아 그 글이 버려진다. 조회가 실패해도 토스트를
+  띄우지 않는다. 이유는 글에 실려 있어 그대로 보인다.
+- **숨긴 것이 화면에 있고 로그인했을 때만 묻는다.** 목록 카드와 "내 댓글"은 이유만 보여 묻지 않는다.
+- **창은 앱에 하나다**(`RootLayout.tsx`의 `GlobalAppealDialog`). 열렸는지는 뒤로가기 기록의 칸 하나가 정하는데, 안내마다 창을 두면 숨긴
+  것이 둘인 화면에서 함께 열린다.
+- **보내고 나면 초점이 그 안내로 간다.** 누른 버튼이 문장으로 바뀌어 사라지기 때문이다. 취소하면 버튼으로 돌아간다.
+- **보내고 나면 대상을 비운다**(`useGlobalAppealDialog.ts`). 남겨 두면 앞으로 가기로 창이 다시 열리고, 거기서 또 적은 글은 서버가 저장하지 않아
+  버려진다.
+- **창 안을 밀 수 있다.** 폰을 눕히면 창의 높이 상한보다 내용이 길어, 넘친 부분을 숨기기만 하면 "보내기"에 닿을 수 없다.
+
 ### 삭제
 
 - 진입: 카드 ⋮ → "삭제" → `useDeletePost`(`src/features/post/delete/hooks/useDeletePost.ts:10-26`)가
@@ -886,27 +934,28 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 
 ## 8. 코드 지도와 자주 하는 수정
 
-| 단계                         | 파일                                                                                                                                                                                                                              |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 피드 페이지 배치             | `src/pages/post/PostFeedPage.tsx`                                                                                                                                                                                                 |
-| 피드·상세 미리 받기          | `src/app/routes/AppRoutes.tsx`의 `PostFeedRoute`·`PostDetailRoute`, `src/widgets/post/post-list/hooks/usePostFeedPrefetch.ts`, 조건 계산은 `src/widgets/post/post-list/utils/post-list-payload.ts`                                |
-| 목록 조회·가상화·다음 페이지 | `src/widgets/post/post-list/hooks/usePostList.ts:192-267`, `src/widgets/post/post-list/ui/PostList.tsx`                                                                                                                           |
-| 카드 UI / 카드 동작          | `src/widgets/post/post-card/ui/PostCard.tsx`, `src/widgets/post/post-card/hooks/usePostCard.ts`                                                                                                                                   |
-| 상세 / 404                   | `src/pages/post/PostDetailPage.tsx:65-104`                                                                                                                                                                                        |
-| 조회 기록·조회수 반영        | `src/pages/post/hooks/usePostDetail.ts:87-96`, `src/entities/post/api/post.queries.ts:292-335`의 `applyRecordedViewCount`·`recordPostView`, `src/entities/post/api/post.api.ts:89-91`                                             |
-| 떠날 때 실패 정리            | 조건 `src/shared/lib/react-query/unused-failed-query.ts`, 지우는 함수 `post.keys.ts`의 `postRemoveQueries`, 훅 `src/entities/post/hooks/useRemoveErrored*OnLeave.ts`                                                              |
-| 작성 폼 / 제출               | `src/features/post/create/ui/CreatePostForm.tsx`, `src/features/post/create/hooks/useCreatePost.ts`의 `onSubmit`                                                                                                                  |
-| 수정 폼 / 제출               | `src/features/post/update/ui/UpdatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`의 `onSubmit`, 보낼 칸 고르기는 `src/features/post/update/utils/post-update.util.ts`                                           |
-| 나만 보는 메모               | 창은 `src/features/post/memo/`(여는 쪽은 `useOpenPostMemoDialog.ts`), 카드의 상자는 `PostCard.tsx`, 길이는 `src/entities/post/config/post.contract.ts`, 문구는 `TEXTS.post.memo`·`TEXTS.post.form.*.memo*`·`TEXTS.post.card.memo` |
-| 삭제 확인창                  | `src/features/post/delete/hooks/useDeletePost.ts:10-26`                                                                                                                                                                           |
-| 좋아요 버튼 / mutation       | `src/features/post/like/ui/LikePostButton.tsx`, `src/features/post/like/hooks/useLikePost.ts`, `src/entities/interaction/api/interaction.queries.ts`의 `useLikePostMutation`, 키·실패 무효화는 `interaction.keys.ts`              |
-| 등록 성공 캐시 처리          | `src/entities/post/api/post.queries.ts`의 `useCreatePostMutation`                                                                                                                                                                 |
-| 삭제 낙관적 처리             | `src/entities/post/api/post.queries.ts`의 `useDeletePostMutation`                                                                                                                                                                 |
-| 수정 성공 캐시 처리          | `src/entities/post/api/post.queries.ts`의 `useUpdatePostMutation`                                                                                                                                                                 |
-| 공개 전환                    | `src/entities/post/api/post.queries.ts`의 `useUpdatePostVisibilityMutation`, `src/widgets/post/post-card/hooks/usePostCard.ts`의 `handleToggleVisibility`                                                                         |
-| 제출 대기(응답 대기·라벨)    | `useCreatePost.ts` `onSubmit`, `useUpdatePost.ts` `onSubmit`                                                                                                                                                                      |
-| 작성 중 미리보기             | `src/entities/post/hooks/useLinkPreview.ts`, `src/entities/post/ui/LinkPreviewCard.tsx`, 폼 연결은 두 훅의 `showPreviewUrlErrorOnField`                                                                                           |
-| 입력 검증                    | `src/entities/post/model/post.schema.ts:10-57`                                                                                                                                                                                    |
+| 단계                          | 파일                                                                                                                                                                                                                              |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 피드 페이지 배치              | `src/pages/post/PostFeedPage.tsx`                                                                                                                                                                                                 |
+| 피드·상세 미리 받기           | `src/app/routes/AppRoutes.tsx`의 `PostFeedRoute`·`PostDetailRoute`, `src/widgets/post/post-list/hooks/usePostFeedPrefetch.ts`, 조건 계산은 `src/widgets/post/post-list/utils/post-list-payload.ts`                                |
+| 목록 조회·가상화·다음 페이지  | `src/widgets/post/post-list/hooks/usePostList.ts:192-267`, `src/widgets/post/post-list/ui/PostList.tsx`                                                                                                                           |
+| 카드 UI / 카드 동작           | `src/widgets/post/post-card/ui/PostCard.tsx`, `src/widgets/post/post-card/hooks/usePostCard.ts`                                                                                                                                   |
+| 상세 / 404                    | `src/pages/post/PostDetailPage.tsx:73-132`                                                                                                                                                                                        |
+| 조회 기록·조회수 반영         | `src/pages/post/hooks/usePostDetail.ts:87-96`, `src/entities/post/api/post.queries.ts:292-335`의 `applyRecordedViewCount`·`recordPostView`, `src/entities/post/api/post.api.ts:89-91`                                             |
+| 떠날 때 실패 정리             | 조건 `src/shared/lib/react-query/unused-failed-query.ts`, 지우는 함수 `post.keys.ts`의 `postRemoveQueries`, 훅 `src/entities/post/hooks/useRemoveErrored*OnLeave.ts`                                                              |
+| 작성 폼 / 제출                | `src/features/post/create/ui/CreatePostForm.tsx`, `src/features/post/create/hooks/useCreatePost.ts`의 `onSubmit`                                                                                                                  |
+| 수정 폼 / 제출                | `src/features/post/update/ui/UpdatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`의 `onSubmit`, 보낼 칸 고르기는 `src/features/post/update/utils/post-update.util.ts`                                           |
+| 나만 보는 메모                | 창은 `src/features/post/memo/`(여는 쪽은 `useOpenPostMemoDialog.ts`), 카드의 상자는 `PostCard.tsx`, 길이는 `src/entities/post/config/post.contract.ts`, 문구는 `TEXTS.post.memo`·`TEXTS.post.form.*.memo*`·`TEXTS.post.card.memo` |
+| 숨긴 글과 다시 봐 달라고 하기 | 안내와 창은 `src/features/appeal/create/`, 요청·상태는 `src/entities/appeal/`, 길이는 `src/entities/appeal/config/appeal.contract.ts`, 문구는 `TEXTS.hiddenContent`·`TEXTS.appeal`·`TEXTS.post.detail.hidden`                     |
+| 삭제 확인창                   | `src/features/post/delete/hooks/useDeletePost.ts:10-26`                                                                                                                                                                           |
+| 좋아요 버튼 / mutation        | `src/features/post/like/ui/LikePostButton.tsx`, `src/features/post/like/hooks/useLikePost.ts`, `src/entities/interaction/api/interaction.queries.ts`의 `useLikePostMutation`, 키·실패 무효화는 `interaction.keys.ts`              |
+| 등록 성공 캐시 처리           | `src/entities/post/api/post.queries.ts`의 `useCreatePostMutation`                                                                                                                                                                 |
+| 삭제 낙관적 처리              | `src/entities/post/api/post.queries.ts`의 `useDeletePostMutation`                                                                                                                                                                 |
+| 수정 성공 캐시 처리           | `src/entities/post/api/post.queries.ts`의 `useUpdatePostMutation`                                                                                                                                                                 |
+| 공개 전환                     | `src/entities/post/api/post.queries.ts`의 `useUpdatePostVisibilityMutation`, `src/widgets/post/post-card/hooks/usePostCard.ts`의 `handleToggleVisibility`                                                                         |
+| 제출 대기(응답 대기·라벨)     | `useCreatePost.ts` `onSubmit`, `useUpdatePost.ts` `onSubmit`                                                                                                                                                                      |
+| 작성 중 미리보기              | `src/entities/post/hooks/useLinkPreview.ts`, `src/entities/post/ui/LinkPreviewCard.tsx`, 폼 연결은 두 훅의 `showPreviewUrlErrorOnField`                                                                                           |
+| 입력 검증                     | `src/entities/post/model/post.schema.ts:10-57`                                                                                                                                                                                    |
 
 ### 자주 하는 수정
 

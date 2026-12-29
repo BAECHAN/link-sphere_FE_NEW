@@ -14,7 +14,7 @@ import { TEXTS } from '@/shared/config/texts';
 interface NotificationListProps {
   /** 최근 몇 건만 보일지. 정하지 않으면 스크롤해 끝까지 본다 */
   limit?: number;
-  /** 알림을 눌러 그 댓글로 갈 때 불린다. 펼침 창이 스스로 닫는 데 쓴다 */
+  /** 알림을 눌러 다른 화면으로 갈 때 불린다. 펼침 창이 스스로 닫는 데 쓴다 */
   onOpenNotification?: () => void;
 }
 
@@ -55,6 +55,7 @@ function NotificationListContent(props: NotificationListProps) {
     retryNextPage,
     observerRef,
     openNotification,
+    openNotificationInNewTab,
   } = useNotificationList(props);
 
   if (notifications.length === 0) {
@@ -70,7 +71,11 @@ function NotificationListContent(props: NotificationListProps) {
       <ul className="divide-y divide-stroke-neutral-subtle">
         {notifications.map((notification) => (
           <li key={notification.id}>
-            <NotificationItem notification={notification} onOpen={openNotification} />
+            <NotificationItem
+              notification={notification}
+              onOpen={openNotification}
+              onOpenInNewTab={openNotificationInNewTab}
+            />
           </li>
         ))}
       </ul>

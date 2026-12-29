@@ -11,6 +11,14 @@
 
 ### Added
 
+- `shared` 숨긴 내 글·댓글의 이유를 보고 운영자에게 다시 봐 달라고 하기
+  <details><summary>배경·구현</summary>
+
+  곧 운영자가 원칙에 맞지 않는 글과 댓글을 숨길 수 있게 되는데, 쓴 사람이 이유를 알고 되물을 곳이 필요했다. 숨긴 내 글은 카드와 글 위에, 숨긴 내 댓글은 댓글 위와 "내 댓글"에 "나에게만 보여요"와 이유가 보인다. 글 화면에서 숨겨져 있는 동안 한 번 "다시 봐 달라고 하기"를 눌러 이유(500자)를 보내고, 확인 중인지와 운영자의 답을 같은 자리에서 본다. 남에게는 숨긴 글의 주소가 "운영자가 숨긴 포스트예요", 숨긴 댓글이 "운영자가 숨긴 댓글이에요."로만 보인다. 알림함에는 숨김·되돌림·답·신고 결과 알림 아홉 가지가 아이콘과 함께 온다(휴대폰 푸시는 없음). 다시 봐 달라고 했는지 확인하지 못하면 이미 보낸 사람이 또 적지 않게 버튼을 보이지 않는다. 아직 숨기는 화면이 없어 지금 보이는 것은 없다. 신고와 숨기기를 아홉 개의 PR로 나눈 작업의 7번째다.
+  (`entities/appeal/`(신규), `features/appeal/create/`(신규), `widgets/post/post-card/ui/PostCard.tsx`, `widgets/comment/comment-list/ui/CommentItem.tsx`, `widgets/comment/my-comment-list/ui/MyCommentCard.tsx`, `widgets/notification/notification-list/`, `pages/post/PostDetailPage.tsx`, `shared/api/generated/`, `docs/POST.md` §5, [PR #905](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/905))
+
+  </details>
+
 - `shared` 어떤 글과 댓글을 숨기는지 알리는 "운영 원칙" 화면
   <details><summary>배경·구현</summary>
 

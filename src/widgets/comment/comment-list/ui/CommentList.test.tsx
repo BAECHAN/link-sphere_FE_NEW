@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import dayjs from 'dayjs';
 import { http, HttpResponse } from 'msw';
 import type { QueryClient } from '@tanstack/react-query';
 import { server } from '@/mocks/server';
@@ -10,10 +11,14 @@ import {
   waitFor,
   act,
   fireEvent,
+  within,
 } from '@/test/utils';
 import type { Comment } from '@/entities/comment/model/comment.dto';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { TEXTS } from '@/shared/config/texts';
+import { DateUtil } from '@/shared/utils/date.util';
+import { accountKeys } from '@/entities/account/api/account.keys';
+import { mockAccount } from '@/mocks/fixtures/account.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { COMMENT_SECTION_HASH } from '@/entities/comment/config/comment.const';
@@ -668,5 +673,75 @@ describe('CommentList 새 댓글 N개 보기 버튼', () => {
 
     expect(await screen.findByText('내가 쓴 댓글')).toBeInTheDocument();
     expect(await findButton(1)).toBeInTheDocument();
+  });
+});
+
+describe('CommentList 운영자가 숨긴 댓글', () => {
+  const HIDDEN_TEXT = '운영자가 숨긴 댓글이에요.';
+  const reply: Comment = { ...mockComment, id: 'reply-1', content: '남은 답글' };
+
+  function renderComments(comments: Comment[]) {
+    const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
+
+    queryClient.setQueryData(commentKeys.list(POST_ID), comments);
+    // mockComment를 쓴 사람이 보고 있다
+    queryClient.setQueryData(accountKeys.root, mockAccount);
+    useAuthStore.setState({ isAuthenticated: true });
+    renderCommentList(queryClient, `/post/${POST_ID}`);
+  }
+
+  const getRow = (id: string) => {
+    const row = document.querySelector<HTMLElement>(`#comment-${id}`);
+
+    if (!row) {
+      throw new Error(`댓글이 없다: ${id}`);
+    }
+
+    return row;
+  };
+
+  afterEach(() => {
+    useAuthStore.setState({ isAuthenticated: false });
+  });
+
+  // 서버가 남에게는 이름과 사진, 본문을 비워 보낸다(BE CommentService.toResponse)
+  it('남에게는 숨겼다는 말과 답글만 보인다', () => {
+    renderComments([
+      {
+        ...mockComment,
+        id: 'hidden',
+        content: HIDDEN_TEXT,
+        isHidden: true,
+        author: { id: '00000000-0000-0000-0000-000000000000', nickname: '', image: null },
+        replies: [reply],
+      },
+    ]);
+
+    expect(screen.getByText(HIDDEN_TEXT)).toBeInTheDocument();
+    expect(screen.getByText(reply.content)).toBeInTheDocument();
+    // 메뉴·좋아요·답글 줄은 남아 있는 답글의 것만 있다
+    expect(screen.getAllByRole('button', { name: TEXTS.ariaLabels.commentMenu })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: TEXTS.ariaLabels.likeWithCount(0) })).toHaveLength(
+      1
+    );
+    // 작성 시각은 답글에만 있다
+    expect(
+      screen.getAllByText(DateUtil.formatRelativeShort(mockComment.createdAt, dayjs()))
+    ).toHaveLength(1);
+    expect(screen.queryByText(/나에게만 보여요/)).not.toBeInTheDocument();
+  });
+
+  it('쓴 사람에게는 이유와 본문, 수정·삭제 메뉴가 보이고 좋아요·답글 줄은 없다', async () => {
+    renderComments([{ ...mockComment, isHidden: true, hiddenReason: 'ABUSE' }]);
+
+    const row = within(getRow(mockComment.id));
+
+    expect(row.getByText(mockComment.content)).toBeInTheDocument();
+    expect(row.getByText(/나에게만 보여요/)).toHaveTextContent('이유: 욕설·괴롭힘·혐오');
+    expect(row.getByRole('button', { name: TEXTS.ariaLabels.commentMenu })).toBeInTheDocument();
+    expect(
+      row.queryByRole('button', { name: TEXTS.ariaLabels.likeWithCount(0) })
+    ).not.toBeInTheDocument();
+    expect(row.queryByRole('button', { name: TEXTS.comment.item.reply })).not.toBeInTheDocument();
   });
 });

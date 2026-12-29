@@ -3,12 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import { usePostDetail } from '@/pages/post/hooks/usePostDetail';
 import { PostCard } from '@/widgets/post/post-card/ui/PostCard';
 import { CommentList } from '@/widgets/comment/comment-list/ui/CommentList';
-import { ArrowLeft, FileX } from 'lucide-react';
+import { ArrowLeft, EyeOff, FileX, type LucideIcon } from 'lucide-react';
 import { Button } from '@baechan/ui/atoms/button';
 import { Divider } from '@baechan/ui/atoms/divider';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
 import { ErrorState } from '@baechan/ui/elements/ErrorState';
 import { ApiError } from '@/shared/types/common.type';
+import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 import { useNoIndex } from '@/shared/hooks/useNoIndex';
@@ -54,24 +55,30 @@ function PostDetailContent() {
   );
 }
 
+interface PostUnavailableProps {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+}
+
 /**
- * 비공개·삭제 글(404). BE가 둘을 같은 404로 응답하므로 문구도 둘을 함께 덮는다.
+ * 비공개·삭제 글과 운영자가 숨긴 글(404). BE가 비공개와 삭제를 같은 코드로 응답하므로 그 문구는 둘을 함께 덮는다.
  * 주소는 그대로 두고 그 자리에서 안내한다 - 토스트 후 목록으로 replace하던 방식은
  * 사라지는 토스트에만 기대고 어떤 링크가 죽었는지 주소까지 잃게 했다.
  * 200으로 응답하는 화면이라 검색엔진 색인에서 빠지도록 noindex를 단다.
  * "목록으로"는 이동이라 버튼 onClick이 아니라 링크로 둔다
  * (https://www.w3.org/WAI/ARIA/apg/patterns/link/ - 네이티브 <a href> 권장).
  */
-function PostNotFound() {
+function PostUnavailable({ icon: Icon, title, description }: PostUnavailableProps) {
   useNoIndex();
 
   return (
     <div className="mx-auto mt-6 flex max-w-sm flex-col items-center gap-2 text-center">
       <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-bg-neutral-muted text-fg-neutral-muted">
-        <FileX className="size-6" />
+        <Icon className="size-6" />
       </div>
-      <h1 className="text-screen-title text-fg-neutral">{TEXTS.post.detail.notFound.title}</h1>
-      <p className="text-sm text-fg-neutral-muted">{TEXTS.post.detail.notFound.description}</p>
+      <h1 className="text-screen-title text-fg-neutral">{title}</h1>
+      <p className="text-sm text-fg-neutral-muted">{description}</p>
       <Button asChild className="mt-4">
         <Link to={ROUTES_PATHS.POST.ROOT}>{TEXTS.post.detail.backToList}</Link>
       </Button>
@@ -80,12 +87,32 @@ function PostNotFound() {
 }
 
 /**
- * 비공개·삭제 글(404)은 서버 장애가 아니라 접근 불가 상태라 그 자리에서 안내한다.
+ * 비공개·삭제·숨긴 글(404)은 서버 장애가 아니라 접근 불가 상태라 그 자리에서 안내한다.
  * 그 외 에러는 화면 안에서 인라인으로 알린다.
  */
 function PostDetailErrorFallback({ error }: FallbackProps) {
   if (error instanceof ApiError && error.status === 404) {
-    return <PostNotFound />;
+    const { notFound, hidden } = TEXTS.post.detail;
+
+    if (error.code === SERVER_ERROR_CODE.POST_HIDDEN) {
+      return (
+        <PostUnavailable icon={EyeOff} title={hidden.title} description={hidden.description} />
+      );
+    }
+
+    if (error.code === SERVER_ERROR_CODE.POST_HIDDEN_FOR_RIGHTS) {
+      return (
+        <PostUnavailable
+          icon={EyeOff}
+          title={hidden.title}
+          description={hidden.descriptionForRights}
+        />
+      );
+    }
+
+    return (
+      <PostUnavailable icon={FileX} title={notFound.title} description={notFound.description} />
+    );
   }
 
   return <ErrorState>{TEXTS.messages.error.fetchPosts}</ErrorState>;
