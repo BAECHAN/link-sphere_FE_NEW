@@ -237,6 +237,13 @@
 
 ### Fixed
 
+- `bookmark` 폰 폴더 목록에서 "새 폴더" 카드의 글자만 가운데에 있던 문제
+  <details><summary>배경·구현</summary>
+
+  다른 폴더 카드는 아이콘과 이름이 왼쪽에 맞는데, "새 폴더" 카드는 버튼의 기본 정렬을 풀지 않아 글자만 가운데에 있었다. 폴더 이름 검색([PR #898](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/898))으로 결과가 적을 때 더 눈에 띄어 왼쪽으로 맞췄다. (`widgets/bookmark/folder-nav/ui/MobileBookmarkFolderList.tsx`, [PR #899](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/899))
+
+  </details>
+
 - `bookmark` 터치 태블릿에서 폴더 목록이 뜰 때 행 높이가 바뀌던 문제
   <details><summary>배경·구현</summary>
 

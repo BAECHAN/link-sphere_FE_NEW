@@ -304,7 +304,7 @@ function CreateFolderCard({ onCreate }: { onCreate: () => void }) {
       type="button"
       variant="ghost"
       onClick={onCreate}
-      className="h-auto flex-col items-stretch justify-start gap-2 rounded-lg border border-dashed bg-bg-layer-default p-3 active:bg-bg-transparent-pressed text-fg-neutral-muted"
+      className="h-auto flex-col items-stretch justify-start gap-2 rounded-lg border border-dashed bg-bg-layer-default p-3 text-left active:bg-bg-transparent-pressed text-fg-neutral-muted"
     >
       <Plus className="h-5 w-5" />
       {/* 폴더 카드와 같은 2줄 자리 — 마지막 줄에 혼자 남아도 높이가 같다 */}
