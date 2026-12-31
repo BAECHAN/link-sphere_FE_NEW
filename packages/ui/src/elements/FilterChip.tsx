@@ -41,16 +41,17 @@ export const FilterChip = forwardRef<HTMLButtonElement, FilterChipProps>(
       // https://www.w3.org/WAI/ARIA/apg/patterns/button/
       aria-pressed={isActive}
       className={cn(
-        // 여백·글자, 켜졌을 때의 그림자, 꺼졌을 때의 색과 테두리 두께는 부품 토큰(filter-chip.tokens.json)의
+        // 여백·글자·테두리 두께, 켜졌을 때의 그림자, 꺼졌을 때의 색은 부품 토큰(filter-chip.tokens.json)의
         // FILTER_CHIP_RECIPE가 갖는다. 여기에는 알약 모양, 높이를 내용에 맞추는 덧칠, 전환, 누를 때 줄어드는 움직임,
-        // 꺼졌을 때의 투명 테두리 색만 둔다(docs/DESIGN-SYSTEM.md §5 "부품 토큰").
+        // 투명 테두리 색만 둔다(docs/DESIGN-SYSTEM.md §5 "부품 토큰"). 테두리는 켜졌을 때도 둔다 - 한쪽에만 있으면
+        // 켜고 끌 때 폭이 2px 달라져 옆 칩이 움직인다
         // 2026-09-06, 사용자 확인 후 44px(모바일 터치 타깃) → 28px(데스크톱과 동일)로
         // 되돌림 — 시각적 일관성 우선 결정, docs/DECISIONS.md 참고
-        'rounded-full h-auto transition-all transform active:scale-95',
+        'rounded-full h-auto border-transparent transition-all transform active:scale-95',
         FILTER_CHIP_RECIPE.base,
         isActive
           ? cn(activeClassName, FILTER_CHIP_RECIPE.variant.active)
-          : cn(FILTER_CHIP_RECIPE.variant.inactive, 'border-transparent'),
+          : FILTER_CHIP_RECIPE.variant.inactive,
         className
       )}
     >

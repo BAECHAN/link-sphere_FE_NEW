@@ -10,7 +10,7 @@ import type { Post, PostListResponse } from '@/entities/post/model/post.schema';
 // 열 수를 뷰포트가 아니라 컨테이너 실측 폭으로 정하도록 바꾼 변경(지금은 post-card-grid.const.ts)의
 // 회귀 테스트 - PostCard 푸터(좋아요/댓글 pill + 북마크·공유)가 최악값 자릿수에서도 한 줄을
 // 유지하는지, 사이드바 토글로 열 수가 바뀌어도 보던 카드가 화면에 남는지 확인한다.
-// minColumnWidth 실측 근거는 docs/plans/2026-10-28-tablet-width-rail.md.
+// minColumnWidth 실측 근거는 post-card-grid.const.ts의 주석.
 const POST_COUNT = 30;
 
 function footerPostTitle(index: number): string {
@@ -164,7 +164,7 @@ test.describe('PostCard 푸터 줄바꿈 방지 - 피드', () => {
     test.setTimeout(60_000);
 
     // 1200px는 사이드바가 펼쳐져 있으면(w-60) 2열, 접히면(w-20) 3열이 된다
-    // (Playwright로 직접 측정한 목록 폭: 펼침 896px→2열, 접힘 1056px→3열, minColumnWidth=292 기준).
+    // (Playwright로 직접 측정한 목록 폭: 펼침 896px→2열, 접힘 1056px→3열, minColumnWidth=300 기준).
     await page.setViewportSize({ width: 1200, height: 900 });
     await page.goto('/post');
     await expect(page.getByRole('link', { name: footerPostTitle(0) })).toBeVisible();

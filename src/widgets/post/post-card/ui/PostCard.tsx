@@ -105,7 +105,7 @@ export const PostCard = memo(function PostCard({
 
   return (
     <Card
-      className="relative flex flex-col overflow-hidden hover-or-open:shadow-s4 hover-or-open:-translate-y-0.5 transition-[translate,box-shadow]"
+      className="relative flex flex-col overflow-hidden py-4 hover-or-open:shadow-s4 hover-or-open:-translate-y-0.5 transition-[translate,box-shadow]"
       aria-busy={isUpdating}
     >
       {isUpdating && (
@@ -115,12 +115,12 @@ export const PostCard = memo(function PostCard({
         </div>
       )}
 
-      {/* 숨긴 이유는 글쓴이의 응답에만 실린다. 음수 여백은 카드의 위 여백(py-6)을 지워 띠를 맨 위에 붙인다 */}
+      {/* 숨긴 이유는 글쓴이의 응답에만 실린다. 음수 여백은 카드의 위 여백(py-4)을 지워 띠를 맨 위에 붙인다 */}
       {post.hiddenReason &&
         (isDetail ? (
-          <HiddenPostNotice postId={post.id} reason={post.hiddenReason} className="mx-3 -mt-3" />
+          <HiddenPostNotice postId={post.id} reason={post.hiddenReason} className="mx-4 mb-2" />
         ) : (
-          <HiddenBand targetType="POST" reason={post.hiddenReason} className="-mt-6" />
+          <HiddenBand targetType="POST" reason={post.hiddenReason} className="-mt-4 mb-2" />
         ))}
 
       <CardHeader
@@ -128,7 +128,7 @@ export const PostCard = memo(function PostCard({
           // 제목이 카드 가로폭을 온전히 쓰도록 2열 그리드로 둔다. 자물쇠·⋮는
           // 1행 우측 셀에만 들어간다 - CardAction 슬롯(packages/ui/src/atoms/card.tsx)은
           // row-span-2라 두 행 모두에 우측 거터를 예약해버려 이 목적엔 쓸 수 없다.
-          'p-3 pb-1 grid grid-cols-[1fr_auto] items-start space-y-0',
+          'px-4 pb-1 grid grid-cols-[1fr_auto] items-start space-y-0',
           dimmedClassName
         )}
       >
@@ -267,7 +267,7 @@ export const PostCard = memo(function PostCard({
         </Link>
       </CardHeader>
 
-      <CardContent className={cn('p-3 pt-0 flex flex-col', dimmedClassName)}>
+      <CardContent className={cn('px-4 pb-3 flex flex-col', dimmedClassName)}>
         {post.isSemanticMatch && (
           // 검색어와 글자가 안 겹쳐도 의미로 찾은 결과라는 걸 알려주는 옅은 한 줄 - 구글
           // 포토의 "텍스트 일치" 라벨과 같은 톤으로, 배지(안 A)나 상단 띠(안 C)보다 조용하다.
@@ -418,7 +418,8 @@ export const PostCard = memo(function PostCard({
         {post.tags && post.tags.length > 0 && (
           <div className="gap-between-chips flex-wrap mt-2 flex">
             {post.tags.map((tag: string) => (
-              <Badge key={tag} variant="secondary" className="text-xs">
+              // 누를 수 없으므로 알약 모양의 카테고리 칩과 달리 네모로 둔다(2026-12-31 사용자 결정, docs/DESIGN-SYSTEM.md §5)
+              <Badge key={tag} variant="secondary" className="rounded-sm text-xs">
                 {tag}
               </Badge>
             ))}
@@ -426,7 +427,8 @@ export const PostCard = memo(function PostCard({
         )}
       </CardContent>
 
-      <CardFooter className={cn('p-3 pt-0 flex gap-2 flex-wrap items-center', dimmedClassName)}>
+      {/* 같은 줄의 긴 카드에 높이가 맞춰진 짧은 카드에서도 버튼 줄은 맨 아래에 둔다(mt-auto) */}
+      <CardFooter className={cn('mt-auto px-4 flex gap-2 flex-wrap items-center', dimmedClassName)}>
         <div
           className={cn(
             'flex items-center bg-bg-neutral-muted/50 rounded-full p-0.5 md:p-1',

@@ -15,7 +15,7 @@ describe('NumberUtil', () => {
 
     it('만 단위부터는 만으로 줄인다', () => {
       expect(NumberUtil.formatCompact(56789)).toBe('5.7만');
-      // 카드 최소 폭(292px)을 잰 최악값
+      // 카드 최소 폭(post-card-grid.const.ts)을 잰 최악값
       expect(NumberUtil.formatCompact(9_990_000)).toBe('999만');
     });
   });

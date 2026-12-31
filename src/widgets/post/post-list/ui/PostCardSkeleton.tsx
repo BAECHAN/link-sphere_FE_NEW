@@ -8,17 +8,17 @@ import type { CardGridSpec } from '@/shared/hooks/useWindowGridVirtualizer';
  */
 function PostCardSkeleton() {
   return (
-    <Card className="relative flex flex-col overflow-hidden">
-      <CardHeader className="p-3 pb-1 grid grid-cols-[1fr_auto] items-start space-y-0">
+    <Card className="relative flex flex-col overflow-hidden py-4">
+      <CardHeader className="px-4 pb-1 grid grid-cols-[1fr_auto] items-start space-y-0">
         <div className="flex items-center gap-1.5 min-w-0">
           <Skeleton className="size-6 rounded-full" />
           <Skeleton className="h-3 w-20" />
           <Skeleton className="h-3 w-10" />
         </div>
-        <Skeleton className="col-span-2 h-4 md:h-5 w-4/5" />
+        <Skeleton className="col-span-2 h-5 w-4/5" />
       </CardHeader>
 
-      <CardContent className="p-3 pt-0 flex flex-col">
+      <CardContent className="px-4 pb-3 flex flex-col">
         <div className="space-y-1.5 mb-2">
           <Skeleton className="h-3 w-full" />
           <Skeleton className="h-3 w-11/12" />
@@ -38,7 +38,7 @@ function PostCardSkeleton() {
         </div>
       </CardContent>
 
-      <CardFooter className="p-3 pt-0 flex gap-2 flex-wrap items-center">
+      <CardFooter className="px-4 flex gap-2 flex-wrap items-center">
         <Skeleton className="h-7 md:h-9 w-28 rounded-full" />
         <div className="flex items-center gap-1 md:gap-1.5 ml-auto">
           <Skeleton className="size-8 md:size-9 rounded-full" />

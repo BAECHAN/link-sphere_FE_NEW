@@ -173,7 +173,8 @@ semibold였고, `pages/post/PostFeedPage.tsx`만 유일하게 `font-bold` + 데�
 반응형(`md:text-2xl`)이었다. 이 한 곳만 다른 4곳과 같은 고정 크기·두께로 맞춰
 화면이 실제로 바뀌었다(Artifact 미리보기로 사용자 승인, 2026-09-16).
 
-`text-card-title`은 반응형 제목이라 데스크톱 크기까지 역할 토큰에 묶지 않는다 —
+`text-card-title`은 이 앱에서 16px/22px이다(2026-12-31). `globals.css`가 패키지 값을 덮으므로 토큰 표의 14px과 다르다
+(`docs/DESIGN-SYSTEM.md` §5 "글 카드와 내 댓글 카드의 모양"). 이 토큰은 반응형 제목이라 데스크톱 크기까지 역할 토큰에 묶지 않는다 —
 아래 "스케일 층" 절의 t11~t14와 같은 선례를 따라 호출부에서 `md:text-t6`처럼 스케일
 토큰을 직접 얹는다. `text-group-label`(12px/16px)은 Tailwind 기본 `text-xs`의
 계산값과 완전히 같아 2곳(`BookmarkFolderSidebar.tsx`, `BookmarkFolderSelectDialog.tsx`)은
