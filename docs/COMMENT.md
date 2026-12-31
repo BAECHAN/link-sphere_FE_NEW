@@ -638,8 +638,8 @@ sequenceDiagram
 돌아가기 버튼 라벨은 [`POST-DETAIL-BACK-NAVIGATION.md`](./POST-DETAIL-BACK-NAVIGATION.md)가
 다룬다.
 
-- **카드 댓글 아이콘(`#comments`, 2026-10-14)** — 피드·북마크·상세 카드의 💬은
-  `/post/:id#comments`로 간다(`PostCard.tsx:456`). 대상은 댓글 제목과 데스크톱 작성 폼을 감싼
+- **카드 댓글 아이콘(`#comments`, 2026-10-14)** — 피드·상세 카드의 💬은
+  `/post/:id#comments`로 간다(`PostCard.tsx:401`). 북마크 목록에는 2026-12-31부터 댓글 버튼이 없다([`BOOKMARK.md`](./BOOKMARK.md) §5 "한 줄 목록"). 대상은 댓글 제목과 데스크톱 작성 폼을 감싼
   컨테이너(`formContainerRef`)라 배경 강조 없이 플로팅 버튼처럼 부드럽게 스크롤한 뒤 입력창에 포커스한다.
   모바일은 인라인 폼이 없어 제목까지만 오고 하단 바는 접힌 채다.
 - **`#comments`는 DOM id가 아니라 신호다** — 같은 id의 요소가 있으면 react-router
@@ -842,7 +842,7 @@ flowchart TD
 줄에는 좋아요·답글 달기만 남는다. 전에는 네 버튼이 한 줄에 있었는데 줄이 접히지 않아, 오른쪽 끝이 화면 폭과 상관없이 381px에
 놓였다. 그래서 381px보다 좁은 폰(360·375px 등)에서는 페이지 전체가 가로로 밀렸다(§9 "내 댓글 메뉴").
 
-- 글 카드의 ⋮(`PostCard.tsx`)와 같은 방식이고 모든 폭에서 같다. YouTube도 내 댓글의 수정·삭제를 ⋮에 둔다 — _"댓글 오른쪽 위를
+- 글 카드의 ⋮(`PostMenu.tsx`)와 같은 방식이고 모든 폭에서 같다. YouTube도 내 댓글의 수정·삭제를 ⋮에 둔다 — _"댓글 오른쪽 위를
   가리킨다. 더보기를 누른다. 수정 또는 삭제를 고른다"_ (번역, [YouTube 고객센터](https://support.google.com/youtube/answer/6000964)).
 - 버튼 여백만 줄이는 안(약 32px)은 320px에서 여전히 넘치고, 좁은 폭에서 라벨을 숨기는 안은 NN/g의 _"아이콘 라벨은 사용자가
   아무것도 하지 않아도 늘 보여야 한다"_ (번역, [Icon Usability](https://www.nngroup.com/articles/icon-usability/))와 어긋나 고르지

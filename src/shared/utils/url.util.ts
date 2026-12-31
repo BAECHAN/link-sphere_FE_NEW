@@ -8,6 +8,16 @@ function siteHostOf(host: string): string {
 
 export class UrlUtil {
   /**
+   * 목록에서 어느 사이트의 글인지 알려 줄 이름(`https://www.react.dev/learn` → `react.dev`). 주소로 읽을 수 없으면 받은
+   * 글자를 그대로 준다. `new URL()`은 한글 주소를 `xn--…`으로 바꿔 읽을 수 없게 하므로 글자에서 바로 뽑는다.
+   */
+  static getSiteName(url: string): string {
+    const host = /^https?:\/\/(?:[^/?#@]*@)?([^/?#]+)/i.exec(url)?.[1];
+
+    return host ? siteHostOf(host) : url;
+  }
+
+  /**
    * 지금 사이트의 글 상세 주소면 앱 안에서 이동할 경로(쿼리·`#comment-…` 포함)를, 아니면 null을 준다. 댓글의 우리 글
    * 링크를 새 탭 대신 앱 안에서 열 때 쓴다(docs/plans/2026-11-19-post-link-in-app-and-og.md). 사이트 주소 상수가 없어
    * 지금 페이지의 호스트와 비교한다 - dev(localhost)에서는 운영 주소가 다른 사이트로 보인다.

@@ -12,8 +12,8 @@ import { BookmarkPostList } from '@/widgets/bookmark/bookmark-post-list/ui/Bookm
 import { BookmarkSearch } from '@/widgets/bookmark/bookmark-search/ui/BookmarkSearch';
 import { BookmarkFolderSidebar } from '@/widgets/bookmark/folder-nav/ui/BookmarkFolderSidebar';
 import { MobileBookmarkFolderList } from '@/widgets/bookmark/folder-nav/ui/MobileBookmarkFolderList';
-import { PostCard } from '@/widgets/post/post-card/ui/PostCard';
-import { POST_CARD_GRID } from '@/widgets/post/post-card/config/post-card-grid.const';
+import { PostRow } from '@/widgets/post/post-card/ui/PostRow';
+import { POST_ROW_GRID } from '@/widgets/post/post-card/config/post-row-grid.const';
 import { BookmarkFolderTitle } from '@/features/bookmark/rename/ui/BookmarkFolderTitle';
 import { BookmarkFolderSort } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import type { Post } from '@/entities/post/model/post.schema';
@@ -30,7 +30,7 @@ const SORT_LABELS: Record<BookmarkFolderSort, string> = {
 
 // 모듈 최상단에 둬 렌더마다 같은 함수가 넘어가게 한다 (docs/FE-ARCHITECTURE.md §26)
 function renderBookmarkPost(post: Post) {
-  return <PostCard post={post} backSource="bookmark" />;
+  return <PostRow post={post} />;
 }
 
 export function BookmarkPage() {
@@ -178,7 +178,7 @@ export function BookmarkPage() {
           {!regions.posts.hidden && (
             <BookmarkPostList
               renderPost={renderBookmarkPost}
-              grid={POST_CARD_GRID}
+              grid={POST_ROW_GRID}
               folderKey={activeFolderKey}
               sort={sort}
               search={search}

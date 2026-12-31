@@ -114,6 +114,14 @@
 
 ### Changed
 
+- `bookmark` 북마크 글 목록을 카드 대신 한 줄씩 보기
+  <details><summary>배경·구현</summary>
+
+  북마크는 저장해 둔 글을 다시 찾는 화면인데 피드와 같은 큰 카드를 써서, 한 화면에 글이 한두 개만 보였다. 이제 글이 한 줄(폰 105px)씩 보인다. 그림을 누르면 원래 사이트가 새 탭으로 열리고, 나머지는 어디를 눌러도 글 화면으로 간다. 공유와 원본 링크 복사는 ⋮에 있고, 비공개·숨긴 글·내 메모·의미로 찾은 글 표시는 남는다. AI 요약·태그·카테고리·글쓴이·좋아요·댓글 수는 글 화면에서 본다. 줄의 안쪽 폭이 576px보다 좁으면(폴더 목록이 옆에 있는 태블릿 등) 설명을 빼고 제목을 두 줄까지 보여 준다. 줄이 낮아진 만큼 다음 글을 끝에서 5줄 전에 미리 받는다(전에는 2줄). 피드와 글 화면의 카드는 그대로다. "새로운 기능" 화면에도 올렸다.
+  (`widgets/post/post-card/ui/PostRow.tsx`(신규), `widgets/post/post-card/ui/PostMenu.tsx`(신규, `PostCard`의 ⋮를 옮김), `widgets/post/post-card/config/post-row-grid.const.ts`(신규), `pages/bookmark/BookmarkPage.tsx`, `widgets/bookmark/bookmark-post-list/hooks/useBookmarkPostList.ts`, `features/bookmark/toggle/ui/BookmarkPostButton.tsx`, `shared/utils/url.util.ts`, `shared/config/whats-new-entries.ts`, `docs/BOOKMARK.md` §5, [PR #923](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/923))
+
+  </details>
+
 - `post` 글 카드 여백을 사방 16px로 맞추고 폰 카드 제목을 키움
   <details><summary>배경·구현</summary>
 

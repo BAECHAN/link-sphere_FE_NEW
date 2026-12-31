@@ -8,7 +8,7 @@
 > 라벨("목록으로"/"뒤로가기")이 유입 경로에 따라 어떻게 정해지는지 알고, 새 유입 경로를
 > 추가하거나 버튼의 노출·동작을 바꿀 수 있다.
 >
-> **마지막 검토**: 2026-12-31 (`PostCard.tsx` 줄 번호만). 그 전 2026-12-23
+> **마지막 검토**: 2026-12-31 (북마크 목록이 `PostRow`로 바뀐 것과 `PostCard.tsx` 줄 번호만). 그 전 2026-12-23
 
 게시글 상세(`/post/:id`)에서 돌아가는 수단은 화면 크기에 따라 아예 다릅니다 — 데스크톱은
 버튼이 있고, 모바일은 버튼이 없는 대신 하단 탭바를 씁니다. 버튼이 있을 때도 라벨은
@@ -83,14 +83,14 @@ Navbar와 버튼 바 두 줄이 스크롤 내내 함께 고정돼 모바일 화�
 
 관여하는 파일과 책임:
 
-| 파일                                                                                                            | 책임                                                                                                                                                               |
-| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`pages/post/PostDetailPage.tsx`](../src/pages/post/PostDetailPage.tsx)                                         | 버튼 노출 조건(`hidden md:inline-flex`) — JSX만. 404(삭제·비공개)면 `PostNotFound`가 뷰포트와 상관없이 "목록으로" 링크(`<Link to="/post">`, PUSH)를 보여준다(#322) |
-| [`pages/post/hooks/usePostDetail.ts`](../src/pages/post/hooks/usePostDetail.ts)                                 | 라벨 계산(`resolveBackLabel`, #227로 `PostDetailPage.tsx`에서 이동)과 오버레이 PUSH 동안 라벨 유지(`useBackLabel`, 2026-09-30)                                     |
-| [`shared/hooks/useGoBack.ts`](../src/shared/hooks/useGoBack.ts)                                                 | 실제 이동 동작(`navigate(-1)` vs `replace`) — 라벨과 완전히 분리                                                                                                   |
-| [`shared/config/texts.ts`](../src/shared/config/texts.ts)                                                       | 라벨 문자열 두 개(`post.detail.backToList`, 공용 `buttons.back`)                                                                                                   |
-| [`widgets/post/post-card/ui/PostCard.tsx`](../src/widgets/post/post-card/ui/PostCard.tsx)                       | `backSource` prop을 `<Link state>`로 실어 보내는 발신지                                                                                                            |
-| [`widgets/layout/bottom-tab-bar/ui/BottomTabBar.tsx`](../src/widgets/layout/bottom-tab-bar/ui/BottomTabBar.tsx) | 모바일에서 버튼을 대신하는 상시 노출 수단(홈 탭)                                                                                                                   |
+| 파일                                                                                                            | 책임                                                                                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`pages/post/PostDetailPage.tsx`](../src/pages/post/PostDetailPage.tsx)                                         | 버튼 노출 조건(`hidden md:inline-flex`) — JSX만. 404(삭제·비공개)면 `PostNotFound`가 뷰포트와 상관없이 "목록으로" 링크(`<Link to="/post">`, PUSH)를 보여준다(#322)        |
+| [`pages/post/hooks/usePostDetail.ts`](../src/pages/post/hooks/usePostDetail.ts)                                 | 라벨 계산(`resolveBackLabel`, #227로 `PostDetailPage.tsx`에서 이동)과 오버레이 PUSH 동안 라벨 유지(`useBackLabel`, 2026-09-30)                                            |
+| [`shared/hooks/useGoBack.ts`](../src/shared/hooks/useGoBack.ts)                                                 | 실제 이동 동작(`navigate(-1)` vs `replace`) — 라벨과 완전히 분리                                                                                                          |
+| [`shared/config/texts.ts`](../src/shared/config/texts.ts)                                                       | 라벨 문자열 두 개(`post.detail.backToList`, 공용 `buttons.back`)                                                                                                          |
+| [`widgets/post/post-card/ui/PostCard.tsx`](../src/widgets/post/post-card/ui/PostCard.tsx)                       | 피드의 발신지. `backSource` prop을 `<Link state>`로 실어 보낸다. 북마크 목록은 [`PostRow.tsx`](../src/widgets/post/post-card/ui/PostRow.tsx)가 `'bookmark'`를 직접 싣는다 |
+| [`widgets/layout/bottom-tab-bar/ui/BottomTabBar.tsx`](../src/widgets/layout/bottom-tab-bar/ui/BottomTabBar.tsx) | 모바일에서 버튼을 대신하는 상시 노출 수단(홈 탭)                                                                                                                          |
 
 라벨(무엇이라 부를지)과 동작(어디로 갈지)은 의도적으로 분리돼 있다 —
 `resolveBackLabel`은 `location`만 읽고, `useGoBack`은 같은 `location.key` 조건을
@@ -125,11 +125,11 @@ PUSH하면서 `location.state`를 오버레이 표시(`{ [key]: true }`)로 통�
 | 값                          | 타입                                   | 누가 채우나                                                                                                                         | 누가 읽나                             |
 | --------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | `location.key`              | `string` (react-router 내장)           | react-router — 세션 첫 진입은 `'default'`, 그 외는 매 이동마다 임의 문자열                                                          | `resolveBackLabel`, `useGoBack` 둘 다 |
-| `location.state.backSource` | `'feed' \| 'bookmark' \| undefined`    | `PostCard`가 `<Link state={{ backSource }}>`로 실어 보냄                                                                            | `resolveBackLabel`만                  |
+| `location.state.backSource` | `'feed' \| 'bookmark' \| undefined`    | 피드는 `PostCard`, 북마크는 `PostRow`가 `<Link state={{ backSource }}>`로 실어 보냄                                                 | `resolveBackLabel`만                  |
 | `useBackLabel`의 스냅샷     | `{ key, pathname, label }`(`useState`) | `useBackLabel` — `location.key`가 바뀔 때 `useNavigationType()`이 PUSH이고 경로가 같으면(오버레이) 직전 라벨 유지, 아니면 다시 계산 | 돌아가기 버튼 라벨(§5 표)             |
 
-`backSource`는 피드 페이지의 `renderFeedPost`(`src/pages/post/PostFeedPage.tsx`, →`'feed'`)와 북마크 페이지의
-`renderBookmarkPost`(`src/pages/bookmark/BookmarkPage.tsx`, →`'bookmark'`)만 채운다 — 목록 위젯은 카드를
+`backSource`는 피드 페이지의 `renderFeedPost`(`src/pages/post/PostFeedPage.tsx`, →`'feed'`)와 북마크 한 줄
+`PostRow`(`src/widgets/post/post-card/ui/PostRow.tsx`, →`'bookmark'`)만 채운다 — 목록 위젯은 카드를
 직접 그리지 않고 페이지가 넘긴 함수로 그린다(`docs/FE-ARCHITECTURE.md` §26). "내 댓글" 카드나 상세 자신의 제목 링크·댓글 아이콘처럼 그 외 진입 경로는 `undefined`로
 남고, `resolveBackLabel`이 이를 중립 라벨("뒤로가기")로 처리한다.
 
@@ -143,7 +143,7 @@ PUSH하면서 `location.state`를 오버레이 표시(`{ [key]: true }`)로 통�
 
 | 하고 싶은 것                         | 위치                                                                                                                                               | 방법                                                                                                                                                                       |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 새 유입 경로에 전용 라벨 추가        | [`PostCard.tsx:53`](../src/widgets/post/post-card/ui/PostCard.tsx#L53), [`usePostDetail.ts:9-35`](../src/pages/post/hooks/usePostDetail.ts#L9-L35) | `backSource` 유니온에 새 값 추가 → 그 목록을 렌더하는 페이지의 render 함수에서 `<PostCard backSource="새값" />` 지정 → `resolveBackLabel`에 분기·`texts.ts`에 라벨 키 추가 |
+| 새 유입 경로에 전용 라벨 추가        | [`PostCard.tsx:49`](../src/widgets/post/post-card/ui/PostCard.tsx#L49), [`usePostDetail.ts:9-35`](../src/pages/post/hooks/usePostDetail.ts#L9-L35) | `backSource` 유니온에 새 값 추가 → 그 목록을 렌더하는 페이지의 render 함수에서 `<PostCard backSource="새값" />` 지정 → `resolveBackLabel`에 분기·`texts.ts`에 라벨 키 추가 |
 | 돌아가기 동작(목적지) 자체를 바꾸기  | [`useGoBack.ts`](../src/shared/hooks/useGoBack.ts)                                                                                                 | 라벨 로직과 무관 — 이 훅만 수정하면 된다                                                                                                                                   |
 | 모바일에서도 버튼을 다시 보이게 하기 | [`PostDetailPage.tsx`](../src/pages/post/PostDetailPage.tsx)의 `PostDetailContent` 돌아가기 `Button`                                               | `hidden md:inline-flex`를 제거하기 전에 §4의 트레이드오프(124px 상시 고정 vs standalone PWA 위치 복원)를 먼저 재검토 — `docs/DECISIONS.md` 참고                            |
 | e2e에서 이 버튼/홈 탭을 다시 찾기    | [`e2e/post-detail-back.spec.ts`](../e2e/post-detail-back.spec.ts), [`e2e/post-detail-back.mobile.spec.ts`](../e2e/post-detail-back.mobile.spec.ts) | §10 "시행착오" 참고 — `role`만으로 찾으면 Sidebar의 숨은 사본과 strict mode 위반이 난다                                                                                    |
@@ -184,7 +184,7 @@ sticky를 걷어내는 과정 자체의 시행착오(0/12/16/24px 후보 비교,
 - **standalone PWA(홈 화면 추가) 모바일 사용자**는 정확한 위치 복귀 대신 `BottomTabBar`의
   홈 탭(목록 최상단)으로만 돌아간다 — 의도적으로 받아들인 트레이드오프지만, 이
   사용자층 비중이 커지면 재검토 대상이다.
-- `PostCard.tsx:250,456`(제목 링크·댓글 수 버튼)이 `isDetail`일 때도 자기 자신
+- `PostCard.tsx:195,401`(제목 링크·댓글 수 버튼)이 `isDetail`일 때도 자기 자신
   (`/post/{id}`)을 링크해 상세에서 제목을 눌러도 히스토리가 쌓이는 기존 버그는 이번
   범위 밖으로 그대로 남아 있다(PR #100 노트에서 이미 명시, 2026-09-29 줄번호 재확인).
   정정(2026-09-30): 같은 주소로 가는 링크는 react-router `useLinkClickHandler`가 push가
@@ -216,7 +216,7 @@ sticky를 걷어내는 과정 자체의 시행착오(0/12/16/24px 후보 비교,
 
 ## 12. 용어 사전
 
-- **`backSource`**: `PostCard`가 `<Link>`의 `state`로 실어 보내는 값(`'feed' | 'bookmark'`).
+- **`backSource`**: `PostCard`(피드)와 `PostRow`(북마크)가 `<Link>`의 `state`로 실어 보내는 값(`'feed' | 'bookmark'`).
   상세 페이지가 "어느 화면에서 왔는지"를 알 수 있는 유일한 단서다.
 - **`resolveBackLabel`**: `location`을 보고 버튼 라벨("목록으로"/"뒤로가기")을 고르는
   순수 함수. 동작(`useGoBack`)과는 독립적으로 판단한다.

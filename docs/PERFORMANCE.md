@@ -902,7 +902,7 @@ zstd`로 `curl` 1회씩 받은 전송 크기. "전"은 같은 날 `bb8d49e0`에�
 
 ### 피드 썸네일 사본 (직접 측정, 2026-11-25)
 
-목록 카드(피드·북마크)는 BE가 글을 쓸 때 가로 960px로 줄여 둔 사본(`ogImageThumbnail`)을 그리고, 사본이 없으면 원본
+목록(피드 카드, 북마크 한 줄)은 BE가 글을 쓸 때 가로 960px로 줄여 둔 사본(`ogImageThumbnail`)을 그리고, 사본이 없으면 원본
 (`ogImage`)을 그린다. 상세 화면은 카드를 최대 896px로 크게 그려 원본을 쓴다(`PostCard.tsx`의 `isDetail`). 고른 이유와 기각한
 안은 [`DECISIONS.md`](./DECISIONS.md) 2026-11-25 "피드 외부 썸네일", 사본을 만드는 흐름은 BE
 [`docs/OG-THUMBNAIL.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/OG-THUMBNAIL.md)에 있다. 2026-11-26부터 BE는

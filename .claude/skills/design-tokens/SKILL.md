@@ -147,7 +147,7 @@ skill에 있다.
 | `text-section-title`    | `CommentList.tsx`, `dialog.tsx`(`DialogTitle`)                                                                                      |
 | `text-subsection-title` | `MobileBookmarkFolderList.tsx`                                                                                                      |
 | `text-micro`            | `NavbarSearch.tsx`(Kbd), `CommentItem.tsx`(배지), `LikePostButton.tsx`/`PostCard.tsx`(카운트), `PostCard.tsx`(의미 검색 안내)       |
-| `text-card-title`       | `PostCard.tsx`(목록 카드의 글 제목, `TitleTag`)                                                                                     |
+| `text-card-title`       | `PostCard.tsx`(목록 카드의 글 제목, `TitleTag`), `PostRow.tsx`                                                                      |
 | `text-detail-title`     | `PostCard.tsx`(`isDetail`일 때)                                                                                                     |
 | `text-group-label`      | `BookmarkFolderSidebar.tsx`, `BookmarkFolderSelectDialog.tsx`, `RecentSearchPanel.tsx`, `RecentSearchDropdown.tsx`(예시, 전수 아님) |
 | `text-display-title`    | `ErrorLayout.tsx`(404/403/500)                                                                                                      |

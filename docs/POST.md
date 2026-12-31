@@ -8,7 +8,7 @@
 > 파일에서 어떤 API를 부르고 어느 캐시를 어떻게 바꾸는지 안다. "등록 직후 새 글이 안 보인다",
 > "좋아요가 목록에 반영 안 된다" 같은 증상을 받았을 때 어디부터 열어볼지 정할 수 있다.
 >
-> **마지막 검토**: 2026-12-31 (§5 작성의 1번·7번 등록 실패 안내만. 같은 날 앞서 §5 "넣지 않기로 한 것"과 이를 가리키는 작성 1번만. 같은 날 앞서 §5 "신고하기"와 이를 가리키는 ⋮ 메뉴·API·§8·§9, 밀린 줄 번호만). 그 전 2026-12-29 (§5 "운영자가 숨긴 글"과 이를 가리키는 404 처리·API 표·§8, 밀린 줄 번호만). 그 전 2026-12-28 (`AppRoutes.tsx` 줄 번호만). 그 전 2026-12-27 (API 표의 미리보기 한도에 1분 5회만. 같은 날 앞서 §5 작성의 제목·설명 길이 상한만). 그 전 2026-12-23 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
+> **마지막 검토**: 2026-12-31 (§5 "카드"를 쓰는 화면과 §8의 카드 UI, 밀린 줄 번호만. 같은 날 앞서 §5 작성의 1번·7번 등록 실패 안내만. 같은 날 앞서 §5 "넣지 않기로 한 것"과 이를 가리키는 작성 1번만. 같은 날 앞서 §5 "신고하기"와 이를 가리키는 ⋮ 메뉴·API·§8·§9, 밀린 줄 번호만). 그 전 2026-12-29 (§5 "운영자가 숨긴 글"과 이를 가리키는 404 처리·API 표·§8, 밀린 줄 번호만). 그 전 2026-12-28 (`AppRoutes.tsx` 줄 번호만). 그 전 2026-12-27 (API 표의 미리보기 한도에 1분 5회만. 같은 날 앞서 §5 작성의 제목·설명 길이 상한만). 그 전 2026-12-23 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
 
 이 앱의 중심 데이터다. 사용자가 링크(URL)를 등록하면 BE가 그 페이지를 크롤링해 제목·설명·
 썸네일을 채우고, 그 뒤 비동기로 AI 요약·태그를 붙인다. FE는 그 결과를 피드(`/post`)에 카드로
@@ -251,10 +251,11 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 
 ### 카드(`PostCard`)
 
-`src/widgets/post/post-card/ui/PostCard.tsx`는 피드·상세·북마크 화면이 함께 쓴다(`isDetail`로 분기).
+`src/widgets/post/post-card/ui/PostCard.tsx`는 피드와 상세가 함께 쓴다(`isDetail`로 분기). 북마크 목록은 2026-12-31부터 한 줄
+부품 `PostRow`를 쓴다([`BOOKMARK.md`](./BOOKMARK.md) §5 "한 줄 목록"). ⋮ 메뉴(`PostMenu.tsx`)와 동작(`usePostCard`)은 둘이 함께 쓴다.
 
 - **카드 전체가 상세 링크**(목록만): 제목 `Link`의 `::after`를 카드 전체로 늘리고(`stretchedLinkClassName`),
-  아바타·작성자 이름·⋮·내 메모·AI 요약·썸네일·카테고리 칩(`:402`)·푸터 버튼은 `relative z-raised`로 그
+  아바타·작성자 이름·⋮·내 메모·AI 요약·썸네일·카테고리 칩(`:349`)·푸터 버튼은 `relative z-raised`로 그
   위에 올린다. 썸네일은 상세가 아니라 원문 새 탭이고, 카테고리 칩을 누르면 피드를 그
   카테고리로, 작성자 이름을 누르면 그 사람 글로 거른다([`SEARCH.md`](./SEARCH.md)).
   근거는 `docs/DECISIONS.md` 2026-09-30 "게시글
@@ -300,7 +301,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 - **내 메모**: 내가 적은 메모가 있으면 설명 위에 회색 상자로 늘 보이고, 누르면 고치는 창이 열린다(아래 "나만 보는 메모").
 - **수정 중 오버레이**: 같은 글의 수정 mutation이 진행 중이면(`useIsMutating`, 500ms 지연 +
   최소 400ms 유지, `usePostCard.ts`의 `isUpdating`) 내용을 흐리게 하고 "수정 중..." 오버레이로 클릭을
-  막는다(`PostCard.tsx:94`, `:111-116`). 2026-10-03부터 수정 폼이 응답을 기다리므로 평소엔 보일
+  막는다(`PostCard.tsx:87`, `:104-109`). 2026-10-03부터 수정 폼이 응답을 기다리므로 평소엔 보일
   일이 없고, 저장 중에 이탈 확인창에서 "나가기"를 골라 목록으로 먼저 돌아간 경우에만 뜬다.
 
 ### 상세
@@ -637,7 +638,7 @@ flowchart LR
   메모를 받지 못한다. FE는 따로 거르지 않는다.
 - **적는 곳**: 북마크 저장 안내의 [메모 쓰기]([`BOOKMARK.md`](./BOOKMARK.md) §5 "저장 안내의 메모 쓰기"), 카드 ⋮의 "메모 추가"(있으면
   "메모 수정"), 카드의 메모 상자. 셋 다 같은 창을 연다. 내 글은 등록·수정 폼에서도 적는다. 로그인하지 않으면 ⋮가 없다.
-- **보이는 자리**(`PostCard.tsx`): 검색과 상관없이 늘 보인다. 메모가 꼭 필요한 글인데 검색했을 때만 보이면 필요한 순간에 놓친다. 목록은
+- **보이는 자리**(`PostCard.tsx`, 북마크 목록은 `PostRow.tsx`의 한 줄이고 누르면 글 화면으로 간다): 검색과 상관없이 늘 보인다. 메모가 꼭 필요한 글인데 검색했을 때만 보이면 필요한 순간에 놓친다. 목록은
   세 줄에서 줄이고 상세는 전문이다. 응답의 `isMemoMatch`는 화면을 바꾸지 않는다.
 - **모양**: 회색 상자에 메모지 아이콘과 "내 메모". 상자 없는 글자는 글 설명의 첫 줄처럼 읽히고, 파란 바탕은 "AI 요약" 상자와
   섞여 보여 고르지 않았다(세 모양을 AI 요약이 있는 카드와 나란히 보고 고름). 목록에서는 카드 전체를 덮은 제목 링크보다 위에 올려,
@@ -914,7 +915,7 @@ _"오류든 성공이든 항상 다시 가져온다"_ (번역)를 실패 경로�
   상태 지정형 API를 쓴다 — 켜기는 `PUT`, 끄기는 `DELETE`이고 같은 요청이 여러 번 가도 결과가 같다.
   - `onMutate`에서 detail·**모든** 피드 목록·폴더별 게시글 목록 캐시의 그 글을 `setLikeOnPost`로
     원하는 상태로 바꾼다(이미 그 상태면 수도 그대로). 세 캐시를 함께 고치는 건 `patchPostEverywhere`다 —
-    북마크 화면은 폴더 캐시로 카드를 그려서, 예전엔 거기서 좋아요가 화면에 안 바뀌었다.
+    북마크 화면은 폴더 캐시로 글을 그려서, 예전엔(좋아요가 있던 카드 때) 거기서 좋아요가 화면에 안 바뀌었다.
   - **연타 처리**: 같은 글의 요청은 `scope`로 한 줄로 보낸다(화면 반영은 클릭마다 즉시). 응답 반영과
     롤백은 그 글의 **마지막 요청**(`isMutating({ mutationKey }) === 1`)에서만 한다 — 중간 응답으로 덮으면
     앞 상태로 깜빡이고, 중간 실패는 뒤 요청이 상태를 다시 정하기 때문이다. 마지막 요청이 성공하면 응답의
@@ -1019,7 +1020,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 피드 페이지 배치              | `src/pages/post/PostFeedPage.tsx`                                                                                                                                                                                                 |
 | 피드·상세 미리 받기           | `src/app/routes/AppRoutes.tsx`의 `PostFeedRoute`·`PostDetailRoute`, `src/widgets/post/post-list/hooks/usePostFeedPrefetch.ts`, 조건 계산은 `src/widgets/post/post-list/utils/post-list-payload.ts`                                |
 | 목록 조회·가상화·다음 페이지  | `src/widgets/post/post-list/hooks/usePostList.ts:192-267`, `src/widgets/post/post-list/ui/PostList.tsx`                                                                                                                           |
-| 카드 UI / 카드 동작           | `src/widgets/post/post-card/ui/PostCard.tsx`, `src/widgets/post/post-card/hooks/usePostCard.ts`                                                                                                                                   |
+| 카드 UI / 카드 동작           | `src/widgets/post/post-card/ui/PostCard.tsx`, ⋮ 메뉴 `PostMenu.tsx`, 북마크 한 줄 `PostRow.tsx`, `src/widgets/post/post-card/hooks/usePostCard.ts`                                                                                |
 | 상세 / 404                    | `src/pages/post/PostDetailPage.tsx:73-132`                                                                                                                                                                                        |
 | 조회 기록·조회수 반영         | `src/pages/post/hooks/usePostDetail.ts:87-96`, `src/entities/post/api/post.queries.ts:292-335`의 `applyRecordedViewCount`·`recordPostView`, `src/entities/post/api/post.api.ts:89-91`                                             |
 | 떠날 때 실패 정리             | 조건 `src/shared/lib/react-query/unused-failed-query.ts`, 지우는 함수 `post.keys.ts`의 `postRemoveQueries`, 훅 `src/entities/post/hooks/useRemoveErrored*OnLeave.ts`                                                              |
@@ -1044,10 +1045,10 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 한 번에 가져오는 게시글 수 변경   | `post.const.ts`의 `POST_PAGE_SIZE`. 북마크 폴더 목록도 `@x/bookmark.ts`로 같은 값을 쓰므로 함께 바뀐다                                                                                                                                             |
 | 무한 스크롤을 더 일찍/늦게 시작   | `usePostList.ts:21`의 `PREFETCH_ROW_LOOKAHEAD`                                                                                                                                                                                                     |
-| 카드 최소 폭·최대 열 수 변경      | `post-card-grid.const.ts`의 `POST_CARD_GRID`(피드·북마크 목록과 스켈레톤이 페이지를 거쳐 같은 값을 받는다). 푸터 줄바꿈 회귀는 `e2e/post-card-footer-layout.spec.ts`가 잡는다                                                                      |
+| 카드 최소 폭·최대 열 수 변경      | `post-card-grid.const.ts`의 `POST_CARD_GRID`(피드 목록과 스켈레톤이 페이지를 거쳐 같은 값을 받는다. 북마크는 `POST_ROW_GRID`). 푸터 줄바꿈 회귀는 `e2e/post-card-footer-layout.spec.ts`가 잡는다                                                   |
 | 폼 필드 추가                      | `post.schema.ts`의 `createPostSchema`/`updatePostSchema` + `useCreatePost`의 `DEFAULT_VALUES`·`useUpdatePost`의 `form.reset` + 수정에서 보낼 칸을 고르는 `PostUpdateUtil.pickChangedFields` + 폼 UI + BE 요청 DTO                                  |
 | 새 mutation 뒤에 post 캐시 갱신   | 자기 엔티티 `.keys.ts`에 `handle<Event>Success`를 만들고 그 안에서 `postInvalidateQueries.*`를 `@x/<엔티티>.ts` 경유로 호출(§6 표 참고)                                                                                                            |
-| 카드에 소유자 전용 메뉴 항목 추가 | `PostCard.tsx`의 `KebabMenu` 안 `isOwner` 묶음 + 동작은 `usePostCard.ts`                                                                                                                                                                           |
+| 카드에 소유자 전용 메뉴 항목 추가 | `PostMenu.tsx`의 `KebabMenu` 안(북마크 한 줄에도 함께 나온다) `isOwner` 묶음 + 동작은 `usePostCard.ts`                                                                                                                                             |
 | 등록·수정 성공/실패 문구 변경     | `TEXTS.messages.success.postCreated`·`postUpdated`, 실패 원인별 문구는 `TEXTS.messages.error.postSubmit.*`(`src/shared/config/texts.ts`, 이메일 미인증·WAF 차단·로그인 필요는 공용 `TEXTS.messages.error.*`), 분류는 `PostUtil.resolveSubmitError` |
 | 테스트 실행                       | `npx vitest run src/entities/post src/entities/interaction src/features/post src/widgets/post src/pages/post`. §9의 실행 기록(2026-10-02~14)은 `src/pages/post`를 넣기 전 명령 기준이다                                                            |
 

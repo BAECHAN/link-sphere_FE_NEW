@@ -342,7 +342,7 @@ export const handleAccountUpdateSuccess = (queryClient: QueryClient) => {
 };
 ```
 
-프로필(닉네임·이미지) 변경이 포스트·댓글·북마크 폴더의 게시글 카드에 표시되는
+프로필(닉네임·이미지) 변경이 포스트·댓글·북마크 폴더의 게시글 응답에 실리는
 작성자 정보까지 함께 바꾸므로 셋 다 무효화한다(BE가 조회마다 `members`를
 조인해 최신 값을 내려주므로 재조회만 하면 새 값이 온다). `account` 자체는
 `onSuccess`에서 서버 응답으로 직접 캐시를 치환하므로 여기서 다시
