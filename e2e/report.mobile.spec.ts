@@ -4,7 +4,13 @@ import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
-import { mockOthersPostPages, mockReports } from './mocks/report.mock';
+import { mockComments } from './mocks/comment.mock';
+import { ENDPOINTS } from './mocks/endpoints';
+import { mockOthersPost, mockOthersPostPages, mockReports } from './mocks/report.mock';
+import { isApiPath } from './mocks/route-match';
+import { wrapResponse } from './mocks/wrap-response';
+import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
+import { mockPost, mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
@@ -14,6 +20,11 @@ const KEYBOARD_HEIGHT = 260;
 
 async function openReportDialog(page: Page) {
   await page.goto('/post');
+
+  return openReportDialogFromMenu(page);
+}
+
+async function openReportDialogFromMenu(page: Page) {
   await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
   await page.getByRole('menuitem', { name: TEXTS.report.open }).click();
 
@@ -164,4 +175,168 @@ test.describe('모바일 — 신고 창', () => {
       await expect(dialog.getByRole('textbox', { name: TEXTS.report.detail })).toBeVisible();
     });
   }
+});
+
+// 성공 토스트는 화면 아래에 뜬다. 토스트가 남아 있을 때 신고 창을 열면 이유 한두 개를 덮어 눌리지 않았다
+// (2026-12-31, docs/POST.md §5 "신고하기")
+test.describe('모바일 — 신고 창과 아래에 남은 토스트', () => {
+  // 되돌리기 토스트(8초)가 남아 있는 동안 눌러야 한다 - 가려졌다면 토스트가 사라지기를 기다리지 않고 바로 실패하게 한다
+  const CLICK_TIMEOUT_MS = 1000;
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await installCatchAll(page);
+    await mockAuthRefresh(page);
+    await mockAccountQuery(page);
+    await mockCategoryOptions(page);
+    await mockOthersPostPages(page);
+  });
+
+  /** 폴더에 담긴 남의 글. 폴더에서 빼면 다음 조회에 반영된다 */
+  async function mockBookmarkedPost(page: Page) {
+    let folderIds = [mockBookmarkFolder.id];
+    const post = () => ({
+      ...mockOthersPost,
+      userInteractions: {
+        ...mockOthersPost.userInteractions,
+        isBookmarked: folderIds.length > 0,
+        bookmarkFolderIds: folderIds,
+      },
+    });
+
+    await mockComments(page, []);
+    await page.route(
+      (url) => isApiPath(url, ENDPOINTS.post.base),
+      (route) =>
+        route.fulfill({ json: wrapResponse({ ...mockPostListResponse, content: [post()] }) })
+    );
+    await page.route(
+      (url) => isApiPath(url, `${ENDPOINTS.post.base}/${mockPost.id}`),
+      (route) => route.fulfill({ json: wrapResponse(post()) })
+    );
+    await page.route(
+      (url) => isApiPath(url, ENDPOINTS.bookmark.folders),
+      (route) =>
+        route.fulfill({
+          json: wrapResponse({ folders: [mockBookmarkFolder], uncategorizedCount: 0 }),
+        })
+    );
+    await page.route(
+      (url) => isApiPath(url, ENDPOINTS.bookmark.postFolder(mockPost.id, mockBookmarkFolder.id)),
+      (route) => {
+        folderIds = route.request().method() === 'DELETE' ? [] : [mockBookmarkFolder.id];
+
+        return route.fulfill({
+          json: wrapResponse({
+            postId: mockPost.id,
+            isBookmarked: folderIds.length > 0,
+            folderIds,
+          }),
+        });
+      }
+    );
+  }
+
+  /** 폴더에서 빼서 되돌리기 토스트(8초)가 남은 상태를 만든다 */
+  async function removeFromFolder(page: Page) {
+    await page.getByRole('button', { name: TEXTS.ariaLabels.bookmarkChange }).click();
+
+    const folderDialog = page.getByRole('dialog');
+    const folder = folderDialog.getByRole('button', { name: mockBookmarkFolder.name }).first();
+
+    await expect(folder).toBeVisible();
+    await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+    await folder.click();
+
+    const toast = page
+      .locator('[data-sonner-toast]')
+      .filter({ has: page.getByRole('button', { name: TEXTS.bookmark.folder.undoAction }) });
+
+    await expect(toast).toBeVisible();
+    await expect(folderDialog).toBeHidden();
+
+    return toast;
+  }
+
+  /**
+   * 창의 이유와 버튼 가운데 토스트에 가려 눌리지 않는 것. 눌러서 확인하지 않는다 - 클릭은 가려진 이유를 스스로 밀어 비켜 놓고
+   * 눌러서 고치기 전에도 통과한다
+   */
+  const coveredControls = (dialog: Locator) =>
+    dialog.evaluate((element) =>
+      Array.from(element.querySelectorAll('label, button'))
+        .filter((control) => {
+          const { x, y, width, height } = control.getBoundingClientRect();
+
+          return document
+            .elementFromPoint(x + width / 2, y + height / 2)
+            ?.closest('[data-sonner-toaster]');
+        })
+        .map((control) => control.textContent)
+    );
+
+  test('링크를 복사한 직후 신고 창을 열어도, 남아 있는 토스트가 이유와 버튼을 가리지 않는다', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/post');
+    await page.getByRole('button', { name: TEXTS.post.card.copyOriginalLink }).first().click();
+
+    const toast = page
+      .locator('[data-sonner-toast]')
+      .filter({ hasText: TEXTS.messages.success.linkCopied });
+
+    await expect(toast).toBeVisible();
+
+    const dialog = await openReportDialogFromMenu(page);
+
+    expect(await coveredControls(dialog)).toEqual([]);
+    await expect(toast).toBeVisible();
+  });
+
+  test('되돌리기 토스트도 이유와 버튼을 가리지 않고, 되돌리기를 눌러도 신고 창은 남는다', async ({
+    page,
+  }) => {
+    await mockBookmarkedPost(page);
+    await page.goto('/post');
+
+    const toast = await removeFromFolder(page);
+    const dialog = await openReportDialogFromMenu(page);
+
+    await expect(toast).toBeVisible();
+    expect(await coveredControls(dialog)).toEqual([]);
+
+    const box = await toast.boundingBox();
+
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+
+    await toast
+      .getByRole('button', { name: TEXTS.bookmark.folder.undoAction })
+      .click({ timeout: CLICK_TIMEOUT_MS });
+    await expect(toast).toBeHidden();
+    await expect(dialog).toBeVisible();
+  });
+
+  test('댓글 바가 있는 상세에서 창을 닫으면 토스트가 댓글 바 위로 돌아온다', async ({ page }) => {
+    // 댓글 바는 토스트 자리를 :root 인라인 값으로 정한다 - 창이 그 값을 덮었다가 그대로 돌려줘야 한다
+    await mockBookmarkedPost(page);
+    await page.goto(`/post/${mockPost.id}`);
+    await removeFromFolder(page);
+
+    // 토스트 하나가 아니라 묶음의 자리를 본다 - 토스트가 나타나는 움직임에 흔들리지 않는다
+    const toaster = page.locator('[data-sonner-toaster][data-y-position="bottom"]');
+    const offsetBottom = () => toaster.evaluate((element) => getComputedStyle(element).bottom);
+    const offsetAboveCommentBar = await offsetBottom();
+    const dialog = await openReportDialogFromMenu(page);
+
+    expect(await offsetBottom()).not.toBe(offsetAboveCommentBar);
+    expect(await coveredControls(dialog)).toEqual([]);
+
+    await dialog
+      .getByRole('button', { name: TEXTS.buttons.cancel })
+      .click({ timeout: CLICK_TIMEOUT_MS });
+    await expect(dialog).toBeHidden();
+    expect(await offsetBottom()).toBe(offsetAboveCommentBar);
+  });
 });

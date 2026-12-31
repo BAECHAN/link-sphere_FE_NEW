@@ -111,6 +111,8 @@ function ReportDialog({ target, open, onClose, onClosed }: ReportDialogProps) {
             : undefined
         }
         className={cn(!isMobile && 'max-w-md')}
+        // 열려 있는 동안 하단 toast를 화면 맨 위로 보낸다(globals.css의 [data-toast-to-top]). 아래에 두면 이유를 덮는다
+        data-toast-to-top={isMobile ? '' : undefined}
       >
         <div className="flex flex-col gap-1 px-5 pt-5 pb-3">
           <DialogTitle>{TEXTS.report.title(targetType)}</DialogTitle>
