@@ -1,4 +1,8 @@
 ### 2026-12-31 (FE)
+- 의존성 업데이트를 통한 보안 취약점 해결 및 빌드 안정성 강화
+  - ws 및 js-yaml 패키지 버전 업데이트를 통한 Dependabot 보안 알림 처리 ([#913](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/913))
+
+### 2026-12-31 (FE)
 - 봇 이미지 캐시 기간 1년으로 설정 및 이미지 확대 로직 분리 최적화 ([#912](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/912))
 
 ### 2026-12-31 (BE)
