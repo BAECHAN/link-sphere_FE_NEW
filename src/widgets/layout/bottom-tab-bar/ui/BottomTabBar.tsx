@@ -2,11 +2,14 @@ import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { NAV_ITEMS } from '@/shared/config/nav-items';
 import { TEXTS } from '@/shared/config/texts';
+import { useLeavingLinkReplace } from '@/shared/hooks/useBackClosableOverlay';
 import { useProtectedNavigate } from '@/entities/auth/hooks/useProtectedNavigate';
 
 export function BottomTabBar() {
   const { pathname } = useLocation();
   const protectedNavigate = useProtectedNavigate();
+  // 폰 검색창은 하단 탭을 가리지 않아, 열린 채 탭을 누를 수 있다
+  const replace = useLeavingLinkReplace();
 
   return (
     <nav
@@ -21,6 +24,7 @@ export function BottomTabBar() {
             <Link
               key={to}
               to={to}
+              replace={replace}
               onClick={
                 requiresAuth
                   ? (e) => {

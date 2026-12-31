@@ -1,6 +1,5 @@
 import { test as guestTest, type Page } from '@playwright/test';
 import { test, expect } from './fixtures/auth.fixture';
-import { closeWithEscape } from './fixtures/close-with-escape';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -89,7 +88,7 @@ test.describe('남의 글에 나만 보는 메모 적기', () => {
     expect(bodies).toEqual([{ memo: MEMO_WITH_LINES }, { memo: '' }]);
   });
 
-  test('고치던 글이 있으면 바깥을 눌러도 닫히지 않고, ESC로는 저장하지 않고 닫힌다', async ({
+  test('고치던 글이 있으면 바깥을 눌러도 닫히지 않고, ESC로는 물은 뒤 저장하지 않고 닫힌다', async ({
     page,
   }) => {
     const { bodies } = await mockPostMemo(page);
@@ -102,7 +101,18 @@ test.describe('남의 글에 나만 보는 메모 적기', () => {
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await expect(memoInput(page)).toHaveValue(MEMO);
 
-    await closeWithEscape(page, memoDialog(page));
+    await page.keyboard.press('Escape');
+
+    const closeConfirm = page.getByRole('alertdialog', {
+      name: TEXTS.unsavedChanges.closeOverlay.title,
+    });
+
+    await expect(closeConfirm).toBeVisible();
+    await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+    await closeConfirm
+      .getByRole('button', { name: TEXTS.unsavedChanges.closeOverlay.confirm })
+      .click();
+    await expect(memoDialog(page)).toBeHidden();
     await expect(memoBox(page)).toHaveCount(0);
 
     // 다시 열면 새로 시작한다

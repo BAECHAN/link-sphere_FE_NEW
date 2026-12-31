@@ -7,7 +7,9 @@ import { MockEnvelopeUtil } from '@/mocks/mock-envelope.util';
 import { renderWithDataRouter, userEvent } from '@/test/utils';
 import { POST_MEMO_MAX_LENGTH } from '@/entities/post/config/post.contract';
 import { TEXTS } from '@/shared/config/texts';
+import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { useAuthStore } from '@/shared/store/auth.store';
+import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs';
 import {
   POST_MEMO_DIALOG_KEY,
   usePostMemoDialogStore,
@@ -44,8 +46,16 @@ function Screen({ memo, showOpener = true }: { memo: string; showOpener?: boolea
   );
 }
 
+/** 앱(RootLayout)처럼 이탈 가드와 확인창을 함께 띄운다 */
+function LeaveGuard() {
+  useUnsavedChangesGuard();
+
+  return <RouteAlertDialogs />;
+}
+
 const queryDialog = () => screen.queryByRole('dialog', { name: TEXTS.post.memo.title });
 const memoInput = () => screen.getByRole('textbox', { name: TEXTS.post.memo.title });
+const closeConfirm = () => screen.queryByText(TEXTS.unsavedChanges.closeOverlay.message);
 const saveButton = () => screen.getByRole('button', { name: TEXTS.post.memo.save });
 
 async function renderOpened(memo = '') {
@@ -280,6 +290,56 @@ describe('GlobalPostMemoDialog', () => {
       await userEvent.keyboard('{Escape}');
 
       await waitFor(() => expect(screen.getByRole('button', { name: '메뉴' })).toHaveFocus());
+    });
+  });
+
+  describe('쓴 글이 있는데 닫으려 하면', () => {
+    async function renderWithGuard(memo = '') {
+      renderWithDataRouter(
+        <>
+          <Screen memo={memo} />
+          <LeaveGuard />
+        </>
+      );
+      await userEvent.click(screen.getByRole('button', { name: '열기' }));
+      await screen.findByRole('dialog', { name: TEXTS.post.memo.title });
+    }
+
+    it('묻고, [계속 쓰기]면 글이 남고 [닫기]면 저장하지 않고 닫는다', async () => {
+      const saved = captureSavedMemos();
+
+      await renderWithGuard();
+      await userEvent.type(memoInput(), MEMO);
+      await userEvent.keyboard('{Escape}');
+      expect(closeConfirm()).toBeInTheDocument();
+
+      // 오른쪽 위 X도 취소와 같은 이름으로 읽힌다(GlobalAlertDialogs.tsx의 closeLabel) - 앞의 것이 글자가 보이는 버튼이다
+      await userEvent.click(screen.getAllByRole('button', { name: '계속 쓰기' })[0]!);
+      expect(memoInput()).toHaveValue(MEMO);
+
+      await userEvent.click(screen.getByRole('button', { name: TEXTS.buttons.cancel }));
+      await userEvent.click(screen.getByRole('button', { name: '닫기' }));
+      await waitFor(() => expect(queryDialog()).not.toBeInTheDocument());
+      expect(saved).toEqual([]);
+    });
+
+    it('바꾼 것이 없으면(앞뒤 공백만 더한 것 포함) 묻지 않는다', async () => {
+      await renderWithGuard(MEMO);
+      await userEvent.type(memoInput(), '  ');
+      await userEvent.click(screen.getByRole('button', { name: TEXTS.buttons.cancel }));
+
+      await waitFor(() => expect(queryDialog()).not.toBeInTheDocument());
+      expect(closeConfirm()).not.toBeInTheDocument();
+    });
+
+    it('저장하면 묻지 않고 닫는다', async () => {
+      captureSavedMemos();
+      await renderWithGuard();
+      await userEvent.type(memoInput(), MEMO);
+      await userEvent.click(saveButton());
+
+      await waitFor(() => expect(queryDialog()).not.toBeInTheDocument());
+      expect(closeConfirm()).not.toBeInTheDocument();
     });
   });
 });

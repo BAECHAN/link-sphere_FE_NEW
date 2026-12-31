@@ -19,6 +19,7 @@ import { useHasLeftPage } from '@/shared/hooks/useHasLeftPage';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { showNoticeToast } from '@baechan/ui/lib/toast/NoticeToast';
 import { NavigationService } from '@/shared/lib/router/navigation';
+import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 
@@ -52,7 +53,11 @@ function showSignUpFailedAfterLeaving(
       description: TEXTS.auth.signup.emailDuplicate,
       action: {
         label: TEXTS.buttons.login,
-        onClick: () => NavigationService.navigate(ROUTES_PATHS.AUTH.LOGIN, { state: { email } }),
+        onClick: () =>
+          NavigationService.navigate(ROUTES_PATHS.AUTH.LOGIN, {
+            state: { email },
+            ...OverlayEntry.getLeaveOptions(),
+          }),
       },
     });
 
@@ -78,7 +83,11 @@ function showSignUpFailedAfterLeaving(
     description: descriptionByReason[reason],
     action: {
       label: TEXTS.buttons.signUpAgain,
-      onClick: () => NavigationService.navigate(ROUTES_PATHS.AUTH.SIGNUP, { state: restoredState }),
+      onClick: () =>
+        NavigationService.navigate(ROUTES_PATHS.AUTH.SIGNUP, {
+          state: restoredState,
+          ...OverlayEntry.getLeaveOptions(),
+        }),
     },
   });
 }

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import type { MemoryRouterProps } from 'react-router-dom';
+import { createBackClosableOverlayState } from '@/shared/config/back-closable-overlay';
 import { act, createTestQueryClient, renderHookWithDataRouter } from '@/test/utils';
 import { commentKeys } from '@/entities/comment/api/comment.keys';
 import { postKeys } from '@/entities/post/api/post.keys';
 import { useOpenNotifiedComment } from '@/features/comment/open/hooks/useOpenNotifiedComment';
 
-function renderAt(...initialEntries: string[]) {
+function renderAt(...initialEntries: NonNullable<MemoryRouterProps['initialEntries']>) {
   const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
 
   queryClient.setQueryData(commentKeys.list('p1'), []);
@@ -35,6 +37,19 @@ describe('useOpenNotifiedComment', () => {
     await act(async () => router.navigate(-1));
 
     expect(router.state.location.pathname).toBe('/bookmark');
+  });
+
+  it('창이 열린 채 갔으면 뒤로가기로 돌아왔을 때 그 창이 다시 열리지 않는다', async () => {
+    const { result, router } = renderAt('/bookmark', {
+      pathname: '/bookmark',
+      state: createBackClosableOverlayState('reportDialogOpen'),
+    });
+
+    await act(async () => result.current({ postId: 'p1', commentId: 'c1' }));
+    expect(router.state.location.pathname).toBe('/post/p1');
+    await act(async () => router.navigate(-1));
+
+    expect(router.state.location).toMatchObject({ pathname: '/bookmark', state: null });
   });
 
   it('이미 그 글을 보고 있었으면 뒤로가기 한 번에 그 전 화면으로 간다', async () => {

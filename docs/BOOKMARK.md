@@ -219,6 +219,8 @@ React Router의 URL 검색 파라미터(`useSearchParams`)와 TanStack Query의 
 - 이 폴더 창(`features/bookmark`)은 메모 창(`features/post`)을 직접 import할 수 없다. 위층
   `PostBookmarkFolderDialogHost`(`widgets/bookmark/post-folder-dialog`)가 여는 함수를 `onWriteMemo`로 넘긴다
   ([`FE-ARCHITECTURE.md`](./FE-ARCHITECTURE.md) §26). 글에 메모가 있는지는 카드가 스토어 대상의 `hasMemo`로 넣는다.
+- [보기]는 열린 창이 있으면 그 창의 칸을 바꿔 북마크로 간다. 남기면 뒤로 왔을 때 창이 다시 열린다. 그 창에 쓴 글이 있으면 떠나기 전에
+  묻는다(2026-12-31).
 - 안내는 모달 위에도 떠 있어, 안내가 남은 동안 폴더 창을 다시 연 채로도 누를 수 있다. 그때는 폴더 창의 히스토리 칸을 메모 창의
   칸으로 바꾼다. 남기면 메모 창을 닫을 때 폴더 창이 다시 나온다.
 - 폴더 이름이 길어 안내가 두 줄이 되면 두 버튼이 함께 아래 줄로 내려간다(`packages/ui/src/lib/toast/toast-actions.ts`,

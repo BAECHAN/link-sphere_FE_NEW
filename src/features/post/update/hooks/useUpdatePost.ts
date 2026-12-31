@@ -8,6 +8,7 @@ import { usePendingSubmit } from '@/shared/hooks/usePendingSubmit';
 import { useHasLeftPage } from '@/shared/hooks/useHasLeftPage';
 import { showNoticeToast } from '@baechan/ui/lib/toast/NoticeToast';
 import { NavigationService } from '@/shared/lib/router/navigation';
+import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
 import { TEXTS } from '@/shared/config/texts';
 import { UrlUtil } from '@/shared/utils/url.util';
 import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
@@ -269,6 +270,7 @@ export function useUpdatePost(postId: string) {
               onClick: () =>
                 NavigationService.navigate(ROUTES_PATHS.POST.EDIT.replace(':id', postId), {
                   state: restoredState,
+                  ...OverlayEntry.getLeaveOptions(),
                 }),
             },
           }),

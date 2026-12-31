@@ -95,7 +95,7 @@ describe('useProtectedNavigate', () => {
     expect(useLoginDialogStore.getState().onSuccess).toBeUndefined();
   });
 
-  describe('replace 옵션 (모바일 메뉴 엔트리에서 떠날 때)', () => {
+  describe('열린 오버레이 엔트리에서 떠날 때 (모바일 메뉴)', () => {
     function renderFromDrawerEntry() {
       return renderProtectedNavigate(DRAWER_ENTRIES);
     }
@@ -111,7 +111,7 @@ describe('useProtectedNavigate', () => {
       useAuthStore.getState().setAuth('token');
       const { result } = renderFromDrawerEntry();
 
-      act(() => result.current.protectedNavigate('/to', { replace: true }));
+      act(() => result.current.protectedNavigate('/to'));
 
       expect(result.current.location.pathname).toBe('/to');
       expectBackToEntryBelowDrawer(result);
@@ -120,7 +120,7 @@ describe('useProtectedNavigate', () => {
     it('비로그인이면 로그인 창이 메뉴 엔트리를 대체해, 취소해도 메뉴가 안 열린다', () => {
       const { result } = renderFromDrawerEntry();
 
-      act(() => result.current.protectedNavigate('/to', { replace: true }));
+      act(() => result.current.protectedNavigate('/to'));
 
       expect(result.current.location.pathname).toBe('/from');
       expect(getOverlayState(result).isLoginDialogOpen).toBe(true);
@@ -131,7 +131,7 @@ describe('useProtectedNavigate', () => {
     it('비로그인 후 로그인에 성공해 이동한 뒤 뒤로 와도 메뉴·로그인 창이 안 열린다', () => {
       const { result } = renderFromDrawerEntry();
 
-      act(() => result.current.protectedNavigate('/to', { replace: true }));
+      act(() => result.current.protectedNavigate('/to'));
       act(() => {
         useLoginDialogStore.getState().onSuccess?.();
       });

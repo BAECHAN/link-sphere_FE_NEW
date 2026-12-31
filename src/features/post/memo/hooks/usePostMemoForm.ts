@@ -3,18 +3,22 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { useUpdatePostMemoMutation } from '@/entities/post/api/post.queries';
 import { updatePostMemoSchema, type UpdatePostMemo } from '@/entities/post/model/post.schema';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 import {
+  POST_MEMO_DIALOG_KEY,
   usePostMemoDialogStore,
   type PostMemoDialogTarget,
 } from '@/features/post/memo/hooks/postMemoDialog.store';
 
 interface UsePostMemoFormParams extends PostMemoDialogTarget {
+  /** 창이 열려 있는지 - 닫힌 뒤에도 앞으로 가기로 다시 열릴 수 있어 폼은 남아 있다 */
+  isOpen: boolean;
   onClose: () => void;
 }
 
 /** 메모 창의 입력과 저장. 비우고 저장하면 서버가 메모를 지운다 */
-export function usePostMemoForm({ postId, memo, onClose }: UsePostMemoFormParams) {
+export function usePostMemoForm({ postId, memo, isOpen, onClose }: UsePostMemoFormParams) {
   const { mutateAsync: updateMemo, isPending } = useUpdatePostMemoMutation(postId);
   const syncMemo = usePostMemoDialogStore((state) => state.syncMemo);
   const form = useForm<UpdatePostMemo>({
@@ -25,6 +29,8 @@ export function usePostMemoForm({ postId, memo, onClose }: UsePostMemoFormParams
   const value = useWatch({ control: form.control, name: 'memo' });
   // 서버가 앞뒤 공백을 떼고 저장하므로 공백만 더한 것은 바꾼 것이 아니다
   const isChanged = value.trim() !== memo;
+  // 창의 키로 등록해야 창을 닫을 때도 묻는다(useUnsavedChangesGuard)
+  const { clearNow } = useUnsavedChanges(POST_MEMO_DIALOG_KEY, isOpen && isChanged);
 
   const submittingRef = useRef(false);
 
@@ -46,6 +52,7 @@ export function usePostMemoForm({ postId, memo, onClose }: UsePostMemoFormParams
       syncMemo({ postId, memo: saved.memo ?? '' });
 
       if (RouterEvents.getLocation() === requestEntry) {
+        clearNow();
         onClose();
       }
     } catch {

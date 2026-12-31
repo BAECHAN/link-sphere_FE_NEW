@@ -93,6 +93,8 @@ function AlertDialogItem({ dialog, dismissKey }: AlertDialogItemProps) {
           항상 막는다. 취소 버튼·X·ESC·뒤로가기로는 닫힌다(docs/DECISIONS.md 2026-09-30). */}
       <AlertDialogContent
         className="max-w-[calc(100%-2rem)] sm:max-w-[400px]"
+        // X는 취소와 같다. 확인 버튼도 "닫기"면 읽는 이름은 같고 하는 일은 반대인 버튼이 둘이 되므로 취소 문구로 읽힌다
+        closeLabel={confirmText === uiTexts.common.close ? cancelText : undefined}
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           initialFocusRef.current?.focus();

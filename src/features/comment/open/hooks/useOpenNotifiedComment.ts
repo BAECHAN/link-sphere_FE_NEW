@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { handleCommentNotificationOpen } from '@/entities/comment/api/comment.keys';
+import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 
 export interface NotifiedComment {
@@ -25,9 +26,10 @@ export function useOpenNotifiedComment() {
       const isSamePost = RouterEvents.getLocation()?.pathname === postPath;
 
       handleCommentNotificationOpen(queryClient, postId);
-      // 보고 있던 글이면 같은 글을 방문 기록에 또 쌓지 않고 맨 위로 올리지도 않는다(docs/FE-ARCHITECTURE.md §25)
+      // 보고 있던 글이면 같은 글을 방문 기록에 또 쌓지 않고 맨 위로 올리지도 않는다(docs/FE-ARCHITECTURE.md §25).
+      // 알림은 창이 열려 있어도 오므로, 열린 창의 칸도 남기지 않는다
       navigate(commentId ? `${postPath}#comment-${commentId}` : postPath, {
-        replace: isSamePost,
+        replace: isSamePost || OverlayEntry.getLeaveOptions().replace,
         preventScrollReset: isSamePost,
       });
     },

@@ -207,6 +207,37 @@ describe('GlobalAlertDialogs 기본 규칙', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('확인 버튼 문구가 닫기(X)와 같으면 X는 취소 문구로 읽혀, "닫기"는 확인 버튼 하나다', async () => {
+    renderWithUiTexts(<GlobalAlertDialogs />);
+
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
+
+    act(() => {
+      useAlertDialogStore.getState().openConfirm({
+        message: CONFIRM_MESSAGE,
+        confirmText: KO_UI_TEXTS.common.close,
+        cancelText: CUSTOM_CANCEL_TEXT,
+        onConfirm,
+        onCancel,
+      });
+    });
+
+    const dialog = await screen.findByRole('alertdialog');
+
+    vi.advanceTimersByTime(DOUBLE_CLICK_GUARD_MS);
+
+    expect(
+      within(dialog).getByRole('button', { name: KO_UI_TEXTS.common.close })
+    ).toHaveTextContent(KO_UI_TEXTS.common.close);
+    expect(within(dialog).getAllByRole('button', { name: CUSTOM_CANCEL_TEXT })).toHaveLength(2);
+
+    fireEvent.click(within(dialog).getByRole('button', { name: KO_UI_TEXTS.common.close }));
+
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
   it('버튼이 하나인 알림은 확인 버튼에 포커스가 있다', async () => {
     renderWithUiTexts(<GlobalAlertDialogs />);
 

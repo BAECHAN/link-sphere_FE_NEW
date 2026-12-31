@@ -322,6 +322,14 @@
 
   </details>
 
+- `shared` 메모·신고 창에 쓰던 글이 묻지 않고 사라지던 문제
+  <details><summary>배경·구현</summary>
+
+  메모, 신고, "다시 봐 달라고 하기" 창에 글을 쓰다 [취소]·Esc·뒤로가기를 누르면 묻지 않고 버렸다. 이제 쓴 글이 있으면 "창을 닫으면 입력한 내용이 사라져요. 그래도 닫을까요?"라고 묻고, [계속 쓰기]를 누르면 글이 그대로 남는다. 쓴 글이 있는 채 다른 화면으로 가거나 새로고침할 때도 묻는다. 글이나 댓글을 쓰다 나가거나 로그아웃할 때 뜨는 확인창도 머무는 버튼을 "취소"에서 "계속 쓰기"로 바꿔, 쓰던 글을 두고 떠날 때의 이름을 맞췄다. 신고 이유만 골랐으면 묻지 않고, 바깥을 누르는 것은 전처럼 아무 일도 없다. 창을 연 채 저장 안내의 [보기]나 하단 탭으로 떠났다가 뒤로 오면 창이 다시 열리던 것도 고쳤다. 화면 낭독기는 이 확인창의 오른쪽 위 X를 "계속 쓰기"로 읽는다(X는 취소와 같은데 [닫기] 버튼과 이름이 같았다). 쓰는 동안 로그인이 만료되면 아직 글이 사라진다. 이어지는 PR에서 고친다. 정한 이유는 `docs/DECISIONS.md` 2026-12-31 항목에 있다.
+  (`shared/hooks/useUnsavedChangesGuard.ts`, `shared/lib/router/overlay-entry.ts`, `shared/hooks/useBackClosableOverlay.ts`, `features/post/memo/hooks/usePostMemoForm.ts`, `features/report/create/hooks/useReportForm.ts`, `features/appeal/create/hooks/useAppealForm.ts`, `packages/ui/src/elements/dialog/alert-dialog/GlobalAlertDialogs.tsx`, `docs/UNSAVED-CHANGES-GUARD.md` §5, [PR #922](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/922))
+
+  </details>
+
 - `shared` 창 두 개가 겹치거나 닫은 창이 다시 나오던 문제
   <details><summary>배경·구현</summary>
 

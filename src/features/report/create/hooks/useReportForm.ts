@@ -1,6 +1,6 @@
 import { type BaseSyntheticEvent, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useShallow } from 'zustand/react/shallow';
 import { useCreateReportMutation } from '@/entities/report/api/report.queries';
 import type { ReportTarget } from '@/entities/report/model/report.dto';
@@ -10,16 +10,22 @@ import {
   type CreateReportInput,
 } from '@/entities/report/model/report.schema';
 import { ReportUtil } from '@/entities/report/utils/report.util';
-import { useReportDialogStore } from '@/features/report/create/hooks/reportDialog.store';
+import {
+  REPORT_DIALOG_KEY,
+  useReportDialogStore,
+} from '@/features/report/create/hooks/reportDialog.store';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 
 interface UseReportFormParams {
   target: ReportTarget;
+  /** 창이 열려 있는지 - 닫힌 뒤에도 앞으로 가기로 다시 열릴 수 있어 폼은 남아 있다 */
+  isOpen: boolean;
   onClose: () => void;
 }
 
 /** 신고 창의 입력과 보내기 */
-export function useReportForm({ target, onClose }: UseReportFormParams) {
+export function useReportForm({ target, isOpen, onClose }: UseReportFormParams) {
   const { mutateAsync: createReport, isPending } = useCreateReportMutation();
   const { markDone, clearTargetIfSame } = useReportDialogStore(
     useShallow((state) => ({
@@ -31,6 +37,9 @@ export function useReportForm({ target, onClose }: UseReportFormParams) {
     resolver: zodResolver(createReportSchema),
     defaultValues: { reason: null, detail: '' },
   });
+  const detail = useWatch({ control: form.control, name: 'detail' });
+  // 고른 이유는 한 번이면 다시 고를 수 있어 묻지 않는다. 창의 키로 등록해야 창을 닫을 때도 묻는다(useUnsavedChangesGuard)
+  const { clearNow } = useUnsavedChanges(REPORT_DIALOG_KEY, isOpen && detail.trim() !== '');
   const submittingRef = useRef(false);
 
   async function send({ reason, detail }: CreateReport) {
@@ -54,6 +63,7 @@ export function useReportForm({ target, onClose }: UseReportFormParams) {
 
       if (RouterEvents.getLocation() === requestEntry) {
         markDone();
+        clearNow();
         onClose();
       } else {
         // 이미 닫힌 창이다. 남겨 두면 앞으로 가기로 다시 열린다

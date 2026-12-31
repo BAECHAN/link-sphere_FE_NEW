@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
+import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
 
 /**
  * 모바일 검색 패널의 열림/닫힘·검색 제출을 관리하는 훅.
@@ -28,8 +29,8 @@ export function useMobileSearchPanel(addRecentSearch: (query: string) => void) {
 
     const params = trimmed ? `?q=${encodeURIComponent(trimmed)}` : '';
 
-    // replace: 검색열림 엔트리를 결과 화면으로 대체 → 결과에서 뒤로가기 시 검색 패널이 다시 열리지 않음
-    navigate(`${ROUTES_PATHS.POST.ROOT}${params}`, { replace: true });
+    // 검색열림 엔트리를 결과 화면으로 대체 → 결과에서 뒤로가기 시 검색 패널이 다시 열리지 않음
+    navigate(`${ROUTES_PATHS.POST.ROOT}${params}`, OverlayEntry.getLeaveOptions());
   };
 
   return { isMobileSearchOpen, openMobileSearch, closeMobileSearch, handleSearchSubmit };

@@ -1,23 +1,30 @@
 import { type BaseSyntheticEvent, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useCreateAppealMutation } from '@/entities/appeal/api/appeal.queries';
 import type { AppealTarget } from '@/entities/appeal/model/appeal.dto';
 import { createAppealSchema, type CreateAppeal } from '@/entities/appeal/model/appeal.schema';
+import { APPEAL_DIALOG_KEY } from '@/features/appeal/create/hooks/appealDialog.store';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 
 interface UseAppealFormParams {
   target: AppealTarget;
+  /** 창이 열려 있는지 - 닫힌 뒤에도 앞으로 가기로 다시 열릴 수 있어 폼은 남아 있다 */
+  isOpen: boolean;
   onClose: () => void;
 }
 
 /** "다시 봐 달라고 하기" 창의 입력과 보내기 */
-export function useAppealForm({ target, onClose }: UseAppealFormParams) {
+export function useAppealForm({ target, isOpen, onClose }: UseAppealFormParams) {
   const { mutateAsync: createAppeal, isPending } = useCreateAppealMutation();
   const form = useForm<CreateAppeal>({
     resolver: zodResolver(createAppealSchema),
     defaultValues: { message: '' },
   });
+  const message = useWatch({ control: form.control, name: 'message' });
+  // 창의 키로 등록해야 창을 닫을 때도 묻는다(useUnsavedChangesGuard)
+  const { clearNow } = useUnsavedChanges(APPEAL_DIALOG_KEY, isOpen && message.trim() !== '');
   const submittingRef = useRef(false);
 
   async function send({ message }: CreateAppeal) {
@@ -35,6 +42,7 @@ export function useAppealForm({ target, onClose }: UseAppealFormParams) {
       await createAppeal({ target, message });
 
       if (RouterEvents.getLocation() === requestEntry) {
+        clearNow();
         onClose();
       }
     } catch {

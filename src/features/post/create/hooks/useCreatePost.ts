@@ -9,6 +9,7 @@ import { usePendingSubmit } from '@/shared/hooks/usePendingSubmit';
 import { useHasLeftPage } from '@/shared/hooks/useHasLeftPage';
 import { showNoticeToast } from '@baechan/ui/lib/toast/NoticeToast';
 import { NavigationService } from '@/shared/lib/router/navigation';
+import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
 import { UrlUtil } from '@/shared/utils/url.util';
 import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
 import { useAccount } from '@/entities/account/hooks/useAccount';
@@ -220,7 +221,10 @@ export function useCreatePost() {
           action: {
             label: TEXTS.buttons.createPostAgain,
             onClick: () =>
-              NavigationService.navigate(ROUTES_PATHS.POST.SUBMIT, { state: restoredState }),
+              NavigationService.navigate(ROUTES_PATHS.POST.SUBMIT, {
+                state: restoredState,
+                ...OverlayEntry.getLeaveOptions(),
+              }),
           },
         });
 
