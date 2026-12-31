@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test as signedOutTest, type Page } from '@playwright/test';
+import { findFocusIndicatorProblems } from './focus-indicator.cases';
 import { test as signedInTest, expect } from './fixtures/auth.fixture';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
@@ -661,6 +662,15 @@ export function describePageA11y(screen: Screen) {
         for (const theme of ['light', 'dark'] as const) {
           await switchTheme(page, theme);
           expect.soft(await findViolations(page, pageCase.scope), `${theme} 테마`).toEqual([]);
+        }
+
+        // 초점을 옮기면 펼침 목록이 열리는 등 화면이 바뀌므로 위의 검사가 다 끝난 뒤에 본다
+        for (const theme of ['dark', 'light'] as const) {
+          await switchTheme(page, theme);
+          const { checked, problems } = await findFocusIndicatorProblems(page, pageCase.scope);
+
+          expect.soft(checked, `${theme} 테마에서 초점을 받은 요소`).toBeGreaterThan(0);
+          expect.soft(problems, `${theme} 테마의 초점 표시`).toEqual([]);
         }
       });
     }

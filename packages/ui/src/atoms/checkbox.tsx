@@ -27,11 +27,10 @@ const Checkbox = forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root>, Che
     <CheckboxPrimitive.Root
       ref={ref}
       className={cn(
-        // 꺼짐·켜짐·일부만 고름의 색과 크기는 부품 토큰(checkbox.tokens.json)의 CHECKBOX_RECIPE, 여기에는 배치와 키보드 초점·오류 표시만 둔다
-        'peer shrink-0 transition-shadow outline-none disabled:cursor-not-allowed',
+        // 꺼짐·켜짐·일부만 고름의 색과 크기는 부품 토큰(checkbox.tokens.json)의 CHECKBOX_RECIPE, 여기에는 배치와 오류 테두리만 둔다
+        'peer shrink-0 disabled:cursor-not-allowed',
         CHECKBOX_RECIPE.base,
-        'focus-visible:border-stroke-focus-ring focus-visible:ring-stroke-focus-ring/50 focus-visible:ring-[3px]',
-        'aria-invalid:ring-stroke-critical-solid/20 dark:aria-invalid:ring-stroke-critical-solid/40 aria-invalid:border-stroke-critical-solid',
+        'aria-invalid:border-stroke-critical-solid',
         className
       )}
       {...props}

@@ -56,9 +56,10 @@ export function RecentSearchDropdown({
 
   const clearRow = recentSearches.length;
 
-  // 고른 칸 강조. 입력창의 초점 링이 꺼지는 것(NavbarSearch의 data-list-focused)과 함께 "목록으로 옮겼다"를
+  // 고른 칸 강조. 입력창의 초점 선이 꺼지는 것(NavbarSearch의 data-list-focused)과 함께 "목록으로 옮겼다"를
   // 보여 준다. 세 시안(파란 바탕·왼쪽 막대·테두리)을 실제 화면으로 비교해 사용자가 골랐다(docs/SEARCH.md §5).
-  const activeCellClass = 'bg-bg-informative-weak text-fg-neutral';
+  // 실제 초점은 입력창에 있어 토큰 CSS의 초점 선이 켜지지 않는다 - 같은 선을 안쪽에 직접 그린다.
+  const activeCellClass = 'bg-bg-informative-weak text-fg-neutral outline-2 -outline-offset-2';
 
   return (
     // 마우스로 칸을 클릭할 때 입력창의 focus가 빠지지 않게 한다. 빠지면 클릭이 완료되기 전에 input onBlur가

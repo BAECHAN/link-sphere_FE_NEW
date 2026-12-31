@@ -61,7 +61,8 @@ export function NotificationBell({ renderNotificationList }: NotificationBellPro
         className="flex h-100 w-96 flex-col overflow-hidden p-2"
       >
         <h2 className="px-3 py-2 text-section-title">{TEXTS.notification.pageTitle}</h2>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        {/* 스크롤 상자가 넘친 부분을 잘라 초점 선을 안쪽에 그린다 */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto **:-outline-offset-2">
           {renderNotificationList({ limit: RECENT_NOTIFICATION_COUNT, onOpenNotification: close })}
         </div>
         {/* 목록이 스크롤되면 잘린 줄이 바로 위에 온다 - 선으로 버튼과 가른다 */}

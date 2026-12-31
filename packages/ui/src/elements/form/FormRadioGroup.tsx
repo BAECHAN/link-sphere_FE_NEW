@@ -95,12 +95,10 @@ export const FormRadioGroup = ({
                   // 라벨이 설명까지 감싸 눌리는 자리를 넓힌다 - 그대로 두면 설명도 이름으로 읽혀 둘을 나눠 잇는다
                   aria-labelledby={`${id}-label`}
                   aria-describedby={description ? `${id}-description` : undefined}
-                  // outline-hidden은 강제 색상 모드에서 테두리를 그린다 - 링이 사라지는 그 모드에서도 초점 받은 하나만 보이게 한다.
                   // scroll-mt는 오류 글이 들어갈 자리다 - 폼은 첫 항목에 초점을 준 다음에 오류 글을 그려(react-hook-form 7.92.0
                   // handleSubmit), 스크롤되는 상자가 동그라미까지만 올라가면 그 위의 글이 가려진다
                   className={cn(
-                    'accent-bg-brand-solid dark:scheme-dark shrink-0 rounded-full outline-none focus-visible:outline-hidden',
-                    'focus-visible:ring-stroke-focus-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed',
+                    'accent-bg-brand-solid dark:scheme-dark shrink-0 rounded-full disabled:cursor-not-allowed',
                     'scroll-mt-16',
                     isSingleColumn ? 'size-5' : 'size-4',
                     description && 'mt-0.5'

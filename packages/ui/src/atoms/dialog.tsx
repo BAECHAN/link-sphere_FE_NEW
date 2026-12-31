@@ -38,16 +38,8 @@ function isBackForwardMouseButton(button: number): boolean {
 }
 
 // 부위마다의 색·테두리·그림자·여백·글자는 부품 토큰(dialog.tokens.json)의 DIALOG_RECIPE가 갖는다. 이 파일에는 자리와 폭,
-// 겹침 순서, 화면 폭으로 갈리는 모서리 반경, 움직임과 시간, 닫기 버튼의 초점 링과 열림 상태 색(지금은 걸리는 곳이 없다,
+// 겹침 순서, 화면 폭으로 갈리는 모서리 반경, 움직임과 시간, 닫기 버튼이 초점을 받으면 흐림을 푸는 것과 열림 상태 색(지금은 걸리는 곳이 없다,
 // docs/DESIGN-SYSTEM.md §11)만 둔다(같은 문서 §5)
-
-/**
- * 닫기 버튼의 초점 링. 링과 버튼 사이 간격은 선이 아니라 창 바탕이 비쳐 보이는 칸이라, 창 바탕(DIALOG_RECIPE.content)과
- * 같은 색을 쓴다(2026-11-28 게이트 5 ③나).
- */
-const CLOSE_FOCUS_RING =
-  // eslint-disable-next-line custom-tailwind/semantic-color-kind -- 링 간격은 선이 아니라 창 바탕을 비워 보이게 하는 칸이라 창 바탕색과 같아야 한다
-  'ring-offset-bg-layer-floating focus:outline-none focus:ring-2 focus:ring-stroke-focus-ring focus:ring-offset-2';
 
 /**
  * 딤은 창(DIALOG_CONTENT_MOTION)과 같은 시간(d4)으로 나타나고 사라진다. 둘은 형제 요소라 시간이 상속되지 않아
@@ -204,9 +196,8 @@ const DialogContentPanel = React.forwardRef<
         {showCloseButton && (
           <DialogPrimitive.Close
             className={cn(
-              'absolute right-4 top-4 transition-opacity disabled:pointer-events-none data-[state=open]:bg-bg-transparent-pressed data-[state=open]:text-fg-neutral-muted',
-              DIALOG_RECIPE.close.base,
-              CLOSE_FOCUS_RING
+              'absolute right-4 top-4 transition-opacity focus-visible:opacity-100 disabled:pointer-events-none data-[state=open]:bg-bg-transparent-pressed data-[state=open]:text-fg-neutral-muted',
+              DIALOG_RECIPE.close.base
             )}
           >
             <X className="size-4" />

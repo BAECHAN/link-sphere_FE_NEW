@@ -235,7 +235,7 @@
   --bui-color-stroke-informative-solid: var(--bui-color-palette-blue-600);
   --bui-color-stroke-positive-solid: var(--bui-color-palette-green-700);
   --bui-color-stroke-warning-solid: var(--bui-color-palette-yellow-500);
-  --bui-color-stroke-focus-ring: var(--bui-color-palette-gray-400);
+  --bui-color-stroke-focus-ring: var(--bui-color-palette-blue-600);
 }
 
 .dark {
@@ -276,5 +276,5 @@
   --bui-color-stroke-critical-solid: var(--bui-color-palette-red-400);
   --bui-color-stroke-informative-solid: var(--bui-color-palette-blue-400);
   --bui-color-stroke-positive-solid: var(--bui-color-palette-green-500);
-  --bui-color-stroke-focus-ring: var(--bui-color-palette-gray-500);
+  --bui-color-stroke-focus-ring: var(--bui-color-palette-blue-400);
 }

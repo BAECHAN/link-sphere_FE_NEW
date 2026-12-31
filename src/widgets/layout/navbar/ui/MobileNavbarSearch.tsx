@@ -53,7 +53,7 @@ export const MobileNavbarSearch = ({ onClose, onSubmit }: MobileNavbarSearchProp
           placeholder={TEXTS.placeholders.postSearch}
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          className="pl-8 pr-10 bg-bg-neutral-muted/50 border-none transition-all focus:bg-bg-layer-basement focus:ring-1 focus:ring-stroke-brand-solid/20"
+          className="pl-8 pr-10 bg-bg-neutral-muted/50 border-none transition-all focus:bg-bg-layer-basement"
         />
         <Button
           type="button"

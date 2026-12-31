@@ -518,7 +518,7 @@ const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
   FormInputPassword:
     'PasswordInput과 FormField를 감싼다. 오류일 때 테두리와 링 색만 의미 색 클래스로 덧칠한다',
   FormRadioGroup:
-    '네이티브 라디오와 FieldMessage를 묶어 한 칸이나 두 칸으로 배치한다. 묶음 이름과 항목 이름·설명의 글자(크기, 두께)와 설명 글자색, 라디오의 크기·고른 색·초점 링, 항목의 여백·호버 바탕(모두 의미 색 클래스), 꺼짐 흐림을 직접 적는다',
+    '네이티브 라디오와 FieldMessage를 묶어 한 칸이나 두 칸으로 배치한다. 묶음 이름과 항목 이름·설명의 글자(크기, 두께)와 설명 글자색, 라디오의 크기·고른 색, 항목의 여백·호버 바탕(모두 의미 색 클래스), 꺼짐 흐림을 직접 적는다',
   FormTextarea:
     'Textarea, FormField, FieldMessage, CharacterCount를 감싼다. 색은 없고 안내 글과 글자 수를 한 줄에 놓는 배치·간격만 직접 적는다',
   GlobalAlertDialogs:

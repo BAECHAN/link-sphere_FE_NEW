@@ -7,8 +7,7 @@ import { SearchIcon } from 'lucide-react';
 const searchInputVariants = cva('pl-8 pr-10', {
   variants: {
     variant: {
-      filled:
-        'bg-bg-neutral-muted/50 border-none transition-all focus:bg-bg-layer-basement focus:ring-1 focus:ring-stroke-brand-solid/20',
+      filled: 'bg-bg-neutral-muted/50 border-none transition-all focus:bg-bg-layer-basement',
       // 테두리는 Input의 것을 그대로 쓰고 바탕만 채운다. 어두운 테마의 바탕은 Input의 것이 이긴다
       outline: 'bg-bg-layer-default',
     },

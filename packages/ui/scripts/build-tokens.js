@@ -752,7 +752,6 @@ const STATIC_UTILITIES = {
   foreground: { utility: 'text' },
   'border-color': { utility: 'border' },
   'border-width': { utility: 'border' },
-  'focus-ring': { utility: 'ring', prefix: 'focus-visible:' },
   shadow: { utility: 'shadow' },
   radius: { utility: 'rounded' },
   'font-size': { utility: 'text' },

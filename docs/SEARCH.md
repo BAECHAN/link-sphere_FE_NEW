@@ -372,16 +372,17 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 
 - APG 목록 자동완성 예제는 목록으로 들어가면 입력 묶음의 `focus` 클래스를 떼고(`setVisualFocusListbox`), 고른
   옵션에 위아래 2px 테두리와 바탕색을 준다(예제 JS·CSS를 받아 확인). 여기서도 고른 칸이 있으면 입력창에
-  `data-list-focused`를 달아 초점 링을 끄고(`NavbarSearch.tsx`), ↑로 입력창에 돌아오면 다시 켠다.
+  `data-list-focused`를 달아 초점 선을 끄고(`NavbarSearch.tsx`), ↑로 입력창에 돌아오면 다시 켠다.
 - 고른 칸은 `bg-bg-informative-weak`(옅은 파란 바탕, `RecentSearchDropdown.tsx`의 `activeCellClass`)다. 세 시안(파란
   바탕 / 회색 바탕 + 왼쪽 3px 진한 막대 / 회색 바탕 + 2px 진한 테두리)을 실제 화면으로 비교해 사용자가 골랐다.
-- **대비 한계**: 흰 바탕과의 대비는 1.14:1이다(토큰 oklch 값을 sRGB로 바꿔 WCAG 식으로 계산, 막대·테두리 안은
+- **2026-12-31에 파란 2px 선을 안쪽에 더했다**(사용자 결정, [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) §5 "키보드 초점 표시"). 입력칸의 초점
+  선과 같은 선이라 목록으로 옮겨 간 것처럼 보인다. 실제 초점은 입력창에 있어 토큰 CSS가 켜 주지 않으므로 `activeCellClass`가 직접 그린다.
+- **바탕만 있을 때의 대비**: 흰 바탕과의 대비는 1.14:1이다(토큰 oklch 값을 sRGB로 바꿔 WCAG 식으로 계산, 막대·테두리 안은
   17.91:1). 국내 기준 KWCAG 2.2 6.1.2 "초점 이동과 표시"는 _"키보드에 의한 초점은 논리적으로 이동해야 하며,
   시각적으로 구별할 수 있어야 한다"_ 고, 해설에서 _"저시력장애인과 지체장애인이 인지할 수 있도록"_ 구별돼야 한다고
   쓰지만 대비 숫자는 정하지 않는다(비공식 사본 [a11ykr.github.io/kwcag22](https://a11ykr.github.io/kwcag22/)에서 확인,
   표준 원문 KS X OT0003은 직접 읽지 않았다). WCAG 2.2 [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)은
-  상태를 알아보는 데 필요한 시각 정보에 3:1을 요구해 이 안은 그 기준에 못 미친다. 입력창 링이 꺼지는 것이 두 번째
-  신호다. §11 참고.
+  상태를 알아보는 데 필요한 시각 정보에 3:1을 요구해 바탕만으로는 못 미친다. 위의 파란 선이 그 기준을 채운다.
 
 **목록 아래에 키보드 단축키 안내를 둔다(2026-12-19).** 화살표·←→·Enter·Esc로 조작할 수 있는데 화면에는 `/` 표시뿐이었다.
 
@@ -448,7 +449,7 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 | 데스크톱 드롭다운 열림/닫힘·화살표 이동 규칙 바꾸기              | [`recent-search-combobox.ts`](../src/widgets/layout/navbar/utils/recent-search-combobox.ts)의 `recentSearchComboboxReducer`(액션 하나가 사용자 동작 하나), 단위 테스트는 같은 폴더의 `recent-search-combobox.test.ts`                                                                                                                                                                           |
 | 데스크톱 드롭다운 키 처리(ESC 2단계·Enter·기본 동작 막기) 바꾸기 | [`NavbarSearch.tsx:157-236`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L157-L236) — `handleKeyDown`(부수 효과와 `preventDefault`만, 상태 변경은 `dispatch`)                                                                                                                                                                                                                              |
 | 입력 중 거르기 규칙(부분 일치·대소문자) 바꾸기                   | [`recent-search-combobox.ts`](../src/widgets/layout/navbar/utils/recent-search-combobox.ts)의 `filterRecentSearches`                                                                                                                                                                                                                                                                            |
-| 화살표로 고른 칸의 강조색·입력창 초점 링 끄기 바꾸기             | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `activeCellClass`, 링 끄기는 [`NavbarSearch.tsx`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx)의 `data-list-focused` 클래스                                                                                                                                                                       |
+| 화살표로 고른 칸의 강조·입력창 초점 선 끄기 바꾸기               | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `activeCellClass`, 선 끄기는 [`NavbarSearch.tsx`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx)의 `data-list-focused` 클래스                                                                                                                                                                       |
 | 단축키 안내 줄 문구·숨김 조건 바꾸기                             | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `aria-hidden` 안내 줄, 문구는 `TEXTS.recentSearch.keyboardHint`·`TEXTS.shortcuts`                                                                                                                                                                                                                      |
 | 드롭다운 목록 마크업(헤더 고정·행·삭제 버튼) 바꾸기              | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)                                                                                                                                                                                                                                                                                                          |
 | 카드의 카테고리 칩을 눌렀을 때 동작 바꾸기                       | [`usePostCard.ts`](../src/widgets/post/post-card/hooks/usePostCard.ts) — `handleCategoryClick`, 칩 마크업은 [`ActionChip.tsx`](../packages/ui/src/elements/ActionChip.tsx), 쓰는 곳은 [`PostCard.tsx:349`](../src/widgets/post/post-card/ui/PostCard.tsx#L349) 이하                                                                                                                             |
@@ -1030,9 +1031,6 @@ LCP 전체 측정과 다른 개선 후보는 [`PERFORMANCE.md`](./PERFORMANCE.md
 - `/post` 목록에서 300px 이상 스크롤한 채 검색을 열면 `BackToTopButton` FAB(`z-nav`)이 같은
   이유(z층 공유)로 패널 위에 그대로 뜬다. `main` 밖이라 이번 `inert` 차단으로도 안 가려진다.
 
-- **화살표로 고른 칸의 강조(옅은 파란 바탕)는 흰 바탕과 대비가 1.14:1이다**(2026-12-19, §5). 사용자가 세 시안 가운데 골랐다. WCAG 2.2
-  1.4.11의 3:1에는 못 미치고, 국내 기준 KWCAG 2.2 6.1.2는 숫자 없이 "시각적으로 구별"을 요구한다. 저시력 사용자 확인은 하지 않았다.
-  올리려면 `RecentSearchDropdown.tsx`의 `activeCellClass`에 테두리나 막대를 더한다(비교한 두 시안은 17.91:1).
 - **작성자 이름으로 거른 목록이 비어 보이는 경우가 셋 있다**(2026-12-22, 사용자 결정으로 기록만). ① "봇 글 숨기기"를 켠 채
   봇 작성자의 이름을 누르면 봇 글이 모두 숨어 빈 목록이다 — 카드는 작성자가 봇인지 모른다(`UserSummary`에 id·닉네임·사진만 있다).
   ② 닉네임을 바꾼 회원의 옛 `#"닉네임"` 링크는 빈 목록이다. 바뀌지 않는 회원 id로 거르면 없어지지만 주소를 읽기 어려워진다.

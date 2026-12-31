@@ -153,12 +153,12 @@ export const TOKEN_GROUPS = [
   {
     id: 'checkbox',
     description:
-      'Checkbox(packages/ui/src/atoms/checkbox.tsx)의 부품 토큰(라이트). 꺼졌을 때는 입력칸과 같은 테두리·바탕, 켜졌거나 일부만 골랐을 때(indeterminate)는 브랜드 채움이다. 당근 SEED checkbox.yaml에는 상자 색이 없어 Button의 기본 변형과 같은 짝(bg.brand-solid, fg.on-brand-solid)을 썼다. 키보드 초점·오류 표시는 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
+      'Checkbox(packages/ui/src/atoms/checkbox.tsx)의 부품 토큰(라이트). 꺼졌을 때는 입력칸과 같은 테두리·바탕, 켜졌거나 일부만 골랐을 때(indeterminate)는 브랜드 채움이다. 당근 SEED checkbox.yaml에는 상자 색이 없어 Button의 기본 변형과 같은 짝(bg.brand-solid, fg.on-brand-solid)을 썼다. 오류 테두리는 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
   },
   {
     id: 'switch',
     description:
-      'Switch(packages/ui/src/atoms/switch.tsx)의 부품 토큰(라이트). 부위는 트랙(root)과 손잡이(thumb)다. 꺼진 트랙은 옛 shadcn 이름 input을 같은 값의 bg.neutral-weak-alpha로 옮겼다(2026-11-28 게이트 5 ③가). 당근 SEED switch.yaml에는 트랙·손잡이 색이 없다. 둥근 모양, 손잡이의 움직임, 키보드 초점 표시는 부품 파일에 남긴다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
+      'Switch(packages/ui/src/atoms/switch.tsx)의 부품 토큰(라이트). 부위는 트랙(root)과 손잡이(thumb)다. 꺼진 트랙은 옛 shadcn 이름 input을 같은 값의 bg.neutral-weak-alpha로 옮겼다(2026-11-28 게이트 5 ③가). 당근 SEED switch.yaml에는 트랙·손잡이 색이 없다. 둥근 모양과 손잡이의 움직임은 부품 파일에 남기고, 키보드 초점 선은 토큰 CSS의 기본 규칙이 켠다. 상태는 이름 꼬리로 붙인다(생성 스크립트의 STATE_PREFIXES). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다. 다크에서 달라지는 값은 같은 이름의 .dark.tokens.json에 있다.',
   },
   {
     id: 'label',
@@ -188,12 +188,12 @@ export const TOKEN_GROUPS = [
   {
     id: 'dialog',
     description:
-      'Dialog(packages/ui/src/atoms/dialog.tsx)의 부품 토큰. 부위는 뒤 덮개(overlay), 창 본체(content), 닫기 버튼(close), 제목(title), 설명(description)이다. 창 바탕은 옛 페이지 바닥 이름에서 떠 있는 층 bg.layer-floating으로 옮겼다(다크만 gray.950에서 gray.900, 2026-11-28 게이트 5 ④). 당근 SEED의 dialog 명세도 덮개를 bg.overlay, 본체를 bg.layer-floating, 제목을 fg.neutral, 설명을 fg.neutral-muted로 둔다. 당근과 다른 점: 당근은 테두리 없이 모서리 반경만 두고, 우리는 1px 테두리가 있다. 테두리 색은 따로 적지 않아 토큰 CSS의 기본 테두리색(stroke.neutral-weak)이 된다. 제목 색도 적지 않아 본문 글자색을 물려받는다. 화면 폭으로 갈리는 모서리 반경, 자리와 폭, 겹침 순서, 나타나고 사라지는 움직임과 시간, 닫기 버튼의 키보드 초점 링은 부품 파일에 남긴다. 덮개의 투명도는 쓰는 쪽이 덮어쓴다(모바일 시트는 32%). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'Dialog(packages/ui/src/atoms/dialog.tsx)의 부품 토큰. 부위는 뒤 덮개(overlay), 창 본체(content), 닫기 버튼(close), 제목(title), 설명(description)이다. 창 바탕은 옛 페이지 바닥 이름에서 떠 있는 층 bg.layer-floating으로 옮겼다(다크만 gray.950에서 gray.900, 2026-11-28 게이트 5 ④). 당근 SEED의 dialog 명세도 덮개를 bg.overlay, 본체를 bg.layer-floating, 제목을 fg.neutral, 설명을 fg.neutral-muted로 둔다. 당근과 다른 점: 당근은 테두리 없이 모서리 반경만 두고, 우리는 1px 테두리가 있다. 테두리 색은 따로 적지 않아 토큰 CSS의 기본 테두리색(stroke.neutral-weak)이 된다. 제목 색도 적지 않아 본문 글자색을 물려받는다. 화면 폭으로 갈리는 모서리 반경, 자리와 폭, 겹침 순서, 나타나고 사라지는 움직임과 시간, 닫기 버튼이 초점을 받으면 흐림을 푸는 것은 부품 파일에 남긴다. 덮개의 투명도는 쓰는 쪽이 덮어쓴다(모바일 시트는 32%). CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'alert-dialog',
     description:
-      'AlertDialog(packages/ui/src/atoms/alert-dialog.tsx)의 부품 토큰. 응답을 받아야 하는 확인 창이다. 부위와 값은 Dialog와 같다: 뒤 덮개(overlay), 창 본체(content), 닫기 버튼(close), 제목(title), 설명(description). 레시피는 같은 이름의 부품 파일만 읽게 되어 있어 파일을 따로 둔다. 당근 SEED도 dialog와 alert-dialog 명세가 따로다. 창 바탕은 떠 있는 층 bg.layer-floating이다(다크만 gray.950에서 gray.900, 2026-11-28 게이트 5 ④). 당근의 확인 창 명세는 설명 글자를 본문 글자 fg.neutral로 둔다. 우리는 부품 기본값이 fg.neutral-muted이고, 앱의 확인 창(GlobalAlertDialogs)이 쓰는 쪽에서 본문 글자로 덮어쓴다. 테두리 색은 따로 적지 않아 토큰 CSS의 기본 테두리색(stroke.neutral-weak)이 된다. 화면 폭으로 갈리는 모서리 반경, 자리와 폭, 겹침 순서, 움직임과 시간, 닫기 버튼의 키보드 초점 링은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'AlertDialog(packages/ui/src/atoms/alert-dialog.tsx)의 부품 토큰. 응답을 받아야 하는 확인 창이다. 부위와 값은 Dialog와 같다: 뒤 덮개(overlay), 창 본체(content), 닫기 버튼(close), 제목(title), 설명(description). 레시피는 같은 이름의 부품 파일만 읽게 되어 있어 파일을 따로 둔다. 당근 SEED도 dialog와 alert-dialog 명세가 따로다. 창 바탕은 떠 있는 층 bg.layer-floating이다(다크만 gray.950에서 gray.900, 2026-11-28 게이트 5 ④). 당근의 확인 창 명세는 설명 글자를 본문 글자 fg.neutral로 둔다. 우리는 부품 기본값이 fg.neutral-muted이고, 앱의 확인 창(GlobalAlertDialogs)이 쓰는 쪽에서 본문 글자로 덮어쓴다. 테두리 색은 따로 적지 않아 토큰 CSS의 기본 테두리색(stroke.neutral-weak)이 된다. 화면 폭으로 갈리는 모서리 반경, 자리와 폭, 겹침 순서, 움직임과 시간, 닫기 버튼이 초점을 받으면 흐림을 푸는 것은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'dropdown-menu',
@@ -218,7 +218,7 @@ export const TOKEN_GROUPS = [
   {
     id: 'badge',
     description:
-      'Badge(packages/ui/src/atoms/badge.tsx)의 부품 토큰. 누를 수 없는 작은 라벨이고 부위는 하나다. 당근 SEED의 badge 명세는 모양(weak, solid, outline)과 뜻(neutral, brand, informative, positive, warning, critical)을 따로 고르고, 브랜드 채움은 bg.brand-solid 위 fg.on-brand-solid, 위험 채움은 bg.critical-solid 위 fg.on-critical-solid, 중립 옅은 채움은 bg.neutral-weak 위 fg.neutral-muted다. 우리 모양은 default(채움), secondary(옅은 채움), outline(테두리)이고, 뜻(tone) positive, warning, critical, informative는 variant 아래에 <뜻>-<모양>으로 적는다(2026-12-17). 뜻을 적지 않은 배지는 종류 축 하나에 옮긴 예전 색 그대로다. 모양 축에 있던 destructive는 tone critical로 대신하고 2.0.0에서 지웠다. default는 당근의 브랜드 채움과 같은 이름이다. secondary는 바탕이 당근의 중립 옅은 채움과 같고 글자는 본문 글자 fg.neutral이다(2026-11-28 게이트 5 ①에서 보조 글자 이름을 본문 글자로 합쳤다). 토스 TDS의 Badge 문서는 속성만 적고 색 변수를 열지 않는다. 알약 모양, 투명 테두리, 아이콘 크기, 키보드 초점·오류 링은 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
+      'Badge(packages/ui/src/atoms/badge.tsx)의 부품 토큰. 누를 수 없는 작은 라벨이고 부위는 하나다. 당근 SEED의 badge 명세는 모양(weak, solid, outline)과 뜻(neutral, brand, informative, positive, warning, critical)을 따로 고르고, 브랜드 채움은 bg.brand-solid 위 fg.on-brand-solid, 위험 채움은 bg.critical-solid 위 fg.on-critical-solid, 중립 옅은 채움은 bg.neutral-weak 위 fg.neutral-muted다. 우리 모양은 default(채움), secondary(옅은 채움), outline(테두리)이고, 뜻(tone) positive, warning, critical, informative는 variant 아래에 <뜻>-<모양>으로 적는다(2026-12-17). 뜻을 적지 않은 배지는 종류 축 하나에 옮긴 예전 색 그대로다. 모양 축에 있던 destructive는 tone critical로 대신하고 2.0.0에서 지웠다. default는 당근의 브랜드 채움과 같은 이름이다. secondary는 바탕이 당근의 중립 옅은 채움과 같고 글자는 본문 글자 fg.neutral이다(2026-11-28 게이트 5 ①에서 보조 글자 이름을 본문 글자로 합쳤다). 토스 TDS의 Badge 문서는 속성만 적고 색 변수를 열지 않는다. 알약 모양, 투명 테두리, 아이콘 크기, 오류 테두리는 부품 파일에 남긴다. CSS 변수로 내보내지 않고 생성 스크립트가 Tailwind 클래스로 굳혀 packages/ui/src/recipes/에 쓴다.',
   },
   {
     id: 'featured-icon',
@@ -1342,7 +1342,7 @@ export const TOKENS = [
     resolved: 'oklch(0.577 0.245 27.325)',
     darkValue: 'var(--bui-color-palette-red-400)',
     darkResolved: 'oklch(0.704 0.191 22.216)',
-    description: '위험 선(잘못된 입력의 테두리와 링).',
+    description: '위험 선(잘못된 입력의 테두리와 초점 선).',
     darkDescription: null,
   },
   {
@@ -1390,11 +1390,11 @@ export const TOKENS = [
     name: 'stroke-focus-ring',
     part: null,
     cssVar: '--bui-color-stroke-focus-ring',
-    value: 'var(--bui-color-palette-gray-400)',
-    resolved: 'oklch(0.708 0 0)',
-    darkValue: 'var(--bui-color-palette-gray-500)',
-    darkResolved: 'oklch(0.556 0 0)',
-    description: '키보드 초점 링.',
+    value: 'var(--bui-color-palette-blue-600)',
+    resolved: 'oklch(0.575 0.233 262)',
+    darkValue: 'var(--bui-color-palette-blue-400)',
+    darkResolved: 'oklch(0.707 0.165 254)',
+    description: '키보드 초점 선.',
     darkDescription: null,
   },
   {
@@ -2566,19 +2566,6 @@ export const TOKENS = [
     description: null,
     darkDescription:
       '다크에서는 바탕이 60%만 칠해져 어둡다. 다 칠한 바탕의 어두운 글자(fg.on-critical-solid)는 읽히지 않아 흰 글자를 쓴다.',
-  },
-  {
-    id: 'button.variant.destructive.focus-ring',
-    group: 'button',
-    name: 'variant-destructive-focus-ring',
-    part: null,
-    cssVar: '--bui-button-variant-destructive-focus-ring',
-    value: 'color-mix(in oklab, var(--bui-color-stroke-critical-solid) 20%, transparent)',
-    resolved: 'oklch(0.577 0.245 27.325) / 0.2',
-    darkValue: 'color-mix(in oklab, var(--bui-color-stroke-critical-solid) 40%, transparent)',
-    darkResolved: 'oklch(0.704 0.191 22.216) / 0.4',
-    description: null,
-    darkDescription: null,
   },
   {
     id: 'button.variant.outline.background',

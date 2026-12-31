@@ -40,12 +40,12 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           type={type}
           // 입력칸만의 결정(색·테두리·높이·여백)은 부품 토큰(packages/ui/tokens/components/input.tokens.json)에서 만든
           // INPUT_RECIPE가 갖는다. 여기에는 배치, 입력칸 공통 글자 크기(모바일 16px), 파일 버튼의 모양 초기화, 다른 부품과
-          // 함께 쓰는 키보드 초점·오류 표시만 둔다(docs/DESIGN-SYSTEM.md §5 "부품 토큰")
+          // 함께 쓰는 초점 선의 자리와 오류 색만 둔다(docs/DESIGN-SYSTEM.md §5 "부품 토큰")
           className={cn(
-            'w-full min-w-0 text-base transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed md:text-sm',
+            'w-full min-w-0 text-base transition-[color] file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed md:text-sm',
             INPUT_RECIPE.root.base,
-            'focus-visible:border-stroke-focus-ring focus-visible:ring-stroke-focus-ring/50 focus-visible:ring-[3px]',
-            'aria-invalid:ring-stroke-critical-solid/20 dark:aria-invalid:ring-stroke-critical-solid/40 aria-invalid:border-stroke-critical-solid',
+            // 초점 선은 테두리에 겹쳐 그린다 - 틈을 두면 회색 테두리와 파란 선이 두 줄로 보인다. 선이 테두리를 덮으므로 오류면 선도 빨갛다
+            '-outline-offset-1 aria-invalid:outline-stroke-critical-solid aria-invalid:border-stroke-critical-solid',
             className
           )}
           {...props}

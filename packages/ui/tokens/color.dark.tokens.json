@@ -42,7 +42,7 @@
       "critical-solid": { "$type": "color", "$value": "{palette.red.400}" },
       "informative-solid": { "$type": "color", "$value": "{palette.blue.400}" },
       "positive-solid": { "$type": "color", "$value": "{palette.green.500}" },
-      "focus-ring": { "$type": "color", "$value": "{palette.gray.500}" }
+      "focus-ring": { "$type": "color", "$value": "{palette.blue.400}" }
     }
   }
 }

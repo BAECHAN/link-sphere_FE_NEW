@@ -250,7 +250,8 @@ function FolderCard({
   return (
     <div
       data-folder-id={dataFolderId}
-      className="relative rounded-lg border bg-bg-layer-default overflow-hidden scroll-mt-(--navbar-height) scroll-mb-[calc(5rem+env(safe-area-inset-bottom))]"
+      // 카드가 넘친 부분을 잘라 초점 선을 안쪽에 그린다
+      className="relative rounded-lg border bg-bg-layer-default overflow-hidden **:-outline-offset-2 scroll-mt-(--navbar-height) scroll-mb-[calc(5rem+env(safe-area-inset-bottom))]"
     >
       <Button
         type="button"
