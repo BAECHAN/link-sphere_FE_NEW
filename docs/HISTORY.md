@@ -1,4 +1,7 @@
 ### 2026-12-31 (FE)
+- 의존성 라이브러리인 glob을 v15로 업데이트하여 보안 및 안정성 향상 ([#915](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/915))
+
+### 2026-12-31 (FE)
 - 북마크 폴더 사용성 개선 및 등록 실패 알림 로직 보완 ([#916](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/916))
 
 ### 2026-12-31 (BE)
