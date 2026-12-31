@@ -258,6 +258,23 @@ describe('useBookmarkPage', () => {
     });
   });
 
+  describe('폰에서 폴더를 옮길 때의 글 검색어', () => {
+    it('다른 폴더를 열면 검색을 풀고 정렬은 남긴다', () => {
+      mobileState.value = true;
+      const { result } = renderPage(`/bookmark?folder=${mockBookmarkFolder.id}&q=react&sort=title`);
+
+      act(() => {
+        result.current.page.goToFolderList();
+      });
+      act(() => {
+        result.current.page.setFolderKey('uncategorized');
+      });
+
+      expect(result.current.search).toBe('?sort=title&folder=uncategorized');
+      expect(result.current.page.search).toBe('');
+    });
+  });
+
   describe('setSort', () => {
     it('최신순을 고르면 sort 쿼리를 지우고 기록을 덮어쓴다', () => {
       const { result } = renderPage('/bookmark?sort=title&folder=uncategorized');

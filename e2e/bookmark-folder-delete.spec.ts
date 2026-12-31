@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -60,7 +61,7 @@ test.describe('북마크 폴더 삭제', () => {
 
     // 선택 상태를 먼저 만든다 — useBookmarkFolderSidebar.ts의 onBeforeDelete는 selected일 때만
     // 동작한다. 이 클릭 없이는 검증 대상 분기를 안 타고도 테스트가 통과해버린다.
-    await page.getByRole('button', { name: mockBookmarkFolder.name }).click();
+    await folderRow(page, mockBookmarkFolder.name).click();
     await expect(page).toHaveURL(new RegExp(`folder=${mockBookmarkFolder.id}`));
     await expect(
       page.getByRole('heading', { level: 1, name: mockBookmarkFolder.name })
@@ -75,7 +76,9 @@ test.describe('북마크 폴더 삭제', () => {
     });
     const beforeDeleteCount = folderPostsCount;
 
-    await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
+    await page
+      .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+      .click();
     await page.getByRole('menuitem', { name: TEXTS.buttons.delete }).click();
     // BookmarkFolderSidebar의 DropdownMenu는 기본 modal(PostCard는 modal={false})이라 PostCard와
     // 달리, confirm dialog를 만지기 전에 드롭다운이 완전히 닫힌 걸 먼저 확인한다.
@@ -117,7 +120,9 @@ test.describe('북마크 폴더 삭제', () => {
     ).toBeVisible();
 
     await deleteRes;
-    await expect(page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu })).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+    ).toHaveCount(0);
     await expect(page.getByText(TEXTS.messages.success.folderDeleted)).toBeVisible();
     // 언마운트된(죽은) 폴더의 게시글 쿼리는 stale 마킹만 되고 재조회되지 않는다.
     expect(folderPostsCount).toBe(beforeDeleteCount);
@@ -162,10 +167,12 @@ test.describe('북마크 폴더 삭제', () => {
     );
 
     await page.goto('/bookmark');
-    await page.getByRole('button', { name: mockBookmarkFolder.name }).click();
+    await folderRow(page, mockBookmarkFolder.name).click();
     await expect(page).toHaveURL(new RegExp(`folder=${mockBookmarkFolder.id}`));
 
-    await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
+    await page
+      .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+      .click();
     await page.getByRole('menuitem', { name: TEXTS.buttons.delete }).click();
     await expect(page.getByRole('menu')).toHaveCount(0);
 
@@ -181,6 +188,6 @@ test.describe('북마크 폴더 삭제', () => {
     await expect(page.getByText(TEXTS.messages.info.folderAlreadyDeleted)).toBeVisible();
     await expect(page.getByText(TEXTS.messages.error.folderDeleteFailed)).toHaveCount(0);
     await expect(page.getByText(TEXTS.messages.success.folderDeleted)).toHaveCount(0);
-    await expect(page.getByRole('button', { name: mockBookmarkFolder.name })).toHaveCount(0);
+    await expect(folderRow(page, mockBookmarkFolder.name)).toHaveCount(0);
   });
 });

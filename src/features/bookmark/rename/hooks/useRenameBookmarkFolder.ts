@@ -63,6 +63,7 @@ export const useRenameBookmarkFolder = ({ folder, onFinished }: UseRenameBookmar
       setRenaming(false);
       onFinished?.();
     } catch (error) {
+      // 쓴 이름은 그대로 둔다 - 새 폴더 만들기처럼 고쳐서 다시 저장할 수 있게 한다
       if (ErrorUtil.isSessionExpired(error)) {
         return;
       }
@@ -73,7 +74,6 @@ export const useRenameBookmarkFolder = ({ folder, onFinished }: UseRenameBookmar
           TEXTS.messages.error.folderRenameFailed
         )
       );
-      setName(folder.name);
     } finally {
       submittingRef.current = false;
     }

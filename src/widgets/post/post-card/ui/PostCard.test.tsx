@@ -191,3 +191,24 @@ describe('PostCard - 운영자가 숨긴 내 글', () => {
     expect(screen.queryByText(TEXTS.hiddenContent.title)).not.toBeInTheDocument();
   });
 });
+
+describe('PostCard - AI 요약', () => {
+  it('요약이 펼쳐졌는지 화면 읽기 프로그램에도 알린다', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(
+      <TooltipProvider>
+        <PostCard post={{ ...mockPost, aiSummary: '요약 글이에요.' }} />
+      </TooltipProvider>
+    );
+    const toggle = screen.getByRole('button', { name: TEXTS.post.card.aiSummary });
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('요약 글이에요.')).not.toBeInTheDocument();
+
+    await user.click(toggle);
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('요약 글이에요.')).toBeInTheDocument();
+  });
+});

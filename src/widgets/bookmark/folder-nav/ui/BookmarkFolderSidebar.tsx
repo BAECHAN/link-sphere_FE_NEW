@@ -217,6 +217,7 @@ function FixedItem({ icon, label, count, selected, onClick, onPrefetch }: FixedI
     <Button
       type="button"
       variant="ghost"
+      aria-current={selected ? 'true' : undefined}
       onClick={onClick}
       onMouseEnter={onPrefetch}
       onFocus={onPrefetch}
@@ -349,6 +350,7 @@ function FolderItem({ folder, selected, onClick, onDeleted, onPrefetch }: Folder
       <Button
         type="button"
         variant="ghost"
+        aria-current={selected ? 'true' : undefined}
         onClick={onClick}
         onMouseEnter={onPrefetch}
         onFocus={onPrefetch}
@@ -376,7 +378,7 @@ function FolderItem({ folder, selected, onClick, onDeleted, onPrefetch }: Folder
       </Button>
 
       <KebabMenu
-        aria-label={TEXTS.ariaLabels.folderMenu}
+        aria-label={TEXTS.ariaLabels.folderMenu(folder.name)}
         hoverReveal
         className="size-11 md:pointer-fine:size-9"
         open={menuOpen}

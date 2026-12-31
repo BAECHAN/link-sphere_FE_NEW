@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -28,14 +29,14 @@ test.describe('모바일 — 북마크 폴더 drill-down', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: TEXTS.bookmark.folder.pageTitle })
     ).toBeVisible();
-    await expect(page.getByRole('button', { name: mockBookmarkFolder.name })).toBeVisible();
+    await expect(folderRow(page, mockBookmarkFolder.name)).toBeVisible();
 
     const folderPostsRequest = page.waitForRequest(
       (req) =>
         new URL(req.url()).pathname === `/api/bookmark/folders/${mockBookmarkFolder.id}/posts`
     );
 
-    await page.getByRole('button', { name: mockBookmarkFolder.name }).click();
+    await folderRow(page, mockBookmarkFolder.name).click();
     await folderPostsRequest;
 
     await expect(page).toHaveURL(new RegExp(`folder=${mockBookmarkFolder.id}`));
@@ -49,7 +50,7 @@ test.describe('모바일 — 북마크 폴더 drill-down', () => {
     page,
   }) => {
     await page.goto('/bookmark');
-    await page.getByRole('button', { name: mockBookmarkFolder.name }).click();
+    await folderRow(page, mockBookmarkFolder.name).click();
     await expect(page).toHaveURL(new RegExp(`folder=${mockBookmarkFolder.id}`));
 
     // setFolderKey가 PUSH(replace:false)라 브라우저 뒤로가기 한 번으로 폴더 선택 이전
@@ -60,6 +61,31 @@ test.describe('모바일 — 북마크 폴더 drill-down', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: TEXTS.bookmark.folder.pageTitle })
     ).toBeVisible();
+  });
+
+  test('폴더 안에서 검색한 뒤 다른 폴더를 열면 검색이 풀리고, 뒤로가기로 돌아가면 검색이 남아 있다', async ({
+    page,
+  }) => {
+    const folderPath = `/bookmark?folder=${mockBookmarkFolder.id}&q=react`;
+
+    await page.goto(folderPath);
+    await page.getByRole('button', { name: TEXTS.ariaLabels.backToFolderList }).tap();
+    await expect(
+      page.getByRole('heading', { level: 1, name: TEXTS.bookmark.folder.pageTitle })
+    ).toBeVisible();
+
+    const nextFolderRequest = page.waitForRequest(
+      (req) => new URL(req.url()).pathname === '/api/bookmark/folders/uncategorized/posts'
+    );
+
+    await page.getByRole('button', { name: TEXTS.bookmark.folder.uncategorized }).tap();
+
+    expect(new URL((await nextFolderRequest).url()).searchParams.get('search')).toBeNull();
+    await expect(page).toHaveURL(/\/bookmark\?folder=uncategorized$/);
+
+    await page.goBack();
+    await page.goBack();
+    await expect(page).toHaveURL(folderPath);
   });
 });
 

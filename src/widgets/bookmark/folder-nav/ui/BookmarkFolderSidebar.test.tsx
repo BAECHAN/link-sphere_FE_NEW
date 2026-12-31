@@ -168,7 +168,7 @@ describe('BookmarkFolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "
 
     await waitFor(() => expect(searchBox()).toBeInTheDocument());
     await user.type(searchBox(), '여행');
-    const overseasRow = screen.getByRole('button', { name: /^해외여행/ });
+    const overseasRow = screen.getByRole('button', { name: /^해외여행(?! 폴더 메뉴)/ });
 
     overseasRow.focus();
     scrolled.length = 0;
@@ -280,5 +280,32 @@ describe('BookmarkFolderSidebar — 폴더 이름 검색 (docs/BOOKMARK.md §5 "
     await user.keyboard('{Escape}');
     expect(screen.getByText('제주도')).toBeInTheDocument();
     expect(scrolled).toHaveLength(1);
+  });
+});
+
+describe('BookmarkFolderSidebar — 화면 읽기 프로그램에 알리는 상태', () => {
+  it.each([
+    { selectedKey: 'all', selectedName: TEXTS.bookmark.folder.all },
+    {
+      selectedKey: mockBookmarkFolderListResponse.folders[0]!.id,
+      selectedName: /^개발(?! 폴더 메뉴)/,
+    },
+  ])('고른 폴더($selectedName)만 지금 항목으로 알린다', async ({ selectedKey, selectedName }) => {
+    renderWithProviders(<BookmarkFolderSidebar selectedKey={selectedKey} onSelect={vi.fn()} />, {
+      wrapperOptions: { initialEntries: ['/bookmark'] },
+    });
+    await screen.findByText('개발');
+
+    const current = screen
+      .getAllByRole('button')
+      .filter((button) => button.getAttribute('aria-current') === 'true');
+
+    expect(current).toEqual([screen.getByRole('button', { name: selectedName })]);
+  });
+
+  it('⋮ 버튼은 어느 폴더의 메뉴인지 이름으로 알린다', async () => {
+    renderBookmarkFolderSidebar();
+
+    expect(await screen.findByRole('button', { name: '개발 폴더 메뉴' })).toBeInTheDocument();
   });
 });

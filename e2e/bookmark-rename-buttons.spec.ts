@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -14,8 +15,10 @@ const NEW_NAME = '프론트엔드 자료';
 // 사이드바 ⋮ → 이름 수정. 입력이 열린 사이드바만 고른다(앱 사이드바도 complementary다)
 async function openSidebarRename(page: Page) {
   await page.goto('/bookmark');
-  await page.getByRole('button', { name: mockBookmarkFolder.name }).hover();
-  await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
+  await folderRow(page, mockBookmarkFolder.name).hover();
+  await page
+    .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+    .click();
   await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
 
   const sidebar = page.getByRole('complementary').filter({ has: page.getByRole('textbox') });
@@ -60,7 +63,7 @@ test.describe('북마크 폴더 이름 바꾸기 — 취소·저장 버튼', () 
     await sidebar.getByRole('button', { name: TEXTS.buttons.cancel }).click();
 
     await expect(input).toBeHidden();
-    await expect(page.getByRole('button', { name: mockBookmarkFolder.name })).toBeVisible();
+    await expect(folderRow(page, mockBookmarkFolder.name)).toBeVisible();
     expect(patchBodies).toEqual([]);
   });
 
@@ -74,7 +77,7 @@ test.describe('북마크 폴더 이름 바꾸기 — 취소·저장 버튼', () 
       .click();
 
     await expect(input).toBeHidden();
-    await expect(page.getByRole('button', { name: NEW_NAME })).toBeVisible();
+    await expect(folderRow(page, NEW_NAME)).toBeVisible();
     expect(patchBodies).toEqual([{ name: NEW_NAME }]);
   });
 

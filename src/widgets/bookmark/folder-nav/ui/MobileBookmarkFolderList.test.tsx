@@ -6,6 +6,7 @@ import { renderWithDataRouter, userEvent } from '@/test/utils';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { mockBookmarkFolderListResponse } from '@/mocks/fixtures/bookmark-folder.fixtures';
+import { mockBookmarkFolder } from '@/mocks/fixtures/bookmark-folder.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 import { useBookmarkFoldersQuery } from '@/entities/bookmark/folder/api/bookmark-folder.queries';
 import { useBookmarkFolderNameSearch } from '@/entities/bookmark/folder/hooks/useBookmarkFolderNameSearch';
@@ -72,7 +73,9 @@ describe('MobileBookmarkFolderList — 폴더 이름 길이 안내', () => {
 
     renderMobileBookmarkFolderList();
 
-    const [menu] = await screen.findAllByRole('button', { name: TEXTS.ariaLabels.folderMenu });
+    const [menu] = await screen.findAllByRole('button', {
+      name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name),
+    });
 
     if (!menu) {
       throw new Error('폴더 메뉴가 없다');
@@ -175,7 +178,7 @@ describe('MobileBookmarkFolderList — 폴더 이름 검색 (docs/BOOKMARK.md §
 
   const searchBox = () => screen.getByRole('textbox', { name: TEXTS.ariaLabels.folderNameSearch });
   const cardCount = (name: string) =>
-    screen.queryAllByRole('button', { name: new RegExp(`^${name}`) }).length;
+    screen.queryAllByRole('button', { name: new RegExp(`^${name}(?! 폴더 메뉴)`) }).length;
 
   beforeEach(() => {
     folders = buildFolders(NAMES);

@@ -41,6 +41,9 @@ vi.mock('@baechan/ui/lib/hooks/useOpenClickGuard', () => ({
 
 const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
 
+// 버튼 이름은 이름표와 고른 값을 이어 읽는다
+const NONE_TRIGGER_NAME = '북마크 북마크 안 함';
+
 const FOLDER_A = 'folder-uuid-a';
 const FOLDER_B = 'folder-uuid-b';
 
@@ -130,13 +133,13 @@ describe('PostCreateBookmarkFolderField', () => {
   it('폴더를 미리 골라 두면(북마크 화면에서 진입) 창을 열지 않아도 트리거에 그 폴더 이름이 보인다', async () => {
     renderField({ ...DEFAULT_VALUES, bookmark: true, folderIds: [FOLDER_A] });
 
-    expect(await screen.findByRole('button', { name: '개발' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '북마크 개발' })).toBeInTheDocument();
   });
 
   it('아무것도 선택하지 않으면 트리거에 "북마크 안 함"이 보인다', () => {
     renderField();
 
-    expect(screen.getByRole('button', { name: '북마크 안 함' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: NONE_TRIGGER_NAME })).toBeInTheDocument();
     expect(screen.getByTestId('bookmark-value')).toHaveTextContent('false');
     expect(screen.getByTestId('folderIds-value')).toHaveTextContent('');
   });
@@ -146,7 +149,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
 
     await waitFor(() => expect(dialog().getByText('내 폴더')).toBeInTheDocument());
   });
@@ -156,7 +159,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(dialog().getByText('개발')).toBeInTheDocument());
 
     mockIsOpenClickGuarded.mockReturnValue(true);
@@ -178,7 +181,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(dialog().getByText('개발')).toBeInTheDocument());
     await user.click(dialog().getByText('개발'));
 
@@ -191,7 +194,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(dialog().getByText('개발')).toBeInTheDocument());
     await user.click(dialog().getByText('개발'));
     expect(screen.getByTestId('folderIds-value')).toHaveTextContent(FOLDER_A);
@@ -207,7 +210,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(dialog().getByText('미분류')).toBeInTheDocument());
     await user.click(dialog().getByText('미분류'));
 
@@ -220,7 +223,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(dialog().getByText('미분류')).toBeInTheDocument());
     await user.click(dialog().getByText('미분류'));
     expect(screen.getByTestId('bookmark-value')).toHaveTextContent('true');
@@ -236,7 +239,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(dialog().getByText('개발')).toBeInTheDocument());
     await user.click(dialog().getByText('개발'));
     expect(screen.getByTestId('bookmark-value')).toHaveTextContent('true');
@@ -253,7 +256,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
 
     await waitFor(() => expect(dialog().getByText('개발')).toBeInTheDocument());
     expect(dialog().getByText('북마크 안 함')).toBeInTheDocument();
@@ -264,7 +267,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
     await user.click(dialog().getByRole('button', { name: TEXTS.buttons.confirm }));
 
@@ -295,7 +298,7 @@ describe('PostCreateBookmarkFolderField', () => {
     );
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(screen.getByText('새 폴더 만들기')).toBeInTheDocument());
     await user.click(screen.getByText('새 폴더 만들기'));
     await user.type(screen.getByPlaceholderText('새 폴더 이름'), '읽을거리');
@@ -327,7 +330,7 @@ describe('PostCreateBookmarkFolderField', () => {
     );
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await user.click(await screen.findByText('새 폴더 만들기'));
     await user.type(screen.getByPlaceholderText('새 폴더 이름'), '읽을거리');
     await user.click(screen.getByRole('button', { name: '생성' }));
@@ -358,7 +361,7 @@ describe('PostCreateBookmarkFolderField', () => {
     );
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await user.click(await screen.findByText('새 폴더 만들기'));
     await user.type(screen.getByPlaceholderText('새 폴더 이름'), '읽을거리');
     await user.click(screen.getByRole('button', { name: '생성' }));
@@ -379,7 +382,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(screen.getByText('새 폴더 만들기')).toBeInTheDocument());
     await user.click(screen.getByText('새 폴더 만들기'));
     await user.type(screen.getByPlaceholderText('새 폴더 이름'), '읽을거리');
@@ -387,7 +390,7 @@ describe('PostCreateBookmarkFolderField', () => {
     await user.click(dialog().getByRole('button', { name: TEXTS.buttons.confirm }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(screen.getByText('새 폴더 만들기')).toBeInTheDocument());
     expect(screen.queryByPlaceholderText('새 폴더 이름')).not.toBeInTheDocument();
 
@@ -400,7 +403,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(screen.getByText('새 폴더 만들기')).toBeInTheDocument());
     await user.click(screen.getByText('새 폴더 만들기'));
     await user.type(screen.getByPlaceholderText('새 폴더 이름'), '읽을거리');
@@ -420,7 +423,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(screen.getByText('새 폴더 만들기')).toBeInTheDocument());
     await user.click(screen.getByText('새 폴더 만들기'));
     await user.type(screen.getByPlaceholderText('새 폴더 이름'), '읽을거리');
@@ -437,7 +440,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
 
     await user.keyboard('{Escape}');
@@ -452,7 +455,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
     await waitFor(() => expect(screen.getByText('새 폴더 만들기')).toBeInTheDocument());
     await user.click(screen.getByText('새 폴더 만들기'));
 
@@ -526,7 +529,7 @@ describe('PostCreateBookmarkFolderField', () => {
 
     renderField();
 
-    await user.click(screen.getByRole('button', { name: '북마크 안 함' }));
+    await user.click(screen.getByRole('button', { name: NONE_TRIGGER_NAME }));
 
     await waitFor(() => expect(dialog().getByText('최근 저장한 폴더')).toBeInTheDocument());
     expect(dialog().getAllByText('최근폴더')).toHaveLength(2);

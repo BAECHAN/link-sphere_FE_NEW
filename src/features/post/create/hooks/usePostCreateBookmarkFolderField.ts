@@ -24,7 +24,10 @@ export function usePostCreateBookmarkFolderField() {
     name: 'bookmark',
     control,
   });
-  const { field: folderIdsField } = useController<CreatePost, 'folderIds'>({
+  const { field: folderIdsField, fieldState: folderIdsState } = useController<
+    CreatePost,
+    'folderIds'
+  >({
     name: 'folderIds',
     control,
   });
@@ -137,6 +140,9 @@ export function usePostCreateBookmarkFolderField() {
     folderIds,
     open,
     setOpen,
+    // 등록이 폴더 때문에 실패하면 폼이 이 버튼에 초점을 준다
+    triggerRef: folderIdsField.ref,
+    hasError: folderIdsState.error !== undefined,
     triggerText,
     handlePrefetch,
     handleSelectUncategorized,

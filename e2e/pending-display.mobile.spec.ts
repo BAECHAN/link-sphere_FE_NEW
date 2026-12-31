@@ -54,7 +54,9 @@ test.describe('요청 중 표시(모바일 폴더 이름 창) — 0.5초 안에 
         route.fulfill({ json: wrapResponse({ ...mockBookmarkFolder, name: NEW_NAME }) }),
       prepare: async (page) => {
         await page.goto('/bookmark');
-        await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
+        await page
+          .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+          .click();
         await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
         await page.getByRole('textbox').fill(NEW_NAME);
         // 창은 열린 직후의 누르기를 삼킨다(useOpenClickGuard)

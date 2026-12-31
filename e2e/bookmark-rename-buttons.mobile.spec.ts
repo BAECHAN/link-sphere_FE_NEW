@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -14,7 +15,9 @@ const NEW_NAME = '프론트엔드 자료';
 /** 창은 열린 직후의 누르기를 삼킨다(useOpenClickGuard) - 관측할 이벤트가 없어 그 시간만큼 기다린다 */
 async function openSheetRename(page: Page) {
   await page.goto('/bookmark');
-  await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
+  await page
+    .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+    .click();
   await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
 
   const input = page.getByRole('dialog').getByRole('textbox');
@@ -60,7 +63,7 @@ test.describe('모바일 — 북마크 폴더 이름 바꾸기 취소·저장 �
     await page.getByRole('button', { name: TEXTS.buttons.cancel }).tap();
 
     await expect(input).toBeHidden();
-    await expect(page.getByRole('button', { name: mockBookmarkFolder.name })).toBeVisible();
+    await expect(folderRow(page, mockBookmarkFolder.name)).toBeVisible();
     expect(patchBodies).toEqual([]);
   });
 
@@ -72,7 +75,7 @@ test.describe('모바일 — 북마크 폴더 이름 바꾸기 취소·저장 �
     await page.getByRole('button', { name: TEXTS.bookmark.folder.renameSubmit, exact: true }).tap();
 
     await expect(input).toBeHidden();
-    await expect(page.getByRole('button', { name: NEW_NAME })).toBeVisible();
+    await expect(folderRow(page, NEW_NAME)).toBeVisible();
     expect(patchBodies).toEqual([{ name: NEW_NAME }]);
   });
 

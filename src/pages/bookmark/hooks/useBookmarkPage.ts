@@ -75,6 +75,12 @@ export function useBookmarkPage() {
         } else {
           draft.set('folder', key);
         }
+
+        // 폰의 폴더 목록에는 글 검색칸이 없다 - 남겨 두면 검색 중인 줄 모른 채 새 폴더의 글이 걸러진다
+        // (docs/BOOKMARK.md §5 "폴더 내 검색")
+        if (isMobile) {
+          draft.delete('q');
+        }
       },
       { replace: false }
     );

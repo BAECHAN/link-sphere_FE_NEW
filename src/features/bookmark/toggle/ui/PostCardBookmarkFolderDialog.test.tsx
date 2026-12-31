@@ -170,6 +170,18 @@ describe('PostCardBookmarkFolderDialog', () => {
     expect(laterRow?.querySelector('svg.lucide-check')).toBeTruthy();
   });
 
+  it('고른 줄과 고르지 않은 줄을 화면 읽기 프로그램에도 알린다', async () => {
+    renderDialog({ bookmarkFolderIds: [FOLDER_A] });
+
+    await waitFor(() => expect(screen.getByText('개발')).toBeInTheDocument());
+
+    expect(screen.getByText('개발').closest('button')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('나중에 읽기').closest('button')).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
+  });
+
   it('열린 직후 400ms 안의 탭은 요청 없이 무시된다(더블클릭 관통 방지)', async () => {
     const user = userEvent.setup();
     let called = false;

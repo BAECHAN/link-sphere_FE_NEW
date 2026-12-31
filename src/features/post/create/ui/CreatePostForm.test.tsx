@@ -8,6 +8,7 @@ import { renderWithProviders, userEvent } from '@/test/utils';
 import { CreatePostForm } from '@/features/post/create/ui/CreatePostForm';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { TEXTS } from '@/shared/config/texts';
+import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
 
 // 관심 분야 목록은 이 테스트가 보는 URL·제목 칸과 무관하다(UpdatePostForm.test.tsx와 같은 이유)
@@ -328,5 +329,43 @@ describe('CreatePostForm 나만 보는 메모', () => {
     // 막힌 버튼은 감싼 요소가 마우스를 받는다(TooltipWrapper)
     await user.hover(submitButton.parentElement!);
     expect(await screen.findByRole('tooltip')).toHaveTextContent('메모는 200자까지 쓸 수 있어요.');
+  });
+});
+
+describe('CreatePostForm 등록에 실패해 막힌 버튼의 안내', () => {
+  beforeEach(() => {
+    useAuthStore.getState().setAuth('test-access-token');
+  });
+
+  it.each([
+    {
+      name: '이미 등록한 링크',
+      status: 409,
+      code: SERVER_ERROR_CODE.DUPLICATE_POST,
+      message: TEXTS.messages.error.postSubmit.urlDuplicate,
+    },
+    {
+      name: '사라진 폴더',
+      status: 404,
+      code: SERVER_ERROR_CODE.FOLDER_NOT_FOUND,
+      message: TEXTS.messages.error.postSubmit.folderNotFound,
+    },
+  ])('$name: 주소 형식이 아니라 실제 실패 이유를 말한다', async ({ status, code, message }) => {
+    server.use(
+      http.post(`${API_BASE_URL}${API_ENDPOINTS.post.base}`, () =>
+        HttpResponse.json({ status, code, message: 'failed' }, { status })
+      )
+    );
+    const user = userEvent.setup();
+    const { urlInput, submitButton } = renderForm();
+
+    await user.type(urlInput, 'https://example.com/a');
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    await user.click(submitButton);
+    await waitFor(() => expect(submitButton).toBeDisabled());
+    await screen.findByRole('button', { name: TEXTS.post.form.create.submit });
+
+    await user.hover(submitButton.parentElement!);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(message);
   });
 });

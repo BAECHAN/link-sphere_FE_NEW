@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { test, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -213,9 +214,7 @@ test.describe('북마크 폴더 이름 — 줄바꿈 표시와 길이 제한', (
     await page.keyboard.type(' 여행');
     await page.keyboard.press('Enter');
 
-    await expect(
-      sidebar.getByRole('button', { name: new RegExp(`^${CREATED_NAME}`) })
-    ).toBeVisible();
+    await expect(folderRow(sidebar, CREATED_NAME)).toBeVisible();
     await expect(search).toHaveValue('');
     await expect(input).toBeHidden();
   });
@@ -311,7 +310,7 @@ test.describe('북마크 폴더 이름 — 줄바꿈 표시와 길이 제한', (
     await sidebar.locator(`[data-folder-id="${LONG_FOLDER.id}"]`).hover();
     await sidebar
       .locator(`[data-folder-id="${LONG_FOLDER.id}"]`)
-      .getByRole('button', { name: TEXTS.ariaLabels.folderMenu })
+      .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(LONG_FOLDER.name) })
       .click();
     await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
     await expectReasonOnlyOverLimit(sidebar.getByRole('textbox'), sidebar);

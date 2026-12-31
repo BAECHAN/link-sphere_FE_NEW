@@ -1107,7 +1107,8 @@ export const TEXTS = {
     passwordRequirementUnmet: '미충족',
 
     // 북마크 폴더
-    folderMenu: '폴더 메뉴',
+    // 폴더마다 있는 ⋮ - 이름이 같으면 어느 폴더의 메뉴인지 알 수 없다
+    folderMenu: (name: string) => `${name} 폴더 메뉴`,
     // 본 목록 행의 고정 아이콘 — 아이콘만으로는 스크린리더가 고정 여부를 알 수 없다
     folderPinned: '고정됨',
     folderNameSearch: '폴더 이름 검색',

@@ -1,5 +1,6 @@
 import { test as guestTest } from '@playwright/test';
 import { test, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery, mockNicknameAvailability } from './mocks/account.mock';
@@ -192,7 +193,7 @@ test.describe('모바일 — 응답을 못 받은 쓰기 요청', () => {
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await input.press('Enter');
 
-    await expect(page.getByRole('button', { name: NEW_FOLDER_NAME })).toBeVisible();
+    await expect(folderRow(page, NEW_FOLDER_NAME)).toBeVisible();
     await expect(page.getByText(TEXTS.messages.error.folderNameDuplicate)).toHaveCount(0);
     await expect(page.getByText(TEXTS.messages.error.outcomeUnknown)).toHaveCount(0);
     expect(postCount).toBe(2);

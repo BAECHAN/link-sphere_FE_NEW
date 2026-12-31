@@ -80,7 +80,7 @@ test.describe('태블릿 세로 폭 — 터치 타깃과 hover 메뉴', () => {
     // 800은 md 이상이라 모바일 폴더 카드가 아니라 사이드바(BookmarkFolderSidebar, <aside>)의 행이다
     const menuButton = page
       .locator('aside')
-      .getByRole('button', { name: TEXTS.ariaLabels.folderMenu });
+      .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) });
 
     await expect(menuButton).toBeVisible();
     // toBeVisible은 opacity를 보지 않는다
@@ -159,7 +159,9 @@ test.describe('태블릿 세로 폭 — 터치 타깃과 hover 메뉴', () => {
 
     await expectTouchTargets(folderSidebar.getByRole('button'));
     await expectIconTouchTargets(
-      folderSidebar.getByRole('button', { name: TEXTS.ariaLabels.folderMenu })
+      folderSidebar.getByRole('button', {
+        name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name),
+      })
     );
     await expectIconTouchTargets(
       page.locator('main').getByRole('button', { name: TEXTS.bookmark.folder.rename })
@@ -177,7 +179,9 @@ test.describe('태블릿 세로 폭 — 터치 타깃과 hover 메뉴', () => {
     await expectTouchTargets(formButtons(aside, TEXTS.bookmark.folder.createSubmit));
     await aside.getByRole('button', { name: TEXTS.buttons.cancel }).click();
 
-    await aside.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
+    await aside
+      .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+      .click();
     await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
     await expectTouchTargets(formButtons(aside, TEXTS.bookmark.folder.renameSubmit));
     await aside.getByRole('button', { name: TEXTS.buttons.cancel }).click();
@@ -203,7 +207,9 @@ test.describe('폰 세로 폭 — 북마크 페이지 버튼', () => {
 
   test('폴더 카드 ⋮와 새 폴더·이름 바꾸기 창의 버튼이 44px 이상이다', async ({ page }) => {
     await page.goto('/bookmark');
-    const menuButton = page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu });
+    const menuButton = page.getByRole('button', {
+      name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name),
+    });
 
     await expectIconTouchTargets(menuButton);
 

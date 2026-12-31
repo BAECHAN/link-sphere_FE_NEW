@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { describePendingDisplay } from './pending-display.cases';
 import { holdResponse, pressAgain } from './fixtures/pending-recorder';
 import { installCatchAll } from './mocks/catch-all';
@@ -129,8 +130,10 @@ test.describe('요청 중 표시 — 0.5초 안에 끝나면 깜빡이지 않는
         route.fulfill({ json: wrapResponse({ ...mockBookmarkFolder, name: NEW_NAME }) }),
       prepare: async (page) => {
         await page.goto('/bookmark');
-        await page.getByRole('button', { name: mockBookmarkFolder.name }).hover();
-        await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
+        await folderRow(page, mockBookmarkFolder.name).hover();
+        await page
+          .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+          .click();
         await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
 
         const container = folderSidebar(page);

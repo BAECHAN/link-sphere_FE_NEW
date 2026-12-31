@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -125,8 +126,10 @@ test.describe('북마크 — 창 폭이 바뀌어도 쓰던 입력이 남는다'
     }) => {
       await page.setViewportSize(WIDE);
       await page.goto('/bookmark');
-      await page.getByRole('button', { name: mockBookmarkFolder.name }).hover();
-      await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
+      await folderRow(page, mockBookmarkFolder.name).hover();
+      await page
+        .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+        .click();
       await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
       await folderSidebar(page).getByRole('textbox').fill(RENAME_DRAFT);
 
@@ -145,7 +148,9 @@ test.describe('북마크 — 창 폭이 바뀌어도 쓰던 입력이 남는다'
     }) => {
       await page.setViewportSize(NARROW);
       await page.goto('/bookmark');
-      await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
+      await page
+        .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+        .click();
       await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).click();
       await renameInput(page).fill(RENAME_DRAFT);
 
@@ -162,8 +167,10 @@ test.describe('북마크 — 창 폭이 바뀌어도 쓰던 입력이 남는다'
     test('사이드바 ⋮ 메뉴를 연 채 좁히면 메뉴가 닫힌다', async ({ page }) => {
       await page.setViewportSize(WIDE);
       await page.goto('/bookmark');
-      await page.getByRole('button', { name: mockBookmarkFolder.name }).hover();
-      await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
+      await folderRow(page, mockBookmarkFolder.name).hover();
+      await page
+        .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+        .click();
       await expect(page.getByRole('menu')).toBeVisible();
 
       await page.setViewportSize(NARROW);
@@ -176,7 +183,9 @@ test.describe('북마크 — 창 폭이 바뀌어도 쓰던 입력이 남는다'
     test('폴더 카드 ⋮ 메뉴를 연 채 넓히면 메뉴가 닫힌다', async ({ page }) => {
       await page.setViewportSize(NARROW);
       await page.goto('/bookmark');
-      await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
+      await page
+        .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+        .click();
       await expect(page.getByRole('menu')).toBeVisible();
 
       await page.setViewportSize(WIDE);
