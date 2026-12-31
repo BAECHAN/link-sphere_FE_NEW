@@ -1,4 +1,7 @@
 ### 2026-12-31 (BE)
+- 링크 미리보기 생성 시 주소 유효성 검증 로직 강화 ([#370](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/370))
+
+### 2026-12-31 (BE)
 - 피드 시스템의 일관성 및 시각적 통일성을 위해 자동 게시 봇 3종의 프로필 이미지 리소스를 최적화 ([#369](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/369))
 
 ### 2026-12-31 (FE)
