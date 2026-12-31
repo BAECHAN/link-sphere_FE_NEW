@@ -20,6 +20,17 @@ export function useIsOverlayOpen(key: BackClosableOverlayKey) {
 }
 
 /**
+ * 오버레이가 열린 채 누를 수 있는 링크(<Link>)의 replace 값. 열린 칸을 바꿔 떠난다(OverlayEntry.getLeaveOptions와 같은
+ * 이유). 열린 것이 없으면 undefined다 - false면 Link가 같은 주소를 교체로 처리하는 기본 동작까지 꺼진다.
+ */
+export function useLeavingLinkReplace() {
+  return useSyncExternalStore(
+    subscribeToNavigation,
+    () => OverlayEntry.getLeaveOptions().replace || undefined
+  );
+}
+
+/**
  * 뒤로가기로 닫히는 오버레이(시트·창)의 열림 상태. 오버레이를 그리는 쪽이 쓴다. 모든 기기에서 같은 주소의 히스토리 칸
  * 하나로 연다 - 뒤로가기(브라우저 버튼, Android 뒤로 버튼, iOS 스와이프)가 그 칸을 빼면 페이지는 그대로이고 오버레이만
  * 닫힌다.
@@ -30,8 +41,8 @@ export function useIsOverlayOpen(key: BackClosableOverlayKey) {
  *   여닫을 때만 바뀐다 - 위치 전체를 읽는 usePostListApplying(usePostList.ts)이 이 훅을 피한 경우와 다르다.
  * - 오버레이는 한 번에 하나만 열린다. 다른 오버레이가 열려 있을 때의 동작은 등록부가 정한다(OverlayEntry,
  *   docs/DECISIONS.md 2026-12-31).
- * - 오버레이 안의 링크로 다른 화면으로 떠날 때는 이 칸을 replace로 바꾼다 - 남겨 두면 뒤로 왔을 때 오버레이가
- *   다시 열린다(useMobileSearchPanel.ts의 검색 제출, Sidebar.tsx의 메뉴 링크).
+ * - 오버레이가 열린 채 다른 화면으로 떠날 때는 이 칸을 replace로 바꾼다 - 남겨 두면 뒤로 왔을 때 오버레이가
+ *   다시 열린다. navigate에는 OverlayEntry.getLeaveOptions()를, 링크에는 useLeavingLinkReplace를 넘긴다.
  * 근거와 측정은 docs/BACK-NAVIGATION.md, docs/DECISIONS.md 2026-11-10 항목.
  *
  * @param key 등록부(shared/config/back-closable-overlay.ts)의 키. location.state에 싣는다.

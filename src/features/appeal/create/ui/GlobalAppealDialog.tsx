@@ -47,7 +47,7 @@ interface AppealDialogProps {
 
 /** 좁은 화면에서는 화면 키보드 바로 위에 붙고, 넓은 화면에서는 가운데에 뜬다(메모 창과 같은 껍데기) */
 function AppealDialog({ target, open, onClose, onCloseAutoFocus }: AppealDialogProps) {
-  const { form, submit, isDirty, isPending } = useAppealForm({ target, onClose });
+  const { form, submit, isDirty, isPending } = useAppealForm({ target, isOpen: open, onClose });
   const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
   const isMobile = useIsMobile();
   const keyboardInset = useKeyboardInset();

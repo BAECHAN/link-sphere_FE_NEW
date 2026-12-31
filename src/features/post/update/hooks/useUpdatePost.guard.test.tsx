@@ -15,6 +15,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
+import { createBackClosableOverlayState } from '@/shared/config/back-closable-overlay';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
@@ -23,7 +24,10 @@ import { splitSentences } from '@baechan/ui/lib/text/sentence';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { useAuthStore } from '@/shared/store/auth.store';
-import { useUnsavedChangesStore } from '@/shared/store/unsavedChanges.store';
+import {
+  clearAllUnsavedChanges,
+  useUnsavedChangesStore,
+} from '@/shared/store/unsavedChanges.store';
 import { useAlertDialogStore } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
@@ -417,6 +421,26 @@ describe('useUpdatePost - 저장 중 이탈', () => {
     );
     // 버튼 위 안내가 화면 밖이면 보이게 제출 버튼까지 내린다(useCreatePost.ts와 같은 이유)
     expect(scrolledElements()).toContain(screen.getByRole('button', { name: 'submit' }));
+  });
+
+  it('창이 열린 화면에서 [다시 수정하기]를 눌렀으면 뒤로 돌아왔을 때 그 창이 다시 열리지 않는다', async () => {
+    const errorSpy = vi.spyOn(toast, 'error');
+    const gate = holdUpdateResponse(updateFailed);
+    const { router, queryClient } = renderUpdatePost();
+
+    await editAndSubmit(gate);
+    await leaveThenRespond(gate, router, queryClient);
+    await act(() =>
+      router.navigate(ROUTES_PATHS.BOOKMARK, {
+        state: createBackClosableOverlayState('postMemoDialogOpen'),
+      })
+    );
+    await clickToastAction(lastToastOptions(errorSpy), router);
+    await waitFor(() => expect(screen.getByLabelText('title')).toHaveValue(EDITED_TITLE));
+    act(() => clearAllUnsavedChanges());
+    await act(() => router.navigate(-1));
+
+    expect(router.state.location).toMatchObject({ pathname: ROUTES_PATHS.BOOKMARK, state: null });
   });
 
   it('[다시 수정하기]로 돌아온 사이 다른 곳에서 바뀐 칸은 다시 저장해도 보내지 않는다', async () => {

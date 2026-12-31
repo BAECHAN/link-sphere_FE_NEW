@@ -72,6 +72,14 @@ export function hasUnsavedChanges(): boolean {
 }
 
 /**
+ * 이 키로 등록한 입력이 있는지 즉시 읽는다. 창은 자기 오버레이 키로 등록하므로, 그 창에 쓴 글이 있는지 알 수 있다.
+ * hasUnsavedChanges와 같은 시점에서만 사용한다.
+ */
+export function hasUnsavedChangesIn(key: string): boolean {
+  return useUnsavedChangesStore.getState().dirtyKeys.has(key);
+}
+
+/**
  * 응답을 기다리는 폼이 있으면 그 폼이 등록한 이탈 확인창 문구를, 없으면 null을 즉시 읽는다.
  * 리액트 렌더를 구독하지 않는 시점(이탈 확인창을 띄울 때)에서만 사용한다.
  */

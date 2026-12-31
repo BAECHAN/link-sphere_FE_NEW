@@ -15,6 +15,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
 import { mockAccount } from '@/mocks/fixtures/account.fixtures';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
+import { createBackClosableOverlayState } from '@/shared/config/back-closable-overlay';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
@@ -23,7 +24,10 @@ import { splitSentences } from '@baechan/ui/lib/text/sentence';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { useAuthStore } from '@/shared/store/auth.store';
-import { useUnsavedChangesStore } from '@/shared/store/unsavedChanges.store';
+import {
+  clearAllUnsavedChanges,
+  useUnsavedChangesStore,
+} from '@/shared/store/unsavedChanges.store';
 import { useAlertDialogStore } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
@@ -470,6 +474,39 @@ describe('useSignUp - 가입 요청 중 이탈', () => {
     expect(router.state.location.pathname).toBe(LOGIN_PATH);
     expect(router.state.location.state).toEqual({ email: 'new@example.com' });
   });
+
+  it.each([
+    { label: '[다시 가입하기]', respond: signupFailed },
+    { label: '[로그인]', respond: signupDuplicated('DUPLICATE_MEMBER') },
+  ])(
+    '창이 열린 화면에서 $label를 눌렀으면 뒤로 돌아왔을 때 그 창이 다시 열리지 않는다',
+    async ({ respond }) => {
+      const errorSpy = vi.spyOn(toast, 'error');
+      const gate = holdSignupResponse(respond);
+      const { router, queryClient } = renderSignUp();
+
+      await fillAndSubmit(gate);
+      await tryToLeave(router, 'loginLink');
+      clickConfirmButton(PENDING_TEXTS.confirm);
+      await screen.findByTestId('login-page');
+      await release(gate);
+      await settle(queryClient);
+      await act(() =>
+        router.navigate(LOGIN_PATH, {
+          state: createBackClosableOverlayState('imageViewerOpen'),
+        })
+      );
+
+      const entryKey = router.state.location.key;
+
+      await clickToastAction(lastToastOptions(errorSpy), router);
+      await waitFor(() => expect(router.state.location.key).not.toBe(entryKey));
+      act(() => clearAllUnsavedChanges());
+      await act(() => router.navigate(-1));
+
+      expect(router.state.location).toMatchObject({ pathname: LOGIN_PATH, state: null });
+    }
+  );
 
   it('가입 화면에 다시 들어와 새로 입력 중이면 [다시 가입하기]가 그 입력을 덮지 않는다', async () => {
     const errorSpy = vi.spyOn(toast, 'error');

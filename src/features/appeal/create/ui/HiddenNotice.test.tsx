@@ -18,7 +18,9 @@ import { MockEnvelopeUtil } from '@/mocks/mock-envelope.util';
 import { server } from '@/mocks/server';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
+import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { useAuthStore } from '@/shared/store/auth.store';
+import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { renderWithDataRouter, userEvent } from '@/test/utils';
 
@@ -42,6 +44,13 @@ function Screen() {
       <GlobalAppealDialog />
     </>
   );
+}
+
+/** 앱(RootLayout)처럼 이탈 가드와 확인창을 함께 띄운다 */
+function LeaveGuard() {
+  useUnsavedChangesGuard();
+
+  return <RouteAlertDialogs />;
 }
 
 /** 서버처럼 보낸 것을 기억해 목록에 싣고, 받은 요청을 적는다 */
@@ -380,5 +389,53 @@ describe('다시 봐 달라고 하기 창', () => {
 
     await waitFor(() => expect(router.state.location.state).toBeNull());
     expect(queryDialog()).not.toBeInTheDocument();
+  });
+});
+
+describe('이유를 적었는데 "다시 봐 달라고 하기" 창을 닫으려 하면', () => {
+  const closeConfirm = () => screen.queryByText(TEXTS.unsavedChanges.closeOverlay.message);
+
+  async function renderWithGuard() {
+    renderWithDataRouter(
+      <>
+        <Screen />
+        <LeaveGuard />
+      </>
+    );
+    await openDialog();
+  }
+
+  it('묻고, [계속 쓰기]면 글이 남고 [닫기]면 보내지 않고 닫는다', async () => {
+    const sent = mockAppeals();
+
+    await renderWithGuard();
+    await userEvent.type(messageInput(), MESSAGE);
+    await userEvent.click(screen.getByRole('button', { name: TEXTS.buttons.cancel }));
+    expect(closeConfirm()).toBeInTheDocument();
+
+    // 오른쪽 위 X도 취소와 같은 이름으로 읽힌다(GlobalAlertDialogs.tsx의 closeLabel) - 앞의 것이 글자가 보이는 버튼이다
+    await userEvent.click(screen.getAllByRole('button', { name: '계속 쓰기' })[0]!);
+    expect(messageInput()).toHaveValue(MESSAGE);
+
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: '닫기' }));
+    await waitFor(() => expect(queryDialog()).not.toBeInTheDocument());
+    expect(sent).toEqual([]);
+  });
+
+  it('적은 글이 없거나 보내고 나면 묻지 않는다', async () => {
+    const sent = mockAppeals();
+
+    await renderWithGuard();
+    await userEvent.click(screen.getByRole('button', { name: TEXTS.buttons.cancel }));
+    await waitFor(() => expect(queryDialog()).not.toBeInTheDocument());
+
+    await openDialog();
+    await userEvent.type(messageInput(), MESSAGE);
+    await userEvent.click(submitButton());
+    await waitFor(() => expect(queryDialog()).not.toBeInTheDocument());
+
+    expect(closeConfirm()).not.toBeInTheDocument();
+    expect(sent).toHaveLength(1);
   });
 });

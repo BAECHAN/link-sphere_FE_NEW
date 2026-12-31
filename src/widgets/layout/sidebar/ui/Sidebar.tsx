@@ -12,15 +12,19 @@ import { WIDE_MEDIA_QUERY } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { NAV_ITEMS, type NavItemConfig } from '@/shared/config/nav-items';
 import { useSidebarStore } from '@/shared/store/sidebar.store';
-import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
+import {
+  useBackClosableOverlay,
+  useLeavingLinkReplace,
+} from '@/shared/hooks/useBackClosableOverlay';
 import { useProtectedNavigate } from '@/entities/auth/hooks/useProtectedNavigate';
 
 // 모바일 드로어 안의 링크가 드로어 엔트리를 떠나는 방식. 드로어 엔트리를 남기면 뒤로 왔을 때 드로어가 다시 열리므로
-// 이동할 화면으로 교체하고(useMobileSearchPanel.ts와 같은 방식), 지금 화면을 가리키면 드로어만 닫는다 - 교체하면 같은
+// 이동할 화면으로 교체하고(useLeavingLinkReplace), 지금 화면을 가리키면 드로어만 닫는다 - 교체하면 같은
 // 화면이 두 칸 남아 다음 뒤로가기 한 번이 화면을 바꾸지 못한다(docs/plans/2026-11-07-sidebar-back-reopen.md).
 function useDrawerLink(to: string, inDrawer: boolean) {
   const { pathname, search } = useLocation();
   const { close } = useBackClosableOverlay('sidebarOpen');
+  const replace = useLeavingLinkReplace();
 
   const closeIfCurrentScreen = (e: React.MouseEvent) => {
     if (!inDrawer || to !== `${pathname}${search}`) {
@@ -33,8 +37,7 @@ function useDrawerLink(to: string, inDrawer: boolean) {
     return true;
   };
 
-  // 드로어 밖에는 undefined를 넘긴다 - false면 Link가 같은 주소를 교체로 처리하는 기본 동작까지 꺼진다
-  return { replace: inDrawer || undefined, closeIfCurrentScreen };
+  return { replace, closeIfCurrentScreen };
 }
 
 function NavItem({
@@ -62,7 +65,7 @@ function NavItem({
 
     if (requiresAuth) {
       e.preventDefault();
-      protectedNavigate(to, { replace });
+      protectedNavigate(to);
     }
   };
 

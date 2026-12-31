@@ -68,6 +68,8 @@ type AlertDialogContentProps = React.ComponentPropsWithoutRef<
    * @default true
    */
   showCloseButton?: boolean;
+  /** 오른쪽 위의 닫기 버튼을 화면 낭독기가 읽는 이름이에요. 넘기지 않으면 `UiTextsProvider`의 닫기 문구를 읽어요. */
+  closeLabel?: string;
 };
 
 // dialog.tsx의 DialogContentPanel과 같은 이유로 가드 훅을 Portal(Presence) 안쪽 컴포넌트에
@@ -81,6 +83,7 @@ const AlertDialogContentPanel = React.forwardRef<
       className,
       children,
       showCloseButton = true,
+      closeLabel,
       onEscapeKeyDown,
       onOpenAutoFocus,
       onCloseAutoFocus,
@@ -156,7 +159,7 @@ const AlertDialogContentPanel = React.forwardRef<
             )}
           >
             <X className="size-4" />
-            <span className="sr-only">{uiTexts.common.close}</span>
+            <span className="sr-only">{closeLabel ?? uiTexts.common.close}</span>
           </AlertDialogPrimitive.Cancel>
         )}
       </AlertDialogPrimitive.Content>

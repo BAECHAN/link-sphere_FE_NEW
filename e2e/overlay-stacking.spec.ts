@@ -178,4 +178,28 @@ test.describe('창이 겹칠 때', () => {
     await expect(page).toHaveURL(/\/post$/);
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
+
+  // 창의 칸을 남긴 채 떠나면 뒤로 왔을 때 그 창이 다시 열린다
+  test('신고 창을 연 채 저장 안내의 [보기]로 떠났다 뒤로 와도 신고 창이 다시 열리지 않는다', async ({
+    page,
+  }) => {
+    await mockPostMemo(page);
+    await mockReports(page);
+    await page.goto('/post');
+    await bookmarkButton(page).click();
+    await expect(folderDialog(page)).toBeVisible();
+    await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+    await folderDialog(page).getByRole('button', { name: mockBookmarkFolder.name }).click();
+    await expect(folderDialog(page)).toBeHidden();
+
+    await chooseFromPostMenu(page, TEXTS.report.open);
+    await expect(reportDialog(page)).toBeVisible();
+    await page.getByText(TEXTS.bookmark.folder.viewAction, { exact: true }).click();
+    await expect(page).toHaveURL(/\/bookmark\?folder=/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/post$/);
+    await page.waitForTimeout(300);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
 });

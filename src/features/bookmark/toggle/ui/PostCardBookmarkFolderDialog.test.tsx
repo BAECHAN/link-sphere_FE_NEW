@@ -426,7 +426,9 @@ describe('PostCardBookmarkFolderDialog', () => {
 
     expect(action.label).toBe('보기');
     action.onClick();
-    expect(navigateSpy).toHaveBeenCalledWith(`${ROUTES_PATHS.BOOKMARK}?folder=uncategorized`);
+    expect(navigateSpy).toHaveBeenCalledWith(`${ROUTES_PATHS.BOOKMARK}?folder=uncategorized`, {
+      replace: false,
+    });
   });
 
   // 다른 기기에서 이미 폴더에 저장한 글을 낡은 화면에서 "미분류"로 저장한 경우 — 서버는 기존 소속을
@@ -455,7 +457,9 @@ describe('PostCardBookmarkFolderDialog', () => {
     const action = options?.action as unknown as { onClick: () => void };
 
     action.onClick();
-    expect(navigateSpy).toHaveBeenCalledWith(`${ROUTES_PATHS.BOOKMARK}?folder=all`);
+    expect(navigateSpy).toHaveBeenCalledWith(`${ROUTES_PATHS.BOOKMARK}?folder=all`, {
+      replace: false,
+    });
   });
 
   it('소속 폴더가 있는 상태에서 미분류를 탭하면 여전히 전체 해제된다', async () => {

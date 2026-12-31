@@ -150,6 +150,20 @@ export const OverlayEntry = {
     return hasKey(RouterEvents.getLocation(), key);
   },
 
+  /** 이 위치의 칸에 열려 있는 창. 이탈 가드가 떠나는 위치와 가려는 위치를 견줄 때 쓴다 */
+  getOpenKey(location: Location) {
+    return findOpenKey(location);
+  },
+
+  /**
+   * 다른 화면으로 떠날 때 navigate에 넘길 옵션. 창이 열려 있으면 그 칸을 바꿔 떠난다 - 남기면 뒤로 왔을 때 창이 다시
+   * 열린다. 창 위에 떠 있는 토스트, 창에 가리지 않는 하단 탭처럼 창이 열린 채 누를 수 있는 곳에서 쓴다. 링크(<Link>)는
+   * useLeavingLinkReplace를 쓴다
+   */
+  getLeaveOptions() {
+    return { replace: findOpenKey(RouterEvents.getLocation()) !== null };
+  },
+
   /** 창을 그릴 코드를 기다리는 중인지 - 곧 열리지만 아직 칸은 없다 */
   isWaitingToOpen(key: BackClosableOverlayKey) {
     return pendingOpen?.key === key;

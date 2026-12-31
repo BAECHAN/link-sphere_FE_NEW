@@ -212,13 +212,21 @@ describe('Sidebar — 모바일 드로어 링크로 떠나기', () => {
   it('데스크톱 사이드바의 링크는 교체하지 않고 쌓는다', async () => {
     const user = userEvent.setup();
 
-    renderDrawerOpenAt('/post');
+    renderWithDataRouter(
+      <>
+        <Sidebar />
+        <LocationProbe />
+      </>,
+      { wrapperOptions: { initialEntries: ['/submit', '/post'] } }
+    );
 
     await user.click(getLink(getDesktopAside(), TEXTS.nav.bookmark));
+    expect(screen.getByTestId('pathname')).toHaveTextContent('/bookmark');
+
+    // 교체했다면 /post 칸이 없어져 /submit으로 간다
     await goBack(user);
 
     expect(screen.getByTestId('pathname')).toHaveTextContent('/post');
-    expect(getDrawer()).toHaveClass('visible');
   });
 });
 

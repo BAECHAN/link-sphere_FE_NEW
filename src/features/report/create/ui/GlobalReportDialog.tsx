@@ -48,7 +48,11 @@ interface ReportDialogProps {
 /** 좁은 화면에서는 화면 키보드 바로 위에 붙고, 넓은 화면에서는 가운데에 뜬다. 이유 목록만 스크롤되고 제목과 버튼은 늘 보인다 */
 function ReportDialog({ target, open, onClose, onClosed }: ReportDialogProps) {
   const { targetType } = target;
-  const { form, submit, isDirty, submitCount, isPending } = useReportForm({ target, onClose });
+  const { form, submit, isDirty, submitCount, isPending } = useReportForm({
+    target,
+    isOpen: open,
+    onClose,
+  });
   const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);
   const isMobile = useIsMobile();
   const keyboardInset = useKeyboardInset();

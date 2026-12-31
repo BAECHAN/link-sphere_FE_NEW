@@ -6,7 +6,9 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
 import { createTestQueryClient } from '@/test/utils';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
+import { createBackClosableOverlayState } from '@/shared/config/back-closable-overlay';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
+import { RouterEvents } from '@/shared/lib/router/router-events';
 import { UNDO_TOAST_DURATION_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { toast } from '@baechan/ui/lib/toast/toast';
@@ -141,7 +143,9 @@ function expectViewAction(folderKey: string) {
 
   action?.onClick();
 
-  expect(navigateSpy).toHaveBeenCalledWith(`${ROUTES_PATHS.BOOKMARK}?folder=${folderKey}`);
+  expect(navigateSpy).toHaveBeenCalledWith(`${ROUTES_PATHS.BOOKMARK}?folder=${folderKey}`, {
+    replace: false,
+  });
 }
 
 beforeEach(() => {
@@ -192,6 +196,30 @@ describe('usePostCardBookmarkFolderDialog', () => {
       rerender({ ...initialProps, isBookmarked: true, open: true });
       expect(result.current.wasBookmarkedOnOpen).toBe(true);
     });
+  });
+
+  it('창이 열린 채 [보기]를 누르면 그 창의 칸을 바꿔 떠난다 - 남기면 뒤로 왔을 때 창이 다시 열린다', async () => {
+    server.use(putBookmark(() => envelope(foldersResponse(true, []))));
+
+    const { result } = renderDialogHook({ isBookmarked: false, bookmarkFolderIds: [] });
+
+    await act(async () => {
+      await result.current.handleSelectUncategorized();
+    });
+
+    vi.spyOn(RouterEvents, 'getLocation').mockReturnValue({
+      pathname: '/post',
+      search: '',
+      hash: '',
+      key: 'report',
+      state: createBackClosableOverlayState('reportDialogOpen'),
+    });
+    lastSuccessToast().action?.onClick();
+
+    expect(navigateSpy).toHaveBeenCalledWith(`${ROUTES_PATHS.BOOKMARK}?folder=uncategorized`, {
+      replace: true,
+    });
+    vi.restoreAllMocks();
   });
 
   describe('저장 안내의 메모 쓰기', () => {

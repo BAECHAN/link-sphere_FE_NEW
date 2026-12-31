@@ -13,6 +13,7 @@ const COMMON_TEXT = {
   updating: '수정 중...',
   confirm: '확인',
   cancel: '취소',
+  keepWriting: '계속 쓰기',
 } as const;
 
 // post 폼 create/update 공통 필드
@@ -1001,15 +1002,21 @@ export const TEXTS = {
     title: '작성 중인 내용이 있어요',
     message: '이 페이지를 벗어나면 입력한 내용이 사라져요. 그래도 나갈까요?',
     confirm: '나가기',
-    // "취소"가 한 가지로만 읽히는 창은 다른 확인창과 같은 "취소"를 쓴다. 회원가입("그만둘까요?")과
-    // 요청 중("취소되지 않아요")은 무엇을 취소하는지 갈려 결과를 말하는 문구를 쓴다
+    // 머무는 버튼의 이름은 확인창의 종류로 정한다 - 쓰던 글을 두고 떠날 때는 "계속 …", 요청 중에는 "결과 기다리기"
     // (docs/FE-ARCHITECTURE.md §10)
-    cancel: COMMON_TEXT.cancel,
+    cancel: COMMON_TEXT.keepWriting,
     signup: {
       title: '회원가입을 그만둘까요?',
       message: '지금 나가면 입력한 가입 정보가 사라져요.',
       confirm: '나가기',
       cancel: '계속 가입하기',
+    },
+    // 화면은 그대로 두고 쓰던 창만 닫을 때(메모, 신고, "다시 봐 달라고 하기")
+    closeOverlay: {
+      title: '작성 중인 내용이 있어요',
+      message: '창을 닫으면 입력한 내용이 사라져요. 그래도 닫을까요?',
+      confirm: '닫기',
+      cancel: COMMON_TEXT.keepWriting,
     },
     // 요청을 보내고 응답을 기다리는 동안 떠나려 할 때(usePendingSubmit) - 나가도 요청은 취소되지 않는다
     pending: {
@@ -1037,7 +1044,7 @@ export const TEXTS = {
       title: '작성 중인 내용이 있어요',
       message: '로그아웃하면 작성 중인 내용이 사라져요. 그래도 로그아웃할까요?',
       confirm: '로그아웃',
-      cancel: COMMON_TEXT.cancel,
+      cancel: COMMON_TEXT.keepWriting,
     },
   },
   shortcuts: {

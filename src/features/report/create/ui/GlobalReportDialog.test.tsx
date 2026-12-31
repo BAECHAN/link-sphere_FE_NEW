@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
@@ -18,7 +19,9 @@ import { http } from '@/mocks/http';
 import { MockEnvelopeUtil } from '@/mocks/mock-envelope.util';
 import { server } from '@/mocks/server';
 import { TEXTS } from '@/shared/config/texts';
+import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { useAuthStore } from '@/shared/store/auth.store';
+import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs';
 import { createTestQueryClient, renderWithDataRouter, userEvent } from '@/test/utils';
 import { KebabMenu } from '@baechan/ui/elements/KebabMenu';
 import { toast } from '@baechan/ui/lib/toast/toast';
@@ -49,13 +52,24 @@ function Screen() {
   );
 }
 
-function renderScreen(account: Account = mockAccount, initialEntries?: object[]) {
+/** 앱(RootLayout)처럼 이탈 가드와 확인창을 함께 띄운다 */
+function LeaveGuard() {
+  useUnsavedChangesGuard();
+
+  return <RouteAlertDialogs />;
+}
+
+function renderScreen(
+  account: Account = mockAccount,
+  initialEntries?: object[],
+  ui: ReactNode = <Screen />
+) {
   const queryClient = createTestQueryClient({ gcTime: Infinity });
 
   queryClient.setQueryData(accountKeys.root, account);
   server.use(http.get('/auth/account', () => MockEnvelopeUtil.json(account)));
 
-  return renderWithDataRouter(<Screen />, {
+  return renderWithDataRouter(ui, {
     wrapperOptions: { queryClient, ...(initialEntries && { initialEntries }) },
   });
 }
@@ -445,5 +459,62 @@ describe('신고 창', () => {
 
     await waitFor(() => expect(router.state.location.state).toBeNull());
     expect(queryDialog()).not.toBeInTheDocument();
+  });
+
+  describe('적은 설명이 있는데 닫으려 하면', () => {
+    const closeConfirm = () => screen.queryByText(TEXTS.unsavedChanges.closeOverlay.message);
+
+    async function renderWithGuard() {
+      renderScreen(
+        mockAccount,
+        undefined,
+        <>
+          <Screen />
+          <LeaveGuard />
+        </>
+      );
+      await openDialog();
+    }
+
+    it('묻고, [계속 쓰기]면 글이 남고 [닫기]면 보내지 않고 닫는다', async () => {
+      const sent = mockReports();
+
+      await renderWithGuard();
+      await userEvent.click(radio(reasons.OTHER.label));
+      await userEvent.type(detailInput(), '옮겨 온 글이에요');
+      await userEvent.click(screen.getByRole('button', { name: TEXTS.buttons.cancel }));
+      expect(closeConfirm()).toBeInTheDocument();
+
+      // 오른쪽 위 X도 취소와 같은 이름으로 읽힌다(GlobalAlertDialogs.tsx의 closeLabel) - 앞의 것이 글자가 보이는 버튼이다
+      await userEvent.click(screen.getAllByRole('button', { name: '계속 쓰기' })[0]!);
+      expect(detailInput()).toHaveValue('옮겨 온 글이에요');
+
+      await userEvent.keyboard('{Escape}');
+      await userEvent.click(screen.getByRole('button', { name: '닫기' }));
+      await waitFor(() => expect(queryDialog()).not.toBeInTheDocument());
+      expect(sent).toEqual([]);
+    });
+
+    it('이유만 골랐으면 묻지 않는다', async () => {
+      await renderWithGuard();
+      await userEvent.click(radio(reasons.SPAM.label));
+      await userEvent.click(screen.getByRole('button', { name: TEXTS.buttons.cancel }));
+
+      await waitFor(() => expect(queryDialog()).not.toBeInTheDocument());
+      expect(closeConfirm()).not.toBeInTheDocument();
+    });
+
+    it('신고를 보내면 묻지 않고 닫는다', async () => {
+      const sent = mockReports();
+
+      await renderWithGuard();
+      await userEvent.click(radio(reasons.OTHER.label));
+      await userEvent.type(detailInput(), '옮겨 온 글이에요');
+      await userEvent.click(submitButton());
+
+      await waitFor(() => expect(queryDialog()).not.toBeInTheDocument());
+      expect(closeConfirm()).not.toBeInTheDocument();
+      expect(sent).toHaveLength(1);
+    });
   });
 });

@@ -57,3 +57,17 @@ describe('TEXTS 메시지 톤 일관성 (해요체)', () => {
     expect(violations).toEqual([]);
   });
 });
+
+// 확인창의 취소 쪽 이름은 창의 종류로 정한다(docs/FE-ARCHITECTURE.md §10, docs/DECISIONS.md 2026-12-31)
+describe('쓰던 글을 두고 떠나는 확인창', () => {
+  const { unsavedChanges } = TEXTS;
+
+  it.each([
+    ['다른 화면으로 나감', unsavedChanges.cancel],
+    ['로그아웃', unsavedChanges.logout.cancel],
+    ['창을 닫음', unsavedChanges.closeOverlay.cancel],
+    ['회원가입을 나감', unsavedChanges.signup.cancel],
+  ])('%s: 머무는 버튼은 "취소"가 아니라 "계속 …"이다', (_name, cancel) => {
+    expect(cancel).toMatch(/^계속 /);
+  });
+});

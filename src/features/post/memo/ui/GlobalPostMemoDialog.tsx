@@ -49,6 +49,7 @@ function PostMemoDialog({ postId, memo, open, onClose, onCloseAutoFocus }: PostM
   const { form, submit, isChanged, isPending, canSubmit } = usePostMemoForm({
     postId,
     memo,
+    isOpen: open,
     onClose,
   });
   const showPending = useDelayedLoading(isPending, MUTATION_PROGRESS_DELAY_MS);

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useLayoutEffect } from 'react';
-import { useBlocker, useLocation, type BlockerFunction } from 'react-router-dom';
+import { useBlocker, useLocation, type BlockerFunction, type Location } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
 import {
   getPendingSubmitTexts,
   hasUnsavedChanges,
+  hasUnsavedChangesIn,
   useUnsavedChangesStore,
 } from '@/shared/store/unsavedChanges.store';
 import { useAuthStore } from '@/shared/store/auth.store';
@@ -19,6 +20,21 @@ import { TEXTS } from '@/shared/config/texts';
 // 강제 리다이렉트에 갇힐 위험이 없다 - 비로그인 예외에서 뺀다.
 function isPublicAuthPage(pathname: string): boolean {
   return PUBLIC_PATHS.some((path) => path === pathname);
+}
+
+/**
+ * 쓴 글이 있는 창의 칸을 떠나는 이동이면 그 창의 키를, 아니면 null을 돌려준다. 같은 주소 안의 이동이라도 창을 닫으면 쓴
+ * 글이 사라진다. 로그인 창으로 바뀌는 이동은 뺀다 - 로그인이 만료돼 앱이 여는 창이라, 막으면 만료를 알릴 수 없다
+ */
+function findUnsavedOverlayToLeave(from: Location, to: Location) {
+  const openKey = OverlayEntry.getOpenKey(from);
+  const nextKey = OverlayEntry.getOpenKey(to);
+
+  if (!openKey || nextKey === openKey || nextKey === 'loginDialogOpen') {
+    return null;
+  }
+
+  return hasUnsavedChangesIn(openKey) ? openKey : null;
 }
 
 const shouldBlockNavigation: BlockerFunction = ({ currentLocation, nextLocation }) => {
@@ -38,7 +54,7 @@ const shouldBlockNavigation: BlockerFunction = ({ currentLocation, nextLocation 
   }
 
   if (currentLocation.pathname === nextLocation.pathname) {
-    return false;
+    return findUnsavedOverlayToLeave(currentLocation, nextLocation) !== null;
   }
 
   return hasUnsavedChanges();
@@ -54,7 +70,42 @@ function handleBeforeUnload(e: BeforeUnloadEvent) {
 }
 
 /**
- * 저장하지 않은 입력이 하나라도 등록돼 있으면(useUnsavedChanges) 페이지 이탈을 한 번 막는다.
+ * 막힌 이동에 띄울 확인창의 문구와, 그 문구의 전제가 아직 맞는지 보는 함수.
+ * 전제가 깨지면(저장이 끝남, 응답이 옴) 확인창을 닫는다(cancelOutdatedConfirm)
+ */
+function describeLeave(from: Location, to: Location) {
+  const overlayKey = findUnsavedOverlayToLeave(from, to);
+  const staysOnScreen = from.pathname === to.pathname && from.search === to.search;
+
+  if (overlayKey && staysOnScreen) {
+    return {
+      texts: TEXTS.unsavedChanges.closeOverlay,
+      isStillTrue: () => hasUnsavedChangesIn(overlayKey),
+    };
+  }
+
+  // 응답을 기다리는 폼이 있으면 그 폼이 등록한 문구를 쓴다 - 이미 요청을 보내 지금 나가도 취소되지 않는다
+  const pendingTexts = getPendingSubmitTexts();
+
+  if (pendingTexts) {
+    return {
+      texts: pendingTexts,
+      isStillTrue: () => hasUnsavedChanges() && getPendingSubmitTexts() !== null,
+    };
+  }
+
+  // 회원가입 페이지는 폼이 하나뿐이라 pathname만으로 전용 문구를 고를 수 있다
+  const isSignUp = from.pathname === ROUTES_PATHS.AUTH.SIGNUP;
+
+  return {
+    texts: isSignUp ? TEXTS.unsavedChanges.signup : TEXTS.unsavedChanges,
+    isStillTrue: hasUnsavedChanges,
+  };
+}
+
+/**
+ * 저장하지 않은 입력이 하나라도 등록돼 있으면(useUnsavedChanges) 페이지 이탈을 한 번 막는다. 쓴 글이 있는 창은 닫을
+ * 때도 막는다.
  * - 앱 내 이동(링크·뒤로가기·programmatic navigate) → 확인 모달
  * - 새로고침·탭 닫기·주소창 이동 → 브라우저 기본 경고
  *
@@ -70,13 +121,13 @@ export function useUnsavedChangesGuard() {
     }))
   );
   const blocker = useBlocker(shouldBlockNavigation);
-  const { pathname } = useLocation();
+  const location = useLocation();
 
   const blockerRef = useRef(blocker);
   // 가드가 띄운 이탈 확인창의 id. 답하면(나가기·취소) 비운다
   const confirmIdRef = useRef<string | null>(null);
-  // 그 확인창을 응답을 기다리는 중에 띄웠는지(usePendingSubmit) - 그랬다면 응답이 오면 닫는다
-  const openedWhilePendingRef = useRef(false);
+  // 그 확인창의 문구가 아직 맞는지 보는 함수(describeLeave)
+  const isConfirmStillTrueRef = useRef<() => boolean>(hasUnsavedChanges);
 
   // 렌더 중이 아니라 레이아웃 effect에서 갱신한다 - 렌더 중 ref 쓰기는 React 규칙 위반이고
   // (https://react.dev/reference/eslint-plugin-react-hooks/lints/refs), 공식 대안인
@@ -107,14 +158,10 @@ export function useUnsavedChangesGuard() {
         return;
       }
 
-      // 응답을 기다리는 폼이 있으면 그 폼이 등록한 문구를 쓴다 - 이미 요청을 보내 지금 나가도 취소되지 않는다.
-      // 없으면 회원가입 페이지는 폼이 하나뿐이라 pathname만으로 전용 문구를 고를 수 있다.
-      const pendingTexts = getPendingSubmitTexts();
-      const texts =
-        pendingTexts ??
-        (pathname === ROUTES_PATHS.AUTH.SIGNUP
-          ? TEXTS.unsavedChanges.signup
-          : TEXTS.unsavedChanges);
+      const { texts, isStillTrue } = describeLeave(
+        location,
+        blockerRef.current.location ?? location
+      );
 
       openConfirm({
         title: texts.title,
@@ -133,17 +180,19 @@ export function useUnsavedChangesGuard() {
       // openConfirm은 id를 돌려주지 않는다 - 바로 위에서 열린 확인창이 없음을 확인했으니
       // 지금 열려 있는 것이 방금 띄운 확인창이다
       confirmIdRef.current = getOpenAlertDialogId();
-      openedWhilePendingRef.current = pendingTexts !== null;
+      isConfirmStillTrueRef.current = isStillTrue;
     },
-    [blocker.state, openConfirm, cancelAlertDialog, pathname]
+    [blocker.state, openConfirm, cancelAlertDialog, location]
   );
 
   useEffect(
     function cancelOutdatedConfirm() {
       // 확인창이 떠 있는 동안 그 문구의 전제가 사라지면 확인창을 취소(막힌 이동은 reset)한다.
+      // - 창을 닫으려다 띄운 확인창인데 그 창의 글이 저장됨: 뒤 화면에 쓰던 댓글이 남아 있어도 "창을 닫으면"이 틀린다.
+      //   그대로 두면 저장을 마친 창이 스스로 닫히는 이동을 막는다
       // - 저장이 끝나 작성 중인 폼이 모두 해제됨: "입력한 내용이 사라져요"가 틀린다. 폼의 성공 이동이
       //   평소대로 통과해야 한다 - 그대로 두면 그 이동이 열린 확인창 때문에 다시 막히고(blocked→blocked)
-      //   "취소"(당시 이름 "계속 작성")가 버린다(docs/UNSAVED-CHANGES-GUARD.md §10, 2026-10-21)
+      //   "계속 쓰기"(당시 이름 "계속 작성")가 버린다(docs/UNSAVED-CHANGES-GUARD.md §10, 2026-10-21)
       // - 응답을 기다리는 중에 띄운 확인창인데 응답이 옴(성공·실패 모두): "취소되지 않아요"가 틀린다.
       //   실패하면 입력이 남아 위 조건으로는 닫히지 않으므로 따로 본다 - 화면에 머물러 실패 안내를 보게 한다
       //   (docs/UNSAVED-CHANGES-GUARD.md §5 "저장 요청 중 이탈", 2026-11-02 사용자 결정)
@@ -154,13 +203,7 @@ export function useUnsavedChangesGuard() {
       return useUnsavedChangesStore.subscribe(() => {
         const confirmId = confirmIdRef.current;
 
-        if (!confirmId) {
-          return;
-        }
-
-        const isResponseIn = openedWhilePendingRef.current && getPendingSubmitTexts() === null;
-
-        if (hasUnsavedChanges() && !isResponseIn) {
+        if (!confirmId || isConfirmStillTrueRef.current()) {
           return;
         }
 

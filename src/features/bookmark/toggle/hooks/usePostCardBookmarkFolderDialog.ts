@@ -6,6 +6,7 @@ import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { ErrorUtil } from '@/shared/utils/error.util';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { UNDO_TOAST_DURATION_MS } from '@/shared/config/const';
+import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 import { ApiError } from '@/shared/types/common.type';
 import type { BookmarkFolder } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
@@ -14,13 +15,6 @@ import { POST_BOOKMARK_FOLDER_DIALOG_KEY } from '@/features/bookmark/toggle/hook
 
 function isBookmarkLimitExceeded(error: unknown) {
   return error instanceof ApiError && error.code === SERVER_ERROR_CODE.BOOKMARK_LIMIT_EXCEEDED;
-}
-
-// 지금 히스토리 칸이 이 창을 연 칸인지 - 라우터가 가 있는 위치로 본다(useBackClosableOverlay.ts와 같은 출처)
-function isOnDialogEntry(location: Location | null) {
-  return Boolean(
-    (location?.state as Record<string, boolean> | null)?.[POST_BOOKMARK_FOLDER_DIALOG_KEY]
-  );
 }
 
 interface UsePostCardBookmarkFolderDialogParams {
@@ -67,12 +61,14 @@ export function usePostCardBookmarkFolderDialog({
     }
   }
 
-  // 저장 결과를 바로 확인할 수 있게 저장된 폴더로 데려간다. 버튼 자리와 닫기 X 유무는 래퍼가 정한다
+  // 저장 결과를 바로 확인할 수 있게 저장된 폴더로 데려간다. 안내가 떠 있는 동안 다른 창을 열었을 수 있어 그 칸을 남기지
+  // 않고 떠난다. 버튼 자리와 닫기 X 유무는 래퍼가 정한다
   // (packages/ui/src/lib/toast/toast-layout.ts - 한 줄 문구라 버튼은 같은 줄 오른쪽, X는 없다)
   const viewSavedOptions = (folderKey: string) => ({
     action: {
       label: TEXTS.bookmark.folder.viewAction,
-      onClick: () => navigate(`${ROUTES_PATHS.BOOKMARK}?folder=${folderKey}`),
+      onClick: () =>
+        navigate(`${ROUTES_PATHS.BOOKMARK}?folder=${folderKey}`, OverlayEntry.getLeaveOptions()),
     },
   });
 
@@ -84,24 +80,22 @@ export function usePostCardBookmarkFolderDialog({
     }),
   });
 
-  // 한도 안내의 "북마크 보기" - 정리하러 북마크함 전체로 보낸다. 창이 열린 칸에서 떠날 때는 그 칸을 교체한다 -
-  // 남기면 뒤로 왔을 때 창이 다시 열린다(docs/BACK-NAVIGATION.md "새 오버레이를 만들 때" 5). 이미 북마크함
-  // 전체에 있으면 이동하지 않고 창만 닫는다 - 교체하면 같은 화면이 두 칸 남는다(Sidebar.tsx useDrawerLink와 같은 방식)
+  // 한도 안내의 "북마크 보기" - 정리하러 북마크함 전체로 보낸다. 이미 북마크함 전체에 있으면 이동하지 않고 창만 닫는다 -
+  // 교체하면 같은 화면이 두 칸 남는다(Sidebar.tsx useDrawerLink와 같은 방식)
   const goToBookmarks = () => {
     const location = RouterEvents.getLocation();
-    const onDialogEntry = isOnDialogEntry(location);
     const isAlreadyThere =
       location !== null && `${location.pathname}${location.search}` === ROUTES_PATHS.BOOKMARK;
 
     if (isAlreadyThere) {
-      if (onDialogEntry) {
+      if (OverlayEntry.isOpen(POST_BOOKMARK_FOLDER_DIALOG_KEY)) {
         onOpenChange(false);
       }
 
       return;
     }
 
-    navigate(ROUTES_PATHS.BOOKMARK, { replace: onDialogEntry });
+    navigate(ROUTES_PATHS.BOOKMARK, OverlayEntry.getLeaveOptions());
   };
 
   /**
