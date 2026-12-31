@@ -21,6 +21,7 @@ const API_ENDPOINTS = {
   auth: {
     login: `${API_BASES.auth}/login`,
     logout: `${API_BASES.auth}/logout`,
+    logoutAll: `${API_BASES.auth}/logout-all`,
     refresh: `${API_BASES.auth}/refresh`,
     account: `${API_BASES.auth}/account`,
     updateAccount: `${API_BASES.auth}/account`,

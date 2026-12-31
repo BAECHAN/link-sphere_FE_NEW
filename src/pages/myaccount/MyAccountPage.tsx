@@ -1,4 +1,5 @@
 import { Divider } from '@baechan/ui/atoms/divider';
+import { LogoutAllSection } from '@/features/auth/logout-all/ui/LogoutAllSection';
 import { ChangePasswordForm } from '@/features/auth/password-change/ui/ChangePasswordForm';
 import { DeleteAccountSection } from '@/features/account/delete/ui/DeleteAccountSection';
 import { EmailVerificationBanner } from '@/features/auth/email-verification/ui/EmailVerificationBanner';
@@ -24,6 +25,10 @@ export function MyAccountPage() {
         <h2 className="text-subsection-title">{TEXTS.accountSettings.passwordSectionTitle}</h2>
         <ChangePasswordForm />
       </div>
+
+      <Divider />
+
+      <LogoutAllSection />
 
       <Divider />
 

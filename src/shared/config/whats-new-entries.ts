@@ -26,6 +26,12 @@ export const WHATS_NEW_DAYS: WhatsNewDay[] = [
     date: '2026-12-31',
     features: [
       {
+        id: 'logout-all-devices',
+        title: '모든 기기에서 한 번에 로그아웃할 수 있어요',
+        body: '계정 설정에서 "모든 기기에서 로그아웃"을 눌러보세요. 이제 자주 쓰는 기기에서는 로그인이 최대 30일까지 유지돼요.',
+        link: { to: ROUTES_PATHS.MY_ACCOUNT, label: '계정 설정 보기' },
+      },
+      {
         id: 'content-report',
         title: '글과 댓글을 신고할 수 있어요',
         body: '글이나 댓글의 ⋮에서 "신고하기"를 눌러보세요. 운영자가 확인하고 결과를 알림함으로 알려 드려요.',

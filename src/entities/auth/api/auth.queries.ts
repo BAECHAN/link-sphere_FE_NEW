@@ -108,37 +108,74 @@ export const useLoginMutation = () => {
   });
 };
 
+/** 로그아웃한 뒤 이 탭을 정리한다. 로그아웃과 모든 기기에서 로그아웃이 함께 쓴다 */
+function finishLogout(): void {
+  // 1. auth 상태 즉시 초기화. 현재 화면이 보호 페이지면 공개 피드로 이동하고,
+  //    비로그인도 볼 수 있는 페이지면 그대로 머문다(이동 없음).
+  if (isProtectedPath(window.location.pathname)) {
+    AuthUtil.clearAll(ROUTES_PATHS.POST.ROOT);
+  } else {
+    AuthUtil.clearAuth();
+    AuthUtil.clearQueries();
+  }
+
+  // 2. 다른 탭·bfcache 페이지가 이 로그아웃을 알아채게 인증 세대를 바꾼다(useAuthEpochSync).
+  //    세션 플래그를 지운 뒤라 그쪽은 세션 복원 없이 로그아웃 상태로 끝난다
+  AuthEpochUtil.markLogout();
+  // 응답을 못 받은 등록 내용이 탭에 남지 않게 지운다(로그인 만료는 입력을 남겨 재시도하므로 지우지 않는다)
+  IdempotencyKeyUtil.clear();
+
+  // 3. FCM 토큰 해제는 백그라운드로 처리
+  unregisterFcmToken().catch((error) => {
+    console.error('[LOGOUT] Error unregistering FCM token:', error);
+  });
+}
+
 export const useLogoutMutation = () => {
   const logout = () => {
-    // 1. API 요청 먼저 시작 (토큰이 아직 스토어에 있으므로 X-Access-Token 헤더 포함됨)
+    // API 요청 먼저 시작 (토큰이 아직 스토어에 있으므로 X-Access-Token 헤더 포함됨)
     authApi.logout().catch((error) => {
       console.error('[LOGOUT] Error logging out:', error);
     });
 
-    // 2. auth 상태 즉시 초기화. 현재 화면이 보호 페이지면 공개 피드로 이동하고,
-    //    비로그인도 볼 수 있는 페이지면 그대로 머문다(이동 없음).
-    if (isProtectedPath(window.location.pathname)) {
-      AuthUtil.clearAll(ROUTES_PATHS.POST.ROOT);
-    } else {
-      AuthUtil.clearAuth();
-      AuthUtil.clearQueries();
-    }
-
-    // 3. 다른 탭·bfcache 페이지가 이 로그아웃을 알아채게 인증 세대를 바꾼다(useAuthEpochSync).
-    //    세션 플래그를 지운 뒤라 그쪽은 세션 복원 없이 로그아웃 상태로 끝난다
-    AuthEpochUtil.markLogout();
-    // 응답을 못 받은 등록 내용이 탭에 남지 않게 지운다(로그인 만료는 입력을 남겨 재시도하므로 지우지 않는다)
-    IdempotencyKeyUtil.clear();
-
-    // 4. FCM 토큰 해제는 백그라운드로 처리
-    unregisterFcmToken().catch((error) => {
-      console.error('[LOGOUT] Error unregistering FCM token:', error);
-    });
+    finishLogout();
   };
 
   return {
     mutate: logout,
   };
+};
+
+// useLogoutMutation과 달리 서버가 끊은 것을 확인한 뒤에 이 탭을 정리한다 - 먼저 정리하면 실패했을 때도 다른 기기가 끊긴
+// 것처럼 보인다. 성공 토스트는 없다: 피드로 옮겨지고 로그인 버튼이 보여 기존 로그아웃과 같다.
+export const useLogoutAllMutation = () => {
+  return useMutation({
+    // 처리됐으면 이 세션도 폐기돼 다시 보낸 요청은 401이다 - 끊겼는데 실패로 보인다
+    retry: false,
+    mutationFn: () => authApi.logoutAll(),
+    meta: { manualErrorHandling: true },
+    onSuccess: finishLogout,
+    onError: (error) => {
+      // 로그인 만료로 끝났으면 안내는 만료 정리가 맡는다(ErrorUtil.isSessionExpired)
+      if (ErrorUtil.isSessionExpired(error)) {
+        return;
+      }
+
+      if (error instanceof ApiError && error.code === SERVER_ERROR_CODE.ACCESS_DENIED) {
+        // 데모 계정처럼 이 권한이 없는 역할(BE MemberRole)
+        toast.error(TEXTS.messages.error.accessDenied);
+      } else {
+        toast.error(
+          ErrorUtil.resolveRateLimitMessage(error) ??
+            ErrorUtil.resolveFailureMessage(
+              error,
+              TEXTS.messages.error.logoutAllFailed,
+              TEXTS.messages.error.logoutAllOutcomeUnknown
+            )
+        );
+      }
+    },
+  });
 };
 
 // 가입 성공 후 화면 전환("메일함을 확인해주세요" 상태)은 useSignUp.ts가 로컬 상태로

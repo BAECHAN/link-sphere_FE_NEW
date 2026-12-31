@@ -2,6 +2,8 @@ import { test, expect } from './fixtures/auth.fixture';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
+import { isApiPath } from './mocks/route-match';
+import { wrapResponse } from './mocks/wrap-response';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockPostDetail, mockPosts } from './mocks/post.mock';
 import { mockComments } from './mocks/comment.mock';
@@ -143,5 +145,61 @@ test.describe('쓰는 중에 로그아웃', () => {
     await expect(page).toHaveURL(/\/post$/);
     await expect(page.getByRole('button', { name: TEXTS.nav.logIn })).toBeVisible();
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  });
+});
+
+test.describe('모든 기기에서 로그아웃', () => {
+  test.beforeEach(async ({ page }) => {
+    await installCatchAll(page);
+    await mockAuthRefresh(page);
+    await mockAccountQuery(page);
+    await mockCategoryOptions(page);
+    await mockPosts(page);
+  });
+
+  async function confirmLogoutAll(page: Page) {
+    await page.goto('/my/account');
+    await page.getByRole('button', { name: TEXTS.accountSettings.logoutAllSubmit }).click();
+
+    const confirm = page.getByRole('alertdialog');
+
+    await expect(confirm.getByText(TEXTS.accountSettings.logoutAllConfirmMessage)).toBeVisible();
+    // 확인창은 열린 직후 클릭을 무시한다(useOpenClickGuard)
+    await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+    await confirm
+      .getByRole('button', { name: TEXTS.accountSettings.logoutAllConfirmSubmit })
+      .click();
+  }
+
+  test('확인하면 이 기기도 로그아웃되어 피드로 간다', async ({ page }) => {
+    await page.route(
+      (url) => isApiPath(url, '/auth/logout-all'),
+      (route) => route.fulfill({ json: wrapResponse(null) })
+    );
+
+    await confirmLogoutAll(page);
+
+    await expect(page).toHaveURL(/\/post$/);
+    await expect(page.getByRole('button', { name: TEXTS.nav.logIn })).toBeVisible();
+  });
+
+  test('실패하면 안내하고 로그인한 채 계정 설정에 머문다', async ({ page }) => {
+    await page.route(
+      (url) => isApiPath(url, '/auth/logout-all'),
+      (route) =>
+        route.fulfill({
+          status: 500,
+          json: { status: 500, code: 'INTERNAL_SERVER_ERROR', message: 'boom', timestamp: '' },
+        })
+    );
+
+    await confirmLogoutAll(page);
+
+    await expect(page.getByText(TEXTS.messages.error.logoutAllFailed)).toBeVisible();
+    await expect(page).toHaveURL(/\/my\/account$/);
+    await expect(page.getByRole('button', { name: TEXTS.ariaLabels.accountMenu })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: TEXTS.accountSettings.logoutAllSubmit })
+    ).toBeEnabled();
   });
 });

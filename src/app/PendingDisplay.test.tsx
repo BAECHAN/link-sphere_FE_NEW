@@ -15,6 +15,7 @@ import { RequestPasswordResetForm } from '@/features/auth/password-reset/ui/Requ
 import { ConfirmPasswordResetForm } from '@/features/auth/password-reset/ui/ConfirmPasswordResetForm';
 import { ChangePasswordForm } from '@/features/auth/password-change/ui/ChangePasswordForm';
 import { EmailVerificationBanner } from '@/features/auth/email-verification/ui/EmailVerificationBanner';
+import { LogoutAllSection } from '@/features/auth/logout-all/ui/LogoutAllSection';
 import { DeleteAccountSection } from '@/features/account/delete/ui/DeleteAccountSection';
 import { UpdateAccountForm } from '@/features/account/update/ui/UpdateAccountForm';
 import { CommentEditForm } from '@/features/comment/update/ui/CommentEditForm';
@@ -114,6 +115,14 @@ const DELAYED_FORMS: FormCase[] = [
     fill: (user) => user.type(field(TEXTS.labels.password), PASSWORD),
     label: TEXTS.accountSettings.deleteSubmit,
     pendingLabel: TEXTS.accountSettings.deleteSubmitting,
+  },
+  {
+    name: '모든 기기에서 로그아웃',
+    ui: <LogoutAllSection />,
+    method: 'post',
+    endpoint: '/auth/logout-all',
+    label: TEXTS.accountSettings.logoutAllSubmit,
+    pendingLabel: TEXTS.accountSettings.logoutAllSubmitting,
   },
   {
     name: '인증 메일 다시 보내기',

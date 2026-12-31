@@ -121,7 +121,7 @@ async function registerFcmToken(
  * 등록된다. 알림을 허용하지 않은 기기에서는 부르지 않는다 - unregister()는 등록한 적이 없어도 삭제 요청을 보낸다. 허용했다가
  * 거둔 기기는 Firebase 등록이 남지만 아래 이유로 발송되지 않는다.
  *
- * 서버의 fcm_tokens 행은 FE가 지우지 않는다 - 로그아웃(auth.queries.ts의 useLogoutMutation)은
+ * 서버의 fcm_tokens 행은 FE가 지우지 않는다 - 로그아웃(auth.queries.ts의 finishLogout)은
  * 이 함수보다 먼저 auth 상태를 비워 DELETE를 보낼 accessToken이 남아 있지 않다. 그 행은
  * 로그아웃으로 폐기된 세션 계열(session_family_id)에 묶여 있어 발송 대상에서 빠지고, BE가
  * 다음 발송 직전에 지운다(FcmService.sendToUser → deleteStaleTokens,
