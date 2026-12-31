@@ -1,3 +1,6 @@
+### 2026-12-31 (BE)
+- 서버 헬스 체크 엔드포인트에 대한 인증 예외 처리 적용 ([#376](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/376))
+
 ### 2026-12-31 (FE)
 - 계정 보안 강화를 위해 모든 기기에서 로그아웃 기능을 구현하였습니다. ([#919](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/919))
 
