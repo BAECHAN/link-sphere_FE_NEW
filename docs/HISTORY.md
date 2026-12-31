@@ -1,3 +1,6 @@
+### 2026-12-31 (BE)
+- 대표 이미지 복제 시, 캔버스 내 그림을 푸는(unfolding) 양에 대한 상한선 제약 추가 ([#371](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/371))
+
 ### 2026-12-31 (FE)
 - 의존성 업데이트를 통한 보안 취약점 해결 및 프로젝트 빌드 안정성 강화 ([#911](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/911))
 
