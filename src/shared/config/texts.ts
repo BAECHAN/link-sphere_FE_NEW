@@ -123,6 +123,8 @@ export const TEXTS = {
       signingUp: '가입 중...',
       signUp: '회원가입',
       alreadyAccount: '이미 계정이 있으신가요?',
+      // 앞의 "운영 원칙"은 새 탭으로 여는 링크다(TEXTS.guidelines.pageTitle)
+      agreeToGuidelines: '을 읽었고 동의해요. (필수)',
       signIn: '로그인',
       // 이메일·닉네임 실시간 중복확인 문구 - 프로필 수정 섹션(TEXTS.mypage.*)과 별개
       // 화면이라 키를 공유하지 않는다
@@ -587,6 +589,63 @@ export const TEXTS = {
     submit: '보내기',
     submitting: '보내는 중...',
   },
+  // 남의 글·댓글 신고하기
+  report: {
+    open: '신고하기',
+    // 처리 전인 내 신고가 있을 때. 누를 수 없다
+    pending: '신고함',
+    title: (target: ContentTarget) => `이 ${CONTENT_NAME[target]}을 신고할까요?`,
+    description: (target: ContentTarget) =>
+      `누가 신고했는지는 ${target === 'POST' ? '글쓴이' : '댓글 쓴 사람'}에게 알리지 않아요.`,
+    reason: '신고 이유',
+    reasons: {
+      SPAM: {
+        label: '광고·도배',
+        description: (target: ContentTarget) =>
+          `홍보만 하거나 같은 내용을 되풀이한 ${CONTENT_NAME[target]}이에요.`,
+      },
+      ABUSE: {
+        label: '욕설·괴롭힘·혐오',
+        description: () => '사람이나 집단을 모욕하거나 깎아내리거나 괴롭혀요.',
+      },
+      SEXUAL: {
+        label: '음란물',
+        description: () => '성적인 내용이나 청소년에게 해로운 내용이에요.',
+      },
+      NONCONSENSUAL_IMAGE: {
+        label: '불법촬영물',
+        description: () => '동의 없이 찍었거나 퍼뜨린 성적인 사진, 영상이에요.',
+      },
+      PRIVACY: {
+        label: '개인정보 노출',
+        description: () => '전화번호, 주소, 얼굴 사진을 허락 없이 올렸어요.',
+      },
+      FRAUD: {
+        label: '사기·불법 정보',
+        description: () => '가짜 로그인 화면, 악성 파일, 도박, 불법 복제물이에요.',
+      },
+      SELF_HARM: {
+        label: '자살·자해',
+        description: () => '스스로를 해치겠다는 말이거나 그런 행동을 부추겨요.',
+      },
+      RIGHTS: {
+        label: '내 권리 침해',
+        description: () => '내 저작물, 명예, 사생활을 침해했어요.',
+      },
+      OTHER: {
+        label: '기타',
+        description: () => '어떤 점이 문제인지 적어 주세요.',
+      },
+    },
+    selfHarmNotice: '지금 위험해 보이면 112나 119에 먼저 알려 주세요. 자살예방 상담전화는 109예요.',
+    detail: '설명',
+    detailPlaceholder: {
+      RIGHTS: '예: 내 블로그 글을 허락 없이 그대로 옮겨 왔어요.',
+      OTHER: '예: 다른 사람의 글을 그대로 옮겨 왔어요.',
+    },
+    submit: '신고하기',
+    submitting: '신고하는 중...',
+  },
   // 화면의 글은 첫 로딩에 싣지 않으려고 whats-new-entries.ts에 따로 둔다
   whatsNew: {
     pageTitle: '새로운 기능',
@@ -620,6 +679,10 @@ export const TEXTS = {
     nicknameCharset: '한글·영문·숫자·_ . -만 사용해주세요.',
     appealMessageRequired: '이유를 적어 주세요.',
     appealMessageTooLong: (max: number) => `이유는 ${max}자까지 쓸 수 있어요.`,
+    reportReasonRequired: '신고하는 이유를 골라 주세요.',
+    reportDetailRequired: '설명을 적어 주세요.',
+    reportDetailTooLong: (max: number) => `설명은 ${max}자까지 쓸 수 있어요.`,
+    guidelinesAgreementRequired: '운영 원칙에 동의해야 가입할 수 있어요.',
     memoTooLong: (max: number) => `메모는 ${max}자까지 쓸 수 있어요.`,
     folderNameRequired: '폴더 이름을 입력해주세요.',
     folderNameTooLong: (max: number) => `폴더 이름은 ${max}자까지 쓸 수 있어요.`,
@@ -659,6 +722,9 @@ export const TEXTS = {
       contentAlreadyRestored: '이미 다시 보이게 됐어요.',
       hiddenContentAlreadyDeleted: (target: ContentTarget) =>
         `이미 지워진 ${CONTENT_NAME[target]}이에요.`,
+      // 신고했는데 그 사이 지워지거나 숨겨지거나 비공개가 됐을 때
+      reportTargetGone: (target: ContentTarget) =>
+        `이미 지워졌거나 볼 수 없는 ${CONTENT_NAME[target]}이에요.`,
     },
     warning: {
       memberDeleteConfirm: '정말 이 회원을 삭제할까요? 삭제된 데이터는 복구할 수 없어요.',
@@ -697,6 +763,7 @@ export const TEXTS = {
       // onSuccess에서 로그인 응답의 deletionCancelled로 판단한다.
       accountDeletionCancelled: '탈퇴 신청이 취소됐어요. 다시 오신 걸 환영해요.',
       emailVerificationResent: '인증 메일을 다시 보냈어요.',
+      reportReceived: '신고를 접수했어요. 운영자가 확인하고 결과를 알림함으로 알려 드릴게요.',
     },
     error: {
       // 공통
@@ -766,6 +833,13 @@ export const TEXTS = {
       emailVerificationRequestFailed: '요청 처리에 실패했어요. 잠시 후 다시 시도해주세요.',
       emailVerificationRequired:
         '이메일 인증이 필요해요. 계정 설정에서 인증 메일을 다시 보낼 수 있어요.',
+
+      // 신고 관련 - 앞의 두 개는 창을 열기 전에도, 서버가 거절했을 때도 쓴다
+      reportDemoAccount: '데모 계정으로는 신고할 수 없어요.',
+      reportEmailVerificationRequired:
+        '이메일을 인증하면 신고할 수 있어요. 계정 설정에서 인증 메일을 다시 보낼 수 있어요.',
+      // 하루 20건 한도에 닿음. 한국 시각 자정에 풀린다
+      reportDailyLimit: '오늘은 더 신고할 수 없어요. 자정부터 다시 할 수 있어요.',
 
       // 포스트 관련
       // 등록·수정 실패 원인 안내(PostUtil.resolveSubmitError) - 고칠 수 있는 건 입력칸 아래,

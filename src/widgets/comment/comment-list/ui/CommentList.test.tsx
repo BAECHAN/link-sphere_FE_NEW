@@ -12,13 +12,15 @@ import {
   act,
   fireEvent,
   within,
+  userEvent,
 } from '@/test/utils';
 import type { Comment } from '@/entities/comment/model/comment.dto';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import { TEXTS } from '@/shared/config/texts';
 import { DateUtil } from '@/shared/utils/date.util';
 import { accountKeys } from '@/entities/account/api/account.keys';
-import { mockAccount } from '@/mocks/fixtures/account.fixtures';
+import type { Account } from '@/entities/account/model/account.schema';
+import { mockAccount, mockOtherAccount } from '@/mocks/fixtures/account.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { COMMENT_SECTION_HASH } from '@/entities/comment/config/comment.const';
@@ -743,5 +745,58 @@ describe('CommentList 운영자가 숨긴 댓글', () => {
       row.queryByRole('button', { name: TEXTS.ariaLabels.likeWithCount(0) })
     ).not.toBeInTheDocument();
     expect(row.queryByRole('button', { name: TEXTS.comment.item.reply })).not.toBeInTheDocument();
+  });
+});
+
+describe('CommentList 댓글 메뉴', () => {
+  const othersComment: Comment = {
+    ...mockComment,
+    id: 'others',
+    content: '남의 댓글',
+    author: { id: mockOtherAccount.id, nickname: mockOtherAccount.nickname, image: null },
+  };
+
+  function renderComments(comments: Comment[], viewer: Account | null = mockAccount) {
+    const queryClient = createTestQueryClient({ gcTime: Infinity, staleTime: Infinity });
+
+    queryClient.setQueryData(commentKeys.list(POST_ID), comments);
+    queryClient.setQueryData(accountKeys.root, viewer);
+    useAuthStore.setState({ isAuthenticated: viewer !== null });
+    renderCommentList(queryClient, `/post/${POST_ID}`);
+  }
+
+  async function openMenu() {
+    await userEvent.click(screen.getByRole('button', { name: TEXTS.ariaLabels.commentMenu }));
+
+    return screen.getAllByRole('menuitem').map((item) => item.textContent);
+  }
+
+  afterEach(() => {
+    useAuthStore.setState({ isAuthenticated: false });
+  });
+
+  it('내 댓글에는 수정과 삭제가 있다', async () => {
+    renderComments([mockComment]);
+
+    expect(await openMenu()).toEqual([TEXTS.comment.item.edit, TEXTS.buttons.delete]);
+  });
+
+  it('남의 댓글에는 신고하기만 있다', async () => {
+    renderComments([othersComment]);
+
+    expect(await openMenu()).toEqual(['신고하기']);
+  });
+
+  it.each([
+    ['로그인하지 않았으면', othersComment, null],
+    ['지운 댓글이면', { ...othersComment, isDeleted: true }, mockAccount],
+    ['운영자가 숨긴 댓글이면', { ...othersComment, isHidden: true }, mockAccount],
+  ])('%s 남의 댓글에 메뉴가 없다', (_, comment, viewer) => {
+    renderComments([comment], viewer);
+
+    expect(screen.getByText(comment.content)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: TEXTS.ariaLabels.commentMenu })
+    ).not.toBeInTheDocument();
   });
 });

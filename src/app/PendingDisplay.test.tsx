@@ -64,6 +64,7 @@ const DELAYED_FORMS: FormCase[] = [
       await user.type(field(TEXTS.labels.email), 'new@example.com');
       await user.type(field(TEXTS.labels.password), PASSWORD);
       await user.type(field(TEXTS.labels.confirmPassword), PASSWORD);
+      await user.click(screen.getByRole('checkbox'));
       await screen.findByText(TEXTS.auth.signup.emailAvailable);
       await screen.findByText(TEXTS.auth.signup.nicknameAvailable);
     },

@@ -9,6 +9,7 @@ import { LikeCommentButton } from '@/features/comment/like/ui/LikeCommentButton'
 import { CommentForm } from '@/features/comment/create/ui/CommentForm';
 import { CommentEditForm } from '@/features/comment/update/ui/CommentEditForm';
 import { HiddenCommentNotice } from '@/features/appeal/create/ui/HiddenCommentNotice';
+import { ReportMenuItem } from '@/features/report/create/ui/ReportMenuItem';
 import { EyeOff, MessageSquare, Pencil, Trash } from 'lucide-react';
 import { useAccountQuery } from '@/entities/account/api/account.queries';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
@@ -125,7 +126,8 @@ function CommentItemBase({
   const isOptimistic = comment.id.startsWith('temp-');
   // 숨긴 이유는 쓴 사람의 응답에만 실린다. 남에게는 이름·사진·본문이 빈 채로 와서 자리만 남긴다
   const isHiddenByOthers = comment.isHidden && !comment.hiddenReason;
-  const canShowMenu = isOwner && !isDeleted && !isOptimistic && !isEditing;
+  // 내 댓글이면 수정·삭제, 남의 댓글이면 신고가 든다. 숨긴 댓글은 쓴 사람만 이 줄이 보인다
+  const canShowMenu = !!account && !isDeleted && !isOptimistic && !isEditing;
   // 숨긴 댓글에는 쓴 사람도 좋아요와 답글을 달 수 없다
   const canShowActionBar = !isDeleted && !comment.isHidden && !isOptimistic && !isEditing;
   const canReply = depth < 1;
@@ -186,17 +188,23 @@ function CommentItemBase({
                 aria-label={TEXTS.ariaLabels.commentMenu}
                 className="ml-auto -my-3 size-11 md:pointer-fine:-my-1.5 md:pointer-fine:size-8"
               >
-                <DropdownMenuItem onClick={() => setIsEditing(true)}>
-                  <Pencil className="mr-2 h-4 w-4" />
-                  {TEXTS.comment.item.edit}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => onDelete(comment.id)}
-                  className="text-fg-critical focus:text-fg-critical-contrast"
-                >
-                  <Trash className="mr-2 h-4 w-4" />
-                  {TEXTS.buttons.delete}
-                </DropdownMenuItem>
+                {isOwner ? (
+                  <>
+                    <DropdownMenuItem onClick={() => setIsEditing(true)}>
+                      <Pencil className="mr-2 h-4 w-4" />
+                      {TEXTS.comment.item.edit}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => onDelete(comment.id)}
+                      className="text-fg-critical focus:text-fg-critical-contrast"
+                    >
+                      <Trash className="mr-2 h-4 w-4" />
+                      {TEXTS.buttons.delete}
+                    </DropdownMenuItem>
+                  </>
+                ) : (
+                  <ReportMenuItem targetType="COMMENT" targetId={comment.id} postId={postId} />
+                )}
               </KebabMenu>
             )}
           </div>

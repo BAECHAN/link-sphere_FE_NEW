@@ -202,6 +202,23 @@ describe('Navbar — 비회원의 ⋮ 메뉴', () => {
   });
 });
 
+describe('Navbar — 운영 원칙', () => {
+  it.each([
+    ['회원의 프로필', true, TEXTS.ariaLabels.accountMenu],
+    ['비회원의 ⋮', false, TEXTS.ariaLabels.moreMenu],
+  ])('%s 메뉴에서 "새로운 기능" 바로 아래에 있다', async (_, isAuthenticated, menuName) => {
+    useAuthStore.setState({ isAuthenticated });
+    renderNavbar();
+    await userEvent.click(screen.getByRole('button', { name: menuName }));
+
+    const names = screen.getAllByRole('menuitem').map((item) => item.textContent ?? '');
+    const whatsNewIndex = names.findIndex((name) => name.startsWith(TEXTS.whatsNew.pageTitle));
+
+    expect(whatsNewIndex).toBeGreaterThanOrEqual(0);
+    expect(names[whatsNewIndex + 1]).toBe('운영 원칙');
+  });
+});
+
 describe('Navbar — 새로운 기능', () => {
   const UNSEEN_ITEM_NAME = `${TEXTS.whatsNew.pageTitle} ${TEXTS.whatsNew.unseen}`;
 

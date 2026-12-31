@@ -126,10 +126,10 @@ describe('PostCard - 나만 보는 메모', () => {
     return screen.getAllByRole('menuitem').map((item) => item.textContent);
   }
 
-  it('남의 글 메뉴에는 메모 추가만 있다', async () => {
+  it('남의 글 메뉴에는 메모 추가와 신고하기만 있다', async () => {
     renderCard({ memo: null, author: { ...mockPost.author, id: 'someone-else' } });
 
-    expect(await openMenu()).toEqual([TEXTS.post.memo.add]);
+    expect(await openMenu()).toEqual([TEXTS.post.memo.add, TEXTS.report.open]);
   });
 
   it('내 글 메뉴에는 메모가 맨 위에 있고 수정·공개 설정·삭제가 그대로 이어진다', async () => {
@@ -146,7 +146,7 @@ describe('PostCard - 나만 보는 메모', () => {
   it('이미 메모가 있으면 메뉴 이름이 메모 수정이다', async () => {
     renderCard({ memo: MEMO, author: { ...mockPost.author, id: 'someone-else' } });
 
-    expect(await openMenu()).toEqual([TEXTS.post.memo.edit]);
+    expect(await openMenu()).toEqual([TEXTS.post.memo.edit, TEXTS.report.open]);
   });
 
   it('로그인하지 않으면 메뉴가 없다', () => {

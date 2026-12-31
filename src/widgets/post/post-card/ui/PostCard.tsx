@@ -33,6 +33,7 @@ import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { HiddenBand } from '@/features/appeal/create/ui/HiddenBand';
 import { HiddenPostNotice } from '@/features/appeal/create/ui/HiddenPostNotice';
+import { ReportMenuItem } from '@/features/report/create/ui/ReportMenuItem';
 import { usePostCard } from '@/widgets/post/post-card/hooks/usePostCard';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import {
@@ -168,7 +169,7 @@ export const PostCard = memo(function PostCard({
         </div>
 
         {isSignedIn && (
-          // 메모는 남의 글에도 적으므로 메뉴는 로그인한 모두에게 보이고, 글을 고치는 항목만 글쓴이에게 보인다.
+          // 메모는 남의 글에도 적으므로 메뉴는 로그인한 모두에게 보인다. 글을 고치는 항목은 글쓴이에게, 신고는 남에게만 보인다.
           // 음수 마진으로 아이콘 버튼(28/32px)이 작성자 행(아바타 24px) 높이를 밀어올려
           // 카드가 커지는 것을 막는다 - 히트 영역은 그대로고 레이아웃 기여분만 줄인다
           <div
@@ -204,7 +205,7 @@ export const PostCard = memo(function PostCard({
                 <StickyNote className="mr-2 h-4 w-4" />
                 {post.memo ? TEXTS.post.memo.edit : TEXTS.post.memo.add}
               </DropdownMenuItem>
-              {isOwner && (
+              {isOwner ? (
                 <>
                   <DropdownMenuItem
                     onClick={(e) => {
@@ -239,6 +240,8 @@ export const PostCard = memo(function PostCard({
                     {TEXTS.buttons.delete}
                   </DropdownMenuItem>
                 </>
+              ) : (
+                <ReportMenuItem targetType="POST" targetId={post.id} postId={post.id} />
               )}
             </KebabMenu>
           </div>

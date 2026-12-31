@@ -75,6 +75,7 @@ describe('createAccountSchema', () => {
     nickname: '남극곰',
     email: 'user@example.com',
     password: 'maple7!River',
+    agreesToGuidelines: true,
   };
 
   it('비밀번호와 확인 칸이 같으면 통과한다', () => {
@@ -93,6 +94,23 @@ describe('createAccountSchema', () => {
       expect(result.error.issues[0]?.message).toBe(TEXTS.validation.passwordMismatch);
     }
   });
+
+  it('운영 원칙에 동의하지 않으면 막고, 비밀번호가 다르면 그 이유도 함께 알린다', () => {
+    const result = createAccountSchema.safeParse({
+      ...base,
+      confirmPassword: 'maple8!River',
+      agreesToGuidelines: false,
+    });
+
+    expect(result.success).toBe(false);
+
+    if (!result.success) {
+      expect(result.error.issues.map(({ path, message }) => ({ path, message }))).toEqual([
+        { path: ['agreesToGuidelines'], message: TEXTS.validation.guidelinesAgreementRequired },
+        { path: ['confirmPassword'], message: TEXTS.validation.passwordMismatch },
+      ]);
+    }
+  });
 });
 
 describe('새로 정하는 비밀번호 - 쉬운 비밀번호', () => {
@@ -102,7 +120,13 @@ describe('새로 정하는 비밀번호 - 쉬운 비밀번호', () => {
     [
       '가입',
       createAccountSchema,
-      { nickname: '남극곰', email: 'user@example.com', password: WEAK, confirmPassword: WEAK },
+      {
+        nickname: '남극곰',
+        email: 'user@example.com',
+        password: WEAK,
+        confirmPassword: WEAK,
+        agreesToGuidelines: true,
+      },
       'password',
     ],
     [
@@ -113,6 +137,7 @@ describe('새로 정하는 비밀번호 - 쉬운 비밀번호', () => {
         email: 'river@example.com',
         password: 'maple7!River',
         confirmPassword: 'maple7!River',
+        agreesToGuidelines: true,
       },
       'password',
     ],

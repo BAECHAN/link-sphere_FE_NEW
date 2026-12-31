@@ -27,6 +27,7 @@ const DEFAULT_VALUES = {
   email: '',
   password: '',
   confirmPassword: '',
+  agreesToGuidelines: false,
 };
 
 // 떠난 뒤 가입이 실패해 토스트의 [다시 가입하기]로 돌아올 때 실리는 입력. location.state는 브라우저 방문

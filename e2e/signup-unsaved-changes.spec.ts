@@ -36,6 +36,7 @@ test.describe('회원가입 폼 이탈 확인', () => {
     await page.getByPlaceholder(TEXTS.placeholders.email).fill('new@example.com');
     await page.getByPlaceholder(TEXTS.placeholders.password).fill(VALID_PASSWORD);
     await page.getByPlaceholder(TEXTS.placeholders.confirmPassword).fill(VALID_PASSWORD);
+    await page.getByRole('checkbox').click();
   }
 
   function loginLink(page: Page) {
@@ -339,6 +340,8 @@ test.describe('회원가입 폼 이탈 확인', () => {
     // 비밀번호는 브라우저 방문 기록(history.state)에 남지 않게 싣지 않는다
     await expect(page.getByPlaceholder(TEXTS.placeholders.password)).toHaveValue('');
     await expect(page.getByPlaceholder(TEXTS.placeholders.confirmPassword)).toHaveValue('');
+    // 동의는 되살리지 않는다 - 보내기 전에 스스로 다시 켠다
+    await expect(page.getByRole('checkbox')).not.toBeChecked();
     await expect(page.getByText(leftPageFailure.signUpTitle)).toHaveCount(0);
 
     // 되살린 입력도 작성 중이라 떠나려 하면 평소 확인창이 뜬다

@@ -40,6 +40,7 @@ test.describe('회원가입', () => {
 
       await page.getByLabel(`${TEXTS.labels.password}*`, { exact: true }).fill(VALID_PASSWORD);
       await page.getByLabel(TEXTS.labels.confirmPassword).fill(VALID_PASSWORD);
+      await page.getByRole('checkbox').click();
       await page.getByRole('button', { name: TEXTS.auth.signup.signUp }).click();
 
       // 가입 성공 시 navigate가 아니라 "메일함을 확인해주세요" 상태로 전환된다(BE가 인증메일을

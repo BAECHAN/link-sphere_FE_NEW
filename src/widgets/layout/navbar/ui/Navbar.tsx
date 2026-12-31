@@ -192,6 +192,9 @@ export function Navbar({ notificationBell }: NavbarProps) {
                     {TEXTS.buttons.myComments}
                   </DropdownMenuItem>
                   <WhatsNewMenuItem />
+                  <DropdownMenuItem onClick={() => navigate(ROUTES_PATHS.GUIDELINES)}>
+                    {TEXTS.guidelines.pageTitle}
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout}>{TEXTS.nav.logOut}</DropdownMenuItem>
                 </DropdownMenuContent>
@@ -214,6 +217,9 @@ export function Navbar({ notificationBell }: NavbarProps) {
                 >
                   <DropdownMenuItem onClick={switchTheme}>{themeSwitchLabel}</DropdownMenuItem>
                   <WhatsNewMenuItem />
+                  <DropdownMenuItem onClick={() => navigate(ROUTES_PATHS.GUIDELINES)}>
+                    {TEXTS.guidelines.pageTitle}
+                  </DropdownMenuItem>
                 </KebabMenu>
               </>
             )}
