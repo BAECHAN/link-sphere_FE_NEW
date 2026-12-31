@@ -1,4 +1,7 @@
 ### 2026-12-31 (BE)
+- 인증 토큰 유효 기간 연장 및 세션 유지 정책 개선 ([#375](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/375))
+
+### 2026-12-31 (BE)
 - 삭제되거나 접근 권한이 제한된 게시물에 대한 알림 발송 및 요약 기능을 제외하여 데이터 정합성 강화 ([#374](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/374))
 
 ### 2026-12-31 (FE)
