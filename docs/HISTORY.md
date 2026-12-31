@@ -1,3 +1,6 @@
+### 2026-12-31 (FE)
+- 이미지 업로드 프로세스 최적화: 단일 엔드포인트 요청으로 통합하여 불필요한 중복 업로드 방지 ([#907](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/907))
+
 ### 2026-12-29 (FE)
 - 북마크 내 폴더 및 게시글 댓글 작성 한도 초과 시 안내 기능 추가 ([#906](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/906))
 
