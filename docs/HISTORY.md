@@ -1,3 +1,6 @@
+### 2026-12-31 (BE)
+- 게시글 내 유튜브 영상 데이터 동기화: 갱신된 영상 제목 반영을 위한 데이터 정합성 개선 ([#367](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/367))
+
 ### 2026-12-31 (FE)
 - 이미지 업로드 프로세스 최적화: 단일 엔드포인트 요청으로 통합하여 불필요한 중복 업로드 방지 ([#907](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/907))
 
