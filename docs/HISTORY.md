@@ -1,4 +1,7 @@
 ### 2026-12-31 (FE)
+- 의존성 업데이트를 통한 보안 취약점 해결 및 프로젝트 빌드 안정성 강화 ([#911](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/911))
+
+### 2026-12-31 (FE)
 - 게시물 및 댓글 신고 기능 구현 및 회원가입 시 운영 원칙 동의 절차 추가 ([#909](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/909))
 
 ### 2026-12-31 (BE)
