@@ -7,6 +7,7 @@ import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/Rout
 import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 import { useFcmForegroundMessage } from '@/app/hooks/useFcmForegroundMessage';
 import { useLeaveOnMemberChange } from '@/app/hooks/useLeaveOnMemberChange';
+import { useRestoreOverlayAfterSignIn } from '@/app/hooks/useRestoreOverlayAfterSignIn';
 import { useServiceWorkerMessage } from '@/app/hooks/useServiceWorkerMessage';
 import { useScreenTitle } from '@/app/hooks/useScreenTitle';
 
@@ -69,6 +70,8 @@ export function RootLayout() {
   useUnsavedChangesGuard();
   // 쓰는 중에 다른 회원으로 바뀌면 쓰던 글을 버리고 피드로 간다(로그인이 풀려도 쓰던 화면에 두기 때문)
   useLeaveOnMemberChange();
+  // 창에 쓰던 글은 같은 회원으로 다시 로그인하면 창과 함께 되살린다
+  useRestoreOverlayAfterSignIn();
   useAppVersionCheck();
   useScreenTitle();
 

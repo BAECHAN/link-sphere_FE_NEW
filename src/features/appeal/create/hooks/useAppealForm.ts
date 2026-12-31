@@ -6,7 +6,9 @@ import type { AppealTarget } from '@/entities/appeal/model/appeal.dto';
 import { createAppealSchema, type CreateAppeal } from '@/entities/appeal/model/appeal.schema';
 import { APPEAL_DIALOG_KEY } from '@/features/appeal/create/hooks/appealDialog.store';
 import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
+import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
 import { RouterEvents } from '@/shared/lib/router/router-events';
+import { useIsOverlayHeld } from '@/shared/store/heldOverlay.store';
 
 interface UseAppealFormParams {
   target: AppealTarget;
@@ -23,8 +25,13 @@ export function useAppealForm({ target, isOpen, onClose }: UseAppealFormParams) 
     defaultValues: { message: '' },
   });
   const message = useWatch({ control: form.control, name: 'message' });
+  // 로그인 창에 자리를 내준 동안에도 쓰던 글이 남아 있다 - 로그인하지 않고 떠나려 하면 물어야 한다
+  const isHeld = useIsOverlayHeld(APPEAL_DIALOG_KEY);
   // 창의 키로 등록해야 창을 닫을 때도 묻는다(useUnsavedChangesGuard)
-  const { clearNow } = useUnsavedChanges(APPEAL_DIALOG_KEY, isOpen && message.trim() !== '');
+  const { clearNow } = useUnsavedChanges(
+    APPEAL_DIALOG_KEY,
+    (isOpen || isHeld) && message.trim() !== ''
+  );
   const submittingRef = useRef(false);
 
   async function send({ message }: CreateAppeal) {
@@ -44,6 +51,9 @@ export function useAppealForm({ target, isOpen, onClose }: UseAppealFormParams) 
       if (RouterEvents.getLocation() === requestEntry) {
         clearNow();
         onClose();
+      } else {
+        // 이미 보냈으니 되살릴 것이 없다. 서버는 한 번만 저장해, 되살린 창에서 또 보낸 글은 버려진다
+        OverlayEntry.dropHeldSentFrom(requestEntry);
       }
     } catch {
       // 안내는 전역 핸들러가 띄운다. 창과 적은 글은 그대로 두어 다시 보낼 수 있다

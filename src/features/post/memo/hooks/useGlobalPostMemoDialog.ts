@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
-import { useAuthStore } from '@/shared/store/auth.store';
+import { useForgetOverlayWhenSignedOut } from '@/shared/hooks/useForgetOverlayWhenSignedOut';
 import {
   POST_MEMO_DIALOG_KEY,
   usePostMemoDialogStore,
@@ -17,19 +17,10 @@ export function useGlobalPostMemoDialog() {
       clearTarget: state.clearTarget,
     }))
   );
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { isOpen, close } = useBackClosableOverlay(POST_MEMO_DIALOG_KEY);
   const hasTarget = target !== null;
 
-  // 메모는 그 회원만 보는 글이다 - 남겨 두면 로그아웃한 뒤 앞으로 가기로 창을 다시 열었을 때 보인다
-  useEffect(
-    function forgetMemoWhenSignedOut() {
-      if (!isAuthenticated) {
-        clearTarget();
-      }
-    },
-    [isAuthenticated, clearTarget]
-  );
+  useForgetOverlayWhenSignedOut(POST_MEMO_DIALOG_KEY, clearTarget);
 
   // 열린 칸인데 대상이 없으면(창을 연 채 새로고침했거나 로그아웃했을 때) 칸을 닫는다
   useEffect(

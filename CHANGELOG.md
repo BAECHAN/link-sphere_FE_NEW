@@ -344,10 +344,18 @@
 
   </details>
 
+- `shared` 메모·신고 창에 글을 쓰다 로그인이 풀리면 글이 사라지던 문제
+  <details><summary>배경·구현</summary>
+
+  메모, 신고, "다시 봐 달라고 하기" 창에 글을 쓰는 중에 로그인이 만료되거나 다른 탭에서 로그아웃하면, 로그인 창이 그 창을 바꿔 열며 쓰던 글이 사라졌다. 이제 같은 계정으로 다시 로그인하면 창과 글이 그대로 돌아온다. 저장은 자동으로 다시 보내지 않으니 [저장]을 다시 누르면 된다. 다른 계정으로 로그인하면 글을 지우고 피드로 가고, 로그인하지 않고 그 화면을 떠나려 하면 먼저 묻는다. 글은 메모리에만 두고 브라우저 저장소에 넣지 않는다. 다른 화면으로 가려고 로그인했다가 이탈 확인창에서 [계속 쓰기]를 고르면, 로그인을 마쳤는데도 로그인 창이 쓰던 글을 덮고 있던 문제도 함께 고쳤다(댓글을 쓸 때도 그랬다).
+  (`app/hooks/useRestoreOverlayAfterSignIn.ts`(신규), `shared/store/heldOverlay.store.ts`(신규), `shared/hooks/useForgetOverlayWhenSignedOut.ts`(신규), `shared/lib/router/overlay-entry.ts`, `shared/config/back-closable-overlay.ts`, `shared/utils/auth.util.ts`, `shared/hooks/useUnsavedChangesGuard.ts`, `features/post/memo/hooks/usePostMemoForm.ts`, `features/report/create/hooks/useReportForm.ts`, `features/appeal/create/hooks/useAppealForm.ts`, `docs/AUTH.md` §8-I, [PR #926](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/926))
+
+  </details>
+
 - `shared` 메모·신고 창에 쓰던 글이 묻지 않고 사라지던 문제
   <details><summary>배경·구현</summary>
 
-  메모, 신고, "다시 봐 달라고 하기" 창에 글을 쓰다 [취소]·Esc·뒤로가기를 누르면 묻지 않고 버렸다. 이제 쓴 글이 있으면 "창을 닫으면 입력한 내용이 사라져요. 그래도 닫을까요?"라고 묻고, [계속 쓰기]를 누르면 글이 그대로 남는다. 쓴 글이 있는 채 다른 화면으로 가거나 새로고침할 때도 묻는다. 글이나 댓글을 쓰다 나가거나 로그아웃할 때 뜨는 확인창도 머무는 버튼을 "취소"에서 "계속 쓰기"로 바꿔, 쓰던 글을 두고 떠날 때의 이름을 맞췄다. 신고 이유만 골랐으면 묻지 않고, 바깥을 누르는 것은 전처럼 아무 일도 없다. 창을 연 채 저장 안내의 [보기]나 하단 탭으로 떠났다가 뒤로 오면 창이 다시 열리던 것도 고쳤다. 화면 낭독기는 이 확인창의 오른쪽 위 X를 "계속 쓰기"로 읽는다(X는 취소와 같은데 [닫기] 버튼과 이름이 같았다). 쓰는 동안 로그인이 만료되면 아직 글이 사라진다. 이어지는 PR에서 고친다. 정한 이유는 `docs/DECISIONS.md` 2026-12-31 항목에 있다.
+  메모, 신고, "다시 봐 달라고 하기" 창에 글을 쓰다 [취소]·Esc·뒤로가기를 누르면 묻지 않고 버렸다. 이제 쓴 글이 있으면 "창을 닫으면 입력한 내용이 사라져요. 그래도 닫을까요?"라고 묻고, [계속 쓰기]를 누르면 글이 그대로 남는다. 쓴 글이 있는 채 다른 화면으로 가거나 새로고침할 때도 묻는다. 글이나 댓글을 쓰다 나가거나 로그아웃할 때 뜨는 확인창도 머무는 버튼을 "취소"에서 "계속 쓰기"로 바꿔, 쓰던 글을 두고 떠날 때의 이름을 맞췄다. 신고 이유만 골랐으면 묻지 않고, 바깥을 누르는 것은 전처럼 아무 일도 없다. 창을 연 채 저장 안내의 [보기]나 하단 탭으로 떠났다가 뒤로 오면 창이 다시 열리던 것도 고쳤다. 화면 낭독기는 이 확인창의 오른쪽 위 X를 "계속 쓰기"로 읽는다(X는 취소와 같은데 [닫기] 버튼과 이름이 같았다). 정한 이유는 `docs/DECISIONS.md` 2026-12-31 항목에 있다.
   (`shared/hooks/useUnsavedChangesGuard.ts`, `shared/lib/router/overlay-entry.ts`, `shared/hooks/useBackClosableOverlay.ts`, `features/post/memo/hooks/usePostMemoForm.ts`, `features/report/create/hooks/useReportForm.ts`, `features/appeal/create/hooks/useAppealForm.ts`, `packages/ui/src/elements/dialog/alert-dialog/GlobalAlertDialogs.tsx`, `docs/UNSAVED-CHANGES-GUARD.md` §5, [PR #922](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/922))
 
   </details>

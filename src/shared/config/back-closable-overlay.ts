@@ -1,11 +1,15 @@
-interface OverlayPolicy {
-  /**
-   * 이 오버레이가 열려 있는데 다른 오버레이를 열려고 할 때.
-   * - `replace`: 이것을 닫고 새것을 연다(칸을 바꾼다)
-   * - `keep`: 쓰던 글이 있을 수 있는 창이다 - 새것을 무시하고 이것을 그대로 둔다
-   */
-  whenAnotherOpens: 'replace' | 'keep';
-}
+/**
+ * whenAnotherOpens - 이 오버레이가 열려 있는데 다른 오버레이를 열려고 할 때.
+ * - `replace`: 이것을 닫고 새것을 연다(칸을 바꾼다)
+ * - `keep`: 쓰던 글이 있을 수 있는 창이다 - 새것을 무시하고 이것을 그대로 둔다
+ *
+ * whenSignInNeeded - 쓰는 창이 열린 채 로그인이 풀려 로그인 창에 자리를 내줄 때.
+ * - `reopen`: 쓰던 글을 들고 있다가, 같은 회원으로 다시 로그인하면 다시 연다
+ * - `close`: 그대로 닫는다
+ */
+type OverlayPolicy =
+  | { whenAnotherOpens: 'replace' }
+  | { whenAnotherOpens: 'keep'; whenSignInNeeded: 'reopen' | 'close' };
 
 /**
  * 뒤로가기로 닫히는 오버레이(시트·창)의 등록부. 오버레이는 한 번에 하나만 열리고, 확인창(useAlertDialog)만 그 위에
@@ -18,19 +22,19 @@ export const BACK_CLOSABLE_OVERLAYS = {
   /** 카드 북마크 버튼의 폴더 선택 창 */
   bookmarkFolderDialogOpen: { whenAnotherOpens: 'replace' },
   /** 카드 메뉴, 카드의 메모 상자, 북마크 저장 안내가 여는 메모 창 */
-  postMemoDialogOpen: { whenAnotherOpens: 'keep' },
+  postMemoDialogOpen: { whenAnotherOpens: 'keep', whenSignInNeeded: 'reopen' },
   /** 숨긴 내 글·댓글의 "다시 봐 달라고 하기" 창 */
-  appealDialogOpen: { whenAnotherOpens: 'keep' },
+  appealDialogOpen: { whenAnotherOpens: 'keep', whenSignInNeeded: 'reopen' },
   /** 남의 글·댓글의 신고 창 */
-  reportDialogOpen: { whenAnotherOpens: 'keep' },
+  reportDialogOpen: { whenAnotherOpens: 'keep', whenSignInNeeded: 'reopen' },
   /** 글 등록 폼의 폴더 선택 창 */
   postCreateBookmarkFolderOpen: { whenAnotherOpens: 'replace' },
   /** 폰 폴더 목록의 새 폴더·이름 바꾸기 창 */
-  bookmarkFolderNameSheetOpen: { whenAnotherOpens: 'keep' },
+  bookmarkFolderNameSheetOpen: { whenAnotherOpens: 'keep', whenSignInNeeded: 'close' },
   /** 폰의 왼쪽 메뉴 */
   sidebarOpen: { whenAnotherOpens: 'replace' },
   /** 로그인 창 */
-  loginDialogOpen: { whenAnotherOpens: 'keep' },
+  loginDialogOpen: { whenAnotherOpens: 'keep', whenSignInNeeded: 'close' },
   /** 이미지 확대 창 */
   imageViewerOpen: { whenAnotherOpens: 'replace' },
   /** 폰의 검색창 */

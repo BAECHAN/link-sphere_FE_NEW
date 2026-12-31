@@ -1,5 +1,11 @@
 import { useEffect, useRef, useLayoutEffect } from 'react';
-import { useBlocker, useLocation, type BlockerFunction, type Location } from 'react-router-dom';
+import {
+  useBlocker,
+  useLocation,
+  useNavigate,
+  type BlockerFunction,
+  type Location,
+} from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
 import {
   getPendingSubmitTexts,
@@ -59,6 +65,14 @@ const shouldBlockNavigation: BlockerFunction = ({ currentLocation, nextLocation 
 
   return hasUnsavedChanges();
 };
+
+/**
+ * 머물기로 했을 때 로그인 창을 닫아야 하는지. 로그인하면 가려던 화면으로 가는 이동을 이탈 확인창이 막은 경우다 - 로그인 창은
+ * 그 이동으로 닫히기로 하고 스스로 닫지 않아(useLoginDialog), 그대로 두면 로그인을 마쳤는데 창이 쓰던 글을 덮고 있다
+ */
+function claimCloseOfFinishedSignIn() {
+  return useAuthStore.getState().isAuthenticated && OverlayEntry.claimClose('loginDialogOpen');
+}
 
 function handleBeforeUnload(e: BeforeUnloadEvent) {
   if (!hasUnsavedChanges()) {
@@ -122,6 +136,7 @@ export function useUnsavedChangesGuard() {
   );
   const blocker = useBlocker(shouldBlockNavigation);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const blockerRef = useRef(blocker);
   // 가드가 띄운 이탈 확인창의 id. 답하면(나가기·취소) 비운다
@@ -173,8 +188,16 @@ export function useUnsavedChangesGuard() {
           blockerRef.current.proceed?.();
         },
         onCancel: () => {
+          // 문구의 전제가 사라져 저절로 닫힌 것(cancelOutdatedConfirm)은 머물기로 한 것이 아니다. 다른 회원으로 바뀌어 떠나는
+          // 중이면(useLeaveOnMemberChange) 여기서 보낸 뒤로가기가 늦게 도착해 이전 회원의 화면으로 되돌린다
+          const hasChosenToStay = isStillTrue();
+
           confirmIdRef.current = null;
           blockerRef.current.reset?.();
+
+          if (hasChosenToStay && claimCloseOfFinishedSignIn()) {
+            navigate(-1);
+          }
         },
       });
       // openConfirm은 id를 돌려주지 않는다 - 바로 위에서 열린 확인창이 없음을 확인했으니
@@ -182,7 +205,7 @@ export function useUnsavedChangesGuard() {
       confirmIdRef.current = getOpenAlertDialogId();
       isConfirmStillTrueRef.current = isStillTrue;
     },
-    [blocker.state, openConfirm, cancelAlertDialog, location]
+    [blocker.state, openConfirm, cancelAlertDialog, location, navigate]
   );
 
   useEffect(
