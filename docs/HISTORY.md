@@ -1,3 +1,6 @@
+### 2026-12-31 (FE)
+- 게시글 카드 UI/UX 개선 및 컴포넌트 동작 최적화 ([#920](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/920))
+
 ### 2026-12-31 (BE)
 - 서버 헬스 체크 엔드포인트에 대한 인증 예외 처리 적용 ([#376](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/376))
 
