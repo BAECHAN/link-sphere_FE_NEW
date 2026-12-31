@@ -3,7 +3,7 @@
 > 독립 기능 문서(서사형)입니다.
 > 대상 독자: 이 레포의 인증 코드를 처음 보거나, 인증 관련 화면/코드에서 이상한 동작을 발견해 원인을 추적해야 하는 개발자(AI 에이전트 포함).
 > 읽고 나면: 로그인부터 로그아웃까지 상태가 어디에 저장되고 언제 사라지는지, 만료된 토큰이 왜 서로 다른 두 곳에서 두 번 처리되는지, 그중 어느 쪽이 실제 보안 경계인지, 그리고 로그인한 사람도 글을 못 쓸 때가 있는 이유를 설명할 수 있게 됩니다. 비밀번호를 새로 만드는 폼이 입력 중에 언제 무엇을 보여주는지, 비밀번호 칸에 한글이 들어오거나 Caps Lock이 켜져 있으면 어떻게 되는지, 비밀번호 칸에서 붙여넣기를 막지 않는 이유(§8-G), 로그인이 만료되거나 다른 탭에서 로그아웃해도 쓰던 화면에 남는 방식(§8-I)도 여기서 다룹니다.
-> **마지막 검토**: 2026-12-31 (§8-F의 "가입할 때 운영 원칙에 동의"만). 그 전 2026-12-28 (라우트 그룹 목록의 `/guidelines`와 밀린 줄 번호만. 그 전 2026-12-23은 코드와 어긋난 서술·위치·라이브러리 버전만. 같은 날 앞서 라우트 그룹 구성과 비밀번호 재설정 뒤 갈 곳, §8-K의 잠금 문구 이유, 밀린 줄 번호만. 같은 날 앞서 §8-G의 Caps Lock 안내가 사라지는 때만. 같은 날 앞서 라우트 그룹 목록의 `/whats-new`만. 그 전 2026-12-21은 `useAccountQuery` 이름만. 같은 날 앞서 §8-D의 `useLoginDialog.ts` 줄 번호만. 같은 날 앞서 보호 경로 목록에 `/notifications`만. 같은 날 앞서 §8-G의 확인 칸 판정, 줄 번호, "한글과 Caps Lock"(실제 키보드 확인 결과 포함)만. 그 전 2026-12-20은 §8-F의 가입·메일 요청 횟수 한도 안내와 §8-K 표의 시도 제한 안내 문구만. 그 전 2026-12-17은 §8-G의 정책 문단과 줄 번호, §8-K "비밀번호를 여러 번 틀려 잠겼을 때", §8-L "쉬운 비밀번호 막기", §11 항목 7만 고치고 더함. 그 전 검토는 2026-11-24)
+> **마지막 검토**: 2026-12-31 (로그인 창을 여는 방법과 확인창이 떠 있을 때의 만료만. 같은 날 앞서 §8-F의 "가입할 때 운영 원칙에 동의"만). 그 전 2026-12-28 (라우트 그룹 목록의 `/guidelines`와 밀린 줄 번호만. 그 전 2026-12-23은 코드와 어긋난 서술·위치·라이브러리 버전만. 같은 날 앞서 라우트 그룹 구성과 비밀번호 재설정 뒤 갈 곳, §8-K의 잠금 문구 이유, 밀린 줄 번호만. 같은 날 앞서 §8-G의 Caps Lock 안내가 사라지는 때만. 같은 날 앞서 라우트 그룹 목록의 `/whats-new`만. 그 전 2026-12-21은 `useAccountQuery` 이름만. 같은 날 앞서 §8-D의 `useLoginDialog.ts` 줄 번호만. 같은 날 앞서 보호 경로 목록에 `/notifications`만. 같은 날 앞서 §8-G의 확인 칸 판정, 줄 번호, "한글과 Caps Lock"(실제 키보드 확인 결과 포함)만. 그 전 2026-12-20은 §8-F의 가입·메일 요청 횟수 한도 안내와 §8-K 표의 시도 제한 안내 문구만. 그 전 2026-12-17은 §8-G의 정책 문단과 줄 번호, §8-K "비밀번호를 여러 번 틀려 잠겼을 때", §8-L "쉬운 비밀번호 막기", §11 항목 7만 고치고 더함. 그 전 검토는 2026-11-24)
 
 ---
 
@@ -585,8 +585,8 @@ setAuthResolved(true); // :68 성공/실패/미시도 무관 항상
 
 [로그인]이 만료 문구 창(설명 "다시 로그인하면 하던 작업을 이어서 할 수 있어요.")이 아니라 기본 창을 여는 이유는, 막 연
 앱에는 이어서 할 작업이 없기 때문입니다. 위 표의 두 결정(공개 화면에서만, 기본 창)은 2026-10-29 사용자가 정했습니다.
-구현은 `AuthUtil.notifySessionExpiredOnStart`(`auth.util.ts:196-205`)이고, 토스트는 `applySessionExpired`와 같은
-`showSessionExpiredToast`(`:252-268`)로 띄웁니다. 로그인 창이 열린 동안에는 숨깁니다(§8-I "로그인 창이 열린 동안").
+구현은 `AuthUtil.notifySessionExpiredOnStart`(`auth.util.ts:196-209`)이고, 토스트는 `applySessionExpired`와 같은
+`showSessionExpiredToast`(`:256-272`)로 띄웁니다. 로그인 창이 열린 동안에는 숨깁니다(§8-I "로그인 창이 열린 동안").
 
 `useAuth.ts`의 `restoreAuthWithResult`는 refresh 성공 시 FCM 토큰도 함께 재등록합니다
 (`void reregisterFcmTokenIfGranted();`) — 이 기기의 로그인 세션이 부팅 시점에 복원되면, 새
@@ -605,7 +605,7 @@ setAuthResolved(true); // :68 성공/실패/미시도 무관 항상
 | `pendingAction` | navigate하지 **않는** 재개 액션                                   | `useAuthGuard` (opt-in일 때만)                  | 먼저 `close()`로 직접 닫고, 그 닫힘이 반영된 뒤에 실행                       |
 
 ```ts
-// useAuthGuard.ts:46-66 요지 (액션형: 좋아요·북마크·댓글·글/댓글 저장 등)
+// useAuthGuard.ts:46-72 요지 (액션형: 좋아요·북마크·댓글·글/댓글 저장 등)
 if (isAuthenticated) {
   action();
   return;
@@ -616,21 +616,27 @@ if (signedOutInPlaceReason) {
   setPendingAction(options?.resumeAfterLogin ? action : undefined);
   return;
 }
-setLoginOnSuccess(undefined); // navigate형 채널은 쓰지 않는다
-setPendingAction(options?.resumeAfterLogin ? action : undefined); // opt-in한 액션만 재개
-openLoginDialog();
+openLoginDialog({
+  // 열기가 받아들여졌을 때만 넣는다 — 쓰는 창이 열려 있어 무시되면 건드리지 않는다
+  onAccept: () => {
+    setLoginOnSuccess(undefined); // navigate형 채널은 쓰지 않는다
+    setPendingAction(options?.resumeAfterLogin ? action : undefined); // opt-in한 액션만 재개
+  },
+  // 창의 코드가 오기 전에 다른 화면으로 가 버려졌으면 비운다
+  onDrop: () => setPendingAction(undefined),
+});
 
 // useProtectedNavigate.ts 요지 (이동형: 링크 클릭)
 if (isAuthenticated) {
   navigate(to, options);
   return;
 }
-setLoginOnSuccess(() => navigate(to, { replace: true })); // replace — push하면 orphan 히스토리
-if (options?.replace) {
-  openLoginDialogReplacingCurrent(); // 모바일 메뉴에서 눌렀을 때 — 메뉴 엔트리를 로그인 창이 대체
-  return;
-}
-openLoginDialog();
+openLoginDialog({
+  // replace — push하면 orphan 히스토리
+  onAccept: () => setLoginOnSuccess(() => navigate(to, { replace: true })),
+  onDrop: () => setLoginOnSuccess(undefined),
+});
+// 모바일 메뉴에서 눌렀으면 메뉴 엔트리를 로그인 창이 저절로 대체한다(BACK-NAVIGATION.md 5장 "창이 겹칠 때")
 ```
 
 `replace`를 쓰는 이유는 로그인 모달이 열려 있던 히스토리 엔트리 위에 새 엔트리를 push하면, 그 엔트리가 orphan으로 남아 뒤로가기 시 모달이 재등장하기 때문입니다([`docs/DECISIONS.md`](DECISIONS.md) 2026-08-07 항목).
@@ -1307,7 +1313,8 @@ _"결제 과정이 같은 정보와 같은 단계로 복원된다"_ (번역, 생
   `location.pathname`과 비교합니다.
 
 **로그인 창은 history state로 엽니다**: React 트리 밖이라 `AuthUtil`의 `openSignInDialogInPlace`(`auth.util.ts`)가
-`NavigationService`로 같은 `pathname+search`를 push합니다(`preventScrollReset: true`, 이미 열려 있으면 replace). state는
+`OverlayEntry.openRequired`로 엽니다. 사용자가 누르지 않아도 떠야 하는 창이라 메모처럼 쓰는 창이 열려 있어도 바꿔 열고,
+확인창이 떠 있으면 취소로 닫고 엽니다([BACK-NAVIGATION.md](./BACK-NAVIGATION.md) 5장 "창이 겹칠 때"). state는
 `SIGNED_OUT_IN_PLACE_DIALOG_STATE[reason]`(`loginDialog.store.ts`)이고, 그 안의 `loginDialogReason`을
 `useLoginDialog`가 읽어 `LoginDialog`가 `TEXTS.auth.guard[reason]`의 제목·설명을 씁니다(닫히는 애니메이션 동안 문구가
 바뀌지 않게 열려 있던 때의 값을 붙잡습니다). `useLoginDialog`는 열림·이유·로그인/가입 화면 여부를 모두 라우터가 이미 가
@@ -1319,7 +1326,8 @@ _"결제 과정이 같은 정보와 같은 단계로 복원된다"_ (번역, 생
 띄웁니다(2026-11-17 사용자 결정). 창이 떠 있으면 토스트의 [로그인]은 같은 일을 하는 버튼이고, 창 안에서는 키보드로 토스트에
 갈 수 없습니다. 닫을 때 되살리는 것은 "닫을 때까지 남는다"를 지키기 위해서입니다. `AuthUtil`이 띄워 둔 안내를 모듈 변수
 (`sessionExpiredNotice`)로 기억하고 `RouterEvents.onNavigate`로 위치 state의 `loginDialogOpen`을 봅니다
-(`syncSessionExpiredToastWithSignInDialog`, `auth.util.ts:271-304`). 로그인 창이 열린 채 만료되면 바로 띄우지 않고 닫힐 때
+(`syncSessionExpiredToastWithSignInDialog`, `auth.util.ts:278-324`). [로그인]을 눌렀지만 창의 코드가 오기 전에
+다른 창·이동·확인창이 생겨 버려졌을 때도 다시 띄웁니다. 로그인 창이 열린 채 만료되면 바로 띄우지 않고 닫힐 때
 띄웁니다. 다시 로그인하거나 사용자가 X·밀기로 닫으면 기억을 비워 다시 띄우지 않습니다 — sonner는 `toast.dismiss`로 닫아도
 `onDismiss`를 부르므로(sonner 2.0.8 `dist/index.mjs:681-685`) 우리가 숨긴 것인지는 `isHidden`으로 가립니다. 토스트 일반이
 모달 위에서 눌리게 한 것은 [`FE-ARCHITECTURE.md`](FE-ARCHITECTURE.md) §14 "모달 위의 토스트"에 있습니다.
@@ -1940,10 +1948,10 @@ false` 케이스(요청 미전송, 안내 토스트)를 검증하지만, `useCre
       [`docs/DECISIONS.md`](DECISIONS.md) 2026-10-28).
     - **공용 PC**: 다른 탭에서 일부러 로그아웃해도, 쓰던 탭에는 로그인 창 뒤로 그 글이 보인 채 남습니다(쓰는 중일 때만).
       전에는 보호 화면이면 `/post`로 옮기며 사라졌습니다. 창을 닫아도 이탈 확인창을 거쳐야 화면을 떠납니다.
-    - **로그인이 풀린 순간 확인창이 열려 있으면 로그인 창이 열리지 않습니다.** `openSignInDialogInPlace`의 같은 주소
-      push를 이탈 확인 가드가 "열린 확인창 때문에 막힌 이동"으로 보고 그 확인창을 취소한 뒤 이동을 되돌립니다
-      (`useUnsavedChangesGuard.ts`의 `confirmBlockedNavigation`). 표시(`signedOutInPlace`)는 세워져 있어 화면은 남고,
-      다음에 저장·등록을 누르면 그 이유의 로그인 창이 뜹니다(`useAuthGuard`).
+    - **로그인이 풀린 순간 확인창이 열려 있으면 그 확인창은 취소됩니다.** 로그인 창이 대신 뜹니다(2026-12-31 사용자 결정). 전에는
+      확인창만 닫히고 로그인 창이 열리지 않았습니다. 새 창을 여는 이동을 이탈 확인 가드가 막았기 때문입니다.
+    - **메모·신고·"다시 봐 달라고 하기" 창에 쓰던 글은 아직 사라집니다.** 로그인 창이 그 창을 바꿔 엽니다. 다시 로그인하면
+      되살리는 일은 [계획](./plans/2026-12-31-overlay-stacking-policy.md)의 셋째 PR에서 합니다.
     - **로그인 창 엔트리 주소에는 해시가 빠집니다.** 같은 `pathname+search`를 push하므로 `#comment-<id>`로 들어온 화면이면
       창이 열린 엔트리에는 해시가 없습니다. 창을 닫으면 `navigate(-1)`로 해시가 있던 원래 엔트리로 돌아갑니다.
     - **다른 계정으로 로그인한 직후의 이동이 겹칩니다.** 로그인 창이 닫히며 부르는 `navigate(-1)`과

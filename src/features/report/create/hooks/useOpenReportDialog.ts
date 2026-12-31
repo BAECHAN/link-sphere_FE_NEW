@@ -26,8 +26,7 @@ export function useOpenReportDialog() {
         return;
       }
 
-      setTarget(target);
-      openOverlay();
+      openOverlay({ onAccept: () => setTarget(target) });
     });
   };
 }

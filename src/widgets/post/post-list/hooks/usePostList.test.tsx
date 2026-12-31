@@ -6,13 +6,12 @@ import { Suspense, type ReactNode } from 'react';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
-import { createTestQueryClient, userEvent } from '@/test/utils';
+import { connectRouter, createTestQueryClient, userEvent } from '@/test/utils';
 import { mockPostListResponse } from '@/mocks/fixtures/post.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 import { PostListFilter } from '@/widgets/post/post-list/ui/PostListFilter';
 import { usePostList } from '@/widgets/post/post-list/hooks/usePostList';
 import type { CardGridSpec } from '@/shared/hooks/useWindowGridVirtualizer';
-import { RouterEvents } from '@/shared/lib/router/router-events';
 import { useLoginDialog } from '@/widgets/layout/login-dialog/hooks/useLoginDialog';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { useLoginDialogStore } from '@/shared/store/loginDialog.store';
@@ -177,7 +176,7 @@ function renderPostListWithDataRouter(initialEntry: string, extra?: ReactNode) {
     { initialEntries: [initialEntry] }
   );
 
-  RouterEvents.setSource(router);
+  connectRouter(router);
 
   render(
     <QueryClientProvider client={queryClient}>

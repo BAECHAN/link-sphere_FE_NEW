@@ -5,7 +5,6 @@ import { act, renderWithDataRouter, screen, userEvent } from '@/test/utils';
 import {
   useBackClosableOverlay,
   useBackClosableOverlayOpen,
-  useBackClosableOverlayOpenReplacingCurrent,
 } from '@/shared/hooks/useBackClosableOverlay';
 
 const KEY = 'bookmarkFolderDialogOpen';
@@ -21,7 +20,7 @@ function Host() {
   return (
     <>
       <span data-testid="host">{isOpen ? 'open' : 'closed'}</span>
-      <button type="button" onClick={open}>
+      <button type="button" onClick={() => open()}>
         open
       </button>
       <button
@@ -58,7 +57,7 @@ function Opener({ onCommit }: { onCommit: () => void }) {
   });
 
   return (
-    <button type="button" onClick={open}>
+    <button type="button" onClick={() => open()}>
       open from card
     </button>
   );
@@ -211,8 +210,7 @@ describe('useBackClosableOverlayOpen', () => {
 
   it('열림을 구독하지 않아, 오버레이를 먼저 그리는 렌더에 끼지 않는다', async () => {
     // 피드 카드마다 이 훅을 쓴다 - 구독하면 시트를 여는 그 렌더에 모든 카드가 함께 그려진다. 페이지를 다시 그리는
-    // transition에는 들어가므로(useNavigate가 읽는 RouteContext가 위치마다 새 값이다), 그 transition이 끝나지
-    // 않는 화면에서 커밋 수를 센다
+    // transition의 커밋이 섞이지 않게, 그 transition이 끝나지 않는 화면에서 커밋 수를 센다
     const onOpenerCommit = vi.fn();
 
     renderWithDataRouter(<ScreenWithSuspendingPage onOpenerCommit={onOpenerCommit} />);
@@ -224,11 +222,11 @@ describe('useBackClosableOverlayOpen', () => {
   });
 });
 
-describe('useBackClosableOverlayOpenReplacingCurrent', () => {
+describe('다른 오버레이가 열린 채 열기', () => {
   function MenuWithSignInLink() {
     const { isOpen: isMenuOpen } = useBackClosableOverlay('sidebarOpen');
     const { isOpen: isSignInOpen } = useBackClosableOverlay('loginDialogOpen');
-    const openSignInReplacingMenu = useBackClosableOverlayOpenReplacingCurrent('loginDialogOpen');
+    const openSignIn = useBackClosableOverlayOpen('loginDialogOpen');
 
     return (
       <>
@@ -237,8 +235,8 @@ describe('useBackClosableOverlayOpenReplacingCurrent', () => {
         <button
           type="button"
           onClick={() => {
-            openSignInReplacingMenu();
-            openSignInReplacingMenu();
+            openSignIn();
+            openSignIn();
           }}
         >
           sign in from menu

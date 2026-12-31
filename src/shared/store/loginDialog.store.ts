@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { SignedOutInPlaceReason } from '@/shared/store/auth.store';
+// eslint-disable-next-line no-restricted-syntax -- state만 만들고 칸은 OverlayEntry.openRequired가 넣는다
 import { createBackClosableOverlayState } from '@/shared/config/back-closable-overlay';
 
 /**

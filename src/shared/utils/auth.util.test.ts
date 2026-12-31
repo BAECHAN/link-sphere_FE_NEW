@@ -5,9 +5,14 @@ import { QueryClientProvider, useQuery, useSuspenseQuery } from '@tanstack/react
 import { useAuthStore } from '@/shared/store/auth.store';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
+import {
+  getOpenAlertDialogId,
+  useAlertDialogStore,
+} from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { useLoginDialogStore } from '@/shared/store/loginDialog.store';
 import { clearUnsavedChanges, useUnsavedChangesStore } from '@/shared/store/unsavedChanges.store';
+import { mountOverlayWithoutRouter } from '@/test/overlays';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 import { NavigationType, type Location } from 'react-router-dom';
 
@@ -195,6 +200,8 @@ describe('AuthUtil.applySessionExpired — 로그인 만료를 그 자리에서 
   const dialogState = { loginDialogOpen: true, loginDialogReason: 'expired' };
   let toastInfo: MockInstance<typeof toast.info>;
 
+  beforeEach(() => mountOverlayWithoutRouter('loginDialogOpen'));
+
   beforeEach(() => {
     queryClient.clear();
     vi.clearAllMocks();
@@ -317,6 +324,8 @@ describe('AuthUtil.applySessionExpired — 로그인 만료를 그 자리에서 
 describe('AuthUtil.notifySessionExpiredOnStart — 앱을 열 때 지난 로그인이 끝나 있었다', () => {
   let toastInfo: MockInstance<typeof toast.info>;
 
+  beforeEach(() => mountOverlayWithoutRouter('loginDialogOpen'));
+
   beforeEach(() => {
     vi.clearAllMocks();
     toastInfo = vi.spyOn(toast, 'info');
@@ -347,6 +356,7 @@ describe('AuthUtil.notifySessionExpiredOnStart — 앱을 열 때 지난 로그�
     // 만료 문구 창(loginDialogReason)이 아니라 내비게이션 바 [로그인]과 같은 창이다
     expect(NavigationService.navigate).toHaveBeenCalledWith('/post?sort=latest', {
       state: { loginDialogOpen: true },
+      replace: false,
       preventScrollReset: true,
     });
   });
@@ -475,6 +485,31 @@ describe('만료 안내 — 로그인 창이 열린 동안 숨기고, 로그인 
     expect(toastInfo).toHaveBeenCalledTimes(1);
   });
 
+  it('[로그인]을 눌렀는데 창 코드가 오기 전에 다른 화면으로 가면, 창은 버려지고 안내를 다시 띄운다', () => {
+    AuthUtil.notifySessionExpiredOnStart();
+    const { action } = toastInfo.mock.calls[0]![1]!;
+
+    (action as unknown as { onClick: () => void }).onClick();
+    navigateTo(null);
+
+    expect(toastInfo).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['앱을 연 직후의 안내', () => AuthUtil.notifySessionExpiredOnStart()],
+    ['쓰던 중 만료된 안내', () => AuthUtil.applySessionExpired()],
+  ])('[로그인]을 눌렀는데 창 코드가 오기 전에 확인창이 뜨면 바로 다시 띄운다 - %s', (_, notify) => {
+    notify();
+    const { action } = toastInfo.mock.calls[0]![1]!;
+
+    (action as unknown as { onClick: () => void }).onClick();
+    useAlertDialogStore.getState().openConfirm({ message: '정말 삭제할까요?' });
+
+    expect(toastInfo).toHaveBeenCalledTimes(2);
+
+    useAlertDialogStore.getState().cancelAlertDialog(getOpenAlertDialogId()!);
+  });
+
   it('로그인 창이 열린 채 만료되면 바로 띄우지 않고, 로그인하지 않고 닫을 때 띄운다', () => {
     navigateTo(SIGN_IN_DIALOG_OPEN);
 
@@ -501,6 +536,8 @@ describe('만료 안내 — 로그인 창이 열린 동안 숨기고, 로그인 
 
 describe('AuthUtil.reflectSignOutFromElsewhere — 다른 탭의 로그아웃을 이 탭에 반영', () => {
   const DIRTY_KEY = 'post-create';
+
+  beforeEach(() => mountOverlayWithoutRouter('loginDialogOpen'));
 
   beforeEach(() => {
     queryClient.clear();

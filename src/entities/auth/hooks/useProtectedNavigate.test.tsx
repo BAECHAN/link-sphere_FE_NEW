@@ -16,7 +16,7 @@ function renderProtectedNavigate(initialEntries: MemoryRouterProps['initialEntri
       location: useLocation(),
       navigate: useNavigate(),
     }),
-    { wrapperOptions: { initialEntries } }
+    { wrapperOptions: { initialEntries, mountedOverlays: ['loginDialogOpen'] } }
   );
 }
 
@@ -82,6 +82,17 @@ describe('useProtectedNavigate', () => {
     goBack(result);
     expect(result.current.location.pathname).toBe('/from');
     expect(getOverlayState(result).isLoginDialogOpen).toBe(false);
+  });
+
+  it('로그인 창의 코드가 오기 전에 다른 화면으로 가면, 로그인 뒤 갈 곳도 비운다', async () => {
+    const { result, router } = renderHookWithDataRouter(() => useProtectedNavigate());
+
+    act(() => result.current('/to'));
+    expect(useLoginDialogStore.getState().onSuccess).toBeDefined();
+
+    await act(() => router.navigate('/elsewhere'));
+
+    expect(useLoginDialogStore.getState().onSuccess).toBeUndefined();
   });
 
   describe('replace 옵션 (모바일 메뉴 엔트리에서 떠날 때)', () => {

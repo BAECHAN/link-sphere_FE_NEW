@@ -292,6 +292,14 @@
 
 ### Fixed
 
+- `shared` 창 두 개가 겹치거나 닫은 창이 다시 나오던 문제
+  <details><summary>배경·구현</summary>
+
+  창을 여는 코드가 "같은 창이 이미 열렸는가"만 봐서, 다른 창이 열려 있으면 하나를 더 쌓았다. 폰 검색창을 연 채 하단 탭으로 로그인 창을 열었다 닫으면 검색창이 다시 나왔고, 창의 코드가 늦게 오면 먼저 누른 창이 뒤늦게 떴다. 늦게 온 메모 창이 삭제 확인창을 덮으면 닫히지도 않았다. 이제 창은 한 번에 하나만 열린다. 새 창을 열면 앞 창이 닫히며 바뀌고, 글을 쓰는 창(메모, 신고, "다시 봐 달라고 하기", 폰의 폴더 이름, 로그인) 위에서는 다른 창을 눌러도 쓰던 창이 그대로 있다. 확인창만 창 위에 뜬다. 늦게 온 창은 그 사이 다른 것을 눌렀으면 뜨지 않는다. 확인창이 떠 있을 때 로그인이 만료되면 확인창이 취소되고 로그인 창이 뜬다(전에는 확인창만 닫혔다). 바꿔 연 창을 닫으면 초점이 처음 누른 버튼(메모 창은 그 글의 메뉴 버튼)으로 간다. 창마다의 정책은 한 파일에 적고, 빠뜨리면 타입 검사가, 규칙을 건너뛰면 린트가 막는다. 떠날 때와 닫을 때 쓰던 글을 묻는 것과 로그인 뒤 되살리는 것은 이어지는 PR에서 한다. 정한 이유는 `docs/DECISIONS.md` 2026-12-31 항목에 있다.
+  (`shared/lib/router/overlay-entry.ts`(신규), `shared/config/back-closable-overlay.ts`, `shared/hooks/useBackClosableOverlay.ts`, `shared/hooks/useUnsavedChangesGuard.ts`, `shared/utils/auth.util.ts`, `packages/ui/src/lib/hooks/useReturnFocus.ts`, `eslint.config.js`, `docs/BACK-NAVIGATION.md`, [PR #918](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/918))
+
+  </details>
+
 - `post` 링크 등록·수정이 실패해도 이유가 화면에 안 보이거나 틀리게 나오던 문제
   <details><summary>배경·구현</summary>
 

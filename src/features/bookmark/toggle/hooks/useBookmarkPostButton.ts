@@ -57,9 +57,12 @@ export function useBookmarkPostButton({
     e.stopPropagation();
     guard(
       () => {
-        setTarget({ postId, isBookmarked, bookmarkFolderIds, hasMemo });
-        setOrigin(BookmarkReturnFocusUtil.captureOrigin());
-        openOverlay();
+        openOverlay({
+          onAccept: () => {
+            setTarget({ postId, isBookmarked, bookmarkFolderIds, hasMemo });
+            setOrigin(BookmarkReturnFocusUtil.captureOrigin());
+          },
+        });
       },
       { resumeAfterLogin: true }
     );

@@ -12,7 +12,9 @@ import { NavigationService } from '@/shared/lib/router/navigation';
 // 로그인 창을 여는 쪽이 라우터가 가 있는 위치를 읽으므로(useBackClosableOverlay) 앱과 같은 데이터 라우터로 그린다.
 // 화면에 반영된 위치(useLocation)를 함께 돌려받아 location.state.loginDialogOpen으로 창이 열렸는지 본다.
 function renderAuthGuard() {
-  return renderHookWithDataRouter(() => ({ guard: useAuthGuard(), location: useLocation() }));
+  return renderHookWithDataRouter(() => ({ guard: useAuthGuard(), location: useLocation() }), {
+    wrapperOptions: { mountedOverlays: ['loginDialogOpen'] },
+  });
 }
 
 function isLoginDialogOpen(location: ReturnType<typeof useLocation>) {
@@ -66,6 +68,18 @@ describe('useAuthGuard', () => {
     act(() => result.current.guard(action, { resumeAfterLogin: true }));
 
     expect(useLoginDialogStore.getState().pendingAction).toBe(action);
+  });
+
+  it('로그인 창의 코드가 오기 전에 다른 화면으로 가면, 버려진 창의 pendingAction도 비운다', async () => {
+    // 남겨 두면 나중에 다른 이유로 로그인했을 때 지난 화면의 동작이 실행된다
+    const { result, router } = renderHookWithDataRouter(() => useAuthGuard());
+
+    act(() => result.current(vi.fn(), { resumeAfterLogin: true }));
+    expect(useLoginDialogStore.getState().pendingAction).toBeDefined();
+
+    await act(() => router.navigate('/post/1'));
+
+    expect(useLoginDialogStore.getState().pendingAction).toBeUndefined();
   });
 
   it('resumeAfterLogin이 아니면 pendingAction을 싣지 않고, 남아있던 것도 비운다', () => {
