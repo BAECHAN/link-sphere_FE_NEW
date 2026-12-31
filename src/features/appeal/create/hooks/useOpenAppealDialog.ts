@@ -14,8 +14,7 @@ export function useOpenAppealDialog() {
 
   return (target: AppealTarget) => {
     guard(() => {
-      setTarget(target);
-      openOverlay();
+      openOverlay({ onAccept: () => setTarget(target) });
     });
   };
 }

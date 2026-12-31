@@ -8,13 +8,13 @@
 > **읽고 나면**: 화면 요소마다 뒤로가기에 무엇이 일어나야 하는지 표에서 찾고, 새 오버레이를 같은 방식으로
 > 더하고, 어긋났을 때 어느 검사가 잡는지 알 수 있다.
 >
-> **마지막 검토**: 2026-12-31 (이미지 확대 창을 늦게 받게 되면서 5장·10장과 밀린 줄 번호만. 같은 날 앞서 5장 표의 신고 창 행과 밀린 줄 번호만). 그 전 2026-12-29 (5장 표의 "다시 봐 달라고 하기" 창 행과 밀린 줄 번호만. 그 전 2026-12-28은 `AppRoutes.tsx` 줄 번호만. 그 전 2026-12-23은 문서 전체를 코드와 대조. 같은 날 앞서 5장 표의 메모 창 행과 밀린 줄 번호, `Navbar.tsx`·`AppRoutes.tsx` 줄 번호만. 그 전 2026-12-21은 5장 표의 폰 폴더 이름 창·이름 입력 행. 같은 날 앞서 5장 표의 알림 펼침 창 행과 용어 사전의 호스트 이름만. 그 전 2026-11-10)
+> **마지막 검토**: 2026-12-31 (창이 겹칠 때의 정책을 5·6·8·9·10·11·12장에 더하고 그와 닿는 줄 번호. 같은 날 앞서 이미지 확대 창을 늦게 받게 되면서 5장·10장과 밀린 줄 번호만. 같은 날 앞서 5장 표의 신고 창 행과 밀린 줄 번호만). 그 전 2026-12-29 (5장 표의 "다시 봐 달라고 하기" 창 행과 밀린 줄 번호만. 그 전 2026-12-28은 `AppRoutes.tsx` 줄 번호만. 그 전 2026-12-23은 문서 전체를 코드와 대조. 같은 날 앞서 5장 표의 메모 창 행과 밀린 줄 번호, `Navbar.tsx`·`AppRoutes.tsx` 줄 번호만. 그 전 2026-12-21은 5장 표의 폰 폴더 이름 창·이름 입력 행. 같은 날 앞서 5장 표의 알림 펼침 창 행과 용어 사전의 호스트 이름만. 그 전 2026-11-10)
 
 뒤로가기(브라우저 뒤로 버튼, Android 뒤로 버튼·제스처, iOS 가장자리 스와이프)를 눌렀을 때 화면 요소마다
 무엇이 일어나야 하는지의 정본입니다. 요소별 표는 [5장](#화면-요소별-정본-표)에 있고, 다른 문서는 이 표를
 가리킵니다.
 
-비교한 안과 고른 이유는 [DECISIONS.md](./DECISIONS.md)의 2026-08-07(계층 구분)·2026-11-03·2026-11-10 항목에
+비교한 안과 고른 이유는 [DECISIONS.md](./DECISIONS.md)의 2026-08-07(계층 구분)·2026-11-03·2026-11-10·2026-12-31(겹칠 때) 항목에
 있습니다. 이 문서는 "지금 어떻게 동작하는가"를 다룹니다.
 
 ## 1. 쉬운 설명
@@ -29,9 +29,9 @@
 
 ```mermaid
 flowchart TD
-  A["버튼 탭"] --> B{"라우터가 가 있는 위치에<br/>이 오버레이 키가 이미 있나"}
+  A["버튼 탭"] --> B{"이 오버레이나 쓰던 창이<br/>이미 열려 있나"}
   B -- "있다" --> B1["아무것도 하지 않는다<br/>칸을 더 쌓지 않음"]
-  B -- "없다" --> C["같은 주소로 칸을 push<br/>state에 키를 싣는다"]
+  B -- "없다" --> C["같은 주소로 칸을 넣고 state에 키를 싣는다<br/>다른 창의 칸이 있으면 그 칸을 바꾼다"]
   C --> D["라우터가 위치를 바꾼다 - 동기"]
   D --> E["RouterEvents 구독<br/>오버레이를 그리는 쪽만 먼저 다시 그림 - 동기 우선순위"]
   D --> F["React Router 구독<br/>페이지 전체 다시 그림 - transition, 뒤에서"]
@@ -73,7 +73,7 @@ transition이 무엇인지는 안다고 가정한다.
 
 구현·검증 과정에서 쓴 도구:
 
-- Vitest + `renderWithDataRouter`·`renderHookWithDataRouter`(`src/test/utils.tsx:153`, `:169`) — 실제
+- Vitest + `renderWithDataRouter`·`renderHookWithDataRouter`(`src/test/utils.tsx:161`, `:177`) — 실제
   `createMemoryRouter`로 도는 단위 테스트
 - Playwright `page.goBack()`·`page.goForward()` — 실제 히스토리 이동으로 보는 e2e
 - ESLint `no-restricted-syntax` — 표준을 우회하는 코드를 막는다
@@ -101,14 +101,14 @@ transition이 무엇인지는 안다고 가정한다.
 
 ### 화면 요소를 나누는 기준
 
-| 상황                                                | 뒤로가기에 일어나야 하는 일          | 이 레포의 수단                 |
-| --------------------------------------------------- | ------------------------------------ | ------------------------------ |
-| 주소를 공유할 내용(상세 화면, 폴더 화면, 검색 결과) | 이전 화면으로 간다                   | 실제 URL                       |
-| 화면을 덮는 UI 상태(시트·창·메뉴)                   | 그 요소만 닫히고 페이지는 그대로다   | ① 히스토리 칸                  |
-| 답을 받고 사라지는 확인창                           | 확인창만 취소되고 페이지는 그대로다  | ② 이동 차단                    |
-| 닫으면 쓰던 입력이 사라지는 화면                    | 떠나기 전에 한 번 묻는다             | ② 이동 차단                    |
-| 순간적인 것(드롭다운·팝오버·툴팁·토스트)            | 따로 받지 않는다(페이지가 뒤로 간다) | 히스토리에 넣지 않는다         |
-| 오버레이 위의 오버레이                              | 만들지 않는다                        | 겹쳐 쌓지 않는 것이 ①의 전제다 |
+| 상황                                                | 뒤로가기에 일어나야 하는 일          | 이 레포의 수단         |
+| --------------------------------------------------- | ------------------------------------ | ---------------------- |
+| 주소를 공유할 내용(상세 화면, 폴더 화면, 검색 결과) | 이전 화면으로 간다                   | 실제 URL               |
+| 화면을 덮는 UI 상태(시트·창·메뉴)                   | 그 요소만 닫히고 페이지는 그대로다   | ① 히스토리 칸          |
+| 답을 받고 사라지는 확인창                           | 확인창만 취소되고 페이지는 그대로다  | ② 이동 차단            |
+| 닫으면 쓰던 입력이 사라지는 화면                    | 떠나기 전에 한 번 묻는다             | ② 이동 차단            |
+| 순간적인 것(드롭다운·팝오버·툴팁·토스트)            | 따로 받지 않는다(페이지가 뒤로 간다) | 히스토리에 넣지 않는다 |
+| 오버레이 위의 오버레이                              | 생기지 않는다. 확인창만 위에 뜬다    | 아래 "창이 겹칠 때"    |
 
 근거(NN/g·Baymard·WHATWG·WICG 인용과 제품 사례)는 [DECISIONS.md](./DECISIONS.md) 2026-08-07·2026-11-03 항목에
 있다. 여기 다시 옮기지 않는다.
@@ -119,25 +119,59 @@ transition이 무엇인지는 안다고 가정한다.
 "검사" 열은 **실제 뒤로가기**(`page.goBack()`)로 보는 e2e만 적었다. 없으면 없다고 적고, 그 행의 동작을 무엇으로
 확인했는지(코드를 읽음, 사용자가 기기에서 확인)를 함께 적었다.
 
-| 화면 요소                                                             | 계층                | 뒤로가기를 누르면                                                                                                                 | 수단                                                                                                                                                                                                                                    | 검사                                                                                                                             |
-| --------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| 주소가 있는 화면(상세·폴더·검색 결과 등)                              | T2                  | 이전 화면으로 간다                                                                                                                | 실제 URL                                                                                                                                                                                                                                | `e2e/post-list-scroll-restore.spec.ts`, `e2e/bookmark.mobile.spec.ts` 등                                                         |
-| 카드의 북마크 폴더 창                                                 | T1                  | 창만 닫힌다                                                                                                                       | ① `useBackClosableOverlay('bookmarkFolderDialogOpen')`                                                                                                                                                                                  | 행렬(`e2e/back-closable-overlay.cases.ts`), `e2e/bookmark-folder-dialog.spec.ts`·`.mobile.spec.ts`                               |
-| 글 등록 폼의 폴더 선택 창                                             | T1                  | 창만 닫히고 폼 입력·선택은 그대로다                                                                                               | ① `useBackClosableOverlay('postCreateBookmarkFolderOpen')`                                                                                                                                                                              | 행렬, `e2e/post-create-folder-picker.spec.ts`                                                                                    |
-| 폰 폴더 이름 창(새 폴더·이름 바꾸기)                                  | T1                  | 창만 닫힌다. 쓰던 이름은 저장하지 않는다                                                                                          | ① `useBackClosableOverlay('bookmarkFolderNameSheetOpen')`. 창을 연 채 새로고침하면 대상이 없어 칸을 닫는다(`useBookmarkFolderNameSheet.ts`)                                                                                             | 행렬. 새로고침은 `e2e/bookmark-folder-name-sheet.mobile.spec.ts`                                                                 |
-| 나만 보는 메모 창                                                     | T1                  | 창만 닫힌다. 쓰던 메모는 저장하지 않는다                                                                                          | ① `useBackClosableOverlay('postMemoDialogOpen')`. 창을 연 채 새로고침하거나 로그아웃하면 대상이 없어 칸을 닫는다(`useGlobalPostMemoDialog.ts`). 저장 안내에서 열 때 폴더 창 칸이 남아 있으면 그 칸을 바꾼다(`useOpenPostMemoDialog.ts`) | 행렬, 새로고침·로그아웃은 `GlobalPostMemoDialog.test.tsx`                                                                        |
-| "다시 봐 달라고 하기" 창                                              | T1                  | 창만 닫힌다. 적던 이유는 보내지 않는다                                                                                            | ① `useBackClosableOverlay('appealDialogOpen')`. 창을 연 채 새로고침하거나 로그아웃하면 대상이 없어 칸을 닫는다(`useGlobalAppealDialog.ts`)                                                                                              | 행렬, 새로고침·로그아웃은 `HiddenNotice.test.tsx`                                                                                |
-| 남의 글·댓글의 신고 창                                                | T1                  | 창만 닫힌다. 고른 이유와 적던 설명은 보내지 않는다                                                                                | ① `useBackClosableOverlay('reportDialogOpen')`. 창을 연 채 새로고침하거나 로그아웃하면 대상이 없어 칸을 닫는다(`useGlobalReportDialog.ts`)                                                                                              | 행렬, 새로고침·로그아웃은 `GlobalReportDialog.test.tsx`                                                                          |
-| 폰의 왼쪽 메뉴                                                        | T1                  | 메뉴만 닫힌다. 메뉴의 링크로 떠난 뒤 뒤로 오면 메뉴는 열리지 않는다                                                               | ① `useBackClosableOverlay('sidebarOpen')`. 링크는 메뉴 칸을 `replace`로 바꾼다(`Sidebar.tsx:21`)                                                                                                                                        | 행렬, `e2e/sidebar-drawer-back.mobile.spec.ts`. 사용자가 Android 폰에서 확인(2026-11-10, 훅을 옮기기 전 — 칸을 넣는 방식은 같다) |
-| 로그인 창                                                             | T1                  | 창만 닫힌다                                                                                                                       | ① `useBackClosableOverlay('loginDialogOpen')`. 훅을 쓸 수 없는 자리(`src/shared/utils/auth.util.ts`의 `openSignInDialog`·`openSignInDialogInPlace`, `ProtectedRoute.tsx:161`)는 `createBackClosableOverlayState`로 만든 칸을 넣는다     | 행렬(내비게이션 바 [로그인]으로 연 창). 로그인 뒤의 뒤로가기는 `e2e/protected-nav.spec.ts`                                       |
-| 이미지 확대 창                                                        | T1                  | 창만 닫힌다                                                                                                                       | ① `useBackClosableOverlay('imageViewerOpen')`. 본문·댓글 이미지 클릭은 `src/shared/ui/elements/MarkdownContent.tsx`의 `openImageViewerFor`가 같은 칸을 넣고, 이미 열려 있으면 더 넣지 않는다                                            | 행렬(댓글에 붙은 이미지), 창 코드가 오기 전의 두 번 클릭은 `e2e/image-viewer-zoom.spec.ts`                                       |
-| 폰의 검색창                                                           | T1                  | 검색창만 닫힌다. 검색을 제출한 뒤 뒤로 오면 검색창은 열리지 않는다                                                                | ① `useBackClosableOverlay('mobileSearchOpen')`. 제출은 검색창 칸을 `replace`로 바꾼다(`useMobileSearchPanel.ts:32`)                                                                                                                     | 행렬. 제출 뒤의 뒤로가기는 e2e가 없다 — 코드와 녹화로 확인(9장)                                                                  |
-| 확인창(`openConfirm`·`openAlert`)                                     | T0                  | 확인창만 취소되고 페이지는 그대로다                                                                                               | ② `useUnsavedChangesGuard.ts:35`이 이동을 막고 `:95-104`이 확인창을 취소한다                                                                                                                                                            | 없음 — 코드로 확인. 사용자가 본 동작과 같다(2026-11-10)                                                                          |
-| 쓰던 글이 있는 폼(글·댓글·회원가입)                                   | T2 화면의 이탈 확인 | "작성 중인 내용이 있어요" 확인창이 뜬다                                                                                           | ② [UNSAVED-CHANGES-GUARD.md](./UNSAVED-CHANGES-GUARD.md)                                                                                                                                                                                | `e2e/unsaved-changes.spec.ts`, `e2e/signup-unsaved-changes.spec.ts`                                                              |
-| 드롭다운·팝오버·툴팁·토스트                                           | T0                  | 따로 받지 않는다. 페이지가 뒤로 간다                                                                                              | 히스토리에 넣지 않는다                                                                                                                                                                                                                  | 해당 없음                                                                                                                        |
-| 넓은 화면의 종 아래 알림 펼침 창                                      | T0                  | 따로 받지 않는다. 페이지가 뒤로 가고 창은 열린 채 남는다. 북마크처럼 로그인해야 보는 화면에서 피드로 가면 틀이 새로 그려져 닫힌다 | 히스토리에 넣지 않는다. Esc·바깥 누르기로 닫는다                                                                                                                                                                                        | 없음 — 2026-12-21 브라우저에서 확인                                                                                              |
-| 화면 안의 새 폴더·이름 바꾸기 입력(폴더 선택 창, 사이드바, 폴더 제목) | T0                  | 따로 받지 않는다. 창 안이면 창이 닫히고, 북마크 페이지면 페이지가 뒤로 간다. 쓰던 이름은 사라진다                                 | 히스토리에 넣지 않는다. Esc·취소 버튼으로 접는다                                                                                                                                                                                        | `e2e/bookmark-folder-dialog.mobile.spec.ts`                                                                                      |
-| 폰의 댓글 입력 시트 — **기준과 다름**                                 | T1이어야 한다       | 시트가 접히지 않고 페이지가 뒤로 간다. 쓰던 글이 있으면 이탈 확인이 먼저 묻는다                                                   | 펼침이 훅의 `useState`다(`useCommentComposer.ts:20`)                                                                                                                                                                                    | 없음 — 코드로 확인. 이슈 #590(11장)                                                                                              |
+| 화면 요소                                                             | 계층                | 뒤로가기를 누르면                                                                                                                 | 수단                                                                                                                                                                                                          | 검사                                                                                                                             |
+| --------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 주소가 있는 화면(상세·폴더·검색 결과 등)                              | T2                  | 이전 화면으로 간다                                                                                                                | 실제 URL                                                                                                                                                                                                      | `e2e/post-list-scroll-restore.spec.ts`, `e2e/bookmark.mobile.spec.ts` 등                                                         |
+| 카드의 북마크 폴더 창                                                 | T1                  | 창만 닫힌다                                                                                                                       | ① `useBackClosableOverlay('bookmarkFolderDialogOpen')`                                                                                                                                                        | 행렬(`e2e/back-closable-overlay.cases.ts`), `e2e/bookmark-folder-dialog.spec.ts`·`.mobile.spec.ts`                               |
+| 글 등록 폼의 폴더 선택 창                                             | T1                  | 창만 닫히고 폼 입력·선택은 그대로다                                                                                               | ① `useBackClosableOverlay('postCreateBookmarkFolderOpen')`                                                                                                                                                    | 행렬, `e2e/post-create-folder-picker.spec.ts`                                                                                    |
+| 폰 폴더 이름 창(새 폴더·이름 바꾸기)                                  | T1                  | 창만 닫힌다. 쓰던 이름은 저장하지 않는다                                                                                          | ① `useBackClosableOverlay('bookmarkFolderNameSheetOpen')`. 창을 연 채 새로고침하면 대상이 없어 칸을 닫는다(`useBookmarkFolderNameSheet.ts`)                                                                   | 행렬. 새로고침은 `e2e/bookmark-folder-name-sheet.mobile.spec.ts`                                                                 |
+| 나만 보는 메모 창                                                     | T1                  | 창만 닫힌다. 쓰던 메모는 저장하지 않는다                                                                                          | ① `useBackClosableOverlay('postMemoDialogOpen')`. 창을 연 채 새로고침하거나 로그아웃하면 대상이 없어 칸을 닫는다(`useGlobalPostMemoDialog.ts`).                                                               | 행렬, 새로고침·로그아웃은 `GlobalPostMemoDialog.test.tsx`                                                                        |
+| "다시 봐 달라고 하기" 창                                              | T1                  | 창만 닫힌다. 적던 이유는 보내지 않는다                                                                                            | ① `useBackClosableOverlay('appealDialogOpen')`. 창을 연 채 새로고침하거나 로그아웃하면 대상이 없어 칸을 닫는다(`useGlobalAppealDialog.ts`)                                                                    | 행렬, 새로고침·로그아웃은 `HiddenNotice.test.tsx`                                                                                |
+| 남의 글·댓글의 신고 창                                                | T1                  | 창만 닫힌다. 고른 이유와 적던 설명은 보내지 않는다                                                                                | ① `useBackClosableOverlay('reportDialogOpen')`. 창을 연 채 새로고침하거나 로그아웃하면 대상이 없어 칸을 닫는다(`useGlobalReportDialog.ts`)                                                                    | 행렬, 새로고침·로그아웃은 `GlobalReportDialog.test.tsx`                                                                          |
+| 폰의 왼쪽 메뉴                                                        | T1                  | 메뉴만 닫힌다. 메뉴의 링크로 떠난 뒤 뒤로 오면 메뉴는 열리지 않는다                                                               | ① `useBackClosableOverlay('sidebarOpen')`. 링크는 메뉴 칸을 `replace`로 바꾼다(`Sidebar.tsx:21`)                                                                                                              | 행렬, `e2e/sidebar-drawer-back.mobile.spec.ts`. 사용자가 Android 폰에서 확인(2026-11-10, 훅을 옮기기 전 — 칸을 넣는 방식은 같다) |
+| 로그인 창                                                             | T1                  | 창만 닫힌다                                                                                                                       | ① `useBackClosableOverlay('loginDialogOpen')`. 훅을 쓸 수 없는 `src/shared/utils/auth.util.ts`는 `OverlayEntry`를 직접 부르고, `ProtectedRoute.tsx:162`는 `createBackClosableOverlayState`로 만든 칸을 넣는다 | 행렬(내비게이션 바 [로그인]으로 연 창). 로그인 뒤의 뒤로가기는 `e2e/protected-nav.spec.ts`                                       |
+| 이미지 확대 창                                                        | T1                  | 창만 닫힌다                                                                                                                       | ① `useBackClosableOverlay('imageViewerOpen')`. 본문·댓글 이미지 클릭은 `src/shared/ui/elements/MarkdownContent.tsx`의 `openImageViewerFor`가 `OverlayEntry`를 직접 부른다                                     | 행렬(댓글에 붙은 이미지), 창 코드가 오기 전의 두 번 클릭은 `e2e/image-viewer-zoom.spec.ts`                                       |
+| 폰의 검색창                                                           | T1                  | 검색창만 닫힌다. 검색을 제출한 뒤 뒤로 오면 검색창은 열리지 않는다                                                                | ① `useBackClosableOverlay('mobileSearchOpen')`. 제출은 검색창 칸을 `replace`로 바꾼다(`useMobileSearchPanel.ts:32`)                                                                                           | 행렬. 제출 뒤의 뒤로가기는 e2e가 없다 — 코드와 녹화로 확인(9장)                                                                  |
+| 확인창(`openConfirm`·`openAlert`)                                     | T0                  | 확인창만 취소되고 페이지는 그대로다                                                                                               | ② `useUnsavedChangesGuard.ts:36`이 이동을 막고 `:99-108`이 확인창을 취소한다                                                                                                                                  | `e2e/overlay-stacking.spec.ts`(삭제 확인창)                                                                                      |
+| 쓰던 글이 있는 폼(글·댓글·회원가입)                                   | T2 화면의 이탈 확인 | "작성 중인 내용이 있어요" 확인창이 뜬다                                                                                           | ② [UNSAVED-CHANGES-GUARD.md](./UNSAVED-CHANGES-GUARD.md)                                                                                                                                                      | `e2e/unsaved-changes.spec.ts`, `e2e/signup-unsaved-changes.spec.ts`                                                              |
+| 드롭다운·팝오버·툴팁·토스트                                           | T0                  | 따로 받지 않는다. 페이지가 뒤로 간다                                                                                              | 히스토리에 넣지 않는다                                                                                                                                                                                        | 해당 없음                                                                                                                        |
+| 넓은 화면의 종 아래 알림 펼침 창                                      | T0                  | 따로 받지 않는다. 페이지가 뒤로 가고 창은 열린 채 남는다. 북마크처럼 로그인해야 보는 화면에서 피드로 가면 틀이 새로 그려져 닫힌다 | 히스토리에 넣지 않는다. Esc·바깥 누르기로 닫는다                                                                                                                                                              | 없음 — 2026-12-21 브라우저에서 확인                                                                                              |
+| 화면 안의 새 폴더·이름 바꾸기 입력(폴더 선택 창, 사이드바, 폴더 제목) | T0                  | 따로 받지 않는다. 창 안이면 창이 닫히고, 북마크 페이지면 페이지가 뒤로 간다. 쓰던 이름은 사라진다                                 | 히스토리에 넣지 않는다. Esc·취소 버튼으로 접는다                                                                                                                                                              | `e2e/bookmark-folder-dialog.mobile.spec.ts`                                                                                      |
+| 폰의 댓글 입력 시트 — **기준과 다름**                                 | T1이어야 한다       | 시트가 접히지 않고 페이지가 뒤로 간다. 쓰던 글이 있으면 이탈 확인이 먼저 묻는다                                                   | 펼침이 훅의 `useState`다(`useCommentComposer.ts:20`)                                                                                                                                                          | 없음 — 코드로 확인. 이슈 #590(11장)                                                                                              |
+
+### 창이 겹칠 때
+
+창은 한 번에 하나만 열린다. 확인창만 창 위에 뜬다. 정한 이유와 버린 대안은 [DECISIONS.md](./DECISIONS.md) 2026-12-31 항목에 있다.
+아래 그림은 창을 열라는 요청 하나가 거치는 판단이다. 1장의 순서도에서 "이미 열려 있나"와 "칸을 넣는다" 사이를 펼친 것이다.
+
+```mermaid
+flowchart TD
+  A["창 열기 요청"] --> B{"같은 창이<br/>이미 열렸나"}
+  B -- "예" --> X["무시한다<br/>보여 줄 대상도 바꾸지 않는다"]
+  B -- "아니요" --> C{"쓰는 창이<br/>열려 있나"}
+  C -- "예 (로그인 만료 창은 예외)" --> X
+  C -- "아니요" --> D["떠 있는 확인창을 취소로 닫는다"]
+  D --> E{"창을 그릴<br/>코드가 왔나"}
+  E -- "아니요" --> F["칸을 넣지 않고 기억만 한다"]
+  F --> G{"그 사이 다른 창·이동·<br/>확인창이 생겼나"}
+  G -- "예" --> Y["버린다"]
+  G -- "아니요, 코드가 옴" --> H{"다른 창의 칸이<br/>있나"}
+  E -- "예" --> H
+  H -- "예" --> R["그 칸을 바꾼다 - replace"]
+  H -- "아니요" --> P["칸을 하나 넣는다 - push"]
+```
+
+| 열려 있는 창                                               | 다른 창을 열면                                                          | 등록부의 값 |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------- | ----------- |
+| 북마크 폴더 창 두 곳, 폰 메뉴, 이미지 확대 창, 폰 검색창   | 닫히고 새 창으로 바뀐다                                                 | `replace`   |
+| 메모, 신고, "다시 봐 달라고 하기", 폰 폴더 이름, 로그인 창 | 새 창을 무시하고 이 창을 그대로 둔다. 로그인 만료 창만 예외로 바꿔 연다 | `keep`      |
+
+- **판단하는 곳은 하나다** — `src/shared/lib/router/overlay-entry.ts`의 `OverlayEntry`. 여는 버튼은 정책을 모른다.
+- **보여 줄 대상은 받아들여진 뒤에 넣는다** — 여는 함수에 `onAccept`로 넘긴다. 먼저 넣으면 무시된 열기가 이미 열린 창의 글을 바꾼다.
+- **그릴 준비가 됐는지는 그리는 쪽이 알린다** — `useBackClosableOverlay`를 쓰는 컴포넌트가 화면에 붙으면 등록되고, 그때 기다리던 창이
+  열린다. 그래서 열림만 읽는 쪽은 `useIsOverlayOpen`을 쓴다.
+- **바꿔 연 창을 닫으면 초점은 처음 연 버튼으로 간다** — 앞 창 안의 버튼은 이미 사라졌기 때문이다. 메모 창은 그 글의 메뉴 버튼으로 보낸다
+  (`packages/ui/src/lib/hooks/useReturnFocus.ts`).
 
 ### 히스토리 칸 방식이 동작하는 원리
 
@@ -163,10 +197,10 @@ sequenceDiagram
   R-->>P: transition
 ```
 
-- **열기** — `useOpenOverlay`(`src/shared/hooks/useBackClosableOverlay.ts:27`)가 지금 주소(`pathname + search`)로
-  `state: { [키]: true }`를 실어 push한다. `preventScrollReset`이 없으면 전역 `<ScrollRestoration />`이 새 페이지로
+- **열기** — `src/shared/lib/router/overlay-entry.ts`의 `insertEntry`가 지금 주소(`pathname + search`)로
+  `state: { [키]: true }`를 실은 칸을 넣는다. `preventScrollReset`이 없으면 전역 `<ScrollRestoration />`이 새 페이지로
   보고 배경을 맨 위로 올린다.
-- **열림 읽기** — `useBackClosableOverlay`(`:84`)가 `useSyncExternalStore`로 `RouterEvents.getLocation()`의 `state`에
+- **열림 읽기** — `src/shared/hooks/useBackClosableOverlay.ts`의 `useIsOverlayOpen`이 `useSyncExternalStore`로 `RouterEvents.getLocation()`의 `state`에
   키가 있는지 읽는다. React가 커밋한 위치(`useLocation()`)가 아니라 **라우터가 이미 가 있는 위치**다.
   - 이 앱은 `v7_startTransition`을 켜서, 위치가 바뀌면 React Router가 페이지 전체를 transition으로 다시 그린다.
     `useLocation()`은 그 렌더가 끝나야 바뀐다. 열림을 거기서 읽으면 페이지를 다 그린 뒤에야 창이 뜬다.
@@ -175,26 +209,25 @@ sequenceDiagram
     그래서 오버레이를 그리는 쪽만 먼저 그려지고 페이지 전체는 뒤에서 그려진다.
   - 읽는 값이 키 하나의 참·거짓이라 그 오버레이를 여닫을 때만 바뀐다. 위치 전체를 읽으면 이동마다 바뀐다 —
     목록 "적용 중" 표시(`usePostList.ts`의 `usePostListApplying`)가 `useSyncExternalStore`를 쓰지 않는 이유다.
-- **닫기** — `close`(`:89`)가 `navigate(-1)`을 한 번 보낸다. 뒤로 버튼은 브라우저가 같은 일을 한다.
-- **가드 두 개**
-  - 열기: 라우터가 가 있는 위치에 키가 이미 있으면 push하지 않는다(`:35`). 커밋된 위치로 보면 페이지를 다 그리기
+- **닫기** — `src/shared/hooks/useBackClosableOverlay.ts`의 `close`가 `navigate(-1)`을 한 번 보낸다. 뒤로 버튼은 브라우저가 같은 일을 한다.
+- **가드 두 개** (둘 다 `OverlayEntry`에 있다)
+  - 열기: 라우터가 가 있는 위치에 키가 이미 있으면 넣지 않는다. 커밋된 위치로 보면 페이지를 다 그리기
     전의 두 번째 탭이 지나가 칸이 둘 쌓이고, 닫기를 두 번 눌러야 닫힌다.
-  - 닫기: 뒤로를 보낸 위치 객체를 모듈 변수에 기억하고(`:13`), 같은 위치에서 다시 불리면 보내지 않는다(`:93`).
+  - 닫기: 뒤로를 보낸 위치 객체를 모듈 변수에 기억하고, 같은 위치에서 다시 불리면 보내지 않는다. 그 뒤로가 이탈 가드에
+    막히면 기억을 지워 다시 닫을 수 있게 한다(`useUnsavedChangesGuard.ts:97`).
     `navigate(-1)`은 늦게 반영돼, 그 사이 닫기가 한 번 더 불리면 뒤로가 두 번 나가 페이지까지 넘어간다. 같은 키를
     닫는 컴포넌트가 둘이어도(메뉴의 X와 메뉴 링크 — `Sidebar.tsx:23`, `:170`) 변수가 하나라 한 번만 나간다.
 - **여는 쪽과 그리는 쪽이 다를 때** — 피드는 카드마다 북마크 버튼이 있고 창은 `RootLayout`의 호스트 하나가 그린다.
-  버튼은 `useBackClosableOverlayOpen`(`:113`)으로 열기만 하고 열림을 구독하지 않는다. 버튼마다 구독하면 열 때 모든
+  버튼은 `useBackClosableOverlayOpen`으로 열기만 하고 열림을 구독하지 않는다. 버튼마다 구독하면 열 때 모든
   버튼이 창과 같은 동기 렌더에 끼어 창이 늦게 뜬다. 내비게이션 바의 메뉴·로그인 버튼(`Navbar.tsx:44`, `:46`)과
   로그인 가드(`useAuthGuard.ts:42`)도 이 훅을 쓴다.
-- **다른 오버레이의 칸에서 이어 열 때** — `useBackClosableOverlayOpenReplacingCurrent`(`:124`)는 칸을 더 넣지 않고
-  지금 칸을 바꾼다. 폰 메뉴에서 로그인이 필요한 링크를 누르면 메뉴 칸이 로그인 창 칸으로 바뀐다
-  (`useProtectedNavigate.ts:21`). 메뉴 칸을 남기면 창을 닫거나 로그인한 뒤 돌아왔을 때 메뉴가 다시 열린다.
-- **훅을 쓸 수 없는 자리** — React 트리 밖의 유틸(`src/shared/utils/auth.util.ts`의 `openSignInDialog`·`openSignInDialogInPlace`), `<Navigate>`(`ProtectedRoute.tsx:161`), 훅을
-  부를 수 없는 일반 함수(`src/shared/ui/elements/MarkdownContent.tsx`의 `openImageViewerFor`)는 칸을 직접 넣는다. 이때 `state`는
-  `createBackClosableOverlayState(키)`(`src/shared/config/back-closable-overlay.ts:33`)로 만든다. 등록부의 키만
-  받으므로 이름이 바뀌면 컴파일이 실패한다. 리터럴(`state: { fooOpen: true }`)은 린트가 막는다. 훅의 "이미 열려 있으면
-  더 쌓지 않는다"는 가드는 따라오지 않는다. 창이 뜨기 전에 또 누를 수 있으면 `src/shared/hooks/useBackClosableOverlay.ts`의
-  `hasOverlayEntry`로 먼저 확인한다(`openImageViewerFor`, 10장).
+- **다른 오버레이의 칸에서 이어 열 때** — 칸을 더 넣지 않고 지금 칸을 바꾼다. 폰 메뉴에서 로그인이 필요한 링크를 누르면 메뉴
+  칸이 로그인 창 칸으로 바뀐다. 메뉴 칸을 남기면 창을 닫거나 로그인한 뒤 돌아왔을 때 메뉴가 다시 열린다.
+- **훅을 쓸 수 없는 자리** — React 트리 밖의 유틸(`src/shared/utils/auth.util.ts`)과 훅을 부를 수 없는 일반
+  함수(`src/shared/ui/elements/MarkdownContent.tsx`의 `openImageViewerFor`)는 `OverlayEntry.open(키)`를 직접 부른다. 훅과 같은 판단을 거친다.
+  사용자가 누르지 않아도 떠야 하는 로그인 만료 창은 `OverlayEntry.openRequired`를 쓴다. 칸의 `state`를 직접 만드는
+  `src/shared/config/back-closable-overlay.ts`의 `createBackClosableOverlayState`는 `overlay-entry.ts`, `loginDialog.store.ts`,
+  `ProtectedRoute.tsx`(`<Navigate>`) 세 곳만 쓰고, 다른 곳에서는 린트가 막는다.
 - **열림과 함께 읽는 값도 같은 위치에서 읽는다** — 한 훅이 열림은 라우터가 가 있는 위치에서, 다른 판정은 커밋된
   위치에서 읽으면 페이지를 다시 그리는 동안 둘이 어긋난다. `useLoginDialog`(`useLoginDialog.ts:42-56`)는 열림·창이 뜬
   이유·로그인/가입 화면 여부를 모두 라우터가 가 있는 위치에서 읽는다(10장).
@@ -225,11 +258,12 @@ sequenceDiagram
 
 ### 표준을 벗어나지 못하게 막는 것
 
-| 겹          | 무엇을 막나                                                                                                                                                                                                       | 언제 잡히나                                 | 위치                                                          |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------- |
-| 등록부 타입 | 훅의 인자가 `BackClosableOverlayKey`라 등록하지 않은 키는 컴파일되지 않는다                                                                                                                                       | `pnpm type-check`                           | `src/shared/config/back-closable-overlay.ts:7`                |
-| e2e 행렬    | 키를 더하고 사례를 안 적으면 컴파일되지 않는다. 사례를 적으면 데스크톱·폰 두 화면에서 검사 4개가 돈다                                                                                                             | `pnpm type-check`(`tsconfig.e2e.json`), e2e | `e2e/back-closable-overlay.cases.ts:67`, `:212`               |
-| 금지 린트   | 운영 코드에서 `CloseWatcher`, `history.pushState`·`replaceState`, `popstate` 리스너를 직접 쓰는 것, `state`에 `…Open` 키를 리터럴로 적는 것(`state: { fooOpen: true }`, `<Navigate state={{ fooOpen: true }} />`) | `pnpm lint`(pre-commit, CI)                 | `eslint.config.js`의 `RESTRICTED_SYNTAX_NO_RAW_BACK_HANDLING` |
+| 겹               | 무엇을 막나                                                                                                                                                                                                                                                                           | 언제 잡히나                                 | 위치                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------- |
+| 등록부 타입      | 훅의 인자가 `BackClosableOverlayKey`라 등록하지 않은 키는 컴파일되지 않는다. 키를 더하면서 겹칠 때의 정책을 빠뜨려도 컴파일되지 않는다                                                                                                                                                | `pnpm type-check`                           | `src/shared/config/back-closable-overlay.ts:17`               |
+| 겹침 단위 테스트 | 등록부의 모든 창 쌍과 확인창을 조합해, 칸이 둘로 늘지 않고 정한 정책대로 되는지 본다. 기대하는 정책은 등록부를 읽지 않고 테스트에 따로 적는다. 키를 더하고 거기 안 적으면 컴파일되지 않는다                                                                                           | `pnpm test`                                 | `src/shared/hooks/useBackClosableOverlay.stacking.test.tsx`   |
+| e2e 행렬         | 키를 더하고 사례를 안 적으면 컴파일되지 않는다. 사례를 적으면 데스크톱·폰 두 화면에서 검사 4개가 돈다                                                                                                                                                                                 | `pnpm type-check`(`tsconfig.e2e.json`), e2e | `e2e/back-closable-overlay.cases.ts:67`, `:212`               |
+| 금지 린트        | 운영 코드에서 `CloseWatcher`, `history.pushState`·`replaceState`, `popstate` 리스너를 직접 쓰는 것, `state`에 `…Open` 키를 리터럴로 적는 것(`state: { fooOpen: true }`, `<Navigate state={{ fooOpen: true }} />`), `createBackClosableOverlayState`를 정한 세 곳 밖에서 import하는 것 | `pnpm lint`(pre-commit, CI)                 | `eslint.config.js`의 `RESTRICTED_SYNTAX_NO_RAW_BACK_HANDLING` |
 
 행렬의 검사 4개는 이렇다 — ① 열면 칸이 하나 늘고 주소는 그대로다 ② 연 채 뒤로가기를 누르면 오버레이만 닫힌다
 ③ 화면에서 닫아도 칸이 빠진다(이어서 뒤로가기를 눌러도 한 번에 이전 화면으로 간다) ④ 닫은 뒤 앞으로 가기로 다시
@@ -237,20 +271,20 @@ sequenceDiagram
 
 ### 새 오버레이를 더하는 절차
 
-1. `src/shared/config/back-closable-overlay.ts`의 유니온에 키를 더한다. 이름은 `<무엇>Open`.
+1. `src/shared/config/back-closable-overlay.ts`의 `BACK_CLOSABLE_OVERLAYS`에 키와 정책을 더한다. 이름은 `<무엇>Open`. 정책은 사용자가
+   글을 쓰는 창이면 `keep`, 아니면 `replace`다. 같은 값을 `useBackClosableOverlay.stacking.test.tsx`의 표에도 적는다.
 2. 오버레이를 그리는 컴포넌트의 훅에서 `useBackClosableOverlay(키)`의 `isOpen`·`open`·`close`를 쓴다. 열림을
    `useState`나 스토어에 따로 두지 않는다 — 칸과 어긋난다.
-3. 여는 버튼이 여럿이고 그리는 쪽이 따로면, 버튼은 `useBackClosableOverlayOpen(키)`만 쓴다. 훅을 쓸 수 없는
-   자리에서 칸을 직접 넣어야 하면 `state`를 `createBackClosableOverlayState(키)`로 만든다 — 키를 리터럴로 적으면
-   린트가 막는다.
+3. 여는 버튼이 여럿이고 그리는 쪽이 따로면, 버튼은 `useBackClosableOverlayOpen(키)`만 쓴다. 창이 보여 줄 대상은 `onAccept`에서
+   넣는다. 훅을 쓸 수 없는 자리는 `OverlayEntry.open(키)`를 부른다. 열림만 읽는 쪽은 `useIsOverlayOpen(키)`을 쓴다.
 4. 그리는 쪽이 `lazy` 컴포넌트면 자체 `<Suspense fallback={null}>` 안에 둔다(`RootLayout.tsx:88-105`). react.dev는
    외부 스토어 값으로 렌더를 suspend하는 것을 권하지 않는다 — 스토어 변경은 transition으로 표시할 수 없어
    _"가장 가까운 Suspense fallback을 띄워, 이미 그려진 내용을 로딩 스피너로 바꾼다"_ (번역,
    [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore#caveats)). 감싸지 않으면 그 fallback이
    페이지 전체가 된다.
 5. 오버레이 안의 링크로 다른 화면으로 떠나게 한다면 그 칸을 `replace`로 교체한다(`Sidebar.tsx:21`의 `useDrawerLink`,
-   `useMobileSearchPanel.ts:32`의 검색 제출). 칸을 남기면 뒤로 돌아왔을 때 오버레이가 다시 열린다. 다른 오버레이로
-   이어지면 `useBackClosableOverlayOpenReplacingCurrent(키)`로 칸을 바꾸며 연다.
+   `useMobileSearchPanel.ts:32`의 검색 제출). 칸을 남기면 뒤로 돌아왔을 때 오버레이가 다시 열린다. 다른 오버레이를
+   여는 것은 평소처럼 열면 된다 — 칸은 저절로 바뀐다. 떠나는 링크가 칸을 남기는 것은 자동으로 잡지 못하니 e2e로 확인한다.
 6. 그리는 쪽의 훅이 열림 말고도 위치에서 읽는 값이 있으면(`pathname`, `state`의 다른 값) 그것도
    `RouterEvents.getLocation()`에서 읽는다. `useLocation()`과 섞지 않는다(10장 "열림만 옮기면").
 7. `e2e/back-closable-overlay.cases.ts`에 사례(어느 화면에서 무엇을 눌러 여는가, 무엇이 보이는가, 화면에서 어떻게
@@ -259,17 +293,19 @@ sequenceDiagram
 8. 단위 테스트는 `renderWithDataRouter`·`renderHookWithDataRouter`로 그린다(8장 "자주 하는 수정").
 9. 이 문서의 정본 표에 행을 더한다.
 
-다른 오버레이 위에서 여는 요소는 만들지 않는다. 꼭 이어서 열어야 하면 먼저 연 것을 닫고 연다.
+창 위에 창을 띄우는 화면은 만들지 않는다. 창 안에서 한 번 더 확인받을 것은 확인창(`openConfirm`)을 쓴다.
 
 ## 6. 상태 모델
 
-| 상태                  | 어디에 있나                             | 모양                                                              | 정본                                                                   |
-| --------------------- | --------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 열림                  | 브라우저 히스토리 칸의 `state`          | `{ [키]: true }`. 브라우저에서는 `history.state.usr[키]`로 보인다 | `src/shared/hooks/useBackClosableOverlay.ts`                           |
-| 키 목록               | 타입                                    | `BackClosableOverlayKey` 문자열 유니온                            | `src/shared/config/back-closable-overlay.ts`                           |
-| 라우터가 가 있는 위치 | `RouterEvents`의 모듈 변수              | React Router의 `Location`. 주입 전이면 `null`                     | `src/shared/lib/router/router-events.ts`                               |
-| 뒤로를 보낸 위치      | 훅 파일의 모듈 변수 `backSentLocation`  | `Location` 객체 또는 `null`. 라우터가 앱에 하나라 변수도 하나다   | `src/shared/hooks/useBackClosableOverlay.ts`                           |
-| 창이 보여 줄 대상     | 요소마다 따로(카드 창은 zustand 스토어) | `state`에 못 싣는 값은 스토어에 둔다                              | `src/features/bookmark/toggle/hooks/postBookmarkFolderDialog.store.ts` |
+| 상태                  | 어디에 있나                             | 모양                                                                               | 정본                                                                   |
+| --------------------- | --------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 열림                  | 브라우저 히스토리 칸의 `state`          | `{ [키]: true }`. 브라우저에서는 `history.state.usr[키]`로 보인다                  | `src/shared/hooks/useBackClosableOverlay.ts`                           |
+| 키와 정책 목록        | 상수 `BACK_CLOSABLE_OVERLAYS`           | `{ [키]: { whenAnotherOpens } }`. 키 타입 `BackClosableOverlayKey`는 여기서 나온다 | `src/shared/config/back-closable-overlay.ts`                           |
+| 코드를 기다리는 열기  | 모듈 변수 `pendingOpen`                 | 마지막에 누른 창 하나 또는 `null`                                                  | `src/shared/lib/router/overlay-entry.ts`                               |
+| 그릴 준비가 된 창     | 모듈 변수 `rendererCounts`              | 키마다 화면에 붙은 컴포넌트 수                                                     | `src/shared/lib/router/overlay-entry.ts`                               |
+| 라우터가 가 있는 위치 | `RouterEvents`의 모듈 변수              | React Router의 `Location`. 주입 전이면 `null`                                      | `src/shared/lib/router/router-events.ts`                               |
+| 뒤로를 보낸 위치      | 모듈 변수 `backSentLocation`            | `Location` 객체 또는 `null`. 라우터가 앱에 하나라 변수도 하나다                    | `src/shared/lib/router/overlay-entry.ts`                               |
+| 창이 보여 줄 대상     | 요소마다 따로(카드 창은 zustand 스토어) | `state`에 못 싣는 값은 스토어에 둔다                                               | `src/features/bookmark/toggle/hooks/postBookmarkFolderDialog.store.ts` |
 
 React Router는 칸마다 `history.state`에 `{ usr, key, idx }`를 적는다. `usr`가 우리가 넘긴 `state`이고 `idx`는
 칸의 순번이다. e2e 행렬은 이 `idx`로 칸이 늘고 줄었는지를 본다(`e2e/back-closable-overlay.cases.ts:211`).
@@ -284,41 +320,42 @@ React Router는 칸마다 `history.state`에 `{ usr, key, idx }`를 적는다. `
 
 ## 8. 코드 지도와 자주 하는 수정
 
-| 단계                          | 위치                                                                                                                                                                                                                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 키 등록부                     | `src/shared/config/back-closable-overlay.ts:7`                                                                                                                                                                                                                                                         |
-| 칸에 싣는 `state` 만들기      | `src/shared/config/back-closable-overlay.ts:33`                                                                                                                                                                                                                                                        |
-| 열기(칸 넣기, 연타 가드)      | `src/shared/hooks/useBackClosableOverlay.ts:27`                                                                                                                                                                                                                                                        |
-| 열림 읽기                     | `src/shared/hooks/useBackClosableOverlay.ts:84`                                                                                                                                                                                                                                                        |
-| 닫기(뒤로 한 번, 중복 가드)   | `src/shared/hooks/useBackClosableOverlay.ts:89`                                                                                                                                                                                                                                                        |
-| 열기 전용 훅                  | `src/shared/hooks/useBackClosableOverlay.ts:113`                                                                                                                                                                                                                                                       |
-| 지금 칸을 바꾸며 여는 훅      | `src/shared/hooks/useBackClosableOverlay.ts:124`                                                                                                                                                                                                                                                       |
-| 라우터 위치 구독              | `src/shared/lib/router/router-events.ts:46`(주입), `:67`(읽기), `:75`(구독)                                                                                                                                                                                                                            |
-| 라우터 주입·transition 설정   | `src/app/providers/RouterProvider.tsx:16`, `:27`                                                                                                                                                                                                                                                       |
-| 카드 창을 그리는 쪽           | `src/features/bookmark/toggle/hooks/useGlobalPostBookmarkFolderDialog.ts:21`                                                                                                                                                                                                                           |
-| 카드 창을 여는 버튼           | `src/features/bookmark/toggle/hooks/useBookmarkPostButton.ts:34`                                                                                                                                                                                                                                       |
-| 글 등록 폼의 창               | `src/features/post/create/hooks/usePostCreateBookmarkFolderField.ts:42`                                                                                                                                                                                                                                |
-| 폰 메뉴                       | `src/widgets/layout/sidebar/ui/Sidebar.tsx:170`(그리는 쪽), `:21`(링크가 칸을 바꿈), `src/widgets/layout/navbar/ui/Navbar.tsx:44`(여는 버튼)                                                                                                                                                           |
-| 로그인 창을 그리는 쪽         | `src/widgets/layout/login-dialog/hooks/useLoginDialog.ts:42`                                                                                                                                                                                                                                           |
-| 로그인 창을 여는 쪽           | `src/widgets/layout/navbar/ui/Navbar.tsx:46`, `src/entities/auth/hooks/useAuthGuard.ts:42`, `src/entities/auth/hooks/useProtectedNavigate.ts:19`·`:21`(지금 칸을 바꾸며 열기), `src/shared/utils/auth.util.ts`의 `openSignInDialog`·`openSignInDialogInPlace`, `src/app/routes/ProtectedRoute.tsx:161` |
-| 로그인 창이 닫힌 것을 보는 쪽 | `src/app/routes/ProtectedRoute.tsx:67`(열림 읽기), `:121`(로그인 없이 닫히면 피드로)                                                                                                                                                                                                                   |
-| 이미지 확대 창                | `src/shared/ui/elements/dialog/image-viewer/GlobalImageViewer.tsx:19`(열림을 읽어 `ImageViewer`에 넘기는 쪽), `src/shared/ui/elements/dialog/image-viewer/imageViewer.store.ts`의 `useImageViewer`, `src/shared/ui/elements/MarkdownContent.tsx`의 `openImageViewerFor`(여는 쪽)                       |
-| 폰의 검색창                   | `src/widgets/layout/navbar/hooks/useMobileSearchPanel.ts:20`(여닫기), `:32`(제출이 칸을 바꿈)                                                                                                                                                                                                          |
-| 검색창 열림만 읽는 곳         | `src/app/layouts/app-layout/AppLayout.tsx:43`, `src/features/post/create/ui/CreatePostForm.tsx:58`, `src/features/comment/create/hooks/useCommentComposer.ts:54`                                                                                                                                       |
-| e2e 행렬(사례 표, 공통 검사)  | `e2e/back-closable-overlay.cases.ts:67`, `:212`                                                                                                                                                                                                                                                        |
-| 금지 린트                     | `eslint.config.js`의 `RESTRICTED_SYNTAX_NO_RAW_BACK_HANDLING`                                                                                                                                                                                                                                          |
-| 단위 테스트용 데이터 라우터   | `src/test/utils.tsx:153`(컴포넌트), `:169`(훅)                                                                                                                                                                                                                                                         |
-| 측정                          | `scripts/back-overlay-measure/measure.mjs`                                                                                                                                                                                                                                                             |
+| 단계                          | 위치                                                                                                                                                                                                                                                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 키와 정책의 등록부            | `src/shared/config/back-closable-overlay.ts:17`                                                                                                                                                                                                                                  |
+| 칸에 싣는 `state` 만들기      | `src/shared/config/back-closable-overlay.ts:46`                                                                                                                                                                                                                                  |
+| 열기(겹칠 때의 판단, 칸 넣기) | `src/shared/lib/router/overlay-entry.ts`의 `OverlayEntry`(판단), `insertEntry`(칸 넣기), `waitForRenderer`(코드 기다리기)                                                                                                                                                        |
+| 열림 읽기                     | `src/shared/hooks/useBackClosableOverlay.ts:18`(읽기만), `:39`(그리는 쪽)                                                                                                                                                                                                        |
+| 닫기(뒤로 한 번, 중복 가드)   | `src/shared/hooks/useBackClosableOverlay.ts:53`, 가드는 `src/shared/lib/router/overlay-entry.ts`의 `claimClose`                                                                                                                                                                  |
+| 열기 전용 훅                  | `src/shared/hooks/useBackClosableOverlay.ts:72`                                                                                                                                                                                                                                  |
+| 라우터 위치 구독              | `src/shared/lib/router/router-events.ts:46`(주입), `:67`(읽기), `:75`(구독)                                                                                                                                                                                                      |
+| 라우터 주입·transition 설정   | `src/app/providers/RouterProvider.tsx:16`, `:27`                                                                                                                                                                                                                                 |
+| 카드 창을 그리는 쪽           | `src/features/bookmark/toggle/hooks/useGlobalPostBookmarkFolderDialog.ts:21`                                                                                                                                                                                                     |
+| 카드 창을 여는 버튼           | `src/features/bookmark/toggle/hooks/useBookmarkPostButton.ts:34`                                                                                                                                                                                                                 |
+| 글 등록 폼의 창               | `src/features/post/create/hooks/usePostCreateBookmarkFolderField.ts:42`                                                                                                                                                                                                          |
+| 폰 메뉴                       | `src/widgets/layout/sidebar/ui/Sidebar.tsx:170`(그리는 쪽), `:21`(링크가 칸을 바꿈), `src/widgets/layout/navbar/ui/Navbar.tsx:44`(여는 버튼)                                                                                                                                     |
+| 로그인 창을 그리는 쪽         | `src/widgets/layout/login-dialog/hooks/useLoginDialog.ts:42`                                                                                                                                                                                                                     |
+| 로그인 창을 여는 쪽           | `src/widgets/layout/navbar/ui/Navbar.tsx:46`, `src/entities/auth/hooks/useAuthGuard.ts:42`, `src/entities/auth/hooks/useProtectedNavigate.ts:16`, `src/shared/utils/auth.util.ts`의 `openSignInDialogInPlace`, `src/app/routes/ProtectedRoute.tsx:162`                           |
+| 로그인 창이 닫힌 것을 보는 쪽 | `src/app/routes/ProtectedRoute.tsx:67`(열림 읽기), `:121`(로그인 없이 닫히면 피드로)                                                                                                                                                                                             |
+| 이미지 확대 창                | `src/shared/ui/elements/dialog/image-viewer/GlobalImageViewer.tsx:19`(열림을 읽어 `ImageViewer`에 넘기는 쪽), `src/shared/ui/elements/dialog/image-viewer/imageViewer.store.ts`의 `useImageViewer`, `src/shared/ui/elements/MarkdownContent.tsx`의 `openImageViewerFor`(여는 쪽) |
+| 폰의 검색창                   | `src/widgets/layout/navbar/hooks/useMobileSearchPanel.ts:20`(여닫기), `:32`(제출이 칸을 바꿈)                                                                                                                                                                                    |
+| 검색창 열림만 읽는 곳         | `src/app/layouts/app-layout/AppLayout.tsx:43`, `src/features/post/create/ui/CreatePostForm.tsx:58`, `src/features/comment/create/hooks/useCommentComposer.ts:54`                                                                                                                 |
+| e2e 행렬(사례 표, 공통 검사)  | `e2e/back-closable-overlay.cases.ts:67`, `:212`                                                                                                                                                                                                                                  |
+| 금지 린트                     | `eslint.config.js`의 `RESTRICTED_SYNTAX_NO_RAW_BACK_HANDLING`                                                                                                                                                                                                                    |
+| 단위 테스트용 데이터 라우터   | `src/test/utils.tsx:161`(컴포넌트), `:177`(훅)                                                                                                                                                                                                                                   |
+| 측정                          | `scripts/back-overlay-measure/measure.mjs`                                                                                                                                                                                                                                       |
 
 ### 자주 하는 수정
 
-| 하려는 것                                     | 방법                                                                                                                                                                                                                                                         |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 새 오버레이를 뒤로가기로 닫히게               | 5장 "새 오버레이를 더하는 절차"                                                                                                                                                                                                                              |
-| 단위 테스트에서 오버레이를 연다               | `renderWithDataRouter`(컴포넌트)·`renderHookWithDataRouter`(훅)로 그린다. `renderWithProviders`의 `MemoryRouter`는 `RouterEvents`에 주입되지 않아 열림이 늘 거짓이다. "닫혔다"만 보는 테스트도 옮긴다 — 열지 못해도 통과한다                                 |
-| 금지 린트에 걸렸다                            | 오버레이면 위 훅을, 훅을 쓸 수 없는 자리면 `createBackClosableOverlayState(키)`를, 뒤로·앞으로 가기를 알아야 하면 `RouterEvents.onPop`을 쓴다. 테스트 파일은 대상이 아니다(jsdom 주소를 `replaceState`로 맞추거나 칸을 직접 만드는 준비 코드)                |
-| 열림을 커밋된 위치에서 읽는 방식으로 되돌린다 | `useBackClosableOverlay.ts:84`의 읽기를 `useLocation()`으로 바꾼다. `useLoginDialog.ts:48`, `:53`의 두 읽기와 `ProtectedRoute.tsx:67`의 읽기도 함께 바꿔야 어긋나지 않는다. 등록부·행렬·린트는 그대로다. 창은 페이지를 다 그린 뒤에 뜬다(9장 측정의 기준 열) |
-| 여닫는 속도를 다시 잰다                       | `scripts/back-overlay-measure/measure.mjs` 머리 주석의 명령(`--overlay bookmark\|sidebar\|login`). 기준으로 삼을 커밋의 체크아웃이 하나 더 필요하다                                                                                                          |
+| 하려는 것                                         | 방법                                                                                                                                                                                                                                                         |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 새 오버레이를 뒤로가기로 닫히게                   | 5장 "새 오버레이를 더하는 절차"                                                                                                                                                                                                                              |
+| 단위 테스트에서 오버레이를 연다                   | `renderWithDataRouter`(컴포넌트)·`renderHookWithDataRouter`(훅)로 그린다. `renderWithProviders`의 `MemoryRouter`는 `RouterEvents`에 주입되지 않아 열림이 늘 거짓이다. "닫혔다"만 보는 테스트도 옮긴다 — 열지 못해도 통과한다                                 |
+| 금지 린트에 걸렸다                                | 오버레이면 위 훅을, 훅을 쓸 수 없는 자리면 `OverlayEntry.open(키)`를, 뒤로·앞으로 가기를 알아야 하면 `RouterEvents.onPop`을 쓴다. 테스트 파일은 대상이 아니다(jsdom 주소를 `replaceState`로 맞추거나 칸을 직접 만드는 준비 코드)                             |
+| 창이 겹칠 때의 동작을 바꾼다                      | `src/shared/config/back-closable-overlay.ts`에서 그 창의 `whenAnotherOpens`를 바꾼다. `src/shared/hooks/useBackClosableOverlay.stacking.test.tsx`의 정책 표도 고쳐야 테스트가 통과한다. 사용자가 체감하는 동작이라 5장의 표와 결정 기록도 함께 고친다        |
+| 여는 버튼만 그리는 단위 테스트에서 창이 안 열린다 | 그리는 쪽이 없으면 "코드를 기다리는 중"이 된다. `src/test/utils.tsx`의 `wrapperOptions.mountedOverlays`에 그 키를 넘긴다. 라우터 없이 그리면 `src/test/overlays.ts`의 `mountOverlayWithoutRouter`를 쓴다                                                     |
+| 열림을 커밋된 위치에서 읽는 방식으로 되돌린다     | `useBackClosableOverlay.ts:19`의 읽기를 `useLocation()`으로 바꾼다. `useLoginDialog.ts:48`, `:53`의 두 읽기와 `ProtectedRoute.tsx:67`의 읽기도 함께 바꿔야 어긋나지 않는다. 등록부·행렬·린트는 그대로다. 창은 페이지를 다 그린 뒤에 뜬다(9장 측정의 기준 열) |
+| 여닫는 속도를 다시 잰다                           | `scripts/back-overlay-measure/measure.mjs` 머리 주석의 명령(`--overlay bookmark\|sidebar\|login`). 기준으로 삼을 커밋의 체크아웃이 하나 더 필요하다                                                                                                          |
 
 ## 9. 검증 결과
 
@@ -522,7 +559,7 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
   실패했다. 모두 `MemoryRouter` 아래라 열림이 읽히지 않아서였다. 실패한 것만 옮기면 "메뉴가 닫힌다"를 보는 테스트는
   통과한 채 아무것도 확인하지 않는다. 메뉴를 여닫는 테스트는 실패했든 아니든 전부 데이터 라우터로 옮겼다.
 - **로그인 뒤 이어서 하는 동작이 페이지보다 먼저 실행된다(2단계).** 로그인하지 않고 북마크 버튼을 누르면 로그인한
-  뒤 폴더 창이 이어서 열린다(`useBookmarkPostButton.ts:64`의 `resumeAfterLogin`). 그 동작은 로그인 창이 닫힌 직후에
+  뒤 폴더 창이 이어서 열린다(`useBookmarkPostButton.ts:67`의 `resumeAfterLogin`). 그 동작은 로그인 창이 닫힌 직후에
   실행되는데, 이제 "닫힘"이 라우터가 창 칸을 떠난 순간이라 페이지를 다시 그리는 transition보다 앞설 수 있다. 당시
   유일한 사용처는 같은 훅으로 폴더 창을 여는 것이라 순서가 바뀌어도 결과가 같았다. 2026-11-23(#675)부터는 피드의 범위
   칩도 쓰고, 로그인 창이 닫힌 뒤의 최신 함수를 ref로 읽는다(`src/widgets/post/post-list/hooks/usePostListFilter.ts`의
@@ -547,24 +584,38 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
   - 테스트에서 Esc 전에 기다리게 하는 안은 쓰지 않았다. 제품의 구멍은 남고 테스트만 약해진다.
 - **창 코드를 늦게 받게 하자 댓글 이미지의 두 번 클릭이 칸을 두 개 쌓았다(2026-12-31).** 이미지 확대 창을 `lazy`로 바꾸면 코드가
   올 때까지 화면을 덮는 것이 없어 사진을 또 누를 수 있다. 글쓴이 사진은 훅의 가드가 막지만, 칸을 직접 넣는 `openImageViewerFor`에는
-  가드가 없어 Esc를 두 번 눌러야 닫혔다. 창 모듈을 붙잡아 두고 두 번 누르는 e2e가 먼저 잡았고, 같은 판정(`hasOverlayEntry`)을 더해
+  가드가 없어 Esc를 두 번 눌러야 닫혔다. 창 모듈을 붙잡아 두고 두 번 누르는 e2e가 먼저 잡았고, 같은 판정(당시 이름 `hasOverlayEntry`)을 더해
   막았다. 전에는 첫 클릭에 창이 바로 덮여 드러나지 않았다.
   - 다른 창도 같은지 임시 스펙(커밋하지 않음)으로 쟀다. 등록부의 창 10개를 여는 버튼을 같은 순간에 두 번, 그리고 창 코드를 붙잡아 둔 채
     0.3초 간격으로 두 번 눌렀고 20번 모두 칸이 하나만 늘었다. 가드를 빼면 이미지 확대 창에서 두 개가 늘어, 측정이 문제를 잡는 것도 확인했다.
     칸을 직접 넣는 나머지 자리(`auth.util.ts`의 두 함수, `ProtectedRoute.tsx`)는 코드로만 봤다. 이미 열렸으면 넘어가거나 칸을 바꾼다.
+- **창이 겹치는 것을 막는 코드가 없었다(2026-12-31).** 문서에는 "만들지 않는다"고 적혀 있었다. `/api`를 가짜 응답으로 바꾼 브라우저에서
+  운영 정적 파일로 재현한 증상과 원인이다.
+  - 폰 검색창을 연 채 하단 탭으로 로그인 창을 열었다 닫으면 검색창이 다시 나왔다. 신고 창 위의 저장 안내에서 [메모 쓰기]를 누르고
+    메모를 닫으면 신고 창이 다시 나왔다. 여는 코드가 같은 창만 봐서 칸이 둘 쌓였다.
+  - 메모·신고·이미지 확대 창의 코드가 오기 전에 북마크를 누르면, 폴더 창을 닫은 뒤 먼저 누른 창이 나왔다. 코드가 오기 전에 칸부터 넣었다.
+  - 메모 코드가 오기 전에 삭제 확인창을 열면 메모 창이 확인창을 덮고, 그 뒤 Esc와 [취소]로 닫히지 않았다. 확인창이 열려 있으면 이탈
+    가드가 뒤로를 막는데, "이 위치에서 뒤로를 보냈다"는 기록은 남아 다음 닫기를 버렸다. 원인은 실패하는 단위 테스트로 확정했다.
+  - 확인창이 떠 있는데 로그인이 만료되면 확인창만 닫히고 로그인 창은 뜨지 않았다. 새 창을 여는 이동도 같은 가드가 막았다.
+  - 고친 뒤 바꿔 연 창을 닫으면 초점이 화면 맨 앞으로 빠졌다. 새 창이 기억한 "돌아갈 곳"이 이미 사라진 앞 창 안의 버튼이었다. 앞 창이
+    기억해 둔 버튼을 물려받게 했다.
 
 ## 11. 남은 것
 
 - **폰의 댓글 입력 시트** — 뒤로가기로 접을지, 접을 때 쓰던 글을 어떻게 할지 정하지 않았다([#590](https://github.com/BAECHAN/link-sphere_FE_NEW/issues/590)).
-- **확인창의 실제 뒤로가기 e2e가 없다.** 동작은 코드로 확인했다(`useUnsavedChangesGuard.ts:35, :95-104`).
 - **실제 폰 확인** — 자동 검사는 `page.goBack()`까지다. 1단계(북마크 시트)는 배포 뒤 사용자가 Android 폰에서
   확인했다(2026-11-10, [#593](https://github.com/BAECHAN/link-sphere_FE_NEW/issues/593) — 항목별 답이 아니라 "잘된다"는
   답). 2단계에서 옮긴 네 요소는 원래도 히스토리 칸이었고 칸을 넣는 방식은 그대로다. 폰에서 따로 확인하지는 않았다.
 - **창 안에서 새 폴더 이름을 쓰다 뒤로가기를 누르면 쓰던 이름이 사라진다.** 데스크톱·iOS가 원래 그랬고 Android도
   같아졌다. 바꾸지 않았다.
-- **창 코드가 오기 전에 다른 창을 열면 두 창이 차례로 나온다.** 이미지를 누르고 코드가 오기 전에 북마크를 누르면 폴더 창이 뜨고, 그것을
-  닫으면 이미지 확대 창이 나타난다(2026-12-31 재현). 가드는 같은 창만 본다. 지연 로딩되는 다른 창도 코드로는 같다(재현하지 않음).
-  페이지를 처음 연 직후에만 생기고 한 번 더 닫으면 되어 고치지 않았다.
+- **창을 연 채 다른 화면으로 떠나는 링크 일부가 칸을 남긴다.** 신고 창을 연 채 저장 안내의 [보기]를 누르고 뒤로 오면 신고 창이 다시
+  열린다. 메모·신고·"다시 봐 달라고 하기" 창에 글을 쓰고 닫으면 묻지 않고 버린다. 두 가지는 겹침 정책의 둘째 PR에서 고친다
+  ([계획](./plans/2026-12-31-overlay-stacking-policy.md)).
+- **글을 쓰다 로그인이 만료되면 로그인 창으로 바뀌며 글이 사라진다.** 같은 계획의 셋째 PR에서 고친다.
+- **폰 폭에서 폴더 이름 창을 연 채 창을 넓히고 새로고침하면, 다른 창이 열리지 않는다.** 넓은 화면에는 그 창을 그리는 쪽이 없어 칸만 남고,
+  쓰는 창이라 다른 창을 무시한다. 뒤로 가거나 다른 화면으로 가면 풀린다. 코드로만 확인했고 매우 드물어 고치지 않았다.
+- **로그인 만료 창의 코드가 오기 전에 확인창이 뜨면 만료 창이 버려진다.** 앱을 연 직후 보호 화면에서 만료됐을 때만 생길 수 있고, 안내도
+  뜨지 않는다. 저장처럼 로그인이 필요한 동작을 다시 누르면 창이 뜬다. 코드로만 확인했다.
 - **Android에서 `CloseWatcher`가 뒤로 버튼을 못 받은 원인** — 조사하지 않았다. 그 경로를 없앴다.
 - **데스크톱 평소 화면에서도 페이지가 뒤로 갔다는 보고** — 직접 해 본 클릭 → 뒤로가기는 창만 닫혀 재현하지 못했다.
   경로가 하나가 된 뒤에도 재현되면 다른 버그로 보고 따로 조사한다.
@@ -573,7 +624,8 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
 
 - **칸(히스토리 엔트리)** — 브라우저가 지나온 화면을 쌓아 두는 단위. 뒤로가기는 맨 위 칸을 뺀다.
 - **오버레이** — 페이지 위를 덮는 창·시트·메뉴. 주소가 없다.
-- **등록부** — 뒤로가기로 닫히는 오버레이의 키 목록(`BackClosableOverlayKey`).
+- **등록부** — 뒤로가기로 닫히는 오버레이의 키와, 겹칠 때의 정책을 적은 목록(`BACK_CLOSABLE_OVERLAYS`).
+- **쓰는 창** — 정책이 `keep`인 창. 사용자가 쓰던 글이 있을 수 있어 다른 창이 바꿔 열지 못한다.
 - **행렬** — 등록부의 키마다 같은 검사 4개를 데스크톱·폰 두 화면에서 돌리는 e2e(`e2e/back-closable-overlay.cases.ts`).
 - **커밋된 위치** — React가 화면에 반영을 끝낸 위치. `useLocation()`이 돌려준다.
 - **라우터가 가 있는 위치** — 라우터가 이미 옮겨 간 위치. `v7_startTransition` 때문에 커밋된 위치보다 먼저 바뀐다.
@@ -586,7 +638,7 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
 
 ## 13. 관련 문서
 
-- [DECISIONS.md](./DECISIONS.md) — 2026-08-07 "뒤로가기 정책", 2026-11-03 "북마크 폴더 창", 2026-11-10 항목
+- [DECISIONS.md](./DECISIONS.md) — 2026-08-07 "뒤로가기 정책", 2026-11-03 "북마크 폴더 창", 2026-11-10·2026-12-31 항목
 - [BOOKMARK.md](./BOOKMARK.md) §5 — 북마크 폴더 창
 - [UNSAVED-CHANGES-GUARD.md](./UNSAVED-CHANGES-GUARD.md) — 작성 중 이탈 확인(② 이동 차단)
 - [POST-DETAIL-BACK-NAVIGATION.md](./POST-DETAIL-BACK-NAVIGATION.md) — 상세 화면의 "뒤로" 버튼

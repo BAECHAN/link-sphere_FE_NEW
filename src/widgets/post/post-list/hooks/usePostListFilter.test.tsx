@@ -11,7 +11,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
-import { createTestQueryClient } from '@/test/utils';
+import { connectRouter, createTestQueryClient } from '@/test/utils';
 import { usePostListFilter } from '@/widgets/post/post-list/hooks/usePostListFilter';
 import { useHideBotsStore } from '@/shared/store/hideBots.store';
 import { useAuthStore } from '@/shared/store/auth.store';
@@ -363,7 +363,7 @@ describe('usePostListFilter', () => {
     function renderFilterOnAppRouter(initialEntry: string) {
       const handles = renderFilter(initialEntry);
 
-      RouterEvents.setSource(handles.router);
+      connectRouter(handles.router, ['loginDialogOpen']);
 
       return handles;
     }

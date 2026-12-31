@@ -2,10 +2,7 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { useLoginDialogStore } from '@/shared/store/loginDialog.store';
-import {
-  useBackClosableOverlayOpen,
-  useBackClosableOverlayOpenReplacingCurrent,
-} from '@/shared/hooks/useBackClosableOverlay';
+import { useBackClosableOverlayOpen } from '@/shared/hooks/useBackClosableOverlay';
 
 /**
  * 보호 페이지로의 이동 가드.
@@ -17,8 +14,6 @@ export function useProtectedNavigate() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const setLoginOnSuccess = useLoginDialogStore((state) => state.setOnSuccess);
   const openLoginDialog = useBackClosableOverlayOpen('loginDialogOpen');
-  const openLoginDialogReplacingCurrent =
-    useBackClosableOverlayOpenReplacingCurrent('loginDialogOpen');
   const navigate = useNavigate();
 
   return useCallback(
@@ -31,16 +26,11 @@ export function useProtectedNavigate() {
 
       // ProtectedRoute.tsx의 리다이렉트와 동일하게 replace를 쓴다 - push하면 로그인모달이 열려있던
       // 엔트리 위에 쌓여, 그 엔트리가 히스토리에 orphan으로 남는다(뒤로가기 시 모달 재등장)
-      setLoginOnSuccess(() => navigate(to, { replace: true }));
-
-      if (options?.replace) {
-        openLoginDialogReplacingCurrent();
-
-        return;
-      }
-
-      openLoginDialog();
+      openLoginDialog({
+        onAccept: () => setLoginOnSuccess(() => navigate(to, { replace: true })),
+        onDrop: () => setLoginOnSuccess(undefined),
+      });
     },
-    [isAuthenticated, setLoginOnSuccess, openLoginDialog, openLoginDialogReplacingCurrent, navigate]
+    [isAuthenticated, setLoginOnSuccess, openLoginDialog, navigate]
   );
 }

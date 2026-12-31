@@ -21,6 +21,7 @@ vi.mock('@/shared/lib/router/navigation', () => ({
   NavigationService: { navigate: vi.fn(), setNavigate: vi.fn() },
 }));
 
+import { mountOverlayWithoutRouter } from '@/test/overlays';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { AuthUtil } from '@/shared/utils/auth.util';
 import { useAuthEpochSync } from '@/entities/auth/hooks/useAuthEpochSync';
@@ -121,6 +122,8 @@ function restoreFromBfcache() {
 const DIRTY_KEY = 'post-create';
 
 describe('useAuthEpochSync', () => {
+  beforeEach(() => mountOverlayWithoutRouter('loginDialogOpen'));
+
   beforeEach(() => {
     window.history.replaceState(null, '', '/post');
   });

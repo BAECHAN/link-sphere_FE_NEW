@@ -33,7 +33,12 @@ function renderPage() {
       <WhatsNewPage />
       <LocationProbe />
     </>,
-    { wrapperOptions: { initialEntries: [ROUTES_PATHS.WHATS_NEW] } }
+    {
+      wrapperOptions: {
+        initialEntries: [ROUTES_PATHS.WHATS_NEW],
+        mountedOverlays: ['loginDialogOpen'],
+      },
+    }
   );
 }
 

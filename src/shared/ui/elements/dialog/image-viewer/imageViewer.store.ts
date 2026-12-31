@@ -78,8 +78,7 @@ export function useImageViewer() {
 
   return {
     openImageViewer: (image: ImageViewerImage) => {
-      setImage(image);
-      open();
+      open({ onAccept: () => setImage(image) });
     },
   };
 }

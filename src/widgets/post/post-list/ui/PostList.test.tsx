@@ -451,7 +451,7 @@ describe('PostList — 로그아웃 상태에서 주소에 로그인 전용 필�
 
   function renderList(initialEntry: string) {
     return renderWithDataRouter(<PostList renderPost={renderTestPost} grid={TEST_GRID} />, {
-      wrapperOptions: { initialEntries: [initialEntry] },
+      wrapperOptions: { initialEntries: [initialEntry], mountedOverlays: ['loginDialogOpen'] },
     });
   }
 

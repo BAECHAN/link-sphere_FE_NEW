@@ -33,8 +33,9 @@ export function useBookmarkFolderNameSheet(folders: BookmarkFolder[] | undefined
   );
 
   const openSheet = (folderId: NameSheetRequest['folderId']) => {
-    setRequest((prev) => ({ folderId, openCount: (prev?.openCount ?? 0) + 1 }));
-    open();
+    open({
+      onAccept: () => setRequest((prev) => ({ folderId, openCount: (prev?.openCount ?? 0) + 1 })),
+    });
   };
 
   return {

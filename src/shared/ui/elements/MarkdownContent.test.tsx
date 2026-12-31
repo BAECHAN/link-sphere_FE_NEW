@@ -75,8 +75,9 @@ describe('MarkdownContent', () => {
   it('확대 창에 넘기는 이미지는 이전·다음으로 넘겨도 구분되게 순번이 붙은 이름을 갖는다', () => {
     const navigateSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
     const secondUrl = STORAGE_URL.replace('a.png', 'b.png');
-    const { getByRole } = renderWithProviders(
-      <MarkdownContent content={`${STORAGE_URL} ${secondUrl}`} />
+    const { getByRole } = renderWithDataRouter(
+      <MarkdownContent content={`${STORAGE_URL} ${secondUrl}`} />,
+      { wrapperOptions: { mountedOverlays: ['imageViewerOpen'] } }
     );
 
     fireEvent.click(getByRole('button', { name: TEXTS.ariaLabels.imageZoomAt(2) }));
@@ -92,8 +93,9 @@ describe('MarkdownContent', () => {
   it('이미지가 여러 장이면 확대 버튼 이름이 순번으로 구분되고, 누르면 그 이미지부터 연다', () => {
     const navigateSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
     const secondUrl = STORAGE_URL.replace('a.png', 'b.png');
-    const { getByRole } = renderWithProviders(
-      <MarkdownContent content={`${STORAGE_URL} ${secondUrl}`} />
+    const { getByRole } = renderWithDataRouter(
+      <MarkdownContent content={`${STORAGE_URL} ${secondUrl}`} />,
+      { wrapperOptions: { mountedOverlays: ['imageViewerOpen'] } }
     );
 
     fireEvent.click(getByRole('button', { name: TEXTS.ariaLabels.imageZoomAt(1) }));
@@ -109,8 +111,9 @@ describe('MarkdownContent', () => {
   it('닫힌 코드 블록 안 이미지 주소는 글자로만 보이고 확대 창 목록과 번호에 들어가지 않는다', () => {
     const navigateSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
     const codeBlockUrl = STORAGE_URL.replace('a.png', 'in-code.png');
-    const { getByRole, getByText } = renderWithProviders(
-      <MarkdownContent content={`\`\`\`\n${codeBlockUrl}\n\`\`\`\n${STORAGE_URL}`} />
+    const { getByRole, getByText } = renderWithDataRouter(
+      <MarkdownContent content={`\`\`\`\n${codeBlockUrl}\n\`\`\`\n${STORAGE_URL}`} />,
+      { wrapperOptions: { mountedOverlays: ['imageViewerOpen'] } }
     );
 
     expect(getByText(codeBlockUrl).tagName).toBe('CODE');
@@ -126,8 +129,9 @@ describe('MarkdownContent', () => {
 
   it('닫히지 않은 코드 블록의 이미지 주소는 버튼으로 그려지므로 그대로 센다', () => {
     const navigateSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
-    const { getByRole } = renderWithProviders(
-      <MarkdownContent content={`\`\`\`\n${STORAGE_URL}`} />
+    const { getByRole } = renderWithDataRouter(
+      <MarkdownContent content={`\`\`\`\n${STORAGE_URL}`} />,
+      { wrapperOptions: { mountedOverlays: ['imageViewerOpen'] } }
     );
 
     fireEvent.click(getByRole('button', { name: TEXTS.ariaLabels.imageZoomAt(1) }));

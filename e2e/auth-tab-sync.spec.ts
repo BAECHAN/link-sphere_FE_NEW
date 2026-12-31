@@ -467,6 +467,27 @@ test.describe('쓰는 중에 다른 탭에서 로그아웃', () => {
     await expect(writingTab).toHaveURL(/\/post$/);
   });
 
+  test('이탈 확인창이 떠 있을 때 로그아웃되면 확인창을 취소하고 로그인 창을 띄우며, 쓰던 글은 그대로다', async ({
+    context,
+  }) => {
+    const { writingTab, feedTab } = await openWritingAndFeedTabs(context);
+
+    await startWritingPost(writingTab);
+    await writingTab.getByRole('link', { name: TEXTS.nav.feed }).click();
+    await expect(
+      writingTab.getByRole('alertdialog', { name: TEXTS.unsavedChanges.title })
+    ).toBeVisible();
+
+    await signOutFrom(feedTab);
+
+    await expect(
+      writingTab.getByRole('dialog', { name: TEXTS.auth.guard.signedOutElsewhere.title })
+    ).toBeVisible();
+    await expect(writingTab.getByRole('alertdialog')).toHaveCount(0);
+    await expect(writingTab).toHaveURL(/\/post\/submit$/);
+    await expect(writingTab.getByLabel(/^URL/)).toHaveValue(NEW_URL);
+  });
+
   test('로그인 없이 창을 닫고 계속 쓰다 등록을 누르면 보내지 않고 같은 로그인 창을 다시 띄우며, 로그인한 뒤 다시 누르면 등록한다', async ({
     context,
   }) => {

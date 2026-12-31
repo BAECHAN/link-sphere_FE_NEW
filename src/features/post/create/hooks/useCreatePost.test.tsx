@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, onTestFinished } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -15,6 +15,7 @@ import {
 } from '@/features/post/create/hooks/useCreatePost';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
+import { mountOverlayWithoutRouter } from '@/test/overlays';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { SIGNED_OUT_IN_PLACE_DIALOG_STATE } from '@/shared/store/loginDialog.store';
 
@@ -195,6 +196,8 @@ describe('useCreatePost', () => {
   it('로그인이 풀린 채 그 화면에 머물다 누르면 보내지 않고 그 이유의 로그인 창을 연다', async () => {
     // 로그인 창을 닫고 그대로 누른 경우 - 댓글·답글 등록과 같은 창이 다시 뜨고, 입력은 그대로 남는다
     const dialogSpy = vi.spyOn(NavigationService, 'navigate').mockImplementation(() => {});
+
+    onTestFinished(mountOverlayWithoutRouter('loginDialogOpen'));
     let requestCount = 0;
 
     server.use(

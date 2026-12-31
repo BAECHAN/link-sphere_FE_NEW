@@ -6,6 +6,58 @@
 
 ---
 
+## 2026-12-31 — 창은 한 번에 하나만 연다: 확인창만 위에 뜨고, 쓰던 창은 지킨다
+
+아래 2026-08-07 "뒤로가기 정책"과 2026-11-10 "모든 기기에서 히스토리 칸"은 그대로다. 그 두 결정이 비워 둔 "창이 겹칠 때"를 정한다.
+2026-09-30 "바깥 클릭 닫기 정책"의 "ESC와 뒤로가기는 막지 않는다"는 쓴 글이 있는 메모·신고·"다시 봐 달라고 하기" 창에서만 바꾼다.
+계획은 [`docs/plans/2026-12-31-overlay-stacking-policy.md`](./plans/2026-12-31-overlay-stacking-policy.md)다.
+
+**배경**
+
+- [BACK-NAVIGATION.md](./BACK-NAVIGATION.md)는 "오버레이 위의 오버레이는 만들지 않는다"고 적어 뒀지만 막는 코드가 없었다. 여는 코드는
+  "같은 창이 이미 열렸는가"만 봤다.
+- 그래서 창 두 개가 차례로 나오거나, 늦게 온 창이 삭제 확인창을 덮고 닫히지 않거나, 뒤로 왔을 때 창이 다시 열렸다(2026-12-31 재현,
+  증상과 원인은 BACK-NAVIGATION 10장).
+
+**검토** (질문 카드 2026-12-31, 모두 사용자 선택)
+
+| 항목                                   | 고른 것                                                                                         | 버린 것                                                                                                            |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 창이 겹칠 때                           | 하나만 연다. 새 창은 앞 창을 바꿔 연다. 확인창만 위에 뜬다. 늦게 온 창은 버린다                 | 스택으로 쌓기 — 뒤로가기 한 번에 무엇이 닫히는지 헷갈린다. 확인창까지 금지 — 창 안의 삭제를 확인받을 수 없다       |
+| 쓰는 창 위에서 다른 창을 누름          | 무시하고 쓰던 창을 둔다(메모, 신고, "다시 봐 달라고 하기", 폴더 이름, 로그인)                   | 바꿔 열기 — 쓰던 글이 사라진다                                                                                     |
+| 확인창이 떠 있는데 다른 창이 열려야 함 | 확인창을 취소로 닫고 새 창을 연다                                                               | 확인창에 답한 뒤 열기 — 같은 상황을 그렇게 다룬 사례를 찾지 못했다                                                 |
+| 쓴 글이 있는데 떠나거나 닫음           | "작성 중인 내용이 있어요"로 묻는다                                                              | 묻지 않고 버리기 — 아래 KRDS 기준과 어긋난다                                                                       |
+| 글을 쓰다 로그인이 만료됨              | 같은 계정으로 다시 로그인하면 창과 글을 되살린다. 다른 계정이거나 로그인하지 않고 떠나면 지운다 | 지금처럼 버리기 — [WCAG 2.2.5](https://www.w3.org/WAI/WCAG22/Understanding/re-authenticating.html)(AAA)와 어긋난다 |
+| 창 코드를 기다리는 동안의 로딩 표시    | 넣지 않는다                                                                                     | —                                                                                                                  |
+
+**근거**
+
+- **창은 하나만**: [KRDS 바텀시트](https://www.krds.go.kr/html/site/component/component_12_03.html)와
+  [Apple Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)가 같은 방향이다.
+  [Primer](https://primer.style/product/components/dialog/guidelines/)는 두 겹까지 허용한다.
+- **확인창만 예외**: [당근 SEED](https://seed-design.io/foundations/elevation)와
+  [Apple Modality](https://developer.apple.com/design/human-interface-guidelines/modality)가 같다.
+  [Carbon](https://carbondesignsystem.com/patterns/dialog-pattern)은 이것도 금지한다.
+- **쓰던 글**: [KRDS 뒤로가기 버튼](https://www.krds.go.kr/html/site/component/component_12_02.html)은 _"작성 중인 내용이 사라지는
+  경우에는 항상 경고하여야 한다."_ 고 한다.
+- **늦게 온 창 버리기**: [Discourse](https://github.com/discourse/discourse/blob/548410225ad5947af603fea17831cc986d45a26a/frontend/discourse/app/services/modal.js#L51-L105)가
+  늦게 온 코드를 지금 창과 비교해 버린다.
+- **확인창 위의 로그인 만료**: 직접 다룬 권장은 찾지 못했다.
+  [Element](https://github.com/element-hq/element-web)는 창을 모두 닫고 알린다(읽은 소스의 줄은 위 계획 "업계 조사 요약").
+
+**결정**
+
+- 정책은 등록부(`src/shared/config/back-closable-overlay.ts`의 `BACK_CLOSABLE_OVERLAYS`)에 창마다 적는다. 빠뜨리면 타입 검사가 실패한다.
+- 판단은 `src/shared/lib/router/overlay-entry.ts`의 `OverlayEntry` 한 곳에서 한다. 여는 버튼마다 고르게 하는 안은 버렸다 — 빠진 버튼에서
+  창이 쌓인 것이 이번 문제였다.
+- 창을 그릴 코드가 오기 전에는 히스토리 칸을 넣지 않고 기억만 한다. 칸부터 넣고 나중에 빼는 안은 버렸다 — 확인창이 열려 있으면 빼는
+  이동도 막힌다.
+
+**상태**: 세 PR로 나눠 적용한다. 첫째가 겹침 정책, 둘째가 떠날 때와 닫을 때 묻기, 셋째가 로그인 만료 뒤 되살리기다. 어디까지 됐는지는
+계획 문서의 결과 블록을 본다.
+
+---
+
 ## 2026-12-27 — 링크에서 가져온 제목·설명에 넉넉한 길이 상한을 둔다 (직접 쓴 제목은 그대로)
 
 아래 2026-08-04 "게시글 제목 말줄임: 글자수 제한·툴팁 대신 3줄 노출 + 상세 전문"에서 "크롤링 제목도 무제한 유지"만 뒤집는다. 카드 3줄,

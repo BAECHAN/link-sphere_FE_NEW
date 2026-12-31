@@ -4,6 +4,7 @@ import { server } from '@/mocks/server';
 import { apiClient } from '@/shared/api/client';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { useUnsavedChangesStore } from '@/shared/store/unsavedChanges.store';
+import { mountOverlayWithoutRouter } from '@/test/overlays';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { AuthUtil } from '@/shared/utils/auth.util';
 import { API_BASE_URL, API_ENDPOINTS, IDEMPOTENCY_KEY_HEADER } from '@/shared/config/api';
@@ -73,6 +74,8 @@ const makeCommentSuccess = () =>
 describe('ApiClient — 인증 오류 처리', () => {
   // 만료 안내 토스트(AuthUtil.applySessionExpired)는 래퍼(@baechan/ui/lib/toast/toast)로 뜬다 - 그 info를 지켜본다
   let sessionToastInfo: MockInstance<typeof toast.info>;
+
+  beforeEach(() => mountOverlayWithoutRouter('loginDialogOpen'));
 
   beforeEach(() => {
     vi.clearAllMocks(); // 각 테스트 전 mock 호출 기록 초기화

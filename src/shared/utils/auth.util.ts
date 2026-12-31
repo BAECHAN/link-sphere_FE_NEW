@@ -10,9 +10,9 @@ import { clearAllUnsavedChanges, hasUnsavedChanges } from '@/shared/store/unsave
 //   - shared/api/client.ts의 401 처리(applySessionExpired·applySessionMismatch와 request()의 clearAll)
 import { queryClient } from '@/shared/lib/react-query/config/queryClient';
 import { NavigationService } from '@/shared/lib/router/navigation';
+import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 import { ROUTES_PATHS, isProtectedPath } from '@/shared/config/route-paths';
-import { createBackClosableOverlayState } from '@/shared/config/back-closable-overlay';
 import { TEXTS } from '@/shared/config/texts';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { LogoutGraceUtil } from '@/shared/utils/logout-grace.util';
@@ -201,7 +201,11 @@ export class AuthUtil {
       return;
     }
 
-    this.showSessionExpiredToast(() => this.openSignInDialog());
+    this.showSessionExpiredToast(() =>
+      OverlayEntry.open('loginDialogOpen', {
+        onDrop: () => this.syncSessionExpiredToastWithSignInDialog(sessionExpiredNotice),
+      })
+    );
   }
 
   /**
@@ -267,9 +271,14 @@ export class AuthUtil {
     this.syncSessionExpiredToastWithSignInDialog(notice);
   }
 
-  /** 로그인 창이 열려 있으면 만료 안내를 숨기고, 닫혀 있으면 보인다 */
-  private static syncSessionExpiredToastWithSignInDialog(notice: SessionExpiredNotice): void {
-    if (sessionExpiredNotice !== notice) {
+  /**
+   * 로그인 창이 열려 있으면 만료 안내를 숨기고, 닫혀 있으면 보인다. 위치가 바뀔 때마다 부르고, 창 코드를 기다리다 버려졌을
+   * 때도 부른다 - 확인창이 떠서 버려지면 위치가 바뀌지 않는다
+   */
+  private static syncSessionExpiredToastWithSignInDialog(
+    notice: SessionExpiredNotice | null
+  ): void {
+    if (!notice || sessionExpiredNotice !== notice) {
       return;
     }
 
@@ -291,7 +300,18 @@ export class AuthUtil {
     toast.info(TEXTS.messages.info.sessionExpired, {
       id: SESSION_EXPIRED_TOAST_ID,
       duration: Infinity,
-      action: { label: TEXTS.buttons.login, onClick: notice.onSignIn },
+      action: {
+        label: TEXTS.buttons.login,
+        onClick: () => {
+          notice.onSignIn();
+
+          // 창을 그릴 코드가 아직 오지 않았다 - 토스트는 버튼을 누르면 닫히므로 숨긴 것으로 적어 둔다. 창이 열리지 못하고
+          // 버려지면 다시 띄운다
+          if (OverlayEntry.isWaitingToOpen('loginDialogOpen')) {
+            notice.isHidden = true;
+          }
+        },
+      },
       onDismiss: () => {
         // 우리가 숨긴 것이면 창이 닫힐 때 다시 띄워야 한다 - 사용자가 X·밀기로 닫았을 때만 비운다
         if (notice.isHidden) {
@@ -313,28 +333,9 @@ export class AuthUtil {
   }
 
   /**
-   * 지금 화면 위에 기본 로그인 창을 연다 - 내비게이션 바 [로그인]과 같은 창이다(useBackClosableOverlay의 open을 React 트리
-   * 밖에서 한 것). 이미 열려 있으면 엔트리를 더 쌓지 않는다 - 닫기를 두 번 눌러야 닫힌다(그 open과 같은 이유).
-   */
-  private static openSignInDialog(): void {
-    const currentState = RouterEvents.getLocation()?.state as LoginDialogLocationState | null;
-
-    if (currentState?.loginDialogOpen) {
-      return;
-    }
-
-    const { pathname, search } = window.location;
-
-    NavigationService.navigate(`${pathname}${search}`, {
-      state: createBackClosableOverlayState('loginDialogOpen'),
-      preventScrollReset: true,
-    });
-  }
-
-  /**
-   * 지금 화면 위에 로그인 창을 연다 - 로그인 창은 history state로 열린다(useBackClosableOverlay). React 트리 밖이라
-   * NavigationService로 같은 주소를 push한다. 이미 열려 있으면 엔트리를 더 쌓지 않고 이유만 바꾼다.
-   * 창을 닫은 뒤 제출·좋아요처럼 로그인이 필요한 동작을 누를 때도 이 창을 다시 연다(useAuthGuard).
+   * 지금 화면 위에 로그인이 풀린 이유를 알리는 로그인 창을 연다. 사용자가 누르지 않아도 떠야 하는 창이라 쓰는 창도 바꿔
+   * 열고, 이미 열려 있으면 이유만 바꾼다. 창을 닫은 뒤 제출·좋아요처럼 로그인이 필요한 동작을 누를 때도 이 창을 다시
+   * 연다(useAuthGuard).
    */
   static openSignInDialogInPlace(reason: SignedOutInPlaceReason): void {
     // 이전에 열렸던 창의 "로그인 후 할 일"이 이번 로그인으로 실행되지 않게 비운다(선례: useAuthEpochSync)
@@ -343,14 +344,13 @@ export class AuthUtil {
     setOnSuccess(undefined);
     setPendingAction(undefined);
 
-    const currentState = RouterEvents.getLocation()?.state as LoginDialogLocationState | null;
-    const { pathname, search } = window.location;
-
-    // preventScrollReset: 같은 화면 위에 창만 여는 이동이다(useBackClosableOverlay의 open과 같은 이유)
-    NavigationService.navigate(`${pathname}${search}`, {
+    OverlayEntry.openRequired('loginDialogOpen', {
       state: SIGNED_OUT_IN_PLACE_DIALOG_STATE[reason],
-      replace: Boolean(currentState?.loginDialogOpen),
-      preventScrollReset: true,
+      onDrop: () => {
+        setPendingAction(undefined);
+
+        this.syncSessionExpiredToastWithSignInDialog(sessionExpiredNotice);
+      },
     });
   }
 

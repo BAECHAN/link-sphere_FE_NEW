@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useCreateComment } from '@/features/comment/create/hooks/useCreateComment';
-import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
+import { useIsOverlayOpen } from '@/shared/hooks/useBackClosableOverlay';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 
 // BottomTabBar(h-16 + safe-area)와 동일한 기준으로 그 위에 떠 있는다.
@@ -51,7 +51,7 @@ export function useCommentComposer(postId: string) {
   // z층이라 DOM 순서만으로 패널 위에 남는다. 키는 검색창을 여는 쪽(useMobileSearchPanel.ts)과
   // 같아야 한다. 언마운트하지 않고 CSS로만 숨긴다 — 작성 중이던
   // 본문·첨부 이미지와 펼침 상태를 보존해야 한다(이탈 가드가 같은 pathname은 통과시킨다).
-  const { isOpen: isMobileSearchOpen } = useBackClosableOverlay('mobileSearchOpen');
+  const isMobileSearchOpen = useIsOverlayOpen('mobileSearchOpen');
 
   // 좁은 화면에서 화면 아래에 떠 있는 요소(펼친 시트 또는 접힌 바). 둘 중 하나만 그려진다
   const floatingRef = useRef<HTMLDivElement>(null);

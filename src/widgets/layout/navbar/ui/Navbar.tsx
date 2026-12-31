@@ -102,7 +102,7 @@ export function Navbar({ notificationBell }: NavbarProps) {
                 variant="ghost"
                 size="icon"
                 className="relative -left-1.5"
-                onClick={openSidebar}
+                onClick={() => openSidebar()}
               >
                 <Menu className="size-6" />
                 <span className="sr-only">{TEXTS.nav.openMenu}</span>
@@ -135,7 +135,7 @@ export function Navbar({ notificationBell }: NavbarProps) {
               variant="ghost"
               size="icon"
               className="md:hidden h-9 w-9"
-              onClick={openMobileSearch}
+              onClick={() => openMobileSearch()}
             >
               <Search className="h-5 w-5" />
               <span className="sr-only">{TEXTS.nav.openSearch}</span>

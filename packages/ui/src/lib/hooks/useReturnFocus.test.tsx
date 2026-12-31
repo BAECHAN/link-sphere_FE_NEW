@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithUiTexts } from '#test/render';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -268,6 +269,69 @@ describe.each(WINDOWS)('$name을 닫은 뒤의 초점', ({ role, Window }) => {
     await closeWithEscape(user);
 
     expect(document.body).toHaveFocus();
+  });
+});
+
+describe('열린 창을 다른 창으로 바꿔 열었을 때', () => {
+  function SwitchHarness({ openerInWindow }: { openerInWindow: boolean }) {
+    const [current, setCurrent] = useState<'first' | 'second' | null>(null);
+    const switchButton = (
+      <button type="button" onClick={() => setCurrent('second')}>
+        switch
+      </button>
+    );
+
+    return (
+      <>
+        <button type="button" onClick={() => setCurrent('first')}>
+          open
+        </button>
+        <Dialog open={current === 'first'} onOpenChange={() => setCurrent(null)}>
+          <DialogContent>
+            <DialogTitle>first</DialogTitle>
+            <DialogDescription>description</DialogDescription>
+            {openerInWindow && switchButton}
+          </DialogContent>
+        </Dialog>
+        {/* 창 위에 떠 있다가 누르면 사라지는 버튼(저장 안내 토스트) */}
+        {!openerInWindow && current === 'first' && switchButton}
+        <Dialog open={current === 'second'} onOpenChange={() => setCurrent(null)}>
+          <DialogContent>
+            <DialogTitle>second</DialogTitle>
+            <DialogDescription>description</DialogDescription>
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
+
+  it.each([
+    { where: '앞 창 안의', openerInWindow: true },
+    { where: '앞 창 위에 떠 있던', openerInWindow: false },
+  ])('$where 버튼은 사라졌으니, 앞 창을 연 버튼으로 돌아간다', async ({ openerInWindow }) => {
+    const user = userEvent.setup();
+
+    renderWithUiTexts(<SwitchHarness openerInWindow={openerInWindow} />);
+
+    await user.click(screen.getByRole('button', { name: 'open' }));
+    await screen.findByRole('dialog', { name: 'first' });
+    // 열린 직후의 클릭은 창이 무시한다(useOpenClickGuard)
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, DOUBLE_CLICK_GUARD_MS));
+    });
+    act(() => {
+      const switchButton = screen.getByText('switch');
+
+      switchButton.focus();
+      switchButton.click();
+    });
+    await screen.findByRole('dialog', { name: 'second' });
+    await waitForCloseAutoFocus();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitForCloseAutoFocus();
+
+    expect(screen.getByRole('button', { name: 'open' })).toHaveFocus();
   });
 });
 

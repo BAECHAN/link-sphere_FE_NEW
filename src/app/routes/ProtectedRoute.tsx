@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useAuth } from '@/entities/auth/hooks/useAuth';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
+// eslint-disable-next-line no-restricted-syntax -- 피드로 보내는 이동과 로그인 창 열기를 <Navigate> 하나로 한다
 import { createBackClosableOverlayState } from '@/shared/config/back-closable-overlay';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';

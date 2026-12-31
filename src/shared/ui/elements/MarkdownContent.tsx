@@ -3,10 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { UrlUtil } from '@/shared/utils/url.util';
 import { useImageViewerStore } from '@/shared/ui/elements/dialog/image-viewer/imageViewer.store';
-import { NavigationService } from '@/shared/lib/router/navigation';
-import { RouterEvents } from '@/shared/lib/router/router-events';
-import { hasOverlayEntry } from '@/shared/hooks/useBackClosableOverlay';
-import { createBackClosableOverlayState } from '@/shared/config/back-closable-overlay';
+import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
 import { TEXTS } from '@/shared/config/texts';
 import { getTransformedImageUrl, isTransformableImageUrl } from '@/shared/image/supabaseImage';
 import { TextUtil } from '@/shared/utils/text.util';
@@ -140,24 +137,15 @@ function renderInlineLinks(
     return Math.max(imageUrls.indexOf(part), 0);
   }
 
-  // renderInlineLinks는 훅을 쓸 수 없는 일반 함수라 히스토리 오버레이를
-  // NavigationService로 직접 연다
+  // renderInlineLinks는 훅을 쓸 수 없는 일반 함수라 OverlayEntry로 직접 연다
   function openImageViewerFor(part: string) {
     const images = imageUrls.map((url, index) => ({
       src: url,
       alt: TEXTS.ariaLabels.attachmentImageAt(index + 1),
     }));
 
-    useImageViewerStore.getState().setImages(images, imageIndexOf(part));
-
-    // 확대 창 코드는 늦게 와서(RootLayout의 lazy) 창이 덮기 전에 또 누를 수 있다. 칸을 두 개 쌓으면 두 번 닫아야 한다
-    if (hasOverlayEntry(RouterEvents.getLocation(), 'imageViewerOpen')) {
-      return;
-    }
-
-    NavigationService.navigate(`${window.location.pathname}${window.location.search}`, {
-      state: createBackClosableOverlayState('imageViewerOpen'),
-      preventScrollReset: true,
+    OverlayEntry.open('imageViewerOpen', {
+      onAccept: () => useImageViewerStore.getState().setImages(images, imageIndexOf(part)),
     });
   }
 

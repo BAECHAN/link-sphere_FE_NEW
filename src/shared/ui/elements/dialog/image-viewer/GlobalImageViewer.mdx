@@ -25,7 +25,7 @@ openImageViewer({ src: user.image, alt: user.nickname });
 
 ### 여러 장 넘겨 보기
 
-한 댓글에 이미지가 여러 장이면 함께 넘겨 볼 수 있어요. `useImageViewer`는 한 장만 열어요. 여러 장은 스토어의 `setImages`에 이미지 목록과 처음 보일 순서를 담고, `useBackClosableOverlayOpen('imageViewerOpen')`이 준 함수로 창을 열어요. 이전·다음 버튼은 이미지가 가로로 길든 세로로 길든 같은 자리에 있어서 이어서 누를 수 있어요.
+한 댓글에 이미지가 여러 장이면 함께 넘겨 볼 수 있어요. `useImageViewer`는 한 장만 열어요. 여러 장은 `useBackClosableOverlayOpen('imageViewerOpen')`이 준 함수로 창을 열고, 그 함수에 넘기는 `onAccept`에서 스토어의 `setImages`에 이미지 목록과 처음 보일 순서를 담아요. 먼저 담으면 창이 열리지 않을 때도 목록이 바뀌어요. 이전·다음 버튼은 이미지가 가로로 길든 세로로 길든 같은 자리에 있어서 이어서 누를 수 있어요.
 
 <Canvas of={GlobalImageViewerStories.MixedAspectRatioGallery} />
 

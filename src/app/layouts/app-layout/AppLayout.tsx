@@ -11,7 +11,7 @@ import { BottomTabBar } from '@/widgets/layout/bottom-tab-bar/ui/BottomTabBar';
 import { NotificationBell } from '@/widgets/notification/notification-bell/ui/NotificationBell';
 import { NotificationList } from '@/widgets/notification/notification-list/ui/NotificationList';
 import { BackToTopButton } from '@baechan/ui/elements/BackToTopButton';
-import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
+import { useIsOverlayOpen } from '@/shared/hooks/useBackClosableOverlay';
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -33,14 +33,14 @@ export function AppLayout({ children }: Readonly<AppLayoutProps>) {
   const showBackToTopButton = !isPostSubmitPage && !isPostEditPage;
   // 이미지 확대 창이 열려 있는 동안은 숨긴다 - 창의 어두운 바탕 너머로 비친다. 빼지 않고 숨긴다: 버튼은 스크롤해야
   // 보일지를 다시 정해서, 빼었다 다시 붙이면 창을 닫은 뒤 스크롤하기 전까지 나타나지 않는다
-  const { isOpen: isImageViewerOpen } = useBackClosableOverlay('imageViewerOpen');
+  const isImageViewerOpen = useIsOverlayOpen('imageViewerOpen');
   const mainRef = useRef<HTMLElement>(null);
 
   // 모바일 검색 패널(RecentSearchPanel)은 시각적으로만 배경을 덮고 스크림·포커스
   // 트랩이 없다 - Tab 키로 배경 게시글·댓글에 그대로 포커스가 넘어간다. main만
   // inert로 막는다(Navbar·Sidebar·BottomTabBar는 main 밖 형제라 검색 중에도
   // 계속 조작 가능해야 한다 - Navbar.tsx의 "Mobile 검색 모드" 주석 참고).
-  const { isOpen: isMobileSearchOpen } = useBackClosableOverlay('mobileSearchOpen');
+  const isMobileSearchOpen = useIsOverlayOpen('mobileSearchOpen');
 
   useLayoutEffect(
     function blockBackgroundDuringMobileSearch() {

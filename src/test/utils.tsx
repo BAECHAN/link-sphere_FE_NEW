@@ -16,6 +16,9 @@ import {
 } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { UiTextsProvider } from '@/app/providers/UiTextsProvider';
+import type { BackClosableOverlayKey } from '@/shared/config/back-closable-overlay';
+import { NavigationService } from '@/shared/lib/router/navigation';
+import { OverlayEntry, resetOverlayEntry } from '@/shared/lib/router/overlay-entry';
 import { RouterEvents } from '@/shared/lib/router/router-events';
 import {
   QUERY_ERROR_POLICY,
@@ -134,6 +137,11 @@ interface DataRouterWrapperOptions {
   initialEntries?: MemoryRouterProps['initialEntries'];
   /** 외부에서 QueryClient 상태를 검사할 때 직접 주입 */
   queryClient?: QueryClient;
+  /**
+   * 화면에 붙어 있는 것으로 칠 오버레이. 여는 버튼만 그리는 테스트가 쓴다 - 창을 그리는 쪽이 없으면 열기는 그 코드를
+   * 기다리기만 하고 히스토리 칸을 넣지 않는다(overlay-entry.ts)
+   */
+  mountedOverlays?: BackClosableOverlayKey[];
 }
 
 interface DataRouterRenderOptions extends Omit<RenderOptions, 'wrapper'> {
@@ -180,11 +188,30 @@ interface DataRouterHandles {
   router: ReturnType<typeof createMemoryRouter>;
 }
 
+/**
+ * 앱(RouterProvider.tsx)처럼 라우터를 RouterEvents·NavigationService에 잇는다. 라우터를 직접 만드는 테스트가 쓴다.
+ * 오버레이 기록은 setup.ts가 아니라 여기서 비운다 - 그 모듈이 NavigationService를 import해, setup.ts에서 부르면 그것을
+ * 모킹하는 테스트의 vi.mock이 먹지 않는다(auth.util.ts의 resetLogoutGuard 주석과 같은 이유).
+ */
+export function connectRouter(
+  router: ReturnType<typeof createMemoryRouter>,
+  mountedOverlays: BackClosableOverlayKey[] = []
+) {
+  resetOverlayEntry();
+  NavigationService.setNavigate(router.navigate.bind(router));
+  RouterEvents.setSource(router);
+  mountedOverlays.forEach((key) => OverlayEntry.registerRenderer(key));
+}
+
 function createDataRouterWrapper(wrapperOptions: DataRouterWrapperOptions) {
-  const { initialEntries = ['/'], queryClient = createTestQueryClient() } = wrapperOptions;
+  const {
+    initialEntries = ['/'],
+    queryClient = createTestQueryClient(),
+    mountedOverlays,
+  } = wrapperOptions;
   const router = createMemoryRouter([{ path: '*', element: <RouteContent /> }], { initialEntries });
 
-  RouterEvents.setSource(router);
+  connectRouter(router, mountedOverlays);
 
   function Wrapper({ children }: { children: ReactNode }) {
     return (

@@ -11,6 +11,7 @@ import {
   getOpenAlertDialogId,
   useAlertDialogStore,
 } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
+import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
 import { PUBLIC_PATHS, ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
 
@@ -91,6 +92,9 @@ export function useUnsavedChangesGuard() {
       if (blocker.state !== 'blocked') {
         return;
       }
+
+      // 막힌 이동이 오버레이 닫기였으면 그 칸은 그대로 남아 있다
+      OverlayEntry.releaseBlockedClose();
 
       // 열려있는 Alert/Confirm 때문에 막힌 경우 - 그 대화상자를 취소 처리하고 이동은
       // 없었던 일로 한다. "저장하지 않은 변경사항" 확인창을 새로 띄우지 않는다.

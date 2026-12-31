@@ -57,13 +57,17 @@ export function useAuthGuard() {
         return;
       }
 
-      // 이전에 열렸을 때의 콜백이 남아 있지 않도록 비운다 - 이 가드는 navigate형
-      // 채널(onSuccess)을 쓰지 않는다
-      setLoginOnSuccess(undefined);
-      // resumeAfterLogin이 아니면 undefined로 비운다 - 직전에 취소된 재개 액션의
-      // 잔재가 다음(재개를 켜지 않은) 액션 클릭으로 되살아나는 걸 막는다
-      setPendingAction(options?.resumeAfterLogin ? action : undefined);
-      openLoginDialog();
+      openLoginDialog({
+        onAccept: () => {
+          // 이전에 열렸을 때의 콜백이 남아 있지 않도록 비운다 - 이 가드는 navigate형
+          // 채널(onSuccess)을 쓰지 않는다
+          setLoginOnSuccess(undefined);
+          // resumeAfterLogin이 아니면 undefined로 비운다 - 직전에 취소된 재개 액션의
+          // 잔재가 다음(재개를 켜지 않은) 액션 클릭으로 되살아나는 걸 막는다
+          setPendingAction(options?.resumeAfterLogin ? action : undefined);
+        },
+        onDrop: () => setPendingAction(undefined),
+      });
     },
     [isAuthenticated, signedOutInPlaceReason, setLoginOnSuccess, setPendingAction, openLoginDialog]
   );
