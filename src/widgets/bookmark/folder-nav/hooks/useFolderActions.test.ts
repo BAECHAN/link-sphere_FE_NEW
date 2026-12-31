@@ -298,7 +298,7 @@ describe('useFolderActions — 이름 변경', () => {
     expect(result.current.name).toBe(mockBookmarkFolder.name);
   });
 
-  it('PATCH가 실패하면 토스트를 띄우고 입력값을 원래 이름으로 복원한다', async () => {
+  it('PATCH가 실패하면 토스트를 띄우고 쓴 이름을 남긴다', async () => {
     server.use(
       http.patch(url(API_ENDPOINTS.bookmark.folder(mockBookmarkFolder.id)), () =>
         HttpResponse.json(
@@ -321,10 +321,11 @@ describe('useFolderActions — 이름 변경', () => {
     await waitFor(() =>
       expect(errorSpy).toHaveBeenCalledWith(TEXTS.messages.error.folderRenameFailed)
     );
-    expect(result.current.name).toBe(mockBookmarkFolder.name);
+    expect(result.current.name).toBe('실패할 이름');
+    expect(result.current.renaming).toBe(true);
   });
 
-  it('다른 폴더와 이름이 같으면 중복 안내를 띄우고 입력값을 원래 이름으로 복원한다', async () => {
+  it('다른 폴더와 이름이 같으면 중복 안내를 띄우고 쓴 이름을 남긴다', async () => {
     server.use(
       http.patch(url(API_ENDPOINTS.bookmark.folder(mockBookmarkFolder.id)), () =>
         HttpResponse.json(
@@ -353,10 +354,11 @@ describe('useFolderActions — 이름 변경', () => {
       expect(errorSpy).toHaveBeenCalledWith(TEXTS.messages.error.folderNameDuplicate)
     );
     expect(errorSpy).toHaveBeenCalledTimes(1);
-    expect(result.current.name).toBe(mockBookmarkFolder.name);
+    expect(result.current.name).toBe('이미 있는 이름');
+    expect(result.current.renaming).toBe(true);
   });
 
-  it('PATCH 응답을 끝내 못 받으면 실패라고 단정하지 않고 입력값을 원래 이름으로 복원한다', async () => {
+  it('PATCH 응답을 끝내 못 받으면 실패라고 단정하지 않고 쓴 이름을 남긴다', async () => {
     server.use(
       http.patch(url(API_ENDPOINTS.bookmark.folder(mockBookmarkFolder.id)), () =>
         HttpResponse.error()
@@ -375,7 +377,8 @@ describe('useFolderActions — 이름 변경', () => {
 
     await waitFor(() => expect(errorSpy).toHaveBeenCalledWith(TEXTS.messages.error.outcomeUnknown));
     expect(errorSpy).toHaveBeenCalledTimes(1);
-    expect(result.current.name).toBe(mockBookmarkFolder.name);
+    expect(result.current.name).toBe('새 이름');
+    expect(result.current.renaming).toBe(true);
   });
 });
 

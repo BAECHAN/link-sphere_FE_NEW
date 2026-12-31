@@ -278,7 +278,7 @@ function FolderCard({
       {/* 손가락으로 누르는 크기(44px). 카드 모서리에 붙여 아이콘이 전보다 4px만 안쪽으로 온다 — 누르는 자리는 이름
           첫 줄 위 4px까지 덮는다(docs/BOOKMARK.md §5 "터치 기기 버튼 44px") */}
       <KebabMenu
-        aria-label={TEXTS.ariaLabels.folderMenu}
+        aria-label={TEXTS.ariaLabels.folderMenu(folder.name)}
         className="absolute top-0 right-0 size-11"
         open={menuOpen}
         onOpenChange={setMenuOpen}

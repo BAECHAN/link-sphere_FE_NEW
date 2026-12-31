@@ -489,6 +489,7 @@ function FolderRow({
       <Button
         type="button"
         variant="ghost"
+        aria-pressed={isSelected}
         onClick={onClick}
         disabled={isPending}
         data-pending-grace={isPending && !showPending}

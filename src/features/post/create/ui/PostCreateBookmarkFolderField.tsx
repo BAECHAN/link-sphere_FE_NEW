@@ -1,9 +1,13 @@
-import { type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@baechan/ui/atoms/button';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { TEXTS } from '@/shared/config/texts';
 import { FormField } from '@baechan/ui/elements/form/FormField';
+import {
+  getFormFieldLabelId,
+  getFormFieldMessageId,
+} from '@baechan/ui/lib/form/form-field-message';
 import type { BookmarkFolder } from '@/entities/bookmark/folder/model/bookmark-folder.schema';
 import { usePostCreateBookmarkFolderField } from '@/features/post/create/hooks/usePostCreateBookmarkFolderField';
 
@@ -46,6 +50,8 @@ export function PostCreateBookmarkFolderField({
     folderIds,
     open,
     setOpen,
+    triggerRef,
+    hasError,
     triggerText,
     handlePrefetch,
     handleSelectUncategorized,
@@ -53,18 +59,24 @@ export function PostCreateBookmarkFolderField({
     handleFolderCreated,
     handleClearBookmark,
   } = usePostCreateBookmarkFolderField();
+  const triggerTextId = useId();
 
   return (
     <FormField name="folderIds" label={TEXTS.post.form.create.bookmarkLabel}>
       <Button
+        ref={triggerRef}
         type="button"
         variant="outline"
+        // 이름표와 고른 값을 함께 읽는다. 이름표의 for가 가리키는 id를 버튼에 주면 이름표를 눌러도 창이 열려 주지 않는다
+        aria-labelledby={`${getFormFieldLabelId('folderIds')} ${triggerTextId}`}
+        aria-describedby={hasError ? getFormFieldMessageId('folderIds') : undefined}
         onClick={() => setOpen(true)}
         onMouseEnter={handlePrefetch}
         onFocus={handlePrefetch}
         className="w-full min-h-11 md:pointer-fine:min-h-0 justify-between font-normal"
       >
         <span
+          id={triggerTextId}
           className={cn('truncate', !bookmark && folderIds.length === 0 && 'text-fg-neutral-muted')}
         >
           {triggerText}

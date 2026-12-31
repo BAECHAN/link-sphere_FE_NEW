@@ -187,7 +187,10 @@ export function CreatePostForm({ renderFolderSelect }: CreatePostFormProps) {
                     !isDirty
                       ? TEXTS.validation.urlRequired
                       : !isValid
-                        ? (errors.memo?.message ?? TEXTS.validation.urlFormat)
+                        ? (errors.url?.message ??
+                          errors.folderIds?.message ??
+                          errors.memo?.message ??
+                          TEXTS.validation.urlFormat)
                         : null
                   }
                   disabled={!canSubmit}

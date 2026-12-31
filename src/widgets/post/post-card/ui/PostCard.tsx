@@ -335,6 +335,7 @@ export const PostCard = memo(function PostCard({
             <Button
               type="button"
               variant="none"
+              aria-expanded={isAiSummaryExpanded}
               onClick={() => setIsAiSummaryExpanded(!isAiSummaryExpanded)}
               className="w-full flex items-center justify-between h-auto p-2 hover:bg-bg-informative-solid/15 transition-colors rounded-none"
             >

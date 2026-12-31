@@ -1,6 +1,7 @@
 import type { Locator, Page, Route } from '@playwright/test';
 import { test as signedOutTest } from '@playwright/test';
 import { test as signedInTest, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { holdResponse } from './fixtures/pending-recorder';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh, mockEmailAvailability } from './mocks/auth.mock';
@@ -84,8 +85,10 @@ async function openCommentMenu(page: Page) {
 
 async function openFolderMenu(page: Page) {
   await page.goto('/bookmark');
-  await page.getByRole('button', { name: mockBookmarkFolder.name }).hover();
-  await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).click();
+  await folderRow(page, mockBookmarkFolder.name).hover();
+  await page
+    .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+    .click();
 }
 
 /** 폴더 이름 입력의 보내기 버튼. 이름이 아이콘뿐이라 [취소] 옆 버튼으로 찾는다 */

@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -30,9 +31,11 @@ test.describe('북마크 폴더 행 hover 유지 — 드롭다운이 열려 있�
 
   test('⋮ 메뉴를 열고 커서를 메뉴 항목으로 옮겨도 행 배경이 유지된다', async ({ page }) => {
     await page.goto('/bookmark');
-    await expect(page.getByRole('button', { name: mockBookmarkFolder.name })).toBeVisible();
+    await expect(folderRow(page, mockBookmarkFolder.name)).toBeVisible();
 
-    const menuButton = page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu });
+    const menuButton = page.getByRole('button', {
+      name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name),
+    });
     // BookmarkFolderSidebar의 DropdownMenu는 modal(기본값, PostCard의 modal={false}와 다름)이라 열려
     // 있는 동안 Radix가 배경 콘텐츠에 aria-hidden을 건다(포커스 트랩) — getByRole 기반
     // locator는 접근성 트리를 보므로 이때 행을 못 찾는다(실측: DOM엔 그대로 있는데
@@ -68,11 +71,13 @@ test.describe('북마크 폴더 행 hover 유지 — 드롭다운이 열려 있�
   test('키보드로 ⋮ 메뉴에 포커스하면 hover 없이도 보인다', async ({ page }) => {
     await page.goto('/bookmark');
 
-    const folderButton = page.getByRole('button', { name: mockBookmarkFolder.name });
+    const folderButton = folderRow(page, mockBookmarkFolder.name);
 
     await expect(folderButton).toBeVisible();
 
-    const menuButton = page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu });
+    const menuButton = page.getByRole('button', {
+      name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name),
+    });
 
     await expect(menuButton).toHaveCSS('opacity', '0');
 

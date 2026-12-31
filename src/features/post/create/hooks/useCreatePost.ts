@@ -44,6 +44,11 @@ function showSubmitError(
       { type: 'server', message: resolution.message },
       { shouldFocus: true }
     );
+    // 초점만 주면 칸이 상단바 뒤에 숨을 수 있다 - 아래에 뜨는 이유까지 보이게 화면 가운데로 옮긴다
+    document.activeElement?.scrollIntoView({
+      block: 'center',
+      behavior: ScrollUtil.getBehavior(),
+    });
   } else {
     setSubmitError(resolution);
   }

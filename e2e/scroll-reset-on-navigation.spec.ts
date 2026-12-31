@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 import { test, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -92,7 +93,7 @@ test.describe('URL이 바뀌면 가상 스크롤 목록도 맨 위부터 보여�
     await scrollDownPastOneScreen(page);
 
     // 폴더 사이드바는 sticky라 스크롤한 상태에서도 화면 안에 있다.
-    await page.getByRole('button', { name: mockBookmarkFolder.name }).click();
+    await folderRow(page, mockBookmarkFolder.name).click();
 
     await expect(page.getByRole('link', { name: 'Filtered 0' })).toBeAttached();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);

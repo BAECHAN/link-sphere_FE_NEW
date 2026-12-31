@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -44,7 +45,9 @@ test.describe('폰 폴더 이름 창', () => {
   test('⋮에서 이름 수정을 고르면 커서가 입력칸에 있고, 메뉴가 닫힌 뒤에도 빠지지 않는다', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).tap();
+    await page
+      .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+      .tap();
     // 입력칸에서 잠깐이라도 초점이 빠지면 폰의 화면 키보드가 내려갔다 올라온다
     await page.evaluate(() => {
       const record = window as unknown as { inputBlurCount: number };
@@ -107,14 +110,16 @@ test.describe('폰 폴더 이름 창', () => {
   });
 
   test('이름을 쓰다 창 바깥을 누르면 저장하지 않고 닫힌다', async ({ page }) => {
-    await page.getByRole('button', { name: TEXTS.ariaLabels.folderMenu }).tap();
+    await page
+      .getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+      .tap();
     await page.getByRole('menuitem', { name: TEXTS.bookmark.folder.rename }).tap();
     await sheet(page).getByRole('textbox').fill('쓰다 만 이름');
     await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
     await page.touchscreen.tap(20, 100);
 
     await expect(sheet(page)).toHaveCount(0);
-    await expect(page.getByRole('button', { name: mockBookmarkFolder.name })).toBeVisible();
+    await expect(folderRow(page, mockBookmarkFolder.name)).toBeVisible();
     expect(patchBodies).toEqual([]);
   });
 

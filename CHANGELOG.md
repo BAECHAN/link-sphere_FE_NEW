@@ -292,6 +292,34 @@
 
 ### Fixed
 
+- `post` 링크 등록·수정이 실패해도 이유가 화면에 안 보이거나 틀리게 나오던 문제
+  <details><summary>배경·구현</summary>
+
+  스크롤을 내린 채 등록이나 수정이 실패하면 URL 칸과 이유가 상단바 뒤에 숨었고, 고른 폴더가 사라진 실패는 화면 아래에 떠서 알아채기 어려웠다. 이제 고칠 칸이 화면 가운데로 온다. 막힌 등록 버튼도 이미 등록한 링크나 사라진 폴더까지 모두 "http:// 또는 https://로 시작하는 웹 주소만"이라고 말하던 것을 실제 이유로 바꿨다. (`features/post/create/hooks/useCreatePost.ts`, `features/post/create/ui/CreatePostForm.tsx`, `features/post/create/ui/PostCreateBookmarkFolderField.tsx`, `features/post/update/hooks/useUpdatePost.ts`, [PR #916](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/916))
+
+  </details>
+
+- `bookmark` 폰에서 폴더 안을 검색한 뒤 다른 폴더를 열면 검색이 따라가던 문제
+  <details><summary>배경·구현</summary>
+
+  폰의 폴더 목록에는 글 검색칸이 없어, 검색 중인 줄 모른 채 새로 연 폴더의 글이 걸러져 보였다. 이제 다른 폴더를 열면 검색이 풀린다. 뒤로가기로 전 폴더에 돌아가면 검색이 남아 있고, 컴퓨터는 검색칸이 늘 보여 그대로 둔다. (`pages/bookmark/hooks/useBookmarkPage.ts`, [PR #916](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/916))
+
+  </details>
+
+- `bookmark` 폴더 이름 저장이 실패하면 쓴 이름이 지워지던 문제
+  <details><summary>배경·구현</summary>
+
+  이미 있는 이름이거나 연결이 끊겨 저장하지 못하면 입력칸이 원래 이름으로 돌아가 처음부터 다시 써야 했다. 이제 새 폴더 만들기처럼 쓴 이름이 남는다. (`features/bookmark/rename/hooks/useRenameBookmarkFolder.ts`, [PR #916](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/916))
+
+  </details>
+
+- `shared` 화면 읽기 프로그램이 고른 폴더와 펼친 요약을 모르던 문제
+  <details><summary>배경·구현</summary>
+
+  사이드바에서 고른 폴더, 폴더 선택 창에서 고른 줄, AI 요약이 펼쳐졌는지가 색과 그림으로만 보였다. 이제 상태를 함께 알리고, ⋮는 "개발 폴더 메뉴"처럼 어느 폴더의 메뉴인지, 등록 폼의 북마크 버튼은 이름표까지 읽힌다. 보이는 화면은 그대로다. (`widgets/bookmark/folder-nav/ui/BookmarkFolderSidebar.tsx`, `widgets/bookmark/folder-nav/ui/MobileBookmarkFolderList.tsx`, `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `widgets/post/post-card/ui/PostCard.tsx`, `shared/config/texts.ts`, [PR #916](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/916))
+
+  </details>
+
 - `bookmark` 폰 폴더 목록에서 "새 폴더" 카드의 글자만 가운데에 있던 문제
   <details><summary>배경·구현</summary>
 

@@ -47,6 +47,11 @@ function showSubmitError(
     setSubmitError(resolution);
   } else if (resolution.field === 'url') {
     form.setError('url', { type: 'server', message: resolution.message }, { shouldFocus: true });
+    // useCreatePost.ts의 showSubmitError와 같은 이유
+    document.activeElement?.scrollIntoView({
+      block: 'center',
+      behavior: ScrollUtil.getBehavior(),
+    });
   }
 }
 

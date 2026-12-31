@@ -97,7 +97,11 @@ async function openCreate(user: ReturnType<typeof userEvent.setup>) {
 }
 
 async function openRename(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole('button', { name: TEXTS.ariaLabels.folderMenu }));
+  await user.click(
+    await screen.findByRole('button', {
+      name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name),
+    })
+  );
   await user.click(await screen.findByRole('menuitem', { name: TEXTS.bookmark.folder.rename }));
 
   return screen.findByRole('textbox', { name: TEXTS.bookmark.folder.rename });
@@ -185,7 +189,9 @@ describe('BookmarkFolderNameSheet — 저장하지 않고 닫기', () => {
     await openRename(user);
     await user.keyboard('{Escape}');
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: TEXTS.ariaLabels.folderMenu })).toHaveFocus()
+      expect(
+        screen.getByRole('button', { name: TEXTS.ariaLabels.folderMenu(mockBookmarkFolder.name) })
+      ).toHaveFocus()
     );
   });
 });
@@ -269,7 +275,7 @@ describe('BookmarkFolderNameSheet — 저장', () => {
     expect(input).toBeEnabled();
   });
 
-  it('이름 바꾸기가 실패하면 토스트를 띄우고 창을 남긴다', async () => {
+  it('이름 바꾸기가 실패하면 토스트를 띄우고 창과 쓰던 이름을 남긴다', async () => {
     const user = userEvent.setup();
     const errorSpy = vi.spyOn(toast, 'error');
 
@@ -288,7 +294,10 @@ describe('BookmarkFolderNameSheet — 저장', () => {
     await waitFor(() =>
       expect(errorSpy).toHaveBeenCalledWith(TEXTS.messages.error.folderRenameFailed)
     );
-    expect(screen.getByRole('textbox', { name: TEXTS.bookmark.folder.rename })).toBeEnabled();
+    const input = screen.getByRole('textbox', { name: TEXTS.bookmark.folder.rename });
+
+    expect(input).toBeEnabled();
+    expect(input).toHaveValue('여행');
   });
 
   it('늦게 온 이름 바꾸기 응답은 그사이 닫고 새 폴더로 다시 연 창을 닫지 않는다', async () => {

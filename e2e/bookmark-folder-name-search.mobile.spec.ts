@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/auth.fixture';
+import { folderRow } from './fixtures/bookmark-folder-row';
 import { installCatchAll } from './mocks/catch-all';
 import { mockAuthRefresh } from './mocks/auth.mock';
 import { mockAccountQuery } from './mocks/account.mock';
@@ -22,8 +23,7 @@ const FOLDERS = [TARGET_NAME, ...Array.from({ length: 17 }, (_, index) => `í´ë
 
 const searchBox = (page: Page) =>
   page.getByRole('textbox', { name: TEXTS.ariaLabels.folderNameSearch });
-const folderCard = (page: Page, name: string) =>
-  page.getByRole('button', { name: new RegExp(`^${name}`) });
+const folderCard = (page: Page, name: string) => folderRow(page, name);
 const pageTitle = (page: Page) =>
   page.getByRole('heading', { level: 1, name: TEXTS.bookmark.folder.pageTitle });
 
