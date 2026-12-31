@@ -8,7 +8,7 @@
 > **읽고 나면**: 화면 요소마다 뒤로가기에 무엇이 일어나야 하는지 표에서 찾고, 새 오버레이를 같은 방식으로
 > 더하고, 어긋났을 때 어느 검사가 잡는지 알 수 있다.
 >
-> **마지막 검토**: 2026-12-31 (쓴 글이 있는 창을 닫을 때 묻는 것과 창을 연 채 떠나는 링크를 5·8·10·11장에 더하고 그와 닿는 줄 번호. 같은 날 앞서 창이 겹칠 때의 정책을 5·6·8·9·10·11·12장에 더하고 그와 닿는 줄 번호. 같은 날 앞서 이미지 확대 창을 늦게 받게 되면서 5장·10장과 밀린 줄 번호만. 같은 날 앞서 5장 표의 신고 창 행과 밀린 줄 번호만). 그 전 2026-12-29 (5장 표의 "다시 봐 달라고 하기" 창 행과 밀린 줄 번호만. 그 전 2026-12-28은 `AppRoutes.tsx` 줄 번호만. 그 전 2026-12-23은 문서 전체를 코드와 대조. 같은 날 앞서 5장 표의 메모 창 행과 밀린 줄 번호, `Navbar.tsx`·`AppRoutes.tsx` 줄 번호만. 그 전 2026-12-21은 5장 표의 폰 폴더 이름 창·이름 입력 행. 같은 날 앞서 5장 표의 알림 펼침 창 행과 용어 사전의 호스트 이름만. 그 전 2026-11-10)
+> **마지막 검토**: 2026-12-31 (로그인이 풀린 창을 되살리는 것을 5·6·8·10·11·12장에 더하고 그와 닿는 줄 번호. 같은 날 앞서 쓴 글이 있는 창을 닫을 때 묻는 것과 창을 연 채 떠나는 링크를 5·8·10·11장에 더하고 그와 닿는 줄 번호. 같은 날 앞서 창이 겹칠 때의 정책을 5·6·8·9·10·11·12장에 더하고 그와 닿는 줄 번호. 같은 날 앞서 이미지 확대 창을 늦게 받게 되면서 5장·10장과 밀린 줄 번호만. 같은 날 앞서 5장 표의 신고 창 행과 밀린 줄 번호만). 그 전 2026-12-29 (5장 표의 "다시 봐 달라고 하기" 창 행과 밀린 줄 번호만. 그 전 2026-12-28은 `AppRoutes.tsx` 줄 번호만. 그 전 2026-12-23은 문서 전체를 코드와 대조. 같은 날 앞서 5장 표의 메모 창 행과 밀린 줄 번호, `Navbar.tsx`·`AppRoutes.tsx` 줄 번호만. 그 전 2026-12-21은 5장 표의 폰 폴더 이름 창·이름 입력 행. 같은 날 앞서 5장 표의 알림 펼침 창 행과 용어 사전의 호스트 이름만. 그 전 2026-11-10)
 
 뒤로가기(브라우저 뒤로 버튼, Android 뒤로 버튼·제스처, iOS 가장자리 스와이프)를 눌렀을 때 화면 요소마다
 무엇이 일어나야 하는지의 정본입니다. 요소별 표는 [5장](#화면-요소별-정본-표)에 있고, 다른 문서는 이 표를
@@ -132,7 +132,7 @@ transition이 무엇인지는 안다고 가정한다.
 | 로그인 창                                                             | T1                  | 창만 닫힌다                                                                                                                       | ① `useBackClosableOverlay('loginDialogOpen')`. 훅을 쓸 수 없는 `src/shared/utils/auth.util.ts`는 `OverlayEntry`를 직접 부르고, `ProtectedRoute.tsx:162`는 `createBackClosableOverlayState`로 만든 칸을 넣는다 | 행렬(내비게이션 바 [로그인]으로 연 창). 로그인 뒤의 뒤로가기는 `e2e/protected-nav.spec.ts`                                       |
 | 이미지 확대 창                                                        | T1                  | 창만 닫힌다                                                                                                                       | ① `useBackClosableOverlay('imageViewerOpen')`. 본문·댓글 이미지 클릭은 `src/shared/ui/elements/MarkdownContent.tsx`의 `openImageViewerFor`가 `OverlayEntry`를 직접 부른다                                     | 행렬(댓글에 붙은 이미지), 창 코드가 오기 전의 두 번 클릭은 `e2e/image-viewer-zoom.spec.ts`                                       |
 | 폰의 검색창                                                           | T1                  | 검색창만 닫힌다. 검색을 제출한 뒤 뒤로 오면 검색창은 열리지 않는다                                                                | ① `useBackClosableOverlay('mobileSearchOpen')`. 제출은 검색창 칸을 `replace`로 바꾼다(`useMobileSearchPanel.ts:33`)                                                                                           | 행렬. 제출 뒤의 뒤로가기는 e2e가 없다 — 코드와 녹화로 확인(9장)                                                                  |
-| 확인창(`openConfirm`·`openAlert`)                                     | T0                  | 확인창만 취소되고 페이지는 그대로다                                                                                               | ② `useUnsavedChangesGuard.ts:52`가 이동을 막고 `:152-159`가 확인창을 취소한다                                                                                                                                 | `e2e/overlay-stacking.spec.ts`(삭제 확인창)                                                                                      |
+| 확인창(`openConfirm`·`openAlert`)                                     | T0                  | 확인창만 취소되고 페이지는 그대로다                                                                                               | ② `useUnsavedChangesGuard.ts:58`가 이동을 막고 `:167-173`가 확인창을 취소한다                                                                                                                                 | `e2e/overlay-stacking.spec.ts`(삭제 확인창)                                                                                      |
 | 쓰던 글이 있는 폼(글·댓글·회원가입)                                   | T2 화면의 이탈 확인 | "작성 중인 내용이 있어요" 확인창이 뜬다                                                                                           | ② [UNSAVED-CHANGES-GUARD.md](./UNSAVED-CHANGES-GUARD.md)                                                                                                                                                      | `e2e/unsaved-changes.spec.ts`, `e2e/signup-unsaved-changes.spec.ts`                                                              |
 | 드롭다운·팝오버·툴팁·토스트                                           | T0                  | 따로 받지 않는다. 페이지가 뒤로 간다                                                                                              | 히스토리에 넣지 않는다                                                                                                                                                                                        | 해당 없음                                                                                                                        |
 | 넓은 화면의 종 아래 알림 펼침 창                                      | T0                  | 따로 받지 않는다. 페이지가 뒤로 가고 창은 열린 채 남는다. 북마크처럼 로그인해야 보는 화면에서 피드로 가면 틀이 새로 그려져 닫힌다 | 히스토리에 넣지 않는다. Esc·바깥 누르기로 닫는다                                                                                                                                                              | 없음 — 2026-12-21 브라우저에서 확인                                                                                              |
@@ -166,6 +166,9 @@ flowchart TD
 | 북마크 폴더 창 두 곳, 폰 메뉴, 이미지 확대 창, 폰 검색창   | 닫히고 새 창으로 바뀐다                                                 | `replace`   |
 | 메모, 신고, "다시 봐 달라고 하기", 폰 폴더 이름, 로그인 창 | 새 창을 무시하고 이 창을 그대로 둔다. 로그인 만료 창만 예외로 바꿔 연다 | `keep`      |
 
+- **로그인 창에 자리를 내준 창은 돌아올 수 있다** — 쓰는 창은 `whenSignInNeeded`도 적는다. `reopen`(메모, 신고, "다시 봐 달라고
+  하기")은 쓰던 글을 들고 있다가 같은 회원으로 다시 로그인하면 다시 열리고, `close`(폰 폴더 이름, 로그인 창)는 그대로 닫힌다. 언제 열고
+  버리는지는 [AUTH.md](./AUTH.md) §8-I "창에 쓰던 글 되살리기"에 있다.
 - **판단하는 곳은 하나다** — `src/shared/lib/router/overlay-entry.ts`의 `OverlayEntry`. 여는 버튼은 정책을 모른다.
 - **보여 줄 대상은 받아들여진 뒤에 넣는다** — 여는 함수에 `onAccept`로 넘긴다. 먼저 넣으면 무시된 열기가 이미 열린 창의 글을 바꾼다.
 - **그릴 준비가 됐는지는 그리는 쪽이 알린다** — `useBackClosableOverlay`를 쓰는 컴포넌트가 화면에 붙으면 등록되고, 그때 기다리던 창이
@@ -214,7 +217,7 @@ sequenceDiagram
   - 열기: 라우터가 가 있는 위치에 키가 이미 있으면 넣지 않는다. 커밋된 위치로 보면 페이지를 다 그리기
     전의 두 번째 탭이 지나가 칸이 둘 쌓이고, 닫기를 두 번 눌러야 닫힌다.
   - 닫기: 뒤로를 보낸 위치 객체를 모듈 변수에 기억하고, 같은 위치에서 다시 불리면 보내지 않는다. 그 뒤로가 이탈 가드에
-    막히면 기억을 지워 다시 닫을 수 있게 한다(`useUnsavedChangesGuard.ts:148`).
+    막히면 기억을 지워 다시 닫을 수 있게 한다(`useUnsavedChangesGuard.ts:163`).
     `navigate(-1)`은 늦게 반영돼, 그 사이 닫기가 한 번 더 불리면 뒤로가 두 번 나가 페이지까지 넘어간다. 같은 키를
     닫는 컴포넌트가 둘이어도(메뉴의 X와 메뉴 링크 — `Sidebar.tsx:26`, `:173`) 변수가 하나라 한 번만 나간다.
 - **여는 쪽과 그리는 쪽이 다를 때** — 피드는 카드마다 북마크 버튼이 있고 창은 `RootLayout`의 호스트 하나가 그린다.
@@ -260,7 +263,7 @@ sequenceDiagram
 
 | 겹               | 무엇을 막나                                                                                                                                                                                                                                                                           | 언제 잡히나                                 | 위치                                                          |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------- |
-| 등록부 타입      | 훅의 인자가 `BackClosableOverlayKey`라 등록하지 않은 키는 컴파일되지 않는다. 키를 더하면서 겹칠 때의 정책을 빠뜨려도 컴파일되지 않는다                                                                                                                                                | `pnpm type-check`                           | `src/shared/config/back-closable-overlay.ts:17`               |
+| 등록부 타입      | 훅의 인자가 `BackClosableOverlayKey`라 등록하지 않은 키는 컴파일되지 않는다. 키를 더하면서 겹칠 때의 정책이나, 쓰는 창에서 로그인이 풀렸을 때의 정책을 빠뜨려도 컴파일되지 않는다                                                                                                     | `pnpm type-check`                           | `src/shared/config/back-closable-overlay.ts:21`               |
 | 겹침 단위 테스트 | 등록부의 모든 창 쌍과 확인창을 조합해, 칸이 둘로 늘지 않고 정한 정책대로 되는지 본다. 기대하는 정책은 등록부를 읽지 않고 테스트에 따로 적는다. 키를 더하고 거기 안 적으면 컴파일되지 않는다                                                                                           | `pnpm test`                                 | `src/shared/hooks/useBackClosableOverlay.stacking.test.tsx`   |
 | e2e 행렬         | 키를 더하고 사례를 안 적으면 컴파일되지 않는다. 사례를 적으면 데스크톱·폰 두 화면에서 검사 4개가 돈다                                                                                                                                                                                 | `pnpm type-check`(`tsconfig.e2e.json`), e2e | `e2e/back-closable-overlay.cases.ts:67`, `:212`               |
 | 금지 린트        | 운영 코드에서 `CloseWatcher`, `history.pushState`·`replaceState`, `popstate` 리스너를 직접 쓰는 것, `state`에 `…Open` 키를 리터럴로 적는 것(`state: { fooOpen: true }`, `<Navigate state={{ fooOpen: true }} />`), `createBackClosableOverlayState`를 정한 세 곳 밖에서 import하는 것 | `pnpm lint`(pre-commit, CI)                 | `eslint.config.js`의 `RESTRICTED_SYNTAX_NO_RAW_BACK_HANDLING` |
@@ -272,7 +275,7 @@ sequenceDiagram
 ### 새 오버레이를 더하는 절차
 
 1. `src/shared/config/back-closable-overlay.ts`의 `BACK_CLOSABLE_OVERLAYS`에 키와 정책을 더한다. 이름은 `<무엇>Open`. 정책은 사용자가
-   글을 쓰는 창이면 `keep`, 아니면 `replace`다. 같은 값을 `useBackClosableOverlay.stacking.test.tsx`의 표에도 적는다.
+   글을 쓰는 창이면 `keep`, 아니면 `replace`다. `keep`이면 로그인이 풀렸을 때 되살릴지(`whenSignInNeeded`)도 적는다. 같은 값을 `useBackClosableOverlay.stacking.test.tsx`의 표에도 적는다.
 2. 오버레이를 그리는 컴포넌트의 훅에서 `useBackClosableOverlay(키)`의 `isOpen`·`open`·`close`를 쓴다. 열림을
    `useState`나 스토어에 따로 두지 않는다 — 칸과 어긋난다.
 3. 여는 버튼이 여럿이고 그리는 쪽이 따로면, 버튼은 `useBackClosableOverlayOpen(키)`만 쓴다. 창이 보여 줄 대상은 `onAccept`에서
@@ -300,15 +303,16 @@ sequenceDiagram
 
 ## 6. 상태 모델
 
-| 상태                  | 어디에 있나                             | 모양                                                                               | 정본                                                                   |
-| --------------------- | --------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 열림                  | 브라우저 히스토리 칸의 `state`          | `{ [키]: true }`. 브라우저에서는 `history.state.usr[키]`로 보인다                  | `src/shared/hooks/useBackClosableOverlay.ts`                           |
-| 키와 정책 목록        | 상수 `BACK_CLOSABLE_OVERLAYS`           | `{ [키]: { whenAnotherOpens } }`. 키 타입 `BackClosableOverlayKey`는 여기서 나온다 | `src/shared/config/back-closable-overlay.ts`                           |
-| 코드를 기다리는 열기  | 모듈 변수 `pendingOpen`                 | 마지막에 누른 창 하나 또는 `null`                                                  | `src/shared/lib/router/overlay-entry.ts`                               |
-| 그릴 준비가 된 창     | 모듈 변수 `rendererCounts`              | 키마다 화면에 붙은 컴포넌트 수                                                     | `src/shared/lib/router/overlay-entry.ts`                               |
-| 라우터가 가 있는 위치 | `RouterEvents`의 모듈 변수              | React Router의 `Location`. 주입 전이면 `null`                                      | `src/shared/lib/router/router-events.ts`                               |
-| 뒤로를 보낸 위치      | 모듈 변수 `backSentLocation`            | `Location` 객체 또는 `null`. 라우터가 앱에 하나라 변수도 하나다                    | `src/shared/lib/router/overlay-entry.ts`                               |
-| 창이 보여 줄 대상     | 요소마다 따로(카드 창은 zustand 스토어) | `state`에 못 싣는 값은 스토어에 둔다                                               | `src/features/bookmark/toggle/hooks/postBookmarkFolderDialog.store.ts` |
+| 상태                  | 어디에 있나                             | 모양                                                                                                  | 정본                                                                   |
+| --------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 열림                  | 브라우저 히스토리 칸의 `state`          | `{ [키]: true }`. 브라우저에서는 `history.state.usr[키]`로 보인다                                     | `src/shared/hooks/useBackClosableOverlay.ts`                           |
+| 키와 정책 목록        | 상수 `BACK_CLOSABLE_OVERLAYS`           | `{ [키]: { whenAnotherOpens, whenSignInNeeded? } }`. 키 타입 `BackClosableOverlayKey`는 여기서 나온다 | `src/shared/config/back-closable-overlay.ts`                           |
+| 코드를 기다리는 열기  | 모듈 변수 `pendingOpen`                 | 마지막에 누른 창 하나 또는 `null`                                                                     | `src/shared/lib/router/overlay-entry.ts`                               |
+| 로그인을 기다리는 창  | zustand 스토어의 `heldKey`              | 잠시 닫아 둔 창의 키 또는 `null`. 넣고 비우는 곳은 `OverlayEntry`뿐이다                               | `src/shared/store/heldOverlay.store.ts`                                |
+| 그릴 준비가 된 창     | 모듈 변수 `rendererCounts`              | 키마다 화면에 붙은 컴포넌트 수                                                                        | `src/shared/lib/router/overlay-entry.ts`                               |
+| 라우터가 가 있는 위치 | `RouterEvents`의 모듈 변수              | React Router의 `Location`. 주입 전이면 `null`                                                         | `src/shared/lib/router/router-events.ts`                               |
+| 뒤로를 보낸 위치      | 모듈 변수 `backSentLocation`            | `Location` 객체 또는 `null`. 라우터가 앱에 하나라 변수도 하나다                                       | `src/shared/lib/router/overlay-entry.ts`                               |
+| 창이 보여 줄 대상     | 요소마다 따로(카드 창은 zustand 스토어) | `state`에 못 싣는 값은 스토어에 둔다                                                                  | `src/features/bookmark/toggle/hooks/postBookmarkFolderDialog.store.ts` |
 
 React Router는 칸마다 `history.state`에 `{ usr, key, idx }`를 적는다. `usr`가 우리가 넘긴 `state`이고 `idx`는
 칸의 순번이다. e2e 행렬은 이 `idx`로 칸이 늘고 줄었는지를 본다(`e2e/back-closable-overlay.cases.ts:211`).
@@ -325,8 +329,9 @@ React Router는 칸마다 `history.state`에 `{ usr, key, idx }`를 적는다. `
 
 | 단계                           | 위치                                                                                                                                                                                                                                                                             |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 키와 정책의 등록부             | `src/shared/config/back-closable-overlay.ts:17`                                                                                                                                                                                                                                  |
-| 칸에 싣는 `state` 만들기       | `src/shared/config/back-closable-overlay.ts:46`                                                                                                                                                                                                                                  |
+| 키와 정책의 등록부             | `src/shared/config/back-closable-overlay.ts:21`                                                                                                                                                                                                                                  |
+| 로그인이 풀린 창 되살리기      | `src/shared/lib/router/overlay-entry.ts`의 `holdForSignIn`(기억), `reopenHeld`(다시 열기), `dropHeld`·`dropHeldSentFrom`(버리기), 부르는 쪽은 `src/shared/utils/auth.util.ts`와 `src/app/hooks/useRestoreOverlayAfterSignIn.ts`                                                  |
+| 칸에 싣는 `state` 만들기       | `src/shared/config/back-closable-overlay.ts:50`                                                                                                                                                                                                                                  |
 | 열기(겹칠 때의 판단, 칸 넣기)  | `src/shared/lib/router/overlay-entry.ts`의 `OverlayEntry`(판단), `insertEntry`(칸 넣기), `waitForRenderer`(코드 기다리기)                                                                                                                                                        |
 | 열림 읽기                      | `src/shared/hooks/useBackClosableOverlay.ts:18`(읽기만), `:50`(그리는 쪽)                                                                                                                                                                                                        |
 | 닫기(뒤로 한 번, 중복 가드)    | `src/shared/hooks/useBackClosableOverlay.ts:64`, 가드는 `src/shared/lib/router/overlay-entry.ts`의 `claimClose`                                                                                                                                                                  |
@@ -610,6 +615,13 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
 - **메모·신고·"다시 봐 달라고 하기" 창을 닫으면 쓰던 글을 묻지 않고 버렸다(2026-12-31).** 칸을 빼는 이동은 같은 주소 안이라 이탈 가드가
   통과시켰다. 가드가 "쓴 글이 있는 창의 칸을 떠나는가"도 보게 했다
   ([UNSAVED-CHANGES-GUARD.md](./UNSAVED-CHANGES-GUARD.md) §5·§10).
+- **로그인했는데 로그인 창이 쓰던 글을 덮고 있었다(2026-12-31).** 로그인이 풀린 뒤 창을 닫고 쓰던 글에 머문 채 [북마크]를 누르면 로그인 창이
+  뜬다. 로그인하면 북마크로 가는데, 쓰던 글이 있어 이탈 확인창이 그 이동을 막는다. 여기서 [계속 쓰기]를 고르면 로그인은 끝났는데 로그인
+  창이 남았다. 로그인 창은 그 이동으로 닫히기로 하고 스스로 닫지 않기 때문이다. 댓글을 쓸 때 원래 있던 문제였고, 메모 창에서는 되살리기까지
+  막았다. 머물기로 하면 이탈 가드가 로그인 창을 닫게 했다(`src/shared/hooks/useUnsavedChangesGuard.ts`의 `claimCloseOfFinishedSignIn`).
+  - 처음 고친 코드는 확인창이 저절로 닫힐 때도 뒤로가기를 보냈다. 확인창이 떠 있는 사이 다른 회원으로 확인되면 `/post`로 떠나는데, 늦게
+    도착한 뒤로가기가 이전 회원이 쓰던 글 화면으로 되돌렸다. 계획 대조에서 코드로 찾아, 실패하는 e2e로 확인했다(5번 중 5번). 사용자가 직접
+    머물기로 했을 때만 닫게 했다.
 
 ## 11. 남은 것
 
@@ -621,12 +633,11 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
   같아졌다. 바꾸지 않았다.
 - **새로 만드는 링크가 창의 칸을 남기는 것은 자동으로 잡지 못한다.** 5장 절차 5번을 따르고 e2e로 본다. 로그인 창의 "회원가입"은 뒤로 왔을
   때 로그인 창이 다시 열리게 일부러 칸을 남긴다.
-- **창에 글을 쓰다 로그인이 만료되면 로그인 창으로 바뀌며 글이 사라진다.** 겹침 정책의 셋째 PR에서 고친다
-  ([계획](./plans/2026-12-31-overlay-stacking-policy.md)).
 - **폰 폭에서 폴더 이름 창을 연 채 창을 넓히고 새로고침하면, 다른 창이 열리지 않는다.** 넓은 화면에는 그 창을 그리는 쪽이 없어 칸만 남고,
   쓰는 창이라 다른 창을 무시한다. 뒤로 가거나 다른 화면으로 가면 풀린다. 코드로만 확인했고 매우 드물어 고치지 않았다.
 - **로그인 만료 창의 코드가 오기 전에 확인창이 뜨면 만료 창이 버려진다.** 앱을 연 직후 보호 화면에서 만료됐을 때만 생길 수 있고, 안내도
-  뜨지 않는다. 저장처럼 로그인이 필요한 동작을 다시 누르면 창이 뜬다. 코드로만 확인했다.
+  뜨지 않는다. 글 등록처럼 로그인을 먼저 확인하는 동작을 다시 누르면 창이 뜬다. 메모·신고·"다시 봐 달라고 하기" 창의 저장은 먼저 확인하지
+  않아 아무 안내 없이 실패할 수 있다. 쓰던 글은 창에 남는다. 코드로만 확인했다.
 - **Android에서 `CloseWatcher`가 뒤로 버튼을 못 받은 원인** — 조사하지 않았다. 그 경로를 없앴다.
 - **데스크톱 평소 화면에서도 페이지가 뒤로 갔다는 보고** — 직접 해 본 클릭 → 뒤로가기는 창만 닫혀 재현하지 못했다.
   경로가 하나가 된 뒤에도 재현되면 다른 버그로 보고 따로 조사한다.
@@ -636,6 +647,7 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
 - **칸(히스토리 엔트리)** — 브라우저가 지나온 화면을 쌓아 두는 단위. 뒤로가기는 맨 위 칸을 뺀다.
 - **오버레이** — 페이지 위를 덮는 창·시트·메뉴. 주소가 없다.
 - **등록부** — 뒤로가기로 닫히는 오버레이의 키와, 겹칠 때의 정책을 적은 목록(`BACK_CLOSABLE_OVERLAYS`).
+- **들고 있는 창(held)** — 로그인 창에 자리를 내주고 잠시 닫힌 창. 쓰던 글이 메모리에 남아 있고, 같은 회원으로 다시 로그인하면 열린다.
 - **쓰는 창** — 정책이 `keep`인 창. 사용자가 쓰던 글이 있을 수 있어 다른 창이 바꿔 열지 못한다.
 - **행렬** — 등록부의 키마다 같은 검사 4개를 데스크톱·폰 두 화면에서 돌리는 e2e(`e2e/back-closable-overlay.cases.ts`).
 - **커밋된 위치** — React가 화면에 반영을 끝낸 위치. `useLocation()`이 돌려준다.

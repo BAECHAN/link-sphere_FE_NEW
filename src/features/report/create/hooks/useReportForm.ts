@@ -15,7 +15,9 @@ import {
   useReportDialogStore,
 } from '@/features/report/create/hooks/reportDialog.store';
 import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
+import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
 import { RouterEvents } from '@/shared/lib/router/router-events';
+import { useIsOverlayHeld } from '@/shared/store/heldOverlay.store';
 
 interface UseReportFormParams {
   target: ReportTarget;
@@ -38,8 +40,13 @@ export function useReportForm({ target, isOpen, onClose }: UseReportFormParams) 
     defaultValues: { reason: null, detail: '' },
   });
   const detail = useWatch({ control: form.control, name: 'detail' });
+  // 로그인 창에 자리를 내준 동안에도 쓰던 글이 남아 있다 - 로그인하지 않고 떠나려 하면 물어야 한다
+  const isHeld = useIsOverlayHeld(REPORT_DIALOG_KEY);
   // 고른 이유는 한 번이면 다시 고를 수 있어 묻지 않는다. 창의 키로 등록해야 창을 닫을 때도 묻는다(useUnsavedChangesGuard)
-  const { clearNow } = useUnsavedChanges(REPORT_DIALOG_KEY, isOpen && detail.trim() !== '');
+  const { clearNow } = useUnsavedChanges(
+    REPORT_DIALOG_KEY,
+    (isOpen || isHeld) && detail.trim() !== ''
+  );
   const submittingRef = useRef(false);
 
   async function send({ reason, detail }: CreateReport) {
@@ -66,8 +73,9 @@ export function useReportForm({ target, isOpen, onClose }: UseReportFormParams) 
         clearNow();
         onClose();
       } else {
-        // 이미 닫힌 창이다. 남겨 두면 앞으로 가기로 다시 열린다
+        // 이미 닫힌 창이다. 남겨 두면 앞으로 가기로, 또는 다시 로그인했을 때 다시 열린다
         clearTargetIfSame(target);
+        OverlayEntry.dropHeldSentFrom(requestEntry);
       }
     } catch {
       // 안내는 useCreateReportMutation이 띄운다. 창과 고른 이유는 그대로 두어 다시 보낼 수 있다

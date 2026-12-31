@@ -5,7 +5,7 @@ import {
   useReportDialogStore,
 } from '@/features/report/create/hooks/reportDialog.store';
 import { useBackClosableOverlay } from '@/shared/hooks/useBackClosableOverlay';
-import { useAuthStore } from '@/shared/store/auth.store';
+import { useForgetOverlayWhenSignedOut } from '@/shared/hooks/useForgetOverlayWhenSignedOut';
 
 /** 신고 창의 열림과 대상 - 구조는 useGlobalPostMemoDialog와 같다 */
 export function useGlobalReportDialog() {
@@ -17,19 +17,10 @@ export function useGlobalReportDialog() {
       clearTarget: state.clearTarget,
     }))
   );
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { isOpen, close } = useBackClosableOverlay(REPORT_DIALOG_KEY);
   const hasTarget = target !== null;
 
-  // 남겨 두면 로그아웃한 뒤 앞으로 가기로 창을 다시 열 수 있다
-  useEffect(
-    function forgetTargetWhenSignedOut() {
-      if (!isAuthenticated) {
-        clearTarget();
-      }
-    },
-    [isAuthenticated, clearTarget]
-  );
+  useForgetOverlayWhenSignedOut(REPORT_DIALOG_KEY, clearTarget);
 
   // 열린 칸인데 대상이 없으면(창을 연 채 새로고침했거나, 로그아웃했거나, 이미 신고한 창으로 앞으로 가기를 했을 때) 칸을 닫는다
   useEffect(

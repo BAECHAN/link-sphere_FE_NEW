@@ -11,6 +11,8 @@ import {
 } from '@/shared/config/back-closable-overlay';
 import { NavigationService } from '@/shared/lib/router/navigation';
 import { RouterEvents } from '@/shared/lib/router/router-events';
+import { useAuthStore } from '@/shared/store/auth.store';
+import { useHeldOverlayStore } from '@/shared/store/heldOverlay.store';
 
 export interface OpenOverlayOptions {
   /**
@@ -49,6 +51,12 @@ let pendingOpen: PendingOpen | null = null;
 // 라우터가 위치 객체를 새로 만들어, 그 칸을 다시 닫을 수 있다
 let backSentLocation: Location | null = null;
 
+// 로그인을 기다리며 잠시 닫아 둔 창(heldOverlay.store)을 지켜보는 구독의 해제 함수
+let stopWatchingHeld: (() => void) | null = null;
+
+// 그 창이 열려 있던 칸. 같은 창을 닫았다 다시 열면 칸이 달라진다 - 앞서 열었던 창에서 보낸 요청과 구분한다
+let heldEntry: Location | null = null;
+
 function hasKey(location: Location | null, key: BackClosableOverlayKey) {
   return Boolean((location?.state as Record<string, boolean> | null)?.[key]);
 }
@@ -63,6 +71,44 @@ function isRendered(key: BackClosableOverlayKey) {
 
 function shouldKeep(key: BackClosableOverlayKey) {
   return BACK_CLOSABLE_OVERLAYS[key].whenAnotherOpens === 'keep';
+}
+
+function shouldReopenAfterSignIn(key: BackClosableOverlayKey) {
+  const policy = BACK_CLOSABLE_OVERLAYS[key];
+
+  return policy.whenAnotherOpens === 'keep' && policy.whenSignInNeeded === 'reopen';
+}
+
+function getHeldKey() {
+  return useHeldOverlayStore.getState().heldKey;
+}
+
+// 다시 로그인했고, 누구인지 확인되는 대로 쓰던 창이 다시 열린다. 이때 다른 창을 열면 쓰던 창과 다투거나 쓰던 글의 자리를
+// 차지하므로, 쓰는 창이 이미 열린 것과 같이 본다
+function isAboutToReopenHeld() {
+  return getHeldKey() !== null && useAuthStore.getState().isAuthenticated;
+}
+
+function releaseHeld() {
+  stopWatchingHeld?.();
+  stopWatchingHeld = null;
+  heldEntry = null;
+  useHeldOverlayStore.getState().setHeldKey(null);
+}
+
+// 기다리기를 끝내는 이동 - 그 화면을 떠났거나, 창이 다시 열렸거나, 로그인 창이 뜨기도 전에 사용자가 창을 닫았다
+function watchHeld(key: BackClosableOverlayKey, { pathname }: Location) {
+  let hasGivenWay = false;
+
+  return RouterEvents.onNavigate((location) => {
+    if (hasKey(location, 'loginDialogOpen')) {
+      hasGivenWay = true;
+    }
+
+    if (location.pathname !== pathname || hasKey(location, key) || !hasGivenWay) {
+      releaseHeld();
+    }
+  });
 }
 
 function takePendingOpen() {
@@ -174,7 +220,7 @@ export const OverlayEntry = {
     const location = RouterEvents.getLocation();
     const openKey = findOpenKey(location);
 
-    if (!location || openKey === key || (openKey && shouldKeep(openKey))) {
+    if (!location || openKey === key || (openKey && shouldKeep(openKey)) || isAboutToReopenHeld()) {
       return;
     }
 
@@ -186,6 +232,57 @@ export const OverlayEntry = {
    */
   openRequired(key: BackClosableOverlayKey, { state, ...options }: OpenRequiredOverlayOptions) {
     accept(key, state, options);
+  },
+
+  /**
+   * 로그인이 풀려 로그인 창을 열기 전에 부른다. 지금 열린 창이 되살릴 창이면(등록부의 `whenSignInNeeded`) 다시 로그인할
+   * 때까지 쓰던 글을 들고 있는다. 로그인 정보를 비우기 전에 불러야 한다 - 먼저 비우면 창이 글을 지운다
+   * (useForgetOverlayWhenSignedOut)
+   */
+  holdForSignIn() {
+    const location = RouterEvents.getLocation();
+    const openKey = findOpenKey(location);
+
+    if (!location || !openKey || !shouldReopenAfterSignIn(openKey)) {
+      return;
+    }
+
+    releaseHeld();
+    useHeldOverlayStore.getState().setHeldKey(openKey);
+    stopWatchingHeld = watchHeld(openKey, location);
+    heldEntry = location;
+  },
+
+  /** 들고 있던 창을 다시 연다. 같은 회원인지는 부르는 쪽이 확인한다(useRestoreOverlayAfterSignIn) */
+  reopenHeld() {
+    const key = getHeldKey();
+
+    if (!key) {
+      return;
+    }
+
+    // 로그인 창이 뜨기 전에 다른 탭의 로그인을 받아들였다 - 창이 닫힌 적이 없다
+    if (hasKey(RouterEvents.getLocation(), key)) {
+      releaseHeld();
+
+      return;
+    }
+
+    accept(key, createBackClosableOverlayState(key), {});
+  },
+
+  /** 들고 있던 창을 되살리지 않는다 */
+  dropHeld() {
+    releaseHeld();
+  },
+
+  /**
+   * 이 칸에서 보낸 요청이 성공했다. 그 칸의 창을 들고 있었으면 되살릴 것이 없다. 그 뒤에 새로 열어 쓰던 창이면 그대로 둔다
+   */
+  dropHeldSentFrom(entry: Location | null) {
+    if (entry && heldEntry === entry) {
+      releaseHeld();
+    }
   },
 
   /** 뒤로를 보내도 되는지. 된다고 답하면 보낸 것으로 기억한다 */
@@ -221,9 +318,10 @@ export const OverlayEntry = {
   },
 };
 
-/** 테스트 격리용 - 기다리던 열기와 붙어 있는 창의 기록을 비운다 */
+/** 테스트 격리용 - 기다리던 열기, 들고 있던 창, 붙어 있는 창의 기록을 비운다 */
 export function resetOverlayEntry() {
   takePendingOpen();
+  releaseHeld();
   rendererCounts.clear();
   backSentLocation = null;
 }

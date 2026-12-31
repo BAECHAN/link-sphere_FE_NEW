@@ -142,6 +142,7 @@ export class AuthUtil {
 
     const { pathname } = window.location;
 
+    OverlayEntry.holdForSignIn();
     useAuthStore.getState().clearLocalAuthInPlace(pathname);
 
     if (isProtectedPath(pathname)) {
@@ -169,6 +170,10 @@ export class AuthUtil {
     // 정리 전에 읽는다 - clearQueries가 화면을 Suspense로 잠깐 숨기면 입력 등록이 풀린다(useUnsavedChanges는 layout effect)
     const shouldOpenSignInDialog =
       isProtectedPath(pathname) || queryClient.isMutating() > 0 || hasUnsavedChanges();
+
+    if (shouldOpenSignInDialog) {
+      OverlayEntry.holdForSignIn();
+    }
 
     useAuthStore.getState().expireSession(pathname);
     // 만료 직전에 나간 다른 요청의 늦은 401이 안내를 겹쳐 띄우지 않게 clearAll과 같은 유예 창을 연다

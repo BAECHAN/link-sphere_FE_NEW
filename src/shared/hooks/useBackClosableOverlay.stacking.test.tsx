@@ -10,6 +10,7 @@ import {
 } from '@/shared/hooks/useBackClosableOverlay';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
+import { RouterEvents } from '@/shared/lib/router/router-events';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs';
 import { act, fireEvent, renderWithDataRouter, screen, waitFor } from '@/test/utils';
@@ -315,5 +316,145 @@ describe('창을 그릴 코드가 늦게 올 때', () => {
 
     expect(getOpenOverlays()).toEqual([]);
     expect(OverlayEntry.isOpen('loginDialogOpen')).toBe(true);
+  });
+});
+
+// 쓰는 창에 글을 쓰다 로그인이 풀렸을 때(docs/DECISIONS.md 2026-12-31). 되살릴 창은 사용자가 정한 셋뿐이다
+describe('로그인이 풀려 로그인 창에 자리를 내줬을 때', () => {
+  const REOPENS: BackClosableOverlayKey[] = [
+    'postMemoDialogOpen',
+    'appealDialogOpen',
+    'reportDialogOpen',
+  ];
+
+  /** 창을 열어 둔 채 로그인이 풀렸다(AuthUtil이 하는 순서대로) */
+  function loseSignInWhileOpen(key: BackClosableOverlayKey) {
+    press(`open ${key}`);
+    act(() => {
+      OverlayEntry.holdForSignIn();
+      useAuthStore.setState({ isAuthenticated: false });
+      OverlayEntry.openRequired('loginDialogOpen', {
+        state: createBackClosableOverlayState('loginDialogOpen'),
+      });
+    });
+  }
+
+  async function closeSignInDialog() {
+    press('close loginDialogOpen');
+    await waitFor(() => expect(getOpenOverlays()).toEqual([]));
+  }
+
+  const signIn = () => act(() => useAuthStore.setState({ isAuthenticated: true }));
+  const reopen = () => act(() => OverlayEntry.reopenHeld());
+
+  it.each(KEYS)('%s은 정한 셋일 때만 다시 열린다', async (key) => {
+    renderOverlays(KEYS);
+    loseSignInWhileOpen(key);
+
+    expect(getOpenOverlays()).toEqual(['loginDialogOpen']);
+
+    signIn();
+    await closeSignInDialog();
+    reopen();
+
+    expect(getOpenOverlays()).toEqual(REOPENS.includes(key) ? [key] : []);
+  });
+
+  it('다시 열린 창도 칸 하나라, 뒤로 한 번에 닫히고 또 열리지 않는다', async () => {
+    const { router } = renderOverlays(KEYS);
+
+    loseSignInWhileOpen('postMemoDialogOpen');
+    signIn();
+    await closeSignInDialog();
+    reopen();
+    await act(() => router.navigate(-1));
+    reopen();
+
+    expect(getOpenOverlays()).toEqual([]);
+    expect(router.state.location).toMatchObject({ pathname: '/post/1', state: null });
+  });
+
+  it('다시 로그인한 뒤 되살아나기 전에 누른 다른 창은 무시한다', async () => {
+    renderOverlays(KEYS);
+    loseSignInWhileOpen('postMemoDialogOpen');
+    signIn();
+    await closeSignInDialog();
+
+    press('open bookmarkFolderDialogOpen');
+
+    expect(getOpenOverlays()).toEqual([]);
+
+    reopen();
+
+    expect(getOpenOverlays()).toEqual(['postMemoDialogOpen']);
+  });
+
+  it('로그인하지 않고 머무는 동안에는 다른 창을 열 수 있다', async () => {
+    renderOverlays(KEYS);
+    loseSignInWhileOpen('postMemoDialogOpen');
+    await closeSignInDialog();
+
+    press('open imageViewerOpen');
+
+    expect(getOpenOverlays()).toEqual(['imageViewerOpen']);
+  });
+
+  it('다른 화면으로 떠나면 다시 열리지 않는다', async () => {
+    const { router } = renderOverlays(KEYS);
+
+    loseSignInWhileOpen('postMemoDialogOpen');
+    await closeSignInDialog();
+    await act(() => router.navigate('/bookmark'));
+    signIn();
+    reopen();
+
+    expect(getOpenOverlays()).toEqual([]);
+  });
+
+  it('요청을 보낸 창이면 성공했을 때 버리고, 그 뒤에 새로 연 창이면 남긴다', async () => {
+    renderOverlays(KEYS);
+    press('open postMemoDialogOpen');
+
+    const firstEntry = RouterEvents.getLocation();
+
+    press('close postMemoDialogOpen');
+    await waitFor(() => expect(getOpenOverlays()).toEqual([]));
+    loseSignInWhileOpen('postMemoDialogOpen');
+    signIn();
+    await closeSignInDialog();
+
+    act(() => OverlayEntry.dropHeldSentFrom(firstEntry));
+    reopen();
+
+    expect(getOpenOverlays()).toEqual(['postMemoDialogOpen']);
+
+    const secondEntry = RouterEvents.getLocation();
+
+    act(() => {
+      OverlayEntry.holdForSignIn();
+      OverlayEntry.openRequired('loginDialogOpen', {
+        state: createBackClosableOverlayState('loginDialogOpen'),
+      });
+    });
+    await closeSignInDialog();
+    act(() => OverlayEntry.dropHeldSentFrom(secondEntry));
+    reopen();
+
+    expect(getOpenOverlays()).toEqual([]);
+  });
+
+  it('로그인 창이 뜨기 전에 창을 닫았으면 다시 열리지 않는다', async () => {
+    // 로그인 창을 그릴 코드가 아직 오지 않았다
+    renderOverlays(KEYS.filter((key) => key !== 'loginDialogOpen'));
+    loseSignInWhileOpen('postMemoDialogOpen');
+
+    expect(getOpenOverlays()).toEqual(['postMemoDialogOpen']);
+
+    press('close postMemoDialogOpen');
+    await waitFor(() => expect(getOpenOverlays()).toEqual([]));
+    signIn();
+    reopen();
+
+    expect(getOpenOverlays()).toEqual([]);
   });
 });

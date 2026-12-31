@@ -7,7 +7,7 @@
 > **읽고 나면**: "dirty"·"전역 레지스트리"가 정확히 무엇을 가리키는지 알고, 새 폼에
 > 이 가드를 붙이거나 이탈 판정 조건을 바꿀 수 있다.
 >
-> **마지막 검토**: 2026-12-31 (글을 쓰는 창 세 곳을 더하며 §1·§5·§6·§8~§11의 관련 부분만. 같은 날 앞서 §5의 열린 확인창이 새 창에 취소되는 경우만. 그 앞에는 `texts.ts` 줄 번호만). 그 전 2026-12-28 (`texts.ts` 줄 번호만. 그 전 2026-12-24는 안내 토스트 파일 경로만. 그 전은 2026-12-23 문서 전체를 코드와 대조. 같은 날 앞서 §1·§5의 "로그인 없이 쓰는 인증 화면" 표현과 `texts.ts` 줄 번호만. 2026-12-21에는 §5 "떠난 뒤 실패 토스트"의 설명 줄바꿈만. 2026-12-20에는 같은 절의 가입 횟수 한도 문구만. 그 전 검토는 2026-12-16)
+> **마지막 검토**: 2026-12-31 (로그인이 풀린 뒤 창의 글을 되살리는 것과 [계속 쓰기] 뒤의 로그인 창을 §5·§8~§11에 더하고 밀린 줄 번호. 같은 날 앞서 글을 쓰는 창 세 곳을 더하며 §1·§5·§6·§8~§11의 관련 부분만. 같은 날 앞서 §5의 열린 확인창이 새 창에 취소되는 경우만. 그 앞에는 `texts.ts` 줄 번호만). 그 전 2026-12-28 (`texts.ts` 줄 번호만. 그 전 2026-12-24는 안내 토스트 파일 경로만. 그 전은 2026-12-23 문서 전체를 코드와 대조. 같은 날 앞서 §1·§5의 "로그인 없이 쓰는 인증 화면" 표현과 `texts.ts` 줄 번호만. 2026-12-21에는 §5 "떠난 뒤 실패 토스트"의 설명 줄바꿈만. 2026-12-20에는 같은 절의 가입 횟수 한도 문구만. 그 전 검토는 2026-12-16)
 
 게시글 등록/수정, 댓글·답글 작성, 댓글 수정, 회원가입 폼과 메모·신고·"다시 봐 달라고 하기" 창에서 저장하지 않은
 입력이 있는 상태로 페이지를 벗어나려 하면 한 번 막습니다. 세 창은 창만 닫으려 할 때도 막습니다. 앱 내 이동과 창 닫기는
@@ -173,7 +173,7 @@ _"페이지의 버튼·링크로 데이터가 사라지는 동작을 하려 할 
 | 댓글 수정      | 수정 시작 시점 원본과 비교해 텍스트가 다르거나, 새 이미지를 붙였거나, 기존 이미지 개수가 바뀌면  | `useUpdateComment.ts` |
 | 회원가입       | 닉네임·이메일·비밀번호 중 하나라도 입력되면(가입 요청 중에도 유지, 가입 완료 화면에선 해제 — §6) | `useSignUp.ts`        |
 
-글을 쓰는 창은 열려 있는 동안만 등록한다(2026-12-31).
+글을 쓰는 창은 열려 있는 동안과, 로그인 창에 잠시 자리를 내준 동안([AUTH.md](./AUTH.md) §8-I "창에 쓰던 글 되살리기")에 등록한다(2026-12-31).
 
 | 창                    | 언제 "작성 중"으로 잡히나                                                       | 코드 위치            |
 | --------------------- | ------------------------------------------------------------------------------- | -------------------- |
@@ -198,6 +198,8 @@ _"페이지의 버튼·링크로 데이터가 사라지는 동작을 하려 할 
 | 요청 중 모달이 떠 있는 동안 저장 실패                                                                          | 모달이 저절로 닫히고 화면에 머문다 — 입력과 실패 안내(회원가입은 에러 토스트, 중복·쉬운 비밀번호면 그 칸 오류도)가 남는다. 다시 떠나려 하면 평소 모달("회원가입을 그만둘까요?"·"작성 중인 내용이 있어요")                                                    |
 | 저장 응답 전에 "나가기"                                                                                        | 떠난 화면에 그대로 머문다. 성공은 성공 토스트, 실패는 에러 토스트로 알린다                                                                                                                                                                                   |
 | 로그인이 풀린 채 그 화면에 둔 상태에서 이동                                                                    | 로그인 상태와 같다 — 확인 모달이 뜬다(§5의 1번, [AUTH.md](./AUTH.md) §8-I)                                                                                                                                                                                   |
+| 글을 쓰던 창이 로그인 창으로 바뀐 상태에서, 로그인하지 않고 이동                                               | 같은 확인 모달이 뜬다. "나가기"를 고르면 창의 글을 지우고, 나중에 로그인해도 창이 돌아오지 않는다                                                                                                                                                            |
+| 다른 화면으로 가려고 로그인했다가 모달에서 "계속 쓰기"                                                         | 이동을 취소하고 로그인 창도 닫는다. 로그인을 마쳤으므로 그대로 두면 창이 쓰던 글을 덮는다                                                                                                                                                                    |
 | 쓰는 중에 이 탭에서 직접 로그아웃                                                                              | 먼저 확인창: "로그아웃하면 작성 중인 내용이 사라져요" / 취소="계속 쓰기" / 확인="로그아웃" → 확인하면 모든 이름표를 떼고 로그아웃한 뒤 `/post`(`useDelayedLogout.ts`)                                                                                        |
 | 로그인이 풀린 채 둔 화면에서 다른 회원으로 바뀜                                                                | 쓰는 중이거나 보호 화면이면 확인 없이 모든 이름표를 떼고 `/post` — 이전 회원의 글을 새 회원에게 보이지 않게(`useLeaveOnMemberChange.ts`, [AUTH.md](./AUTH.md) §8-I). 평소대로 로그아웃한 뒤 비로그인으로 새로 쓴 글은 다른 계정으로 로그인해도 버리지 않는다 |
 | 공개 화면에서 쓰는 중에 갱신이나 다른 탭 로그인 받아들이기가 다른 계정의 쿠키로 거절됨(409 `SESSION_MISMATCH`) | 이 탭만 로그아웃한 뒤 확인 없이 모든 이름표를 떼고 `/post`(`AuthUtil.signOutForOtherAccount`, [AUTH.md](./AUTH.md) §8-B·§8-H)                                                                                                                                |
@@ -295,7 +297,7 @@ X·뒤로가기는 모두 머무르기다. 색·자리·포커스는
   (`useCreatePost.ts:184`). zod가 `categoryIds`를 숫자로 바꿔(`post.schema.ts:38`) 폼 값과 모양이 다르기 때문이다.
 - **비밀번호는 되살리지 않는다**(사용자 결정): `location.state`는 브라우저 방문 기록(`history.state`)에 저장돼
   새로고침·뒤로가기 뒤에도 남는다. 가입은 닉네임·이메일만 싣는다.
-- **폼이 비어 있을 때만 되살린다**: 같은 경로 이동은 이 가드가 막지 않는다(`useUnsavedChangesGuard.ts:56`). 그래서 새로
+- **폼이 비어 있을 때만 되살린다**: 같은 경로 이동은 이 가드가 막지 않는다(`useUnsavedChangesGuard.ts:62`). 그래서 새로
   입력하던 걸 덮으면 확인 없이 사라진다. 비어 있지 않으면 버튼은 토스트만 닫는다(§11).
 - **되살린 입력은 작성 중(dirty)이다**: `reset(values, { keepDefaultValues: true })`로 기본값은 두고 값만 넣는다.
   그래서 되살린 뒤 다시 떠나려 하면 평소 모달이 뜬다.
@@ -313,7 +315,7 @@ X·뒤로가기는 모두 머무르기다. 색·자리·포커스는
   `fillEmailArrivedOnSamePage`가 새로 실려 온 이메일을 칸에 넣는다(입력 중이면 덮지 않음, §10).
 - **쌓이지 않는다**: 토스트 id가 `left-page-failure:<이탈 가드 키>`다(가입 `auth-signup`, 등록 `post-create`, 수정
   `post-update:<postId>`, 댓글 `comment-create:<postId>:<부모 댓글 id 또는 root>`·`comment-update:<commentId>`). 같은 폼에서 또 실패하면 이전 토스트를 바꾼다. 선례는 로그인 만료 토스트
-  (`showSessionExpiredToast`, `shared/utils/auth.util.ts:256`)로, 닫을 때까지 남고 버튼·닫기 X·고정 id를 쓴다.
+  (`showSessionExpiredToast`, `shared/utils/auth.util.ts:261`)로, 닫을 때까지 남고 버튼·닫기 X·고정 id를 쓴다.
 - **가입 실패 판정 위치**: 머물 때와 떠난 뒤를 나눠야 해서 `useCreateAccountMutation`의 `onError` 토스트를 없앴다.
   판정은 `SignUpUtil.resolveSubmitError`(`entities/auth/utils/auth.util.ts:194`)가 하고, `useSignUp`의 `catch`가
   머물렀으면 지금과 같은 4초 토스트를, 떠났으면 이 토스트를 띄운다(게시글 `PostUtil.resolveSubmitError` + 훅 `catch`
@@ -520,6 +522,9 @@ src/
 ├── entities/post/utils/post.util.ts      # PostUtil.resolveSubmitError — retryable·unclassified 표시
 ├── features/auth/login/hooks/useLogin.ts # fillEmailArrivedOnSamePage — 이미 로그인 화면일 때 실려 온 이메일 채움
 ├── app/routes/layouts/RootLayout.tsx     # 가드 마운트 지점(앱 전체 1곳)
+├── app/hooks/useRestoreOverlayAfterSignIn.ts    # 같은 회원으로 다시 로그인하면 쓰던 창을 글과 함께 다시 연다
+├── shared/hooks/useForgetOverlayWhenSignedOut.ts # 로그인이 풀리면 창의 대상과 글을 지운다(되살릴 창이면 기다린다)
+├── shared/store/heldOverlay.store.ts            # 로그인을 기다리며 잠시 닫힌 창의 키
 ├── app/hooks/useLeaveOnMemberChange.ts   # 다른 회원으로 바뀌면 쓰는 중이거나 보호 화면일 때 clearAllUnsavedChanges → /post
 ├── widgets/layout/navbar/hooks/useDelayedLogout.ts # 쓰는 중 직접 로그아웃이면 먼저 확인(TEXTS.unsavedChanges.logout)
 ├── shared/store/auth.store.ts            # signedOutInPlace — §5의 1번 예외(로그인이 풀린 채 그 화면에 둠)
@@ -543,17 +548,17 @@ packages/ui/src/lib/toast/
 
 ### 자주 하는 수정
 
-| 하고 싶은 것                       | 방법                                                                                                                                                                                                                                                                                                                                                           |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 새 폼에 이 가드를 붙이려면         | 폼 훅 안에서 `const { clearNow } = useUnsavedChanges('폼을-구분할-고유-키', isDirty)` 호출 + 제출 성공 직후 `clearNow()` 호출(§6 표의 키 네이밍 패턴을 따른다)                                                                                                                                                                                                 |
-| 글을 쓰는 새 창에 붙이려면         | 폼 훅에서 `useUnsavedChanges(그 창의 히스토리 키, 창이 열려 있고 쓴 글이 있음)`을 부르고, 저장한 뒤 `clearNow()` → 닫기 순서로 부른다(`useReportForm.ts` 참고). 순서가 바뀌면 저장을 마치고도 묻는다                                                                                                                                                           |
-| 이탈 확인 모달 문구 변경           | `TEXTS.unsavedChanges.*`(`shared/config/texts.ts`)                                                                                                                                                                                                                                                                                                             |
-| 특정 상황을 검사에서 제외          | `useUnsavedChangesGuard.ts`의 `shouldBlockNavigation`에 §5 순서대로 분기 추가(순서가 중요 — 로그인 상태 검사보다 먼저 오면 안 됨)                                                                                                                                                                                                                              |
-| 저장 뒤 이동하는 새 폼             | 응답을 기다린 뒤 `useHasLeftPage()`의 반환 함수로 떠났는지 먼저 본다 — 떠났으면 이동하지 않고, 실패는 토스트로(§5 "저장 요청 중 이탈", `useCreatePost.ts` 참고). 요청 중 모달 문구는 `usePendingSubmit`에 `TEXTS.unsavedChanges.pending`의 새 키를 넘긴다(§6)                                                                                                  |
-| 쓰던 글을 버리고 옮기는 새 경로    | 이동 전에 `clearAllUnsavedChanges()`를 부른다(§6, 선례 `useLeaveOnMemberChange.ts`·`useDelayedLogout.ts`·`AuthUtil.signOutForOtherAccount`) — 안 부르면 이 가드가 그 이동을 막는다                                                                                                                                                                             |
-| 떠난 뒤 실패 토스트 문구 변경      | 제목·가입 설명은 `TEXTS.messages.error.leftPageFailure`(`texts.ts:878`), 버튼은 `TEXTS.buttons`의 `signUpAgain`·`createPostAgain`·`updatePostAgain`(`texts.ts:91-94`). 게시글 설명은 `TEXTS.messages.error.postSubmit.*` 그대로다                                                                                                                              |
-| 떠난 뒤 실패 토스트 모양 변경      | 글자 모양은 `NoticeToast.tsx:9-13`의 `CLASS_NAMES`, 버튼·X 자리는 `packages/ui/src/lib/toast/toast-layout.ts`의 `STACKED_ACTION_CLASS_NAMES`(버튼 달린 여러 줄 토스트 모두가 함께 바뀐다). sonner 자체 CSS를 덮으려면 `!`가 필요하다. 스토리 `NoticeToast.stories.tsx`의 `NoticeLeftPageFailure`로 경우 7개를 함께 본다                                        |
-| 새 폼에 떠난 뒤 실패 토스트 붙이기 | 제출 전 `form.getValues()`를 받아 두고, `hasLeftPage()`면 `showNoticeToast`에 `variant: 'error'`, id `left-page-failure:<그 폼의 이탈 가드 키>`와 `NavigationService.navigate(폼 경로, { state })` 버튼을 넘긴다. 되살리기는 `useCreatePost.ts:138`의 `restoreSubmissionAfterLeftPageFailure`, 안내까지 내리기는 `:155`의 `revealRestoredSubmitError`를 본뜬다 |
+| 하고 싶은 것                       | 방법                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 새 폼에 이 가드를 붙이려면         | 폼 훅 안에서 `const { clearNow } = useUnsavedChanges('폼을-구분할-고유-키', isDirty)` 호출 + 제출 성공 직후 `clearNow()` 호출(§6 표의 키 네이밍 패턴을 따른다)                                                                                                                                                                                                                                                                                                                 |
+| 글을 쓰는 새 창에 붙이려면         | 폼 훅에서 `useUnsavedChanges(그 창의 히스토리 키, (창이 열려 있음 또는 useIsOverlayHeld(키)) 그리고 쓴 글이 있음)`을 부르고, 저장한 뒤 `clearNow()` → 닫기 순서로 부른다(`useReportForm.ts` 참고). 순서가 바뀌면 저장을 마치고도 묻는다. 로그인이 풀린 뒤 되살릴 창이면 등록부에 `whenSignInNeeded: 'reopen'`을 적고, 창의 훅에서 `useForgetOverlayWhenSignedOut`으로 대상을 지우고, 저장이 창이 닫힌 뒤에 성공하면 `OverlayEntry.dropHeldSentFrom(요청을 보낸 위치)`를 부른다 |
+| 이탈 확인 모달 문구 변경           | `TEXTS.unsavedChanges.*`(`shared/config/texts.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 특정 상황을 검사에서 제외          | `useUnsavedChangesGuard.ts`의 `shouldBlockNavigation`에 §5 순서대로 분기 추가(순서가 중요 — 로그인 상태 검사보다 먼저 오면 안 됨)                                                                                                                                                                                                                                                                                                                                              |
+| 저장 뒤 이동하는 새 폼             | 응답을 기다린 뒤 `useHasLeftPage()`의 반환 함수로 떠났는지 먼저 본다 — 떠났으면 이동하지 않고, 실패는 토스트로(§5 "저장 요청 중 이탈", `useCreatePost.ts` 참고). 요청 중 모달 문구는 `usePendingSubmit`에 `TEXTS.unsavedChanges.pending`의 새 키를 넘긴다(§6)                                                                                                                                                                                                                  |
+| 쓰던 글을 버리고 옮기는 새 경로    | 이동 전에 `clearAllUnsavedChanges()`를 부른다(§6, 선례 `useLeaveOnMemberChange.ts`·`useDelayedLogout.ts`·`AuthUtil.signOutForOtherAccount`) — 안 부르면 이 가드가 그 이동을 막는다                                                                                                                                                                                                                                                                                             |
+| 떠난 뒤 실패 토스트 문구 변경      | 제목·가입 설명은 `TEXTS.messages.error.leftPageFailure`(`texts.ts:878`), 버튼은 `TEXTS.buttons`의 `signUpAgain`·`createPostAgain`·`updatePostAgain`(`texts.ts:91-94`). 게시글 설명은 `TEXTS.messages.error.postSubmit.*` 그대로다                                                                                                                                                                                                                                              |
+| 떠난 뒤 실패 토스트 모양 변경      | 글자 모양은 `NoticeToast.tsx:9-13`의 `CLASS_NAMES`, 버튼·X 자리는 `packages/ui/src/lib/toast/toast-layout.ts`의 `STACKED_ACTION_CLASS_NAMES`(버튼 달린 여러 줄 토스트 모두가 함께 바뀐다). sonner 자체 CSS를 덮으려면 `!`가 필요하다. 스토리 `NoticeToast.stories.tsx`의 `NoticeLeftPageFailure`로 경우 7개를 함께 본다                                                                                                                                                        |
+| 새 폼에 떠난 뒤 실패 토스트 붙이기 | 제출 전 `form.getValues()`를 받아 두고, `hasLeftPage()`면 `showNoticeToast`에 `variant: 'error'`, id `left-page-failure:<그 폼의 이탈 가드 키>`와 `NavigationService.navigate(폼 경로, { state })` 버튼을 넘긴다. 되살리기는 `useCreatePost.ts:138`의 `restoreSubmissionAfterLeftPageFailure`, 안내까지 내리기는 `:155`의 `revealRestoredSubmitError`를 본뜬다                                                                                                                 |
 
 ## 9. 검증 결과
 
@@ -631,7 +636,10 @@ e2e `overlay-unsaved.spec.ts`는 창 세 곳 × [취소]·Esc·뒤로가기와, 
 저절로 풀리기 때문이고, 신고와 "다시 봐 달라고 하기" 창에서 같은 줄을 빼면 단위 2건과 e2e 2건이 실패한다.
 
 같은 스펙의 "로그인이 풀릴 때" `describe`는 창 세 곳에서 다른 탭 로그아웃·보내다 만료면 묻지 않고 그 자리에 로그인 창이 뜨는지, 다른 탭의 다른
-계정 로그인이면 글을 버리고 `/post`로 가는지 본다.
+계정 로그인이면 글을 버리고 `/post`로 가는지 본다. 되살리기는 같은 `describe`의 나머지가 본다. 창 세 곳에서 같은 회원으로 로그인하면 창과
+글이 돌아오고 그대로 보낼 수 있는지, 로그인 창이 떠 있는 사이 먼저 보낸 것이 성공하면 되살리지 않는지, 다른 회원이면 `/post`로 가는지,
+로그인하지 않고 떠나려 하면 묻는지다. 구현 전에는 그때 있던 이
+`describe`의 22건 중 11건이 실패했다(직접 측정. 나머지는 전부터 있던 9건을 포함해 바뀌지 않는 동작을 지키는 것이다).
 
 ## 10. 시행착오
 
@@ -767,13 +775,11 @@ Cloudscape 인용도 그 전용 링크만 겨냥한 것이었다). 실사용 중
 - **같은 메모를 두고 버튼 이름이 둘이 될 뻔했다.** 창을 닫을 때는 "계속 쓰기", 다른 화면으로 떠날 때는 "취소"였다. 확인창 13가지를 모두
   찍어 나란히 놓고 보다 찾았다. 쓰던 글을 두고 떠나는 확인창은 모두 "계속 …"으로 맞췄다([DECISIONS.md](./DECISIONS.md) 2026-12-31
   "머무는 버튼 이름"). `texts.test.ts`가 이 이름을 지킨다.
+- **로그인한 뒤 [계속 쓰기]를 고르면 로그인 창이 남아 있었다.** 댓글에는 원래 있던 문제인데 창의 글을 되살리다 찾았다. 가드가 로그인 창을 닫게
+  했다. 경위는 [BACK-NAVIGATION.md](./BACK-NAVIGATION.md) 10장에 있다.
 
 ## 11. 남은 것
 
-- **창에 글을 쓰다 로그인이 풀리면(만료, 다른 탭의 로그아웃) 글이 사라진다.** 로그인 창이 그 창의 칸을 바꾸기 때문이다. 이름표도 함께
-  떼어져, 그 로그인 창에서 다른 계정으로 들어오면 글 상세 같은 공개 화면에서는 `/post`로 옮기지 않고 그 자리에 남는다. 이전 계정의 글은 이미
-  지워져 창을 다시 열어도 보이지 않는다(2026-12-31 브라우저로 확인). 되살리기와 함께
-  [계획](./plans/2026-12-31-overlay-stacking-policy.md)의 셋째 PR에서 한다
 - **뒤로가기 두 번이 동시에(0ms) 오면 주소가 어긋난다.** 글과 확인 모달은 남는데 주소창만 앞 화면을 가리킨다. 라우터는 막은 뒤로를 되돌린 뒤 처음
   오는 이동을 제 되돌리기로 알고 넘기는데, 두 번째 뒤로가 먼저 오면 그것을 넘긴다(`@remix-run/router` 1.23.4 `dist/router.js`의 `initialize`).
   글쓰기 화면도 같다. 코드로 동시에 부를 때만 나고 5ms 이상에서는 CPU 20배 감속까지 나지 않아 고치지 않았다(2026-12-31 직접 측정. 메모 창은 CPU
