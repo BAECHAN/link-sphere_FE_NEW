@@ -1,4 +1,7 @@
 ### 2026-12-31 (FE)
+- 계정 보안 강화를 위해 모든 기기에서 로그아웃 기능을 구현하였습니다. ([#919](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/919))
+
+### 2026-12-31 (FE)
 - 모달 및 확인창 중첩 제어 로직 개선 ([#918](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/918))
 
 ### 2026-12-31 (BE)
