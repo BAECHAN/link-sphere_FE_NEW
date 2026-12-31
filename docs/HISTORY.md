@@ -1,3 +1,6 @@
+### 2026-12-31 (BE)
+- 삭제되거나 접근 권한이 제한된 게시물에 대한 알림 발송 및 요약 기능을 제외하여 데이터 정합성 강화 ([#374](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/374))
+
 ### 2026-12-31 (FE)
 - 의존성 라이브러리인 glob을 v15로 업데이트하여 보안 및 안정성 향상 ([#915](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/915))
 
