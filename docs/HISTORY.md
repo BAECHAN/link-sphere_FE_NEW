@@ -1,4 +1,7 @@
 ### 2026-12-31 (FE)
+- 모바일 환경에서 신고 모달과 토스트 메시지 간의 UI 겹침 이슈 해결 ([#924](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/924))
+
+### 2026-12-31 (FE)
 - 작성 중인 페이지 이탈 시 데이터 손실 방지를 위한 확인 알림 기능 구현 ([#922](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/922))
 
 ### 2026-12-31 (FE)
