@@ -1,4 +1,7 @@
 ### 2026-12-31 (FE)
+- 작성 중인 페이지 이탈 시 데이터 손실 방지를 위한 확인 알림 기능 구현 ([#922](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/922))
+
+### 2026-12-31 (FE)
 - 북마크 글 목록 UI 개선 ([#923](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/923))
 
 ### 2026-12-31 (BE)
