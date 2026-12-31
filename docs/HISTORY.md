@@ -1,3 +1,6 @@
+### 2026-12-31 (BE)
+- 회원 탈퇴 프로세스 내 영구 삭제 실패 시 운영자 알림 메일 발송 기능 구현 ([#377](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/377))
+
 ### 2026-12-31 (FE)
 - 북마크 폴더 재진입 시 토스트 메시지가 UI를 가리던 레이아웃 이슈 수정 ([#921](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/921))
 
