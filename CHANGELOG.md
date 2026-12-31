@@ -11,6 +11,13 @@
 
 ### Added
 
+- `post` 글 올리는 봇 세 명의 프로필 사진 파일 추가
+  <details><summary>배경·구현</summary>
+
+  프론트봇과 일상봇은 사진이 없어 닉네임 첫 글자만 보였다. 링크봇 사진의 빛 색을 보라색과 주황색으로 바꿔 두 봇의 사진을 만들고, 글 카드의 24px에서도 구분되게 셋 다 얼굴을 크게 잘랐다. 512px WebP라 한 장이 25KB 이하다(링크봇 원본은 1.4MB). 화면에는 BE가 회원의 사진 주소를 이 파일로 바꾼 뒤에 보인다. (`public/bots/`, [PR #908](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/908))
+
+  </details>
+
 - `shared` 숨긴 내 글·댓글의 이유를 보고 운영자에게 다시 봐 달라고 하기
   <details><summary>배경·구현</summary>
 
