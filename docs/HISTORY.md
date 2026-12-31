@@ -1,4 +1,8 @@
 ### 2026-12-31 (FE)
+- 로그인 만료 시 작성 중인 데이터 유지 기능 구현
+  - 로그인 세션 만료 후 재로그인 시 창에 작성하던 내용을 복구하도록 로직 개선 ([#926](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/926))
+
+### 2026-12-31 (FE)
 - 접근성 개선: 키보드 초점 표시의 가시성을 위해 테두리 색상을 파란색으로 변경 ([#927](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/927))
 
 ### 2026-12-31 (FE)
