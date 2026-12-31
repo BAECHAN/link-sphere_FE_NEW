@@ -11,6 +11,7 @@ import { mockComments } from './mocks/comment.mock';
 import { mockBookmarkFolderPosts, mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { mockAppeals, mockHiddenPost } from './mocks/appeal.mock';
 import { ENDPOINTS } from './mocks/endpoints';
+import { mockOthersPostPages } from './mocks/report.mock';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
 import type { SubmitSite } from '@/test/submit-sites';
@@ -197,6 +198,23 @@ const SUBMIT_CASES: Record<SubmitSite, DoublePressCase> = {
       return dialog.getByRole('button', { name: TEXTS.appeal.submit });
     },
   },
+  'useReportForm › useCreateReportMutation': {
+    name: '신고하기',
+    isTargetRequest: matches('POST', ENDPOINTS.report.base),
+    respond: okWith(null),
+    prepare: async (page) => {
+      await mockOthersPostPages(page);
+      await openPostMenu(page);
+      await page.getByRole('menuitem', { name: TEXTS.report.open }).click();
+
+      const dialog = page.getByRole('dialog', { name: TEXTS.report.title('POST') });
+
+      await waitForClickable(page, dialog);
+      await dialog.getByRole('radio', { name: TEXTS.report.reasons.SPAM.label }).click();
+
+      return dialog.getByRole('button', { name: TEXTS.report.submit });
+    },
+  },
   'usePostMemoForm › useUpdatePostMemoMutation': {
     name: '메모 저장',
     isTargetRequest: matches('PUT', /^\/api\/post\/[^/]+\/memo$/),
@@ -354,6 +372,7 @@ const SUBMIT_CASES: Record<SubmitSite, DoublePressCase> = {
       await expect(page.getByText(TEXTS.auth.signup.emailAvailable)).toBeVisible();
       await requiredField(page, TEXTS.labels.password).fill(VALID_PASSWORD);
       await requiredField(page, TEXTS.labels.confirmPassword).fill(VALID_PASSWORD);
+      await page.getByRole('checkbox').click();
 
       return page.getByRole('button', { name: TEXTS.auth.signup.signUp });
     },

@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { FormProvider } from 'react-hook-form';
 import { useSignUp } from '@/features/auth/signup/hooks/useSignUp';
+import { GuidelinesAgreementField } from '@/features/auth/signup/ui/GuidelinesAgreementField';
 import { useAvailabilityMessage } from '@/shared/hooks/useAvailabilityMessage';
 import { FormInput } from '@baechan/ui/elements/form/FormInput';
 import { FormInputPassword } from '@baechan/ui/elements/form/FormInputPassword';
@@ -145,6 +146,7 @@ export const SignUpForm = () => {
                     </>
                   }
                 />
+                <GuidelinesAgreementField disabled={isPending} />
                 <Button className="w-full h-11" disabled={isSubmitDisabled}>
                   {showPending ? TEXTS.auth.signup.signingUp : TEXTS.auth.signup.signUp}
                 </Button>

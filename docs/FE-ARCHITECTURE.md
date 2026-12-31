@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-29 (§28 결정 표의 다시 봐 달라고 하기만. 그 전은 2026-12-28 §2·§3의 "운영 원칙" 화면만. 같은 날 앞서 §16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-31 (§28 결정 표의 신고하기와 §2·§3의 `@x` 파일 수·공개하는 곳, §3·§4의 `appeal`·`report`만). 그 전 2026-12-29 (§28 결정 표의 다시 봐 달라고 하기만. 그 전은 2026-12-28 §2·§3의 "운영 원칙" 화면만. 같은 날 앞서 §16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -43,7 +43,7 @@ features·widgets는 같은 레이어의 다른 슬라이스를 import하지 않
 | ----------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 레이어 6종 + 하향 의존만 허용                                     | ✅ 채택                          | FSD 원칙 그대로                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | ESLint `no-restricted-imports` 5블록 (`eslint.config.js`)                                                                                                                               |
 | Public API — 슬라이스는 `index.ts` 배럴로만 외부에 노출           | ❌ **미채택** (배럴 자체를 금지) | 2026-11-07 같은 코드에 배럴을 입혀 직접 쟀다([측정 결과](PERFORMANCE.md#배럴-비교-직접-측정-2026-11-07)). 슬라이스별 배럴(FSD 공식형)은 부팅·빌드·번들·LCP 차이가 없고 타입체크 +381ms, `/post` load +57ms로 작지만 그 대가로 얻는 이득을 확인하지 못해 도입하지 않았다. shared까지 묶은 배럴은 문구 저장이 전체 새로고침으로 바뀌고 런타임 순환 54건, 단위 테스트 138개 실패가 생겼다. 처음 근거였던 부팅·빌드 지연([Vercel 글](https://vercel.com/blog/how-we-optimized-package-imports-in-next-js)의 _"15%~70%"_·_"약 28%"_ (번역), 대형 라이브러리 기준)은 이 레포에서 재현되지 않았다                                                                                                                                                                                                                                           | ESLint `custom-barrel-rules/no-index-file`·`no-value-reexport` (`eslint.config.js`) — `index` 파일과 값 re-export에 에러                                                                |
-| 동일 레이어 슬라이스 격리 (entities는 `@x` 표기로 교차 참조 허용) | ✅ 채택                          | 2026-09-21부터 `@x` 폴더 표기가 관례다(§5 참고) — `entities/{post,comment,account,auth,bookmark/folder}/@x/`에 13개 파일이 있고, production 코드의 엔티티 간 참조는 전부 이 표기를 거친다(`entities/interaction/api/interaction.queries.ts`도 post·comment·folder의 keys를 전부 `@x`를 통해 가져온다. 테스트 파일이 다른 엔티티의 raw `.keys.ts`를 직접 import하는 건 허용). 마지막 예외였던 `entities/post/model/post.schema.ts`의 comment 스키마 재수출(`export *`)은 쓰는 곳이 없어 2026-10-01에 지웠다. features·widgets에 남아 있던 같은 레이어 교차 참조 5건(목록 위젯 두 개 → `post-card`, 북마크 그리드 상수 → `post-list` 상수, 두 feature → `features/bookmark/select`의 폴더 선택 창)은 2026-10-03 위층이 넘기는 조립(§26)으로 모두 없앴다(`docs/DECISIONS.md` 2026-10-03 "같은 레이어 교차 import를 위층 조립으로 제거") | entities: dependency-cruiser `entities-cross-import-only-via-x`(`pnpm check:deps`, §2). features·widgets: dependency-cruiser `features-widgets-no-cross-slice-import`(테스트 파일 제외) |
+| 동일 레이어 슬라이스 격리 (entities는 `@x` 표기로 교차 참조 허용) | ✅ 채택                          | 2026-09-21부터 `@x` 폴더 표기가 관례다(§5 참고) — `entities/{post,comment,account,auth,bookmark/folder}/@x/`에 18개 파일이 있고, production 코드의 엔티티 간 참조는 전부 이 표기를 거친다(`entities/interaction/api/interaction.queries.ts`도 post·comment·folder의 keys를 전부 `@x`를 통해 가져온다. 테스트 파일이 다른 엔티티의 raw `.keys.ts`를 직접 import하는 건 허용). 마지막 예외였던 `entities/post/model/post.schema.ts`의 comment 스키마 재수출(`export *`)은 쓰는 곳이 없어 2026-10-01에 지웠다. features·widgets에 남아 있던 같은 레이어 교차 참조 5건(목록 위젯 두 개 → `post-card`, 북마크 그리드 상수 → `post-list` 상수, 두 feature → `features/bookmark/select`의 폴더 선택 창)은 2026-10-03 위층이 넘기는 조립(§26)으로 모두 없앴다(`docs/DECISIONS.md` 2026-10-03 "같은 레이어 교차 import를 위층 조립으로 제거") | entities: dependency-cruiser `entities-cross-import-only-via-x`(`pnpm check:deps`, §2). features·widgets: dependency-cruiser `features-widgets-no-cross-slice-import`(테스트 파일 제외) |
 | 세그먼트는 목적 기준 명명 (`ui`/`api`/`model`/`lib`/`config`)     | ⚠️ 부분 채택                     | `hooks/`·`utils/`를 세그먼트로도 쓴다(`features/*/hooks/`, `widgets/post/post-list/utils/`, 2026-09-08부터 `entities/*/hooks/`·`entities/*/utils/`도) — 정식 FSD 세그먼트명은 아니지만 레이어 전체에서 일관되게 쓰인다. `entities`의 `model/`은 스키마·타입 전용으로 좁혔다(2026-09-08, 근거는 `.claude/CLAUDE.md` "레이어별 허용 세그먼트" 참고)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `.claude/CLAUDE.md`의 "레이어별 허용 세그먼트" 표 (문서 규칙, ESLint 미강제)                                                                                                            |
 | 슬라이스 그룹 폴더 허용 (그룹 폴더 자체엔 공유 코드 금지)         | ✅ 채택                          | 그룹 폴더(`features/post/`, `widgets/layout/` 등)에는 파일이 없고 슬라이스만 있음                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | —                                                                                                                                                                                       |
 
@@ -270,7 +270,7 @@ src/
 │   │   └── like/{hooks,ui}       # useLikeComment, LikeCommentButton
 │   ├── auth/
 │   │   ├── login/{hooks,ui}      # useLogin, LoginForm
-│   │   ├── signup/{hooks,ui}     # useSignUp, useAvailabilityCheck, SignUpForm
+│   │   ├── signup/{hooks,ui}     # useSignUp, useAvailabilityCheck, SignUpForm, GuidelinesAgreementField
 │   │   ├── email-verification/{hooks,ui}  # 이메일 인증 확인
 │   │   ├── password-change/{hooks,ui}     # 로그인 상태에서 비밀번호 변경
 │   │   └── password-reset/{hooks,ui}      # 비밀번호 찾기(재설정)
@@ -279,6 +279,10 @@ src/
 │   │   └── delete/{hooks,ui}     # 계정 삭제
 │   ├── notification/
 │   │   └── read/hooks            # useMarkNotificationsSeen, useReadListedNotifications
+│   ├── appeal/
+│   │   └── create/{hooks,ui}     # 숨긴 글·댓글의 안내와 다시 봐 달라고 하는 창, GlobalAppealDialog(RootLayout이 마운트)
+│   ├── report/
+│   │   └── create/{hooks,ui}     # ReportMenuItem, useReportForm, GlobalReportDialog(RootLayout이 마운트)
 │   └── bookmark/                 # 2026-09-08 post/bookmark에서 승격 — entities/widgets/pages와
 │       │                         # bookmark 도메인 그룹을 통일(FSD nukeapp 사례 참고)
 │       ├── toggle/{hooks,ui,utils} # useBookmarkFolders, useBookmarkPostButton, usePostCardBookmarkFolderDialog,
@@ -296,7 +300,7 @@ src/
 │
 ├── entities/                     # 비즈니스 엔티티 — data layer + basic display
 │   ├── post/
-│   │   ├── @x/                   # comment·account·auth·bookmark·interaction 각각에 공개하는 표면
+│   │   ├── @x/                   # comment·account·auth·bookmark·interaction·appeal·report 각각에 공개하는 표면
 │   │   ├── api/                  # post.api.ts, post.keys.ts, post.queries.ts
 │   │   ├── model/                # post.dto.ts(응답 타입) + post.schema.ts(폼 검증)
 │   │   ├── config/                # post.const.ts (POST_PAGE_SIZE) + post.contract.ts (메모 길이)
@@ -305,7 +309,7 @@ src/
 │   │   ├── ui/                   # LinkPreviewCard (링크 미리보기 카드)
 │   │   └── utils/                # post.util.ts (PostUtil.resolveSubmitError — 등록·수정 실패 분류)
 │   ├── comment/
-│   │   ├── @x/                   # account·interaction·post에 공개하는 표면
+│   │   ├── @x/                   # account·interaction·post·appeal·report에 공개하는 표면
 │   │   ├── api/                  # comment.api.ts, comment.keys.ts, comment.queries.ts
 │   │   ├── model/                # comment.dto.ts(응답 타입) + comment.schema.ts(폼 검증)
 │   │   ├── hooks/                # useRemoveErroredCommentsOnLeave·useRemoveErroredMyCommentsOnLeave(§13)
@@ -344,7 +348,7 @@ src/
 │   │   ├── ui/                   # PasswordRequirementList, PasswordConfirmMessage, PasswordFieldNotice
 │   │   └── hooks/                 # useAuth, useAppInitialization, useAuthGuard, useAuthEpochSync, useProtectedNavigate, usePasswordFieldsFeedback, useCurrentPasswordFeedback, useCapsLock, useSignedOutNotice
 │   ├── account/                  # 내 계정 프로필(닉네임·이미지·이메일) 조회·수정 전용
-│   │   ├── @x/                   # auth에 공개하는 표면
+│   │   ├── @x/                   # auth·report에 공개하는 표면
 │   │   ├── api/                  # account.api.ts, account.keys.ts, account.queries.ts
 │   │   ├── model/                # account.dto.ts(응답 타입) + account.schema.ts (updateAccountSchema 등)
 │   │   ├── config/               # account.contract.ts (NICKNAME_MIN·MAX_LENGTH·PATTERN)
@@ -354,6 +358,8 @@ src/
 │   │   ├── model/                # notification.dto.ts(응답 타입)
 │   │   ├── config/               # notification.const.ts
 │   │   └── hooks/                # useRemoveErroredNotificationsOnLeave(§13)
+│   ├── appeal/{api,model,config,utils}  # 숨긴 내 글·댓글을 다시 봐 달라고 한 상태
+│   ├── report/{api,model,config,utils}  # 처리 전인 내 신고, 신고 보내기
 │   └── user/                     # 공개 사용자 표현 전용(게시글·댓글 작성자 등, 데이터 조회 없음)
 │       └── ui/                   # UserAvatar
 │
@@ -466,6 +472,8 @@ examples/next/                   # @baechan/ui-example — Next.js App Router + 
 | `account`      | `entities/account/`         | 내 계정 프로필 조회·수정           |
 | `user`         | `entities/user/`            | 공개 사용자 표현(UserAvatar)       |
 | `notification` | `entities/notification/`    | 알림함 목록·숫자·확인·읽음         |
+| `appeal`       | `entities/appeal/`          | 숨긴 내 글·댓글의 이의 상태·보내기 |
+| `report`       | `entities/report/`          | 처리 전인 내 신고·신고 보내기      |
 
 | Widget               | 위치                                      | 설명                                            |
 | -------------------- | ----------------------------------------- | ----------------------------------------------- |
@@ -2449,6 +2457,7 @@ return useMutation({
 | ------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | 재전송             | 글 좋아요, 글 북마크, 댓글 좋아요, 폴더 고정, 폴더에 담기, 폴더에서 빼기, 폴더 전부 빼기 | 같은 상태로 만드는 요청이다                                        |
 | 재전송             | 알림 확인, 알림 읽음                                                                     | 같은 상태로 만드는 요청이다                                        |
+| 재전송             | 신고하기                                                                                 | 처리 전인 내 신고가 있으면 바뀌지 않고 그대로 200이다              |
 | 재전송             | 다시 봐 달라고 하기                                                                      | 숨겨져 있는 동안 한 번만 저장되고, 이미 보냈으면 그대로 200이다    |
 | 재전송             | 폴더 이름 변경, 글 공개 전환, 글 수정, 댓글 수정, 프로필 수정, 글 메모 저장              | 같은 값을 다시 쓴다                                                |
 | 재전송 + 404 처리  | 글 삭제, 댓글 삭제, 폴더 삭제                                                            | 첫 요청이 지웠으면 404다                                           |

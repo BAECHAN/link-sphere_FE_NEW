@@ -28,6 +28,7 @@ import type { InboxNotification } from '@/entities/notification/model/notificati
 import type { Post } from '@/entities/post/model/post.schema';
 import { STORAGE_KEYS } from '@/shared/config/storage-keys';
 import { TEXTS } from '@/shared/config/texts';
+import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
 type Screen = 'desktop' | 'mobile';
 
@@ -185,6 +186,27 @@ async function openPostMenu(page: Page) {
   await goToFeed(page);
   await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).first().click();
   await expect(page.getByRole('menuitem', { name: TEXTS.buttons.delete })).toBeVisible();
+}
+
+async function openOthersPostMenu(page: Page) {
+  await goToFeed(page);
+  await page
+    .locator(`[data-post-menu-id="${otherAuthorPost.id}"]`)
+    .getByRole('button', { name: TEXTS.ariaLabels.postMenu })
+    .click();
+}
+
+async function openReportDialog(page: Page) {
+  await openOthersPostMenu(page);
+  await page.getByRole('menuitem', { name: TEXTS.report.open }).click();
+
+  const dialog = page.getByRole('dialog', { name: TEXTS.report.title('POST') });
+
+  await expect(dialog).toBeVisible();
+  // 열린 직후의 클릭을 삼키는 가드(dialog.tsx)가 끝나기를 기다린다
+  await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+
+  return dialog;
 }
 
 /**
@@ -364,6 +386,42 @@ const STATE_CASES: PageA11yCase[] = [
       await goToHiddenPost(page);
       await page.getByRole('button', { name: TEXTS.appeal.open }).first().click();
       await expect(page.getByRole('dialog').getByRole('textbox')).toBeFocused();
+    },
+  },
+  {
+    name: '글 목록 - 남의 글 메뉴',
+    scope: OPEN_MENU,
+    open: async (page) => {
+      await openOthersPostMenu(page);
+      await expect(page.getByRole('menuitem', { name: TEXTS.report.open })).toBeVisible();
+    },
+  },
+  {
+    name: '글 목록 - 이유를 고르지 않고 누른 신고 창',
+    open: async (page) => {
+      const dialog = await openReportDialog(page);
+
+      await dialog.getByRole('button', { name: TEXTS.report.submit }).click();
+      await expect(dialog.getByText(TEXTS.validation.reportReasonRequired)).toBeVisible();
+    },
+  },
+  {
+    name: '글 목록 - 안내 상자가 열린 신고 창',
+    open: async (page) => {
+      const dialog = await openReportDialog(page);
+
+      await dialog.getByRole('radio', { name: TEXTS.report.reasons.SELF_HARM.label }).click();
+      await expect(dialog.getByText(TEXTS.report.selfHarmNotice)).toBeVisible();
+    },
+  },
+  {
+    name: '글 목록 - 설명 칸이 열린 신고 창',
+    open: async (page) => {
+      const dialog = await openReportDialog(page);
+
+      await dialog.getByRole('radio', { name: TEXTS.report.reasons.OTHER.label }).click();
+      await dialog.getByRole('button', { name: TEXTS.report.submit }).click();
+      await expect(dialog.getByText(TEXTS.validation.reportDetailRequired)).toBeVisible();
     },
   },
   {

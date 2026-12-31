@@ -6,6 +6,7 @@ import { bookmarkFolderHandlers } from '@/mocks/handlers/bookmark-folder.handler
 import { commentHandlers } from '@/mocks/handlers/comment.handlers';
 import { notificationHandlers } from '@/mocks/handlers/notification.handlers';
 import { postHandlers } from '@/mocks/handlers/post.handlers';
+import { reportHandlers } from '@/mocks/handlers/report.handlers';
 import { uploadHandlers } from '@/mocks/handlers/upload.handlers';
 
 /**
@@ -23,5 +24,6 @@ export const server = setupServer(
   ...bookmarkFolderHandlers,
   ...notificationHandlers,
   ...appealHandlers,
+  ...reportHandlers,
   ...uploadHandlers
 );

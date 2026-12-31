@@ -52,20 +52,15 @@ test.describe('모바일 — 댓글 동작 줄', () => {
     });
   }
 
-  test('수정·삭제는 내 댓글의 메뉴에만 있고, 메뉴가 있어도 이름 줄 높이는 남의 댓글과 같다', async ({
+  test('수정·삭제는 내 댓글의 메뉴에만 있고, 남의 댓글의 메뉴에는 신고하기만 있다', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 727 });
     await page.goto(`/post/${mockPost.id}`);
     await expect(page.getByText(OTHER_COMMENT.content)).toBeVisible();
 
-    // 내 댓글 + 내 답글 두 개
-    await expect(page.getByRole('button', { name: TEXTS.ariaLabels.commentMenu })).toHaveCount(2);
-    await expect(
-      page
-        .locator(`#comment-${OTHER_COMMENT.id}`)
-        .getByRole('button', { name: TEXTS.ariaLabels.commentMenu })
-    ).toHaveCount(0);
+    // 내 댓글 + 내 답글 + 남의 댓글
+    await expect(page.getByRole('button', { name: TEXTS.ariaLabels.commentMenu })).toHaveCount(3);
 
     // 닉네임 span의 부모가 이름 줄이다(CommentItem.tsx). 내 답글도 같은 닉네임이라 첫 번째(부모 댓글)를 잰다
     const rowHeight = (commentId: string, nickname: string) =>

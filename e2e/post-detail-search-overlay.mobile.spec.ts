@@ -42,7 +42,7 @@ test.describe('모바일 — 검색 오버레이가 열린 동안 댓글 작성�
     // 최근 검색 패널 — 기본(빈) 상태 문구로 존재를 확인한다.
     await expect(page.getByText(TEXTS.recentSearch.empty)).toBeVisible();
 
-    // 탭바는 Navbar.tsx:228이 명시한 의도대로 검색 중에도 계속 눌려야 한다(z-nav > z-panel).
+    // 탭바는 Navbar.tsx:230이 명시한 의도대로 검색 중에도 계속 눌려야 한다(z-nav > z-panel).
     const bottomTabBar = page.locator('nav.fixed.bottom-0');
 
     await expect(bottomTabBar).toBeVisible();

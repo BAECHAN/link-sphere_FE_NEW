@@ -8,6 +8,7 @@ import { mockPostDetail, mockPosts, mockRecordPostView } from './mocks/post.mock
 import { mockComments } from './mocks/comment.mock';
 import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { mockAppeals, mockHiddenPost } from './mocks/appeal.mock';
+import { mockOthersPostPages } from './mocks/report.mock';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
 import type { BackClosableOverlayKey } from '@/shared/config/back-closable-overlay';
@@ -102,6 +103,23 @@ const BACK_CLOSABLE_OVERLAY_CASES = {
     },
     open: (page) => page.getByRole('button', { name: TEXTS.appeal.open }).click(),
     overlay: (page) => page.getByRole('dialog', { name: TEXTS.appeal.title }),
+    closeOnScreen: async (page) => {
+      await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
+      await page.getByRole('dialog').getByRole('button', { name: TEXTS.buttons.cancel }).click();
+    },
+  },
+  reportDialogOpen: {
+    name: '남의 글 메뉴의 신고 창',
+    goToScreen: async (page) => {
+      await mockOthersPostPages(page);
+      await page.goto('/post');
+      await expect(page.getByRole('link', { name: mockPost.title })).toBeVisible();
+    },
+    open: async (page) => {
+      await page.getByRole('button', { name: TEXTS.ariaLabels.postMenu }).click();
+      await page.getByRole('menuitem', { name: TEXTS.report.open }).click();
+    },
+    overlay: (page) => page.getByRole('dialog', { name: TEXTS.report.title('POST') }),
     closeOnScreen: async (page) => {
       await page.waitForTimeout(DOUBLE_CLICK_GUARD_MS);
       await page.getByRole('dialog').getByRole('button', { name: TEXTS.buttons.cancel }).click();

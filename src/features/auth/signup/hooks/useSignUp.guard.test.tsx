@@ -153,6 +153,7 @@ async function fillAndSubmit(gate: { release: (() => void) | null }) {
   fireEvent.change(screen.getByPlaceholderText(TEXTS.placeholders.confirmPassword), {
     target: { value: VALID_PASSWORD },
   });
+  fireEvent.click(screen.getByRole('checkbox'));
 
   // 실사용처럼 이메일·닉네임 중복확인(디바운스 뒤 조회)이 끝난 뒤 제출한다
   await screen.findByText(TEXTS.auth.signup.emailAvailable, undefined, { timeout: 3000 });
@@ -441,6 +442,7 @@ describe('useSignUp - 가입 요청 중 이탈', () => {
     expect(screen.getByPlaceholderText(TEXTS.placeholders.nickname)).toHaveValue('newNick');
     expect(screen.getByPlaceholderText(TEXTS.placeholders.password)).toHaveValue('');
     expect(screen.getByPlaceholderText(TEXTS.placeholders.confirmPassword)).toHaveValue('');
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
     // 넘긴 값은 브라우저 방문 기록(history.state)에 남는다 - 비밀번호는 싣지 않는다
     expect(JSON.stringify(router.state.location.state)).not.toContain(VALID_PASSWORD);
 

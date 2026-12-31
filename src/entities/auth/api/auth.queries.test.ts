@@ -527,6 +527,7 @@ describe('useCreateAccountMutation', () => {
         email: 'new@example.com',
         password: 'password1!',
         confirmPassword: 'password1!',
+        agreesToGuidelines: true,
       });
     });
 

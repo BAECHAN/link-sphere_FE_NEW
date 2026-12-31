@@ -19,6 +19,8 @@ import { rememberMutationAuthEpoch } from '@/shared/lib/react-query/config/mutat
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { ApiError, NetworkError, SessionChangedError } from '@/shared/types/common.type';
 import { AuthEpochUtil } from '@/shared/utils/auth-epoch.util';
+import { reportKeys } from '@/entities/report/api/report.keys';
+import { useCreateReportMutation } from '@/entities/report/api/report.queries';
 import { appealKeys } from '@/entities/appeal/api/appeal.keys';
 import { useCreateAppealMutation } from '@/entities/appeal/api/appeal.queries';
 import { accountKeys } from '@/entities/account/api/account.keys';
@@ -260,6 +262,21 @@ const RESEND_CASES: MutationCase[] = [
     }),
     reloads: [appealKeys.list],
   },
+  // 처리 전인 내 신고가 이미 있으면 서버가 그대로 성공으로 답한다
+  {
+    name: '신고하기',
+    method: 'post',
+    path: '/report',
+    run: mutationRunner(() => useCreateReportMutation(), {
+      target: { targetType: 'POST' as const, targetId: POST_ID, postId: POST_ID },
+      reason: 'SPAM' as const,
+    }),
+    reloads: [reportKeys.pending],
+    toast: {
+      unknown: TEXTS.messages.error.outcomeUnknown,
+      failed: TEXTS.messages.error.serverError,
+    },
+  },
   // 알림 두 요청은 화면이 스스로 보내는 것이라 실패를 알리지 않고, 끝나면 늘 서버 기준으로 다시 센다
   {
     name: '알림 확인',
@@ -380,6 +397,7 @@ const NO_RESEND_CASES: MutationCase[] = [
       email: 'new@example.com',
       password: PASSWORD,
       confirmPassword: PASSWORD,
+      agreesToGuidelines: true,
     }),
   },
   {

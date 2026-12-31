@@ -47,6 +47,11 @@ export const createAccountSchema = z
     email: emailValidationSchema,
     password: passwordValidationSchema,
     confirmPassword: z.string().check(z.minLength(1, TEXTS.validation.passwordRequired)),
+    // z.literal(true)로 쓰지 않는다 - 타입이 틀린 칸이 있으면 zod가 아래의 비밀번호 일치 검사를 건너뛰어(zod 4.6.7) 체크한 뒤에야
+    // 그 오류가 보인다
+    agreesToGuidelines: z
+      .boolean()
+      .check(z.refine((agrees) => agrees, TEXTS.validation.guidelinesAgreementRequired)),
   })
   .check(
     z.refine((data) => data.password === data.confirmPassword, {

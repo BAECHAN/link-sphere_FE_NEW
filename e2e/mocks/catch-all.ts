@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { Appeal } from '@/entities/appeal/model/appeal.dto';
+import type { PendingReports } from '@/entities/report/model/report.dto';
 import { mockEmptyNotificationSummary } from '@/mocks/fixtures/notification.fixtures';
 import { ENDPOINTS } from './endpoints';
 import { isApiPath } from './route-match';
@@ -22,7 +23,8 @@ import { wrapResponse } from './wrap-response';
  * 알림 요약(GET /notifications/summary)만 온 알림이 없는 응답을 기본으로 준다 — 로그인한 화면이면 상단 종이 늘
  * 부르는 요청이라, 스펙마다 적게 하면 알림과 상관없는 파일이 모두 바뀐다. 알림을 보는 스펙은 notification.mock.ts로
  * 덮어쓴다. 다시 봐 달라고 한 상태(GET /appeal)도 보낼 수 있는 것이 없는 응답을 준다 - 숨긴 글이나 댓글이 화면에 있으면
- * 부른다. 상태를 보는 스펙은 appeal.mock.ts로 덮어쓴다.
+ * 부른다. 상태를 보는 스펙은 appeal.mock.ts로 덮어쓴다. 처리 전인 내 신고(GET /report/pending)도 없는 응답을 준다 - 남의
+ * 글이나 댓글의 메뉴를 열면 부른다. 신고를 보는 스펙은 report.mock.ts로 덮어쓴다.
  */
 export async function installCatchAll(page: Page): Promise<void> {
   await page.route(
@@ -39,5 +41,10 @@ export async function installCatchAll(page: Page): Promise<void> {
       route.request().method() === 'GET'
         ? route.fulfill({ json: wrapResponse<Appeal[]>([]) })
         : route.fallback()
+  );
+  await page.route(
+    (url) => isApiPath(url, ENDPOINTS.report.pending),
+    (route) =>
+      route.fulfill({ json: wrapResponse<PendingReports>({ postIds: [], commentIds: [] }) })
   );
 }

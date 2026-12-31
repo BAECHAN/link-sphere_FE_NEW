@@ -11,6 +11,8 @@ export type BackClosableOverlayKey =
   | 'postMemoDialogOpen'
   /** 숨긴 내 글·댓글의 "다시 봐 달라고 하기" 창 */
   | 'appealDialogOpen'
+  /** 남의 글·댓글의 신고 창 */
+  | 'reportDialogOpen'
   /** 글 등록 폼의 폴더 선택 창 */
   | 'postCreateBookmarkFolderOpen'
   /** 폰 폴더 목록의 새 폴더·이름 바꾸기 창 */

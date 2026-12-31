@@ -23,8 +23,8 @@ export interface GuidelineSection {
   paragraph?: string;
 }
 
-/** 시행일(YYYY-MM-DD). 신고를 여는 날 채운다. 비어 있는 동안에는 화면에 그 줄이 없다 */
-export const GUIDELINES_EFFECTIVE_DATE: string | null = null;
+/** 시행일(YYYY-MM-DD). 신고를 연 날이다. null이면 화면에 그 줄이 없다 */
+export const GUIDELINES_EFFECTIVE_DATE: string | null = '2026-12-31';
 
 export const GUIDELINES_INTRO =
   'LinkSphere의 글과 댓글에 적용해요. 운영자 한 명이 글과 댓글의 앞뒤 맥락을 함께 보고 판단해요.';

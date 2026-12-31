@@ -46,6 +46,13 @@ const GlobalAppealDialog = lazy(() =>
   }))
 );
 
+// 신고 창 - 같은 이유로 하나만 두고 진입 청크에서 뺀다
+const GlobalReportDialog = lazy(() =>
+  import('@/features/report/create/ui/GlobalReportDialog').then((module) => ({
+    default: module.GlobalReportDialog,
+  }))
+);
+
 /**
  * Root Layout
  * Provides ScrollRestoration for the entire router
@@ -83,6 +90,9 @@ export function RootLayout() {
       </Suspense>
       <Suspense fallback={null}>
         <GlobalAppealDialog />
+      </Suspense>
+      <Suspense fallback={null}>
+        <GlobalReportDialog />
       </Suspense>
       <GlobalImageViewer />
       <RouteAlertDialogs />

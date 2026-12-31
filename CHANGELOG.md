@@ -11,6 +11,14 @@
 
 ### Added
 
+- `shared` 남의 글과 댓글을 운영자에게 신고하기
+  <details><summary>배경·구현</summary>
+
+  회원이 문제 있는 글이나 댓글을 알릴 길이 없었다. 이제 로그인하면 남의 글과 댓글의 ⋮에서 "신고하기"를 누르고 이유 아홉 가지 가운데 하나를 골라 보낸다. "내 권리 침해"와 "기타"는 설명(500자)을 꼭 적고, "자살·자해"를 고르면 112·119·109를 먼저 안내한다. 운영자가 관리자 사이트에서 확인하고 결과를 알림함으로 알린다. 글쓴이에게는 누가 신고했는지 알리지 않는다. 처리될 때까지 같은 메뉴가 "신고함"으로 바뀌어 눌리지 않는다. 데모 계정과 이메일 인증 전 회원에게는 창 대신 이유를 알리고, 하루 20건까지다. 이 메뉴 때문에 남의 댓글에도 ⋮가 생겨 좁은 폰에서는 긴 닉네임이 조금 더 잘린다. "새로운 기능" 화면에도 올렸다. 신고와 숨기기를 아홉 개의 PR로 나눈 작업의 마지막이다.
+  (`entities/report/`(신규), `features/report/create/`(신규), `widgets/post/post-card/ui/PostCard.tsx`, `widgets/comment/comment-list/ui/CommentItem.tsx`, `app/routes/layouts/RootLayout.tsx`, `shared/config/whats-new-entries.ts`, `docs/POST.md` §5, [PR #909](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/909))
+
+  </details>
+
 - `post` 글 올리는 봇 세 명의 프로필 사진 파일 추가
   <details><summary>배경·구현</summary>
 
@@ -97,6 +105,14 @@
   </details>
 
 ### Changed
+
+- `auth` 가입할 때 운영 원칙에 동의해야 하고, 메뉴에 "운영 원칙"을 둠
+  <details><summary>배경·구현</summary>
+
+  신고를 열면서 운영 원칙을 시행한다(시행일은 이 변경을 배포한 날). 회원가입 버튼 위의 "운영 원칙을 읽었고 동의해요. (필수)"를 체크해야 가입된다. 체크하지 않고 누르면 이유를 알린다. "운영 원칙"은 적던 내용이 사라지지 않게 새 탭으로 연다. 동의했는지는 서버로 보내지 않는다. 가입한 시각과 시행일로 알 수 있다. 이미 가입한 회원에게는 다시 묻지 않고 "새로운 기능" 글로 알린다. 프로필 메뉴와 비회원 ⋮ 메뉴의 "새로운 기능" 아래에서도 연다.
+  (`features/auth/signup/ui/GuidelinesAgreementField.tsx`(신규), `features/auth/signup/hooks/useSignUp.ts`, `entities/auth/model/auth.schema.ts`, `widgets/layout/navbar/ui/Navbar.tsx`, `shared/config/guidelines.ts`, `docs/AUTH.md` §8-F, [PR #909](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/909))
+
+  </details>
 
 - `infra` push할 때 전체가 아니라 바뀐 파일과 관련된 단위 테스트만 실행
   <details><summary>배경·구현</summary>

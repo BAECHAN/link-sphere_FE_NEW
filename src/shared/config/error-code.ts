@@ -58,6 +58,9 @@ export const SERVER_ERROR_CODE = {
   // 다시 봐 달라고 한 글·댓글이 이미 다시 보이게 됨(BE ContentNotHiddenException, 409)
   CONTENT_NOT_HIDDEN: 'CONTENT_NOT_HIDDEN',
 
+  // 앱이 정한 요청 한도에 닿음(BE RateLimitExceededException, 429). 이 코드가 없는 429는 서버가 바쁜 것이다
+  RATE_LIMIT_EXCEEDED: 'RATE_LIMIT_EXCEEDED',
+
   // Upload - 올린 파일을 내용으로 검사한 결과(BE InvalidImageException)
   INVALID_IMAGE: 'INVALID_IMAGE',
   IMAGE_TOO_LARGE: 'IMAGE_TOO_LARGE',

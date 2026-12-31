@@ -43,7 +43,8 @@ export const authApi = {
   },
 
   createAccount: async (payload: CreateAccount): Promise<Account> => {
-    // confirmPassword는 클라이언트에서 일치 여부만 확인하는 필드라 서버로 보내지 않는다.
+    // confirmPassword는 클라이언트에서 일치 여부만 확인하는 필드라 서버로 보내지 않는다. 운영 원칙 동의도 보내지 않는다 -
+    // 동의해야만 가입되므로 가입한 시각과 원칙의 시행일로 알 수 있다.
     // 응답은 스펙의 AccountResponse보다 role·nickname을 좁힌 Account다(근거: account.dto.ts 주석).
     const response = await specClient.post<'/auth/signup', Account>('/auth/signup', {
       body: { nickname: payload.nickname, email: payload.email, password: payload.password },

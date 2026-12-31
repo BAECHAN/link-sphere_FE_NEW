@@ -8,7 +8,7 @@
 > 파일에서 어떤 API를 부르고 어느 캐시를 어떻게 바꾸는지 안다. "등록 직후 새 글이 안 보인다",
 > "좋아요가 목록에 반영 안 된다" 같은 증상을 받았을 때 어디부터 열어볼지 정할 수 있다.
 >
-> **마지막 검토**: 2026-12-29 (§5 "운영자가 숨긴 글"과 이를 가리키는 404 처리·API 표·§8, 밀린 줄 번호만). 그 전 2026-12-28 (`AppRoutes.tsx` 줄 번호만). 그 전 2026-12-27 (API 표의 미리보기 한도에 1분 5회만. 같은 날 앞서 §5 작성의 제목·설명 길이 상한만). 그 전 2026-12-23 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
+> **마지막 검토**: 2026-12-31 (§5 "신고하기"와 이를 가리키는 ⋮ 메뉴·API·§8·§9, 밀린 줄 번호만). 그 전 2026-12-29 (§5 "운영자가 숨긴 글"과 이를 가리키는 404 처리·API 표·§8, 밀린 줄 번호만). 그 전 2026-12-28 (`AppRoutes.tsx` 줄 번호만). 그 전 2026-12-27 (API 표의 미리보기 한도에 1분 5회만. 같은 날 앞서 §5 작성의 제목·설명 길이 상한만). 그 전 2026-12-23 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
 
 이 앱의 중심 데이터다. 사용자가 링크(URL)를 등록하면 BE가 그 페이지를 크롤링해 제목·설명·
 썸네일을 채우고, 그 뒤 비동기로 AI 요약·태그를 붙인다. FE는 그 결과를 피드(`/post`)에 카드로
@@ -150,7 +150,8 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 | `PUT`    | `/post/{id}/like`       | `likePost`             | 좋아요(멱등). 응답 `{ isLiked, likeCount }`                                                             |
 | `DELETE` | `/post/{id}/like`       | `unlikePost`           | 좋아요 취소(멱등). 응답은 PUT과 같다. 옛 `POST` 토글은 2026-10-14 제거(BE #92)                          |
 
-"다시 봐 달라고 하기"의 `GET`·`POST /appeal`은 `src/entities/appeal/api/appeal.api.ts`에 있다(댓글과 함께 쓴다).
+"다시 봐 달라고 하기"의 `GET`·`POST /appeal`은 `src/entities/appeal/api/appeal.api.ts`에, "신고하기"의 `GET /report/pending`·`POST /report`는
+`src/entities/report/api/report.api.ts`에 있다(둘 다 댓글과 함께 쓴다).
 
 응답 타입은 BE OpenAPI 스펙에서 생성된 `PostResponse`·`PostPageResponse`의 별칭이다
 (`src/entities/post/model/post.dto.ts:8-13`). 생성 파이프라인은
@@ -253,7 +254,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 `src/widgets/post/post-card/ui/PostCard.tsx`는 피드·상세·북마크 화면이 함께 쓴다(`isDetail`로 분기).
 
 - **카드 전체가 상세 링크**(목록만): 제목 `Link`의 `::after`를 카드 전체로 늘리고(`stretchedLinkClassName`),
-  아바타·작성자 이름·⋮·내 메모·AI 요약·썸네일·카테고리 칩(`:389`)·푸터 버튼은 `relative z-raised`로 그
+  아바타·작성자 이름·⋮·내 메모·AI 요약·썸네일·카테고리 칩(`:402`)·푸터 버튼은 `relative z-raised`로 그
   위에 올린다. 썸네일은 상세가 아니라 원문 새 탭이고, 카테고리 칩을 누르면 피드를 그
   카테고리로, 작성자 이름을 누르면 그 사람 글로 거른다([`SEARCH.md`](./SEARCH.md)).
   근거는 `docs/DECISIONS.md` 2026-09-30 "게시글
@@ -288,8 +289,8 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   - 라우트의 `usePrefetchPostDetail`·`usePrefetchComments`는 바꾸지 않았다 — 화면이 곧 붙어 그 화면이 실패를
     처리한다. 그 실패가 캐시에 남아 다시 들어와도 같은 에러가 뜨던 것은 2026-11-03 화면을 떠날 때 지우도록
     고쳤다(아래 "조회에 실패한 화면에 다시 들어오기").
-- **⋮ 메뉴**(`KebabMenu`, 로그인했을 때만): 맨 위에 메모 추가·메모 수정이 있고, 남의 글에는 이 항목만 있다. 내 글(`isOwner`)이면
-  그 아래에 수정·공개/비공개 전환·삭제가 이어지고, 비공개 글이면 ⋮ 왼쪽에 자물쇠 버튼(누르면 공개 전환)이 있다. 2026-12-23
+- **⋮ 메뉴**(`KebabMenu`, 로그인했을 때만): 맨 위에 메모 추가·메모 수정이 있고, 남의 글이면 그 아래에 신고하기(아래
+  "신고하기")가 있다. 내 글(`isOwner`)이면 그 아래에 수정·공개/비공개 전환·삭제가 이어지고, 비공개 글이면 ⋮ 왼쪽에 자물쇠 버튼(누르면 공개 전환)이 있다. 2026-12-23
   전에는 내 글에만 ⋮가 있었다.
 - **AI 결과 표시**: `aiSummary`가 있을 때만 접이식 "AI 요약" 블록. 설명이 없고
   `aiStatus === 'NONE'`(1차 크롤링이 본문을 못 얻음)이면 "이 링크의 정보를 가져오지 못했어요"
@@ -297,7 +298,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
 - **내 메모**: 내가 적은 메모가 있으면 설명 위에 회색 상자로 늘 보이고, 누르면 고치는 창이 열린다(아래 "나만 보는 메모").
 - **수정 중 오버레이**: 같은 글의 수정 mutation이 진행 중이면(`useIsMutating`, 500ms 지연 +
   최소 400ms 유지, `usePostCard.ts`의 `isUpdating`) 내용을 흐리게 하고 "수정 중..." 오버레이로 클릭을
-  막는다(`PostCard.tsx:93`, `:110-115`). 2026-10-03부터 수정 폼이 응답을 기다리므로 평소엔 보일
+  막는다(`PostCard.tsx:94`, `:111-116`). 2026-10-03부터 수정 폼이 응답을 기다리므로 평소엔 보일
   일이 없고, 저장 중에 이탈 확인창에서 "나가기"를 골라 목록으로 먼저 돌아간 경우에만 뜬다.
 
 ### 상세
@@ -669,6 +670,41 @@ flowchart TD
   버려진다.
 - **창 안을 밀 수 있다.** 폰을 눕히면 창의 높이 상한보다 내용이 길어, 넘친 부분을 숨기기만 하면 "보내기"에 닿을 수 없다.
 
+### 신고하기 (2026-12-31, BE [#362](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/362))
+
+로그인한 회원은 남의 글과 댓글을 ⋮의 "신고하기"로 운영자에게 알린다. 운영자가 관리자 사이트에서 확인하고, 결과는 알림함으로 온다
+([`NOTIFICATION-INBOX.md`](./NOTIFICATION-INBOX.md) "운영자가 보낸 알림"). 글쓴이에게는 누가 신고했는지 알리지 않는다.
+
+```mermaid
+flowchart TD
+  Menu["⋮를 엶<br/>GET /report/pending"] -->|"처리 전인 내 신고가 있음"| Pending["'신고함', 누를 수 없음"]
+  Menu -->|"없음·받는 중·실패"| Item["신고하기"]
+  Item -->|"데모 계정·이메일 인증 전"| Block["이유를 알리는 토스트"]
+  Item --> Dialog["신고 창<br/>이유 9개 중 하나"]
+  Dialog -->|"내 권리 침해·기타"| Detail["바로 아래 설명 칸(필수, 500자)"]
+  Dialog -->|"자살·자해"| Notice["바로 아래 112·119·109 안내"]
+  Detail --> Send["POST /report"]
+  Notice --> Send
+  Dialog --> Send
+  Send -->|"성공(이미 신고했어도 같음)"| Done["접수 토스트, 메뉴가 '신고함'으로"]
+  Send -->|"404"| Gone["'이미 지워졌거나 볼 수 없는 글이에요.'<br/>창을 닫고 글·댓글을 다시 받음"]
+  Send -->|"그 밖의 실패"| Keep["창과 고른 이유가 남음"]
+```
+
+- **"신고함"인지는 ⋮를 열 때 묻는다**(`ReportMenuItem.tsx`). 메뉴가 열려 있는 동안만 그려지는 항목이라 카드마다 조회하지 않는다. 운영자가
+  처리하면 다시 신고할 수 있어 열 때마다 새로 받는다. 조회가 실패해도 알리지 않는다. 또 신고해도 서버가 한 건으로 둔다.
+- **신고할 수 없는 계정은 창을 열기 전에 알린다**(`report.util.ts`의 `resolveAccountBlockMessage`). 서버도 403으로 막지만, 다 적은 뒤에
+  막히면 적은 글이 헛일이 된다.
+- **창은 앱에 하나다**(`RootLayout.tsx`의 `GlobalReportDialog`). 카드 안에 두면 목록이 바뀔 때 창이 사라진다. 메모 창과 구조가 같다.
+- **이유 목록만 밀린다.** 제목과 버튼은 늘 보이고, 폰에서는 화면 키보드 바로 위에 붙는다(높이는 화면의 92%까지).
+- **열린 칸은 보이는 자리로 올린다**(`GlobalReportDialog.tsx`의 `RevealedContent`). 목록 맨 아래의 "기타"를 고르면 설명 칸이 버튼 뒤에
+  열린다. 화면 키보드가 올라올 때와, 설명 없이 눌러 칸 아래에 오류 글이 생길 때도 같다.
+- **이유를 바꾸면 적던 설명은 칸에 남지만 보내지 않는다.** 보이지 않는 글이 나가지 않게 한다(`useReportForm.ts`).
+- **하루 20건까지다**(BE). 넘으면 "오늘은 더 신고할 수 없어요. 자정부터 다시 할 수 있어요."라고 알린다.
+- 이유의 순서와 설명의 길이는 `src/entities/report/config/report.contract.ts`에 있고 스펙과 다르면 계약 테스트가 실패한다. 무엇을 숨기는지는
+  앱의 "운영 원칙"(`/guidelines`), 서버 쪽 규칙은 BE
+  [`CONTENT-MODERATION.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/CONTENT-MODERATION.md)가 정본이다.
+
 ### 삭제
 
 - 진입: 카드 ⋮ → "삭제" → `useDeletePost`(`src/features/post/delete/hooks/useDeletePost.ts:10-26`)가
@@ -947,6 +983,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 수정 폼 / 제출                | `src/features/post/update/ui/UpdatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`의 `onSubmit`, 보낼 칸 고르기는 `src/features/post/update/utils/post-update.util.ts`                                           |
 | 나만 보는 메모                | 창은 `src/features/post/memo/`(여는 쪽은 `useOpenPostMemoDialog.ts`), 카드의 상자는 `PostCard.tsx`, 길이는 `src/entities/post/config/post.contract.ts`, 문구는 `TEXTS.post.memo`·`TEXTS.post.form.*.memo*`·`TEXTS.post.card.memo` |
 | 숨긴 글과 다시 봐 달라고 하기 | 안내와 창은 `src/features/appeal/create/`, 요청·상태는 `src/entities/appeal/`, 길이는 `src/entities/appeal/config/appeal.contract.ts`, 문구는 `TEXTS.hiddenContent`·`TEXTS.appeal`·`TEXTS.post.detail.hidden`                     |
+| 신고하기                      | 메뉴 항목과 창은 `src/features/report/create/`, 요청·상태는 `src/entities/report/`, 이유의 순서·설명 길이는 `src/entities/report/config/report.contract.ts`, 문구는 `TEXTS.report`                                                |
 | 삭제 확인창                   | `src/features/post/delete/hooks/useDeletePost.ts:10-26`                                                                                                                                                                           |
 | 좋아요 버튼 / mutation        | `src/features/post/like/ui/LikePostButton.tsx`, `src/features/post/like/hooks/useLikePost.ts`, `src/entities/interaction/api/interaction.queries.ts`의 `useLikePostMutation`, 키·실패 무효화는 `interaction.keys.ts`              |
 | 등록 성공 캐시 처리           | `src/entities/post/api/post.queries.ts`의 `useCreatePostMutation`                                                                                                                                                                 |
@@ -989,6 +1026,9 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
   `post.queries.test.ts`(저장 뒤 세 캐시), `PostCard.test.tsx`(늘 보이는 상자, 남의 글·내 글·비로그인 메뉴),
   `GlobalPostMemoDialog.test.tsx`(저장·실패·닫기·초점·로그아웃). 브라우저는 `e2e/post-memo.spec.ts`·`post-memo.mobile.spec.ts`(두 길로
   적기, 고치기, 지우기, 저장 실패, 긴 폴더 이름의 안내)와 `e2e/post-create.spec.ts`·`post-update.spec.ts`(폼), 뒤로가기는 행렬
+- 신고하기(2026-12-31) — `report.contract.test.ts`(이유와 길이 ≡ 스펙), `report.util.test.ts`(막는 계정·실패 문구·"신고함" 판정),
+  `GlobalReportDialog.test.tsx`(이유·설명 검사, 보내기, 실패, 로그아웃), `PostCard.test.tsx`(남의 글 메뉴). 브라우저는
+  `e2e/report.spec.ts`(키보드만으로 신고)·`report.mobile.spec.ts`(가려지지 않는 자리), 뒤로가기와 두 번 누르기는 행렬
 - ⋮를 남의 글에도 두기 전후로 카드 높이는 같다 — 폰 393px에서 335px, 컴퓨터 1280px에서 376px(2026-12-23, 같은 카드에서 ⋮ 묶음을
   감추기 전후를 Playwright로 잼)
 - `src/features/post/create/hooks/useCreatePost.guard.test.tsx`(9)·

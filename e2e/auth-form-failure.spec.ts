@@ -80,6 +80,7 @@ test.describe('인증 폼 실패 뒤 상태', () => {
     await expect(page.getByText(TEXTS.auth.signup.emailAvailable)).toBeVisible();
     await page.getByLabel(`${TEXTS.labels.password}*`, { exact: true }).fill(VALID_PASSWORD);
     await page.getByLabel(TEXTS.labels.confirmPassword).fill(VALID_PASSWORD);
+    await page.getByRole('checkbox').click();
     await page.getByRole('button', { name: TEXTS.auth.signup.signUp }).click();
 
     await expect(page.getByText(TEXTS.auth.signup.emailDuplicate)).toBeVisible();

@@ -9,6 +9,7 @@ export const SUBMIT_SITES = [
   'usePostCard › useUpdatePostVisibilityMutation',
   'usePostMemoForm › useUpdatePostMemoMutation',
   'useAppealForm › useCreateAppealMutation',
+  'useReportForm › useCreateReportMutation',
   'useCreateComment › useCreateCommentMutation',
   'useCreateComment › useCreateReplyMutation',
   'useUpdateComment › useUpdateCommentMutation',

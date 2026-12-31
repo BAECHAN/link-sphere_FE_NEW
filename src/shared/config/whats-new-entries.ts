@@ -23,6 +23,23 @@ export interface WhatsNewDay {
  */
 export const WHATS_NEW_DAYS: WhatsNewDay[] = [
   {
+    date: '2026-12-31',
+    features: [
+      {
+        id: 'content-report',
+        title: '글과 댓글을 신고할 수 있어요',
+        body: '글이나 댓글의 ⋮에서 "신고하기"를 눌러보세요. 운영자가 확인하고 결과를 알림함으로 알려 드려요.',
+      },
+      {
+        id: 'guidelines',
+        title: '운영 원칙을 만들었어요',
+        body: '어떤 글과 댓글을 숨기는지, 숨겨졌을 때 어떻게 하는지 적었어요.',
+        link: { to: ROUTES_PATHS.GUIDELINES, label: '운영 원칙 보기' },
+      },
+    ],
+    fixes: [],
+  },
+  {
     date: '2026-12-29',
     features: [
       {
