@@ -8,7 +8,7 @@
 > **읽고 나면**: 화면 요소마다 뒤로가기에 무엇이 일어나야 하는지 표에서 찾고, 새 오버레이를 같은 방식으로
 > 더하고, 어긋났을 때 어느 검사가 잡는지 알 수 있다.
 >
-> **마지막 검토**: 2026-12-31 (5장 표의 신고 창 행과 밀린 줄 번호만). 그 전 2026-12-29 (5장 표의 "다시 봐 달라고 하기" 창 행과 밀린 줄 번호만. 그 전 2026-12-28은 `AppRoutes.tsx` 줄 번호만. 그 전 2026-12-23은 문서 전체를 코드와 대조. 같은 날 앞서 5장 표의 메모 창 행과 밀린 줄 번호, `Navbar.tsx`·`AppRoutes.tsx` 줄 번호만. 그 전 2026-12-21은 5장 표의 폰 폴더 이름 창·이름 입력 행. 같은 날 앞서 5장 표의 알림 펼침 창 행과 용어 사전의 호스트 이름만. 그 전 2026-11-10)
+> **마지막 검토**: 2026-12-31 (이미지 확대 창을 늦게 받게 되면서 5장·10장과 밀린 줄 번호만. 같은 날 앞서 5장 표의 신고 창 행과 밀린 줄 번호만). 그 전 2026-12-29 (5장 표의 "다시 봐 달라고 하기" 창 행과 밀린 줄 번호만. 그 전 2026-12-28은 `AppRoutes.tsx` 줄 번호만. 그 전 2026-12-23은 문서 전체를 코드와 대조. 같은 날 앞서 5장 표의 메모 창 행과 밀린 줄 번호, `Navbar.tsx`·`AppRoutes.tsx` 줄 번호만. 그 전 2026-12-21은 5장 표의 폰 폴더 이름 창·이름 입력 행. 같은 날 앞서 5장 표의 알림 펼침 창 행과 용어 사전의 호스트 이름만. 그 전 2026-11-10)
 
 뒤로가기(브라우저 뒤로 버튼, Android 뒤로 버튼·제스처, iOS 가장자리 스와이프)를 눌렀을 때 화면 요소마다
 무엇이 일어나야 하는지의 정본입니다. 요소별 표는 [5장](#화면-요소별-정본-표)에 있고, 다른 문서는 이 표를
@@ -130,7 +130,7 @@ transition이 무엇인지는 안다고 가정한다.
 | 남의 글·댓글의 신고 창                                                | T1                  | 창만 닫힌다. 고른 이유와 적던 설명은 보내지 않는다                                                                                | ① `useBackClosableOverlay('reportDialogOpen')`. 창을 연 채 새로고침하거나 로그아웃하면 대상이 없어 칸을 닫는다(`useGlobalReportDialog.ts`)                                                                                              | 행렬, 새로고침·로그아웃은 `GlobalReportDialog.test.tsx`                                                                          |
 | 폰의 왼쪽 메뉴                                                        | T1                  | 메뉴만 닫힌다. 메뉴의 링크로 떠난 뒤 뒤로 오면 메뉴는 열리지 않는다                                                               | ① `useBackClosableOverlay('sidebarOpen')`. 링크는 메뉴 칸을 `replace`로 바꾼다(`Sidebar.tsx:21`)                                                                                                                                        | 행렬, `e2e/sidebar-drawer-back.mobile.spec.ts`. 사용자가 Android 폰에서 확인(2026-11-10, 훅을 옮기기 전 — 칸을 넣는 방식은 같다) |
 | 로그인 창                                                             | T1                  | 창만 닫힌다                                                                                                                       | ① `useBackClosableOverlay('loginDialogOpen')`. 훅을 쓸 수 없는 자리(`src/shared/utils/auth.util.ts`의 `openSignInDialog`·`openSignInDialogInPlace`, `ProtectedRoute.tsx:161`)는 `createBackClosableOverlayState`로 만든 칸을 넣는다     | 행렬(내비게이션 바 [로그인]으로 연 창). 로그인 뒤의 뒤로가기는 `e2e/protected-nav.spec.ts`                                       |
-| 이미지 확대 창                                                        | T1                  | 창만 닫힌다                                                                                                                       | ① `useBackClosableOverlay('imageViewerOpen')`. 본문·댓글 이미지 클릭은 `src/shared/ui/elements/MarkdownContent.tsx`의 `openImageViewerFor`가 같은 칸을 넣는다                                                                           | 행렬(댓글에 붙은 이미지)                                                                                                         |
+| 이미지 확대 창                                                        | T1                  | 창만 닫힌다                                                                                                                       | ① `useBackClosableOverlay('imageViewerOpen')`. 본문·댓글 이미지 클릭은 `src/shared/ui/elements/MarkdownContent.tsx`의 `openImageViewerFor`가 같은 칸을 넣고, 이미 열려 있으면 더 넣지 않는다                                            | 행렬(댓글에 붙은 이미지), 창 코드가 오기 전의 두 번 클릭은 `e2e/image-viewer-zoom.spec.ts`                                       |
 | 폰의 검색창                                                           | T1                  | 검색창만 닫힌다. 검색을 제출한 뒤 뒤로 오면 검색창은 열리지 않는다                                                                | ① `useBackClosableOverlay('mobileSearchOpen')`. 제출은 검색창 칸을 `replace`로 바꾼다(`useMobileSearchPanel.ts:32`)                                                                                                                     | 행렬. 제출 뒤의 뒤로가기는 e2e가 없다 — 코드와 녹화로 확인(9장)                                                                  |
 | 확인창(`openConfirm`·`openAlert`)                                     | T0                  | 확인창만 취소되고 페이지는 그대로다                                                                                               | ② `useUnsavedChangesGuard.ts:35`이 이동을 막고 `:95-104`이 확인창을 취소한다                                                                                                                                                            | 없음 — 코드로 확인. 사용자가 본 동작과 같다(2026-11-10)                                                                          |
 | 쓰던 글이 있는 폼(글·댓글·회원가입)                                   | T2 화면의 이탈 확인 | "작성 중인 내용이 있어요" 확인창이 뜬다                                                                                           | ② [UNSAVED-CHANGES-GUARD.md](./UNSAVED-CHANGES-GUARD.md)                                                                                                                                                                                | `e2e/unsaved-changes.spec.ts`, `e2e/signup-unsaved-changes.spec.ts`                                                              |
@@ -192,7 +192,9 @@ sequenceDiagram
 - **훅을 쓸 수 없는 자리** — React 트리 밖의 유틸(`src/shared/utils/auth.util.ts`의 `openSignInDialog`·`openSignInDialogInPlace`), `<Navigate>`(`ProtectedRoute.tsx:161`), 훅을
   부를 수 없는 일반 함수(`src/shared/ui/elements/MarkdownContent.tsx`의 `openImageViewerFor`)는 칸을 직접 넣는다. 이때 `state`는
   `createBackClosableOverlayState(키)`(`src/shared/config/back-closable-overlay.ts:33`)로 만든다. 등록부의 키만
-  받으므로 이름이 바뀌면 컴파일이 실패한다. 리터럴(`state: { fooOpen: true }`)은 린트가 막는다.
+  받으므로 이름이 바뀌면 컴파일이 실패한다. 리터럴(`state: { fooOpen: true }`)은 린트가 막는다. 훅의 "이미 열려 있으면
+  더 쌓지 않는다"는 가드는 따라오지 않는다. 창이 뜨기 전에 또 누를 수 있으면 `src/shared/hooks/useBackClosableOverlay.ts`의
+  `hasOverlayEntry`로 먼저 확인한다(`openImageViewerFor`, 10장).
 - **열림과 함께 읽는 값도 같은 위치에서 읽는다** — 한 훅이 열림은 라우터가 가 있는 위치에서, 다른 판정은 커밋된
   위치에서 읽으면 페이지를 다시 그리는 동안 둘이 어긋난다. `useLoginDialog`(`useLoginDialog.ts:42-56`)는 열림·창이 뜬
   이유·로그인/가입 화면 여부를 모두 라우터가 가 있는 위치에서 읽는다(10장).
@@ -241,7 +243,7 @@ sequenceDiagram
 3. 여는 버튼이 여럿이고 그리는 쪽이 따로면, 버튼은 `useBackClosableOverlayOpen(키)`만 쓴다. 훅을 쓸 수 없는
    자리에서 칸을 직접 넣어야 하면 `state`를 `createBackClosableOverlayState(키)`로 만든다 — 키를 리터럴로 적으면
    린트가 막는다.
-4. 그리는 쪽이 `lazy` 컴포넌트면 자체 `<Suspense fallback={null}>` 안에 둔다(`RootLayout.tsx:82-96`). react.dev는
+4. 그리는 쪽이 `lazy` 컴포넌트면 자체 `<Suspense fallback={null}>` 안에 둔다(`RootLayout.tsx:88-105`). react.dev는
    외부 스토어 값으로 렌더를 suspend하는 것을 권하지 않는다 — 스토어 변경은 transition으로 표시할 수 없어
    _"가장 가까운 Suspense fallback을 띄워, 이미 그려진 내용을 로딩 스피너로 바꾼다"_ (번역,
    [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore#caveats)). 감싸지 않으면 그 fallback이
@@ -412,21 +414,21 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
 
 #### 자동 검사
 
-| 검사                                                            | 결과                                                                                                                                                                                                                                                                                                                            |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 단위 `useBackClosableOverlay.test.tsx`                          | 10건. 지운 `useHistoryOverlay.test.tsx`의 "지금 칸을 오버레이의 칸으로 바꿔 연다" 사례를 옮겼다                                                                                                                                                                                                                                 |
-| 단위 전체(`pnpm test`)                                          | 194개 파일 2,636건 통과. 옮기는 도중에는 `MemoryRouter` 아래에서 창을 여는 테스트 18건이 실패했고, 데이터 라우터 도우미로 옮겼다(10장)                                                                                                                                                                                          |
-| e2e 행렬(`e2e/back-closable-overlay.spec.ts`·`.mobile.spec.ts`) | 키 6개 × 검사 4개 × 프로젝트 2개 = 48건 통과                                                                                                                                                                                                                                                                                    |
-| e2e 전체(`pnpm test:e2e`)                                       | 342건 통과. 첫 실행에서는 이 변경이 고치지 않은 `e2e/bookmark-folder-menu-press-drag.spec.ts`의 1건이 실패했다. 실패 메시지를 남기지 못해 원인은 모른다. 그 사례만 5회·40회 되풀이하면 모두 통과했고 전체를 다시 돌리면 342건이 통과했다. `ProtectedRoute`를 고친 뒤(아래 "PR의 CI" 행) 다시 돌린 전체도 재시도 없이 342건 통과 |
-| 금지 린트가 막는가                                              | 등록부를 거치지 않고 `state`에 열림 키를 직접 적은 네 형태(`state: { fooOpen: true }`, 문자열 키, JSX `state={{ … }}`, JSX 삼항)를 이미 있는 파일에 잠깐 적어 lint-staged와 같은 명령으로 돌리면 모두 잡힌다. 확인하고 되돌렸다                                                                                                 |
-| `src`에 옛 경로가 남았는가                                      | `useHistoryOverlay`와 `CloseWatcher`를 `src`에서 찾으면 나오지 않는다                                                                                                                                                                                                                                                           |
-| 등록부에 키만 더하면 막히는가                                   | 등록부에 키 하나를 잠깐 더하면 `pnpm type-check`가 `e2e/back-closable-overlay.cases.ts:174`에서 실패한다. 확인하고 되돌렸다                                                                                                                                                                                                     |
-| Storybook 브라우저 테스트(`pnpm test:storybook`)                | 58개 파일 209건 통과. 이미지 확대 창 스토리가 `MemoryRouter` 아래에서는 열리지 않아 앱과 같은 라우터 주입으로 바꿨다                                                                                                                                                                                                            |
-| 정적 검사                                                       | `pnpm type-check`, `pnpm lint`, `pnpm check:deps`, `pnpm check:docs`, `pnpm format:check` 통과                                                                                                                                                                                                                                  |
-| 열릴 때 그리는 쪽이 멈출 수 있는가(코드로 확인)                 | 네 요소를 그리는 컴포넌트와 그 슬라이스에 지연 로딩(`lazy`)·`useSuspense…`가 없다. 로그인 창만 `RootLayout.tsx:19-23`에서 지연 로딩되고, 페이지와 다른 `Suspense fallback={null}`(`:59-61`) 안이라 늦게 와도 페이지를 가리지 않는다                                                                                             |
-| PR의 CI(첫 push)                                                | `e2e` 잡 실패 — 340건 통과, 1건 건너뜀, 1건이 재시도로만 통과(`e2e/auth-tab-sync.spec.ts`의 "로그인 없이 창을 닫고 계속 쓰다 …"). 원인은 로그인 창이 뜬 직후 `ProtectedRoute`가 아직 그것을 모르는 사이였다(10장). 고친 뒤 다시 올렸다                                                                                          |
-| 단위 `ProtectedRoute.test.tsx`                                  | 17건. "페이지를 다시 그리기 전에 로그인 없이 창을 닫아도 피드로 보낸다"를 더했다. `ProtectedRoute.tsx`만 고치기 전으로 되돌리면 이 1건만 실패한다                                                                                                                                                                               |
-| CPU를 늦춘 재현(임시 스펙, 커밋하지 않음)                       | 쓰는 중 다른 탭 로그아웃 → 로그인 창이 뜨자마자 Esc. 고치기 전: 1배는 이탈 확인창이 뜨고 4·6·12·20배는 뜨지 않는다. 고친 뒤: 1·4·6·20배 × 대기 0·100·1000ms 12칸 모두 뜬다                                                                                                                                                      |
+| 검사                                                            | 결과                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 단위 `useBackClosableOverlay.test.tsx`                          | 10건. 지운 `useHistoryOverlay.test.tsx`의 "지금 칸을 오버레이의 칸으로 바꿔 연다" 사례를 옮겼다                                                                                                                                                                                                                                                                         |
+| 단위 전체(`pnpm test`)                                          | 194개 파일 2,636건 통과. 옮기는 도중에는 `MemoryRouter` 아래에서 창을 여는 테스트 18건이 실패했고, 데이터 라우터 도우미로 옮겼다(10장)                                                                                                                                                                                                                                  |
+| e2e 행렬(`e2e/back-closable-overlay.spec.ts`·`.mobile.spec.ts`) | 키 6개 × 검사 4개 × 프로젝트 2개 = 48건 통과                                                                                                                                                                                                                                                                                                                            |
+| e2e 전체(`pnpm test:e2e`)                                       | 342건 통과. 첫 실행에서는 이 변경이 고치지 않은 `e2e/bookmark-folder-menu-press-drag.spec.ts`의 1건이 실패했다. 실패 메시지를 남기지 못해 원인은 모른다. 그 사례만 5회·40회 되풀이하면 모두 통과했고 전체를 다시 돌리면 342건이 통과했다. `ProtectedRoute`를 고친 뒤(아래 "PR의 CI" 행) 다시 돌린 전체도 재시도 없이 342건 통과                                         |
+| 금지 린트가 막는가                                              | 등록부를 거치지 않고 `state`에 열림 키를 직접 적은 네 형태(`state: { fooOpen: true }`, 문자열 키, JSX `state={{ … }}`, JSX 삼항)를 이미 있는 파일에 잠깐 적어 lint-staged와 같은 명령으로 돌리면 모두 잡힌다. 확인하고 되돌렸다                                                                                                                                         |
+| `src`에 옛 경로가 남았는가                                      | `useHistoryOverlay`와 `CloseWatcher`를 `src`에서 찾으면 나오지 않는다                                                                                                                                                                                                                                                                                                   |
+| 등록부에 키만 더하면 막히는가                                   | 등록부에 키 하나를 잠깐 더하면 `pnpm type-check`가 `e2e/back-closable-overlay.cases.ts:174`에서 실패한다. 확인하고 되돌렸다                                                                                                                                                                                                                                             |
+| Storybook 브라우저 테스트(`pnpm test:storybook`)                | 58개 파일 209건 통과. 이미지 확대 창 스토리가 `MemoryRouter` 아래에서는 열리지 않아 앱과 같은 라우터 주입으로 바꿨다                                                                                                                                                                                                                                                    |
+| 정적 검사                                                       | `pnpm type-check`, `pnpm lint`, `pnpm check:deps`, `pnpm check:docs`, `pnpm format:check` 통과                                                                                                                                                                                                                                                                          |
+| 열릴 때 그리는 쪽이 멈출 수 있는가(코드로 확인)                 | 네 요소를 그리는 컴포넌트와 그 슬라이스에 지연 로딩(`lazy`)·`useSuspense…`가 없다. 로그인 창만 `RootLayout.tsx:19-23`에서 지연 로딩되고, 페이지와 다른 `Suspense fallback={null}`(`:59-61`) 안이라 늦게 와도 페이지를 가리지 않는다(2026-11-10 기준. 지금은 이미지 확대 창을 포함해 `RootLayout.tsx`의 창 여섯 개가 모두 지연 로딩되고 같은 방식으로 감싸져 있다, 10장) |
+| PR의 CI(첫 push)                                                | `e2e` 잡 실패 — 340건 통과, 1건 건너뜀, 1건이 재시도로만 통과(`e2e/auth-tab-sync.spec.ts`의 "로그인 없이 창을 닫고 계속 쓰다 …"). 원인은 로그인 창이 뜬 직후 `ProtectedRoute`가 아직 그것을 모르는 사이였다(10장). 고친 뒤 다시 올렸다                                                                                                                                  |
+| 단위 `ProtectedRoute.test.tsx`                                  | 17건. "페이지를 다시 그리기 전에 로그인 없이 창을 닫아도 피드로 보낸다"를 더했다. `ProtectedRoute.tsx`만 고치기 전으로 되돌리면 이 1건만 실패한다                                                                                                                                                                                                                       |
+| CPU를 늦춘 재현(임시 스펙, 커밋하지 않음)                       | 쓰는 중 다른 탭 로그아웃 → 로그인 창이 뜨자마자 Esc. 고치기 전: 1배는 이탈 확인창이 뜨고 4·6·12·20배는 뜨지 않는다. 고친 뒤: 1·4·6·20배 × 대기 0·100·1000ms 12칸 모두 뜬다                                                                                                                                                                                              |
 
 #### 브라우저 녹화
 
@@ -543,6 +545,13 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
     0·100·1000ms 12칸 모두 확인창이 떴다. 계획은 "`ProtectedRoute`의 판정은 그대로 둔다"였고, 원인과 두 안을 보고
     사용자가 이 수정을 골랐다(2026-11-10). 로그인 창만 커밋된 위치에서 읽게 되돌리는 안은 표준에 예외가 하나 남는다.
   - 테스트에서 Esc 전에 기다리게 하는 안은 쓰지 않았다. 제품의 구멍은 남고 테스트만 약해진다.
+- **창 코드를 늦게 받게 하자 댓글 이미지의 두 번 클릭이 칸을 두 개 쌓았다(2026-12-31).** 이미지 확대 창을 `lazy`로 바꾸면 코드가
+  올 때까지 화면을 덮는 것이 없어 사진을 또 누를 수 있다. 글쓴이 사진은 훅의 가드가 막지만, 칸을 직접 넣는 `openImageViewerFor`에는
+  가드가 없어 Esc를 두 번 눌러야 닫혔다. 창 모듈을 붙잡아 두고 두 번 누르는 e2e가 먼저 잡았고, 같은 판정(`hasOverlayEntry`)을 더해
+  막았다. 전에는 첫 클릭에 창이 바로 덮여 드러나지 않았다.
+  - 다른 창도 같은지 임시 스펙(커밋하지 않음)으로 쟀다. 등록부의 창 10개를 여는 버튼을 같은 순간에 두 번, 그리고 창 코드를 붙잡아 둔 채
+    0.3초 간격으로 두 번 눌렀고 20번 모두 칸이 하나만 늘었다. 가드를 빼면 이미지 확대 창에서 두 개가 늘어, 측정이 문제를 잡는 것도 확인했다.
+    칸을 직접 넣는 나머지 자리(`auth.util.ts`의 두 함수, `ProtectedRoute.tsx`)는 코드로만 봤다. 이미 열렸으면 넘어가거나 칸을 바꾼다.
 
 ## 11. 남은 것
 
@@ -553,6 +562,9 @@ Pixel 5의 화면 크기와 터치를 흉내 낸 데스크톱 Chromium이고, �
   답). 2단계에서 옮긴 네 요소는 원래도 히스토리 칸이었고 칸을 넣는 방식은 그대로다. 폰에서 따로 확인하지는 않았다.
 - **창 안에서 새 폴더 이름을 쓰다 뒤로가기를 누르면 쓰던 이름이 사라진다.** 데스크톱·iOS가 원래 그랬고 Android도
   같아졌다. 바꾸지 않았다.
+- **창 코드가 오기 전에 다른 창을 열면 두 창이 차례로 나온다.** 이미지를 누르고 코드가 오기 전에 북마크를 누르면 폴더 창이 뜨고, 그것을
+  닫으면 이미지 확대 창이 나타난다(2026-12-31 재현). 가드는 같은 창만 본다. 지연 로딩되는 다른 창도 코드로는 같다(재현하지 않음).
+  페이지를 처음 연 직후에만 생기고 한 번 더 닫으면 되어 고치지 않았다.
 - **Android에서 `CloseWatcher`가 뒤로 버튼을 못 받은 원인** — 조사하지 않았다. 그 경로를 없앴다.
 - **데스크톱 평소 화면에서도 페이지가 뒤로 갔다는 보고** — 직접 해 본 클릭 → 뒤로가기는 창만 닫혀 재현하지 못했다.
   경로가 하나가 된 뒤에도 재현되면 다른 버그로 보고 따로 조사한다.

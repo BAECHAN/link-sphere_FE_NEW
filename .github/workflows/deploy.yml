@@ -181,6 +181,11 @@ jobs:
           # 바로 지운다(열린 탭이 아직 안 받은 글자 조각이 403). 2026-10-14 #370에서 넣었다가 같은 날 뺐다.
           aws s3 sync dist/fonts/ s3://${{ secrets.S3_BUCKET_NAME }}/fonts/ \
             --cache-control "public, max-age=31536000, immutable"
+          # bots — 글 올리는 봇의 프로필 사진(public/bots/). 파일명에 해시가 없어, 사진을 바꿀 땐 덮어쓰지 말고
+          # 새 이름으로 넣는다 - 같은 이름이면 1년 캐시 때문에 브라우저가 옛 사진을 계속 쓴다. 주소는 BE의
+          # 회원 정보에 있어 배포 뒤 SQL로 바꾼다(BE docs/RSS-FEED-BOT.md). 옛 사진은 자동으로 지우지 않는다
+          aws s3 sync dist/bots/ s3://${{ secrets.S3_BUCKET_NAME }}/bots/ \
+            --cache-control "public, max-age=31536000, immutable"
           # 그 외 파일 (favicon, manifest 등) — 최신 유지. 이 sync는 --delete라
           # 버킷 안의 dist/에 없는 객체를 전부 지운다. og-thumbnails/는 BE가 쓰는 줄인 og:image 사본이라
           # 빼야 한다(빠지면 배포마다 사본이 지워진다, src/test/scripts/deploy-workflow.test.ts가 확인).
@@ -192,6 +197,7 @@ jobs:
             --exclude "version.json" \
             --exclude "assets/*" \
             --exclude "fonts/*" \
+            --exclude "bots/*" \
             --exclude "og-thumbnails/*" \
             --exclude "uploads/*"
           # Service Worker — 캐시 없이 서빙 (브라우저가 항상 최신 버전 체크)

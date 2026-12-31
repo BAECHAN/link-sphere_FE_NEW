@@ -12,7 +12,7 @@ import { RouterEvents } from '@/shared/lib/router/router-events';
 // 라우터가 위치 객체를 새로 만들어, 그 칸을 다시 닫을 수 있다
 let backSentLocation: Location | null = null;
 
-function hasOverlayEntry(location: Location | null, key: BackClosableOverlayKey) {
+export function hasOverlayEntry(location: Location | null, key: BackClosableOverlayKey) {
   return Boolean((location?.state as Record<string, boolean> | null)?.[key]);
 }
 

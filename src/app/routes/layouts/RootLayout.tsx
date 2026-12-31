@@ -3,7 +3,6 @@ import { Outlet, ScrollRestoration } from 'react-router-dom';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { useAppVersionCheck } from '@/shared/hooks/useAppVersionCheck';
 import { useNewVersionReload } from '@/shared/hooks/useNewVersionReload';
-import { GlobalImageViewer } from '@/shared/ui/elements/dialog/image-viewer/GlobalImageViewer';
 import { RouteAlertDialogs } from '@/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs';
 import { CenteredSpinner } from '@baechan/ui/elements/CenteredSpinner';
 import { useFcmForegroundMessage } from '@/app/hooks/useFcmForegroundMessage';
@@ -53,6 +52,13 @@ const GlobalReportDialog = lazy(() =>
   }))
 );
 
+// 이미지 확대 창 - 같은 이유로 진입 청크에서 뺀다. 확대 라이브러리(react-zoom-pan-pinch)는 사진을 누른 뒤에만 쓴다
+const GlobalImageViewer = lazy(() =>
+  import('@/shared/ui/elements/dialog/image-viewer/GlobalImageViewer').then((module) => ({
+    default: module.GlobalImageViewer,
+  }))
+);
+
 /**
  * Root Layout
  * Provides ScrollRestoration for the entire router
@@ -94,7 +100,9 @@ export function RootLayout() {
       <Suspense fallback={null}>
         <GlobalReportDialog />
       </Suspense>
-      <GlobalImageViewer />
+      <Suspense fallback={null}>
+        <GlobalImageViewer />
+      </Suspense>
       <RouteAlertDialogs />
     </>
   );

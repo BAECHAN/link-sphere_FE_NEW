@@ -102,6 +102,44 @@ test.describe('이미지 확대 창 — 데스크톱', () => {
     await expect.poll(async () => (await readTransform(page)).scale).toBe(1);
   });
 
+  test('확대 창 코드가 오기 전에 이미지를 두 번 눌러도, 도착하면 열리고 한 번에 닫힌다', async ({
+    page,
+  }) => {
+    // RootLayout이 lazy로 받는 모듈을 붙잡아 둔다. vite dev 서버의 모듈 경로라 파일을 옮기면 이 경로도 바꾼다
+    let releaseModule = () => {};
+    const held = new Promise<void>((resolve) => {
+      releaseModule = resolve;
+    });
+    let isHeld = false;
+
+    await page.route(
+      '**/src/shared/ui/elements/dialog/image-viewer/GlobalImageViewer.tsx*',
+      async (route) => {
+        isHeld = true;
+        await held;
+        await route.continue();
+      }
+    );
+
+    // load 이벤트는 붙잡아 둔 모듈을 기다릴 수 있어 문서만 기다린다
+    await page.goto(`/post/${mockPost.id}`, { waitUntil: 'domcontentloaded' });
+    const zoomButton = page.getByRole('button', { name: TEXTS.ariaLabels.imageZoomAt(1) });
+
+    await zoomButton.click();
+    await zoomButton.click();
+    expect(isHeld).toBe(true);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    releaseModule();
+    const viewer = page.getByRole('dialog');
+
+    await expect(viewer.getByRole('img')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(viewer).toBeHidden();
+    await expect(page).toHaveURL(new RegExp(`/post/${mockPost.id}$`));
+  });
+
   test('이미지를 눌러도 닫히지 않고, 이미지 밖 바탕을 누르면 닫힌다', async ({ page }) => {
     const viewer = await openViewer(page);
     const center = await imageCenter(page);
