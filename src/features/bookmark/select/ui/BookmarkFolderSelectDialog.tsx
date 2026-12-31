@@ -128,6 +128,9 @@ export function BookmarkFolderSelectDialog({
           isMobile && MOBILE_SHEET_FILL_HEIGHT,
           isMobile && isKeyboardOpen && MOBILE_SHEET_KEYBOARD_MAX_HEIGHT
         )}
+        // 아래에 남은 토스트를 시트 위로 올리는 표식(globals.css). 키보드가 떠 있으면 시트가 화면 위까지 커져 올릴 자리가
+        // 없으니 떼어 둔다 - 올리면 토스트가 검색칸을 덮는다
+        data-lift-toast={isMobile && !isKeyboardOpen ? '' : undefined}
         onCloseAutoFocus={onCloseAutoFocus}
         onEscapeKeyDown={(e) => {
           // Radix는 document capture 단계에서 ESC를 먼저 가로채므로(react-use-escape-keydown),

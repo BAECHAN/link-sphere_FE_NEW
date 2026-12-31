@@ -1526,6 +1526,9 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
 토스트마다 따로 할 일은 없다. 모달 안에서 Tab으로 토스트에 가는 것은 여전히 안 된다(모달의 포커스 가두기). 비교한 안과
 업계 조사는 [`DECISIONS.md`](DECISIONS.md) 2026-11-17 항목, 회귀 테스트는 `e2e/toast-over-modal.spec.ts`.
 
+폰의 하단 시트는 하단 토스트와 자리가 겹친다. 북마크 폴더 시트는 열려 있는 동안 토스트를 시트 위로 올린다(2026-12-31,
+[`BOOKMARK.md`](BOOKMARK.md) §5 "창이 열려 있는 동안의 토스트 자리").
+
 ### 에러 토스트 유지 시간 (2026-11-02)
 
 에러 토스트는 sonner 2.0.8 기본값대로 4초 뒤 사라진다(`node_modules/sonner/dist/index.mjs`의 `TOAST_LIFETIME = 4000`).

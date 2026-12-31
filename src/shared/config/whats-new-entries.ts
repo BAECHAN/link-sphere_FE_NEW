@@ -43,7 +43,7 @@ export const WHATS_NEW_DAYS: WhatsNewDay[] = [
         link: { to: ROUTES_PATHS.GUIDELINES, label: '운영 원칙 보기' },
       },
     ],
-    fixes: [],
+    fixes: ['폰에서 북마크 폴더 창을 다시 열면 알림이 폴더를 가리던 문제'],
   },
   {
     date: '2026-12-29',
