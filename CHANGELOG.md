@@ -436,6 +436,14 @@
 
 ### Security
 
+- `shared` 이미지를 올릴 주소 하나로 한 번만 올림
+  <details><summary>배경·구현</summary>
+
+  이미지를 올릴 때 서버가 10분짜리 임시 주소를 주고, 회원당 1분 10장·한 시간 30장 한도는 주소를 줄 때 센다. 주소 하나로 한 번만 올리도록, 파일을 올릴 때 "같은 이름이 없을 때만 저장"하라는 조건(`If-None-Match: *`)을 함께 보낸다. BE가 주소의 서명에 같은 조건을 넣는 변경이 이어서 배포된다. 댓글 이미지와 프로필 사진을 올리는 화면과 걸리는 시간은 그대로다. 계획은 [`docs/plans/2026-12-29-single-use-upload-url.md`](docs/plans/2026-12-29-single-use-upload-url.md).
+  (`shared/image/upload.api.ts`, `docs/COMMENT.md` §5, `docs/MYPAGE.md` §5, `docs/VERSION-COMPATIBILITY.md`, [PR #907](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/907))
+
+  </details>
+
 - `bookmark` 폴더나 글의 댓글이 한도에 닿으면 이유를 알림
   <details><summary>배경·구현</summary>
 
@@ -472,6 +480,7 @@
 
 ### Notes
 
+- **배포 순서: infra(업로드 버킷 CORS가 `if-none-match`를 받음) → FE([PR #907](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/907)) → BE(서명에 조건을 넣음).** FE가 infra보다 먼저거나 BE가 FE보다 먼저면 이미지 올리기가 모두 실패한다. 되돌릴 때는 BE 먼저.
 - BE API 의존: `link-sphere_BE_NEW` [PR #336](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/336)(글 요청·응답에 `memo`, 2026-12-23 배포)과 [PR #339](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/339)(`PUT /post/{id}/memo`) 필요. **배포 순서: BE 먼저 → FE.** 거꾸로면 메모 창의 저장이 실패한다. 되돌릴 때는 FE 먼저.
 - BE API 의존: `link-sphere_BE_NEW` [PR #331](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/331) 필요(`GET /post`에 넣어도 되고 빼도 되는 쿼리 `author` 추가, 2026-12-22 배포). **배포 순서: BE 먼저 → FE.** 거꾸로면 BE가 모르는 `author`를 무시해 이름을 눌러도 걸러지지 않은 전체 목록이 나온다. 되돌릴 때는 FE 먼저.
 
