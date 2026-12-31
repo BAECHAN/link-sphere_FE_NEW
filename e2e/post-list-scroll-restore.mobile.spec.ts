@@ -28,7 +28,10 @@ async function scrollToTargetCard(page: Page): Promise<Locator> {
     )
     .toBeGreaterThan(0);
 
-  await target.scrollIntoViewIfNeeded();
+  // 화면 한가운데로 옮긴다. scrollIntoViewIfNeeded는 하단 탭바에 가린 카드도 화면 안에 있다고 보고 그대로 둔다. CI가 느려 위에서
+  // 한 번 더 내려가면 카드가 그 자리에 걸리는데, 위치를 잰 뒤 누를 때 Playwright가 비켜 놓아 잰 위치가 틀어진다
+  // (docs/E2E-FLAKY.md §9.7)
+  await target.evaluate((element) => element.scrollIntoView({ block: 'center' }));
   await expect(target).toBeInViewport();
 
   return target;
