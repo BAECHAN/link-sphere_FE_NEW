@@ -1,3 +1,6 @@
+### 2026-12-31 (FE)
+- 봇 이미지 캐시 기간 1년으로 설정 및 이미지 확대 로직 분리 최적화 ([#912](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/912))
+
 ### 2026-12-31 (BE)
 - 대표 이미지 복제 시, 캔버스 내 그림을 푸는(unfolding) 양에 대한 상한선 제약 추가 ([#371](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/371))
 
