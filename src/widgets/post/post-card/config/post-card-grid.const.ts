@@ -1,9 +1,8 @@
 import type { CardGridSpec } from '@/shared/hooks/useWindowGridVirtualizer';
 
 /**
- * PostCard를 그리드로 늘어놓을 때의 치수. 피드(PostList)와 북마크(BookmarkPostList)가 같은
- * PostCard를 쓰므로 페이지가 이 값 하나를 두 목록에 넘긴다 - 목록 위젯은 카드를 모른다
- * (docs/FE-ARCHITECTURE.md §26).
+ * PostCard를 그리드로 늘어놓을 때의 치수. 피드 페이지가 카드와 함께 목록(PostList)에 넘긴다 - 목록
+ * 위젯은 카드를 모른다(docs/FE-ARCHITECTURE.md §26). 북마크 목록은 PostRow와 POST_ROW_GRID를 쓴다.
  *
  * - className: 간격만 담당한다(gap-3 md:gap-4). 열 수는 useWindowGridVirtualizer가 목록
  *   컨테이너의 실측 폭으로 정해 각 행에 인라인 style(gridTemplateColumns)로 얹는다 - 사이드바를

@@ -63,7 +63,7 @@ test.describe('상세 돌아가기 버튼 문구 — 오버레이를 열어도 �
   test('북마크에서 들어오면 "뒤로가기"이고, 북마크 창을 열어도 그대로다', async ({ page }) => {
     await mockBookmarkFolderPosts(page);
     await page.goto('/bookmark');
-    // BookmarkPostList가 카드에 backSource: 'bookmark'를 실어 상세로 보낸다
+    // PostRow가 backSource: 'bookmark'를 실어 상세로 보낸다
     await page.getByRole('link', { name: mockPost.title }).click();
     await expect(neutralBackButton(page)).toBeVisible();
 

@@ -10,6 +10,7 @@ interface BookmarkPostButtonProps {
   isBookmarked: boolean;
   bookmarkFolderIds: string[];
   hasMemo: boolean;
+  className?: string;
 }
 
 /**
@@ -24,6 +25,7 @@ export function BookmarkPostButton({
   isBookmarked,
   bookmarkFolderIds,
   hasMemo,
+  className,
 }: BookmarkPostButtonProps) {
   const { handleClick, handlePrefetch } = useBookmarkPostButton({
     postId,
@@ -38,7 +40,8 @@ export function BookmarkPostButton({
       size="icon"
       className={cn(
         'h-8 w-8 md:h-9 md:w-9 rounded-full',
-        isBookmarked ? 'text-fg-warning hover:text-fg-warning/80' : 'text-fg-neutral-muted'
+        isBookmarked ? 'text-fg-warning hover:text-fg-warning/80' : 'text-fg-neutral-muted',
+        className
       )}
       // 창을 닫을 때 이 글의 버튼을 다시 찾는 표시(bookmark-return-focus.util.ts)
       data-bookmark-post-id={postId}

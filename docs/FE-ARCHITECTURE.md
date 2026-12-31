@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-31 (§3의 `logout-all`과 §28 결정 표의 모든 기기에서 로그아웃만. 같은 날 앞서 §25의 오버레이 여는 방법과 린트 표의 뒤로가기 규칙만. 같은 날 앞서 §28 결정 표의 신고하기와 §2·§3의 `@x` 파일 수·공개하는 곳, §3·§4의 `appeal`·`report`만). 그 전 2026-12-29 (§28 결정 표의 다시 봐 달라고 하기만. 그 전은 2026-12-28 §2·§3의 "운영 원칙" 화면만. 같은 날 앞서 §16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2026-12-31 (§3·§4의 `post-card`와 §26 표의 북마크 목록만. 같은 날 앞서 §3의 `logout-all`과 §28 결정 표의 모든 기기에서 로그아웃만. 같은 날 앞서 §25의 오버레이 여는 방법과 린트 표의 뒤로가기 규칙만. 같은 날 앞서 §28 결정 표의 신고하기와 §2·§3의 `@x` 파일 수·공개하는 곳, §3·§4의 `appeal`·`report`만). 그 전 2026-12-29 (§28 결정 표의 다시 봐 달라고 하기만. 그 전은 2026-12-28 §2·§3의 "운영 원칙" 화면만. 같은 날 앞서 §16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -224,9 +224,9 @@ src/
 │   │   │   ├── ui/               # PostList, PostListFilter, PostCardSkeleton
 │   │   │   └── utils/            # search-parser, post-list-payload
 │   │   └── post-card/
-│   │       ├── config/           # post-card-grid.const.ts (POST_CARD_GRID — 목록에는 페이지가 넘김)
+│   │       ├── config/           # post-card-grid.const.ts, post-row-grid.const.ts (목록에는 페이지가 넘김)
 │   │       ├── hooks/            # usePostCard
-│   │       └── ui/               # PostCard
+│   │       └── ui/               # PostCard, PostRow(북마크 한 줄), PostMenu(둘이 함께 쓰는 ⋮)
 │   ├── comment/
 │   │   ├── comment-list/
 │   │   │   ├── hooks/            # useCommentList, useNewCommentNotice
@@ -476,22 +476,22 @@ examples/next/                   # @baechan/ui-example — Next.js App Router + 
 | `appeal`       | `entities/appeal/`          | 숨긴 내 글·댓글의 이의 상태·보내기 |
 | `report`       | `entities/report/`          | 처리 전인 내 신고·신고 보내기      |
 
-| Widget               | 위치                                      | 설명                                            |
-| -------------------- | ----------------------------------------- | ----------------------------------------------- |
-| `post-list`          | `widgets/post/post-list/`                 | 포스트 목록 (무한스크롤 + 검색)                 |
-| `post-card`          | `widgets/post/post-card/`                 | 포스트 카드 (모든 액션: like, bookmark, 관리)   |
-| `comment-list`       | `widgets/comment/comment-list/`           | 댓글 목록 (댓글 아이템 + 생성 폼)               |
-| `my-comment-list`    | `widgets/comment/my-comment-list/`        | 내가 쓴 댓글 목록                               |
-| `navbar`             | `widgets/layout/navbar/`                  | 네비게이션 바                                   |
-| `bottom-tab-bar`     | `widgets/layout/bottom-tab-bar/`          | 모바일 하단 탭바                                |
-| `sidebar`            | `widgets/layout/sidebar/`                 | 사이드바                                        |
-| `login-dialog`       | `widgets/layout/login-dialog/`            | 로그인 모달 (RootLayout이 마운트하는 전역 모달) |
-| `bookmark-post-list` | `widgets/bookmark/bookmark-post-list/`    | 북마크 포스트 목록                              |
-| `bookmark-search`    | `widgets/bookmark/bookmark-search/`       | 북마크 내 검색                                  |
-| `folder-nav`         | `widgets/bookmark/folder-nav/`            | 폴더 사이드바 / 모바일 폴더 목록                |
-| `post-folder-dialog` | `widgets/bookmark/post-folder-dialog/`    | 카드 북마크 창 호스트 (RootLayout이 마운트)     |
-| `notification-bell`  | `widgets/notification/notification-bell/` | 상단 종과 펼침 창                               |
-| `notification-list`  | `widgets/notification/notification-list/` | 알림 목록 (펼침 창·알림 화면 공용)              |
+| Widget               | 위치                                      | 설명                                                         |
+| -------------------- | ----------------------------------------- | ------------------------------------------------------------ |
+| `post-list`          | `widgets/post/post-list/`                 | 포스트 목록 (무한스크롤 + 검색)                              |
+| `post-card`          | `widgets/post/post-card/`                 | 포스트 카드와 북마크 한 줄 (모든 액션: like, bookmark, 관리) |
+| `comment-list`       | `widgets/comment/comment-list/`           | 댓글 목록 (댓글 아이템 + 생성 폼)                            |
+| `my-comment-list`    | `widgets/comment/my-comment-list/`        | 내가 쓴 댓글 목록                                            |
+| `navbar`             | `widgets/layout/navbar/`                  | 네비게이션 바                                                |
+| `bottom-tab-bar`     | `widgets/layout/bottom-tab-bar/`          | 모바일 하단 탭바                                             |
+| `sidebar`            | `widgets/layout/sidebar/`                 | 사이드바                                                     |
+| `login-dialog`       | `widgets/layout/login-dialog/`            | 로그인 모달 (RootLayout이 마운트하는 전역 모달)              |
+| `bookmark-post-list` | `widgets/bookmark/bookmark-post-list/`    | 북마크 포스트 목록                                           |
+| `bookmark-search`    | `widgets/bookmark/bookmark-search/`       | 북마크 내 검색                                               |
+| `folder-nav`         | `widgets/bookmark/folder-nav/`            | 폴더 사이드바 / 모바일 폴더 목록                             |
+| `post-folder-dialog` | `widgets/bookmark/post-folder-dialog/`    | 카드 북마크 창 호스트 (RootLayout이 마운트)                  |
+| `notification-bell`  | `widgets/notification/notification-bell/` | 상단 종과 펼침 창                                            |
+| `notification-list`  | `widgets/notification/notification-list/` | 알림 목록 (펼침 창·알림 화면 공용)                           |
 
 ---
 
@@ -2282,14 +2282,14 @@ render prop을 받는 걸 고려하라 … 더 명시적이라 `cloneElement`보
 | 받는 쪽                                                                                      | prop                     | 넘기는 쪽                                                                                                |
 | -------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------- |
 | `widgets/post/post-list` `PostList`                                                          | `renderPost`             | `pages/post/PostFeedPage.tsx` (`renderFeedPost`)                                                         |
-| `widgets/bookmark/bookmark-post-list`                                                        | `renderPost`             | `pages/bookmark/BookmarkPage.tsx` (`renderBookmarkPost`)                                                 |
+| `widgets/bookmark/bookmark-post-list`                                                        | `renderPost`             | `pages/bookmark/BookmarkPage.tsx` (`renderBookmarkPost`, 카드가 아니라 `PostRow`)                        |
 | `features/bookmark/toggle` `GlobalPostBookmarkFolderDialog` → `PostCardBookmarkFolderDialog` | `renderFolderSelect`     | `widgets/bookmark/post-folder-dialog/ui/PostBookmarkFolderDialogHost.tsx` (`renderBookmarkFolderSelect`) |
 | `features/post/create` `CreatePostForm` → `PostCreateBookmarkFolderField`                    | `renderFolderSelect`     | `pages/post/PostSubmitPage.tsx` (`renderFolderSelect`)                                                   |
 | `widgets/notification/notification-bell` `NotificationBell`                                  | `renderNotificationList` | `app/layouts/app-layout/AppLayout.tsx` (`renderNotificationList`)                                        |
 
 상단 바(`Navbar`)는 종을 몰라도 되므로 함수가 아니라 다 만든 요소를 `notificationBell`로 받는다. 이것도 `AppLayout`이 넘긴다.
 
-카드 치수(`POST_CARD_GRID`, `widgets/post/post-card/config/post-card-grid.const.ts`)도 카드를 넘기는
+카드 치수(`POST_CARD_GRID`, 북마크 한 줄은 `POST_ROW_GRID`. 둘 다 `widgets/post/post-card/config/`)도 카드를 넘기는
 페이지가 `grid` prop으로 함께 넘긴다 — 목록은 카드를 모르므로 그 폭·높이도 모른다.
 
 폴더 선택 창(`features/bookmark/select`)은 두 feature가 직접 import하지 않는다. 북마크 버튼 쪽은 바로 위

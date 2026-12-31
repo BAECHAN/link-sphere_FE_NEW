@@ -11,7 +11,6 @@ import {
   Eye,
   Lightbulb,
   Lock,
-  Unlock,
   Loader2,
   MessageSquare,
   Share2,
@@ -20,11 +19,8 @@ import {
 import { UserAvatar } from '@/entities/user/ui/UserAvatar';
 import { DateUtil } from '@/shared/utils/date.util';
 import { NumberUtil } from '@/shared/utils/number.util';
-import { DropdownMenuItem } from '@baechan/ui/atoms/dropdown-menu';
 import { ActionChip } from '@baechan/ui/elements/ActionChip';
-import { KebabMenu } from '@baechan/ui/elements/KebabMenu';
 import { RelativeTime } from '@baechan/ui/elements/RelativeTime';
-import { Pencil, Trash } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LikePostButton } from '@/features/post/like/ui/LikePostButton';
 import { BookmarkPostButton } from '@/features/bookmark/toggle/ui/BookmarkPostButton';
@@ -33,8 +29,8 @@ import { MUTATION_PROGRESS_DELAY_MS } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { HiddenBand } from '@/features/appeal/create/ui/HiddenBand';
 import { HiddenPostNotice } from '@/features/appeal/create/ui/HiddenPostNotice';
-import { ReportMenuItem } from '@/features/report/create/ui/ReportMenuItem';
 import { usePostCard } from '@/widgets/post/post-card/hooks/usePostCard';
+import { PostMenu } from '@/widgets/post/post-card/ui/PostMenu';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import {
   CATEGORY_COLOR_CLASSNAME,
@@ -50,7 +46,7 @@ interface PostCardProps {
    * 상세의 돌아가기 버튼이 "목록으로"(feed)와 "뒤로가기"(그 외)를 정확히 고르게 한다
    * (pages/post/hooks/usePostDetail.ts의 resolveBackLabel 참고). 지정하지 않으면 "뒤로가기"로 떨어진다.
    */
-  backSource?: 'feed' | 'bookmark';
+  backSource?: 'feed';
   /**
    * 썸네일이 LCP 후보인 카드(목록 첫 행, 상세 페이지의 카드)면 true로 넘긴다 - LinkThumbnail의 우선 로딩으로
    * 그대로 전달한다. 기본값 false(lazy)는 스크롤해야 보이는 나머지 카드용이다.
@@ -67,6 +63,7 @@ export const PostCard = memo(function PostCard({
   const { author } = post;
   const authorNickname = author?.nickname;
 
+  const controls = usePostCard(post, isDetail);
   const {
     isSignedIn,
     isOwner,
@@ -74,20 +71,16 @@ export const PostCard = memo(function PostCard({
     isUpdatingVisibility,
     isAiSummaryExpanded,
     setIsAiSummaryExpanded,
-    isMenuOpen,
-    setIsMenuOpen,
     handleOpenMemo,
-    handleDelete,
     handleToggleVisibility,
     handleCopyLink,
     handleCopyOriginalUrl,
-    handleNavigateToEdit,
     handlePrefetchDetail,
     handleCancelPrefetchComments,
     handlePrefetchDetailWithComments,
     handleCategoryClick,
     handleAuthorClick,
-  } = usePostCard(post, isDetail);
+  } = controls;
   const showVisibilityPending = useDelayedLoading(isUpdatingVisibility, MUTATION_PROGRESS_DELAY_MS);
 
   // 수정 중에는 내용을 흐리게 하고 상호작용을 막아 같은 게시글에 대한 중복 요청을 차단한다
@@ -195,55 +188,7 @@ export const PostCard = memo(function PostCard({
               </Button>
             )}
 
-            <KebabMenu
-              aria-label={TEXTS.ariaLabels.postMenu}
-              className="h-7 w-7 md:h-8 md:w-8"
-              open={isMenuOpen}
-              onOpenChange={setIsMenuOpen}
-            >
-              <DropdownMenuItem onClick={handleOpenMemo}>
-                <StickyNote className="mr-2 h-4 w-4" />
-                {post.memo ? TEXTS.post.memo.edit : TEXTS.post.memo.add}
-              </DropdownMenuItem>
-              {isOwner ? (
-                <>
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavigateToEdit();
-                    }}
-                  >
-                    <Pencil className="mr-2 h-4 w-4" />
-                    {TEXTS.post.card.edit}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={handleToggleVisibility}
-                    disabled={isUpdatingVisibility}
-                  >
-                    {post.isPrivate ? (
-                      <>
-                        <Unlock className="mr-2 h-4 w-4" />
-                        {TEXTS.post.card.publicLabel}
-                      </>
-                    ) : (
-                      <>
-                        <Lock className="mr-2 h-4 w-4" />
-                        {TEXTS.post.card.privateLabel}
-                      </>
-                    )}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={handleDelete}
-                    className="text-fg-critical focus:text-fg-critical-contrast"
-                  >
-                    <Trash className="mr-2 h-4 w-4" />
-                    {TEXTS.buttons.delete}
-                  </DropdownMenuItem>
-                </>
-              ) : (
-                <ReportMenuItem targetType="POST" targetId={post.id} postId={post.id} />
-              )}
-            </KebabMenu>
+            <PostMenu post={post} controls={controls} className="h-7 w-7 md:h-8 md:w-8" />
           </div>
         )}
 

@@ -26,6 +26,12 @@ export const WHATS_NEW_DAYS: WhatsNewDay[] = [
     date: '2026-12-31',
     features: [
       {
+        id: 'bookmark-row-list',
+        title: '북마크를 한눈에 훑어볼 수 있어요',
+        body: '저장한 글이 한 줄씩 보여요. 그림을 누르면 원래 사이트가 열리고, 공유는 ⋮에 있어요.',
+        link: { to: ROUTES_PATHS.BOOKMARK, label: '북마크 보기' },
+      },
+      {
         id: 'logout-all-devices',
         title: '모든 기기에서 한 번에 로그아웃할 수 있어요',
         body: '계정 설정에서 "모든 기기에서 로그아웃"을 눌러보세요. 이제 자주 쓰는 기기에서는 로그인이 최대 30일까지 유지돼요.',

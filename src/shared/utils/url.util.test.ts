@@ -36,6 +36,22 @@ describe('UrlUtil', () => {
     });
   });
 
+  describe('getSiteName', () => {
+    it.each([
+      ['https://www.React.dev/learn?a=1#b', 'react.dev'],
+      ['http://blog.naver.com', 'blog.naver.com'],
+      ['https://localhost:3000/a', 'localhost:3000'],
+      ['https://user@example.com/a', 'example.com'],
+      ['https://한글.com/글', '한글.com'],
+    ])('%s의 사이트 이름은 %s이다', (url, siteName) => {
+      expect(UrlUtil.getSiteName(url)).toBe(siteName);
+    });
+
+    it('주소로 읽을 수 없으면 받은 글자를 그대로 준다', () => {
+      expect(UrlUtil.getSiteName('not a url')).toBe('not a url');
+    });
+  });
+
   describe('toInAppPostPath', () => {
     const POST_ID = '3eedb318-1c2d-4e5f-8a9b-0c1d2e3f4a5b';
     const { protocol, host } = window.location;

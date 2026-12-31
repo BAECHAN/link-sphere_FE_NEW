@@ -215,3 +215,43 @@ describe('useBookmarkPostList — 오프라인', () => {
     expect(screen.getByTestId('pending')).toHaveTextContent('false');
   });
 });
+
+// 한 줄 목록은 줄이 낮아 끝에서 5줄 전에 받아야 빨리 내려도 기다리지 않는다(docs/BOOKMARK.md §5 "한 줄 목록")
+describe('useBookmarkPostList — 다음 글 미리 받기', () => {
+  // jsdom 창 높이 768px에 추정 높이 600px인 0·1번 줄이 걸리고, 그 뒤로 두 줄(overscan 2)을 더 그린다
+  const LAST_RENDERED_INDEX = 3;
+
+  it.each([
+    { left: 5, isFetched: true },
+    { left: 6, isFetched: false },
+  ])('그린 마지막 줄이 끝에서 $left번째면 다음 글 요청은 $isFetched', async (scene) => {
+    const cursors: (string | null)[] = [];
+    const total = LAST_RENDERED_INDEX + scene.left;
+
+    server.use(
+      http.get(FOLDER_POSTS_URL, ({ request }) => {
+        const cursor = new URL(request.url).searchParams.get('cursor');
+
+        cursors.push(cursor);
+
+        return HttpResponse.json({
+          status: 200,
+          message: 'ok',
+          data: {
+            content: cursor
+              ? []
+              : Array.from({ length: total }, (_, n) => ({ ...mockPost, id: `post-${n}` })),
+            nextCursor: cursor ? null : 'cursor-1',
+          },
+          timestamp: '',
+        });
+      })
+    );
+
+    renderBookmarkPostList();
+
+    await waitFor(() => expect(screen.getByTestId('post-count')).toHaveTextContent(String(total)));
+    await waitRenderingEachStep(300);
+    expect(cursors.includes('cursor-1')).toBe(scene.isFetched);
+  });
+});

@@ -1144,6 +1144,9 @@ export const TEXTS = {
     attachmentRejectedAt: (order: number) => `이미지 ${order} 올릴 수 없음`,
     avatarUploading: '프로필 사진 올리는 중',
     postMenu: '게시글 메뉴',
+    // 북마크 줄의 자물쇠 그림. 누를 수 없어 상태만 읽는다
+    postPrivate: '비공개',
+    openSiteInNewTab: (siteName: string) => `${siteName} 새 탭에서 열기`,
     commentMenu: '댓글 메뉴',
     commentInput: '댓글 내용',
     replyInput: '답글 내용',

@@ -10,8 +10,8 @@ import {
 } from '@/shared/hooks/useWindowGridVirtualizer';
 import { Post } from '@/entities/post/model/post.schema';
 
-// 3열 기준 옛 IntersectionObserver rootMargin(1200px)과 체감이 비슷하도록 잡은 값
-const PREFETCH_ROW_LOOKAHEAD = 2;
+// 한 줄이 105px 안팎이라 카드 때의 2줄로는 빨리 내리면 기다리게 된다. 피드(usePostList)와 같은 값이다
+const PREFETCH_ROW_LOOKAHEAD = 5;
 const DEFAULT_ROW_HEIGHT = 600;
 
 function getPostId(post: Post): string {

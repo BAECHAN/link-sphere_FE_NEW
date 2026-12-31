@@ -6,7 +6,7 @@ import { mockAccountQuery } from './mocks/account.mock';
 import { mockCategoryOptions } from './mocks/common.mock';
 import { mockPostsWithCommentCount } from './mocks/post.mock';
 import { holdComments, mockComments } from './mocks/comment.mock';
-import { mockBookmarkFolders, mockBookmarkFolderPosts } from './mocks/bookmark-folder.mock';
+import { mockBookmarkFolders } from './mocks/bookmark-folder.mock';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import { mockComment } from '@/mocks/fixtures/comment.fixtures';
@@ -167,16 +167,6 @@ test.describe('카드 댓글 아이콘 — 상세의 댓글 작성 폼으로 스
     // 부드러운 스크롤이 시작될 틈을 준 뒤 확인한다 - 회귀면 이 사이에 폼 쪽으로 올라간다
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => window.scrollY)).toBe(scrolledY);
-  });
-
-  // 북마크 픽스처는 숫자가 0이라 위 테스트처럼 옛값인 글을 지난다
-  test('북마크 페이지에서 눌러도 같다', async ({ page }) => {
-    await mockBookmarkFolders(page);
-    await mockBookmarkFolderPosts(page);
-    await page.goto('/bookmark');
-    await commentIconLink(page).click();
-
-    await expectArrivedAtCommentForm(page);
   });
 
   test('상세 카드에서 누르면 폼으로 가고, 돌아가기 한 번에 피드로 간다(replace)', async ({
