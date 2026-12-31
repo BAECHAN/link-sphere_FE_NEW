@@ -1,4 +1,7 @@
 ### 2026-12-31 (FE)
+- 접근성 개선: 키보드 초점 표시의 가시성을 위해 테두리 색상을 파란색으로 변경 ([#927](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/927))
+
+### 2026-12-31 (FE)
 - 모바일 환경에서 신고 모달과 토스트 메시지 간의 UI 겹침 이슈 해결 ([#924](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/924))
 
 ### 2026-12-31 (FE)
