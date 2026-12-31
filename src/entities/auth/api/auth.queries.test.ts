@@ -12,6 +12,7 @@ import {
   useConfirmPasswordResetMutation,
   useCreateAccountMutation,
   useLoginMutation,
+  useLogoutAllMutation,
   useLogoutMutation,
   useRequestEmailVerificationMutation,
   useRequestPasswordResetMutation,
@@ -26,7 +27,11 @@ import { LocalStorageUtil } from '@/shared/utils/storage.util';
 import { ApiError } from '@/shared/types/common.type';
 import { commentKeys } from '@/entities/comment/api/comment.keys';
 import { postKeys } from '@/entities/post/api/post.keys';
-import { requestAndRegisterFcmToken, reregisterFcmTokenIfGranted } from '@/shared/lib/firebase/fcm';
+import {
+  requestAndRegisterFcmToken,
+  reregisterFcmTokenIfGranted,
+  unregisterFcmToken,
+} from '@/shared/lib/firebase/fcm';
 
 const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
 
@@ -41,7 +46,8 @@ vi.mock('@baechan/ui/lib/toast/toast', () => ({
     success: (...args: unknown[]) => {
       mockToastSuccess(...args);
     },
-    // 로그인 성공이 만료 안내 토스트를 닫는다(AuthUtil.dismissSessionExpiredToast)
+    // 로그인 만료 안내(AuthUtil.applySessionExpired)와, 로그인에 성공하면 그 안내를 닫는 것(dismissSessionExpiredToast)
+    info: vi.fn(),
     dismiss: vi.fn(),
   },
 }));
@@ -377,6 +383,105 @@ describe('useLogoutMutation', () => {
     });
 
     expect(sessionStorage.getItem(STORAGE_KEYS.IDEMPOTENCY.PENDING)).toBeNull();
+  });
+});
+
+describe('useLogoutAllMutation', () => {
+  beforeEach(() => {
+    mockToastError.mockClear();
+    vi.mocked(unregisterFcmToken).mockClear();
+    useAuthStore.getState().setAuth('token-a');
+    AuthEpochUtil.markLogin();
+  });
+
+  it('서버가 끊은 뒤에야 이 탭을 정리하고, 다른 탭에 알리며 이 기기의 알림도 끈다', async () => {
+    let respond = () => {};
+    const responded = new Promise<void>((resolve) => {
+      respond = resolve;
+    });
+
+    server.use(
+      http.post(url(API_ENDPOINTS.auth.logoutAll), async () => {
+        await responded;
+
+        return HttpResponse.json({ status: 200, message: 'ok', data: null, timestamp: '' });
+      })
+    );
+    sessionStorage.setItem(STORAGE_KEYS.IDEMPOTENCY.PENDING, '[]');
+
+    const { result } = renderHook(() => useLogoutAllMutation(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.mutate();
+    });
+
+    await waitFor(() => expect(result.current.isPending).toBe(true));
+    expect(useAuthStore.getState().accessToken).toBe('token-a');
+
+    respond();
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(useAuthStore.getState().accessToken).toBeNull();
+    expect(LocalStorageUtil.getItem(STORAGE_KEYS.AUTH.HAS_SESSION)).toBeNull();
+    expect(LocalStorageUtil.getItem<string>(STORAGE_KEYS.AUTH.EPOCH)).toMatch(/^out:/);
+    expect(sessionStorage.getItem(STORAGE_KEYS.IDEMPOTENCY.PENDING)).toBeNull();
+    expect(unregisterFcmToken).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [
+      '서버 오류면 실패했다고',
+      { status: 500, code: 'INTERNAL_SERVER_ERROR' },
+      '모든 기기에서 로그아웃하지 못했어요. 다시 시도해주세요.',
+    ],
+    // 데모 계정처럼 이 권한이 없는 역할(BE MemberRole)
+    [
+      '권한이 없는 역할이면 권한이 없다고',
+      { status: 403, code: 'ACCESS_DENIED' },
+      TEXTS.messages.error.accessDenied,
+    ],
+  ])('%s 안내하고 로그인은 그대로 둔다', async (_, body, message) => {
+    server.use(
+      http.post(url(API_ENDPOINTS.auth.logoutAll), () =>
+        HttpResponse.json({ message: 'x', timestamp: '', ...body }, { status: body.status })
+      )
+    );
+
+    const { result } = renderHook(() => useLogoutAllMutation(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.mutate();
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(mockToastError).toHaveBeenCalledTimes(1);
+    expect(mockToastError).toHaveBeenCalledWith(message);
+    expect(useAuthStore.getState().accessToken).toBe('token-a');
+    expect(LocalStorageUtil.getItem<string>(STORAGE_KEYS.AUTH.EPOCH)).toMatch(/^in:/);
+    expect(unregisterFcmToken).not.toHaveBeenCalled();
+  });
+
+  it('이미 만료된 로그인이면 안내는 만료 정리에 맡기고 실패 안내를 겹쳐 띄우지 않는다', async () => {
+    const unauthorized = () =>
+      HttpResponse.json(
+        { status: 401, code: 'INVALID_TOKEN', message: 'x', timestamp: '' },
+        { status: 401 }
+      );
+
+    server.use(
+      http.post(url(API_ENDPOINTS.auth.logoutAll), unauthorized),
+      http.post(url(API_ENDPOINTS.auth.refresh), unauthorized)
+    );
+
+    const { result } = renderHook(() => useLogoutAllMutation(), { wrapper: Wrapper });
+
+    act(() => {
+      result.current.mutate();
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(useAuthStore.getState().accessToken).toBeNull();
+    expect(mockToastError).not.toHaveBeenCalled();
   });
 });
 

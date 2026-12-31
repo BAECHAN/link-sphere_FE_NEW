@@ -7,7 +7,7 @@
 > **읽고 나면**: 저장 실패 시 입력값이 유지되는 방식과 닉네임 중복확인이 어떻게
 > 동작하는지 이해하고, 이 폼에 필드를 추가하거나 캐시 무효화 범위를 바꿀 수 있다.
 >
-> **마지막 검토**: 2026-12-24 (이미지 업로드 파일 경로만. 그 전은 2026-12-23 §5의 Zod 스키마 표기만. 그 전 2026-12-21은 §5 "닉네임 형식 오류를 띄우는 시점"과 거기 딸린 §6 반환 계약·§7 수정 표·§8·§9·§10만. 그 전은 2026-12-19)
+> **마지막 검토**: 2026-12-31 (§5의 로그아웃 처리와 다른 섹션 목록만. 그 전은 2026-12-24 이미지 업로드 파일 경로만. 그 전은 2026-12-23 §5의 Zod 스키마 표기만. 그 전 2026-12-21은 §5 "닉네임 형식 오류를 띄우는 시점"과 거기 딸린 §6 반환 계약·§7 수정 표·§8·§9·§10만. 그 전은 2026-12-19)
 
 "계정 설정"(`/my/account`) 페이지 맨 위(이메일 미인증 계정이면 그 위에 이메일 인증
 안내 배너 `EmailVerificationBanner`가 먼저 뜬다), 비밀번호 변경 섹션 바로 위에 있는
@@ -278,27 +278,17 @@ nicknameInitial`)일 때만 `AvatarFallback`을 렌더링해 두 요소가 동�
 const logout = () => {
   authApi.logout().catch((error) => console.error('[LOGOUT] Error logging out:', error));
 
-  if (isProtectedPath(window.location.pathname)) {
-    AuthUtil.clearAll(ROUTES_PATHS.POST.ROOT);
-  } else {
-    AuthUtil.clearAuth();
-    AuthUtil.clearQueries();
-  }
-
-  AuthEpochUtil.markLogout();
-
-  unregisterFcmToken().catch((error) =>
-    console.error('[LOGOUT] Error unregistering FCM token:', error)
-  );
+  finishLogout(); // 위 문단의 정리. 모든 기기에서 로그아웃(useLogoutAllMutation)도 성공한 뒤 같은 함수를 부른다
 };
 ```
 
 ### 같은 페이지의 다른 섹션들
 
 `src/pages/myaccount/MyAccountPage.tsx`(`ROUTES_PATHS.MY_ACCOUNT = '/my/account'`,
-"계정 설정")는 이 문서가 다루는 프로필 섹션을 포함해 네 구획을 세로로 쌓는다:
+"계정 설정")는 이 문서가 다루는 프로필 섹션을 포함해 다섯 구획을 세로로 쌓는다:
 `EmailVerificationBanner`(이메일 미인증 시 안내 + 재발송 버튼), **프로필 섹션**(이
-문서), `ChangePasswordForm`(`features/auth/password-change`), `DeleteAccountSection`
+문서), `ChangePasswordForm`(`features/auth/password-change`), `LogoutAllSection`
+(`features/auth/logout-all`, [`AUTH.md`](./AUTH.md) §8-E "모든 기기에서 로그아웃"), `DeleteAccountSection`
 (`features/account/delete`) — 비밀번호 입력 후 탈퇴를 신청하는 폼이다. 탈퇴는
 즉시 삭제가 아니라 **14일 유예**다: 신청 즉시 로그아웃되고 작성한 글·댓글은
 "탈퇴한 사용자"로 표시되지만, 14일 안에 다시 로그인하면 탈퇴가 취소된다. 14일이
@@ -307,8 +297,8 @@ const logout = () => {
 [`docs/ACCOUNT-DELETION.md` §5-3](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/ACCOUNT-DELETION.md#5-3-재가입-정책-2026-11-02))(문구는
 `TEXTS.accountSettings.deleteSectionDescription`, `shared/config/texts.ts` — 이
 유예 기간 값은 BE `AccountDeletionService.GRACE_PERIOD`와 반드시 같아야 하고
-자동 동기화 장치가 없다고 그 파일 주석이 명시한다). 네 섹션은 각자 독립된 폼
-(별도 `FormProvider`)이라 한 섹션에 입력 중이어도 다른 섹션 제출에 영향을 주지
+자동 동기화 장치가 없다고 그 파일 주석이 명시한다). 섹션마다 폼이 따로라
+(별도 `FormProvider`, `LogoutAllSection`은 버튼뿐) 한 섹션에 입력 중이어도 다른 섹션 제출에 영향을 주지
 않는다.
 
 ## 6. 상태 모델
@@ -365,7 +355,7 @@ invalidate하지 않는다 — 이미 쓴 값을 지우고 GET을 한 번 더 �
 src/
 ├── pages/
 │   └── myaccount/
-│       └── MyAccountPage.tsx                # "계정 설정" 페이지 — 이 섹션을 포함한 네 구획을 배치
+│       └── MyAccountPage.tsx                # "계정 설정" 페이지 — 이 섹션을 포함한 다섯 구획을 배치
 ├── features/
 │   └── account/
 │       └── update/

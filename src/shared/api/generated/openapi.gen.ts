@@ -655,7 +655,7 @@ export interface paths {
     put?: never;
     /**
      * 로그인
-     * @description accessToken 은 본문으로, refreshToken 은 HttpOnly·Secure·SameSite=Lax 쿠키(최대 7일)로 내려간다. 둘 다 서버가 발급한 불투명 토큰이다(JWT 아님) - member_sessions 테이블로 매 요청마다 진위를 판정한다. 탈퇴 유예(14일) 중인 계정이면 이 로그인으로 탈퇴 신청이 자동 취소되고 deletionCancelled=true가 내려간다. 실패: 401 INVALID_CREDENTIALS(failedAttempts번째로 틀림) · 429 PASSWORD_LOCKED(이어서 5번 틀림, 메일로 재설정해야 풀림) · 429 RATE_LIMIT_EXCEEDED(같은 IP의 실패가 많음)
+     * @description accessToken 은 본문으로, refreshToken 은 HttpOnly·Secure·SameSite=Lax 쿠키로 내려간다. refreshToken 은 갱신할 때마다 다시 7일을 가고, 로그인한 때부터 최대 30일이다. 둘 다 서버가 발급한 불투명 토큰이다(JWT 아님) - member_sessions 테이블로 매 요청마다 진위를 판정한다. 탈퇴 유예(14일) 중인 계정이면 이 로그인으로 탈퇴 신청이 자동 취소되고 deletionCancelled=true가 내려간다. 실패: 401 INVALID_CREDENTIALS(failedAttempts번째로 틀림) · 429 PASSWORD_LOCKED(이어서 5번 틀림, 메일로 재설정해야 풀림) · 429 RATE_LIMIT_EXCEEDED(같은 IP의 실패가 많음)
      */
     post: operations['login'];
     delete?: never;
@@ -1231,7 +1231,7 @@ export interface paths {
     };
     /**
      * 알림 요약 조회
-     * @description 확인하지 않은 알림 수(unseenCount)와 읽지 않은 댓글·답글 알림(unread, 최근 100건까지)을 돌려준다. unseenCount 는 운영자가 처리한 알림까지 센다.
+     * @description 확인하지 않은 알림 수(unseenCount)와 읽지 않은 댓글·답글 알림(unread, 최근 100건까지)을 돌려준다. unseenCount 는 운영자가 처리한 알림까지 센다. 볼 수 없게 된 글의 알림은 둘 다에서 뺀다.
      */
     get: operations['getSummary'];
     put?: never;
@@ -1302,14 +1302,14 @@ export interface paths {
     post?: never;
     /**
      * 게시글 삭제
-     * @description 첨부 이미지 정리 후 삭제한다(댓글은 FK cascade). 실패: 404 POST_NOT_FOUND · 403 FORBIDDEN(작성자 아님) · 404 POST_HIDDEN·POST_HIDDEN_FOR_RIGHTS(글쓴이에게도 숨긴 데모 계정의 글)
+     * @description 첨부 이미지 정리 후 삭제한다(댓글은 FK cascade). 실패: 404 POST_NOT_FOUND(없거나 남의 비공개 글) · 404 POST_HIDDEN·POST_HIDDEN_FOR_RIGHTS(운영자가 숨긴 남의 글, 글쓴이에게도 숨긴 데모 계정의 글) · 403 FORBIDDEN(남의 공개 글)
      */
     delete: operations['deletePost'];
     options?: never;
     head?: never;
     /**
      * 게시글 수정
-     * @description 보낸 칸만 바꾼다. 없거나 null인 칸은 그대로 둔다. title에 빈 글자를 보내면 링크에서 제목을 다시 가져오고, categoryIds에 빈 목록을 보내면 모두 지운다. URL을 바꾸면 크롤링을 다시 하고(10분 안에 미리 본 URL이면 그 결과를 쓴다), title을 안 보냈으면 새 링크의 제목을 쓴다. 실패: 404 POST_NOT_FOUND · 403 FORBIDDEN(작성자 아님) · 404 POST_HIDDEN·POST_HIDDEN_FOR_RIGHTS(글쓴이에게도 숨긴 데모 계정의 글) · 400 INVALID_URL · 400 URL_UNRESOLVABLE · 400 URL_NOT_ALLOWED(URL을 바꾼 경우) · 429 RATE_LIMIT_EXCEEDED(URL을 바꾸거나 title을 비운 수정이 회원당 1시간 20번을 넘음)
+     * @description 보낸 칸만 바꾼다. 없거나 null인 칸은 그대로 둔다. title에 빈 글자를 보내면 링크에서 제목을 다시 가져오고, categoryIds에 빈 목록을 보내면 모두 지운다. URL을 바꾸면 크롤링을 다시 하고(10분 안에 미리 본 URL이면 그 결과를 쓴다), title을 안 보냈으면 새 링크의 제목을 쓴다. 실패: 404 POST_NOT_FOUND(없거나 남의 비공개 글) · 404 POST_HIDDEN·POST_HIDDEN_FOR_RIGHTS(운영자가 숨긴 남의 글, 글쓴이에게도 숨긴 데모 계정의 글) · 403 FORBIDDEN(남의 공개 글) · 400 INVALID_URL · 400 URL_UNRESOLVABLE · 400 URL_NOT_ALLOWED(URL을 바꾼 경우) · 429 RATE_LIMIT_EXCEEDED(URL을 바꾸거나 title을 비운 수정이 회원당 1시간 20번을 넘음)
      */
     patch: operations['updatePost'];
     trace?: never;
@@ -1369,7 +1369,7 @@ export interface paths {
     head?: never;
     /**
      * 게시글 공개 범위 변경
-     * @description isPrivate 만 바꾼다. 운영자가 숨긴 글은 전체 공개로 바꿔도 되돌릴 때까지 다른 사용자에게 보이지 않는다. 실패: 404 POST_NOT_FOUND · 403 FORBIDDEN(작성자 아님) · 404 POST_HIDDEN·POST_HIDDEN_FOR_RIGHTS(글쓴이에게도 숨긴 데모 계정의 글)
+     * @description isPrivate 만 바꾼다. 운영자가 숨긴 글은 전체 공개로 바꿔도 되돌릴 때까지 다른 사용자에게 보이지 않는다. 실패: 404 POST_NOT_FOUND(없거나 남의 비공개 글) · 404 POST_HIDDEN·POST_HIDDEN_FOR_RIGHTS(운영자가 숨긴 남의 글, 글쓴이에게도 숨긴 데모 계정의 글) · 403 FORBIDDEN(남의 공개 글)
      */
     patch: operations['updateVisibility'];
     trace?: never;
@@ -1497,7 +1497,7 @@ export interface paths {
     put?: never;
     /**
      * 이미지 업로드 시작
-     * @description 파일을 직접 올릴 주소를 준다(10분 유효). 실패: 400 INVALID_IMAGE · 400 IMAGE_TOO_LARGE · 429 UPLOAD_LIMIT_PER_MINUTE(회원당 1분 10장) · 429 UPLOAD_LIMIT_PER_HOUR(회원당 1시간 30장)
+     * @description 파일을 직접 올릴 주소를 준다(10분 유효, 한 번만). 올릴 때 받은 형식의 Content-Type과 If-None-Match: *를 함께 보낸다. 실패: 400 INVALID_IMAGE · 400 IMAGE_TOO_LARGE · 429 UPLOAD_LIMIT_PER_MINUTE(회원당 1분 10장) · 429 UPLOAD_LIMIT_PER_HOUR(회원당 1시간 30장)
      */
     post: operations['createUpload'];
     delete?: never;

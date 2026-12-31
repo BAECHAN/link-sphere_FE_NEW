@@ -34,6 +34,7 @@ import {
   useConfirmPasswordResetMutation,
   useCreateAccountMutation,
   useLoginMutation,
+  useLogoutAllMutation,
   useRequestEmailVerificationMutation,
   useRequestPasswordResetMutation,
 } from '@/entities/auth/api/auth.queries';
@@ -439,6 +440,16 @@ const NO_RESEND_CASES: MutationCase[] = [
     toast: {
       unknown: TEXTS.messages.error.accountDeleteOutcomeUnknown,
       failed: TEXTS.messages.error.accountDeleteFailed,
+    },
+  },
+  {
+    name: '모든 기기에서 로그아웃',
+    method: 'post',
+    path: API_ENDPOINTS.auth.logoutAll,
+    run: mutationRunner(() => useLogoutAllMutation(), undefined),
+    toast: {
+      unknown: TEXTS.messages.error.logoutAllOutcomeUnknown,
+      failed: TEXTS.messages.error.logoutAllFailed,
     },
   },
 ];

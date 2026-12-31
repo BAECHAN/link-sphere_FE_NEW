@@ -32,6 +32,11 @@ export const authApi = {
     await specClient.post('/auth/logout');
   },
 
+  /** 이 계정의 로그인을 이 기기까지 모두 끊는다. 데모 계정은 권한이 없어 403(ACCESS_DENIED)이다 */
+  logoutAll: async (): Promise<void> => {
+    await specClient.post('/auth/logout-all');
+  },
+
   /**
    * 쿠키의 refreshToken을 사용하여 토큰 갱신
    */

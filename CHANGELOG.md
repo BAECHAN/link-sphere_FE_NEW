@@ -11,6 +11,14 @@
 
 ### Added
 
+- `auth` 계정 설정에서 모든 기기를 한 번에 로그아웃하기
+  <details><summary>배경·구현</summary>
+
+  기기를 잃어버리거나 공용 PC에서 로그아웃을 잊으면 비밀번호를 바꾸는 것 말고는 그 로그인을 끊을 길이 없었다. BE가 로그인을 쓰는 동안 최대 30일까지 잇게 되면서 더 필요해졌다. 계정 설정의 "로그인된 기기"에서 버튼을 누르고 확인하면 이 기기와 관리자 사이트까지 모두 로그아웃된다. 비밀번호는 묻지 않는다. 기존 로그아웃과 달리 서버가 끊은 것을 확인한 뒤에 이 탭을 정리해, 실패했는데 끊긴 것처럼 보이지 않게 했다. "새로운 기능" 화면에도 올렸다.
+  (`features/auth/logout-all/`(신규), `entities/auth/api/auth.queries.ts`, `entities/auth/api/auth.api.ts`, `pages/myaccount/MyAccountPage.tsx`, `shared/config/texts.ts`, `shared/config/whats-new-entries.ts`, `docs/AUTH.md` §8-E, [PR #919](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/919))
+
+  </details>
+
 - `shared` 남의 글과 댓글을 운영자에게 신고하기
   <details><summary>배경·구현</summary>
 
@@ -555,6 +563,7 @@
 
 ### Notes
 
+- 로그인이 최대 30일까지 이어지는 것은 BE [PR #375](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/375)의 변경이고 먼저 배포했다. 버튼이 쓰는 `POST /auth/logout-all`은 그 전부터 있었다.
 - **배포 순서: infra(업로드 버킷 CORS가 `if-none-match`를 받음) → FE([PR #907](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/907)) → BE(서명에 조건을 넣음).** FE가 infra보다 먼저거나 BE가 FE보다 먼저면 이미지 올리기가 모두 실패한다. 되돌릴 때는 BE 먼저.
 - BE API 의존: `link-sphere_BE_NEW` [PR #336](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/336)(글 요청·응답에 `memo`, 2026-12-23 배포)과 [PR #339](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/339)(`PUT /post/{id}/memo`) 필요. **배포 순서: BE 먼저 → FE.** 거꾸로면 메모 창의 저장이 실패한다. 되돌릴 때는 FE 먼저.
 - BE API 의존: `link-sphere_BE_NEW` [PR #331](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/331) 필요(`GET /post`에 넣어도 되고 빼도 되는 쿼리 `author` 추가, 2026-12-22 배포). **배포 순서: BE 먼저 → FE.** 거꾸로면 BE가 모르는 `author`를 무시해 이름을 눌러도 걸러지지 않은 전체 목록이 나온다. 되돌릴 때는 FE 먼저.

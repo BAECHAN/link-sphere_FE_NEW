@@ -235,6 +235,13 @@ export const TEXTS = {
     passwordSectionTitle: '비밀번호 변경',
     changePasswordSubmit: '비밀번호 변경',
     changePasswordSubmitting: '변경 중...',
+    logoutAllSectionTitle: '로그인된 기기',
+    logoutAllSectionDescription:
+      '기기를 잃어버렸거나 공용 PC에서 로그아웃을 잊었다면 모두 끊을 수 있어요. 이 기기도 로그아웃돼요.',
+    logoutAllSubmit: '모든 기기에서 로그아웃',
+    logoutAllSubmitting: '로그아웃 중...',
+    logoutAllConfirmMessage: '모든 기기에서 로그아웃할까요? 이 기기에서도 다시 로그인해야 해요.',
+    logoutAllConfirmSubmit: '로그아웃',
     deleteSectionTitle: '회원 탈퇴',
     // 14는 BE AccountDeletionService.GRACE_PERIOD(link-sphere_BE_NEW)와 반드시 같은 값이어야
     // 한다 - 자동 동기화 장치는 없으므로 그쪽을 바꾸면 이 문구도 같이 바꾼다.
@@ -794,6 +801,7 @@ export const TEXTS = {
         '비밀번호가 바뀌었는지 확인하지 못했어요. 새 비밀번호로 로그인해 보세요.',
       accountDeleteOutcomeUnknown:
         '탈퇴 신청이 처리됐는지 확인하지 못했어요. 로그인이 풀리면 신청된 거예요.',
+      logoutAllOutcomeUnknown: '로그아웃됐는지 확인하지 못했어요. 로그인이 풀리면 처리된 거예요.',
       mailRequestOutcomeUnknown: '메일을 보냈는지 확인하지 못했어요. 메일함을 먼저 확인해주세요.',
 
       // 인증 관련
@@ -830,6 +838,7 @@ export const TEXTS = {
       passwordChangeFailed: '비밀번호 변경에 실패했어요.',
       currentPasswordMismatch: '현재 비밀번호가 일치하지 않아요.',
       accountDeleteFailed: '계정 삭제에 실패했어요.',
+      logoutAllFailed: '모든 기기에서 로그아웃하지 못했어요. 다시 시도해주세요.',
       emailVerificationRequestFailed: '요청 처리에 실패했어요. 잠시 후 다시 시도해주세요.',
       emailVerificationRequired:
         '이메일 인증이 필요해요. 계정 설정에서 인증 메일을 다시 보낼 수 있어요.',

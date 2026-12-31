@@ -363,6 +363,17 @@ const SUBMIT_CASES: Record<SubmitSite, DoublePressCase> = {
       return page.getByRole('menuitem', { name: TEXTS.nav.logOut });
     },
   },
+  'useLogoutAll › useLogoutAllMutation': {
+    name: '모든 기기에서 로그아웃',
+    isTargetRequest: matches('POST', '/auth/logout-all'),
+    respond: okWith(null),
+    prepare: async (page) => {
+      await page.goto('/my/account');
+      await page.getByRole('button', { name: TEXTS.accountSettings.logoutAllSubmit }).click();
+
+      return confirmButton(page, TEXTS.accountSettings.logoutAllConfirmSubmit);
+    },
+  },
   'useSignUp › useCreateAccountMutation': {
     name: '가입',
     signedOutOnly: true,

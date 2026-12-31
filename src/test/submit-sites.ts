@@ -20,6 +20,7 @@ export const SUBMIT_SITES = [
   'useFolderActions › useDeleteBookmarkFolderMutation',
   'useLogin › useLoginMutation',
   'useAuth › useLogoutMutation',
+  'useLogoutAll › useLogoutAllMutation',
   'useSignUp › useCreateAccountMutation',
   'useUpdateAccount › useUpdateAccountMutation',
   'useChangePassword › useChangePasswordMutation',
