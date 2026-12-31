@@ -1527,7 +1527,8 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
 업계 조사는 [`DECISIONS.md`](DECISIONS.md) 2026-11-17 항목, 회귀 테스트는 `e2e/toast-over-modal.spec.ts`.
 
 폰의 하단 시트는 하단 토스트와 자리가 겹친다. 북마크 폴더 시트는 열려 있는 동안 토스트를 시트 위로 올린다(2026-12-31,
-[`BOOKMARK.md`](BOOKMARK.md) §5 "창이 열려 있는 동안의 토스트 자리").
+[`BOOKMARK.md`](BOOKMARK.md) §5 "창이 열려 있는 동안의 토스트 자리"). 신고 창은 화면의 92%까지 차서 위에 자리가 없어, 토스트를
+화면 맨 위로 보낸다([`POST.md`](POST.md) §5 "신고하기").
 
 ### 에러 토스트 유지 시간 (2026-11-02)
 

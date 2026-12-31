@@ -316,6 +316,13 @@
 
 ### Fixed
 
+- `shared` 폰에서 신고 창을 열면 남아 있던 토스트가 신고 이유를 가리던 문제
+  <details><summary>배경·구현</summary>
+
+  링크를 복사하거나 북마크 폴더에서 뺀 직후 신고 창을 열면, 아래에 남은 토스트가 신고 이유 한두 개를 덮어 4~8초 동안 눌리지 않았다. 신고 창은 화면의 92%까지 차서 창 위에는 토스트가 들어갈 자리가 없다. 이제 창이 열려 있는 동안은 토스트가 화면 맨 위로 올라가고, 닫으면 원래 자리로 돌아온다. 글과 댓글의 신고에 함께 적용된다. 작은 폰에서는 되돌리기 토스트가 창의 제목과 설명을 최대 8초 덮는다. (`app/globals.css`, `features/report/create/ui/GlobalReportDialog.tsx`, `docs/POST.md` §5, [PR #924](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/924))
+
+  </details>
+
 - `bookmark` 폰에서 폴더 창을 다시 열면 토스트가 폴더 줄을 가리던 문제
   <details><summary>배경·구현</summary>
 
