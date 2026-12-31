@@ -1,3 +1,6 @@
+### 2026-12-31 (BE)
+- 게시글 권한 제어 강화: 타인의 비공개 게시글에 대한 수정 및 삭제 요청 시, 해당 리소스가 존재하지 않는 것처럼 처리하도록 로직 개선 ([#373](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/373))
+
 ### 2026-12-31 (FE)
 - 의존성 업데이트를 통한 보안 취약점 해결 및 빌드 안정성 강화
   - ws 및 js-yaml 패키지 버전 업데이트를 통한 Dependabot 보안 알림 처리 ([#913](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/913))
