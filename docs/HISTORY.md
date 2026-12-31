@@ -1,3 +1,6 @@
+### 2026-12-31 (FE)
+- 북마크 폴더 사용성 개선 및 등록 실패 알림 로직 보완 ([#916](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/916))
+
 ### 2026-12-31 (BE)
 - 게시글 권한 제어 강화: 타인의 비공개 게시글에 대한 수정 및 삭제 요청 시, 해당 리소스가 존재하지 않는 것처럼 처리하도록 로직 개선 ([#373](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/373))
 
