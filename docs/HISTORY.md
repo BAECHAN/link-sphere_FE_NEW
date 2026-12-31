@@ -1,4 +1,7 @@
 ### 2026-12-31 (BE)
+- 이미지 업로드 방식 개선: Presigned URL 발급 시 단일 주소로 1회 업로드하도록 제한하여 데이터 정합성 강화 ([#368](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/368))
+
+### 2026-12-31 (BE)
 - 게시글 내 유튜브 영상 데이터 동기화: 갱신된 영상 제목 반영을 위한 데이터 정합성 개선 ([#367](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/367))
 
 ### 2026-12-31 (FE)
