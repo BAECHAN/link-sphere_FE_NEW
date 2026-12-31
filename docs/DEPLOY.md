@@ -307,6 +307,9 @@ PR 하나(`npm` 그룹)로 묶어 올린다(2026-11-12 도입). 위 절처럼 �
   - Storybook(glob 13.0.7): 속성 표를 만드는 `@joshwooding/vite-plugin-react-docgen-typescript` 0.7.0이 13 계열에 묶여 있어
     `overrides`로 14.0.6 이상을 쓰게 했다. Storybook 11로 올려도 풀리지 않는다 — 11.0.7도 이 플러그인을 `^0.7.0`으로만
     받고, `reactDocgen: 'react-docgen-typescript'`(`.storybook/main.ts`)면 불러온다. 지울 조건은 `pnpm-workspace.yaml` 주석에 있다.
+  - 2026-12-31에 알림 네 건(#153·#154·#157·#160)이 더 열려 같은 `overrides` 줄을 15.0.14 이상으로 올렸다. 두 건은 14.x에
+    고친 버전이 없다. 이 플러그인은 `globSync`에 `cwd`·`ignore` 같은 기본 옵션만 넘겨 15에서 없어진 기능에 걸리지 않는다.
+    14와 15로 각각 빌드한 Storybook의 속성 설명 796개가 같았다.
 
 **Dependabot PR이 오면**:
 
