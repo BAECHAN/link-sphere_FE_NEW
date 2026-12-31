@@ -198,6 +198,15 @@ font-family만 'Pretendard'로 맞춘 것)에서 한다 — 당근마켓·마켓
   }
 }
 
+/* 북마크 폴더 시트(BookmarkFolderSelectDialog.tsx)가 열려 있는 동안은 하단 toast를 시트 위로 올린다 - 폴더를 고른 뒤 바로
+   다시 열면 남아 있던 toast가 폴더 줄을 덮어 눌리지 않았다. 시트가 닫히기 시작하면(data-state=closed) 원래 값으로 돌아간다.
+   70dvh는 그 시트의 높이다(SheetDialogContent.tsx의 SHEET_MAX_HEIGHT - 바꾸면 여기도 함께 바꾼다).
+   !important는 댓글 바(useCommentComposer.ts)와 글 등록 하단 바(CreatePostForm.tsx)가 :root 인라인으로 정한 값을 이기려고
+   쓴다. JS로 그 값을 바꾸면 닫을 때 두 바의 값을 되살려야 한다(docs/BOOKMARK.md §5 "창이 열려 있는 동안의 토스트 자리"). */
+:root:has([data-lift-toast][data-state='open']) {
+  --toast-offset-bottom: calc(70dvh + 0.75rem) !important;
+}
+
 /* 요청을 보낸 뒤 0.5초 동안은 막힌 모양(흐려짐·마우스 모양)을 보이지 않는다 - 그 안에 끝나는 요청이 대부분이라 흐려졌다
    돌아오는 깜빡임만 남는다(docs/FE-ARCHITECTURE.md §12-A "버튼 안의 처리 중 표시"). 막는 것은 disabled가 그대로 하고
    여기서는 모양만 되돌린다. pointer-events를 켜도 disabled인 버튼은 눌리지 않고, 올려 둔 색이 풀리지 않는다.

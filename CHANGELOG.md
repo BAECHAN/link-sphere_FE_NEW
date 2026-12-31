@@ -308,6 +308,13 @@
 
 ### Fixed
 
+- `bookmark` 폰에서 폴더 창을 다시 열면 토스트가 폴더 줄을 가리던 문제
+  <details><summary>배경·구현</summary>
+
+  폴더를 고른 뒤 바꾸려고 바로 창을 다시 열면, 아래에 남은 "저장했어요"나 되돌리기 토스트가 폴더 한두 줄을 덮어 4~8초 동안 눌리지 않았다. 이제 창이 열려 있는 동안은 토스트가 창 위로 올라가고, 닫으면 원래 자리로 돌아온다. 폴더 이름을 검색하느라 키보드가 떠 있을 때는 창 위에 자리가 없어 그대로 둔다. 글 등록 화면의 폴더 창도 같다. (`app/globals.css`, `features/bookmark/select/ui/BookmarkFolderSelectDialog.tsx`, `docs/BOOKMARK.md` §5, [PR #921](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/921))
+
+  </details>
+
 - `post` 필터 칩을 켜고 끌 때 옆 칩이 2px씩 움직이던 문제
   <details><summary>배경·구현</summary>
 

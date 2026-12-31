@@ -108,6 +108,8 @@ flex h-16
 
 하단에 탭바보다 높은 고정 UI(예: 확장형 입력바)를 추가하면, 그 UI가 떠 있는 동안만 이 변수를 늘리고 숨김/언마운트 시 되돌린다. 선례: `useCommentComposer.ts`(댓글 작성 바·시트. ResizeObserver로 실측 높이만큼 조정, CSS로 숨기는 동안엔 가드절로 기본값을 되돌림 — `offsetHeight`가 0이 되어 어긋나는 것을 막는다).
 
+높이가 정해진 시트가 이미 이 값을 쓰는 바 위에 겹쳐 열리면 JS로 바꾸지 않는다 — 닫을 때 바의 값을 되살려야 한다. 시트에 표식을 달고 `globals.css`의 `:root:has(...)` 규칙으로 덮는다. 선례: 북마크 폴더 시트의 `data-lift-toast`(`BookmarkFolderSelectDialog.tsx`, `docs/BOOKMARK.md` §5 "창이 열려 있는 동안의 토스트 자리").
+
 ### 모바일 선례 파일
 
 | 패턴                                  | 파일                                                                                  |
