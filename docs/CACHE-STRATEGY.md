@@ -9,7 +9,7 @@
 > 파일·어느 값으로 다루는지 알고, 신고가 오면 어디부터 확인할지, 파일 종류별 캐시 정책을 어떻게
 > 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-23 (전체를 저장소 코드와 대조. 운영 설정과 측정값은 다시 보지 않음)
+> **마지막 검토**: 2026-12-31 (봇 프로필 사진 캐시와 밀린 `deploy.yml` 줄 번호만). 그 전 2026-12-23 (전체를 저장소 코드와 대조. 운영 설정과 측정값은 다시 보지 않음)
 
 배포는 서버(S3·CloudFront)의 파일을 바꾸는 일이지, 사용자 브라우저에 이미 있는 파일과 이미
 실행 중인 코드를 바꾸는 일이 아니다. [2weekhun의 Threads 글](https://www.threads.com/@2weekhun/post/Dec8KBXkzYM)은
@@ -46,7 +46,7 @@ Threads 글은 HTML을 입구에 비유한다 — _"입구가 옛날이면 새 �
 ```mermaid
 flowchart TD
   subgraph Deploy["배포 (deploy.yml)"]
-    U1["assets·fonts 업로드<br/>(1년 immutable)"] --> U2["그 외 파일·SW"] --> U3["index.html·404.html<br/>(no-cache) — 여기서 공개"] --> U4["version.json<br/>(배포 완료 신호)"]
+    U1["assets·fonts·bots 업로드<br/>(1년 immutable)"] --> U2["그 외 파일·SW"] --> U3["index.html·404.html<br/>(no-cache) — 여기서 공개"] --> U4["version.json<br/>(배포 완료 신호)"]
     U4 --> INV["CloudFront /* 무효화"] --> VER["배포 반영 검증<br/>(sha·no-cache·entry 해시)"] --> PRUNE["옛 자산 정리<br/>(지금 빌드에 없고 7일 지난 assets·fonts)"]
   end
   subgraph New["새로 여는 탭"]
@@ -133,6 +133,10 @@ S3에 올린 정적 파일을 CloudFront로 서빙한다는 사실.
   고정돼, 버전을 올린 배포에서 옛 폰트가 7일을 기다리지 않고 바로 정리된다(§5.8, #371).
 - **판정**: 표준과 같은 효과. Vite 해시화(패키지에서 직접 import)는 preload 19개(`index.html`)와
   로딩 순서가 바뀌어 Lighthouse 재측정이 필요해 기각했다(2026-10-14 사용자 결정).
+- **봇 프로필 사진(`public/bots/`)도 같은 원칙이다**(2026-12-31). 1년 캐시로 올리고, 사진을 바꿀 땐 덮어쓰지 않고 새 파일
+  이름으로 넣는다. 같은 이름으로 덮으면 브라우저에 최대 1년 옛 사진이 남는다. 화면이 쓰는 주소는 BE 회원 정보에 있어 배포 뒤 SQL로
+  바꾼다(BE [`docs/RSS-FEED-BOT.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/RSS-FEED-BOT.md)). 옛 사진은 한 장이
+  25KB 이하이고 바꾸는 일이 드물어 자동 정리(§5.8)에 넣지 않았다.
 
 ### 5.3 HTML — 입구는 항상 최신으로
 
@@ -232,6 +236,7 @@ Threads 글의 네 군데에는 없지만 §5.3의 반대편이다 — HTML이 �
 | -------------- | ------------------------------------------------- | ------------------------------------------- | ---- |
 | 해시 자산      | 해시 URL + 1년 캐시                               | 같음                                        | ✅   |
 | 폰트           | 내용이 바뀌면 URL도 바뀌게                        | 경로 버전 + 1년 캐시                        | ✅   |
+| 봇 프로필 사진 | 내용이 바뀌면 URL도 바뀌게                        | 새 파일 이름 + 1년 캐시(2026-12-31)         | ✅   |
 | HTML           | `no-cache`(재사용 전 재검증)                      | 같음(2026-10-14 `no-store`에서 전환, §5.10) | ✅   |
 | CDN            | 버전 파일명 우선, 무효화는 보조                   | 해시 자산 + 배포마다 `/*` 무효화            | ✅   |
 | 배포 원자성    | 모든 파일이 올라간 뒤 공개                        | 업로드 순서로 보장(해시 자산 기준)          | ✅   |
@@ -267,7 +272,7 @@ Threads 글의 네 군데에는 없지만 §5.3의 반대편이다 — HTML이 �
 
 | 자리                                                  | 무엇이 남나                            | 얼마나                                | 비우는 방법                                                                                        |
 | ----------------------------------------------------- | -------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| 브라우저 HTTP 캐시                                    | 해시 자산·폰트                         | 1년                                   | URL이 바뀌면 자동으로 안 씀                                                                        |
+| 브라우저 HTTP 캐시                                    | 해시 자산·폰트·봇 프로필 사진          | 1년                                   | URL이 바뀌면 자동으로 안 씀                                                                        |
 | 브라우저 HTTP 캐시                                    | HTML(`index.html`·`404.html`)          | 저장하되 쓸 때마다 재검증(`no-cache`) | 서버 응답이 바뀌면 그 자리에서 새 것                                                               |
 | 브라우저 HTTP 캐시                                    | `version.json`·SW                      | 저장 안 함(`no-store`)                | —                                                                                                  |
 | 브라우저 HTTP 캐시                                    | 그 외 public 파일(favicon·manifest 등) | 캐시 헤더가 없어 브라우저 판단        | 배포마다 덮어씀(바뀌어도 화면 영향 적음)                                                           |
@@ -287,10 +292,10 @@ Threads 글의 네 군데에는 없지만 §5.3의 반대편이다 — HTML이 �
 
 | 값                                                                                                | 위치                                                                                                                                                                                                              | 의미                                                                   |
 | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `public, max-age=31536000, immutable`                                                             | [deploy.yml:165](../.github/workflows/deploy.yml#L165)(assets), [:183](../.github/workflows/deploy.yml#L183)(fonts)                                                                                               | 해시 자산·폰트 1년 캐시                                                |
-| `no-cache`                                                                                        | [deploy.yml:205](../.github/workflows/deploy.yml#L205)(`index.html`), [:211](../.github/workflows/deploy.yml#L211)(`404.html`)                                                                                    | 저장하되 쓸 때마다 재검증                                              |
-| `no-cache, no-store, must-revalidate`                                                             | [deploy.yml:199](../.github/workflows/deploy.yml#L199)(SW), [:216](../.github/workflows/deploy.yml#L216)(`version.json`)                                                                                          | 저장 안 함                                                             |
-| 무효화 경로 `/*`                                                                                  | [deploy.yml:219](../.github/workflows/deploy.yml#L219) 스텝                                                                                                                                                       | 배포마다 엣지 캐시 비움                                                |
+| `public, max-age=31536000, immutable`                                                             | [deploy.yml:165](../.github/workflows/deploy.yml#L165)(assets), [:183](../.github/workflows/deploy.yml#L183)(fonts), [:188](../.github/workflows/deploy.yml#L188)(bots)                                           | 해시 자산·폰트·봇 사진 1년 캐시                                        |
+| `no-cache`                                                                                        | [deploy.yml:211](../.github/workflows/deploy.yml#L211)(`index.html`), [:217](../.github/workflows/deploy.yml#L217)(`404.html`)                                                                                    | 저장하되 쓸 때마다 재검증                                              |
+| `no-cache, no-store, must-revalidate`                                                             | [deploy.yml:205](../.github/workflows/deploy.yml#L205)(SW), [:222](../.github/workflows/deploy.yml#L222)(`version.json`)                                                                                          | 저장 안 함                                                             |
+| 무효화 경로 `/*`                                                                                  | [deploy.yml:225](../.github/workflows/deploy.yml#L225) 스텝                                                                                                                                                       | 배포마다 엣지 캐시 비움                                                |
 | 캐시 정책 `Managed-CachingOptimized`(최소 TTL 1초·기본 86400초·최대 31536000초, `Compress: true`) | CloudFront 콘솔(파이프라인이 배포하지 않음, [infra/cloudfront/snapshot.json](../infra/cloudfront/snapshot.json)에 스냅샷)                                                                                         | 엣지 TTL — 아래 명령으로 다시 조회                                     |
 | 감지 간격 5분                                                                                     | [useAppVersionCheck.ts:9](../src/shared/hooks/useAppVersionCheck.ts#L9)                                                                                                                                           | 탭 복귀 때 재확인 최소 간격                                            |
 | 옛 자산 보존 7일                                                                                  | [prune-assets.js:10](../scripts/lib/prune-assets.js#L10)                                                                                                                                                          | 정리 기준                                                              |
@@ -335,21 +340,21 @@ aws cloudfront get-cache-policy --id <정책 ID> \
 | 단계                  | 위치                                                                                                                                                                                            |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 해시 파일명           | [vite.config.ts](../vite.config.ts)의 `chunkFileNames`·`entryFileNames`·`assetFileNames`                                                                                                        |
-| 업로드 순서·헤더      | [deploy.yml:155-217](../.github/workflows/deploy.yml#L155-L217)("Upload to S3")                                                                                                                 |
-| 무효화·배포 반영 검증 | [deploy.yml:219](../.github/workflows/deploy.yml#L219), [:232](../.github/workflows/deploy.yml#L232)                                                                                            |
-| 옛 자산 정리          | [deploy.yml:328](../.github/workflows/deploy.yml#L328), [prune-old-assets.js](../scripts/prune-old-assets.js), [prune-assets.js](../scripts/lib/prune-assets.js)                                |
+| 업로드 순서·헤더      | [deploy.yml:155-223](../.github/workflows/deploy.yml#L155-L223)("Upload to S3")                                                                                                                 |
+| 무효화·배포 반영 검증 | [deploy.yml:225](../.github/workflows/deploy.yml#L225), [:238](../.github/workflows/deploy.yml#L238)                                                                                            |
+| 옛 자산 정리          | [deploy.yml:334](../.github/workflows/deploy.yml#L334), [prune-old-assets.js](../scripts/prune-old-assets.js), [prune-assets.js](../scripts/lib/prune-assets.js)                                |
 | 새 배포 감지·적용     | [useAppVersionCheck.ts:94-96](../src/shared/hooks/useAppVersionCheck.ts#L94-L96), [useNewVersionReload.ts:28](../src/shared/hooks/useNewVersionReload.ts#L28)                                   |
 | 청크 실패 새로고침    | [main.tsx:17](../src/main.tsx#L17), [chunk-reload.util.ts](../src/shared/utils/chunk-reload.util.ts), [AppErrorFallback.tsx](../src/shared/ui/elements/AppErrorFallback.tsx)(`isReloadPending`) |
 
 ### 자주 하는 수정
 
-| 하고 싶은 것                             | 방법                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `public/`에 오래 캐시할 새 디렉터리 추가 | assets·fonts와 같은 형태로 한다. ① 경로에 버전을 넣는다 ② "Upload to S3"에 헤더를 지정한 동기화를 `--delete` 동기화 **앞**(HTML 업로드보다도 앞)에 둔다 — 뒤에 두면 이미 올라간 객체라 건너뛰어 헤더가 안 붙는다 ③ `--delete` 동기화에 `--exclude "<디렉터리>/*"`를 더한다 — 빼면 옛 버전 디렉터리가 바로 지워진다 ④ 옛 버전을 정리하려면 `PRUNE_PREFIXES`([prune-assets.js:13](../scripts/lib/prune-assets.js#L13))에 넣고, 그 동기화는 매 배포 다시 올리게 둔다(§5.2) |
-| 폰트 교체                                | [DEPLOY.md](./DEPLOY.md) 워크플로 6번의 폰트 항목(디렉터리 버전 올리기)                                                                                                                                                                                                                                                                                                                                                                                                 |
-| HTML 캐시 헤더 변경                      | 먼저 §5.10의 결정을 확인한다 — `no-store`로 되돌리면 bfcache 복원이 꺼지고, 저장·재사용을 허용하는 쪽(`max-age` 등)으로 가면 새 배포 감지가 무너진다. 바꾼다면 `deploy.yml`의 `index.html`·`404.html` 업로드 2곳, 배포 반영 검증 ②(`no-cache` 필수·`no-store` 금지)와 그 주석, [DEPLOY.md](./DEPLOY.md) "배포 반영 검증하는 법", [BUILD-VERSION.md](./BUILD-VERSION.md)의 검증 서술, 이 문서의 §1 표·§5.3·§5.9·§5.10·§6·§7을 함께 고친다                                |
-| 옛 자산 보존 기간 변경                   | [prune-assets.js:10](../scripts/lib/prune-assets.js#L10)의 `RETENTION_DAYS`와 함께 경계 테스트(`src/test/scripts/prune-assets.test.ts`의 7일 경계 시각), `deploy.yml` "옛 자산 정리" 주석, `scripts/prune-old-assets.js` 머리말, [DEPLOY.md](./DEPLOY.md) 9번, 이 문서의 §5.5·§5.8·§6·§7을 고친다                                                                                                                                                                       |
-| 감지 간격·트리거 변경                    | [NEW-VERSION-RELOAD.md](./NEW-VERSION-RELOAD.md) §8                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 하고 싶은 것                             | 방법                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public/`에 오래 캐시할 새 디렉터리 추가 | assets·fonts와 같은 형태로 한다. ① 경로에 버전을 넣거나 바꿀 때마다 새 파일 이름을 쓴다(`bots/`) ② "Upload to S3"에 헤더를 지정한 동기화를 `--delete` 동기화 **앞**(HTML 업로드보다도 앞)에 둔다 — 뒤에 두면 이미 올라간 객체라 건너뛰어 헤더가 안 붙는다 ③ `--delete` 동기화에 `--exclude "<디렉터리>/*"`를 더한다 — 빼면 옛 파일이 바로 지워진다 ④ 옛 버전을 정리하려면 `PRUNE_PREFIXES`([prune-assets.js:13](../scripts/lib/prune-assets.js#L13))에 넣고, 그 동기화는 매 배포 다시 올리게 둔다(§5.2) |
+| 폰트 교체                                | [DEPLOY.md](./DEPLOY.md) 워크플로 6번의 폰트 항목(디렉터리 버전 올리기)                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| HTML 캐시 헤더 변경                      | 먼저 §5.10의 결정을 확인한다 — `no-store`로 되돌리면 bfcache 복원이 꺼지고, 저장·재사용을 허용하는 쪽(`max-age` 등)으로 가면 새 배포 감지가 무너진다. 바꾼다면 `deploy.yml`의 `index.html`·`404.html` 업로드 2곳, 배포 반영 검증 ②(`no-cache` 필수·`no-store` 금지)와 그 주석, [DEPLOY.md](./DEPLOY.md) "배포 반영 검증하는 법", [BUILD-VERSION.md](./BUILD-VERSION.md)의 검증 서술, 이 문서의 §1 표·§5.3·§5.9·§5.10·§6·§7을 함께 고친다                                                                |
+| 옛 자산 보존 기간 변경                   | [prune-assets.js:10](../scripts/lib/prune-assets.js#L10)의 `RETENTION_DAYS`와 함께 경계 테스트(`src/test/scripts/prune-assets.test.ts`의 7일 경계 시각), `deploy.yml` "옛 자산 정리" 주석, `scripts/prune-old-assets.js` 머리말, [DEPLOY.md](./DEPLOY.md) 9번, 이 문서의 §5.5·§5.8·§6·§7을 고친다                                                                                                                                                                                                       |
+| 감지 간격·트리거 변경                    | [NEW-VERSION-RELOAD.md](./NEW-VERSION-RELOAD.md) §8                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 ## 9. 검증 결과
 

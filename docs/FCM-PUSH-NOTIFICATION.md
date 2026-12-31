@@ -7,7 +7,7 @@
 > **읽고 나면**: 토큰 등록/해제부터 알림 클릭 시 딥링크까지 전체 경로를 이해하고,
 > 새 알림 타입을 추가하거나 배포 관련 문제를 진단할 수 있다.
 >
-> **마지막 검토**: 2026-12-23
+> **마지막 검토**: 2026-12-31 (`RootLayout.tsx` 코드 예시만). 그 전 2026-12-23
 
 댓글·답글 작성 시 포스트 작성자 또는 원댓글 작성자에게 FCM(Firebase Cloud
 Messaging) 푸시 알림을 전송하는 기능의 전체 구현 내역과 운영 중 마주친 삽질
@@ -489,8 +489,7 @@ export function RootLayout() {
       <Suspense fallback={null}>
         <LoginDialog />
       </Suspense>
-      {/* PostBookmarkFolderDialogHost·GlobalPostMemoDialog도 같은 방식(lazy + 자체 Suspense)으로 둔다 */}
-      <GlobalImageViewer />
+      {/* 폴더 선택·메모·다시 봐 달라고 하기·신고 창과 이미지 확대 창도 같은 방식(lazy + 자체 Suspense)으로 둔다 */}
       <RouteAlertDialogs />
     </>
   );

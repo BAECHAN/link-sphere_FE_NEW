@@ -6,17 +6,18 @@ import { jobsOf, readWorkflow } from '@/test/workflow-jobs';
 // uploads/도 BE가 쓴다(회원이 올린 이미지, docs/plans/2026-12-15-image-upload-main.md).
 const BE_OWNED_PREFIXES = ['og-thumbnails/', 'uploads/'];
 
-/** deploy.yml에서 `--delete`가 붙은 `aws s3 sync` 명령을 줄 이음(`\`)을 풀어 한 줄씩 돌려준다 */
-function deletingSyncCommands(workflow: string): string[] {
+/** deploy.yml의 `aws s3 sync` 명령을 줄 이음(`\`)을 풀어 실행 순서대로 한 줄씩 돌려준다 */
+function syncCommandsOf(workflow: string): string[] {
   return workflow
     .replace(/\\\n\s*/g, ' ')
     .split('\n')
     .map((line) => line.trim())
-    .filter((line) => line.startsWith('aws s3 sync') && line.includes('--delete'));
+    .filter((line) => line.startsWith('aws s3 sync'));
 }
 
 describe('deploy.yml S3 업로드', () => {
-  const commands = deletingSyncCommands(readWorkflow('deploy.yml'));
+  const syncCommands = syncCommandsOf(readWorkflow('deploy.yml'));
+  const commands = syncCommands.filter((command) => command.includes('--delete'));
 
   it('--delete 동기화가 하나 이상 있다(없으면 아래 검사가 아무것도 보지 않는다)', () => {
     expect(commands.length).toBeGreaterThan(0);
@@ -25,6 +26,23 @@ describe('deploy.yml S3 업로드', () => {
   it.each(BE_OWNED_PREFIXES)('--delete 동기화는 모두 %s를 지우지 않는다', (prefix) => {
     for (const command of commands) {
       expect(command).toContain(`--exclude "${prefix}*"`);
+    }
+  });
+
+  // 뒤에 올리면 --delete 동기화가 먼저 캐시 기간 없이 올리고, 같은 파일이라 건너뛰어 헤더가 붙지 않는다
+  it('봇 프로필 사진은 1년 캐시로, --delete 동기화보다 먼저 올린다', () => {
+    const botsIndex = syncCommands.findIndex((command) => command.includes(' dist/bots/ '));
+
+    expect(botsIndex).toBeGreaterThanOrEqual(0);
+    expect(syncCommands[botsIndex]).toContain(
+      '--cache-control "public, max-age=31536000, immutable"'
+    );
+    expect(botsIndex).toBeLessThan(
+      syncCommands.findIndex((command) => command.includes('--delete'))
+    );
+
+    for (const command of commands) {
+      expect(command).toContain('--exclude "bots/*"');
     }
   });
 });

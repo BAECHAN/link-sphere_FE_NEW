@@ -159,9 +159,10 @@ export default defineConfig(({ mode }) => {
 
               // 진입 청크의 앱 모듈이 쓰지 않는 패키지 - 이름을 붙이지 않고 Rollup에 맡겨, 쓰는 페이지·컴포넌트
               // 청크와 함께 받게 한다. vendor에 두면 첫 로딩에 실린다(2026-11-16 직접 측정, 첫 로딩 JS brotli
-              // -15.9KB, docs/PERFORMANCE.md "vendor 청크 정리와 압축기").
+              // -15.9KB, docs/PERFORMANCE.md "vendor 청크 정리와 압축기"). react-zoom-pan-pinch는 RootLayout이 lazy로
+              // 받는 이미지 확대 창만 쓴다 - 여기서 빼지 않으면 lazy여도 vendor에 남는다.
               if (
-                /[\\/]node_modules[\\/](@radix-ui[\\/]react-(select|switch|checkbox)|@tanstack[\\/](virtual-core|react-virtual))[\\/]/.test(
+                /[\\/]node_modules[\\/](@radix-ui[\\/]react-(select|switch|checkbox)|@tanstack[\\/](virtual-core|react-virtual)|react-zoom-pan-pinch)[\\/]/.test(
                   id
                 )
               ) {

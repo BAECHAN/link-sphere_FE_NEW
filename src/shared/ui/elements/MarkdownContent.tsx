@@ -4,6 +4,8 @@ import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { UrlUtil } from '@/shared/utils/url.util';
 import { useImageViewerStore } from '@/shared/ui/elements/dialog/image-viewer/imageViewer.store';
 import { NavigationService } from '@/shared/lib/router/navigation';
+import { RouterEvents } from '@/shared/lib/router/router-events';
+import { hasOverlayEntry } from '@/shared/hooks/useBackClosableOverlay';
 import { createBackClosableOverlayState } from '@/shared/config/back-closable-overlay';
 import { TEXTS } from '@/shared/config/texts';
 import { getTransformedImageUrl, isTransformableImageUrl } from '@/shared/image/supabaseImage';
@@ -147,6 +149,12 @@ function renderInlineLinks(
     }));
 
     useImageViewerStore.getState().setImages(images, imageIndexOf(part));
+
+    // 확대 창 코드는 늦게 와서(RootLayout의 lazy) 창이 덮기 전에 또 누를 수 있다. 칸을 두 개 쌓으면 두 번 닫아야 한다
+    if (hasOverlayEntry(RouterEvents.getLocation(), 'imageViewerOpen')) {
+      return;
+    }
+
     NavigationService.navigate(`${window.location.pathname}${window.location.search}`, {
       state: createBackClosableOverlayState('imageViewerOpen'),
       preventScrollReset: true,

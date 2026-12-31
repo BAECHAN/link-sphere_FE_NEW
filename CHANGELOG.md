@@ -106,6 +106,22 @@
 
 ### Changed
 
+- `shared` 첫 로딩 파일에서 사진 확대 코드를 빼고 따로 받기
+  <details><summary>배경·구현</summary>
+
+  운영 피드를 Lighthouse로 재니 첫 로딩에 쓰지 않는 코드가 있었다. 사진을 눌러야 쓰는 확대 라이브러리(`react-zoom-pan-pinch`)를 누구나 먼저 받고 있었다. 이제 첫 로딩 파일에서 빼고 앱이 처음 그릴 때 따로 받아, 첫 로딩 JS·CSS가 212,773B에서 198,868B로 줄었다(로컬 빌드, brotli). 한 번 방문해 받는 전체 양은 거의 같고, 화면이 뜨는 시간이 얼마나 빨라지는지는 재지 않았다. 첫 화면 직후에 사진을 누르면 코드가 도착한 뒤에 창이 열린다. 그 사이 댓글 이미지를 두 번 눌러도 한 번에 닫히게 막았다. 남은 경고를 그대로 둔 이유는 `docs/PERFORMANCE.md`에 적었다.
+  (`app/routes/layouts/RootLayout.tsx`, `shared/ui/elements/MarkdownContent.tsx`, `shared/hooks/useBackClosableOverlay.ts`, `vite.config.ts`, `e2e/image-viewer-zoom.spec.ts`, `docs/PERFORMANCE.md`, `docs/BACK-NAVIGATION.md`, [PR #912](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/912))
+
+  </details>
+
+- `infra` 봇 프로필 사진을 브라우저가 1년 동안 다시 쓰기
+  <details><summary>배경·구현</summary>
+
+  `public/bots/`의 사진이 캐시 기간 없이 올라가 있었다. 글꼴과 같은 1년 캐시로 올린다. 사진을 바꿀 땐 덮어쓰지 말고 새 파일 이름으로 넣어야 한다. 같은 이름이면 브라우저에 옛 사진이 최대 1년 남는다. 캐시 없이 올리는 동기화보다 먼저 올리는지와 제외 줄을 테스트가 확인한다.
+  (`.github/workflows/deploy.yml`, `src/test/scripts/deploy-workflow.test.ts`, `docs/CACHE-STRATEGY.md`, `docs/DEPLOY.md`, [PR #912](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/912))
+
+  </details>
+
 - `auth` 가입할 때 운영 원칙에 동의해야 하고, 메뉴에 "운영 원칙"을 둠
   <details><summary>배경·구현</summary>
 

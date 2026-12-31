@@ -66,7 +66,7 @@
 6.  **Deploy to S3**:
     - 빌드된 `dist/` 디렉토리의 내용을 S3 버킷에 올립니다. **순서가 곧 원자성**입니다 —
       HTML이 가리키는 파일이 HTML보다 먼저 S3에 있어야 하므로 ① `assets/`(해시 파일명,
-      1년 `immutable`) → ② `fonts/`(1년) → ③ 그 외 파일(`--delete` 동기화) → ④ Service
+      1년 `immutable`) → ② `fonts/`·`bots/`(1년) → ③ 그 외 파일(`--delete` 동기화) → ④ Service
       Worker → ⑤ `index.html`·`404.html` → ⑥ `version.json` 순서로 올립니다. 예전엔
       `index.html`을 맨 먼저 올려, 새 HTML이 아직 없는 entry 청크를 가리키는 공백이
       생겼습니다(2026-10-14 run 38515585972 실측 21.6초 — 그 사이 새 방문자는 청크 403으로
@@ -85,6 +85,11 @@
       올립니다(약 3MB, 2026-10-14 전엔 쓰지 않는 파일 포함 118개·13.7MB). `--size-only`로
       건너뛰지 않는 이유: 업로드 시각이 처음 올린 때에 고정되면, 버전을 올린 배포에서 9번이 옛
       폰트를 7일 기다리지 않고 바로 지워 열린 탭이 아직 안 받은 글자 조각이 403이 됩니다.
+    - `bots/`는 글 올리는 봇의 프로필 사진입니다(`public/bots/`, 2026-12-31부터 1년 `immutable`). 파일명에 해시가 없어
+      사진을 바꿀 땐 덮어쓰지 말고 새 이름으로 넣습니다. 주소는 BE 회원 정보에 있어 배포 뒤 SQL로 바꿉니다(BE
+      [`docs/RSS-FEED-BOT.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/RSS-FEED-BOT.md)). ③의 `--delete`에서
+      제외하고 9번의 정리 대상에도 넣지 않아, 옛 사진은 버킷에 남습니다. ②가 ③보다 먼저인 것과 제외 줄은
+      `src/test/scripts/deploy-workflow.test.ts`가 확인합니다.
     - ⑤ `index.html`(와 사본 `404.html`)은 `no-cache`(저장하되 쓸 때마다 재검증)로 올립니다 —
       `no-store`가 아니어서 뒤로가기가 bfcache로 즉시 복원됩니다(2026-10-14 전환, 이유는
       [`docs/CACHE-STRATEGY.md`](./CACHE-STRATEGY.md) §5.10). ⑥ `dist/version.json`(커밋 sha·배포 시각 등
@@ -1421,7 +1426,7 @@ gh workflow run "Frontend Deploy (S3 + CloudFront)" --ref main
 
 ### 4. 열려 있던 탭
 
-- 배포는 `assets/`를 지우지 않고(`.github/workflows/deploy.yml:188-196`, `--delete`에서 제외), 옛 자산 정리는 지금 빌드에 없고
+- 배포는 `assets/`를 지우지 않고(`.github/workflows/deploy.yml:193-202`, `--delete`에서 제외), 옛 자산 정리는 지금 빌드에 없고
   마지막 업로드가 7일 넘은 파일만 지운다(`scripts/lib/prune-assets.js:29-36`). 그래서 나쁜 버전을 연 탭은 그 버전의 청크를 계속
   받는다 — 7일 안에 되돌리면 깨지지 않고, 나쁜 코드도 그대로 돈다.
 - 그 탭은 되돌린 배포를 다른 새 배포와 똑같이 알아챈다. 탭으로 돌아올 때(마지막 확인 뒤 5분이 지났으면) 감지하고, 다음 페이지
