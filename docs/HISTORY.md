@@ -1,4 +1,7 @@
 ### 2026-12-31 (FE)
+- 북마크 폴더 재진입 시 토스트 메시지가 UI를 가리던 레이아웃 이슈 수정 ([#921](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/921))
+
+### 2026-12-31 (FE)
 - 게시글 카드 UI/UX 개선 및 컴포넌트 동작 최적화 ([#920](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/920))
 
 ### 2026-12-31 (BE)
