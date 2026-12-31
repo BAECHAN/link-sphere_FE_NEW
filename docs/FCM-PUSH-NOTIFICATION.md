@@ -7,7 +7,7 @@
 > **읽고 나면**: 토큰 등록/해제부터 알림 클릭 시 딥링크까지 전체 경로를 이해하고,
 > 새 알림 타입을 추가하거나 배포 관련 문제를 진단할 수 있다.
 >
-> **마지막 검토**: 2026-12-31 (`RootLayout.tsx` 코드 예시만). 그 전 2026-12-23
+> **마지막 검토**: 2026-12-31 (볼 수 없게 된 글의 답글은 보내지 않는 것과 `RootLayout.tsx` 코드 예시만). 그 전 2026-12-23
 
 댓글·답글 작성 시 포스트 작성자 또는 원댓글 작성자에게 FCM(Firebase Cloud
 Messaging) 푸시 알림을 전송하는 기능의 전체 구현 내역과 운영 중 마주친 삽질
@@ -205,7 +205,7 @@ sequenceDiagram
   alt 루트 댓글 AND 작성자 ≠ 포스트 작성자
     Job->>Job: sendCommentNotification(postAuthorId, postId, commentId)
     Note right of Job: title: "새로운 댓글"<br/>body: "회원님의 게시글에 새 댓글이 달렸어요."<br/>data: { title, body, type, postId, commentId }
-  else 답글 AND 작성자 ≠ 원댓글 작성자
+  else 답글 AND 작성자 ≠ 원댓글 작성자 AND 원댓글 작성자가 볼 수 있는 글
     Job->>Job: sendReplyNotification(parentCommentAuthorId, postId, commentId)
     Note right of Job: title: "새로운 답글"<br/>body: "회원님의 댓글에 새 답글이 달렸어요."<br/>data: { title, body, type, postId, commentId }
   end
@@ -629,6 +629,8 @@ DO UPDATE`로 upsert한다 - 같은 토큰이 이미 있으면(기기 재사용�
 - 자기 포스트에 자기가 댓글 → 자기 자신에게 알림 없음(`post.userId != userId`)
 - 자기 댓글에 자기가 답글 → 자기 자신에게 알림 없음(`parent.userId != userId`)
 - 답글(대댓글)에 달리는 대대댓글 → 최대 depth 1 제한으로 원천 차단
+- 원댓글 작성자가 볼 수 없게 된 글(비공개로 바뀌었거나 운영자가 숨긴 글)의 답글 → 눌러도 글이 열리지 않으므로 발송 직전에
+  확인해 보내지 않음(BE `CommentPostProcessService`, 2026-12-31). 글이 다시 공개돼도 뒤늦게 보내지 않고, 알림함에만 나타난다
 - 그 기기의 로그인 세션이 죽어있음(로그아웃·비밀번호변경·자연만료·재사용탐지) →
   `FcmService.deleteStaleTokens`가 발송 직전에 걸러냄(§5 "왜 이렇게 바뀌었나")
 - 회원탈퇴를 신청함(14일 유예 진입) → 신청 즉시(퍼지 대기까지 기다리지 않고)
