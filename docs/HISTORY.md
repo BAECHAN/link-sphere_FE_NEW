@@ -1,3 +1,6 @@
+### 2026-12-31 (FE)
+- 모달 및 확인창 중첩 제어 로직 개선 ([#918](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/918))
+
 ### 2026-12-31 (BE)
 - 인증 토큰 유효 기간 연장 및 세션 유지 정책 개선 ([#375](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/375))
 
