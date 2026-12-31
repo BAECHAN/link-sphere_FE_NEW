@@ -316,6 +316,13 @@
 
 ### Fixed
 
+- `shared` 키보드로 옮길 때 지금 위치를 알리는 테두리가 흐려 잘 보이지 않던 문제
+  <details><summary>배경·구현</summary>
+
+  초점 테두리를 회색 50%로 그려 바탕과의 대비가 버튼·링크 1.54:1(어두운 테마 1.87:1), 메뉴에서 고른 항목 1.09:1이었다. 이제 파란 2px 선으로 그려 가장 낮은 곳도 3.4:1(어두운 테마 4.7:1)이다. 버튼과 링크는 2px 띄우고, 입력칸은 테두리에 겹치고, 메뉴 항목과 넘친 부분을 자르는 상자 안에서는 안쪽에 그린다. 토스트와 그 안의 버튼도 같다. 오류가 난 입력칸은 선도 빨갛다. 버튼과 메뉴는 키보드로 쓸 때만 보이고 입력칸은 누를 때도 보인다. 마우스로 연 메뉴에까지 선이 나오지 않도록 누른 버튼이 초점을 받게 했고, 북마크 정렬 상자는 컴퓨터에서도 손을 뗄 때 열린다. 모든 화면에서 선의 굵기·대비·잘림을 e2e가 확인한다. (`packages/ui/src/styles/tokens.css`, `packages/ui/tokens/color.tokens.json`, `packages/ui/src/atoms/`, `widgets/layout/navbar/ui/RecentSearchDropdown.tsx`, `e2e/focus-indicator.cases.ts`, `docs/DESIGN-SYSTEM.md` §5, [PR #927](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/927))
+
+  </details>
+
 - `shared` 폰에서 신고 창을 열면 남아 있던 토스트가 신고 이유를 가리던 문제
   <details><summary>배경·구현</summary>
 

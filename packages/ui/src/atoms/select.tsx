@@ -83,22 +83,28 @@ const SelectTrigger = forwardRef<
      */
     hideIcon?: boolean;
   }
->(({ className, children, size = 'default', hideIcon = false, ...props }, ref) => (
+>(({ className, children, size = 'default', hideIcon = false, onPointerDown, ...props }, ref) => (
   <SelectPrimitive.Trigger
     ref={ref}
     data-slot="select-trigger"
     data-size={size}
     // 부위마다의 색·테두리·크기·여백·글자는 부품 토큰(select.tokens.json)의 SELECT_RECIPE가 갖는다. 여기에는 배치,
-    // 다른 입력 부품과 함께 쓰는 키보드 초점·오류 표시, Radix 속성으로 거는 흐림만 둔다(docs/DESIGN-SYSTEM.md §5)
+    // 다른 입력 부품과 함께 쓰는 초점 선의 자리와 오류 색, Radix 속성으로 거는 흐림만 둔다(docs/DESIGN-SYSTEM.md §5)
     className={cn(
-      "flex w-fit items-center justify-between whitespace-nowrap transition-[color,box-shadow] outline-none disabled:cursor-not-allowed *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      "flex w-fit items-center justify-between whitespace-nowrap transition-[color] disabled:cursor-not-allowed *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       SELECT_RECIPE.trigger.base,
       SELECT_RECIPE.trigger.size[size],
-      'focus-visible:border-stroke-focus-ring focus-visible:ring-stroke-focus-ring/50 focus-visible:ring-[3px]',
-      'aria-invalid:ring-stroke-critical-solid/20 dark:aria-invalid:ring-stroke-critical-solid/40 aria-invalid:border-stroke-critical-solid',
+      // 초점 선은 테두리에 겹쳐 그린다 - 틈을 두면 회색 테두리와 파란 선이 두 줄로 보인다. 선이 테두리를 덮으므로 오류면 선도 빨갛다
+      '-outline-offset-1 aria-invalid:outline-stroke-critical-solid aria-invalid:border-stroke-critical-solid',
       className
     )}
     {...props}
+    // 마우스로 누르는 순간 여는 Radix 핸들러를 건너뛰어, 터치처럼 손을 뗄 때(click) 열리게 한다. 그 핸들러는 트리거가
+    // 초점을 받지 못하게 막아, 마우스로만 써도 키보드 초점 선이 나온다(dropdown-menu.tsx의 DropdownMenuTrigger와 같다)
+    onPointerDown={(event) => {
+      onPointerDown?.(event);
+      event.defaultPrevented = true;
+    }}
   >
     {children}
     {!hideIcon && (
@@ -224,7 +230,7 @@ const SelectItem = forwardRef<React.ElementRef<typeof SelectPrimitive.Item>, Sel
       ref={ref}
       data-slot="select-item"
       className={cn(
-        "relative flex w-full items-center outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex w-full items-center -outline-offset-2 select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         SELECT_RECIPE.item.base,
         className
       )}

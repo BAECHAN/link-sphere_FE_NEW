@@ -27,7 +27,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <DismissableLayerBranch>
       <Sonner
         theme={theme as ToasterProps['theme']}
-        className="toaster group pointer-events-auto"
+        // sonner가 층(@layer) 밖 CSS로 초점 선을 끄고 회색 그림자를 그려, 토큰 CSS의 초점 선(docs/DESIGN-SYSTEM.md §5 "키보드
+        // 초점 표시")이 진다. 토스트 상자와 그 안의 버튼에 important로 되살리고, 상자는 떠 있는 그림자를 그대로 둔다
+        className="toaster group pointer-events-auto **:focus-visible:outline-2! **:focus-visible:outline-stroke-focus-ring! *:focus-visible:shadow-s4! [&_button:focus-visible]:shadow-none!"
         position="top-center"
         richColors
         closeButton

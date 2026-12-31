@@ -1650,7 +1650,7 @@ Radix의 모달 Dialog·AlertDialog·드롭다운 메뉴·Select는 열려 있�
 - **안내 글·오류 글**: `FormInput`·`FormInputPassword`·`FormTextarea`가 글을 입력칸의 `aria-describedby`로 잇고, 검증 오류가 있으면
   `aria-invalid`를 켠다(`packages/ui/src/lib/form/form-field-message.ts`,
   [ARIA1](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA1)·[ARIA21](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA21)).
-  쓰는 쪽이 넘긴 `aria-describedby`는 함께 이어지고 `aria-invalid`는 넘긴 값이 먼저다. 오류 테두리와 초점 고리는
+  쓰는 쪽이 넘긴 `aria-describedby`는 함께 이어지고 `aria-invalid`는 넘긴 값이 먼저다. 오류 테두리와 초점 선은
   `Input`의 `aria-invalid:` 클래스가 그리므로 부품마다 따로 칠하지 않는다. `FormCheckbox`도 같은 함수로 잇는다.
   `FormCheckboxGroup`은 항목이 여럿이라 `role="group"` 칸에 이름표(`aria-labelledby`)와 오류 글(`aria-describedby`)을 잇는다.
   `FormRadioGroup`은 `fieldset`에 오류 글을 잇고 `legend`가 이름이 된다. 오류 글은 첫 항목 위에 그린다. 검증에 걸리면 초점이 첫

@@ -273,7 +273,8 @@ export const PostCard = memo(function PostCard({
         {post.aiSummary && (
           <div
             className={cn(
-              'mb-2 bg-bg-informative-solid/8 rounded-md overflow-hidden block',
+              // 상자가 넘친 부분을 잘라 초점 선을 안쪽에 그린다
+              'mb-2 bg-bg-informative-solid/8 rounded-md overflow-hidden block **:-outline-offset-2',
               raisedClassName
             )}
           >

@@ -211,8 +211,9 @@ export function BookmarkFolderSelectDialog({
             )}
 
             {/* 새 폴더 만들기 — 헤더 바로 아래 고정, 스크롤 밖(2026-09-11). 헤더의 border-b가
-                위쪽 경계를 이미 그리므로 이 블록은 아래쪽에만 border-b를 둔다 */}
-            <ul className="py-1 border-b">
+                위쪽 경계를 이미 그리므로 이 블록은 아래쪽에만 border-b를 둔다. 이 줄과 아래 목록, 맨 아래 줄은 창 끝까지 닿아
+                초점 선이 잘리므로 안쪽에 그린다 */}
+            <ul className="py-1 border-b **:-outline-offset-2">
               {creatingMode ? (
                 <NewFolderInput
                   initialName={searchQuery.trim()}
@@ -242,7 +243,7 @@ export function BookmarkFolderSelectDialog({
                 검색 전에는 원래도 384px를 채운다 */}
             <div
               className={cn(
-                'min-h-0 overflow-y-auto',
+                'min-h-0 overflow-y-auto **:-outline-offset-2',
                 isMobile ? 'flex-1' : showSearch ? 'h-96' : 'max-h-96'
               )}
             >
@@ -323,7 +324,7 @@ export function BookmarkFolderSelectDialog({
                 '북마크 안 함'. 넘기지 않으면 렌더하지 않는다(카드 북마크 모달은 열 때 북마크가
                 아니었으면 미노출) */}
             {dangerAction && (
-              <ul className="py-1">
+              <ul className="py-1 **:-outline-offset-2">
                 <li>
                   <Button
                     type="button"

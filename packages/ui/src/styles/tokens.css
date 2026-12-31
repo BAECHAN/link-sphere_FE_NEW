@@ -37,9 +37,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* 키보드 초점 표시는 여기 한 곳에서 켠다. 부품은 그릴 자리(-outline-offset-*)만 바꾸고 outline-none으로 끄지 않는다.
+   굵기와 틈을 *에 두는 것은 초점을 받을 때 바뀌는 값이 선의 종류뿐이게 하려는 것이다 - :focus-visible에 두면
+   transition-all인 부품에서 선이 자라며 나타난다(docs/DESIGN-SYSTEM.md §5 "키보드 초점 표시"). */
 @layer base {
   * {
-    @apply border-stroke-neutral-weak outline-stroke-focus-ring/50;
+    @apply border-stroke-neutral-weak outline-stroke-focus-ring;
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+
+  :focus-visible {
+    outline-style: solid;
   }
 }
 

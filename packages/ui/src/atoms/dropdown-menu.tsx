@@ -201,8 +201,10 @@ const DropdownMenuTrigger = forwardRef<
       {...props}
       onPointerDown={(event) => {
         onPointerDown?.(event);
-        // Radix 내부 onPointerDown 열기 핸들러를 항상 막는다 — click에서만 연다.
-        event.preventDefault();
+        // Radix 내부 onPointerDown 열기 핸들러를 항상 건너뛰게 한다 — click에서만 연다. preventDefault()로 막으면
+        // 눌러도 트리거가 초점을 받지 않아, 마우스·터치로 연 메뉴와 닫힌 뒤의 트리거에 키보드 초점 선이 나온다
+        // (이전 초점이 없으면 브라우저가 focus()를 키보드로 본다, docs/DESIGN-SYSTEM.md §5 "키보드 초점 표시").
+        event.defaultPrevented = true;
       }}
       onClick={(event) => {
         onClick?.(event);
@@ -248,9 +250,9 @@ const DropdownMenuSubTrigger = forwardRef<
     data-slot="dropdown-menu-sub-trigger"
     data-inset={inset || undefined}
     // 부위마다의 색·테두리·그림자·여백·글자는 부품 토큰(dropdown-menu.tokens.json)의 DROPDOWN_MENU_RECIPE가 갖는다.
-    // 이 파일에는 배치, 아이콘 크기 고정, 최소 폭, 겹침 순서, 움직임, Radix 속성으로 거는 꺼짐 흐림만 둔다(docs/DESIGN-SYSTEM.md §5)
+    // 이 파일에는 배치, 초점 선의 자리, 아이콘 크기 고정, 최소 폭, 겹침 순서, 움직임, Radix 속성으로 거는 꺼짐 흐림만 둔다(docs/DESIGN-SYSTEM.md §5)
     className={cn(
-      "flex items-center outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      "flex items-center -outline-offset-2 select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       DROPDOWN_MENU_RECIPE['sub-trigger'].base,
       className
     )}
@@ -410,7 +412,7 @@ const DropdownMenuItem = forwardRef<
     data-inset={inset || undefined}
     data-variant={variant}
     className={cn(
-      "relative flex items-center outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      "relative flex items-center -outline-offset-2 select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       DROPDOWN_MENU_RECIPE.item.base,
       DROPDOWN_MENU_RECIPE.item.variant[variant],
       className
@@ -438,7 +440,7 @@ const DropdownMenuCheckboxItem = forwardRef<
     ref={ref}
     data-slot="dropdown-menu-checkbox-item"
     className={cn(
-      "relative flex items-center outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      "relative flex items-center -outline-offset-2 select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       DROPDOWN_MENU_RECIPE['indicator-item'].base,
       className
     )}
@@ -471,7 +473,7 @@ const DropdownMenuRadioItem = forwardRef<
     ref={ref}
     data-slot="dropdown-menu-radio-item"
     className={cn(
-      "relative flex items-center outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      "relative flex items-center -outline-offset-2 select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       DROPDOWN_MENU_RECIPE['indicator-item'].base,
       className
     )}

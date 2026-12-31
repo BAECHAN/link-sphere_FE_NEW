@@ -209,7 +209,7 @@
       "critical-solid": {
         "$type": "color",
         "$value": "{palette.red.600}",
-        "$description": "위험 선(잘못된 입력의 테두리와 링)."
+        "$description": "위험 선(잘못된 입력의 테두리와 초점 선)."
       },
       "informative-solid": {
         "$type": "color",
@@ -228,8 +228,8 @@
       },
       "focus-ring": {
         "$type": "color",
-        "$value": "{palette.gray.400}",
-        "$description": "키보드 초점 링."
+        "$value": "{palette.blue.600}",
+        "$description": "키보드 초점 선."
       }
     }
   }

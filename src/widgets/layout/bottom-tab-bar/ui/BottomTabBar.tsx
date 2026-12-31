@@ -34,7 +34,8 @@ export function BottomTabBar() {
                   : undefined
               }
               className={cn(
-                'flex flex-1 flex-col items-center justify-center gap-1 select-none',
+                // 양 끝 탭은 화면 끝에 닿아 초점 선을 안쪽에 그린다
+                'flex flex-1 flex-col items-center justify-center gap-1 select-none -outline-offset-2',
                 active && 'bg-bg-transparent-pressed'
               )}
             >

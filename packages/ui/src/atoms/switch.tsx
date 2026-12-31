@@ -26,11 +26,10 @@ const Switch = forwardRef<React.ElementRef<typeof SwitchPrimitive.Root>, SwitchP
     <SwitchPrimitive.Root
       ref={ref}
       className={cn(
-        // 트랙의 켜짐·꺼짐 색과 크기는 부품 토큰(switch.tokens.json)의 SWITCH_RECIPE, 여기에는 배치·둥근 모양·
-        // 키보드 초점 표시만 둔다. 투명한 테두리는 초점 때 테두리 색이 들어갈 자리다
-        'peer inline-flex shrink-0 items-center rounded-full border border-transparent transition-colors outline-none disabled:cursor-not-allowed',
+        // 트랙의 켜짐·꺼짐 색과 크기는 부품 토큰(switch.tokens.json)의 SWITCH_RECIPE, 여기에는 배치와 둥근
+        // 모양만 둔다. 투명한 테두리 1px은 손잡이와 트랙 가장자리 사이의 틈이다
+        'peer inline-flex shrink-0 items-center rounded-full border border-transparent transition-colors disabled:cursor-not-allowed',
         SWITCH_RECIPE.root.base,
-        'focus-visible:border-stroke-focus-ring focus-visible:ring-stroke-focus-ring/50 focus-visible:ring-[3px]',
         className
       )}
       {...props}

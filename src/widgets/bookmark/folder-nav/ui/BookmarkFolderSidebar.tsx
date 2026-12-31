@@ -62,7 +62,8 @@ export function BookmarkFolderSidebar({
   return (
     <aside
       aria-label={TEXTS.ariaLabels.bookmarkFolders}
-      className={cn('flex flex-col gap-1 overflow-hidden py-2', className)}
+      // 상자가 넘친 부분을 잘라 초점 선을 안쪽에 그린다
+      className={cn('flex flex-col gap-1 overflow-hidden py-2 **:-outline-offset-2', className)}
     >
       {/* 전체·미분류·최근 저장한 폴더 — 목록이 아무리 길어져도 스크롤되지 않고 상단 고정.
           아래 스크롤 영역과 짝으로 scrollbar-gutter:stable을 둔다(2026-09-21) — 이 블록엔
