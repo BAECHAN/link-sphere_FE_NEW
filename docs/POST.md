@@ -183,7 +183,7 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   `posts`를 만든다. cursor는 등록·삭제로 밀리지 않지만, 검색 점수처럼 정렬 값이 쪽 사이에 바뀌면 같은 글이 또 올 수 있어
   남겼다.
 - **가상화**: `usePostList`(`src/widgets/post/post-list/hooks/usePostList.ts:213-222`)가
-  컨테이너 실측 폭으로 열 수(최대 3, 최소 카드 폭 292px)를 정하고, 게시글을 열 수만큼 묶은
+  컨테이너 실측 폭으로 열 수(최대 3, 최소 카드 폭 300px)를 정하고, 게시글을 열 수만큼 묶은
   **행** 단위로 가상화한다. `PostList.tsx`의 `PostListContent`(`virtualizer.getVirtualItems().map` 행 렌더)가 보이는 행만 `translateY`로 배치한다.
 - **다음 페이지 트리거**: 마지막으로 렌더된 가상 행 번호가 `rows.length - 5` 이상이고, 이 목록에 진행 중인
   요청이 없고(`!isFetching`), 직전 요청이 실패하지 않았으면(`!failureReason`) `fetchNextPage()`
@@ -259,6 +259,8 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   카테고리로, 작성자 이름을 누르면 그 사람 글로 거른다([`SEARCH.md`](./SEARCH.md)).
   근거는 `docs/DECISIONS.md` 2026-09-30 "게시글
   카드: 제목 확대 대신 카드 전체를 상세 진입 영역으로" 항목.
+- **모양**: 안쪽 여백 사방 16px, 네모 태그, 맨 아래에 붙는 버튼 줄은 [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) §5 "글 카드와 내
+  댓글 카드의 모양"에 있다.
 - **제목**: 목록은 3줄 말줄임(`line-clamp-3`), 상세는 전문(`TitleTag`의 `isDetail` 분기). 요소도 다르다 — 상세에서는 글 제목이
   화면의 큰 제목이라 `<h1>`, 목록에서는 그 아래 단계인 `<h2>`다(2026-12-16, 이때 글자 크기는
   바꾸지 않았다). 근거는 `docs/DECISIONS.md`
@@ -995,9 +997,9 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 메모 최대 길이(코드포인트)              | 200                  | `src/entities/post/config/post.contract.ts:4`(BE `PostMemoLimits.MAX_LENGTH`, 계약 테스트가 대조) |
 | 다음 페이지 선행 로드 행 수             | 5행                  | `src/widgets/post/post-list/hooks/usePostList.ts:21`                                              |
 | 행 높이 추정 기본값(열 수 매핑 없을 때) | 600px                | `src/widgets/post/post-list/hooks/usePostList.ts:22`                                              |
-| 카드 최소 폭 / 최대 열 수               | 292px / 3            | `src/widgets/post/post-card/config/post-card-grid.const.ts:27-28`                                 |
-| 행 간격(md 이상 / 미만)                 | 16px / 12px          | `src/widgets/post/post-card/config/post-card-grid.const.ts:29-32`                                 |
-| 열 수별 행 높이 추정치(3·2·1열)         | 654 / 635 / 582px    | `src/widgets/post/post-card/config/post-card-grid.const.ts:33-37`                                 |
+| 카드 최소 폭 / 최대 열 수               | 300px / 3            | `src/widgets/post/post-card/config/post-card-grid.const.ts:29-30`                                 |
+| 행 간격(md 이상 / 미만)                 | 16px / 12px          | `src/widgets/post/post-card/config/post-card-grid.const.ts:31-34`                                 |
+| 열 수별 행 높이 추정치(3·2·1열)         | 610 / 590 / 541px    | `src/widgets/post/post-card/config/post-card-grid.const.ts:35-39`                                 |
 | 스켈레톤 카드 수                        | 6                    | `src/widgets/post/post-list/ui/PostCardSkeleton.tsx:64`                                           |
 | 조회 로딩 표시 지연                     | 500ms                | `packages/ui/src/lib/config/timing.ts:9`                                                          |
 | mutation 진행 표시 지연 / 최소 노출     | 500ms / 400ms        | `src/shared/config/const.ts:15-18`                                                                |

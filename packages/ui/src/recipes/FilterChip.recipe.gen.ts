@@ -4,9 +4,9 @@
 
 /** filter-chip 부품 토큰을 Tailwind 클래스로 굳힌 것. 부품의 cva가 읽는다 */
 export const FILTER_CHIP_RECIPE = {
-  base: 'px-3 py-1.5 text-[0.75rem] leading-[1rem] font-bold',
+  base: 'px-3 py-1.5 text-[0.75rem] leading-[1rem] font-bold border',
   variant: {
     active: 'shadow-s2',
-    inactive: 'bg-bg-neutral-muted text-fg-neutral-muted border',
+    inactive: 'bg-bg-neutral-muted text-fg-neutral-muted',
   },
 } as const;

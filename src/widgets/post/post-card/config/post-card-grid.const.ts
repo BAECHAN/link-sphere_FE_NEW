@@ -12,27 +12,29 @@ import type { CardGridSpec } from '@/shared/hooks/useWindowGridVirtualizer';
  *   (docs/plans/2026-09-29-container-width-grid.md 참고).
  * - minColumnWidth: 카드가 깨지지 않는 최소 폭(px) - 직접 측정: 1280px·md+ 기준, Playwright로
  *   첫 카드 행의 폭을 1px씩 줄이며 푸터 줄바꿈·날짜 잘림·닉네임 18px 미만·넘침 중 하나가 처음
- *   생기기 직전 폭(291px)에 1px 여유를 뒀다. 최악값은 좋아요·댓글 999만(NumberUtil.formatCompact로
- *   축약), 1년 넘은 글의 긴 날짜, 내 글(⋮ 메뉴)이고 목록 카드에는 조회수가 없다. 세로 태블릿(800)이
- *   레일 사이드바로 2열을 받는 값이다. 재현 절차는 docs/plans/2026-10-28-tablet-width-rail.md 참고
+ *   생기기 직전 폭(299px)에 1px 여유를 뒀다(2026-12-31, 카드 좌우 여백이 12px에서 16px이 되며
+ *   292에서 늘었다). 최악값은 좋아요·댓글 999만(NumberUtil.formatCompact로 축약), 1년 넘은 글의 긴 날짜, 내 글(⋮ 메뉴)이고 목록 카드에는 조회수가 없다. 세로 태블릿(800)이
+ *   레일 사이드바로 2열을 받는 값이다. 재현 절차와 292의 근거는 docs/plans/2026-10-28-tablet-width-rail.md 참고
  *   (그 전 값 330의 근거는 docs/plans/2026-09-29-container-width-grid.md).
  * - rowGap: className의 gap-*와 정확히 일치해야 한다 (Tailwind v4 기본 --spacing: 0.25rem = 4px)
  * - rowHeightEstimate: 열 수별 행 높이 추정치(px) - 프로덕션에서 195개 게시글 전부 로드 후
  *   실측한 중앙값(docs/plans/2026-09-19-virtualize-post-list.md Phase 0 참고). 열 수를 뷰포트가
  *   아닌 컨테이너 실측 폭으로 정하도록 바뀌며 카드 자체 폭도 달라졌지만, 이 값은
  *   measureElement가 곧 실제 높이로 보정하는 첫 렌더의 근사값일 뿐이라 재측정 없이 그대로 둔다.
+ *   2026-12-31에 카드 여백과 폰 제목 크기를 바꾸며, 같은 가짜 글 10개로 앞뒤를 잰 행 높이 차이의 중앙값
+ *   (3열 44·2열 45·1열 41)만큼만 뺐다.
  */
 export const POST_CARD_GRID: CardGridSpec = {
   className: 'grid gap-3 md:gap-4',
-  minColumnWidth: 292,
+  minColumnWidth: 300,
   maxColumns: 3,
   rowGap: [
     { minWidthRem: 48, gap: 16 },
     { minWidthRem: 0, gap: 12 },
   ],
   rowHeightEstimate: {
-    3: 654,
-    2: 635,
-    1: 582,
+    3: 610,
+    2: 590,
+    1: 541,
   },
 };

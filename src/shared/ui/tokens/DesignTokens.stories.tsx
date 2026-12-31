@@ -364,7 +364,7 @@ function ShadowCatalog() {
   );
 }
 
-// 역할 간격 토큰. 값과 쓰임 설명은 원본에서 읽는다. 피드 카드의 태그 줄과 같은 배지를 좁은 상자에 늘어놓아 줄바꿈 간격까지 보인다
+// 역할 간격 토큰. 값과 쓰임 설명은 원본에서 읽는다. 피드 카드의 태그 줄처럼 배지를 좁은 상자에 늘어놓아 줄바꿈 간격까지 보인다
 const SPACING_TOKENS = TOKENS.filter((token) => token.group === 'spacing');
 const SAMPLE_CHIP_LABELS = ['리액트', '타입스크립트', '디자인 시스템', '접근성', '성능', '테스트'];
 

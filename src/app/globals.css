@@ -27,6 +27,13 @@
   }
 }
 
+/* 공용 UI 패키지의 글자 역할 가운데 이 앱에서만 다른 값. 폰의 카드 제목은 설명(14px)보다 커야 먼저 읽힌다
+   (2026-12-31 사용자 결정, docs/DESIGN-SYSTEM.md §5). 두께는 패키지 값(700)을 그대로 쓴다 */
+@theme {
+  --text-card-title: 1rem;
+  --text-card-title--line-height: 1.375rem;
+}
+
 @theme inline {
   --font-sans: 'Pretendard', sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);

@@ -36,12 +36,12 @@ export function MyCommentCard({ comment }: MyCommentCardProps) {
       onMouseEnter={handlePrefetchDetailWithComments}
       onFocus={handlePrefetchDetailWithComments}
     >
-      <Card className="p-3 gap-2 overflow-hidden hover:shadow-s3 transition-shadow">
+      <Card className="p-4 gap-2 overflow-hidden hover:shadow-s3 transition-shadow">
         {comment.hiddenReason && (
           <HiddenBand
             targetType="COMMENT"
             reason={comment.hiddenReason}
-            className="-mx-3 -mt-3 mb-1"
+            className="-mx-4 -mt-4 mb-1"
           />
         )}
         <p

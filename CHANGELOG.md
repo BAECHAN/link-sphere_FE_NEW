@@ -114,6 +114,14 @@
 
 ### Changed
 
+- `post` 글 카드 여백을 사방 16px로 맞추고 폰 카드 제목을 키움
+  <details><summary>배경·구현</summary>
+
+  글 카드는 위아래 여백이 36px, 좌우가 12px이라 한 화면에 보이는 글이 적었고, 폰에서는 제목과 설명이 같은 14px이라 제목이 눈에 띄지 않았다. 이제 여백은 사방 16px이고 폰 제목은 16px이다. 내 댓글 카드도 16px로 맞췄다. 누를 수 없는 태그는 카테고리처럼 눌릴 것 같던 알약 모양에서 네모로 바꾸고, 높이가 맞춰진 짧은 카드에서도 버튼 줄을 맨 아래에 붙였다. 글 화면의 카드도 여백과 태그 모양이 같이 바뀐다. 여백이 늘어 카드의 최소 폭이 292px에서 300px이 되어, 경계에 걸친 창에서는 한 줄에 놓이는 카드가 하나 줄어든다(사이드바를 펼친 피드는 1212~1235px에서 셋이 둘로, 북마크는 1168~1183px에서 둘이 하나로).
+  (`widgets/post/post-card/ui/PostCard.tsx`, `widgets/post/post-list/ui/PostCardSkeleton.tsx`, `widgets/post/post-card/config/post-card-grid.const.ts`, `widgets/comment/my-comment-list/ui/MyCommentCard.tsx`, `features/appeal/create/ui/HiddenBand.tsx`, `app/globals.css`, `docs/DESIGN-SYSTEM.md` §5, [PR #920](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/920))
+
+  </details>
+
 - `shared` 첫 로딩 파일에서 사진 확대 코드를 빼고 따로 받기
   <details><summary>배경·구현</summary>
 
@@ -299,6 +307,13 @@
   </details>
 
 ### Fixed
+
+- `post` 필터 칩을 켜고 끌 때 옆 칩이 2px씩 움직이던 문제
+  <details><summary>배경·구현</summary>
+
+  칩이 꺼졌을 때만 보이지 않는 1px 테두리가 있어, 켜면 폭과 높이가 2px씩 줄었다. 테두리를 두 상태에 함께 두어 크기가 같다. (`packages/ui/tokens/components/filter-chip.tokens.json`, `packages/ui/src/elements/FilterChip.tsx`, [PR #920](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/920))
+
+  </details>
 
 - `shared` 창 두 개가 겹치거나 닫은 창이 다시 나오던 문제
   <details><summary>배경·구현</summary>
