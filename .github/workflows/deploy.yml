@@ -75,7 +75,7 @@ jobs:
 
       - name: Set up Node.js
         if: steps.verified-code.outputs.verified != 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'pnpm'
@@ -108,7 +108,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'pnpm'
@@ -139,7 +139,7 @@ jobs:
         run: node scripts/precompress-assets.js
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           # 영구 키 대신 GitHub OIDC 토큰으로 역할을 맡아 이 job 동안만 쓰는 임시 자격증명을 받는다.
           # 역할은 이 레포의 main 브랜치 job만 맡을 수 있다(신뢰 정책, docs/DEPLOY.md "AWS IAM 권한 요구사항").
