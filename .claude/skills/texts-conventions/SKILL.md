@@ -64,6 +64,12 @@ TEXTS
 └── ariaLabels.* (레이아웃, 헤더, 사이드바, 입력 필드 등)
 ```
 
+### 확인창 문구
+
+글자는 `texts.ts`에 키로 더하고, 본문과 버튼의 짝은 `src/shared/config/confirm-dialog-texts.ts`의 `CONFIRM_DIALOG_TEXTS`에 짓는다.
+`openConfirm`에 글자를 직접 적으면 ESLint `custom-dialog/confirm-texts-from-config`가 막는다. 버튼 이름 규칙과 Storybook 모음에 더하는
+순서는 `docs/FE-ARCHITECTURE.md` §10에 있다.
+
 ### ESLint 하드코딩 한글 차단 예외
 
 `custom-i18n/no-hardcoded-hangul`(`eslint.config.js`)이 한글 UI 문자열 하드코딩을

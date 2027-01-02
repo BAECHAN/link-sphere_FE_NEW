@@ -10,7 +10,7 @@
 > 원글의 그 댓글로 이동하는 방식, 복사한 글 링크를 입력칸이 제안하는 조건, "새 댓글 N개 보기" 버튼이 뜨는 조건을 이해하고, 상한·장수·캐시 무효화 범위·실패
 > 문구를 어디서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-31 (§5 "남의 댓글 메뉴"와 이를 가리키는 "내 댓글 메뉴"·§8, 밀린 줄 번호만). 그 전 2026-12-29 (§5 "운영자가 숨긴 댓글"과 이를 가리키는 실패 안내 표·§8, 밀린 줄 번호, 실패 안내 표와 §7의 글 하나의 댓글 한도만. 그 전 2026-12-28은 `AppRoutes.tsx`·`route-paths.ts` 줄 번호만. 그 전 2026-12-24는 이미지·글자 함수의 파일 경로만. 그 전은 2026-12-23)
+> **마지막 검토**: 2027-01-02 (밀린 줄 번호만). 그 전 2026-12-31 (§5 "남의 댓글 메뉴"와 이를 가리키는 "내 댓글 메뉴"·§8, 밀린 줄 번호만). 그 전 2026-12-29 (§5 "운영자가 숨긴 댓글"과 이를 가리키는 실패 안내 표·§8, 밀린 줄 번호, 실패 안내 표와 §7의 글 하나의 댓글 한도만. 그 전 2026-12-28은 `AppRoutes.tsx`·`route-paths.ts` 줄 번호만. 그 전 2026-12-24는 이미지·글자 함수의 파일 경로만. 그 전은 2026-12-23)
 
 게시글 상세(`/post/:id`) 하단의 댓글 섹션과, 내가 쓴 댓글을 모아보는 "내 댓글"
 화면(`/my/comments`)을 다룬다. 게시글 자체(목록·상세·작성)는
@@ -551,7 +551,7 @@ sequenceDiagram
 
 ### 삭제 — 확인 후 서버 판단을 기다린다
 
-`useDeleteComment`(`src/features/comment/delete/hooks/useDeleteComment.ts:13-29`)가
+`useDeleteComment`(`src/features/comment/delete/hooks/useDeleteComment.ts:13-28`)가
 `openConfirm`을 띄우고 확인 시 `mutateAsync`로 지운다. 실패는 여기서 받아 처리되지 않은 rejection을 막고(2026-12-19), 안내는 전역 핸들러가 맡는다.
 낙관적 반영은 없고, 성공하면 `handleCommentDeleteSuccess`가 댓글 목록·내 댓글·게시글
 상세·게시글 목록을 무효화한다. 같은 때 `onSuccess`가 "댓글을 삭제했어요." 토스트를 직접 띄운다 — 확인창이 닫힌 뒤
@@ -693,7 +693,7 @@ sequenceDiagram
     청크도 기다리지 않도록 라우트로 옮겼다([`PERFORMANCE.md`](./PERFORMANCE.md) "LCP 데이터 요청 시점").
     `CommentList`는 같은 키의 캐시를 읽어 다시 요청하지 않는다
     ([TanStack Query 프리페치 가이드](https://github.com/tanstack/query/blob/main/docs/framework/react/guides/prefetching.md)의 "게시글 + 댓글" 예시와 같은 구조).
-  - 💬 hover·focus: `handlePrefetchDetailWithComments`(`src/widgets/post/post-card/hooks/usePostCard.ts:184`)가
+  - 💬 hover·focus: `handlePrefetchDetailWithComments`(`src/widgets/post/post-card/hooks/usePostCard.ts:175`)가
     게시글과 `prefetchComments`(`src/entities/comment/api/comment.queries.ts`)를 미리 받는다. 제목 링크는 `::after`가
     카드 전체를 덮어 카드 위를 지나가기만 해도 발동하므로, 게시글은 바로 받고 댓글은 카드에 100ms 머물렀을 때만 받는다
     (`COMMENTS_PREFETCH_HOVER_DELAY_MS`, 떠나면 취소). 2026-11-04 전에는 게시글만 받았는데, 상세가 댓글을 기다리느라
@@ -1291,7 +1291,7 @@ flowchart LR
 | 복사한 글 링크 제안·넣기        | `src/features/comment/create/hooks/useCopiedPostLinkSuggestion.ts`, `CommentForm.tsx`의 `{suggestedLink && …}` 블록                                                                                       |
 | 상세의 맨 위로 버튼 조건        | `src/app/layouts/app-layout/AppLayout.tsx`의 `showBackToTopButton`·`isPostDetailPage`·`isImageViewerOpen`                                                                                                 |
 | 수정 검증·제출                  | `src/features/comment/update/hooks/useUpdateComment.ts`의 `getCommentUpdateSubmitError`·`useUpdateComment`                                                                                                |
-| 삭제 확인                       | `src/features/comment/delete/hooks/useDeleteComment.ts:9-35`                                                                                                                                              |
+| 삭제 확인                       | `src/features/comment/delete/hooks/useDeleteComment.ts:9-34`                                                                                                                                              |
 | 좋아요 버튼·feature 훅          | `src/features/comment/like/ui/LikeCommentButton.tsx`, `src/features/comment/like/hooks/useLikeComment.ts`                                                                                                 |
 | 좋아요 낙관적 반영              | `src/entities/interaction/api/interaction.queries.ts`의 `useLikeCommentMutation`, 실패 무효화는 `interaction.keys.ts`                                                                                     |
 | API·이미지 업로드               | `src/entities/comment/api/comment.api.ts`                                                                                                                                                                 |

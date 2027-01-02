@@ -5,7 +5,7 @@ import { useDeleteAccountMutation } from '@/entities/account/api/account.queries
 import { useCapsLock } from '@/entities/auth/hooks/useCapsLock';
 import { useCurrentPasswordFeedback } from '@/entities/auth/hooks/useCurrentPasswordFeedback';
 import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
-import { TEXTS } from '@/shared/config/texts';
+import { CONFIRM_DIALOG_TEXTS } from '@/shared/config/confirm-dialog-texts';
 
 const DEFAULT_VALUES: DeleteAccount = { password: '' };
 
@@ -25,8 +25,7 @@ export function useDeleteAccount() {
   // 폼을 따로 리셋할 필요가 없다(리셋해도 볼 사람이 없다).
   const onSubmit = form.handleSubmit((data) => {
     openConfirm({
-      message: TEXTS.accountSettings.deleteConfirmMessage,
-      confirmText: TEXTS.accountSettings.deleteSubmit,
+      ...CONFIRM_DIALOG_TEXTS.accountDelete,
       onConfirm: () => {
         deleteAccount(data);
       },

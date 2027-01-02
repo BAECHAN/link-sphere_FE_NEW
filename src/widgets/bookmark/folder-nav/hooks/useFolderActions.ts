@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { toast } from '@baechan/ui/lib/toast/toast';
 import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
+import { CONFIRM_DIALOG_TEXTS } from '@/shared/config/confirm-dialog-texts';
 import { TEXTS } from '@/shared/config/texts';
 import { ErrorUtil } from '@/shared/utils/error.util';
 import {
@@ -63,10 +64,7 @@ export const useFolderActions = ({ folder, onBeforeDelete }: UseFolderActionsPar
 
   const handleDelete = () => {
     openConfirm({
-      title: TEXTS.bookmark.folder.deleteConfirmTitle(folder.name),
-      message: TEXTS.bookmark.folder.deleteConfirmMessage,
-      confirmText: TEXTS.buttons.delete,
-      cancelText: TEXTS.buttons.cancel,
+      ...CONFIRM_DIALOG_TEXTS.folderDelete(folder.name),
       onConfirm: async () => {
         onBeforeDelete?.();
 

@@ -18,6 +18,7 @@ import { useDelayedLoading } from '@baechan/ui/lib/hooks/useDelayedLoading';
 import { useMinimumLoading } from '@/shared/hooks/useMinimumLoading';
 import { useSearchParamsDraft } from '@/shared/hooks/useSearchParamsDraft';
 import { useCopiedPostLinkStore } from '@/shared/store/copiedPostLink.store';
+import { CONFIRM_DIALOG_TEXTS } from '@/shared/config/confirm-dialog-texts';
 import { TEXTS } from '@/shared/config/texts';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import {
@@ -97,20 +98,10 @@ export function usePostCard(post: Post, isDetail = false) {
       return;
     }
 
-    const actionText = post.isPrivate
-      ? TEXTS.post.card.visibilityToPublic
-      : TEXTS.post.card.visibilityToPrivate;
-    // 버튼 문구는 메시지와 별개로 짧게 — "확인"만으론 버튼만 보고 무슨 일이 일어나는지
-    // 알 수 없다(2026-09-29, 버튼 문구 규칙).
-    const confirmButtonText = post.isPrivate
-      ? TEXTS.post.card.visibilityConfirmButtonToPublic
-      : TEXTS.post.card.visibilityConfirmButtonToPrivate;
-
     openConfirm({
-      title: TEXTS.post.card.visibilityConfirmTitle,
-      message: TEXTS.post.card.visibilityConfirmMessage(actionText),
-      confirmText: confirmButtonText,
-      cancelText: TEXTS.buttons.cancel,
+      ...(post.isPrivate
+        ? CONFIRM_DIALOG_TEXTS.visibilityToPublic
+        : CONFIRM_DIALOG_TEXTS.visibilityToPrivate),
       onConfirm: () => {
         updateVisibility(
           { postId: post.id, isPrivate: !post.isPrivate },

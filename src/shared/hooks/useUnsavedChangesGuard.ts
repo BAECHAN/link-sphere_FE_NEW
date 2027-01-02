@@ -20,6 +20,7 @@ import {
 } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { OverlayEntry } from '@/shared/lib/router/overlay-entry';
 import { PUBLIC_PATHS, ROUTES_PATHS } from '@/shared/config/route-paths';
+import { toConfirmTexts } from '@/shared/config/confirm-dialog-texts';
 import { TEXTS } from '@/shared/config/texts';
 
 // 로그인·회원가입·비밀번호 찾기·재설정 페이지는 로그인 없이 쓰는 화면이라 ProtectedRoute
@@ -179,10 +180,7 @@ export function useUnsavedChangesGuard() {
       );
 
       openConfirm({
-        title: texts.title,
-        message: texts.message,
-        confirmText: texts.confirm,
-        cancelText: texts.cancel,
+        ...toConfirmTexts(texts),
         onConfirm: () => {
           confirmIdRef.current = null;
           blockerRef.current.proceed?.();

@@ -96,7 +96,7 @@ export function use<FeatureName>() {
 ```typescript
 import { useDelete<Entity>Mutation } from '@/entities/<entity>/api/<entity>.queries';
 import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
-import { TEXTS } from '@/shared/config/texts';
+import { CONFIRM_DIALOG_TEXTS } from '@/shared/config/confirm-dialog-texts';
 
 export function use<FeatureName>() {
   const { mutateAsync: delete<Entity>, isPending: isDeleting } = useDelete<Entity>Mutation();
@@ -104,8 +104,8 @@ export function use<FeatureName>() {
 
   const onDelete = (id: string, options?: { onSuccess?: () => void }) => {
     openConfirm({
-      message: TEXTS.messages.warning.<entity>DeleteConfirm,
-      confirmText: TEXTS.buttons.delete,
+      // 본문과 버튼의 짝은 confirm-dialog-texts.ts에 더하고 Storybook 모음에도 넣는다(docs/FE-ARCHITECTURE.md §10)
+      ...CONFIRM_DIALOG_TEXTS.<entity>Delete,
       onConfirm: async () => {
         // reject는 여기서 받는다 - 확인창은 반환값을 기다리지 않아 던지면 처리되지 않은 rejection이 샌다.
         // 실패 안내 토스트는 전역 핸들러가 띄운다(선례: useDeletePost.ts)
