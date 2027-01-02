@@ -1,4 +1,7 @@
 ### 2027-01-02 (FE)
+- 의존성 그룹 패키지 업데이트 및 보안 패치 적용 ([#931](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/931))
+
+### 2027-01-02 (FE)
 - 공통 확인창 문구 중앙화 및 Storybook 통합 관리 체계 구축 ([#930](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/930))
 
 ### 2027-01-02 (BE)
