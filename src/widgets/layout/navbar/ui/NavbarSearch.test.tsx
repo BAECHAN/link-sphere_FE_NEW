@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { renderWithProviders, userEvent } from '@/test/utils';
@@ -113,7 +113,7 @@ describe('NavbarSearch — 검색어 유지', () => {
     renderNavbarSearch('/post');
 
     expect(screen.queryByLabelText(TEXTS.ariaLabels.inputClear)).not.toBeInTheDocument();
-    expect(screen.getByText('/')).toBeInTheDocument();
+    expect(screen.getByText(TEXTS.shortcuts.searchFocus)).toBeInTheDocument();
   });
 
   it('X를 누르면 input이 비워지고 URL의 q도 삭제되어 검색이 해제된다', async () => {
@@ -831,5 +831,97 @@ describe('NavbarSearch — URL 동기화', () => {
     await user.click(screen.getByRole('button', { name: 'test-back' }));
 
     expect(input).toHaveValue('');
+  });
+});
+
+describe('NavbarSearch — 검색 단축키(⌘K / Ctrl+K)', () => {
+  const MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)';
+  const WINDOWS_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
+
+  const mockUserAgent = (userAgent: string) =>
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+
+  // 헤더 밖의 입력 칸(댓글 등)을 흉내 낸다
+  const mountOutsideTextarea = () => {
+    const textarea = document.createElement('textarea');
+
+    document.body.append(textarea);
+    textarea.focus();
+
+    return textarea;
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.querySelectorAll('body > textarea').forEach((element) => element.remove());
+  });
+
+  it.each([
+    ['Mac', MAC_UA, { metaKey: true }],
+    ['Windows', WINDOWS_UA, { ctrlKey: true }],
+  ])('%s에서 누르면 검색창으로 가고 있던 검색어가 모두 선택된다', (_os, userAgent, modifier) => {
+    mockUserAgent(userAgent);
+    renderNavbarSearch('/post?q=리액트');
+
+    const input = screen.getByRole<HTMLInputElement>('combobox');
+
+    fireEvent.keyDown(document.body, { key: 'k', ...modifier });
+
+    expect(input).toHaveFocus();
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, '리액트'.length]);
+  });
+
+  // KWCAG 2.2 6.1.4 - 글자 하나만으로 듣는 단축키를 두지 않는다
+  it.each(['/', 'k'])('글자 하나(%s)만 누르면 아무 일도 하지 않는다', (key) => {
+    renderNavbarSearch('/post');
+
+    fireEvent.keyDown(document.body, { key });
+
+    expect(screen.getByRole('combobox')).not.toHaveFocus();
+  });
+
+  it('다른 입력 칸에서 글을 쓰다 눌러도 검색창으로 간다', () => {
+    renderNavbarSearch('/post');
+
+    fireEvent.keyDown(mountOutsideTextarea(), { key: 'k', ctrlKey: true });
+
+    expect(screen.getByRole('combobox')).toHaveFocus();
+  });
+
+  // 조합 중에 초점을 옮기면 확정되는 글자가 검색창에도 들어간다(docs/SEARCH.md §5)
+  it('한글을 조합하는 중에 누르면 조합이 끝난 뒤에 옮긴다', () => {
+    renderNavbarSearch('/post');
+
+    const input = screen.getByRole('combobox');
+    const textarea = mountOutsideTextarea();
+
+    fireEvent.keyDown(textarea, { key: 'k', ctrlKey: true, isComposing: true });
+    expect(input).not.toHaveFocus();
+
+    fireEvent.compositionEnd(textarea, { data: '녕' });
+    expect(input).toHaveFocus();
+  });
+
+  it('대화창이 열려 배경이 가려져 있으면 초점을 옮기지 않고 브라우저 동작도 막는다', () => {
+    const { container } = renderNavbarSearch('/post');
+
+    // Radix 대화창이 열리면 배경에 붙이는 속성이다. 열린 ⋮ 메뉴는 e2e/search-shortcut.spec.ts가 본다
+    container.setAttribute('aria-hidden', 'true');
+
+    const isNotPrevented = fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
+
+    expect(screen.getByRole('combobox', { hidden: true })).not.toHaveFocus();
+    expect(isNotPrevented).toBe(false);
+  });
+
+  it.each([
+    ['Mac', '⌘ + K', 'Meta+K', MAC_UA],
+    ['Windows', 'Ctrl + K', 'Control+K', WINDOWS_UA],
+  ])('%s에서는 %s로 보여 주고 %s로 알린다', (_os, hint, ariaKeyShortcuts, userAgent) => {
+    mockUserAgent(userAgent);
+    renderNavbarSearch('/post');
+
+    expect(screen.getByText(hint)).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveAttribute('aria-keyshortcuts', ariaKeyShortcuts);
   });
 });

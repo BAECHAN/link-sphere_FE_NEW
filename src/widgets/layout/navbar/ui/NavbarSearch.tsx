@@ -8,6 +8,7 @@ import { useKeydown } from '@/shared/hooks/useKeydown';
 import { useSearchParamsDraft } from '@/shared/hooks/useSearchParamsDraft';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
 import { TEXTS } from '@/shared/config/texts';
+import { PlatformUtil } from '@/shared/utils/platform.util';
 import { XIcon } from 'lucide-react';
 import { useNavbarSearch } from '@/widgets/layout/navbar/hooks/useNavbarSearch';
 import {
@@ -36,6 +37,7 @@ export const NavbarSearch = ({
   onClearRecentSearches,
 }: NavbarSearchProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const isMac = PlatformUtil.isMac();
   const { searchInput, setSearchInput, handleClear } = useNavbarSearch();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -56,10 +58,36 @@ export const NavbarSearch = ({
   const listShape = { itemCount, hasClearRow };
   const isListOpen = isRecentSearchListOpen(comboboxState, itemCount);
 
-  useKeydown({ key: '/' }, () => {
+  const focusSearchInput = () => {
     inputRef.current?.focus();
     inputRef.current?.select();
-  });
+  };
+
+  // 글자 하나짜리 단축키는 두지 않는다 - 끌 방법 없이 두면 KWCAG 2.2 6.1.4에 어긋난다(docs/SEARCH.md §5)
+  useKeydown(
+    { key: 'k', ctrlKey: true },
+    (event) => {
+      // 대화창이 열려 있으면 옮기지 않는다 - 창이 초점을 되찾으며 한 줄 입력 칸의 글자를 모두 선택해, 이어서 친
+      // 글자가 쓰던 내용을 지운다. ⋮ 메뉴가 열려 있을 때도 무시한다. 대화창은 Radix가 배경에 붙이는 aria-hidden으로,
+      // 메뉴는 배경을 가리지 않으므로(DropdownMenu의 modal 기본값이 false) 열린 메뉴를 직접 찾아 안다
+      const isBehindDialog = inputRef.current?.closest('[aria-hidden="true"]');
+      const isMenuOpen = document.querySelector('[role="menu"][data-state="open"]');
+
+      if (isBehindDialog || isMenuOpen) {
+        return;
+      }
+
+      // 한글 조합 중에 초점을 옮기면 확정되는 글자가 검색창에도 들어간다. 조합이 끝난 뒤에 옮긴다
+      if (event?.isComposing) {
+        window.addEventListener('compositionend', focusSearchInput, { once: true });
+
+        return;
+      }
+
+      focusSearchInput();
+    },
+    { ignoreInputFocus: false }
+  );
 
   const submitQuery = (raw: string) => {
     const trimmed = raw.trim();
@@ -252,6 +280,7 @@ export const NavbarSearch = ({
         }
         // 입력값으로 거른 목록을 보여 주므로 list다(WAI-ARIA aria-autocomplete).
         aria-autocomplete="list"
+        aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
         autoComplete="off"
         enterKeyHint="search"
         placeholder={TEXTS.placeholders.postSearch}
@@ -278,9 +307,11 @@ export const NavbarSearch = ({
         </Button>
       ) : (
         // 터치가 주 입력인 기기(태블릿 등)에서는 숨긴다 - 폭이 md 이상이어도 키보드가 없을 수 있다
-        // (responsive-ux skill "브레이크포인트"). "/" 단축키 자체는 그대로 동작한다.
-        <Kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 select-none items-center gap-1 rounded border px-1.5 font-mono text-micro font-medium opacity-100 flex size-5 pointer-coarse:hidden">
-          <span className="text-xs">/</span>
+        // (responsive-ux skill "브레이크포인트"). 단축키 자체는 그대로 동작한다.
+        <Kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 select-none items-center gap-1 rounded border px-1.5 font-mono text-micro font-medium opacity-100 flex pointer-coarse:hidden">
+          <span className="text-xs">
+            {isMac ? TEXTS.shortcuts.searchFocusMac : TEXTS.shortcuts.searchFocus}
+          </span>
         </Kbd>
       )}
       {isListOpen && (

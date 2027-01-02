@@ -16,7 +16,7 @@ test.describe('태블릿 세로 폭 — 터치 기기의 키보드 단축키 힌
     await mockPosts(page);
   });
 
-  test('데스크톱 검색창은 보이지만 "/" 힌트는 숨기고, "/" 단축키는 그대로 동작한다', async ({
+  test('데스크톱 검색창은 보이지만 단축키 힌트는 숨기고, 단축키(Ctrl+K)는 그대로 동작한다', async ({
     page,
   }) => {
     await page.goto('/post');
@@ -29,7 +29,7 @@ test.describe('태블릿 세로 폭 — 터치 기기의 키보드 단축키 힌
     await expect(searchInput).toBeVisible();
     await expect(page.locator('form:has(#header-search-input) kbd')).toBeHidden();
 
-    await page.keyboard.press('/');
+    await page.keyboard.press('Control+k');
     await expect(searchInput).toBeFocused();
   });
 

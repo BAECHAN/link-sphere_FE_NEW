@@ -130,6 +130,13 @@
 
 ### Changed
 
+- `shared` 검색 단축키를 `/`에서 ⌘K(Windows는 Ctrl+K)로 바꿈
+  <details><summary>배경·구현</summary>
+
+  `/` 한 글자로 어느 화면에서나 검색창이 열렸는데 끄거나 바꿀 방법이 없었다. 음성 입력을 쓰거나 키를 잘못 누르기 쉬운 사람에게는 검색창이 갑자기 열리고, 한국형 웹 콘텐츠 접근성 지침 2.2의 6.1.4 "문자 단축키"에도 어긋난다. 보조 키와 함께 누르는 키로 바꿔 설정 없이 모두에게 해결했고, `/`로는 더 이상 열리지 않는다. 댓글 같은 입력 칸에서도 듣고 쓰던 글은 남는다. 대화창이나 ⋮ 메뉴가 열려 있으면 무시한다. 창이 초점을 되찾으며 쓰던 글자를 모두 선택해 이어 친 글자가 지우기 때문이다. 한글을 조합하는 중이면 조합이 끝난 직후에 옮겨, 마지막 글자가 검색창에도 들어가지 않는다. Windows에서는 브라우저의 주소창 검색(Ctrl+K)을 이 사이트가 가져온다. "새로운 기능" 화면에도 올렸다. (`widgets/layout/navbar/ui/NavbarSearch.tsx`, `shared/config/texts.ts`, `shared/config/whats-new-entries.ts`, `e2e/search-shortcut.spec.ts`(신규), `docs/SEARCH.md` §5, [PR #938](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/938))
+
+  </details>
+
 - `bookmark` 북마크 글 목록을 카드 대신 한 줄씩 보기
   <details><summary>배경·구현</summary>
 

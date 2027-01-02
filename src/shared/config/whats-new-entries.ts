@@ -26,6 +26,11 @@ export const WHATS_NEW_DAYS: WhatsNewDay[] = [
     date: '2027-01-02',
     features: [
       {
+        id: 'search-shortcut',
+        title: '검색 단축키가 바뀌었어요',
+        body: '⌘K(Windows는 Ctrl+K)를 누르면 어디서든 검색창으로 가요. 이제 / 키로는 열리지 않아요.',
+      },
+      {
         id: 'menu-shortcuts',
         title: '키보드로 메뉴를 바로 열 수 있어요',
         body: '⌘(Windows는 Ctrl)를 잠깐 누르고 있으면 메뉴 옆에 단축키가 보여요.',
