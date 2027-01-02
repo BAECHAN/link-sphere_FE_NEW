@@ -236,7 +236,8 @@ No `API_ENDPOINTS` entry is needed — `specClient` takes the spec path directly
 ### `src/shared/config/error-code.ts`
 
 Add `<ENTITY>_NOT_FOUND` to `SERVER_ERROR_CODE` with the code the BE sends when the entity doesn't
-exist (the delete mutation above compares it).
+exist (the delete mutation above compares it). The code must already be in the spec's `ErrorCode`, or `pnpm type-check` fails —
+deploy the BE first, then run `pnpm codegen:fetch && pnpm codegen` (`docs/OPENAPI-CODEGEN.md` §5-2).
 
 ### `src/shared/config/texts.ts`
 

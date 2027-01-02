@@ -7,6 +7,7 @@ import { ENDPOINTS } from './mocks/endpoints';
 import { isApiPath } from './mocks/route-match';
 import { wrapResponse } from './mocks/wrap-response';
 import { mockAccount } from '@/mocks/fixtures/account.fixtures';
+import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { TEXTS } from '@/shared/config/texts';
 import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 
@@ -89,7 +90,11 @@ test.describe('회원가입 폼 이탈 확인', () => {
 
         await route.fulfill({
           status: 500,
-          json: { status: 500, code: 'INTERNAL_ERROR', message: '서버 오류가 발생했어요.' },
+          json: {
+            status: 500,
+            code: SERVER_ERROR_CODE.INTERNAL_SERVER_ERROR,
+            message: '서버 오류가 발생했어요.',
+          },
         });
       }
     );

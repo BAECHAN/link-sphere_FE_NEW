@@ -605,8 +605,8 @@ export const server = setupServer(
 ### 특정 테스트에서만 핸들러 오버라이드
 
 새 테스트에서 **성공 응답**을 덮어쓸 때는 위와 같은 `@/mocks/http`의 `http`와 `MockEnvelopeUtil`을 쓰면
-덮어쓴 응답도 스펙 검사를 받습니다. **오류 응답**은 스펙에 오류 스키마(`ErrorResponse`)가 없어 타입 `http`로
-표현할 수 없으므로, 아래 예시처럼 msw의 `http`에 `API_BASE_URL`을 붙여 씁니다. 이미 있는 테스트 인라인
+덮어쓴 응답도 스펙 검사를 받습니다. **오류 응답**은 `MockEnvelopeUtil`이 만드는 성공 봉투와 모양이 다르므로,
+아래 예시처럼 msw의 `http`에 `API_BASE_URL`을 붙여 씁니다. 이미 있는 테스트 인라인
 핸들러(2026-10-30 기준 49개 파일, 280개)는 스펙과 연결하지 않은 채 그대로 둡니다(`docs/OPENAPI-CODEGEN.md` §11).
 
 ```typescript
