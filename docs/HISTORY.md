@@ -1,3 +1,8 @@
+### 2027-01-02 (BE)
+- 회원 탈퇴 및 로그아웃 기능의 로직 고립성 검증 ([#385](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/385))
+로그:
+- test(member): 탈퇴와 로그아웃이 남에게 번지지 않는지 확인함 ([#385](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/385))
+
 ### 2027-01-02 (FE)
 - 검색창 내 키보드 탐색 기능 개선
 - 로그:
