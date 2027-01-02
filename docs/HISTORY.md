@@ -1,4 +1,8 @@
 ### 2027-01-02 (FE)
+- API 명세 동기화 및 운영 스펙 최적화
+  - springdoc 운영 환경 스펙을 생성 스펙에 반영하여 API 문서화 일관성 확보 ([#935](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/935))
+
+### 2027-01-02 (FE)
 - 의존성 패키지 업데이트 및 빌드 환경 최적화
   - npm 그룹 내 패키지 2종 최신 버전으로 업데이트 ([#934](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/934))
 
