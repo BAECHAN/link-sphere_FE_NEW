@@ -1,4 +1,7 @@
 ### 2027-01-02 (FE)
+- 검색 단축키를 '/'에서 '⌘K·Ctrl+K'로 변경하여 사용자 경험 개선 ([#938](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/938))
+
+### 2027-01-02 (FE)
 - 사이드바 접기 테스트의 일관성 및 안정성 개선
 로그:
 - test(shared): 사이드바 접기 테스트가 늘 같은 카드에서 시작하게 함 ([#941](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/941))
