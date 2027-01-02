@@ -1,3 +1,6 @@
+### 2027-01-02 (BE)
+- Gradle 의존성 패키지 5건 업데이트 및 빌드 환경 최적화
+
 ### 2027-01-02 (FE)
 - 의존성 그룹 패키지 업데이트 및 보안 패치 적용 ([#931](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/931))
 
