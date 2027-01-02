@@ -104,7 +104,9 @@ export function RecentSearchDropdown({
           </div>
         )}
 
-        <div role="rowgroup" className="max-h-[190px] overflow-y-auto">
+        {/* Chrome은 안에 키보드로 갈 수 있는 요소가 없는 스크롤 상자에 Tab 초점을 준다. 초점이 입력창을 떠나면 이 목록이
+            닫히므로 그 초점은 사라진다 - Tab 순서에서 뺀다(docs/SEARCH.md §10). */}
+        <div role="rowgroup" tabIndex={-1} className="max-h-[190px] overflow-y-auto">
           {recentSearches.map((query, row) => (
             <div key={query} role="row" className="flex items-center gap-1">
               <div role="gridcell" id={getRecentSearchCellId(row, 0)} className="min-w-0 flex-1">
