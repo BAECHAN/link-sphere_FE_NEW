@@ -416,7 +416,7 @@ export const TEXTS = {
   },
   comment: {
     list: {
-      loadError: '댓글을 불러오는데 실패했어요.',
+      loadError: '댓글을 불러오지 못했어요.',
       heading: '댓글',
       empty: '첫 번째 댓글을 남겨보세요!',
       // 알림으로 온 댓글이 화면의 목록에 아직 없을 때 뜨는 버튼. 답글도 함께 센다(docs/COMMENT.md §5)
@@ -455,7 +455,7 @@ export const TEXTS = {
     myList: {
       pageTitle: '내 댓글',
       empty: '아직 작성한 댓글이 없어요.',
-      loadError: '내 댓글을 불러오는데 실패했어요.',
+      loadError: '내 댓글을 불러오지 못했어요.',
       // 이미지만 있는 댓글은 본문이 비므로 카드 본문 자리에 대신 보여준다
       imageOnly: (count: number) => `사진 ${count}장`,
     },
@@ -536,7 +536,7 @@ export const TEXTS = {
     unread: '읽지 않음',
     viewAll: '전체 보기',
     empty: '아직 알림이 없어요.',
-    loadError: '알림을 불러오는데 실패했어요.',
+    loadError: '알림을 불러오지 못했어요.',
     pushUnsupported:
       '이 브라우저는 새 댓글을 바로 알려드리지 못해요. 새 소식은 이 화면에서 확인해주세요.',
     // 운영자가 내 글·댓글이나 내가 신고한 것을 처리했을 때의 알림
@@ -712,6 +712,8 @@ export const TEXTS = {
     info: {
       noData: '조회할 데이터가 없어요.',
       noPosts: '등록된 링크가 없거나 검색 결과가 없어요.',
+      // 첫 조회에 실패한 화면이 스스로 다시 시도하는 동안(QueryErrorFallback)
+      reconnecting: '다시 연결하고 있어요.',
       // 다른 탭에서 다른 계정으로 로그인해 refresh가 거절됨(SESSION_MISMATCH) - 이 탭만 로그아웃했을 때
       signedOutForOtherAccount:
         '다른 탭에서 다른 계정으로 로그인해서 이 탭은 로그아웃했어요. 새로고침하면 그 계정으로 이어서 쓸 수 있어요.',
@@ -890,7 +892,9 @@ export const TEXTS = {
         // 응답을 못 받아 처리됐는지 모를 때의 제목 - 위 제목들은 실패로 단정한다
         outcomeUnknownTitle: '처리됐는지 확인하지 못했어요',
       },
-      fetchPosts: '포스트를 불러오는 중 오류가 발생했어요.',
+      fetchPosts: '글을 불러오지 못했어요.',
+      // 첫 조회 실패 안내의 둘째 줄 - 스스로 다시 시도하지 않을 때(QueryErrorFallback)
+      retryLater: '잠시 후 다시 시도해주세요.',
       // 무한 스크롤 목록(피드·북마크·내 댓글) 끝에서 다음 페이지를 받지 못했을 때 - 위에 받은 카드가 그대로 있어
       // 무엇을 못 받았는지는 화면이 알려준다(LoadMoreError)
       loadMoreFailed: '더 불러오지 못했어요.',

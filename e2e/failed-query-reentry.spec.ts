@@ -118,7 +118,7 @@ test.describe('조회에 실패한 화면에 다시 들어오기', () => {
     const comments = await failUntilRecovered(page, isComments);
 
     await page.goto(`/post/${mockPost.id}`);
-    await expect(page.getByText(TEXTS.errors.unexpected.title)).toBeVisible();
+    await expect(page.getByText(TEXTS.comment.list.loadError)).toBeVisible();
 
     await page.getByRole('link', { name: TEXTS.nav.feed }).click();
     await expectFeedShown(page);
@@ -127,7 +127,7 @@ test.describe('조회에 실패한 화면에 다시 들어오기', () => {
     await page.goBack();
 
     await expect(page.getByText(mockComment.content)).toBeVisible();
-    await expect(page.getByText(TEXTS.errors.unexpected.title)).toHaveCount(0);
+    await expect(page.getByText(TEXTS.comment.list.loadError)).toHaveCount(0);
   });
 
   test('피드 목록 조회가 실패한 뒤 북마크에 갔다가 뒤로가기로 돌아오면 다시 요청해 목록을 보여준다', async ({

@@ -16,9 +16,9 @@ import * as AsyncBoundaryStories from './AsyncBoundary.stories';
 
 ```tsx
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
+import { QueryErrorFallback } from '@/shared/ui/elements/QueryErrorFallback';
 import { TEXTS } from '@/shared/config/texts';
 import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
-import { ErrorState } from '@baechan/ui/elements/ErrorState';
 
 <AsyncBoundary
   loadingFallback={
@@ -26,7 +26,9 @@ import { ErrorState } from '@baechan/ui/elements/ErrorState';
       <NotificationListSkeleton />
     </DelayedFallback>
   }
-  errorFallback={() => <ErrorState>{TEXTS.notification.loadError}</ErrorState>}
+  errorFallback={(props) => (
+    <QueryErrorFallback {...props} message={TEXTS.notification.loadError} />
+  )}
 >
   <NotificationListContent />
 </AsyncBoundary>;
@@ -70,6 +72,8 @@ import { ErrorState } from '@baechan/ui/elements/ErrorState';
 - **같은 화면에서 조회 조건이 바뀌면 그 값을 `resetKeys`에 넘겨요.** 넘기지 않으면 검색어나 글 번호를 바꿔도 앞의 실패 화면이 남아요. 로그인이나 로그아웃은 넘기지 않아도 알아서 풀려요.
 - **뼈대 화면(`Skeleton`)은 [DelayedFallback](?path=/docs/shared-ui-elements-delayedfallback--docs)으로 감싸 넘겨요.** 금방 끝날 때 깜빡이지 않아요. 기본 로딩 표시는 이미 기다렸다 나와요.
 - **버튼을 눌러 보낸 요청의 실패는 잡지 못해요.** 그리는 중에 난 오류만 잡아요. 등록이나 삭제의 실패는 폼의 오류 글이나 토스트로 알려요.
+- **처음 불러오는 조회를 감쌀 때는 `errorFallback`에 [QueryErrorFallback](?path=/docs/shared-ui-elements-queryerrorfallback--docs)을 넣어요.** 서버가 살아나면 스스로 화면을 열어요.
+- **`errorFallback` 함수 안에서 훅을 바로 쓰지 않아요.** 함수로 불리므로 훅이 필요하면 부품을 만들어 돌려줘요.
 - **오류의 `message`를 그대로 보여 주지 않아요.** `ErrorUtil.resolveMessage(error)`로 사용자가 읽을 글을 골라요.
 
 ## 속성

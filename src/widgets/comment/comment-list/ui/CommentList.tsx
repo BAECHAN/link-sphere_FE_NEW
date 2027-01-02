@@ -11,6 +11,7 @@ import { NewCommentsButton } from '@/widgets/comment/comment-list/ui/NewComments
 import { useCommentList } from '@/widgets/comment/comment-list/hooks/useCommentList';
 import { useNewCommentNotice } from '@/widgets/comment/comment-list/hooks/useNewCommentNotice';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
+import { QueryErrorFallback } from '@/shared/ui/elements/QueryErrorFallback';
 import { Divider } from '@baechan/ui/atoms/divider';
 import { EmptyState } from '@baechan/ui/elements/EmptyState';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
@@ -208,7 +209,12 @@ function CommentListContent({ postId, postAuthorId, commentCount }: CommentListP
 export function CommentList({ postId, postAuthorId, commentCount }: CommentListProps) {
   // 알림 클릭처럼 상세에서 다른 상세로 가면 이 컴포넌트가 그대로 남는다 - 글이 바뀌면 앞 글의 에러 화면을 푼다
   return (
-    <AsyncBoundary resetKeys={[postId]}>
+    <AsyncBoundary
+      resetKeys={[postId]}
+      errorFallback={(props) => (
+        <QueryErrorFallback {...props} message={TEXTS.comment.list.loadError} />
+      )}
+    >
       <CommentListContent postId={postId} postAuthorId={postAuthorId} commentCount={commentCount} />
     </AsyncBoundary>
   );

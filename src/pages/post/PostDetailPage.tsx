@@ -7,7 +7,7 @@ import { ArrowLeft, EyeOff, FileX, type LucideIcon } from 'lucide-react';
 import { Button } from '@baechan/ui/atoms/button';
 import { Divider } from '@baechan/ui/atoms/divider';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
-import { ErrorState } from '@baechan/ui/elements/ErrorState';
+import { QueryErrorFallback } from '@/shared/ui/elements/QueryErrorFallback';
 import { ApiError } from '@/shared/types/common.type';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
@@ -88,9 +88,9 @@ function PostUnavailable({ icon: Icon, title, description }: PostUnavailableProp
 
 /**
  * 비공개·삭제·숨긴 글(404)은 서버 장애가 아니라 접근 불가 상태라 그 자리에서 안내한다.
- * 그 외 에러는 화면 안에서 인라인으로 알린다.
+ * 그 외 에러는 화면 안에서 인라인으로 알리고 스스로 다시 연결한다.
  */
-function PostDetailErrorFallback({ error }: FallbackProps) {
+function PostDetailErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   if (error instanceof ApiError && error.status === 404) {
     const { notFound, hidden } = TEXTS.post.detail;
 
@@ -115,7 +115,13 @@ function PostDetailErrorFallback({ error }: FallbackProps) {
     );
   }
 
-  return <ErrorState>{TEXTS.messages.error.fetchPosts}</ErrorState>;
+  return (
+    <QueryErrorFallback
+      error={error as unknown}
+      resetErrorBoundary={resetErrorBoundary}
+      message={TEXTS.messages.error.fetchPosts}
+    />
+  );
 }
 
 export function PostDetailPage() {

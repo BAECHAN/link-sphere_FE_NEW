@@ -1,14 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, RouterProvider, createMemoryRouter } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
 import { API_BASE_URL, API_ENDPOINTS } from '@/shared/config/api';
 import {
+  act,
   createTestQueryClient,
+  render,
   renderWithDataRouter,
+  screen,
   userEvent,
+  waitFor,
   waitRenderingEachStep,
 } from '@/test/utils';
 import { useAuthStore } from '@/shared/store/auth.store';
