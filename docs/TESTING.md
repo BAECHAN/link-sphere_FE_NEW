@@ -37,6 +37,10 @@
 | DOM 매처      | [@testing-library/jest-dom](https://github.com/testing-library/jest-dom)                |
 | 커버리지      | @vitest/coverage-v8                                                                     |
 
+공통 준비는 `src/test/setup.ts`가 한다(MSW 서버, jsdom에 없는 브라우저 API 대역, `sonner` 토스트 모킹). 렌더 함수는
+`src/test/utils.tsx`에 있다(`render()`는 문구 Provider만, `renderWithProviders()`는 쿼리·라우터까지, `createTestQueryClient()`). 목 응답은
+`src/mocks/server.ts`와 그 옆의 `handlers/`·`fixtures/`에 둔다.
+
 `vitest.config.ts`는 프로젝트를 3개로 나눈다 — `pnpm test`가 함께 도는 `unit`(앱, jsdom, 이
 문서가 다루는 대상)과 `ui`(공용 UI 패키지 `packages/ui`, jsdom, 아래 "패턴 D"의 패키지 항목), 그리고
 Storybook 스토리를 실제 컴포넌트 테스트로 실행해 a11y 검사를 도는 `storybook`(브라우저 provider,

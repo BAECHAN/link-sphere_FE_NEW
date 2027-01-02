@@ -1612,7 +1612,7 @@ export default [
   // 이유: FE-ARCHITECTURE §6은 features에 예외를 두지 않는다(§8의 "query 1개 + trivial
   //       파생" 예외는 widgets 한정). ui/만 막으면 utils/·config/로 새므로
   //       no-direct-query-import와 같은 허용목록 방식(hooks/만 허용)을 쓴다. pages도
-  //       features와 동일하게 예외 없이 적용한다(2026-09-29, `.claude/CLAUDE.md`
+  //       features와 동일하게 예외 없이 적용한다(2026-09-29, FE-ARCHITECTURE §18
   //       "레이어별 허용 세그먼트" 표에 pages hooks/ 도입과 함께).
   // widgets는 이 블록의 대상이 아니다: §8 예외는 "파생이 trivial한가"라는 사람 판단이라
   //       ESLint가 평가할 수 없다. 파일 단위 ignore로 흉내 내면 그 파일에 앞으로 들어올
