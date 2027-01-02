@@ -7,7 +7,7 @@
 > **읽고 나면**: 토큰 등록/해제부터 알림 클릭 시 딥링크까지 전체 경로를 이해하고,
 > 새 알림 타입을 추가하거나 배포 관련 문제를 진단할 수 있다.
 >
-> **마지막 검토**: 2026-12-31 (§7의 알림을 받을 수 있는 기간과 로그아웃할 때 토큰을 해제하는 곳만). 같은 날 앞서 (볼 수 없게 된 글의 답글은 보내지 않는 것과 `RootLayout.tsx` 코드 예시만). 그 전 2026-12-23
+> **마지막 검토**: 2027-01-02 (BE 환경변수의 정본 링크만). 그 전 2026-12-31 (§7의 알림을 받을 수 있는 기간과 로그아웃할 때 토큰을 해제하는 곳만). 같은 날 앞서 (볼 수 없게 된 글의 답글은 보내지 않는 것과 `RootLayout.tsx` 코드 예시만). 그 전 2026-12-23
 
 댓글·답글 작성 시 포스트 작성자 또는 원댓글 작성자에게 FCM(Firebase Cloud
 Messaging) 푸시 알림을 전송하는 기능의 전체 구현 내역과 운영 중 마주친 삽질
@@ -659,7 +659,7 @@ GitHub Actions에서는 `secrets.*`로 주입한다(`.github/workflows/deploy.ym
 - **운영**: 환경변수 `FIREBASE_PROJECT_ID`, `FIREBASE_WORKLOAD_IDENTITY_AUDIENCE`,
   `FIREBASE_WORKLOAD_IDENTITY_SERVICE_ACCOUNT_EMAIL`을 비공개 저장소 `link-sphere-infra`의 코드에
   적는다. 비밀이 아닌 식별자다. 동작과 Google 쪽 등록 명령은
-  [BE `docs/DEPLOY.md` 4-2](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md)가 정본이다.
+  [BE `docs/SECRETS-AND-CONFIG.md` 7장](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/SECRETS-AND-CONFIG.md)이 정본이다.
 - **로컬**: `application.yml`의 `firebase.service-account-key-path:
 classpath:firebase-service-account.json`. 키 파일은 Firebase Console > 프로젝트 설정 > 서비스 계정 >
   새 비공개 키 생성에서 발급받는다. BE `.gitignore`에 있어 커밋되지 않고, 배포하는 JAR에도 담기지 않는다.

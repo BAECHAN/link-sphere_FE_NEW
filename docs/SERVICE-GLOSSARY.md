@@ -9,7 +9,7 @@
 > **읽고 나면**: 요청 하나가 어떤 서비스를 거치는지 설명할 수 있고, 어떤 용어를 만나도 뜻과 우리가 쓰는 자리, 더 볼 문서를
 > 바로 찾을 수 있다.
 >
-> **마지막 검토**: 2026-12-29 (서명 URL 항목에 한 번만 올리는 것만 더함). 같은 날 앞서 (SES 항목에 관리자 로그인 알림만 더함). 이전 2026-12-26 (EventBridge·잡·YouTube Data API 항목에 유튜브 정보 확인만 더함). 이전 2026-12-24 (이미지 파일 경로만 고침). 이전 2026-12-23 (코드와 대조해 틀린 곳만 고침 — 관리자 사이트, 알람, 잡, drift, CDK 범위). 이전 2026-12-21 (Gemini·SES 항목의 BE 클래스 이름만 고침). 같은 날 앞서 (FCM 항목에서 BE도 FID로 보내게 된 것만 고침). 같은 날 앞서 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
+> **마지막 검토**: 2027-01-02 (Parameter Store·Supabase·Supavisor 항목과 §9의 링크만 고침). 이전 2026-12-29 (서명 URL 항목에 한 번만 올리는 것만 더함). 같은 날 앞서 (SES 항목에 관리자 로그인 알림만 더함). 이전 2026-12-26 (EventBridge·잡·YouTube Data API 항목에 유튜브 정보 확인만 더함). 이전 2026-12-24 (이미지 파일 경로만 고침). 이전 2026-12-23 (코드와 대조해 틀린 곳만 고침 — 관리자 사이트, 알람, 잡, drift, CDK 범위). 이전 2026-12-21 (Gemini·SES 항목의 BE 클래스 이름만 고침). 같은 날 앞서 (FCM 항목에서 BE도 FID로 보내게 된 것만 고침). 같은 날 앞서 (Parameter Store·CDK 항목에서 환경변수가 인프라 코드로 옮겨진 것만 고침). 이전 2026-12-20 (Parameter Store 항목을 더하고 Secrets Manager 줄을 고침. 같은 날 CloudFront Function 항목의 보안 헤더도 고침). 이전 2026-11-10 (Lambda 항목의 요청 경로만 고침). 이전 2026-11-07
 
 코드 용어(FSD, 3-Layer API 등)는 [`ONBOARDING.md` §7](./ONBOARDING.md#7-공통-용어)을, 한 기능에만 나오는 말은 그 기능 문서 끝의
 "용어 사전"을 본다.
@@ -337,7 +337,7 @@ flowchart TD
   - Free 요금제는 자동 백업이 없어 [직접 백업](#백업과-rpo)한다.
   - 공유 풀러만 쓸 수 있다([Supavisor](#supavisor)).
   - 이미지 저장소에는 2026-12-16 전에 올린 이미지만 있다. 그 뒤로는 S3에 올린다([COMMENT](./COMMENT.md) §5 "올린 파일은 검사를 거쳐 공개된다"). FE는 Supabase SDK를 쓰지 않는다.
-- **정본**: [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 4·12·13장
+- **정본**: [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 12·13장, 접속 주소는 [BE SECRETS-AND-CONFIG](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/SECRETS-AND-CONFIG.md) 6장
 
 ### Postgres
 
@@ -375,7 +375,7 @@ flowchart TD
 - **알아 둘 것**:
   - 6543은 서버 연결을 돌려 쓰고 세션 상태를 초기화하지 않아, 세션 설정을 걸면 같은 연결을 받은 다른 요청에 샌다. 2026-10-05 `SET default_transaction_read_only = on`이 1분 동안 Lambda 쓰기 6건을 500으로 만들었다. 임시 조회는 `.claude/CLAUDE.md` 규칙대로 읽기 전용 계정으로 한다.
   - PgBouncer는 Supabase에서 Pro 이상의 전용 풀러라([Supabase 문서](https://supabase.com/docs/guides/database/connecting-to-postgres/pooling-and-limits)) Free 요금제인 우리는 쓸 수 없다. BE DEPLOY 시행착오 8의 PgBouncer 표기는 Supavisor로 읽는다.
-- **정본**: [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 4·12장
+- **정본**: [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 12장, 접속 주소는 [BE SECRETS-AND-CONFIG](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/SECRETS-AND-CONFIG.md) 6장
 
 ### RLS
 
@@ -642,7 +642,7 @@ GitHub Actions ◀── 그 역할의 임시 자격 증명 ──────�
   - 2026-12-21부터 Lambda 환경변수에는 비밀값이 없다. 그 전에 발행해 같은 값 4개가 남아 있던 옛 버전은 2026-12-23에 지웠다.
   - 비밀이 아닌 설정(DB 주소, 발신 메일 주소 등)은 Lambda 환경변수에 두고, 값은 인프라 코드([CDK](#cdk))에 적는다.
 - **다른 선택지**: Secrets Manager. [AWS 문서](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html)는 _"보안을 높이려면 데이터베이스 자격증명과 API 키·인증 토큰 같은 민감한 정보는 환경변수 대신 AWS Secrets Manager에 두기를 권한다"_ (번역)고 쓴다. 비밀을 자동으로 교체해 주지만 요금이 들어, 추가 요금이 없는 Parameter Store를 골랐다(2026-12-19 사용자 결정). 비교 표는 정본에 있다.
-- **정본**: [BE DEPLOY](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) 4장 4-1
+- **정본**: [BE SECRETS-AND-CONFIG](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/SECRETS-AND-CONFIG.md)
 
 ### CDK
 
@@ -735,5 +735,6 @@ GitHub Actions ◀── 그 역할의 임시 자격 증명 ──────�
 - [`SYSTEM-ARCHITECTURE.md`](./SYSTEM-ARCHITECTURE.md) — 시스템 구조와 배포 파이프라인 그림
 - [`DEPLOY.md`](./DEPLOY.md) — FE 배포, CloudFront, WAF, 도메인, 업타임 감시
 - [BE `docs/DEPLOY.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/DEPLOY.md) — Lambda, EventBridge, SES, DB 접속, 백업
+- [BE `docs/SECRETS-AND-CONFIG.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/SECRETS-AND-CONFIG.md) — 비밀값과 설정이 어디에 있고 어떻게 바꾸는지
 - [BE `docs/TRAFFIC-MANAGEMENT.md`](https://github.com/BAECHAN/link-sphere_BE_NEW/blob/main/docs/TRAFFIC-MANAGEMENT.md) — WAF 제한, 앱 한도, 알람
 - [`RUM.md`](./RUM.md), [`CACHE-STRATEGY.md`](./CACHE-STRATEGY.md), [`FCM-PUSH-NOTIFICATION.md`](./FCM-PUSH-NOTIFICATION.md) — 서비스 쪽 말이 많은 기능 문서
