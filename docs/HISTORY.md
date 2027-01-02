@@ -1,3 +1,6 @@
+### 2027-01-02 (FE)
+- 공통 확인창 문구 중앙화 및 Storybook 통합 관리 체계 구축 ([#930](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/930))
+
 ### 2027-01-02 (BE)
 - 회원 API 인가 로직 검증을 위한 통합 테스트 추가 ([#379](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/379))
 
