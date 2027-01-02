@@ -263,7 +263,6 @@ describe('useWindowGridVirtualizer — 열 수가 바뀌는 순간의 행 측정
   const ONE_COLUMN_WIDTH = 560;
   const ROW_HEIGHT = 500;
   const ITEMS = ['a', 'b', 'c', 'd'];
-  const GAP_BREAKPOINTS = [{ minWidthRem: 0, gap: GAP }];
   const getItemId = (item: string) => item;
   const estimateRowHeight = () => 590;
 
@@ -347,7 +346,7 @@ describe('useWindowGridVirtualizer — 열 수가 바뀌는 순간의 행 측정
           getItemId,
           minColumnWidth: 300,
           maxColumns: 3,
-          gapBreakpoints: GAP_BREAKPOINTS,
+          gap: GAP,
           estimateRowHeight,
         }),
       {

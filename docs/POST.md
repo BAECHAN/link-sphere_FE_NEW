@@ -1079,8 +1079,8 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 다음 페이지 선행 로드 행 수             | 5행                     | `src/widgets/post/post-list/hooks/usePostList.ts:21`                                              |
 | 행 높이 추정 기본값(열 수 매핑 없을 때) | 600px                   | `src/widgets/post/post-list/hooks/usePostList.ts:22`                                              |
 | 카드 최소 폭 / 최대 열 수               | 300px / 3               | `src/widgets/post/post-card/config/post-card-grid.const.ts:29-30`                                 |
-| 행 간격(md 이상 / 미만)                 | 16px / 12px             | `src/widgets/post/post-card/config/post-card-grid.const.ts:31-34`                                 |
-| 열 수별 행 높이 추정치(3·2·1열)         | 610 / 590 / 541px       | `src/widgets/post/post-card/config/post-card-grid.const.ts:35-39`                                 |
+| 행 간격(폭과 상관없이 하나)             | 16px                    | `src/widgets/post/post-card/config/post-card-grid.const.ts:31`                                    |
+| 열 수별 행 높이 추정치(3·2·1열)         | 610 / 590 / 541px       | `src/widgets/post/post-card/config/post-card-grid.const.ts:32-36`                                 |
 | 스켈레톤 카드 수                        | 6                       | `src/widgets/post/post-list/ui/PostCardSkeleton.tsx:64`                                           |
 | 조회 로딩 표시 지연                     | 500ms                   | `packages/ui/src/lib/config/timing.ts:9`                                                          |
 | mutation 진행 표시 지연 / 최소 노출     | 500ms / 400ms           | `src/shared/config/const.ts:15-18`                                                                |

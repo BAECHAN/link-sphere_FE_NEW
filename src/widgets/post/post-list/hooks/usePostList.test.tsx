@@ -117,7 +117,7 @@ const TEST_GRID: CardGridSpec = {
   className: 'grid',
   minColumnWidth: 330,
   maxColumns: 3,
-  rowGap: [{ minWidthRem: 0, gap: 12 }],
+  rowGap: 12,
   rowHeightEstimate: {},
 };
 

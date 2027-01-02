@@ -9,6 +9,6 @@ export const POST_ROW_GRID: CardGridSpec = {
   className: 'grid',
   minColumnWidth: 1,
   maxColumns: 1,
-  rowGap: [{ minWidthRem: 0, gap: 0 }],
+  rowGap: 0,
   rowHeightEstimate: { 1: 105 },
 };

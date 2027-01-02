@@ -355,6 +355,13 @@
 
 ### Fixed
 
+- `post` 폰을 눕혔다 세우면 피드에서 보던 글이 밀리던 문제
+  <details><summary>배경·구현</summary>
+
+  피드를 내려 본 채 폰을 눕히면 보던 글이 어긋났고(눕힌 폭이 768px 이상인 폰에서 10번째 글 40px, 110번째 글 456px. 그보다 좁은 폰은 38px), 다시 세우면 바로 앞 글이 맨 위로 오기도 했다. 목록은 열 수가 바뀌기 직전에 보던 위치를 기억해 다시 맞추는데, 그 전에 창 크기 이벤트가 목록 위치를 다시 재고, 768px 이상이 되면 카드 간격도 12px에서 16px로 바뀌어 이미 어긋난 위치를 기억했다. 폰의 카드 간격을 16px로 맞추고, 목록 위치는 보던 위치를 기억한 뒤에만 잰다. 또 한 줄에 카드가 여러 장이면 늘 왼쪽 글을 기준으로 삼아 오른쪽 글을 보던 것을 잊었는데, 이제 지난번 기준이던 글이 맨 윗줄에 있으면 이어서 기준으로 쓴다. 사이드바를 거듭 접었다 펼 때 보던 글이 계속 내려가던 것도 함께 고쳐진다. 768px 이상으로 눕는 폰에서는 0~8px이 남는다(Chromium에서 창 크기를 바꿔 잰 값). (`shared/hooks/useWindowGridVirtualizer.ts`, `widgets/post/post-card/config/post-card-grid.const.ts`, `widgets/post/post-card/config/post-row-grid.const.ts`, `widgets/post/post-list/hooks/usePostList.ts`, `widgets/bookmark/bookmark-post-list/hooks/useBookmarkPostList.ts`, `e2e/virtualizer-scroll-adjust.spec.ts`, `docs/FE-ARCHITECTURE.md` §25, [PR #947](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/947))
+
+  </details>
+
 - `shared` 검색창에서 Tab을 누르면 키보드 초점이 사라지던 문제
   <details><summary>배경·구현</summary>
 

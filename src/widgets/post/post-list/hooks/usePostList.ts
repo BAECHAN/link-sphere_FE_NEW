@@ -217,7 +217,7 @@ export const usePostList = (grid: CardGridSpec) => {
       getItemId: getPostId,
       minColumnWidth: grid.minColumnWidth,
       maxColumns: grid.maxColumns,
-      gapBreakpoints: grid.rowGap,
+      gap: grid.rowGap,
       estimateRowHeight: (count) => grid.rowHeightEstimate[count] ?? DEFAULT_ROW_HEIGHT,
     });
 
