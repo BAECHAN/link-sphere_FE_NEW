@@ -9,6 +9,7 @@ import { useFcmForegroundMessage } from '@/app/hooks/useFcmForegroundMessage';
 import { useLeaveOnMemberChange } from '@/app/hooks/useLeaveOnMemberChange';
 import { useRestoreOverlayAfterSignIn } from '@/app/hooks/useRestoreOverlayAfterSignIn';
 import { useServiceWorkerMessage } from '@/app/hooks/useServiceWorkerMessage';
+import { useOpenShortcutDialogByKey } from '@/widgets/layout/shortcut-dialog/hooks/useOpenShortcutDialogByKey';
 import { useScreenTitle } from '@/app/hooks/useScreenTitle';
 
 // 비로그인 방문자 대다수는 한 번도 열지 않는 모달이라 초기 번들에서 뺀다(form-vendor
@@ -60,6 +61,13 @@ const GlobalImageViewer = lazy(() =>
   }))
 );
 
+// 키보드 단축키 도움말 창 - 같은 이유로 진입 청크에서 뺀다. 여는 키는 useOpenShortcutDialogByKey가 듣는다
+const ShortcutDialog = lazy(() =>
+  import('@/widgets/layout/shortcut-dialog/ui/ShortcutDialog').then((module) => ({
+    default: module.ShortcutDialog,
+  }))
+);
+
 /**
  * Root Layout
  * Provides ScrollRestoration for the entire router
@@ -73,6 +81,7 @@ export function RootLayout() {
   // 창에 쓰던 글은 같은 회원으로 다시 로그인하면 창과 함께 되살린다
   useRestoreOverlayAfterSignIn();
   useAppVersionCheck();
+  useOpenShortcutDialogByKey();
   useScreenTitle();
 
   const isReloadingForNewVersion = useNewVersionReload();
@@ -105,6 +114,9 @@ export function RootLayout() {
       </Suspense>
       <Suspense fallback={null}>
         <GlobalImageViewer />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ShortcutDialog />
       </Suspense>
       <RouteAlertDialogs />
     </>

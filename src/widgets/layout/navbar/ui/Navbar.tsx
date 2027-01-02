@@ -24,6 +24,7 @@ import { useMobileSearchPanel } from '@/widgets/layout/navbar/hooks/useMobileSea
 import { TEXTS } from '@/shared/config/texts';
 import { useLoginDialogStore } from '@/shared/store/loginDialog.store';
 import { useBackClosableOverlayOpen } from '@/shared/hooks/useBackClosableOverlay';
+import { ShortcutDialogMenuItem } from '@/widgets/layout/navbar/ui/ShortcutDialogMenuItem';
 import { WhatsNewMenuItem } from '@/widgets/layout/navbar/ui/WhatsNewMenuItem';
 import { KebabMenu } from '@baechan/ui/elements/KebabMenu';
 import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
@@ -192,6 +193,7 @@ export function Navbar({ notificationBell }: NavbarProps) {
                     {TEXTS.buttons.myComments}
                   </DropdownMenuItem>
                   <WhatsNewMenuItem />
+                  <ShortcutDialogMenuItem />
                   <DropdownMenuItem onClick={() => navigate(ROUTES_PATHS.GUIDELINES)}>
                     {TEXTS.guidelines.pageTitle}
                   </DropdownMenuItem>
@@ -217,6 +219,7 @@ export function Navbar({ notificationBell }: NavbarProps) {
                 >
                   <DropdownMenuItem onClick={switchTheme}>{themeSwitchLabel}</DropdownMenuItem>
                   <WhatsNewMenuItem />
+                  <ShortcutDialogMenuItem />
                   <DropdownMenuItem onClick={() => navigate(ROUTES_PATHS.GUIDELINES)}>
                     {TEXTS.guidelines.pageTitle}
                   </DropdownMenuItem>

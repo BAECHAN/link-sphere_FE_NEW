@@ -60,7 +60,8 @@ TEXTS
 ├── messages.error.uploadSubmit.* (image, imageAt(position), imageUnsupportedType(image), imageTooManyFrames(image), retryAfterTime(time), retrySoon, register.*, save.* — imageTooLarge(image), imageLimitPerMinute(when), imageLimitPerHour(when), imageServerBusy, imageCheckDelayed, storageUnavailable, network) — 이미지 업로드 단계 실패. 끝맺음을 폼 버튼(등록·저장)에 맞춰 두 벌
 ├── messages.error.commentSubmit.* (outcomeUnknown, rateLimitedUntil(time), duplicate, postDeleted, postHidden, parentDeleted, commentDeleted, createFailed, updateFailed) — 댓글 등록·수정 실패 원인 안내
 ├── unsavedChanges.* (title, message, confirm, cancel, closeOverlay.*, signup.*, pending.*, logout.*)
-├── shortcuts.sidebarToggle / sidebarToggleMac / commentSubmit / commentSubmitMac / arrowUpDown / arrowLeftRight / enter / escape
+├── shortcuts.dialogTitle / groups.* / labels.* — 단축키 도움말 창의 글. 키 글자(`⌘ + K`)는 여기 두지 않고 등록부에서 만든다(docs/FE-ARCHITECTURE.md §32)
+├── shortcuts.arrowUpDown / arrowLeftRight / enter / escape — 헤더 검색 안내 줄의 키 글자
 └── ariaLabels.* (레이아웃, 헤더, 사이드바, 입력 필드 등)
 ```
 

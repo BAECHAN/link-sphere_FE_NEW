@@ -3,13 +3,12 @@ import { Menu, X } from 'lucide-react';
 import { RemoveScroll } from 'react-remove-scroll';
 import { Slot } from '@radix-ui/react-slot';
 import { Button } from '@baechan/ui/atoms/button';
-import { Kbd } from '@baechan/ui/atoms/kbd';
 import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
 import { Link, useLocation } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { cn } from '@baechan/ui/lib/tailwind/utils';
 import { ROUTES_PATHS } from '@/shared/config/route-paths';
-import { WIDE_MEDIA_QUERY } from '@/shared/config/const';
+import { DESKTOP_MEDIA_QUERY, WIDE_MEDIA_QUERY } from '@/shared/config/const';
 import { TEXTS } from '@/shared/config/texts';
 import { NAV_ITEMS, type NavItemConfig } from '@/shared/config/nav-items';
 import { useSidebarStore } from '@/shared/store/sidebar.store';
@@ -17,9 +16,11 @@ import {
   useBackClosableOverlay,
   useLeavingLinkReplace,
 } from '@/shared/hooks/useBackClosableOverlay';
-import { PlatformUtil } from '@/shared/utils/platform.util';
+import { ShortcutUtil } from '@/shared/shortcut/shortcut.util';
+import { useShortcut } from '@/shared/shortcut/useShortcut';
+import { useShortcutHint } from '@/shared/shortcut/useShortcutHint';
+import { ShortcutHint } from '@/shared/ui/elements/ShortcutHint';
 import { useProtectedNavigate } from '@/entities/auth/hooks/useProtectedNavigate';
-import { useSidebarShortcuts } from '@/widgets/layout/sidebar/hooks/useSidebarShortcuts';
 
 // 모바일 드로어 안의 링크가 드로어 엔트리를 떠나는 방식. 드로어 엔트리를 남기면 뒤로 왔을 때 드로어가 다시 열리므로
 // 이동할 화면으로 교체하고(useLeavingLinkReplace), 지금 화면을 가리키면 드로어만 닫는다 - 교체하면 같은
@@ -43,19 +44,14 @@ function useDrawerLink(to: string, inDrawer: boolean) {
   return { replace, closeIfCurrentScreen };
 }
 
-// 단축키 배지. 메뉴 위에 겹쳐 그려 자리를 차지하지 않는다. 화면 읽기 프로그램에는 배지 대신 aria-keyshortcuts로 알린다
-function ShortcutHint({ className, children }: { className: string; children: string }) {
-  return (
-    <Kbd
-      aria-hidden="true"
-      className={cn(
-        'absolute whitespace-nowrap bg-bg-neutral-solid text-fg-on-neutral-solid pointer-coarse:hidden',
-        className
-      )}
-    >
-      {children}
-    </Kbd>
-  );
+/** 데스크톱 메뉴가 보이는 폭이다. 폰 폭에서는 CSS로 숨겨져 있어 단축키로도 누르지 않는다 */
+function isDesktopNavShown() {
+  return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
+}
+
+/** 메뉴의 세 단축키는 꺼지는 때가 같아 하나로 대표한다 */
+function canUseNavShortcuts(element: Element | null) {
+  return isDesktopNavShown() && !ShortcutUtil.isBlocked('goHome', element);
 }
 
 function NavItem({
@@ -66,23 +62,27 @@ function NavItem({
   requiresAuth,
   expanded,
   inDrawer = false,
-  shortcutOrder,
+  shortcut,
   isHintVisible = false,
 }: NavItemConfig & {
   expanded: boolean;
   inDrawer?: boolean;
-  /** 이동 단축키의 숫자. 데스크톱 메뉴에만 넘긴다 */
-  shortcutOrder?: number;
   isHintVisible?: boolean;
 }) {
   const { pathname } = useLocation();
   const protectedNavigate = useProtectedNavigate();
   const { replace, closeIfCurrentScreen } = useDrawerLink(to, inDrawer);
   const active = isActive(pathname);
-  const isMac = PlatformUtil.isMac();
-  const keyShortcuts = shortcutOrder
-    ? `${isMac ? 'Meta+Alt' : 'Control+Shift'}+${shortcutOrder}`
-    : undefined;
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  // 폰 메뉴에서도 들으면 한 번 누를 때 두 링크를 누른다
+  const activeShortcut = inDrawer ? undefined : shortcut;
+
+  // 이동하는 코드를 따로 두지 않고 링크를 누른다 - 로그인 창, 쓰던 글 확인, 같은 주소의 기록 처리가 마우스로 누를 때와 같아진다
+  useShortcut(activeShortcut, () => linkRef.current?.click(), {
+    targetRef: linkRef,
+    // 누르고 있어 반복된 입력은 한 번만 누른 것으로 친다. 꺼져 있을 때는 누른 키를 브라우저에 넘긴다
+    isAvailable: (event) => !event.repeat && canUseNavShortcuts(linkRef.current),
+  });
 
   // 이동할 때는 모바일 드로어를 별도로 닫지 않는다 - 아래 두 분기 모두 어차피 새 위치로 navigate하고,
   // 그 위치의 location.state엔 sidebarOpen이 없어 드로어는 자연히 사라진다. 여기서
@@ -101,10 +101,11 @@ function NavItem({
 
   return (
     <Link
+      ref={linkRef}
       to={to}
       replace={replace}
       onClick={handleClick}
-      aria-keyshortcuts={keyShortcuts}
+      aria-keyshortcuts={activeShortcut && ShortcutUtil.getAriaKeyShortcuts(activeShortcut)}
       className={cn(
         'relative flex items-center rounded-xl w-full select-none hover:bg-bg-transparent-pressed',
         expanded ? 'flex-row gap-3 px-4 py-3' : 'flex-col gap-1 justify-center py-3 px-2',
@@ -123,14 +124,11 @@ function NavItem({
       >
         {label}
       </span>
-      {shortcutOrder && isHintVisible && (
+      {activeShortcut && isHintVisible && (
         <ShortcutHint
+          shortcut={activeShortcut}
           className={expanded ? 'right-3 top-1/2 -translate-y-1/2' : 'right-0.5 top-0.5'}
-        >
-          {isMac
-            ? TEXTS.shortcuts.navItemHintMac(shortcutOrder)
-            : TEXTS.shortcuts.navItemHint(shortcutOrder)}
-        </ShortcutHint>
+        />
       )}
     </Link>
   );
@@ -163,7 +161,6 @@ function SidebarHeader({
   isHintVisible = false,
 }: SidebarHeaderProps) {
   const Icon = showCloseIcon ? X : Menu;
-  const toggleKeyShortcut = PlatformUtil.isMac() ? 'Meta+B' : 'Control+B';
   // 데스크톱 햄버거는 펼침/접힘을 뒤집으므로 더블클릭 가드가 있는 ToggleButton을 쓴다.
   // 모바일 드로어의 X는 항상 "닫기"라 토글이 아니므로 일반 Button으로 둔다.
   const ToggleOrCloseButton = showCloseIcon ? Button : ToggleButton;
@@ -182,15 +179,18 @@ function SidebarHeader({
         className={
           showCloseIcon ? 'transition-[color,background-color,border-color,box-shadow]' : 'relative'
         }
-        aria-keyshortcuts={showCloseIcon ? undefined : toggleKeyShortcut}
+        aria-keyshortcuts={
+          showCloseIcon ? undefined : ShortcutUtil.getAriaKeyShortcuts('toggleSidebar')
+        }
         onClick={onToggle}
       >
         <Icon className="size-6" />
         <span className="sr-only">{getToggleLabel(showCloseIcon, expanded)}</span>
         {isHintVisible && (
-          <ShortcutHint className="left-1/2 top-full -translate-x-1/2 -translate-y-1.5">
-            {TEXTS.shortcuts.sidebarToggleHint}
-          </ShortcutHint>
+          <ShortcutHint
+            shortcut="toggleSidebar"
+            className="left-1/2 top-full -translate-x-1/2 -translate-y-1.5"
+          />
         )}
       </ToggleOrCloseButton>
       {expanded && (
@@ -226,20 +226,10 @@ export function Sidebar() {
   const drawerRef = useRef<HTMLElement>(null);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
   const desktopNavRef = useRef<HTMLElement>(null);
-  const { isHintVisible } = useSidebarShortcuts(desktopNavRef);
+  // ⌘B는 늘 되지만 배지는 메뉴의 것과 함께 뜨고 꺼진다
+  const { isHintVisible } = useShortcutHint(() => canUseNavShortcuts(desktopNavRef.current));
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
-        e.preventDefault();
-        toggle();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggle]);
+  useShortcut('toggleSidebar', toggle);
 
   // 태블릿을 돌리는 등 폭이 64rem을 넘나들면 그 폭의 기본값(넓으면 펼침, 좁으면 레일)으로 맞춘다.
   // 가로로 연 뒤 세로로 돌렸을 때 펼친 채 남아 목록이 1열로 줄어드는 것을 막는다. ⌘B로 바꾼
@@ -314,14 +304,8 @@ export function Sidebar() {
           aria-label={TEXTS.ariaLabels.sideMenu}
           className="flex flex-col items-stretch gap-1 py-4 px-1"
         >
-          {NAV_ITEMS.map((item, index) => (
-            <NavItem
-              key={item.to}
-              {...item}
-              expanded={isOpen}
-              shortcutOrder={index + 1}
-              isHintVisible={isHintVisible}
-            />
+          {NAV_ITEMS.map((item) => (
+            <NavItem key={item.to} {...item} expanded={isOpen} isHintVisible={isHintVisible} />
           ))}
         </nav>
       </aside>

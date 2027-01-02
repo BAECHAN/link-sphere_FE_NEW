@@ -113,7 +113,7 @@ describe('NavbarSearch — 검색어 유지', () => {
     renderNavbarSearch('/post');
 
     expect(screen.queryByLabelText(TEXTS.ariaLabels.inputClear)).not.toBeInTheDocument();
-    expect(screen.getByText(TEXTS.shortcuts.searchFocus)).toBeInTheDocument();
+    expect(screen.getByText('Ctrl + K')).toBeInTheDocument();
   });
 
   it('X를 누르면 input이 비워지고 URL의 q도 삭제되어 검색이 해제된다', async () => {

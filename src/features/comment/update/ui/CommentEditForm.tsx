@@ -22,7 +22,7 @@ import { Comment } from '@/entities/comment/model/comment.schema';
 import { useUpdateComment } from '@/features/comment/update/hooks/useUpdateComment';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
-import { PlatformUtil } from '@/shared/utils/platform.util';
+import { ShortcutUtil } from '@/shared/shortcut/shortcut.util';
 
 interface CommentEditFormProps {
   comment: Comment;
@@ -115,7 +115,7 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
           {...register('content')}
           onPaste={handlePaste}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+            if (ShortcutUtil.matches('saveComment', e)) {
               e.preventDefault();
 
               // 저장 중에도 canSubmit은 false다 - 빈 폼으로 보고 강조하지 않게 먼저 끝낸다
@@ -221,9 +221,7 @@ export function CommentEditForm({ comment, postId, onCancel, onSuccess }: Commen
                       color: 'var(--kbd-in-primary-color)',
                     }}
                   >
-                    {PlatformUtil.isMac()
-                      ? TEXTS.shortcuts.commentSubmitMac
-                      : TEXTS.shortcuts.commentSubmit}
+                    {ShortcutUtil.getLabel('saveComment')}
                   </Kbd>
                 )}
               </Button>

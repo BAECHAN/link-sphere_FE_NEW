@@ -344,16 +344,16 @@ describe('Sidebar — 폭이 64rem을 넘나들면 그 폭의 기본값으로 �
   });
 });
 
-// 언제 뜨고 꺼지는지는 useSidebarShortcuts.test.tsx가, 메뉴가 밀리지 않는지는 e2e/sidebar-shortcuts.spec.ts가 본다
+// 언제 뜨고 꺼지는지는 useShortcutHint.test.tsx와 useShortcut.test.tsx가, 메뉴가 밀리지 않는지는 e2e/sidebar-shortcuts.spec.ts가 본다
 describe('Sidebar — 단축키 알림', () => {
   const MENU_NAMES = [TEXTS.nav.feed, TEXTS.nav.submit, TEXTS.nav.bookmark];
 
-  function renderSidebarOn(userAgent: string) {
+  function renderSidebarOn(userAgent: string, { isDesktop = true } = {}) {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
     vi.spyOn(window, 'matchMedia').mockImplementation(
       () =>
         ({
-          matches: true,
+          matches: isDesktop,
           addEventListener: () => {},
           removeEventListener: () => {},
         }) as unknown as MediaQueryList
@@ -402,10 +402,71 @@ describe('Sidebar — 단축키 알림', () => {
       const toggle = desktop.getByRole('button', { name: TEXTS.nav.collapseMenu, hidden: true });
 
       expect(toggle).toHaveAttribute('aria-keyshortcuts', toggleKeys);
-      expect(toggle).toHaveTextContent(TEXTS.shortcuts.sidebarToggleHint);
+      expect(toggle).toHaveTextContent('B');
 
       // 폰 메뉴에는 단축키를 알리지 않는다
       expect(drawer.querySelectorAll('[aria-keyshortcuts], kbd')).toHaveLength(0);
+    }
+  );
+
+  const countClicks = () => {
+    const clicked: string[] = [];
+
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      clicked.push(this.textContent ?? '');
+    });
+
+    return clicked;
+  };
+  const pressNavShortcut = (init: KeyboardEventInit = {}) =>
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      code: 'Digit2',
+      metaKey: true,
+      altKey: true,
+      ...init,
+    });
+
+  it('메뉴 단축키를 누르면 그 링크를 한 번만 누르고, 누르고 있어 반복된 입력은 건드리지 않는다', () => {
+    const clicked = countClicks();
+
+    renderSidebarOn('Macintosh');
+
+    // 기본 동작을 막으면 fireEvent가 false를 돌려준다
+    expect(pressNavShortcut()).toBe(false);
+    expect(clicked).toEqual([TEXTS.nav.submit]);
+
+    expect(pressNavShortcut({ repeat: true })).toBe(true);
+    expect(clicked).toHaveLength(1);
+  });
+
+  it.each([
+    ['왼쪽 메뉴가 없는 폰 폭일 때', false, false],
+    ['글을 쓰는 중일 때', true, true],
+  ])(
+    '%s는 배지가 뜨지 않고, 메뉴를 누르거나 브라우저 동작을 막지 않는다',
+    (_name, isDesktop, isTyping) => {
+      vi.useFakeTimers();
+
+      const clicked = countClicks();
+      const { desktop } = renderSidebarOn('Macintosh', { isDesktop });
+      const textarea = document.createElement('textarea');
+
+      document.body.append(textarea);
+
+      if (isTyping) {
+        textarea.focus();
+      }
+
+      fireEvent.keyDown(document.body, { key: 'Meta', metaKey: true });
+      act(() => vi.advanceTimersByTime(1000));
+
+      expect(pressNavShortcut()).toBe(true);
+      expect(desktop.queryByText('⌥1')).not.toBeInTheDocument();
+      expect(clicked).toEqual([]);
+
+      textarea.remove();
     }
   );
 });

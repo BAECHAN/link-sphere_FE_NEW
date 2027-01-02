@@ -31,6 +31,7 @@ const WHEN_ANOTHER_OPENS = {
   sidebarOpen: 'replace',
   loginDialogOpen: 'keep',
   imageViewerOpen: 'replace',
+  shortcutDialogOpen: 'replace',
   mobileSearchOpen: 'replace',
 } as const satisfies Record<BackClosableOverlayKey, 'replace' | 'keep'>;
 
