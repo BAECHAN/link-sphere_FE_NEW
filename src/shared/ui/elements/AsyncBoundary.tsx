@@ -16,7 +16,7 @@ export interface AsyncBoundaryProps {
   loadingFallback?: ReactNode;
   /**
    * 에러 발생 시 표시할 컴포넌트
-   * 제공하지 않으면 기본 에러 UI 사용
+   * 제공하지 않으면 기본 에러 UI 사용. 부품이 아니라 함수로 불리므로 안에서 훅을 바로 쓰지 않고 부품을 돌려준다
    */
   errorFallback?: (props: FallbackProps) => ReactNode;
   /**
@@ -81,7 +81,9 @@ export function AsyncBoundary({
 
   return (
     <ErrorBoundary
-      FallbackComponent={errorFallback || DefaultErrorFallback}
+      // FallbackComponent로 넘기면 부모가 다시 그려질 때마다 인라인 errorFallback이 새 부품으로 바뀌어 에러 화면의 상태
+      // (QueryErrorFallback의 시도 횟수)가 처음으로 돌아간다. 함수로 부르면 안의 부품이 그대로 남는다
+      fallbackRender={errorFallback ?? DefaultErrorFallback}
       onError={handleError}
       onReset={onReset}
       resetKeys={[...(resetKeys ?? []), authSyncedCount]}

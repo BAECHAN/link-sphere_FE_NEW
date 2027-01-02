@@ -194,6 +194,35 @@ describe('PostDetailPage - 썸네일', () => {
   });
 });
 
+describe('PostDetailPage - 조회 실패 뒤 글이 사라짐', () => {
+  it('서버 오류 뒤 다시 받은 답이 404면 없는 글 안내로 바꾼다', async () => {
+    let status = 500;
+
+    server.use(
+      http.get(`${API_BASE_URL}${API_ENDPOINTS.post.base}/:id`, () =>
+        HttpResponse.json({ status, message: 'failed', timestamp: '' }, { status })
+      )
+    );
+    const user = userEvent.setup();
+
+    renderWithProviders(
+      <TooltipProvider>
+        <Routes>
+          <Route path="/post/:id" element={<PostDetailPage />} />
+        </Routes>
+      </TooltipProvider>,
+      { wrapperOptions: { initialEntries: ['/post/deleted-post'] } }
+    );
+
+    await screen.findByText(TEXTS.messages.error.fetchPosts);
+    status = 404;
+    await user.click(screen.getByRole('button', { name: TEXTS.buttons.retry }));
+
+    expect(await screen.findByText(TEXTS.post.detail.notFound.title)).toBeInTheDocument();
+    expect(screen.queryByText(TEXTS.messages.error.fetchPosts)).not.toBeInTheDocument();
+  });
+});
+
 // 알림 클릭처럼 상세에서 다른 상세로 가면 같은 컴포넌트가 남아 있어, 앞 글의 에러 화면이 다음 글에 남으면 안 된다
 describe('PostDetailPage - 조회 실패 뒤 다른 글로 이동', () => {
   it('앞 글 조회가 실패했어도 다른 글로 가면 그 글을 보여준다', async () => {
@@ -287,10 +316,10 @@ describe('PostDetailPage - 조회 실패 뒤 다른 글로 이동', () => {
       }
     );
 
-    await screen.findByText(TEXTS.errors.unexpected.title);
+    await screen.findByText(TEXTS.comment.list.loadError);
     await user.click(screen.getByRole('link', { name: 'next' }));
 
     expect(await screen.findByText('comment of next-post')).toBeInTheDocument();
-    expect(screen.queryByText(TEXTS.errors.unexpected.title)).not.toBeInTheDocument();
+    expect(screen.queryByText(TEXTS.comment.list.loadError)).not.toBeInTheDocument();
   });
 });

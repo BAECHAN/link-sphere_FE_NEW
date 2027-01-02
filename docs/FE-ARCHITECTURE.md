@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2027-01-02 (§13의 오류 번호만. 같은 날 앞서 §32 "키보드 단축키와 배지" 새로 씀과 §3 트리의 `sidebar`만. 같은 날 앞서 §10의 확인창 문구 자리·테스트 표, §2의 확인창 린트 행, §18의 모음 페이지만. 그 전은 2026-12-31 §3·§4의 `post-card`와 §26 표의 북마크 목록만. 같은 날 앞서 §3의 `logout-all`과 §28 결정 표의 모든 기기에서 로그아웃만. 같은 날 앞서 §25의 오버레이 여는 방법과 린트 표의 뒤로가기 규칙만. 같은 날 앞서 §28 결정 표의 신고하기와 §2·§3의 `@x` 파일 수·공개하는 곳, §3·§4의 `appeal`·`report`만). 그 전 2026-12-29 (§28 결정 표의 다시 봐 달라고 하기만. 그 전은 2026-12-28 §2·§3의 "운영 원칙" 화면만. 같은 날 앞서 §16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2027-01-02 (§13 "suspense 화면의 오류 안내"와 §18 "허용 범위", §3의 앱 전용 부품만. 같은 날 앞서 §13의 오류 번호만. 같은 날 앞서 §32 "키보드 단축키와 배지" 새로 씀과 §3 트리의 `sidebar`만. 같은 날 앞서 §10의 확인창 문구 자리·테스트 표, §2의 확인창 린트 행, §18의 모음 페이지만. 그 전은 2026-12-31 §3·§4의 `post-card`와 §26 표의 북마크 목록만. 같은 날 앞서 §3의 `logout-all`과 §28 결정 표의 모든 기기에서 로그아웃만. 같은 날 앞서 §25의 오버레이 여는 방법과 린트 표의 뒤로가기 규칙만. 같은 날 앞서 §28 결정 표의 신고하기와 §2·§3의 `@x` 파일 수·공개하는 곳, §3·§4의 `appeal`·`report`만). 그 전 2026-12-29 (§28 결정 표의 다시 봐 달라고 하기만. 그 전은 2026-12-28 §2·§3의 "운영 원칙" 화면만. 같은 날 앞서 §16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -400,7 +400,7 @@ src/
     ├── types/
     │   └── common.type.ts
     ├── ui/
-    │   ├── elements/              # 앱 전용 부품만(AppErrorFallback, AsyncBoundary, MarkdownContent). 범용은 packages/ui
+    │   ├── elements/              # 앱 전용 부품만(AppErrorFallback, AsyncBoundary, MarkdownContent, QueryErrorFallback). 범용은 packages/ui
     │   │   └── dialog/            # alert-dialog/RouteAlertDialogs, image-viewer/GlobalImageViewer·imageViewer.store
     │   └── tokens/                 # DesignTokens.stories.tsx(디자인 토큰 스토리만)
     └── utils/                     # auth, auth-epoch, build-info, chunk-reload, common, date, error, form, idempotency-key, logout-grace, number, platform, storage, text, url, version, whats-new (.util.ts)
@@ -1448,6 +1448,30 @@ const { mutate } = useMutation({
 `entities/comment/utils/comment.util.ts`의 `CommentUtil.resolveSubmitError`, 입력칸 에러 없이 전부
 `FormAlert`, `docs/COMMENT.md` §5 "실패 안내").
 
+### suspense 화면의 오류 안내는 `QueryErrorFallback`으로 그린다 (2027-01-02)
+
+```tsx
+<AsyncBoundary
+  errorFallback={({ error, resetErrorBoundary }) => (
+    <QueryErrorFallback
+      error={error}
+      resetErrorBoundary={resetErrorBoundary}
+      message={TEXTS.notification.loadError}
+    />
+  )}
+>
+```
+
+- **규칙**: suspense 조회를 쓰는 화면의 `errorFallback`은 이 부품을 쓰고 첫 줄 문구만 넘긴다. 서버 오류와 연결 끊김이면 5·15·30초
+  뒤 스스로 다시 받고, 나머지 조회 실패는 [다시 시도] 버튼으로 받는다. 404처럼 화면이 따로 안내하는 실패는 그 안내를 먼저
+  고른다(`PostDetailPage.tsx`).
+- **이유**: 에러 경계가 화면을 걷어 내면 조회를 보는 곳이 없어 React Query의 창 복귀·재연결 재조회가 돌지 않는다. 글만 보이는
+  오류 화면을 두면 서버가 살아나도 그 자리에서는 열리지 않는다.
+- **suspense가 아닌 조회는 대상이 아니다.** 화면이 남아 있어 창에 돌아오면 React Query가 다시 받는다. 목록의 다음 쪽 실패는
+  `LoadMoreError`로 둔다.
+- **`AsyncBoundary`의 `errorFallback`은 함수로 불린다**(`fallbackRender`). 안에서 훅을 바로 쓰지 않고 부품을 돌려준다.
+- 동작과 정한 이유: [`POST.md`](./POST.md) "스스로 다시 연결하기"
+
 ### suspense 화면은 떠날 때 데이터 없는 실패를 지운다 (2026-11-03)
 
 suspense 쿼리(`useSuspenseQuery`·`useSuspenseInfiniteQuery`)가 데이터 없이 실패하면 그 쿼리는 gc(5분) 전까지 캐시에
@@ -1927,7 +1951,8 @@ features·widgets·pages에는 지금 스토리가 없다 — 하나뿐이던 `W
 **허용 범위**: 레이어가 아니라 "Provider 없이 렌더되는가"로 가른다. props만으로 그려지는
 컴포넌트(React Query·라우터·auth 컨텍스트가 필요 없는 것 — 전역 Zustand 스토어는 Provider가
 필요 없어 해당)는 어느 레이어든 스토리를 둘 수 있다. Provider가 필요한 컴포넌트는 지금
-Storybook에 그 환경(QueryClient·라우터·MSW decorator)이 없어 대상이 아니다 — 근거와 기각한
+Storybook에 그 환경(QueryClient·라우터·MSW decorator)이 없어 대상이 아니다. 앱 전용 공용 부품은 스토리가 필수라, 필요한
+Provider를 스토리 파일 안에서 직접 감싼다(`QueryErrorFallback.stories.tsx`의 `QueryClientProvider`) — 근거와 기각한
 대안은 `docs/DECISIONS.md` 2026-10-02 "Storybook 제목 규칙과 허용 범위" 참고.
 
 ---

@@ -8,7 +8,7 @@
 > 파일에서 어떤 API를 부르고 어느 캐시를 어떻게 바꾸는지 안다. "등록 직후 새 글이 안 보인다",
 > "좋아요가 목록에 반영 안 된다" 같은 증상을 받았을 때 어디부터 열어볼지 정할 수 있다.
 >
-> **마지막 검토**: 2027-01-02 (밀린 줄 번호만). 그 전 2026-12-31 (로그인이 풀렸을 때 쓰던 메모만. 같은 날 앞서 §5 "신고하기"의 토스트 자리와 §9만. 같은 날 앞서 §5 "카드"를 쓰는 화면과 §8의 카드 UI, 밀린 줄 번호만. 같은 날 앞서 §5 작성의 1번·7번 등록 실패 안내만. 같은 날 앞서 §5 "넣지 않기로 한 것"과 이를 가리키는 작성 1번만. 같은 날 앞서 §5 "신고하기"와 이를 가리키는 ⋮ 메뉴·API·§8·§9, 밀린 줄 번호만). 그 전 2026-12-29 (§5 "운영자가 숨긴 글"과 이를 가리키는 404 처리·API 표·§8, 밀린 줄 번호만). 그 전 2026-12-28 (`AppRoutes.tsx` 줄 번호만). 그 전 2026-12-27 (API 표의 미리보기 한도에 1분 5회만. 같은 날 앞서 §5 작성의 제목·설명 길이 상한만). 그 전 2026-12-23 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
+> **마지막 검토**: 2027-01-02 (§5 "스스로 다시 연결하기"와 이를 가리키는 조회 실패·§7·§8·§9만. 같은 날 앞서 밀린 줄 번호만). 그 전 2026-12-31 (로그인이 풀렸을 때 쓰던 메모만. 같은 날 앞서 §5 "신고하기"의 토스트 자리와 §9만. 같은 날 앞서 §5 "카드"를 쓰는 화면과 §8의 카드 UI, 밀린 줄 번호만. 같은 날 앞서 §5 작성의 1번·7번 등록 실패 안내만. 같은 날 앞서 §5 "넣지 않기로 한 것"과 이를 가리키는 작성 1번만. 같은 날 앞서 §5 "신고하기"와 이를 가리키는 ⋮ 메뉴·API·§8·§9, 밀린 줄 번호만). 그 전 2026-12-29 (§5 "운영자가 숨긴 글"과 이를 가리키는 404 처리·API 표·§8, 밀린 줄 번호만). 그 전 2026-12-28 (`AppRoutes.tsx` 줄 번호만). 그 전 2026-12-27 (API 표의 미리보기 한도에 1분 5회만. 같은 날 앞서 §5 작성의 제목·설명 길이 상한만). 그 전 2026-12-23 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
 
 이 앱의 중심 데이터다. 사용자가 링크(URL)를 등록하면 BE가 그 페이지를 크롤링해 제목·설명·
 썸네일을 채우고, 그 뒤 비동기로 AI 요약·태그를 붙인다. FE는 그 결과를 피드(`/post`)에 카드로
@@ -196,7 +196,8 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   `DelayedFallback`(500ms 지연) 안의 스켈레톤 6장(`PostCardSkeleton.tsx:64`)을 보여준다.
   0건이면 `EmptyState`(`PostListContent`의 `posts.length === 0` 분기). 당겨서 새로고침(`usePullToRefresh`)이
   `refetch`를 부른다.
-- **조회 실패**: 같은 `AsyncBoundary`가 에러 문구(`TEXTS.messages.error.fetchPosts`)를 띄운다.
+- **조회 실패**: 같은 `AsyncBoundary`가 에러 문구(`TEXTS.messages.error.fetchPosts`)를 띄우고, 서버 오류나 연결 끊김이면
+  누르지 않아도 다시 요청한다(아래 "스스로 다시 연결하기", 2027-01-02).
   검색 조건(q·filter·봇 숨기기)이 바뀌면 에러 상태를 풀고 다시 조회한다(`resetKeys`,
   `usePostListErrorReset`, `usePostList.ts:134-144`). 풀 때 실패한 목록 쿼리를 캐시에서 지워,
   실패했던 조건을 나중에 다시 골라도 새로 요청한다. 경위는 [`SEARCH.md`](./SEARCH.md) §10
@@ -398,8 +399,58 @@ TanStack Query의 쿼리 키·`invalidateQueries`·`setQueryData`, 무한 쿼리
   않는다.
 - **진 대안**(사용자 결정, 2026-11-03): 에러 화면에 [다시 시도] 버튼을 더하는 것 — 화면이 바뀌어 시안이 먼저
   필요했고, 떠났다 돌아오는 경우는 지우기만으로 풀린다. 문서만 정정 / 그대로 — 서버가 회복돼도 5분간 막힌다.
+  버튼은 2027-01-02에 시안을 보고 넣기로 바꿨다(아래 "스스로 다시 연결하기"). 지우는 규칙은 그대로다.
 - 규칙(새 suspense 화면도 같은 훅을 둔다)은 [`FE-ARCHITECTURE.md`](./FE-ARCHITECTURE.md) §13 "suspense 화면은 떠날
   때 데이터 없는 실패를 지운다". 계획: [`plans/2026-11-03-error-toast-followups-review.md`](./plans/2026-11-03-error-toast-followups-review.md).
+
+### 스스로 다시 연결하기 (2027-01-02)
+
+**문제**: 첫 조회가 실패한 화면은 그 자리에 계속 있으면 서버가 살아나도 열리지 않았다. 에러 경계가 화면을 걷어 내 조회를
+보는 곳(관찰자)이 없는데, 창에 돌아오거나 연결이 돌아왔을 때의 재조회는 관찰자가 있어야 돈다(query-core 5.109.0
+`query.js`의 `onFocus`·`onOnline`). 새로고침하거나 다른 화면에 다녀와야 풀렸다.
+
+피드·상세·댓글·알림·내 댓글의 오류 자리는 이제 `QueryErrorFallback`(`src/shared/ui/elements/`)이다. 첫 줄은 무엇을 불러오지
+못했는지, 둘째 줄은 지금 무엇을 하는지 알리고, [다시 시도] 버튼이 늘 함께 있다.
+
+```mermaid
+flowchart TD
+  A["첫 조회 실패"] --> B{"어떤 실패인가"}
+  B -->|"서버 오류(5xx)·연결 끊김"| C["다시 연결하고 있어요. + 버튼"]
+  B -->|"요청 한도·보안 차단 등"| F["잠시 후 다시 시도해주세요. + 버튼"]
+  B -->|"조회가 아니라 그리다 난 오류"| G["첫 줄만"]
+  C -->|"5초, 15초, 30초 뒤 또는 버튼"| D{"성공?"}
+  D -->|"예"| E["화면이 열림"]
+  D -->|"아니요, 횟수 남음"| C
+  D -->|"세 번 모두 실패"| H["잠시 후 다시 시도해주세요. + 버튼"]
+  H -->|"창에 돌아옴 또는 버튼"| D
+  F -->|"버튼"| D
+```
+
+- **다시 받는 법**: `useFailedQueryRecovery`(`src/shared/hooks/`)가 에러 경계가 잡은 오류와 같은 객체를 든 쿼리를 캐시에서 찾아
+  `fetchQuery`로 받고, 성공한 뒤에 경계를 푼다. 경계를 먼저 풀면 시도할 때마다 로딩 화면으로 깜빡이고 몇 번 시도했는지 잃는다.
+- **한 번에 요청 하나**: 시도마다 재시도 없이 한 번만 보내고, 기다리는 시간에 0~20%를 무작위로 더해 여러 사람의 요청이 한꺼번에
+  몰리지 않게 한다. 받는 중에 버튼을 또 눌러도 요청은 늘지 않는다.
+- **탭이 가려져 있으면** 때가 돼도 보내지 않고, 다시 보일 때 보낸다. 세 번을 다 쓴 뒤에는 탭이 다시 보일 때마다 한 번씩 보낸다.
+  탭이 보이는 채로 옆 창을 쓰다 돌아온 것은 세지 않는다(React Query의 창 복귀 기준인 `visibilitychange`를 그대로 쓴다). 오프라인이면 React Query가 요청을 멈췄다가 연결되면 잇는다.
+- **그 사이 글이 삭제되거나 숨겨져 404가 오면** 경계를 풀어 상세가 "없는 글" 안내를 고르게 한다. 다시 시도해도 소용없기 때문이다.
+- **여러 조회가 같은 오류 객체로 끝났으면**(로그인 갱신 실패) 그중 보는 곳이 없는 조회를 고른다.
+- **토스트는 첫 실패 때만** 뜬다. 다시 받다 실패한 것은 화면의 안내가 계속 알린다.
+- **횟수를 잃지 않게**: `AsyncBoundary`는 오류 화면을 `fallbackRender`로 그린다. `FallbackComponent`로 넘기면 부모가 다시 그려질
+  때마다 인라인 함수가 새 부품으로 취급돼 횟수가 처음으로 돌아가고 요청이 끝없이 나갈 수 있다.
+- **댓글과 글이 함께 실패하면** 자리마다 따로 센다. 저절로 나가는 요청은 자리마다 세 번까지다.
+- **하지 않는 것**: 목록의 다음 쪽 실패는 지금처럼 [다시 시도]를 눌러야 받는다(위 "다음 페이지 실패 처리"). 북마크 글
+  목록은 문구와 글자색만 같고 저절로 다시 받지 않는다.
+
+**사용자가 정한 것**(2027-01-02, 시안을 보고 고름)
+
+| 항목    | 결정                                  | 기각한 대안                                                                                                                                                                                                                |
+| ------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 모양    | 문구, 진행 표시, [다시 시도] 버튼     | 문구만(연결이 돌아온 것을 알아도 최대 30초를 기다린다), 회색 자리(불러오는 중과 구분되지 않는다)                                                                                                                           |
+| 횟수    | 5·15·30초 뒤 세 번                    | 두 번(10초 넘는 장애를 못 넘긴다), 계속(Azure 문서는 _"끝없는 재시도는 절대 만들지 말라"_ (번역, [Transient fault handling](https://learn.microsoft.com/en-us/azure/architecture/best-practices/transient-faults))고 한다) |
+| 멈춘 뒤 | 창에 돌아오면 한 번 더                | 버튼으로만(돌아와서 직접 눌러야 한다)                                                                                                                                                                                      |
+| 첫 줄   | 기본 글자색 "글을 불러오지 못했어요." | 빨간 "포스트를 불러오는 중 오류가 발생했어요." 유지(목록 끝의 "더 불러오지 못했어요."와 말투가 다르다)                                                                                                                     |
+
+운영에서 첫 조회가 얼마나 자주 실패하는지는 재지 못했다. 계획: [`plans/2027-01-02-query-auto-recovery.md`](./plans/2027-01-02-query-auto-recovery.md).
 
 ### 작성
 
@@ -1015,23 +1066,24 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 
 ## 7. 운영 파라미터
 
-| 파라미터                                | 값                   | 실제 위치                                                                                         |
-| --------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------- |
-| 목록 페이지 크기                        | 10                   | `src/entities/post/config/post.const.ts:1`                                                        |
-| 메모 최대 길이(코드포인트)              | 200                  | `src/entities/post/config/post.contract.ts:4`(BE `PostMemoLimits.MAX_LENGTH`, 계약 테스트가 대조) |
-| 다음 페이지 선행 로드 행 수             | 5행                  | `src/widgets/post/post-list/hooks/usePostList.ts:21`                                              |
-| 행 높이 추정 기본값(열 수 매핑 없을 때) | 600px                | `src/widgets/post/post-list/hooks/usePostList.ts:22`                                              |
-| 카드 최소 폭 / 최대 열 수               | 300px / 3            | `src/widgets/post/post-card/config/post-card-grid.const.ts:29-30`                                 |
-| 행 간격(md 이상 / 미만)                 | 16px / 12px          | `src/widgets/post/post-card/config/post-card-grid.const.ts:31-34`                                 |
-| 열 수별 행 높이 추정치(3·2·1열)         | 610 / 590 / 541px    | `src/widgets/post/post-card/config/post-card-grid.const.ts:35-39`                                 |
-| 스켈레톤 카드 수                        | 6                    | `src/widgets/post/post-list/ui/PostCardSkeleton.tsx:64`                                           |
-| 조회 로딩 표시 지연                     | 500ms                | `packages/ui/src/lib/config/timing.ts:9`                                                          |
-| mutation 진행 표시 지연 / 최소 노출     | 500ms / 400ms        | `src/shared/config/const.ts:15-18`                                                                |
-| 쿼리 기본 staleTime / gcTime / retry    | 3분 / 5분 / 1회      | `src/shared/lib/react-query/config/queryClient.ts:93-95`                                          |
-| 상세 조회 재시도                        | 없음(`retry: false`) | `src/entities/post/api/post.queries.ts:259`                                                       |
-| 미리보기 조회 디바운스                  | 500ms                | `src/entities/post/hooks/useLinkPreview.ts:9`                                                     |
-| 미리보기 staleTime / 재시도             | 10분 / 없음          | `src/entities/post/api/post.queries.ts:232-244`                                                   |
-| 카테고리 옵션 staleTime                 | 24시간               | `src/entities/category/api/category.queries.ts:14`                                                |
+| 파라미터                                | 값                      | 실제 위치                                                                                         |
+| --------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------- |
+| 목록 페이지 크기                        | 10                      | `src/entities/post/config/post.const.ts:1`                                                        |
+| 메모 최대 길이(코드포인트)              | 200                     | `src/entities/post/config/post.contract.ts:4`(BE `PostMemoLimits.MAX_LENGTH`, 계약 테스트가 대조) |
+| 다음 페이지 선행 로드 행 수             | 5행                     | `src/widgets/post/post-list/hooks/usePostList.ts:21`                                              |
+| 행 높이 추정 기본값(열 수 매핑 없을 때) | 600px                   | `src/widgets/post/post-list/hooks/usePostList.ts:22`                                              |
+| 카드 최소 폭 / 최대 열 수               | 300px / 3               | `src/widgets/post/post-card/config/post-card-grid.const.ts:29-30`                                 |
+| 행 간격(md 이상 / 미만)                 | 16px / 12px             | `src/widgets/post/post-card/config/post-card-grid.const.ts:31-34`                                 |
+| 열 수별 행 높이 추정치(3·2·1열)         | 610 / 590 / 541px       | `src/widgets/post/post-card/config/post-card-grid.const.ts:35-39`                                 |
+| 스켈레톤 카드 수                        | 6                       | `src/widgets/post/post-list/ui/PostCardSkeleton.tsx:64`                                           |
+| 조회 로딩 표시 지연                     | 500ms                   | `packages/ui/src/lib/config/timing.ts:9`                                                          |
+| mutation 진행 표시 지연 / 최소 노출     | 500ms / 400ms           | `src/shared/config/const.ts:15-18`                                                                |
+| 쿼리 기본 staleTime / gcTime / retry    | 3분 / 5분 / 1회         | `src/shared/lib/react-query/config/queryClient.ts:93-95`                                          |
+| 첫 조회 실패 뒤 스스로 다시 받기        | 5·15·30초 뒤(최대 +20%) | `src/shared/hooks/useFailedQueryRecovery.ts`의 `AUTO_RETRY_DELAYS_MS`·`JITTER_RATIO`              |
+| 상세 조회 재시도                        | 없음(`retry: false`)    | `src/entities/post/api/post.queries.ts:259`                                                       |
+| 미리보기 조회 디바운스                  | 500ms                   | `src/entities/post/hooks/useLinkPreview.ts:9`                                                     |
+| 미리보기 staleTime / 재시도             | 10분 / 없음             | `src/entities/post/api/post.queries.ts:232-244`                                                   |
+| 카테고리 옵션 staleTime                 | 24시간                  | `src/entities/category/api/category.queries.ts:14`                                                |
 
 행 높이 추정치와 최소 카드 폭은 직접 측정한 값이다 — 측정 방법은 `post-card-grid.const.ts`의 주석과
 그 주석이 가리키는 `docs/plans/` 파일에 있다.
@@ -1046,6 +1098,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 카드 UI / 카드 동작           | `src/widgets/post/post-card/ui/PostCard.tsx`, ⋮ 메뉴 `PostMenu.tsx`, 북마크 한 줄 `PostRow.tsx`, `src/widgets/post/post-card/hooks/usePostCard.ts`                                                                                |
 | 상세 / 404                    | `src/pages/post/PostDetailPage.tsx:73-132`                                                                                                                                                                                        |
 | 조회 기록·조회수 반영         | `src/pages/post/hooks/usePostDetail.ts:87-96`, `src/entities/post/api/post.queries.ts:292-335`의 `applyRecordedViewCount`·`recordPostView`, `src/entities/post/api/post.api.ts:89-91`                                             |
+| 첫 조회 실패 안내·다시 받기   | 화면 `src/shared/ui/elements/QueryErrorFallback.tsx`, 시간표와 요청 `src/shared/hooks/useFailedQueryRecovery.ts`, 문구는 `TEXTS.messages.info.reconnecting`·`TEXTS.messages.error.retryLater`                                     |
 | 떠날 때 실패 정리             | 조건 `src/shared/lib/react-query/unused-failed-query.ts`, 지우는 함수 `post.keys.ts`의 `postRemoveQueries`, 훅 `src/entities/post/hooks/useRemoveErrored*OnLeave.ts`                                                              |
 | 작성 폼 / 제출                | `src/features/post/create/ui/CreatePostForm.tsx`, `src/features/post/create/hooks/useCreatePost.ts`의 `onSubmit`                                                                                                                  |
 | 수정 폼 / 제출                | `src/features/post/update/ui/UpdatePostForm.tsx`, `src/features/post/update/hooks/useUpdatePost.ts`의 `onSubmit`, 보낼 칸 고르기는 `src/features/post/update/utils/post-update.util.ts`                                           |
@@ -1178,6 +1231,10 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 - `failed-query-reentry.spec.ts`(2026-11-03, 직접 실행) — 상세·댓글·피드·내 댓글 조회가 500으로 실패한 뒤 다른 화면에
   갔다가 서버가 회복되고 뒤로가기로 돌아오면 다시 요청해 내용을 보여주는지. 수정 전에는 4건 모두 실패했고, 수정 뒤
   `--repeat-each 5`로 20/20 통과. 지우는 조건을 항상 거짓으로 바꾸면 다시 실패하는 것도 확인했다
+- `list-fetch-failure.spec.ts`의 "첫 조회 실패 뒤 스스로 다시 연결" 3건(2027-01-02, 직접 실행) — 피드와 댓글이 500으로 실패한 뒤
+  서버가 살아나면 누르지 않아도 열리는지, 계속 실패하면 요청이 정확히 세 번 더 나가고 멈추며 버튼으로 받는지. 기다리는 시간은
+  가짜 시계로 넘긴다. 세부 규칙(429는 저절로 보내지 않음, 가려진 창, 부모가 다시 그려져도 횟수 유지, 토스트가 늘지 않음)은
+  단위 테스트 `QueryErrorFallback.test.tsx`가 본다. `fallbackRender`를 쓰기 전에는 그 가운데 횟수 유지 테스트가 실패했다
 - `post-view-record.spec.ts`(2026-11-11, 직접 실행) — 카드 hover와 수정 화면은 조회를 기록하지 않고 카드 클릭은 기록하는지,
   상세 숫자가 기록 응답의 조회수로 바뀌는지(받은 값 41, 응답 42면 42), 서버가 이미 센 조회면 1을 더하지 않는지(응답 41이면 41),
   기록이 실패하면 토스트 없이 받은 값 그대로인지. 재시도 없이 10회 반복해 60/60 통과

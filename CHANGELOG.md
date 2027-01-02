@@ -332,6 +332,14 @@
 
 ### Fixed
 
+- `shared` 글·댓글·알림을 불러오지 못한 화면이 스스로 다시 연결
+  <details><summary>배경·구현</summary>
+
+  피드·글 화면·댓글·알림·내 댓글의 첫 조회가 실패하면 서버가 살아나도 새로고침하거나 다른 화면에 다녀와야 풀렸다. 에러 경계가 화면을 걷어 내면 React Query의 창 복귀·재연결 재조회가 돌지 않기 때문이다. 이제 서버 오류와 연결 끊김이면 "다시 연결하고 있어요."를 보이며 5·15·30초 뒤 세 번 다시 요청하고, 성공하면 화면이 열린다. 세 번 모두 실패하면 멈추고, 탭이 다시 보일 때마다 한 번씩 더 시도한다. 그 사이 글이 삭제됐으면 "없는 글" 안내로 바뀐다. [다시 시도] 버튼은 늘 함께 있고, 요청 한도처럼 곧바로 다시 보내도 막히는 실패는 버튼으로만 받는다. 댓글의 큰 "문제가 발생했어요" 화면은 작은 안내로 바뀌었고, 문구는 "글을 불러오지 못했어요."처럼 맞췄다(북마크 글 목록도 문구와 글자색이 같이 바뀐다). `AsyncBoundary`는 오류 화면을 `fallbackRender`로 그려, 부모가 다시 그려져도 시도 횟수를 잃지 않는다.
+  (`shared/hooks/useFailedQueryRecovery.ts`(신규), `shared/ui/elements/QueryErrorFallback.tsx`(신규), `shared/ui/elements/AsyncBoundary.tsx`, `widgets/post/post-list/ui/PostList.tsx`, `pages/post/PostDetailPage.tsx`, `widgets/comment/comment-list/ui/CommentList.tsx`, `widgets/comment/my-comment-list/ui/MyCommentList.tsx`, `widgets/notification/notification-list/ui/NotificationList.tsx`, `widgets/bookmark/bookmark-post-list/ui/BookmarkPostList.tsx`, `shared/config/texts.ts`, `docs/POST.md` §5, [PR #933](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/933))
+
+  </details>
+
 - `shared` 키보드로 옮길 때 지금 위치를 알리는 테두리가 흐려 잘 보이지 않던 문제
   <details><summary>배경·구현</summary>
 

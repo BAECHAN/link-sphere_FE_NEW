@@ -26,6 +26,7 @@ const APP_ONLY_CONTRACTS = {
   AsyncBoundary: NOTHING,
   GlobalImageViewer: NOTHING,
   MarkdownContent: CLASS_NAME_ONLY,
+  QueryErrorFallback: NOTHING,
   RouteAlertDialogs: NOTHING,
 };
 
@@ -39,6 +40,8 @@ const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
     'ImageViewer에 스토어와 뒤로가기 규약을 이어 주기만 한다(앱 전용). 클래스가 없다',
   MarkdownContent:
     '본문 글을 링크, 이미지, 코드 칸, 제목으로 바꿔 그린다(앱 전용). 본문의 줄 높이와 줄바꿈, 링크의 글자색·호버 색(의미 색 클래스, 호버는 투명도)·밑줄·전환, 이미지 버튼과 줄 칸의 블록 배치, 이미지 자리의 크기·바탕(의미 색 클래스)·모서리·여백·맞춤·넘침 자르기, 이미지의 크기 상한·모서리·여백·맞춤, 코드 칸의 바탕(의미 색 클래스)·모서리·여백·글자 크기·글꼴·넘침·줄바꿈 유지, 제목의 글자 크기·두께·여백을 직접 적는다',
+  QueryErrorFallback:
+    'useFailedQueryRecovery에 Spinner와 Button을 이어 준다(앱 전용). 가운데 정렬과 줄 사이 간격·여백, 글자색(의미 색 클래스)과 글자 크기를 직접 적는다',
   RouteAlertDialogs: 'GlobalAlertDialogs에 라우터 위치를 이어 주기만 한다(앱 전용). 클래스가 없다',
 };
 

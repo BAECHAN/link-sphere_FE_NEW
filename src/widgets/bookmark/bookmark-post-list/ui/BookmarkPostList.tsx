@@ -56,7 +56,11 @@ export function BookmarkPostList({
   }
 
   if (isFirstPageFailed) {
-    return <ErrorState className={className}>{TEXTS.messages.error.fetchPosts}</ErrorState>;
+    return (
+      <ErrorState className={cn('text-fg-neutral', className)}>
+        {TEXTS.messages.error.fetchPosts}
+      </ErrorState>
+    );
   }
 
   if (posts.length === 0) {

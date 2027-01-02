@@ -5,9 +5,9 @@ import { useNotificationList } from '@/widgets/notification/notification-list/ho
 import { NotificationItem } from '@/widgets/notification/notification-list/ui/NotificationItem';
 import { NotificationListSkeleton } from '@/widgets/notification/notification-list/ui/NotificationListSkeleton';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
+import { QueryErrorFallback } from '@/shared/ui/elements/QueryErrorFallback';
 import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
 import { EmptyState } from '@baechan/ui/elements/EmptyState';
-import { ErrorState } from '@baechan/ui/elements/ErrorState';
 import { LoadMoreError } from '@baechan/ui/elements/LoadMoreError';
 import { TEXTS } from '@/shared/config/texts';
 
@@ -30,9 +30,9 @@ export function NotificationList(props: NotificationListProps) {
           <NotificationListSkeleton />
         </DelayedFallback>
       }
-      errorFallback={() => (
+      errorFallback={(props) => (
         <CenteredNotice>
-          <ErrorState>{TEXTS.notification.loadError}</ErrorState>
+          <QueryErrorFallback {...props} message={TEXTS.notification.loadError} />
         </CenteredNotice>
       )}
     >

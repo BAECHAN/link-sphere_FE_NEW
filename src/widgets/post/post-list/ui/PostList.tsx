@@ -12,9 +12,9 @@ import { useRemoveErroredPostsOnLeave } from '@/entities/post/hooks/useRemoveErr
 
 import type { CardGridSpec } from '@/shared/hooks/useWindowGridVirtualizer';
 import { AsyncBoundary } from '@/shared/ui/elements/AsyncBoundary';
+import { QueryErrorFallback } from '@/shared/ui/elements/QueryErrorFallback';
 import { DelayedFallback } from '@baechan/ui/elements/DelayedFallback';
 import { EmptyState } from '@baechan/ui/elements/EmptyState';
-import { ErrorState } from '@baechan/ui/elements/ErrorState';
 import { LoadMoreError } from '@baechan/ui/elements/LoadMoreError';
 import { Button } from '@baechan/ui/atoms/button';
 import { Spinner } from '@baechan/ui/atoms/spinner';
@@ -57,7 +57,9 @@ export function PostList({ renderPost, grid }: PostListProps) {
               <PostListSkeleton grid={grid} />
             </DelayedFallback>
           }
-          errorFallback={() => <ErrorState>{TEXTS.messages.error.fetchPosts}</ErrorState>}
+          errorFallback={(props) => (
+            <QueryErrorFallback {...props} message={TEXTS.messages.error.fetchPosts} />
+          )}
           resetKeys={resetKeys}
           onReset={onReset}
         >
