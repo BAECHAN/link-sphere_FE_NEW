@@ -1,9 +1,13 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Virtualizer } from '@tanstack/react-virtual';
 import {
   chunkIntoRows,
   resolveColumnCount,
   shouldAdjustScrollOnItemResize,
+  useWindowGridVirtualizer,
 } from '@/shared/hooks/useWindowGridVirtualizer';
 
 describe('resolveColumnCount', () => {
@@ -245,5 +249,152 @@ describe('shouldAdjustScrollOnItemResize — virtual-core 기본 판정과의 �
 
     expect(withoutGuard.scrollWrites).not.toEqual([]);
     expect(withGuard.scrollWrites).toEqual([]);
+  });
+});
+
+/**
+ * 목록 폭이 바뀌면 행의 ResizeObserver가 먼저 돌아, 옛 열 수로 그린 행이 새 폭으로 한 번 측정된다. 그 높이가
+ * 남으면 그 열 수로 돌아왔을 때 행 높이가 틀려 보던 카드가 밀린다(docs/FE-ARCHITECTURE.md §25 "함께 고친 함정").
+ * e2e/virtualizer-scroll-adjust.spec.ts는 이 고장을 안정적으로 잡지 못해 여기서 본다.
+ */
+describe('useWindowGridVirtualizer — 열 수가 바뀌는 순간의 행 측정', () => {
+  const GAP = 16;
+  const TWO_COLUMN_WIDTH = 720;
+  const ONE_COLUMN_WIDTH = 560;
+  const ROW_HEIGHT = 500;
+  const ITEMS = ['a', 'b', 'c', 'd'];
+  const GAP_BREAKPOINTS = [{ minWidthRem: 0, gap: GAP }];
+  const getItemId = (item: string) => item;
+  const estimateRowHeight = () => 590;
+
+  const observers: Array<{ callback: ResizeObserverCallback; targets: Set<Element> }> = [];
+  const originalResizeObserver = globalThis.ResizeObserver;
+
+  beforeEach(() => {
+    observers.length = 0;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        private readonly targets = new Set<Element>();
+
+        constructor(callback: ResizeObserverCallback) {
+          observers.push({ callback, targets: this.targets });
+        }
+
+        observe(target: Element) {
+          this.targets.add(target);
+        }
+
+        unobserve(target: Element) {
+          this.targets.delete(target);
+        }
+
+        disconnect() {
+          this.targets.clear();
+        }
+      }
+    );
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.stubGlobal('ResizeObserver', originalResizeObserver);
+    document.body.replaceChildren();
+  });
+
+  /** target을 지켜보는 ResizeObserver에 크기가 바뀌었다고 알린다 */
+  function notifyResize(target: Element, blockSize: number) {
+    const entry = { target, borderBoxSize: [{ blockSize, inlineSize: 0 }] };
+
+    act(() => {
+      observers
+        .filter((observer) => observer.targets.has(target))
+        .forEach((observer) => {
+          observer.callback(
+            [entry as unknown as ResizeObserverEntry],
+            {} as unknown as ResizeObserver
+          );
+        });
+    });
+  }
+
+  /** 글 4개를 2열로 그리고 두 행의 높이를 ROW_HEIGHT로 잰 상태에서 시작한다 */
+  function renderTwoColumnGrid() {
+    let width = TWO_COLUMN_WIDTH;
+    const container = document.createElement('div');
+
+    vi.spyOn(container, 'getBoundingClientRect').mockImplementation(
+      () => ({ width }) as unknown as DOMRect
+    );
+
+    const rows = [0, 1].map((index) => {
+      const row = document.createElement('div');
+
+      row.dataset.index = String(index);
+      container.append(row);
+
+      return row;
+    });
+
+    document.body.append(container);
+
+    const { result } = renderHook(
+      () =>
+        useWindowGridVirtualizer({
+          listId: 'measure-row-test',
+          items: ITEMS,
+          getItemId,
+          minColumnWidth: 300,
+          maxColumns: 3,
+          gapBreakpoints: GAP_BREAKPOINTS,
+          estimateRowHeight,
+        }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          createElement(MemoryRouter, null, children),
+      }
+    );
+
+    act(() => result.current.containerRef(container));
+    act(() => rows.forEach((row) => result.current.virtualizer.measureElement(row)));
+    rows.forEach((row) => notifyResize(row, ROW_HEIGHT));
+
+    return {
+      result,
+      rows,
+      container,
+      setWidth: (next: number) => {
+        width = next;
+      },
+    };
+  }
+
+  it('옛 열 수로 그린 행을 새 폭으로 잰 높이는 버려서, 그 열 수로 돌아오면 높이가 그대로다', () => {
+    const { result, rows, container, setWidth } = renderTwoColumnGrid();
+
+    expect(result.current.columnCount).toBe(2);
+    expect(result.current.virtualizer.getTotalSize()).toBe(ROW_HEIGHT * 2 + GAP);
+
+    // 실제 순서대로 행이 먼저, 목록 컨테이너가 나중에 알림을 받는다
+    setWidth(ONE_COLUMN_WIDTH);
+    rows.forEach((row) => notifyResize(row, 410));
+    notifyResize(container, 0);
+    expect(result.current.columnCount).toBe(1);
+
+    setWidth(TWO_COLUMN_WIDTH);
+    notifyResize(container, 0);
+    expect(result.current.columnCount).toBe(2);
+    expect(result.current.virtualizer.getTotalSize()).toBe(ROW_HEIGHT * 2 + GAP);
+  });
+
+  it('열 수가 그대로인 폭 변화에서는 새로 잰 높이를 쓴다', () => {
+    const { result, rows, setWidth } = renderTwoColumnGrid();
+
+    setWidth(TWO_COLUMN_WIDTH - 20);
+    rows.forEach((row) => notifyResize(row, 490));
+
+    expect(result.current.columnCount).toBe(2);
+    expect(result.current.virtualizer.getTotalSize()).toBe(490 * 2 + GAP);
   });
 });
