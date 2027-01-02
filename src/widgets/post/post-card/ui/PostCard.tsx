@@ -96,6 +96,12 @@ export const PostCard = memo(function PostCard({
   // 상세에서는 글 제목이 화면의 제목이고, 목록에서는 화면 제목(h1) 바로 아래 단계다
   const TitleTag = isDetail ? 'h1' : 'h2';
 
+  // 1년 넘은 글은 작성자 줄에 이미 같은 날짜가 "2025년 1월 20일"로 나와 상세에서도 더하지 않는다
+  const showsRegisteredDate =
+    isDetail &&
+    !!post.createdAt &&
+    DateUtil.formatRelativeShort(post.createdAt) !== DateUtil.formatKorean(post.createdAt);
+
   return (
     <Card
       className="relative flex flex-col overflow-hidden py-4 hover-or-open:shadow-s4 hover-or-open:-translate-y-0.5 transition-[translate,box-shadow]"
@@ -439,6 +445,14 @@ export const PostCard = memo(function PostCard({
           <div className="items-center gap-1 md:gap-1.5 text-fg-neutral-muted text-xs flex">
             <Eye className="h-3 w-3" />
             <span>{NumberUtil.formatCompact(post.stats.viewCount || 0)}</span>
+            {showsRegisteredDate && (
+              <>
+                <span>•</span>
+                <time dateTime={post.createdAt ?? undefined}>
+                  {DateUtil.formatDotted(post.createdAt)}
+                </time>
+              </>
+            )}
           </div>
         )}
       </CardFooter>

@@ -67,6 +67,16 @@ export class DateUtil {
   }
 
   /**
+   * 점으로 나눈 날짜 포맷: YYYY.MM.DD
+   * @example '2025.01.20'
+   */
+  static formatDotted(date: DateInput): string {
+    const d = this.toDayjs(date);
+
+    return d.isValid() ? d.format('YYYY.MM.DD') : '';
+  }
+
+  /**
    * 한국어 날짜 포맷: YYYY년 MM월 DD일
    * @example '2025년 1월 20일'
    */

@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { screen } from '@testing-library/react';
+import dayjs from 'dayjs';
 import { createTestQueryClient, renderWithProviders, userEvent } from '@/test/utils';
 import { TooltipProvider } from '@baechan/ui/atoms/tooltip';
 import { mockAccount } from '@/mocks/fixtures/account.fixtures';
@@ -11,6 +12,7 @@ import type { Post } from '@/entities/post/model/post.dto';
 import { PostCard } from '@/widgets/post/post-card/ui/PostCard';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { TEXTS } from '@/shared/config/texts';
+import { DateUtil } from '@/shared/utils/date.util';
 
 // 목록 카드는 BE가 줄여 둔 사본(가로 960px 안팎)을, 상세 카드는 원본을 그린다(docs/plans/2026-11-25-og-thumbnail.md "쓰는 곳")
 describe('PostCard - 썸네일 주소', () => {
@@ -189,6 +191,46 @@ describe('PostCard - 운영자가 숨긴 내 글', () => {
     renderCard({ hiddenReason: null }, true);
 
     expect(screen.queryByText(TEXTS.hiddenContent.title)).not.toBeInTheDocument();
+  });
+});
+
+// 정확한 날짜는 상세에서만 보인다(2027-01-02 사용자 결정, docs/POST.md "올린 날짜")
+describe('PostCard - 올린 날짜', () => {
+  const threeDaysAgo = dayjs().subtract(3, 'day').toISOString();
+
+  function renderCard(createdAt: Post['createdAt'], isDetail: boolean) {
+    return renderWithProviders(
+      <TooltipProvider>
+        <PostCard post={{ ...mockPost, createdAt }} isDetail={isDetail} />
+      </TooltipProvider>
+    );
+  }
+
+  it('상세는 며칠 전인지와 날짜를 함께 보여준다', () => {
+    renderCard(threeDaysAgo, true);
+
+    expect(screen.getByText('3일 전')).toBeInTheDocument();
+    expect(screen.getByText(DateUtil.formatDotted(threeDaysAgo))).toBeInTheDocument();
+  });
+
+  it('목록 카드는 며칠 전인지만 보여준다', () => {
+    renderCard(threeDaysAgo, false);
+
+    expect(screen.getByText('3일 전')).toBeInTheDocument();
+    expect(screen.queryByText(DateUtil.formatDotted(threeDaysAgo))).not.toBeInTheDocument();
+  });
+
+  it('작성자 줄에 이미 날짜가 나오는 1년 넘은 글은 상세에서도 날짜를 한 번만 보여준다', () => {
+    renderCard('2025-01-20T03:00:00.000Z', true);
+
+    expect(screen.getByText('2025년 1월 20일')).toBeInTheDocument();
+    expect(screen.queryByText('2025.01.20')).not.toBeInTheDocument();
+  });
+
+  it('올린 시각이 없으면 오늘 날짜로 잘못 보여주지 않는다', () => {
+    renderCard(undefined, true);
+
+    expect(screen.queryByText(DateUtil.formatDotted(dayjs()))).not.toBeInTheDocument();
   });
 });
 

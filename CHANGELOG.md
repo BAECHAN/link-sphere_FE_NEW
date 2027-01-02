@@ -11,6 +11,14 @@
 
 ### Added
 
+- `post` 글 상세에서 올린 날짜 보기
+  <details><summary>배경·구현</summary>
+
+  상세에도 목록처럼 "3일 전", "3개월 전"만 나와 언제 올린 글인지 알 수 없었다. 날짜는 1년이 지나야 나왔다. 이제 상세에서는 조회수 옆에 `2026.12.30`이 함께 보인다. 목록 카드와 북마크 목록은 그대로다. 1년 넘은 글은 작성자 이름 옆에 이미 날짜가 나와 더하지 않는다. 등록 시각은 이미 응답에 있어 API는 바뀌지 않았다.
+  (`widgets/post/post-card/ui/PostCard.tsx`, `shared/utils/date.util.ts`의 `formatDotted`, `shared/config/whats-new-entries.ts`, `shared/config/whats-new.ts`, [PR #939](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/939))
+
+  </details>
+
 - `shared` 단축키로 메뉴를 열고, ⌘를 누르고 있으면 메뉴에 단축키 보여주기
   <details><summary>배경·구현</summary>
 

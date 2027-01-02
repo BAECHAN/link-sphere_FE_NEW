@@ -26,6 +26,11 @@ export const WHATS_NEW_DAYS: WhatsNewDay[] = [
     date: '2027-01-02',
     features: [
       {
+        id: 'post-registered-date',
+        title: '글을 올린 날짜를 볼 수 있어요',
+        body: '글을 열면 조회수 옆에 올린 날짜가 보여요.',
+      },
+      {
         id: 'search-shortcut',
         title: '검색 단축키가 바뀌었어요',
         body: '⌘K(Windows는 Ctrl+K)를 누르면 어디서든 검색창으로 가요. 이제 / 키로는 열리지 않아요.',

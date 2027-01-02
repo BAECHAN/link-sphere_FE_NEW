@@ -36,6 +36,18 @@ describe('DateUtil', () => {
     });
   });
 
+  describe('formatDotted', () => {
+    it('월과 일을 두 자리로 채우고 한국 날짜로 반환한다', () => {
+      // UTC로는 6월 10일이지만 한국은 이미 11일이다
+      expect(DateUtil.formatDotted('2016-06-10T15:30:00.000Z')).toBe('2016.06.11');
+      expect(DateUtil.formatDotted('2027-01-02T03:00:00.000Z')).toBe('2027.01.02');
+    });
+
+    it('null에 대해 빈 문자열을 반환한다', () => {
+      expect(DateUtil.formatDotted(null)).toBe('');
+    });
+  });
+
   describe('formatRelativeShort', () => {
     beforeEach(() => {
       vi.useFakeTimers();
