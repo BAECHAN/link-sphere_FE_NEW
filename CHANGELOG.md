@@ -347,6 +347,14 @@
 
 ### Fixed
 
+- `shared` 검색창에서 Tab을 누르면 키보드 초점이 사라지던 문제
+  <details><summary>배경·구현</summary>
+
+  최근 검색어가 6개 이상이면 검색창에서 Tab을 눌렀을 때 초점이 어디에도 보이지 않고, 한 번 더 눌러야 다음 버튼으로 갔다. Chrome은 안에 키보드로 갈 수 있는 요소가 없는 스크롤 상자에 Tab 초점을 주는데, 최근 검색어 목록이 여기 걸렸다. 초점이 검색창을 떠나는 순간 목록이 닫혀 초점도 함께 사라졌다. 이제 목록 상자를 Tab 순서에서 빼 한 번에 다음 버튼으로 간다. 화살표로 검색어를 고르는 동작은 그대로다.
+  (`widgets/layout/navbar/ui/RecentSearchDropdown.tsx`, `e2e/recent-search-tab.spec.ts`(신규), `docs/SEARCH.md` §10, [PR #945](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/945))
+
+  </details>
+
 - `shared` 글·댓글·알림을 불러오지 못한 화면이 스스로 다시 연결
   <details><summary>배경·구현</summary>
 
