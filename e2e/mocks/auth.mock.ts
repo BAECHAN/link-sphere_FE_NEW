@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { mockLoginResponse } from '@/mocks/fixtures/auth.fixtures';
 import { mockAccount } from '@/mocks/fixtures/account.fixtures';
+import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { ENDPOINTS } from './endpoints';
 import { isApiPath } from './route-match';
 import { wrapResponse } from './wrap-response';
@@ -44,7 +45,7 @@ export async function mockLoginFailure(
         status: 401,
         json: {
           status: 401,
-          code: 'INVALID_PASSWORD',
+          code: SERVER_ERROR_CODE.INVALID_CREDENTIALS,
           message,
           timestamp: new Date().toISOString(),
           ...attempts,
@@ -110,7 +111,7 @@ export async function mockSignUpFailure(page: Page): Promise<void> {
         status: 500,
         json: {
           status: 500,
-          code: 'INTERNAL_ERROR',
+          code: SERVER_ERROR_CODE.INTERNAL_SERVER_ERROR,
           message: '서버 오류가 발생했어요.',
           timestamp: new Date().toISOString(),
         },

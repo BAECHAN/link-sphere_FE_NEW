@@ -9,7 +9,7 @@
 > BE 스펙이 바뀌면 무슨 일이 일어나는지, BE nullable 정보가 왜 가끔 유실되는지, BE 입력 제약 값(길이·개수·패턴)을
 > FE가 어떻게 맞추는지(§5-6) 알게 된다.
 >
-> 마지막 검토: 2026-12-23 (전체를 저장소 코드와 대조. 외부 문서 인용은 다시 보지 않음)
+> 마지막 검토: 2027-01-02 (§5-2·§5-3·§5-5·§11만 고침 — 오류 코드를 스펙과 대조하고, 오류 응답이 스펙에 실림). 이전 2026-12-23 (전체를 저장소 코드와 대조. 외부 문서 인용은 다시 보지 않음)
 
 ## 1. 쉬운 설명
 
@@ -190,7 +190,17 @@ URL 문자열과 응답 타입 `T`를 따로 적어서, 엉뚱한 경로에 엉�
 | 두 번째 제네릭에 스펙 응답의 하위 타입이 아닌 타입, 변수 타입으로만 좁히기 | 실패                                      |
 | `ApiResponseUnit` 응답을 값처럼 쓰기                                       | 실패 — `void`                             |
 | BE가 실제로 스펙과 다르게 응답                                             | 통과 — 런타임 검증은 하지 않는다(위 결정) |
-| 오류 응답(`ErrorResponse`)의 모양                                          | 대상 아님 — 스펙에 없다(§11)              |
+| 오류 응답(`ErrorResponse`)의 모양                                          | 대상 아님 — 성공 응답만 본다(§11)         |
+| `SERVER_ERROR_CODE`에 BE 목록에 없는 오류 코드                             | 실패 — 아래 문단                          |
+
+**오류 코드**(2027-01-02, [BE #383](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/383)): 스펙의 `ErrorCode`가 BE가 보내는
+코드의 목록이다. `src/shared/config/error-code.ts`는 `satisfies`로 이 목록과 대조한다. BE에 없는 코드를 적거나 값을 이름과 다르게
+적으면 `pnpm type-check`가 실패한다. `EDGE_BLOCKED`는 CloudFront가 막은 요청에 앱이 붙이는 이름이라 따로 허용한다.
+
+- **새 코드를 쓸 때**: BE에 먼저 배포하고 `pnpm codegen:fetch && pnpm codegen`으로 스펙을 갱신한 다음 적는다.
+- **BE가 코드를 뺄 때**: BE PR의 `api-compat`가 먼저 막는다. 그래도 빠졌으면 스펙을 갱신할 때 여기서 실패한다.
+- **알려 주지 않는 것**: BE 목록에 있는데 화면이 안내하지 않는 코드. 그런 코드는 기본 오류 안내로 나온다.
+- **오류 응답의 `code`는 `string`이다**: 405·415처럼 Spring이 상태를 정하는 오류는 목록에 없는 상태 이름이 온다.
 
 **2026-11-02 추가, 2026-11-07 제거 — orval zod로 제약 상수**. 응답 타입은 그대로 `openapi-typescript`가 만들고, 요청 본문의
 입력 제약 값(닉네임·비밀번호 길이와 패턴, 폴더 이름 15자, 댓글 이미지 5장)만 orval zod 모드로 상수를 생성했다. 그 전까지
@@ -243,7 +253,8 @@ src/shared/api/
 (`@/shared/api/generated/openapi.gen`)로만 쓴다.
 
 생성 파일을 직접 import하는 곳은 엔티티 `.dto.ts`(§5-4), `src/shared/api/spec-types.ts`·`src/shared/api/spec-client.ts`(§5-2,
-테스트 `spec-client.test.ts` 포함), `src/mocks/http.ts`(§5-5), `src/test/openapi-spec.ts`(§5-6, 타입 import), 그리고 `.dto.ts`가
+테스트 `spec-client.test.ts` 포함), `src/mocks/http.ts`(§5-5), `src/test/openapi-spec.ts`(§5-6, 타입 import),
+`src/shared/config/error-code.ts`(§5-2 "오류 코드", 타입 import), 그리고 `.dto.ts`가
 없는 shared 레이어의 `upload.api.ts`(`ImageUploadResponse`·`ImageUploadStatusResponse` 별칭)뿐이다.
 
 ### 5-4. 엔티티별 `.dto.ts` — 정본을 가리키는 얇은 표지판
@@ -297,7 +308,7 @@ export type { CategoryOption } from '@/entities/category/model/category.dto';
   MSW를 감싼 작고 타입 안전한 래퍼"_ (번역, 패키지 설명)라고 소개한다. 경로 템플릿을 msw 경로(`:id`)로 바꾼
   **뒤에** `baseUrl`을 붙이므로(openapi-msw 2.1.1 설치본의 `convertToColonPath`) `/api` 접두가 그대로 매칭된다.
 - [`src/mocks/mock-envelope.util.ts`](../src/mocks/mock-envelope.util.ts): `MockEnvelopeUtil.json(data, status)`와
-  `MockEnvelopeUtil.unit()`. 스펙 응답 미디어 타입이 전부 `*/*`라 openapi-msw의 `response(200).json()`
+  `MockEnvelopeUtil.unit()`. 스펙의 성공 응답 미디어 타입이 전부 `*/*`라 openapi-msw의 `response(200).json()`
   헬퍼는 쓸 수 없다. 이 헬퍼는 `*json` 미디어 타입만 받는다(openapi-msw의 `JSONLike` 타입). 그래서 봉투 헬퍼를 따로 둔다.
 - `ApiResponseUnit` 스키마에는 `data`가 없지만, 운영은 `"data":{}`를 보낸다. 2026-10-30 `POST /auth/logout`
   익명 호출로 실측한 응답은 `{"status":200,"message":"Logout successful","data":{},…}`이었다. 그래서 `unit()`은
@@ -698,15 +709,16 @@ import·재수출·`export *`·동적 import·타입 전용 재수출·타입 �
   경고만 남긴다. `'error'`로 바꿀지는 아직 정하지 않았다
 - 스펙 타입 MSW는 응답 상태 코드와 null 본문을 타입으로 검사하지 못한다(§5-5 표). null 본문은 ESLint가
   기본 핸들러에서만 막는다
-- `specClient`는 스펙의 200·201 응답만 본다. 오류 응답(`ErrorResponse`)은 스펙에 없어 FE의 오류 코드 처리
-  (`SERVER_ERROR_CODE`)는 여전히 스펙과 연결되지 않았다
+- `specClient`는 스펙의 200·201 응답만 본다. 오류 코드는 2027-01-02부터 스펙과 대조하지만(§5-2 "오류 코드"), 오류 응답의 모양은
+  `common.type.ts`의 `ApiErrorResponse`에 손으로 적는다. 앱이 만드는 코드(`EDGE_BLOCKED`, 상태 숫자)도 담아 스펙과 모양이 다르다.
+  API마다 어느 코드가 오는지는 스펙의 설명 글(`description`)에만 있고 타입에는 없다
 - `API_ENDPOINTS`(`src/shared/config/api.ts`)는 `*.api.ts`에서는 빠졌지만 `client.ts`의 인증 경로 판별, 테스트
   인라인 핸들러, e2e 목(`e2e/mocks/endpoints.ts`)이 아직 쓴다
 - orval의 react-query·MSW 생성(§5-2 표의 보류 안)은 BE를 design-first(스펙을 먼저 쓰고 코드를 맞추는 방식)로 바꾸거나,
   쿼리 키를 URL 기반으로 바꿔도 되는 때 다시 본다. orval을 재설치해야 한다
 - MSW 핸들러가 받은 요청 본문을 스펙으로 검사하는 계약 테스트는 아직 없다. 생성 본문 스키마를 쓰는 길은 2026-11-07 orval과 함께
   없어졌으므로, 하려면 orval을 재설치하거나 다른 방법을 찾아야 한다
-- 응답 미디어 타입이 전부 `*/*`다(§5-5). 응답 스키마까지 코드로 생성하려면 BE에서 먼저 정리해야 한다
+- 성공 응답 미디어 타입이 전부 `*/*`다(§5-5). 응답 스키마까지 코드로 생성하려면 BE에서 먼저 정리해야 한다
 - CI "진입 청크에 zod 없음 확인"은 `index.html`만 본다. 지연 청크가 zod를 끌어오는 것은 잡지 못한다(§5-6 표)
 - `pnpm codegen` 안의 스펙 구조 검증은 orval과 함께 약해졌다. 2026-11-02에는 orval 검증이 BE의 HTTP 스킴 `name` 오류를 잡았는데,
   `openapi-typescript`는 같은 오류를 경고 없이 통과시킨다(§9). 스펙은 springdoc 자동 생성물이고 알려진 실제 오류는 그 1건이다.

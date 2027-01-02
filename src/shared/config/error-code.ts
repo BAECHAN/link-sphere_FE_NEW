@@ -1,3 +1,9 @@
+import type { components } from '@/shared/api/generated/openapi.gen';
+
+type ServerErrorCode = components['schemas']['ErrorCode'];
+
+// BE ErrorCode에 없는 코드나 이름과 다른 값을 적으면 컴파일이 실패한다. 새 코드는 BE에 먼저 배포하고 스펙을 갱신해야
+// 적을 수 있다(docs/OPENAPI-CODEGEN.md §5-2). EDGE_BLOCKED만 앱이 붙이는 이름이라 BE 목록에 없다
 export const SERVER_ERROR_CODE = {
   // Auth
   TOKEN_EXPIRED: 'TOKEN_EXPIRED',
@@ -74,4 +80,4 @@ export const SERVER_ERROR_CODE = {
   INTERNAL_SERVER_ERROR: 'INTERNAL_SERVER_ERROR',
   // CloudFront/WAF가 앱에 닿기 전에 막은 요청 (403 + 비-JSON HTML 응답)
   EDGE_BLOCKED: 'EDGE_BLOCKED',
-} as const;
+} as const satisfies { [K in ServerErrorCode | 'EDGE_BLOCKED']?: K };
