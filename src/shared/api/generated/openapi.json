@@ -1117,7 +1117,7 @@
             "type": "string"
           },
           "hiddenReason": {
-            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS"],
+            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS", null],
             "type": ["string", "null"]
           },
           "id": {
@@ -1676,7 +1676,7 @@
             "type": "string"
           },
           "hiddenReason": {
-            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS"],
+            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS", null],
             "type": ["string", "null"]
           },
           "id": {
@@ -1758,7 +1758,7 @@
             "type": "string"
           },
           "hideReason": {
-            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS"],
+            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS", null],
             "type": ["string", "null"]
           },
           "id": {
@@ -1776,7 +1776,7 @@
             "type": ["string", "null"]
           },
           "targetType": {
-            "enum": ["POST", "COMMENT"],
+            "enum": ["POST", "COMMENT", null],
             "type": ["string", "null"]
           },
           "type": {
@@ -2010,7 +2010,8 @@
               "AI_QUOTA_EXCEEDED",
               "AI_REFUSED",
               "AI_TRUNCATED",
-              "AI_ERROR"
+              "AI_ERROR",
+              null
             ],
             "type": ["string", "null"]
           },
@@ -2118,7 +2119,7 @@
             "type": "boolean"
           },
           "hiddenReason": {
-            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS"],
+            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS", null],
             "type": ["string", "null"]
           },
           "id": {
@@ -2142,7 +2143,8 @@
               "AI_QUOTA_EXCEEDED",
               "AI_REFUSED",
               "AI_TRUNCATED",
-              "AI_ERROR"
+              "AI_ERROR",
+              null
             ],
             "type": ["string", "null"]
           },
@@ -2356,7 +2358,7 @@
             "type": ["string", "null"]
           },
           "hiddenReason": {
-            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS"],
+            "enum": ["SPAM", "ABUSE", "SEXUAL", "PRIVACY", "FRAUD", "SELF_HARM", "RIGHTS", null],
             "type": ["string", "null"]
           },
           "id": {
@@ -2522,7 +2524,8 @@
               "GONE_AFTER_HIDDEN",
               "DELETED",
               "NO_VIOLATION",
-              "ALREADY_GONE"
+              "ALREADY_GONE",
+              null
             ],
             "type": ["string", "null"]
           },
