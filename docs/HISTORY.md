@@ -1,3 +1,6 @@
+### 2027-01-02 (BE)
+- API 오류 응답 규격화 및 ErrorCode 목록화 ([#383](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/383))
+
 ### 2027-01-02 (FE)
 - 게시글 상세 페이지 내 조회수 옆 게시일 표시 기능 추가 ([#939](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/939))
 
