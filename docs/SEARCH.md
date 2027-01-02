@@ -9,7 +9,7 @@
 > `#닉네임`·`#"닉네임"` 태그가 어떻게 분해되는지 이해하고, 검색 관련 동작(유지·초기화·오타 보정)을
 > 어느 파일에서 바꾸는지 안다.
 >
-> **마지막 검토**: 2026-12-31 (모바일 검색 패널 열림을 읽는 훅 이름만. 같은 날 앞서 §8의 `PostCard.tsx` 줄 번호만). 그 전 2026-12-28 (§8의 `AppRoutes.tsx` 줄 번호만). 그 전 2026-12-24는 (§5 `#`을 여러 개 쓸 때와 §11의 해당 항목만). 그 전 2026-12-23은 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "내 메모로 찾기", §8의 안내 줄과 밀린 줄 번호. 같은 날 앞서 §5 작성자 이름의 읽는 이름, §8의 `AppRoutes.tsx` 줄 번호, §11 계정 추천 후속만). 그 전 2026-12-22는 (§1 순서도, §5 "게시글 카드의 작성자 이름", §8 코드 지도와 밀린 줄 번호, §11 작성자 거르기 한계만. 그 전 2026-12-19는 §5 데스크톱 최근 검색어의 입력 중 거르기·시각 초점·단축키 안내·리듀서, §6 상태 표, §7·§8 줄 번호와 레시피, §9·§11 해당 항목만. 그 전 검토는 2026-11-24)
+> **마지막 검토**: 2027-01-02 (§5 "검색 단축키"와 그에 딸린 §7·§8·§9·§11). 그 전 2026-12-31 (모바일 검색 패널 열림을 읽는 훅 이름만. 같은 날 앞서 §8의 `PostCard.tsx` 줄 번호만). 그 전 2026-12-28 (§8의 `AppRoutes.tsx` 줄 번호만). 그 전 2026-12-24는 (§5 `#`을 여러 개 쓸 때와 §11의 해당 항목만). 그 전 2026-12-23은 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "내 메모로 찾기", §8의 안내 줄과 밀린 줄 번호. 같은 날 앞서 §5 작성자 이름의 읽는 이름, §8의 `AppRoutes.tsx` 줄 번호, §11 계정 추천 후속만). 그 전 2026-12-22는 (§1 순서도, §5 "게시글 카드의 작성자 이름", §8 코드 지도와 밀린 줄 번호, §11 작성자 거르기 한계만. 그 전 2026-12-19는 §5 데스크톱 최근 검색어의 입력 중 거르기·시각 초점·단축키 안내·리듀서, §6 상태 표, §7·§8 줄 번호와 레시피, §9·§11 해당 항목만. 그 전 검토는 2026-11-24)
 
 ## 1. 쉬운 설명
 
@@ -384,13 +384,13 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
   표준 원문 KS X OT0003은 직접 읽지 않았다). WCAG 2.2 [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)은
   상태를 알아보는 데 필요한 시각 정보에 3:1을 요구해 바탕만으로는 못 미친다. 위의 파란 선이 그 기준을 채운다.
 
-**목록 아래에 키보드 단축키 안내를 둔다(2026-12-19).** 화살표·←→·Enter·Esc로 조작할 수 있는데 화면에는 `/` 표시뿐이었다.
+**목록 아래에 키보드 단축키 안내를 둔다(2026-12-19).** 화살표·←→·Enter·Esc로 조작할 수 있는데 화면에는 검색창을 여는 키 표시뿐이었다.
 
 - `↑↓ 이동 · ←→ 삭제 · Enter 검색 · Esc 닫기` 한 줄이다(←→를 뺀 안과 비교해 사용자가 골랐다). 키 글자는
   `TEXTS.shortcuts`, 설명은 `TEXTS.recentSearch.keyboardHint`에 있다.
 - grid 밖에 두고 `aria-hidden`으로 화면 읽기 프로그램에는 감춘다. 그 사용자는 grid 역할과
   `aria-activedescendant`로 위치를 이미 듣는다는 판단이다(검증하지 않았다).
-- 터치가 주 입력인 기기에서는 숨긴다(`pointer-coarse:hidden`, 입력창의 `/` 표시와 같은 기준).
+- 터치가 주 입력인 기기에서는 숨긴다(`pointer-coarse:hidden`, 입력창의 단축키 표시와 같은 기준).
 
 **열림·고른 칸의 상태 변경은 리듀서 하나가 맡는다(2026-12-19).** 열림·고른 줄·고른 칸(`isOpen`·`activeRow`·
 `activeCol`)이 처리기 7곳(글자 변경·초점·흐림·화살표·Esc·검색·지우기)에서 함께 바뀌어,
@@ -398,6 +398,49 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 `recentSearchComboboxReducer`로 모으고 `NavbarSearch`는 `useReducer`로 부른다. 검색 제출·URL 변경·입력값 비우기
 같은 부수 효과는 컴포넌트에 남는다. 입력창과 드롭다운 두 부품은 그대로 둔다. 커스텀 훅으로 빼지 않은 이유와 기준은
 [`FE-ARCHITECTURE.md`](./FE-ARCHITECTURE.md) §29.
+
+### 검색 단축키 ⌘K / Ctrl+K (2027-01-02)
+
+Mac은 ⌘K, Windows는 Ctrl+K를 누르면 헤더 검색창으로 초점이 가고 있던 검색어가 모두 선택된다. 예전에는 `/` 한 글자였다.
+
+```mermaid
+flowchart TD
+  A["⌘K / Ctrl+K"] --> B{"대화창·메뉴가 열려 있나?"}
+  B -->|예| C["아무 일도 하지 않음<br/>(브라우저 주소창으로도 안 감)"]
+  B -->|아니요| D{"한글을 조합하는 중인가?"}
+  D -->|예| E["조합이 끝난 직후에 검색창으로"]
+  D -->|아니요| F["바로 검색창으로"]
+```
+
+**글자 하나짜리 단축키를 없앤 이유.** 음성 입력을 쓰거나 키를 잘못 누르기 쉬운 사람에게는 검색창이 갑자기 열린다. 국내 기준 6.1.4
+"문자 단축키"는 이렇게 쓴다.
+
+> 단일 문자 단축키(예: 대/소문자, 구두점, 기호 등 글자키나 숫자키 또는 특수문자키)를 제공하는 경우, 오류를 방지하기 위하여 다음 중
+> 하나 이상을 충족해야 한다.
+>
+> — KS X OT0003 한국형 웹 콘텐츠 접근성 지침 2.2(국립전파연구원 게시 원문), https://www.rra.go.kr/ko/reference/kcsList_view.do?nb_seq=5247&nb_type=6
+
+"다음"은 끄기, 기능키를 조합한 재설정, 초점을 받았을 때만 동작하기다. `/`는 셋 다 없었다. 보조 키와 함께 누르는 키는 "단일 문자
+단축키"가 아니라서 끄는 설정이 없어도 된다는 것은 이 문장을 읽은 우리 판단이다.
+
+- **끄는 스위치를 고르지 않은 이유**(사용자 결정): [GitHub](https://docs.github.com/en/get-started/accessibility/keyboard-shortcuts)와
+  [Gmail](https://support.google.com/mail/answer/6594?hl=en)은 설정에서 끈다. 여기서는 문제를 겪는 사람이 설정을 찾아야 하고, 비로그인
+  사용자가 쓸 자리도 따로 만들어야 한다.
+- **입력 칸에서도 듣는다**: `/`는 글자라 입력 칸에서 꺼야 했지만 ⌘K는 그럴 필요가 없다. 끄면 Windows에서는 댓글을 쓰다 누른 Ctrl+K가
+  브라우저 주소창으로 간다. 초점만 옮기므로 쓰던 글은 남는다.
+- **대화창·⋮ 메뉴가 열려 있으면 무시한다**: 창이 초점을 되찾으면서 한 줄 입력 칸의 글자를 모두 선택한다
+  (`@radix-ui/react-focus-scope` 1.4.1 `dist/index.mjs:84-122`·`386-393`). 이 조건을 빼고 로그인 창에서 `test@`를 친 뒤 누르고
+  `example.com`을 이어 치니 `test@`가 지워졌다(`e2e/search-shortcut.spec.ts`로 재현). 대화창은 검색창이
+  `aria-hidden="true"` 안에 있는지로, 메뉴는 열린 `role="menu"`가 있는지로 본다. 이 앱의 메뉴는 배경을 가리지 않아(`dropdown-menu.tsx`의
+  `modal` 기본값 `false`) 앞의 조건으로는 잡히지 않는다. 메뉴에서는 글자가 지워질 일이 없지만 같은 규칙으로 맞췄다(사용자 결정). 알림 목록은 배경을 가리지 않는 펼침 창이라 목록이 닫히고 검색창으로 간다.
+- **한글 조합 중에는 조합이 끝난 뒤에 옮긴다**: 바로 옮기면 확정되는 글자가 검색창에도 들어간다. macOS Chrome에서 실제 자판으로 댓글 칸에
+  `안녕`을 치고 바로 누르니 두 번 모두 검색창에 `녕`이 들어갔고, `compositionend` 뒤에 옮기니 들어가지 않았다(2027-01-02 측정,
+  조건마다 1~2번). 댓글 등록 단축키와 비슷한 방법이다([`COMMENT.md`](./COMMENT.md) §10 "한글 조합 중 ⌘+Enter").
+- **브라우저 키와 겹친다**(조사 에이전트와 검색 요약으로 확인했고 실제로 눌러 보지는 않았다): Windows [Chrome](https://support.google.com/chrome/answer/157179?hl=en)·[Edge](https://support.microsoft.com/en-us/microsoft-edge/keyboard-shortcuts-in-microsoft-edge-50d3edab-30d9-c7e4-21ce-37fe2713cfad)의
+  Ctrl+K는 주소창 검색이고(같은 일을 하는 Ctrl+E는 남는다), Firefox는 Windows·Mac 모두 브라우저 검색에 쓴다
+  ([Mozilla](https://support.mozilla.org/en-US/kb/keyboard-shortcuts-perform-firefox-tasks-quickly)).
+- **표시와 읽기**: 검색창 오른쪽에 `⌘ + K` / `Ctrl + K`를 보여 주고(터치가 주 입력인 기기에서는 숨긴다), 화면 읽기 프로그램에는
+  `aria-keyshortcuts`로 알린다. 폰 폭에서는 헤더 검색창이 숨어 있어 아무 일도 하지 않는다.
 
 ### 내 메모로 찾기 (2026-12-23)
 
@@ -434,7 +477,7 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 | 값                                         | 위치                                                                                                                             |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | 최근 검색어 최대 개수(10)                  | [`useRecentSearches.ts:5`](../src/widgets/layout/navbar/hooks/useRecentSearches.ts#L5)                                           |
-| `/` 검색 단축키                            | [`NavbarSearch.tsx:59-62`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L59-L62)                                             |
+| 검색 단축키(⌘K / Ctrl+K)                   | [`NavbarSearch.tsx:67-90`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L67-L90)                                             |
 | 데스크톱 드롭다운 행 목록 최대 높이(190px) | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `max-h-[190px]`                         |
 | 정지 구간 "불러오는 중" 표시 지연(500ms)   | [`timing.ts:9`](../packages/ui/src/lib/config/timing.ts#L9) `LOADING_INDICATOR_DELAY_MS` — 스켈레톤(`DelayedFallback`)과 같은 값 |
 
@@ -443,11 +486,11 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
 | 하고 싶은 것                                                     | 파일:줄                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 헤더 입력값이 URL과 동기화되는 조건 바꾸기                       | [`useNavbarSearch.ts:19`](../src/widgets/layout/navbar/hooks/useNavbarSearch.ts#L19) — `isPostListPage` 판정                                                                                                                                                                                                                                                                                    |
-| 검색어 제출(경로·trim·filter 보존) 바꾸기 — 데스크톱             | [`NavbarSearch.tsx:64-101`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L64-L101) — `submitQuery`                                                                                                                                                                                                                                                                                          |
+| 검색어 제출(경로·trim·filter 보존) 바꾸기 — 데스크톱             | [`NavbarSearch.tsx:92-129`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L92-L129) — `submitQuery`                                                                                                                                                                                                                                                                                          |
 | 검색어 제출 바꾸기 — 모바일                                      | [`useMobileSearchPanel.ts:23-34`](../src/widgets/layout/navbar/hooks/useMobileSearchPanel.ts#L23-L34) — `handleSearchSubmit`(최근검색 기록 포함)                                                                                                                                                                                                                                                |
 | X 버튼 동작 바꾸기                                               | 공통 [`useNavbarSearch.ts`](../src/widgets/layout/navbar/hooks/useNavbarSearch.ts)의 `handleClear`(데스크톱 전용: 입력 비움 + `/post`면 URL `q` 해제), 데스크톱 [`NavbarSearch.tsx`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx)의 `handleClearClick`, 모바일 [`MobileNavbarSearch.tsx`](../src/widgets/layout/navbar/ui/MobileNavbarSearch.tsx)의 `handleTrailingIconClick`(입력만 비움) |
 | 데스크톱 드롭다운 열림/닫힘·화살표 이동 규칙 바꾸기              | [`recent-search-combobox.ts`](../src/widgets/layout/navbar/utils/recent-search-combobox.ts)의 `recentSearchComboboxReducer`(액션 하나가 사용자 동작 하나), 단위 테스트는 같은 폴더의 `recent-search-combobox.test.ts`                                                                                                                                                                           |
-| 데스크톱 드롭다운 키 처리(ESC 2단계·Enter·기본 동작 막기) 바꾸기 | [`NavbarSearch.tsx:157-236`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L157-L236) — `handleKeyDown`(부수 효과와 `preventDefault`만, 상태 변경은 `dispatch`)                                                                                                                                                                                                                              |
+| 데스크톱 드롭다운 키 처리(ESC 2단계·Enter·기본 동작 막기) 바꾸기 | [`NavbarSearch.tsx:185-264`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L185-L264) — `handleKeyDown`(부수 효과와 `preventDefault`만, 상태 변경은 `dispatch`)                                                                                                                                                                                                                              |
 | 입력 중 거르기 규칙(부분 일치·대소문자) 바꾸기                   | [`recent-search-combobox.ts`](../src/widgets/layout/navbar/utils/recent-search-combobox.ts)의 `filterRecentSearches`                                                                                                                                                                                                                                                                            |
 | 화살표로 고른 칸의 강조·입력창 초점 선 끄기 바꾸기               | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `activeCellClass`, 선 끄기는 [`NavbarSearch.tsx`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx)의 `data-list-focused` 클래스                                                                                                                                                                       |
 | 단축키 안내 줄 문구·숨김 조건 바꾸기                             | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `aria-hidden` 안내 줄, 문구는 `TEXTS.recentSearch.keyboardHint`·`TEXTS.shortcuts`                                                                                                                                                                                                                      |
@@ -585,6 +628,14 @@ https://claude.ai/artifact/EWPPK41PnY3AVQhtWNjpAw).
   - 같은 스펙으로 고른 안을 영상 셋(입력 중 거르기, 안내 줄, ↓·↑ 때 링과 강조)으로 찍어 중간·마지막 프레임을 확인했다.
   - 계획 대조에서 나온 ESC 2단계 회귀(§10)는 테스트 둘(맞는 게 없을 때 ESC, 0개에서 초점 뒤 다른 탭에서 생김)을 먼저 써서
     고치기 전 코드에서 실패하는 것을 확인한 뒤 고쳤다.
+
+- 검색 단축키 ⌘K / Ctrl+K(2027-01-02, §5):
+  - 새 테스트를 먼저 써서 고치기 전 코드에서 9건이 실패하는 것을 봤다. 입력 칸 옵션, 한글 조합 조건, 대화창 조건, 키 자체를 하나씩
+    일부러 깨서 해당 테스트가 실패하는 것도 확인했다.
+  - `e2e/search-shortcut.spec.ts`를 Mac·Windows 사용자 에이전트로 돌려 10건이 통과했다. 대화창 조건을 빼면 로그인 창의 이메일이
+    `test@example.com`이 아니라 `example.com`으로 남아 실패한다.
+  - 계획 대조에서 ⋮ 메뉴가 열려 있을 때는 무시되지 않는 것을 찾았다. 메뉴를 연 테스트를 먼저 더해 실패하는 것을 보고 고쳤다.
+  - 한글 조합은 자동 테스트로 만들 수 없어, macOS Chrome의 확인 페이지에서 실제 자판으로 이벤트 순서를 쟀다(§5).
 
 ## 10. 시행착오
 
@@ -1023,7 +1074,9 @@ LCP 전체 측정과 다른 개선 후보는 [`PERFORMANCE.md`](./PERFORMANCE.md
 - 데스크톱 제출은 `URLSearchParams.toString()` 인코딩(공백→`+`)을 쓰고, 다른 페이지에서
   `/post`로 이동하는 분기는 여전히 `encodeURIComponent`(공백→`%20`)를 쓴다 — 디코딩
   결과는 같아 기능상 문제는 없지만 URL 문자열이 갈린다.
-- `/` 단축키(포커스+전체선택)를 누르면 "포커스 시 드롭다운 열기" 규칙과 함께 동작해
+- **검색 단축키를 확인하지 못한 환경**(2027-01-02) — Windows 실제 키보드, Firefox, 네이버 웨일. 자동 테스트는 Windows 사용자
+  에이전트로 앱의 키 처리만 본다.
+- 검색 단축키(⌘K / Ctrl+K, 포커스+전체선택)를 누르면 "포커스 시 드롭다운 열기" 규칙과 함께 동작해
   기존 검색어가 전체 선택됨과 동시에 최근검색 드롭다운도 뜬다 — 의도적으로 그대로 둔다.
 - 데스크톱 드롭다운(`RecentSearchDropdown.tsx`)과 모바일 패널(`RecentSearchPanel.tsx`)의
   행 마크업(약 10줄)이 각자 따로 있다 — 공유되는 부분이 작고 나머지(고정 유무, 구분선,

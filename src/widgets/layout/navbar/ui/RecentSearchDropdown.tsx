@@ -142,7 +142,7 @@ export function RecentSearchDropdown({
         </div>
       </div>
       {/* 키보드 단축키 안내. 화면 읽기 프로그램 사용자는 grid 역할과 aria-activedescendant로 위치를 이미 들으니
-          감춘다. 키보드가 없는 터치 기기에서는 숨긴다(입력창의 "/" 표시와 같은 기준). */}
+          감춘다. 키보드가 없는 터치 기기에서는 숨긴다(입력창의 단축키 표시와 같은 기준). */}
       <div
         aria-hidden="true"
         className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t px-3 py-2 text-xs text-fg-neutral-muted pointer-coarse:hidden"
