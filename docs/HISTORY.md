@@ -1,4 +1,7 @@
 ### 2027-01-02 (FE)
+- 단축키 메뉴 가시성 개선: 단축키 입력 시 메뉴가 활성화되고 입력 유지 기간 동안 배지로 상태를 표시하는 기능 구현 ([#936](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/936))
+
+### 2027-01-02 (FE)
 - API 명세 동기화 및 운영 스펙 최적화
   - springdoc 운영 환경 스펙을 생성 스펙에 반영하여 API 문서화 일관성 확보 ([#935](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/935))
 
