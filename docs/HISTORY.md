@@ -1,3 +1,6 @@
+### 2027-01-02 (BE)
+- 내 목록 조회 시 타인의 데이터가 노출되지 않도록 필터링 로직 검증 및 테스트 코드 추가 ([#382](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/382))
+
 ### 2027-01-02 (FE)
 - 검색 단축키를 '/'에서 '⌘K·Ctrl+K'로 변경하여 사용자 경험 개선 ([#938](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/938))
 
