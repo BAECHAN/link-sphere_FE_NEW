@@ -254,7 +254,7 @@ gh api repos/<owner>/<repo>/commits/<커밋 sha> --jq .sha   # 원 저장소에 
 ## npm 패키지 업데이트 (Dependabot)
 
 [`.github/dependabot.yml`](../.github/dependabot.yml)의 npm 항목이 한 달에 한 번 minor·patch 업데이트를
-PR 하나(`npm` 그룹)로 묶어 올린다(2026-11-12 도입). 위 절처럼 새 릴리스가 3일 지난 뒤에 연다.
+PR 하나(`npm` 그룹)로 묶어 올린다(2026-11-12 도입). 새 릴리스가 하루 지난 뒤에 연다(아래 "대기 기간은 1일이다").
 
 - **메이저는 올리지 않는다.** React 19·React Router 7 같은 메이저는 코드를 고쳐야 하는
   마이그레이션이라 계획을 세워 따로 한다(zod 4는 2026-11-15에 그렇게 올렸다 — `post.schema.ts`의
@@ -276,6 +276,14 @@ PR 하나(`npm` 그룹)로 묶어 올린다(2026-11-12 도입). 위 절처럼 �
 - 일부러 고정한 패키지는 `ignore`의 `versions`로 뺀다. 지금은 lint-staged `>=17.6.0` 하나다 — 17.6부터 스테이징 범위가
   넓어져 17.5.1에 고정해 뒀다([CI-CHECK-GATE.md](CI-CHECK-GATE.md) §9.8). 2026-11-13 첫 묶음 PR(#615)에 17.6.0이 들어온 뒤
   더했다. 커밋 훅에서만 쓰는 개발 도구라 `ignore`가 보안 업데이트까지 막아도 운영 영향이 없다.
+- **대기 기간은 1일이다**(`cooldown.default-days: 1`, 2027-01-02 사용자 결정. 액션 쪽은 기본값 3일 그대로다). 기본값 3일에서는
+  봇이 `pnpm`에 "나온 지 3일이 안 된 버전은 받지 않는다"는 조건을 걸어, 잠금 파일에 그런 버전이 하나만 있어도 다른 패키지까지
+  모두 실패한다. 2027-01-01 월간 실행이 취약점 때문에 직접 올린 지 얼마 안 된 `minimatch` 11.0.31에 걸려 PR을 열지 못했다
+  (로그의 `ERR_PNPM_NO_MATCHING_VERSION`). 값은
+  [1에서 90 사이](https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/optimizing-pr-creation-version-updates)라
+  1일이 가장 짧다. 대신 갓 나온 버전의 문제가 알려질 시간이 짧아진다. 관리자 사이트도 2026-12-31에 같은 이유로 1일로 줄였다.
+- **실패한 실행은 `gh run rerun`으로 다시 돌릴 수 없다**("This workflow run cannot be retried"). 저장소 Insights → Dependency graph →
+  Dependabot에서 `package.json`의 "Recent update jobs"로 들어가 "Check for updates"를 누른다. 2027-01-02에는 PR이 열리기까지 약 36분 걸렸다.
 - `firebase`가 올라간 PR은 `public/firebase-messaging-sw.js`의 `importScripts` 두 줄도 같은 버전으로 고친다. 워커는 CDN 주소에
   버전을 문자열로 적어 Dependabot이 올리지 못한다. 안 맞으면 `src/test/scripts/firebase-sw-version.test.ts`가 실패한다(2026-12-21).
 - 공용 UI 패키지의 `dependencies`(`packages/ui/package.json`) 가운데 루트 `package.json`도 선언한 패키지는 두 곳을 같은 버전으로

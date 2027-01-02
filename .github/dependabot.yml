@@ -33,6 +33,10 @@ updates:
     ignore:
       - dependency-name: lint-staged
         versions: ['>=17.6.0']
+    # 나온 지 하루가 지난 버전부터 올린다(기본값은 3일, 가장 짧은 값이 1일). 잠금 파일에 기간을 못 채운 버전이 하나라도 있으면
+    # 다른 패키지까지 모두 멈춘다 - 2027-01-01 월간 실행이 이렇게 실패했다(docs/DEPLOY.md "npm 패키지 업데이트").
+    cooldown:
+      default-days: 1
     groups:
       npm:
         patterns: ['*']
