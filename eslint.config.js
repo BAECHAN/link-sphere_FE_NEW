@@ -11,6 +11,7 @@ import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import vitestPlugin from '@vitest/eslint-plugin';
 import playwrightPlugin from 'eslint-plugin-playwright';
 import storybookPlugin from 'eslint-plugin-storybook';
+import { confirmDialogTextsRule } from './scripts/lib/confirm-dialog-texts-rule.js';
 import { mutationRetryRule } from './scripts/lib/mutation-retry-rule.js';
 import { noIndexFileRule, noValueReExportRule } from './scripts/lib/no-barrel-rules.js';
 import { noLiteralA11yNameRule } from './scripts/lib/no-literal-a11y-name-rule.js';
@@ -1674,6 +1675,23 @@ export default [
     plugins: { 'custom-zustand': { rules: { 'group-store-selectors': groupStoreSelectorsRule } } },
     rules: {
       'custom-zustand/group-store-selectors': 'error',
+    },
+  },
+
+  // ============================================================
+  // [금지] openConfirm에 확인창 글자를 직접 적기
+  // 이유: 여는 코드가 본문과 버튼을 따로 짝지으면 Storybook의 확인창 모음이 그 짝을 베껴 적어야 하고, 한쪽만 고치면
+  //       어긋난다(docs/FE-ARCHITECTURE.md §10, 2027-01-01 사용자 결정). 공용 UI 패키지의 스토리는 앱 문구를 쓸 수 없어
+  //       견본 글자를 직접 적으므로 src에만 건다.
+  // ============================================================
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    plugins: {
+      'custom-dialog': { rules: { 'confirm-texts-from-config': confirmDialogTextsRule } },
+    },
+    rules: {
+      'custom-dialog/confirm-texts-from-config': 'error',
     },
   },
 

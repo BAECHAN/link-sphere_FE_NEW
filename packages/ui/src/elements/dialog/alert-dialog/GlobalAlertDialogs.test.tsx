@@ -162,6 +162,27 @@ describe('GlobalAlertDialogs 기본 규칙', () => {
     );
   });
 
+  it('포커스를 줄 때 화면을 스크롤하지 않는다', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+
+    try {
+      const { dialog } = await renderOpenConfirm();
+      const cancelButton = within(dialog).getByRole('button', {
+        name: KO_UI_TEXTS.alertDialog.cancel,
+      });
+
+      await waitFor(() => expect(cancelButton).toHaveFocus());
+
+      const cancelCalls = focus.mock.calls.filter(
+        (_, index) => focus.mock.contexts[index] === cancelButton
+      );
+
+      expect(cancelCalls).toEqual([[{ preventScroll: true }]]);
+    } finally {
+      focus.mockRestore();
+    }
+  });
+
   it('가드 시간이 지난 뒤 Enter를 누르면 취소만 실행된다', async () => {
     const user = userEvent.setup();
     const { dialog, onConfirm, onCancel } = await renderOpenConfirm();

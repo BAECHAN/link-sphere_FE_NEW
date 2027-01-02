@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2026-12-31 (§3·§4의 `post-card`와 §26 표의 북마크 목록만. 같은 날 앞서 §3의 `logout-all`과 §28 결정 표의 모든 기기에서 로그아웃만. 같은 날 앞서 §25의 오버레이 여는 방법과 린트 표의 뒤로가기 규칙만. 같은 날 앞서 §28 결정 표의 신고하기와 §2·§3의 `@x` 파일 수·공개하는 곳, §3·§4의 `appeal`·`report`만). 그 전 2026-12-29 (§28 결정 표의 다시 봐 달라고 하기만. 그 전은 2026-12-28 §2·§3의 "운영 원칙" 화면만. 같은 날 앞서 §16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2027-01-02 (§10의 확인창 문구 자리·테스트 표, §2의 확인창 린트 행, §18의 모음 페이지만. 그 전은 2026-12-31 §3·§4의 `post-card`와 §26 표의 북마크 목록만. 같은 날 앞서 §3의 `logout-all`과 §28 결정 표의 모든 기기에서 로그아웃만. 같은 날 앞서 §25의 오버레이 여는 방법과 린트 표의 뒤로가기 규칙만. 같은 날 앞서 §28 결정 표의 신고하기와 §2·§3의 `@x` 파일 수·공개하는 곳, §3·§4의 `appeal`·`report`만). 그 전 2026-12-29 (§28 결정 표의 다시 봐 달라고 하기만. 그 전은 2026-12-28 §2·§3의 "운영 원칙" 화면만. 같은 날 앞서 §16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -107,6 +107,7 @@ flowchart TD
 | `custom-api-rules/no-raw-api-client-import`                                                                    | `apiClient` 값 import — BE 호출은 `specClient`(스펙 경로)로만, `spec-client.ts`·테스트만 예외(타입 import는 허용, §5 Layer 1)                                                                                                                                                                                                                 |
 | `custom-query-rules/scope-mutation-auth-epoch`                                                                 | `scope`·`mutationFn`을 함께 가진 객체에서 첫 줄의 `assertMutationAuthEpochUnchanged(context)` 누락 — §11 6번. 본체는 `scripts/lib/`, 옵션을 변수·스프레드로 넘기면 못 잡음                                                                                                                                                                    |
 | `custom-query-rules/mutation-retry-declared`                                                                   | `mutationFn`을 가진 객체에서 `retry` 누락, `false`·`shouldRetryIdempotentMutation` 외의 값, 재전송인데 첫 줄의 `assertMutationAuthEpochUnchanged(context)` 누락 — §28. 본체는 `scripts/lib/`, 옵션을 변수·스프레드로 넘기면 못 잡음                                                                                                           |
+| `custom-dialog/confirm-texts-from-config`                                                                      | `openConfirm({ … })`에 `title`·`message`·`confirmText`·`cancelText`를 직접 적기 — `CONFIRM_DIALOG_TEXTS`를 펼쳐 넘긴다(§10). `src`만 본다. 본체는 `scripts/lib/`, 변수에 담아 넘긴 글자는 못 잡음                                                                                                                                             |
 | `custom-zustand/group-store-selectors`                                                                         | 한 함수에서 같은 스토어 훅(`use…Store`)을 두 번 이상 부르기, 셀렉터 없이 통째로 꺼내기, `useShallow` 없이 새 객체·배열을 돌려주는 셀렉터 — §29. 스토리·테스트는 제외. 본체는 `scripts/lib/`, `useShallow` 안에서 `map` 등으로 새 배열을 만드는 것은 못 잡음                                                                                   |
 | `custom-i18n/no-hardcoded-hangul`                                                                              | 한글 UI 문자열 하드코딩 — `TEXTS`·`whats-new-entries.ts`·`guidelines.ts`, 공용 UI 문구 `ko-ui-texts.ts`, 형식 문자열이 든 `date.util.ts`·`common.util.ts`만 허용(테스트·스토리·목은 제외)                                                                                                                                                     |
 | `custom-i18n/no-literal-a11y-name`                                                                             | 글자를 직접 적은 `aria-label`·`alt`(객체의 `alt:` 포함)와 `sr-only` 요소 안 글자(영어 포함) — `TEXTS`만 허용. 본체는 `scripts/lib/`, `title`은 못 잡음                                                                                                                                                                                        |
@@ -877,13 +878,13 @@ BE 값이 바뀌면 FE codegen PR에서 계약 테스트가 실패해 고칠 상
 **절대로** native `confirm()` 사용 금지. 항상 `useAlertDialog` + `openConfirm` 사용.
 
 ```typescript
+import { CONFIRM_DIALOG_TEXTS } from '@/shared/config/confirm-dialog-texts';
 import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 
 const { openConfirm } = useAlertDialog();
 const onDelete = (id: string) => {
   openConfirm({
-    message: TEXTS.messages.warning.entityDeleteConfirm,
-    confirmText: TEXTS.buttons.delete,
+    ...CONFIRM_DIALOG_TEXTS.entityDelete,
     onConfirm: async () => {
       // 확인창은 반환값을 기다리지 않는다 — reject를 여기서 받지 않으면 처리되지 않은 rejection이 샌다
       try {
@@ -895,6 +896,13 @@ const onDelete = (id: string) => {
   });
 };
 ```
+
+**문구는 한곳에 모은다**(2027-01-02). 글자는 `texts.ts`에 두고, 본문과 버튼의 짝은
+`src/shared/config/confirm-dialog-texts.ts`의 `CONFIRM_DIALOG_TEXTS`에 확인창마다 하나씩 짓는다. 여는 코드는 그 묶음을 펼쳐 넘긴다.
+`openConfirm`에 글자를 직접 적으면 ESLint `custom-dialog/confirm-texts-from-config`가 막는다. 변수에 담아 넘긴 글자는 잡지 못한다.
+Storybook의 [확인창 모음](https://baechan.github.io/link-sphere_FE_NEW/storybook/?path=/docs/shared-ui-elements-dialog-alertdialog-routealertdialogs--docs)이
+같은 묶음을 읽어 앱의 확인창을 한 페이지에 모두 보여 준다. 새 확인창을 더하면
+`src/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs.stories.tsx`와 같은 폴더의 `RouteAlertDialogs.mdx`에도 더한다.
 
 **확인창 기본 규칙.** 버튼의 색·자리·초기 포커스는 `GlobalAlertDialogs.tsx`가 고정한다. 호출부는 문구와 동작만 넘기고,
 모양을 바꾸는 옵션은 없다(2026-11-19에 `emphasis` 옵션을 없앴다). 새 확인창도 `openConfirm`으로 띄우면 아래 규칙이 그대로
@@ -914,22 +922,23 @@ const onDelete = (id: string) => {
 
 쓰던 글이 있을 때 "취소"라고 쓰면 쓰던 일을 취소한다는 뜻으로도 읽힌다. 2026-12-31 전에는 "취소가 두 가지로 읽힐 때만"
 다른 이름을 써서 창마다 판단했고, 같은 메모를 두고 이름이 둘로 갈렸다(`docs/DECISIONS.md` 2026-12-31 "머무는 버튼 이름").
-문구는 `texts.ts`의 `unsavedChanges`에 있다. 닫기 X는 취소와 같은 일을 하므로, 행동 버튼이 "닫기"인 창에서는 화면 낭독기가 X를
+닫기 X는 취소와 같은 일을 하므로, 행동 버튼이 "닫기"인 창에서는 화면 낭독기가 X를
 취소 쪽 이름으로 읽는다.
 
 행동 쪽 버튼 문구는 결과를 그대로 말한다("확인"은 버튼만 보고는 무슨 일이 일어나는지 알 수 없다, §10-A). 공개 설정
-확인창이 방향에 따라 `visibilityConfirmButtonToPublic`·`visibilityConfirmButtonToPrivate`를 넘기는 것이 그 예다
+확인창이 방향에 따라 `CONFIRM_DIALOG_TEXTS`의 `visibilityToPublic`·`visibilityToPrivate`로 버튼 이름까지 바꾸는 것이 그 예다
 (`usePostCard.ts`).
 
 **테스트가 지키는 것.** 모양과 기본 동작은 문서가 아니라 테스트가 지킨다. 창이 어느 종류인지는 기계가 판단하지 못해 위 표에만
 있고, "쓰던 글을 두고 떠날 때"의 이름은 `texts.test.ts`가 본다.
 
-| 테스트                                                                       | 보는 것                                                               |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `GlobalAlertDialogs.test.tsx`의 `describe('GlobalAlertDialogs 기본 규칙')`   | 버튼의 DOM 순서, 초기 포커스, 열린 직후 Enter·Esc·닫기 X, 기본 이름   |
-| `GlobalAlertDialogs.stories.tsx`의 `Confirm` 스토리 `play`(실제 브라우저)    | 취소 버튼이 왼쪽에 그려지는지, 채움 색이 행동 버튼에만 있는지, 포커스 |
-| e2e 포커스 단언(게시글·댓글·폴더 삭제, 공개 설정, 이탈·회원가입 이탈)        | 실제 화면의 창마다 초기 포커스가 취소 쪽인지                          |
-| `GlobalAlertDialogs.stories.tsx`의 `PressTwice` 스토리 `play`(실제 브라우저) | 빠르게 두 번 눌러도 확인·취소가 한 번만 실행되는지                    |
+| 테스트                                                                       | 보는 것                                                                                                                        |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `GlobalAlertDialogs.test.tsx`의 `describe('GlobalAlertDialogs 기본 규칙')`   | 버튼의 DOM 순서, 초기 포커스, 열린 직후 Enter·Esc·닫기 X, 기본 이름                                                            |
+| `GlobalAlertDialogs.stories.tsx`의 `Confirm` 스토리 `play`(실제 브라우저)    | 취소 버튼이 왼쪽에 그려지는지, 채움 색이 행동 버튼에만 있는지, 포커스                                                          |
+| e2e 포커스 단언(게시글·댓글·폴더 삭제, 공개 설정, 이탈·회원가입 이탈)        | 실제 화면의 창마다 초기 포커스가 취소 쪽인지                                                                                   |
+| `GlobalAlertDialogs.stories.tsx`의 `PressTwice` 스토리 `play`(실제 브라우저) | 빠르게 두 번 눌러도 확인·취소가 한 번만 실행되는지                                                                             |
+| `confirm-dialog-texts.test.ts`                                               | `CONFIRM_DIALOG_TEXTS`의 확인창마다 모음 페이지에 화면이 있는지, `TEXTS.unsavedChanges`의 이탈 문구가 묶음에서 빠지지 않았는지 |
 
 열린 직후 클릭 가드(`DOUBLE_CLICK_GUARD_MS`, `alert-dialog.tsx`의 `onClickCapture`)는 이 규칙과 따로 있다. 가드는 창이 열린 뒤
 가드 시간 안에 창 안에서 생긴 클릭(더블클릭·더블탭의 두 번째 클릭)을 삼키고, 이 규칙은 그 시간이 지난 뒤 포커스를 옮기지 않고
@@ -1882,6 +1891,9 @@ features·widgets·pages에는 지금 스토리가 없다 — 하나뿐이던 `W
   남긴다(예외 목록은 `scripts/lib/story-docs.js`의 `APP_AUTODOCS_ONLY`).
 - "접근성" 절에 키보드 동작을 새로 적으면 그것을 확인하는 테스트도 함께 둔다. 스토리의 `play`, 단위 테스트, `e2e` 중 어디에 둘지는 [`TESTING.md`](./TESTING.md) "부품의
   동작은 어디서 확인하는가"에서 정한다.
+- 화면을 나란히 놓고 견주는 모음은 `.storybook/StoryGallery.tsx`의 `StoryGallery`·`StoryFigure`로 감싼다(예:
+  `src/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs.mdx`). 모음의 화면은 보기 전용이라 누르거나 포커스할 수 없고, 눌러 보려면
+  사이드바에서 그 스토리를 연다. 열린 확인창이 휠을 막아 문서가 멈추지 않게 한 것이다. 앱 쪽 문서에서만 쓴다.
 - 예제의 설명에는 언제 쓰는지나 어떤 속성을 주는지를 적는다. 모양이나 자리가 눈에 띄게 바뀌는 속성은 예제를 하나 둔다.
 - CI가 `scripts/check-story-docs.js`로 문서가 있는지, 절이 순서대로 있는지, 예제마다 설명 글과 화면(`<Canvas>`)이 함께 있는지,
   문서가 쓰는 이름을 `import`했는지, 부품이 정한 속성마다 설명이 있는지, 폐기 예정 표시가 상태 태그와 코드(`@deprecated`)에 함께 있는지 본다. `import`가 빠져도

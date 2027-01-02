@@ -8,7 +8,7 @@
 > 파일에서 어떤 API를 부르고 어느 캐시를 어떻게 바꾸는지 안다. "등록 직후 새 글이 안 보인다",
 > "좋아요가 목록에 반영 안 된다" 같은 증상을 받았을 때 어디부터 열어볼지 정할 수 있다.
 >
-> **마지막 검토**: 2026-12-31 (로그인이 풀렸을 때 쓰던 메모만. 같은 날 앞서 §5 "신고하기"의 토스트 자리와 §9만. 같은 날 앞서 §5 "카드"를 쓰는 화면과 §8의 카드 UI, 밀린 줄 번호만. 같은 날 앞서 §5 작성의 1번·7번 등록 실패 안내만. 같은 날 앞서 §5 "넣지 않기로 한 것"과 이를 가리키는 작성 1번만. 같은 날 앞서 §5 "신고하기"와 이를 가리키는 ⋮ 메뉴·API·§8·§9, 밀린 줄 번호만). 그 전 2026-12-29 (§5 "운영자가 숨긴 글"과 이를 가리키는 404 처리·API 표·§8, 밀린 줄 번호만). 그 전 2026-12-28 (`AppRoutes.tsx` 줄 번호만). 그 전 2026-12-27 (API 표의 미리보기 한도에 1분 5회만. 같은 날 앞서 §5 작성의 제목·설명 길이 상한만). 그 전 2026-12-23 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
+> **마지막 검토**: 2027-01-02 (밀린 줄 번호만). 그 전 2026-12-31 (로그인이 풀렸을 때 쓰던 메모만. 같은 날 앞서 §5 "신고하기"의 토스트 자리와 §9만. 같은 날 앞서 §5 "카드"를 쓰는 화면과 §8의 카드 UI, 밀린 줄 번호만. 같은 날 앞서 §5 작성의 1번·7번 등록 실패 안내만. 같은 날 앞서 §5 "넣지 않기로 한 것"과 이를 가리키는 작성 1번만. 같은 날 앞서 §5 "신고하기"와 이를 가리키는 ⋮ 메뉴·API·§8·§9, 밀린 줄 번호만). 그 전 2026-12-29 (§5 "운영자가 숨긴 글"과 이를 가리키는 404 처리·API 표·§8, 밀린 줄 번호만). 그 전 2026-12-28 (`AppRoutes.tsx` 줄 번호만). 그 전 2026-12-27 (API 표의 미리보기 한도에 1분 5회만. 같은 날 앞서 §5 작성의 제목·설명 길이 상한만). 그 전 2026-12-23 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "나만 보는 메모"와 이를 가리키는 캐시 표·API 표·카드·작성·수정·§7·§8·§9·§11, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-22는 API 표의 목록 조건 `author`와, 코드가 밀려 바뀐 줄 번호만. 그 전 2026-12-21은 조회 훅과 삭제 훅의 이름만. 그 전 2026-12-20은 요청 한도 안내 문구만. 그 전 2026-12-19는 글 수정 버튼의 "수정 중..." 시점만. 그 전 2026-12-17은 §5 "수정"의 안내 문구 이름만)
 
 이 앱의 중심 데이터다. 사용자가 링크(URL)를 등록하면 BE가 그 페이지를 크롤링해 제목·설명·
 썸네일을 채우고, 그 뒤 비동기로 AI 요약·태그를 붙인다. FE는 그 결과를 피드(`/post`)에 카드로
@@ -774,7 +774,7 @@ flowchart TD
 
 ### 삭제
 
-- 진입: 카드 ⋮ → "삭제" → `useDeletePost`(`src/features/post/delete/hooks/useDeletePost.ts:10-26`)가
+- 진입: 카드 ⋮ → "삭제" → `useDeletePost`(`src/features/post/delete/hooks/useDeletePost.ts:10-25`)가
   `openConfirm`을 띄우고 확인 시 `mutateAsync`를 기다린다. 실패는 여기서 받아 처리되지 않은 rejection을 막는다(2026-12-19).
 - 낙관적 반영(`post.queries.ts`의 `useDeletePostMutation` `onMutate`): 피드 목록·북마크 폴더 목록·폴더별 게시글 쿼리를
   `cancelQueries`하고 스냅샷을 뜬 뒤,
@@ -1052,7 +1052,7 @@ post는 `@x` 표기로 무효화 래퍼를 공개하고(`src/entities/post/@x/`)
 | 나만 보는 메모                | 창은 `src/features/post/memo/`(여는 쪽은 `useOpenPostMemoDialog.ts`), 카드의 상자는 `PostCard.tsx`, 길이는 `src/entities/post/config/post.contract.ts`, 문구는 `TEXTS.post.memo`·`TEXTS.post.form.*.memo*`·`TEXTS.post.card.memo` |
 | 숨긴 글과 다시 봐 달라고 하기 | 안내와 창은 `src/features/appeal/create/`, 요청·상태는 `src/entities/appeal/`, 길이는 `src/entities/appeal/config/appeal.contract.ts`, 문구는 `TEXTS.hiddenContent`·`TEXTS.appeal`·`TEXTS.post.detail.hidden`                     |
 | 신고하기                      | 메뉴 항목과 창은 `src/features/report/create/`, 요청·상태는 `src/entities/report/`, 이유의 순서·설명 길이는 `src/entities/report/config/report.contract.ts`, 문구는 `TEXTS.report`                                                |
-| 삭제 확인창                   | `src/features/post/delete/hooks/useDeletePost.ts:10-26`                                                                                                                                                                           |
+| 삭제 확인창                   | `src/features/post/delete/hooks/useDeletePost.ts:10-25`                                                                                                                                                                           |
 | 좋아요 버튼 / mutation        | `src/features/post/like/ui/LikePostButton.tsx`, `src/features/post/like/hooks/useLikePost.ts`, `src/entities/interaction/api/interaction.queries.ts`의 `useLikePostMutation`, 키·실패 무효화는 `interaction.keys.ts`              |
 | 등록 성공 캐시 처리           | `src/entities/post/api/post.queries.ts`의 `useCreatePostMutation`                                                                                                                                                                 |
 | 삭제 낙관적 처리              | `src/entities/post/api/post.queries.ts`의 `useDeletePostMutation`                                                                                                                                                                 |

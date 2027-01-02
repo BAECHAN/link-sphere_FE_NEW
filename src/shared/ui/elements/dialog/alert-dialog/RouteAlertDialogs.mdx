@@ -1,0 +1,141 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { StoryFigure, StoryGallery } from '../../../../../../.storybook/StoryGallery';
+import * as RouteAlertDialogsStories from './RouteAlertDialogs.stories';
+
+<Meta of={RouteAlertDialogsStories} />
+
+# RouteAlertDialogs
+
+이 앱의 확인창이 뜨는 자리예요. 아래 "예제"에 앱의 확인창을 모두 모았어요. 공용 [GlobalAlertDialogs](?path=/docs/shared-ui-elements-dialog-alertdialog-globalalertdialogs--docs)에 라우터를 이어서, 화면이 바뀌면 열려 있던 확인창이 취소로 닫혀요.
+
+<StoryFigure name="글 삭제" description="확인창은 모두 이 모양이에요.">
+  <Canvas of={RouteAlertDialogsStories.PostDelete} />
+</StoryFigure>
+
+## 쓰는 법
+
+`RootLayout`에 하나 있어요. 새로 두지 않고 `openConfirm`으로 열기만 해요.
+
+```tsx
+import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
+import { CONFIRM_DIALOG_TEXTS } from '@/shared/config/confirm-dialog-texts';
+
+const { openConfirm } = useAlertDialog();
+
+openConfirm({ ...CONFIRM_DIALOG_TEXTS.postDelete, onConfirm: deletePost });
+```
+
+새 확인창은 이 순서로 더해요.
+
+| 순서 | 고칠 곳                                   | 할 일                                              | 빠뜨리면                                     |
+| ---- | ----------------------------------------- | -------------------------------------------------- | -------------------------------------------- |
+| 1    | `texts.ts`                                | 글자를 적어요                                      |                                              |
+| 2    | `confirm-dialog-texts.ts`                 | `CONFIRM_DIALOG_TEXTS`에 본문과 버튼의 짝을 더해요 | 여는 코드에 글자를 직접 적으면 린트가 막아요 |
+| 3    | `RouteAlertDialogs.stories.tsx`와 이 문서 | 그 창을 더해요                                     | `confirm-dialog-texts.test.ts`가 실패해요    |
+
+## 예제
+
+그림은 밝은 화면으로 보기만 할 수 있어요. 눌러 보거나 어두운 화면으로 보려면 왼쪽 목록에서 그 창을 열어요.
+
+### 되돌리기 어렵거나 크게 바뀌는 일
+
+왼쪽 버튼은 "취소"예요. 오른쪽 버튼에는 누르면 일어나는 일을 그대로 적어요.
+
+<StoryGallery>
+  <StoryFigure name="글 삭제" description="내 글의 ⋮ 메뉴에서 [삭제]를 누르면 나와요.">
+    <Canvas of={RouteAlertDialogsStories.PostDelete} />
+  </StoryFigure>
+  <StoryFigure name="댓글 삭제" description="내 댓글의 ⋮ 메뉴에서 [삭제]를 누르면 나와요.">
+    <Canvas of={RouteAlertDialogsStories.CommentDelete} />
+  </StoryFigure>
+  <StoryFigure
+    name="북마크 폴더 삭제"
+    description="북마크 폴더의 ⋮ 메뉴에서 [삭제]를 누르면 나와요."
+  >
+    <Canvas of={RouteAlertDialogsStories.FolderDelete} />
+  </StoryFigure>
+  <StoryFigure
+    name="회원 탈퇴"
+    description="계정 설정에서 비밀번호를 적고 [회원 탈퇴]를 누르면 나와요."
+  >
+    <Canvas of={RouteAlertDialogsStories.AccountDelete} />
+  </StoryFigure>
+  <StoryFigure
+    name="모든 기기에서 로그아웃"
+    description="계정 설정에서 [모든 기기에서 로그아웃]을 누르면 나와요."
+  >
+    <Canvas of={RouteAlertDialogsStories.LogoutAll} />
+  </StoryFigure>
+  <StoryFigure name="전체 공개로 전환" description="나만 보는 내 글의 공개 설정을 바꿀 때 나와요.">
+    <Canvas of={RouteAlertDialogsStories.VisibilityToPublic} />
+  </StoryFigure>
+  <StoryFigure
+    name="나만 보기로 전환"
+    description="모두가 보는 내 글의 공개 설정을 바꿀 때 나와요."
+  >
+    <Canvas of={RouteAlertDialogsStories.VisibilityToPrivate} />
+  </StoryFigure>
+</StoryGallery>
+
+### 쓰던 글을 두고 떠날 때
+
+왼쪽 버튼은 "계속 쓰기"처럼 하던 일을 이어 간다고 적어요. "취소"라고 적으면 쓰던 일을 취소한다는 뜻으로도 읽혀요.
+
+<StoryGallery>
+  <StoryFigure
+    name="다른 화면으로 나갈 때"
+    description="글이나 댓글을 쓰다가 링크나 뒤로 가기를 누르면 나와요."
+  >
+    <Canvas of={RouteAlertDialogsStories.LeavePage} />
+  </StoryFigure>
+  <StoryFigure name="로그아웃할 때" description="글이나 댓글을 쓰다가 [로그아웃]을 누르면 나와요.">
+    <Canvas of={RouteAlertDialogsStories.LeaveByLogout} />
+  </StoryFigure>
+  <StoryFigure
+    name="회원가입을 나갈 때"
+    description="가입 정보를 적다가 다른 화면으로 가려 하면 나와요."
+  >
+    <Canvas of={RouteAlertDialogsStories.LeaveSignUp} />
+  </StoryFigure>
+  <StoryFigure
+    name="쓰던 창을 닫을 때"
+    description={'메모, 신고, "다시 봐 달라고 하기" 창에 글을 쓰다가 닫으면 나와요.'}
+  >
+    <Canvas of={RouteAlertDialogsStories.CloseOverlay} />
+  </StoryFigure>
+</StoryGallery>
+
+### 보낸 요청의 답을 기다릴 때
+
+지금 나가도 요청은 취소되지 않아서, 왼쪽 버튼은 "결과 기다리기"예요.
+
+<StoryGallery>
+  <StoryFigure
+    name="가입을 요청한 뒤"
+    description="[회원가입]을 누르고 답이 오기 전에 나가려 하면 나와요."
+  >
+    <Canvas of={RouteAlertDialogsStories.PendingSignUp} />
+  </StoryFigure>
+  <StoryFigure
+    name="글 등록을 요청한 뒤"
+    description="[링크 공유하기]를 누르고 답이 오기 전에 나가려 하면 나와요."
+  >
+    <Canvas of={RouteAlertDialogsStories.PendingPostCreate} />
+  </StoryFigure>
+  <StoryFigure
+    name="글 수정을 요청한 뒤"
+    description="[수정하기]를 누르고 답이 오기 전에 나가려 하면 나와요."
+  >
+    <Canvas of={RouteAlertDialogsStories.PendingPostUpdate} />
+  </StoryFigure>
+</StoryGallery>
+
+## 가이드라인
+
+- **왼쪽 버튼의 이름은 창의 종류로 정해요.** 새 창이 위 세 묶음 가운데 어디에 드는지 보고 그 묶음의 이름을 따라요.
+- **오른쪽 버튼에는 누르면 일어나는 일을 적어요.** "확인"만 있으면 버튼만 보고는 무슨 일이 일어나는지 알 수 없어요.
+- **버튼의 색과 자리는 바꿀 수 없어요.** 모양을 바꾸려면 공용 `GlobalAlertDialogs`를 고쳐요.
+
+## 속성
+
+받는 속성이 없어요.

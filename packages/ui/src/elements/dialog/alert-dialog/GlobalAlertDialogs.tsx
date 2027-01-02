@@ -97,7 +97,8 @@ function AlertDialogItem({ dialog, dismissKey }: AlertDialogItemProps) {
         closeLabel={confirmText === uiTexts.common.close ? cancelText : undefined}
         onOpenAutoFocus={(e) => {
           e.preventDefault();
-          initialFocusRef.current?.focus();
+          // 창은 화면에 고정돼 있어 스크롤할 것이 없다. 허용하면 창을 담은 iframe의 바깥 페이지가 그 자리로 튄다
+          initialFocusRef.current?.focus({ preventScroll: true });
         }}
       >
         <AlertDialogHeader className="items-center text-center">

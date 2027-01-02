@@ -4,7 +4,7 @@ import { useAuth } from '@/entities/auth/hooks/useAuth';
 import { useAlertDialog } from '@baechan/ui/elements/dialog/alert-dialog/alertDialog.store';
 import { clearAllUnsavedChanges, hasUnsavedChanges } from '@/shared/store/unsavedChanges.store';
 import { ROUTES_PATHS, isProtectedPath } from '@/shared/config/route-paths';
-import { TEXTS } from '@/shared/config/texts';
+import { CONFIRM_DIALOG_TEXTS } from '@/shared/config/confirm-dialog-texts';
 
 /**
  * 로그아웃이 처리되고 있음을 잠깐 보여준 뒤 실제 로그아웃한다 (즉시 로그인 버튼으로
@@ -43,10 +43,7 @@ export function useDelayedLogout() {
 
     // 버튼 모양·초기 포커스(취소)는 모든 확인창 공통이다 - 이탈 확인창(useUnsavedChangesGuard)과 같다
     openConfirm({
-      title: TEXTS.unsavedChanges.logout.title,
-      message: TEXTS.unsavedChanges.logout.message,
-      confirmText: TEXTS.unsavedChanges.logout.confirm,
-      cancelText: TEXTS.unsavedChanges.logout.cancel,
+      ...CONFIRM_DIALOG_TEXTS.leaveByLogout,
       onConfirm: () => {
         clearAllUnsavedChanges();
         void logoutAfterDelay({ leaveForFeed: true });
