@@ -1,3 +1,6 @@
+### 2027-01-02 (FE)
+- 프론트엔드 오류 코드 체계 고도화 및 백엔드 연동 표준화 ([#944](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/944))
+
 ### 2027-01-02 (BE)
 - API 오류 응답 규격화 및 ErrorCode 목록화 ([#383](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/383))
 
