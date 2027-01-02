@@ -70,7 +70,7 @@ Reference files for correct patterns:
 
 - [ ] Page components (`src/pages/`) are thin — orchestration logic (URL parsing, redirect
       effects, entity query calls) lives in that page's `hooks/`, not inlined in the page
-      component itself (2026-09-29 "pages first" rule — see CLAUDE.md "레이어별 허용 세그먼트")
+      component itself (2026-09-29 "pages first" rule — see docs/FE-ARCHITECTURE.md §18 "레이어별 허용 세그먼트")
 - [ ] No direct `queryClient.invalidateQueries` calls in feature hooks — use success handlers from `.keys.ts`
 - [ ] No empty `onSuccess` in mutations without a comment explaining why
 
