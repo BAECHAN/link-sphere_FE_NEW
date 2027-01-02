@@ -1,4 +1,7 @@
 ### 2027-01-02 (FE)
+- 사용자 경험 개선을 위해 서버 오류 안내 메시지에 추적 가능한 오류 식별 번호 추가 ([#937](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/937))
+
+### 2027-01-02 (FE)
 - 단축키 메뉴 가시성 개선: 단축키 입력 시 메뉴가 활성화되고 입력 유지 기간 동안 배지로 상태를 표시하는 기능 구현 ([#936](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/936))
 
 ### 2027-01-02 (FE)
