@@ -189,6 +189,14 @@ const BACK_CLOSABLE_OVERLAY_CASES = {
     overlay: (page) => page.getByRole('dialog', { name: TEXTS.ariaLabels.imageViewer }),
     closeOnScreen: closeDialogWithX,
   },
+  shortcutDialogOpen: {
+    name: '단축키 도움말 창',
+    goToScreen: goToFeed,
+    // 메뉴 항목은 터치 기기(폰 프로젝트)에서 숨기므로 키로 연다. 두 프로젝트의 userAgent가 Mac이 아니라 Ctrl이다
+    open: (page) => page.keyboard.press('Control+/'),
+    overlay: (page) => page.getByRole('dialog', { name: TEXTS.shortcuts.dialogTitle }),
+    closeOnScreen: closeDialogWithX,
+  },
   mobileSearchOpen: {
     name: '폰의 검색창',
     narrowScreenOnly: true,

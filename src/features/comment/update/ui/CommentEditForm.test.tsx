@@ -211,8 +211,8 @@ describe('CommentEditForm', () => {
   });
 
   it.each([
-    ['Mac', TEXTS.shortcuts.commentSubmitMac, MAC_UA],
-    ['Windows', TEXTS.shortcuts.commentSubmit, WINDOWS_UA],
+    ['Mac', '⌘ + Enter', MAC_UA],
+    ['Windows', 'Ctrl + Enter', WINDOWS_UA],
   ])('%s에서는 저장 버튼 힌트를 %s 키로 보여준다', (_os, hint, userAgent) => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
 

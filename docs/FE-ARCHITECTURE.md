@@ -7,7 +7,7 @@
 > **읽고 나면**: 이 아키텍처가 정식 FSD와 어디가 같고 다른지 알고, 실제 디렉터리 구조·API 3계층
 > 패턴·네이밍 컨벤션에 맞춰 코드를 작성할 수 있다.
 >
-> **마지막 검토**: 2027-01-02 (§18의 폴더 이름·허용 세그먼트 네 절을 옮겨 온 것만. 같은 날 앞서 §32 표의 검색 단축키만. 같은 날 앞서 §13 "suspense 화면의 오류 안내"와 §18 "허용 범위", §3의 앱 전용 부품만. 같은 날 앞서 §13의 오류 번호만. 같은 날 앞서 §32 "키보드 단축키와 배지" 새로 씀과 §3 트리의 `sidebar`만. 같은 날 앞서 §10의 확인창 문구 자리·테스트 표, §2의 확인창 린트 행, §18의 모음 페이지만. 그 전은 2026-12-31 §3·§4의 `post-card`와 §26 표의 북마크 목록만. 같은 날 앞서 §3의 `logout-all`과 §28 결정 표의 모든 기기에서 로그아웃만. 같은 날 앞서 §25의 오버레이 여는 방법과 린트 표의 뒤로가기 규칙만. 같은 날 앞서 §28 결정 표의 신고하기와 §2·§3의 `@x` 파일 수·공개하는 곳, §3·§4의 `appeal`·`report`만). 그 전 2026-12-29 (§28 결정 표의 다시 봐 달라고 하기만. 그 전은 2026-12-28 §2·§3의 "운영 원칙" 화면만. 같은 날 앞서 §16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
+> **마지막 검토**: 2027-01-02 (§32를 단축키 등록부에 맞춰 다시 쓰고 §3 트리의 `shortcut`·`shortcut-dialog`·`ShortcutHint`만. 같은 날 앞서 §18의 폴더 이름·허용 세그먼트 네 절을 옮겨 온 것만. 같은 날 앞서 §32 표의 검색 단축키만. 같은 날 앞서 §13 "suspense 화면의 오류 안내"와 §18 "허용 범위", §3의 앱 전용 부품만. 같은 날 앞서 §13의 오류 번호만. 같은 날 앞서 §32 "키보드 단축키와 배지" 새로 씀과 §3 트리의 `sidebar`만. 같은 날 앞서 §10의 확인창 문구 자리·테스트 표, §2의 확인창 린트 행, §18의 모음 페이지만. 그 전은 2026-12-31 §3·§4의 `post-card`와 §26 표의 북마크 목록만. 같은 날 앞서 §3의 `logout-all`과 §28 결정 표의 모든 기기에서 로그아웃만. 같은 날 앞서 §25의 오버레이 여는 방법과 린트 표의 뒤로가기 규칙만. 같은 날 앞서 §28 결정 표의 신고하기와 §2·§3의 `@x` 파일 수·공개하는 곳, §3·§4의 `appeal`·`report`만). 그 전 2026-12-29 (§28 결정 표의 다시 봐 달라고 하기만. 그 전은 2026-12-28 §2·§3의 "운영 원칙" 화면만. 같은 날 앞서 §16의 `FormRadioGroup`과 §20의 라디오를 감싼 라벨만. 그 전은 2026-12-24 `shared/lib` 정리에 맞춰 §3 트리와 §14·§17·§18의 경로만. 그 전은 2026-12-23 §31 "두 번 눌러도 한 번만 보낸다" 새로 씀, §12-A의 중복 클릭 문장, §21의 한 줄만. 같은 날 앞서 §14 "버튼 배치"의 두 번째 버튼과 §16의 `FormTextarea`, §3 트리의 메모 슬라이스만. 같은 날 앞서 §19의 `test:related` 줄만. 같은 날 앞서 §3 트리와 §10-A의 테마 버튼, §2의 한글 린트 행만. 그 전 2026-12-21은 §18 "부품 문서"의 예제 규칙과 앱 쪽 문서만. 같은 날 앞서 §18 "Feature 훅"·"Query 훅" 행과 "조회 훅 이름 각주", §2 표의 조회 훅 이름 행, §3·§5·§8의 훅 이름만. 같은 날 앞서 §2의 `custom-zustand/group-store-selectors` 행과 §29의 린트 안내만. 같은 날 앞서 §29 "Zustand 스토어 파일은 어디에 두나"·"한 스토어에서 두 개 이상 꺼내면 `useShallow`로 묶는다" 새로 씀만. 같은 날 따로 §4·§26의 알림함 행만. 같은 날 앞서 §3·§10-A·§24·§26·§29의 북마크 폴더 부품 이름만. 같은 날 따로 §18 "배열 이름 각주"의 백엔드 스키마 이름만. 같은 날 따로 §30 "여러 문장 문구" 새로 씀과 §14의 토스트·확인창 문장 줄바꿈 문단만. 2026-12-20에는 §13의 429 항목과 §14의 문장 끝 판정 문단만. 2026-12-19에는 §29 "상태와 로직을 어디에 둘까" 새로 씀만. 2026-12-17에는 §18 "상태 태그"의 시작 상태, "부품 문서"의 쓸 수 있는 태그·폐기 예정 검사와 §19의 `pack:ui` 줄만. 2026-12-16에는 §16 "필수/선택 표시 규칙"의 안내 글·오류 글, §18 "Storybook 스토리"의 상태 태그·부품 문서, §22의 탭 제목·화면 접근성 검사만. 그 전 검토는 2026-11-19)
 
 시스템 전체 아키텍처(C4, 배포 파이프라인, FE/BE 구조)는 [SYSTEM-ARCHITECTURE.md](./SYSTEM-ARCHITECTURE.md)를
 참고하세요. 기술 스택 목록은 루트 [`README.md`](../README.md#기술-스택)를 참고하세요.
@@ -246,12 +246,14 @@ src/
 │   └── layout/
 │       ├── navbar/
 │       │   ├── hooks/            # useRecentSearches, useNavbarSearch, useDelayedLogout, useMobileSearchPanel
-│       │   ├── ui/               # Navbar, NavbarSearch, MobileNavbarSearch, RecentSearchPanel, RecentSearchDropdown, WhatsNewMenuItem
+│       │   ├── ui/               # Navbar, NavbarSearch, MobileNavbarSearch, RecentSearchPanel, RecentSearchDropdown, ShortcutDialogMenuItem, WhatsNewMenuItem
 │       │   └── utils/            # recent-search-combobox
 │       ├── bottom-tab-bar/ui/
 │       ├── sidebar/
-│       │   ├── hooks/            # useSidebarShortcuts
 │       │   └── ui/               # Sidebar
+│       ├── shortcut-dialog/      # 단축키 도움말 창 — RootLayout이 마운트한다(§32)
+│       │   ├── hooks/            # useShortcutDialog, useOpenShortcutDialogByKey
+│       │   └── ui/               # ShortcutDialog
 │       └── login-dialog/         # LoginDialog(2026-09-29 features/auth/login에서 이동 —
 │           │                     # RootLayout이 마운트하는 전역 모달, Navbar·Sidebar·
 │           │                     # BottomTabBar와 같은 자리. 2026-09-30 LoginModal에서 개명)
@@ -396,11 +398,12 @@ src/
     │   │   └── config/                 # queryClient.ts(중앙 QueryClient 인스턴스), error-toast.ts(resolveErrorToast), retry-policy.ts(shouldRetryQuery·shouldRetryIdempotentMutation),
     │   │                               # mutation-auth-epoch.ts(assertMutationAuthEpochUnchanged — §11 6번)
     │   └── firebase/, router/(React Router), virtual/(TanStack Virtual)
+    ├── shortcut/                  # 단축키 등록부(shortcuts.ts)와 그것을 읽는 shortcut.util, useShortcut, useShortcutHint(§32)
     ├── store/                     # appVersion, auth, copiedPostLink, hideBots, loginDialog, notifiedComments, sidebar, unsavedChanges (.store.ts)
     ├── types/
     │   └── common.type.ts
     ├── ui/
-    │   ├── elements/              # 앱 전용 부품만(AppErrorFallback, AsyncBoundary, MarkdownContent, QueryErrorFallback). 범용은 packages/ui
+    │   ├── elements/              # 앱 전용 부품만(AppErrorFallback, AsyncBoundary, MarkdownContent, QueryErrorFallback, ShortcutHint). 범용은 packages/ui
     │   │   └── dialog/            # alert-dialog/RouteAlertDialogs, image-viewer/GlobalImageViewer·imageViewer.store
     │   └── tokens/                 # DesignTokens.stories.tsx(디자인 토큰 스토리만)
     └── utils/                     # auth, auth-epoch, build-info, chunk-reload, common, date, error, form, idempotency-key, logout-grace, number, platform, storage, text, url, version, whats-new (.util.ts)
@@ -2847,50 +2850,99 @@ Chromium, CPU 보통과 6배 느림에서 3번씩: 글 수정·메모·프로필
 - 한 파일에서 같은 훅을 두 번 부르거나 이름이 같은 파일이 둘인 경우. 이름이 같아 한 곳으로 센다.
 - 탭 두 개에서 누르거나 응답이 끊겨 다시 보낸 요청. 화면에서는 막을 수 없어 서버가 멱등 키로 거른다(§27).
 
-## 32. 키보드 단축키와 배지
+## 32. 키보드 단축키 등록부
 
-**언제 읽나.** 단축키를 새로 정하거나, 왼쪽 메뉴에 항목을 더하거나 순서를 바꿀 때다. 2027-01-02에 정했다(고른 이유와 비교한 대안은
-[계획](./plans/2027-01-02-menu-shortcut-hints.md)).
+**언제 읽나.** 단축키를 새로 정하거나 바꿀 때, 왼쪽 메뉴에 항목을 더하거나 순서를 바꿀 때다. 키와 배지는 2027-01-02에
+정했고([계획](./plans/2027-01-02-menu-shortcut-hints.md)), 같은 날 네 곳에 흩어져 있던 단축키를 목록 하나로
+모았다([계획](./plans/2027-01-02-shortcut-registry.md)).
+
+**등록부**는 이 앱의 단축키를 모두 적어 둔 고정 목록이다(`src/shared/shortcut/shortcuts.ts`의 `SHORTCUTS`). 키, 이름, 꺼지는 때를 여기에만
+적고 나머지는 모두 읽어 간다. 화면은 눌렀을 때 할 일만 넘긴다.
+
+```mermaid
+flowchart LR
+  R[("SHORTCUTS<br/>키 · 이름 · 꺼지는 때")]
+  R --> U["useShortcut<br/>키 듣기"]
+  R --> H["ShortcutHint<br/>⌘를 누르는 동안 뜨는 배지"]
+  R --> Y["aria-keyshortcuts<br/>화면 읽기 프로그램"]
+  R --> D["ShortcutDialog<br/>단축키 도움말 창"]
+  R --> T["shortcuts.test.ts<br/>겹치는 키 검사"]
+  S["각 화면"] -- "할 일" --> U
+```
+
+화면이 뜰 때 스스로 등록하는 방식은 쓰지 않는다. 지금 화면에 없는 단축키가 도움말 창과 겹침 검사에서 빠지기 때문이다.
 
 **지금 있는 단축키**
 
-| 하는 일                  | Mac     | Windows 등       | 화면에 보이는 곳                  | 처리하는 곳                             |
-| ------------------------ | ------- | ---------------- | --------------------------------- | --------------------------------------- |
-| 홈·링크 공유·북마크 열기 | ⌘⌥1·2·3 | Ctrl+Shift+1·2·3 | ⌘/Ctrl을 누르고 있는 동안 배지    | `useSidebarShortcuts.ts`                |
-| 왼쪽 메뉴 접기·펼치기    | ⌘B      | Ctrl+B           | 같은 배지                         | `Sidebar.tsx`                           |
-| 검색 칸으로 가기         | ⌘K      | Ctrl+K           | 검색 칸이 비었을 때 그 안         | `useKeydown`을 쓰는 `NavbarSearch.tsx`  |
-| 댓글 등록·수정           | ⌘Enter  | Ctrl+Enter       | 등록·저장 버튼 안(모바일 폭 제외) | `CommentForm.tsx`·`CommentEditForm.tsx` |
+| 이름(`ShortcutId`)               | 하는 일                  | Mac     | Windows 등       | 꺼지는 때(`blockedBy`)              | 할 일을 넘기는 곳                                      |
+| -------------------------------- | ------------------------ | ------- | ---------------- | ----------------------------------- | ------------------------------------------------------ |
+| `goHome`·`goSubmit`·`goBookmark` | 홈·링크 공유·북마크 열기 | ⌘⌥1·2·3 | Ctrl+Shift+1·2·3 | `typing`·`dialog`·`menu`·`popover`  | `Sidebar.tsx`의 `NavItem`                              |
+| `focusSearch`                    | 검색 칸으로 가기         | ⌘K      | Ctrl+K           | `dialog`·`menu`                     | `NavbarSearch.tsx`([SEARCH.md](./SEARCH.md) §5)        |
+| `submitComment`·`saveComment`    | 댓글 등록·수정           | ⌘Enter  | Ctrl+Enter       | 없음. 그 입력 칸 안에서만 된다      | `CommentForm.tsx`·`CommentEditForm.tsx`                |
+| `toggleSidebar`                  | 왼쪽 메뉴 접기·펼치기    | ⌘B      | Ctrl+B           | 없음                                | `Sidebar.tsx`                                          |
+| `toggleShortcutDialog`           | 단축키 도움말 창 여닫기  | ⌘/      | Ctrl+/           | `dialog`·`menu`. 자기 창이면 닫는다 | `useOpenShortcutDialogByKey.ts`·`useShortcutDialog.ts` |
 
-네 가지 표시 모두 터치가 주 입력인 기기에서는 숨긴다(`pointer-coarse:hidden`). ⌘B와 댓글 단축키는 운영체제를 가리지 않아 Mac에서 Ctrl로도 된다.
+- 화면에 적은 단축키는 터치가 주 입력인 기기에서 모두 숨긴다(`pointer-coarse:hidden`). 키보드를 연결하면 키는 듣는다.
+- ⌘B와 댓글 단축키는 운영체제를 가리지 않아 Mac에서 Ctrl로도 된다(`acceptsEitherModifier`). 등록부를 만들기 전 동작을 그대로 둔
+  것이고, 새 단축키에는 쓰지 않는다.
+- 이미지 확대 창의 ←→, 검색 목록의 화살표, 창을 닫는 Esc는 그 부품 안에서만 되는 키라 등록부에 넣지 않는다.
 
-**배지가 뜨는 조건.** ⌘(Windows는 Ctrl)만 0.4초 누르고 있으면 뜨고, 떼거나 창을 벗어나면 사라진다. 다른 키나 마우스를 누르면 바로
-사라지고 ⌘를 다시 눌러야 뜬다. 이어 누르는 ⌥(Windows는 Shift)는 다른 키로 치지 않는다. 아래에서는 배지도 이동도 꺼진다(⌘B는 늘 된다).
+**꺼지는 때**
 
-- 글을 쓰는 칸에 초점이 있을 때. 쓰던 글을 두고 떠나는 실수를 줄인다.
-- 대화창·드롭다운 메뉴·알림 목록이 열려 있을 때. 배경을 잠그지 않는 드롭다운 메뉴와 알림 목록은 배경에 `aria-hidden`이 붙지 않아
-  초점이 그 안에 있는지로 가린다. 잠그지 않는 창을 새로 만들면 `canUseNav`의 조건에 걸리는지 확인한다.
-- 왼쪽 메뉴가 없는 폭이나 화면(로그인·가입)일 때.
+| 값        | 꺼지는 상황                                    | 알아보는 방법                                                                                |
+| --------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `typing`  | 글을 쓰는 칸에 초점이 있다                     | 초점이 `input`·`textarea`·`contenteditable`에 있다                                           |
+| `dialog`  | 대화창이 배경을 가렸다                         | 단축키가 다루는 요소(없으면 `#root`)가 `aria-hidden="true"` 안에 있다. Radix가 배경에 붙인다 |
+| `menu`    | 드롭다운 메뉴가 열려 있다                      | 열린 `role="menu"`가 있거나 초점이 그 안에 있다                                              |
+| `popover` | 배경을 가리지 않는 창(알림 목록)에 초점이 있다 | 초점이 `role="dialog"` 안에 있다                                                             |
 
-**새 단축키의 키를 고르는 기준**
+- **꺼져 있어도 브라우저 동작은 막는다.** 대화창 위에서 누른 Ctrl+K가 주소창으로 가지 않게 한다. 메뉴 이동만 예외로,
+  꺼져 있으면 누른 키를 브라우저에 넘긴다(등록부를 만들기 전 동작이다. `Sidebar.tsx`의 `canUseNavShortcuts`).
+- **쓸 수 없는 화면이면 막지 않고 넘긴다.** `useShortcut`의 `isAvailable`이 `false`면 누른 키를 건드리지 않는다(왼쪽 메뉴가 없는 폭).
+- **메뉴 이동은 글을 쓰는 중에 꺼진다.** 쓰던 글을 두고 떠나는 실수를 줄인다. 화면을 떠나지 않는 검색과 도움말 창은 켜 둔다.
 
-- **⌘/Ctrl+숫자는 쓰지 않는다.** 브라우저가 탭 이동에 쓴다.
-- **Windows에서 Ctrl+Alt 조합은 쓰지 않는다.** 여러 나라 자판에서 글자를 넣는 AltGr과 같다.
-- **글자 하나짜리는 새로 만들지 않는다.** 끄거나 바꾸는 방법을 함께 줘야 한다(KWCAG 2.2의 6.1.4).
-- **숫자는 `event.code`(`Digit1`)로 본다.** ⌥·Shift와 함께 누르면 `event.key`가 `¡`·`!`로 바뀐다. 그래서 `event.key`를 비교하는
-  `useKeydown`은 여기에 맞지 않는다.
+**단축키를 더하는 순서**
+
+1. `TEXTS.shortcuts.labels`에 도움말 창에 적을 이름을 더한다.
+2. `SHORTCUTS`에 키, 꺼지는 때, 묶음(`group`), 이름을 적는다. 도움말 창에는 적은 순서대로 나온다.
+3. 화면에서 `useShortcut('<이름>', 할 일)`을 부른다. 누르고 있으면 반복해서 불리므로 한 번만 해야 하면 `event.repeat`를 본다. 초점을 옮기는
+   일이면 `ShortcutUtil.runAfterComposition`으로 감싼다(한글 조합, [SEARCH.md](./SEARCH.md) §5).
+4. 한 입력 칸 안에서만 되는 키면 `onlyIn`을 적고, `useShortcut` 대신 그 칸의 `onKeyDown`에서 `ShortcutUtil.matches`로 가린다.
+5. 화면에 키를 적을 때는 `ShortcutUtil.getLabel`, 읽는 이름은 `getAriaKeyShortcuts`로 만든다. 글자를 직접 적지 않는다.
+
+**키를 고르는 기준**
+
+| 기준                                       | 이유                                                       | 테스트가 막나(`shortcuts.test.ts`)        |
+| ------------------------------------------ | ---------------------------------------------------------- | ----------------------------------------- |
+| 이미 있는 단축키와 겹치지 않는다           | 한 번 눌러 두 가지가 일어난다                              | 막는다. Mac과 Windows를 따로 본다         |
+| ⌘/Ctrl+숫자는 쓰지 않는다                  | 브라우저가 탭 이동에 쓴다                                  | 막는다                                    |
+| ⌥·Shift와 함께 누르는 키는 `code`도 적는다 | 함께 누르면 `event.key`가 `¡`·`!`로 바뀌어 알아보지 못한다 | 막는다                                    |
+| 글자 하나짜리는 만들지 않는다              | 끄거나 바꾸는 방법을 함께 줘야 한다(KWCAG 2.2의 6.1.4)     | 등록부에 적을 수 없다. ⌘/Ctrl이 늘 붙는다 |
+| Windows에서 Ctrl+Alt는 쓰지 않는다         | 여러 나라 자판에서 글자를 넣는 AltGr과 같다                | 등록부에 적을 수 없다. 둘째 키가 Shift다  |
+| 브라우저나 운영체제가 쓰는 키인지 본다     | 페이지까지 오지 않거나 다른 일이 함께 일어난다             | 못 막는다. 실제 키보드로 눌러 본다        |
+
+**배지가 뜨는 조건**(`useShortcutHint`). ⌘(Windows는 Ctrl)만 0.4초 누르고 있으면 뜨고, 떼거나 창을 벗어나면 사라진다. 다른 키나 마우스를
+누르면 바로 사라지고 ⌘를 다시 눌러야 뜬다. 이어 누르는 ⌥(Windows는 Shift)는 다른 키로 치지 않는다. 메뉴의 배지는 메뉴 이동이 꺼지는
+때에 함께 꺼진다(⌘B는 늘 된다).
 
 **메뉴에 항목을 더하거나 배지를 붙일 때**
 
-- `NAV_ITEMS`의 순서가 곧 숫자다. 순서를 바꾸면 손에 익은 단축키도 바뀌므로 새 항목은 뒤에 더한다.
-- 이동은 `navigate()`가 아니라 메뉴의 링크를 누르는 방식(`link.click()`)이다. 로그인 창, 쓰던 글 확인, 같은 주소의 기록 처리가
-  마우스로 누를 때와 같아진다.
-- 배지는 `Sidebar.tsx`의 `ShortcutHint`를 쓴다. 겹쳐 그려(`absolute`) 메뉴가 밀리지 않고, `aria-hidden`이라 메뉴의 읽는 이름에 섞이지
-  않는다. 화면 읽기 프로그램에는 `aria-keyshortcuts`로 알린다.
+- `NAV_ITEMS`의 항목마다 `shortcut`에 등록부의 이름을 적는다. 숫자는 메뉴의 순서와 같아야 하고 테스트가 본다. 순서를 바꾸면 손에 익은
+  단축키도 바뀌므로 새 항목은 뒤에 더한다.
+- 이동은 `navigate()`가 아니라 메뉴의 링크를 누르는 방식(`click()`)이다. 로그인 창, 쓰던 글 확인, 같은 주소의 기록 처리가
+  마우스로 누를 때와 같아진다. 폰 메뉴의 링크는 듣지 않는다. 함께 들으면 한 번 누를 때 두 번 이동한다.
+- 배지는 `ShortcutHint`(`src/shared/ui/elements`)를 쓴다. 겹쳐 그려(`absolute`) 메뉴가 밀리지 않고, `aria-hidden`이라 메뉴의 읽는 이름에 섞이지
+  않는다.
 - 배지에는 더 누를 키만 적는다. `Ctrl+Shift+1`을 다 적으면 접힌 메뉴(80px)에서 잘린다.
+
+**단축키 도움말 창**(`widgets/layout/shortcut-dialog`). ⌘/와 메뉴의 "키보드 단축키"로 연다. 창 코드는 늦게 받으므로 여는 키는 창이 아니라
+`RootLayout`에서 듣는다. 코드가 오기 전에 눌러도 오는 대로 열린다. 닫는 키는 창이 듣는다. 창이 열리면 배경이 가려져 여는 쪽은
+꺼지기 때문이다.
 
 **확인하지 못한 환경**
 
-- ⌘⌥1·2·3은 Mac Chrome에서 실제 키보드로 눌러 페이지까지 오는 것을 봤다(2027-01-02). Safari·Firefox·네이버 웨일은 눌러 보지 않았다.
+- ⌘⌥1·2·3과 ⌘/는 Mac Chrome에서 실제 키보드로 눌러 페이지까지 오는 것을 봤다(2027-01-02, ⌘/는 영문·한글 자판과 한글 조합 중 모두).
+  Safari·Firefox·네이버 웨일은 눌러 보지 않았다.
 - Windows의 실제 키보드는 눌러 보지 않았다. e2e는 `userAgent`만 Windows로 바꿔 키 처리와 배치를 본다. 운영체제나 브라우저가 먼저 가져가는
   키는 이 방법으로 알 수 없다.
-- 브라우저 확장 프로그램이나 다른 앱이 같은 키를 쓰면 이동이 안 될 수 있다.
+- 브라우저 확장 프로그램이나 다른 앱이 같은 키를 쓰면 단축키가 안 될 수 있다.

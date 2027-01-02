@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MarkdownContent } from '@/shared/ui/elements/MarkdownContent';
+import { ShortcutHint } from '@/shared/ui/elements/ShortcutHint';
 import { render } from '@/test/utils';
 
 // eslint-disable-next-line custom-import/no-relative-import-except-styles -- @/ 별칭은 src/만 가리켜 scripts/를 가리킬 수 없다
@@ -28,6 +29,7 @@ const APP_ONLY_CONTRACTS = {
   MarkdownContent: CLASS_NAME_ONLY,
   QueryErrorFallback: NOTHING,
   RouteAlertDialogs: NOTHING,
+  ShortcutHint: CLASS_NAME_ONLY,
 };
 
 /** 부품 토큰(레시피)을 읽지 않는 이유. 키는 확장자를 뺀 파일 이름이다 */
@@ -43,6 +45,8 @@ const COMPONENT_TOKENS_OUTSIDE: Record<string, string> = {
   QueryErrorFallback:
     'useFailedQueryRecovery에 Spinner와 Button을 이어 준다(앱 전용). 가운데 정렬과 줄 사이 간격·여백, 글자색(의미 색 클래스)과 글자 크기를 직접 적는다',
   RouteAlertDialogs: 'GlobalAlertDialogs에 라우터 위치를 이어 주기만 한다(앱 전용). 클래스가 없다',
+  ShortcutHint:
+    'Kbd에 단축키 등록부의 키 글자를 넣는다(앱 전용). 겹쳐 그리는 배치와 줄바꿈 막기, 툴팁과 같은 진한 바탕·글자색(의미 색 클래스), 터치 기기에서 숨기기를 직접 적는다',
 };
 
 function componentNames() {
@@ -80,6 +84,14 @@ describe('앱에 남은 공용 UI 부품', () => {
 
   it('부품 파일마다 부품 토큰을 쓰지 않는 이유가 있고, 표에는 없는 파일이 남아 있지 않다', () => {
     expect(Object.keys(COMPONENT_TOKENS_OUTSIDE).sort()).toEqual(componentNames());
+  });
+
+  it('ShortcutHint: className이 배지에 닿는다', () => {
+    const { container } = render(
+      <ShortcutHint shortcut="toggleSidebar" className="api-contract-class" />
+    );
+
+    expect(container.firstElementChild).toHaveClass('api-contract-class');
   });
 
   it('MarkdownContent: className이 맨 바깥 요소에 닿는다', () => {

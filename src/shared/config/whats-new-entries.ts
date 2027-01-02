@@ -26,6 +26,11 @@ export const WHATS_NEW_DAYS: WhatsNewDay[] = [
     date: '2027-01-02',
     features: [
       {
+        id: 'shortcut-dialog',
+        title: '단축키를 한눈에 볼 수 있어요',
+        body: "⌘/(Windows는 Ctrl+/)를 누르거나 메뉴에서 '키보드 단축키'를 누르면 목록이 떠요.",
+      },
+      {
         id: 'post-registered-date',
         title: '글을 올린 날짜를 볼 수 있어요',
         body: '글을 열면 조회수 옆에 올린 날짜가 보여요.',

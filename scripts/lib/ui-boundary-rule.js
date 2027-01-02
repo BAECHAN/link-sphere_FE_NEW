@@ -19,6 +19,7 @@ export const APP_ONLY_UI_FILES = [
   'src/shared/ui/elements/AsyncBoundary.tsx',
   'src/shared/ui/elements/MarkdownContent.tsx',
   'src/shared/ui/elements/QueryErrorFallback.tsx',
+  'src/shared/ui/elements/ShortcutHint.tsx',
   'src/shared/ui/elements/dialog/alert-dialog/RouteAlertDialogs.tsx',
   'src/shared/ui/elements/dialog/image-viewer/GlobalImageViewer.tsx',
   'src/shared/ui/elements/dialog/image-viewer/imageViewer.store.ts',

@@ -11,7 +11,7 @@ import { mockPosts } from './mocks/post.mock';
 import { mockNotification } from '@/mocks/fixtures/notification.fixtures';
 import { TEXTS } from '@/shared/config/texts';
 
-// 언제 뜨고 꺼지는지의 세부는 useSidebarShortcuts.test.tsx가 본다. 여기서는 jsdom이 못 보는 배치와 실제 창·라우터를 거치는
+// 언제 뜨고 꺼지는지의 세부는 useShortcutHint.test.tsx와 useShortcut.test.tsx가 본다. 여기서는 jsdom이 못 보는 배치와 실제 창·라우터를 거치는
 // 이동만 본다. PlatformUtil은 userAgent로 Mac을 가르므로 두 운영체제를 userAgent로 흉내 낸다 - 운영체제가 먼저 가져가는 키는
 // 이 방법으로 알 수 없다(docs/FE-ARCHITECTURE.md §32)
 const PLATFORMS = [

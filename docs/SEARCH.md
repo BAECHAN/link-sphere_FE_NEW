@@ -9,7 +9,7 @@
 > `#닉네임`·`#"닉네임"` 태그가 어떻게 분해되는지 이해하고, 검색 관련 동작(유지·초기화·오타 보정)을
 > 어느 파일에서 바꾸는지 안다.
 >
-> **마지막 검토**: 2027-01-02 (§10 "검색창에서 Tab을 누르면 초점이 사라짐"만. 같은 날 앞서 §8의 `PostCard.tsx` 줄 번호만. 같은 날 앞서 §5 "검색 단축키"와 그에 딸린 §7·§8·§9·§11). 그 전 2026-12-31 (모바일 검색 패널 열림을 읽는 훅 이름만. 같은 날 앞서 §8의 `PostCard.tsx` 줄 번호만). 그 전 2026-12-28 (§8의 `AppRoutes.tsx` 줄 번호만). 그 전 2026-12-24는 (§5 `#`을 여러 개 쓸 때와 §11의 해당 항목만). 그 전 2026-12-23은 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "내 메모로 찾기", §8의 안내 줄과 밀린 줄 번호. 같은 날 앞서 §5 작성자 이름의 읽는 이름, §8의 `AppRoutes.tsx` 줄 번호, §11 계정 추천 후속만). 그 전 2026-12-22는 (§1 순서도, §5 "게시글 카드의 작성자 이름", §8 코드 지도와 밀린 줄 번호, §11 작성자 거르기 한계만. 그 전 2026-12-19는 §5 데스크톱 최근 검색어의 입력 중 거르기·시각 초점·단축키 안내·리듀서, §6 상태 표, §7·§8 줄 번호와 레시피, §9·§11 해당 항목만. 그 전 검토는 2026-11-24)
+> **마지막 검토**: 2027-01-02 (§5 "검색 단축키"의 등록부 줄과 §8의 `NavbarSearch.tsx` 줄 번호만. 같은 날 앞서 §10 "검색창에서 Tab을 누르면 초점이 사라짐"만. 같은 날 앞서 §8의 `PostCard.tsx` 줄 번호만. 같은 날 앞서 §5 "검색 단축키"와 그에 딸린 §7·§8·§9·§11). 그 전 2026-12-31 (모바일 검색 패널 열림을 읽는 훅 이름만. 같은 날 앞서 §8의 `PostCard.tsx` 줄 번호만). 그 전 2026-12-28 (§8의 `AppRoutes.tsx` 줄 번호만). 그 전 2026-12-24는 (§5 `#`을 여러 개 쓸 때와 §11의 해당 항목만). 그 전 2026-12-23은 (문서-코드 대조에서 어긋난 서술만. 같은 날 앞서 §5 "내 메모로 찾기", §8의 안내 줄과 밀린 줄 번호. 같은 날 앞서 §5 작성자 이름의 읽는 이름, §8의 `AppRoutes.tsx` 줄 번호, §11 계정 추천 후속만). 그 전 2026-12-22는 (§1 순서도, §5 "게시글 카드의 작성자 이름", §8 코드 지도와 밀린 줄 번호, §11 작성자 거르기 한계만. 그 전 2026-12-19는 §5 데스크톱 최근 검색어의 입력 중 거르기·시각 초점·단축키 안내·리듀서, §6 상태 표, §7·§8 줄 번호와 레시피, §9·§11 해당 항목만. 그 전 검토는 2026-11-24)
 
 ## 1. 쉬운 설명
 
@@ -441,6 +441,8 @@ flowchart TD
   ([Mozilla](https://support.mozilla.org/en-US/kb/keyboard-shortcuts-perform-firefox-tasks-quickly)).
 - **표시와 읽기**: 검색창 오른쪽에 `⌘ + K` / `Ctrl + K`를 보여 주고(터치가 주 입력인 기기에서는 숨긴다), 화면 읽기 프로그램에는
   `aria-keyshortcuts`로 알린다. 폰 폭에서는 헤더 검색창이 숨어 있어 아무 일도 하지 않는다.
+- **키와 꺼지는 때를 적는 곳**: 2027-01-02부터 다른 단축키와 함께 단축키 등록부에 있다. 더하거나 바꾸는 순서는
+  [`FE-ARCHITECTURE.md`](./FE-ARCHITECTURE.md) §32.
 
 ### 내 메모로 찾기 (2026-12-23)
 
@@ -474,23 +476,23 @@ flowchart TD
 
 ## 7. 운영 파라미터
 
-| 값                                         | 위치                                                                                                                             |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| 최근 검색어 최대 개수(10)                  | [`useRecentSearches.ts:5`](../src/widgets/layout/navbar/hooks/useRecentSearches.ts#L5)                                           |
-| 검색 단축키(⌘K / Ctrl+K)                   | [`NavbarSearch.tsx:67-90`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L67-L90)                                             |
-| 데스크톱 드롭다운 행 목록 최대 높이(190px) | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `max-h-[190px]`                         |
-| 정지 구간 "불러오는 중" 표시 지연(500ms)   | [`timing.ts:9`](../packages/ui/src/lib/config/timing.ts#L9) `LOADING_INDICATOR_DELAY_MS` — 스켈레톤(`DelayedFallback`)과 같은 값 |
+| 값                                         | 위치                                                                                                                                                                         |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 최근 검색어 최대 개수(10)                  | [`useRecentSearches.ts:5`](../src/widgets/layout/navbar/hooks/useRecentSearches.ts#L5)                                                                                       |
+| 검색 단축키(⌘K / Ctrl+K)                   | [`NavbarSearch.tsx:60-69`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L60-L69), 키와 꺼지는 때는 [`shortcuts.ts`](../src/shared/shortcut/shortcuts.ts)의 `focusSearch` |
+| 데스크톱 드롭다운 행 목록 최대 높이(190px) | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `max-h-[190px]`                                                                     |
+| 정지 구간 "불러오는 중" 표시 지연(500ms)   | [`timing.ts:9`](../packages/ui/src/lib/config/timing.ts#L9) `LOADING_INDICATOR_DELAY_MS` — 스켈레톤(`DelayedFallback`)과 같은 값                                             |
 
 ## 8. 코드 지도와 자주 하는 수정
 
 | 하고 싶은 것                                                     | 파일:줄                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 헤더 입력값이 URL과 동기화되는 조건 바꾸기                       | [`useNavbarSearch.ts:19`](../src/widgets/layout/navbar/hooks/useNavbarSearch.ts#L19) — `isPostListPage` 판정                                                                                                                                                                                                                                                                                    |
-| 검색어 제출(경로·trim·filter 보존) 바꾸기 — 데스크톱             | [`NavbarSearch.tsx:92-129`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L92-L129) — `submitQuery`                                                                                                                                                                                                                                                                                          |
+| 검색어 제출(경로·trim·filter 보존) 바꾸기 — 데스크톱             | [`NavbarSearch.tsx:71-108`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L71-L108) — `submitQuery`                                                                                                                                                                                                                                                                                          |
 | 검색어 제출 바꾸기 — 모바일                                      | [`useMobileSearchPanel.ts:23-34`](../src/widgets/layout/navbar/hooks/useMobileSearchPanel.ts#L23-L34) — `handleSearchSubmit`(최근검색 기록 포함)                                                                                                                                                                                                                                                |
 | X 버튼 동작 바꾸기                                               | 공통 [`useNavbarSearch.ts`](../src/widgets/layout/navbar/hooks/useNavbarSearch.ts)의 `handleClear`(데스크톱 전용: 입력 비움 + `/post`면 URL `q` 해제), 데스크톱 [`NavbarSearch.tsx`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx)의 `handleClearClick`, 모바일 [`MobileNavbarSearch.tsx`](../src/widgets/layout/navbar/ui/MobileNavbarSearch.tsx)의 `handleTrailingIconClick`(입력만 비움) |
 | 데스크톱 드롭다운 열림/닫힘·화살표 이동 규칙 바꾸기              | [`recent-search-combobox.ts`](../src/widgets/layout/navbar/utils/recent-search-combobox.ts)의 `recentSearchComboboxReducer`(액션 하나가 사용자 동작 하나), 단위 테스트는 같은 폴더의 `recent-search-combobox.test.ts`                                                                                                                                                                           |
-| 데스크톱 드롭다운 키 처리(ESC 2단계·Enter·기본 동작 막기) 바꾸기 | [`NavbarSearch.tsx:185-264`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L185-L264) — `handleKeyDown`(부수 효과와 `preventDefault`만, 상태 변경은 `dispatch`)                                                                                                                                                                                                                              |
+| 데스크톱 드롭다운 키 처리(ESC 2단계·Enter·기본 동작 막기) 바꾸기 | [`NavbarSearch.tsx:164-243`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx#L164-L243) — `handleKeyDown`(부수 효과와 `preventDefault`만, 상태 변경은 `dispatch`)                                                                                                                                                                                                                              |
 | 입력 중 거르기 규칙(부분 일치·대소문자) 바꾸기                   | [`recent-search-combobox.ts`](../src/widgets/layout/navbar/utils/recent-search-combobox.ts)의 `filterRecentSearches`                                                                                                                                                                                                                                                                            |
 | 화살표로 고른 칸의 강조·입력창 초점 선 끄기 바꾸기               | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `activeCellClass`, 선 끄기는 [`NavbarSearch.tsx`](../src/widgets/layout/navbar/ui/NavbarSearch.tsx)의 `data-list-focused` 클래스                                                                                                                                                                       |
 | 단축키 안내 줄 문구·숨김 조건 바꾸기                             | [`RecentSearchDropdown.tsx`](../src/widgets/layout/navbar/ui/RecentSearchDropdown.tsx)의 `aria-hidden` 안내 줄, 문구는 `TEXTS.recentSearch.keyboardHint`·`TEXTS.shortcuts`                                                                                                                                                                                                                      |

@@ -11,6 +11,14 @@
 
 ### Added
 
+- `shared` 단축키 목록을 한눈에 보는 창 추가, 흩어진 단축키를 한곳에 모음
+  <details><summary>배경·구현</summary>
+
+  단축키가 여덟 개로 늘었는데 전체를 볼 곳이 없었다. 이제 ⌘/(Windows는 Ctrl+/)를 누르거나 메뉴의 "키보드 단축키"를 누르면 목록이 뜬다. 댓글을 쓰는 중에도 열리고, 닫으면 쓰던 글과 초점이 그대로다. 다른 창이나 메뉴가 열려 있으면 무시한다. 터치 기기에서는 메뉴 항목을 숨긴다. 안에서는 메뉴·검색·댓글·접기가 따로 갖고 있던 키 비교, 화면에 적는 글자, `aria-keyshortcuts`를 단축키 등록부 하나에서 읽게 했고, 키가 겹치면 테스트가 실패한다. 이미 있던 단축키의 동작은 그대로다. Windows 실제 키보드와 Safari·Firefox·네이버 웨일로는 확인하지 못했다. "새로운 기능" 화면에도 올렸다.
+  (`shared/shortcut/`(신규), `widgets/layout/shortcut-dialog/`(신규), `shared/ui/elements/ShortcutHint.tsx`(신규), `widgets/layout/navbar/ui/ShortcutDialogMenuItem.tsx`(신규), `widgets/layout/sidebar/ui/Sidebar.tsx`, `widgets/layout/navbar/ui/NavbarSearch.tsx`, `features/comment/create/ui/CommentForm.tsx`, `features/comment/update/ui/CommentEditForm.tsx`, `app/routes/layouts/RootLayout.tsx`, `docs/FE-ARCHITECTURE.md` §32, [PR #946](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/946))
+
+  </details>
+
 - `post` 글 상세에서 올린 날짜 보기
   <details><summary>배경·구현</summary>
 

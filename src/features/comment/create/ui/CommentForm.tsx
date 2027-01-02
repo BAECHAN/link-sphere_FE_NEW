@@ -20,7 +20,7 @@ import { TEXTS } from '@/shared/config/texts';
 import { Kbd } from '@baechan/ui/atoms/kbd';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { ScrollUtil } from '@baechan/ui/lib/scroll/scroll.util';
-import { PlatformUtil } from '@/shared/utils/platform.util';
+import { ShortcutUtil } from '@/shared/shortcut/shortcut.util';
 
 interface CommentFormProps {
   postId: string;
@@ -194,7 +194,7 @@ export const CommentFormView = forwardRef(function CommentFormView(
             // 예약은 바로 이어지는 조합 종료까지만 유효하다 - 조합이 이어져 다른 키가 오면 푼다
             submitAfterCompositionRef.current = false;
 
-            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+            if (ShortcutUtil.matches('submitComment', e)) {
               e.preventDefault();
 
               if (e.nativeEvent.isComposing) {
@@ -318,9 +318,7 @@ export const CommentFormView = forwardRef(function CommentFormView(
                       color: 'var(--kbd-in-primary-color)',
                     }}
                   >
-                    {PlatformUtil.isMac()
-                      ? TEXTS.shortcuts.commentSubmitMac
-                      : TEXTS.shortcuts.commentSubmit}
+                    {ShortcutUtil.getLabel('submitComment')}
                   </Kbd>
                 )}
               </Button>

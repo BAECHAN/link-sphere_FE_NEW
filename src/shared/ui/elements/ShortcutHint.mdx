@@ -1,0 +1,55 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ShortcutHint } from './ShortcutHint';
+import * as ShortcutHintStories from './ShortcutHint.stories';
+
+<Meta of={ShortcutHintStories} />
+
+# ShortcutHint
+
+⌘(Mac 밖은 Ctrl)를 누르고 있는 동안 버튼이나 링크 위에 겹쳐 보이는 단축키 배지예요.
+
+<Canvas of={ShortcutHintStories.OnNavItem} />
+
+## 쓰는 법
+
+언제 보일지는 `useShortcutHint`가 알려 줘요. 배지를 얹을 버튼이나 링크에는 `relative`를 주고, `aria-keyshortcuts`도 함께 달아요.
+
+```tsx
+import { ShortcutUtil } from '@/shared/shortcut/shortcut.util';
+import { useShortcutHint } from '@/shared/shortcut/useShortcutHint';
+import { ShortcutHint } from '@/shared/ui/elements/ShortcutHint';
+
+const { isHintVisible } = useShortcutHint(() => !ShortcutUtil.isBlocked('toggleSidebar'));
+
+<Button
+  className="relative"
+  aria-keyshortcuts={ShortcutUtil.getAriaKeyShortcuts('toggleSidebar')}
+  onClick={toggle}
+>
+  <Menu />
+  {isHintVisible && <ShortcutHint shortcut="toggleSidebar" className="right-0.5 top-0.5" />}
+</Button>;
+```
+
+## 예제
+
+### 아이콘 버튼
+
+아이콘을 가리지 않게 바로 아래에 걸쳐요.
+
+<Canvas of={ShortcutHintStories.OnIconButton} />
+
+## 가이드라인
+
+- **늘 보이는 단축키에는 [Kbd](?path=/docs/shared-ui-atoms-kbd--docs)를 써요.** 이 배지는 ⌘를 이미 누르고 있을 때만 보여서 더 누를 키만 적어요.
+- **겹쳐 그려요.** 자리를 차지하지 않아서 배지가 떠도 메뉴가 밀리지 않아요. 글자를 가리지 않는 자리를 골라요.
+- **키 글자를 직접 적지 않아요.** 단축키 등록부에서 읽어서, 키를 바꾸면 배지도 함께 바뀌어요.
+
+## 접근성
+
+- 기본으로 되는 것: 배지는 화면 읽기 프로그램이 읽지 않아요. 버튼의 이름에 키 글자가 섞이지 않아요.
+- 직접 해야 하는 것: 버튼이나 링크에 `aria-keyshortcuts`를 달아서 단축키를 알려요.
+
+## 속성
+
+<ArgTypes of={ShortcutHint} />

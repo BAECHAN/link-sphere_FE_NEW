@@ -1054,16 +1054,20 @@ export const TEXTS = {
     },
   },
   shortcuts: {
-    sidebarToggle: 'Ctrl + B',
-    sidebarToggleMac: '⌘ + B',
-    commentSubmit: 'Ctrl + Enter',
-    commentSubmitMac: '⌘ + Enter',
-    searchFocus: 'Ctrl + K',
-    searchFocusMac: '⌘ + K',
-    // 왼쪽 메뉴의 배지. ⌘(Mac 밖은 Ctrl)를 누르고 있을 때만 보여 더 누를 키만 적는다
-    sidebarToggleHint: 'B',
-    navItemHint: (order: number) => `Shift+${order}`,
-    navItemHintMac: (order: number) => `⌥${order}`,
+    // 키 글자(⌘ + K 등)는 단축키 등록부(shared/shortcut/shortcuts.ts)가 운영체제에 맞춰 만든다
+    dialogTitle: '키보드 단축키',
+    groups: {
+      navigation: '이동',
+      comment: '댓글',
+      screen: '화면',
+    },
+    labels: {
+      focusSearch: '검색창',
+      submitComment: '댓글 등록',
+      saveComment: '고친 댓글 저장',
+      toggleSidebar: '왼쪽 메뉴 접기·펼치기',
+      toggleShortcutDialog: '단축키 보기',
+    },
     // 헤더 검색 최근 검색어 드롭다운의 안내 줄
     arrowUpDown: '↑↓',
     arrowLeftRight: '←→',

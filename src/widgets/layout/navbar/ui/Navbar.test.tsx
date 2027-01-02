@@ -202,11 +202,11 @@ describe('Navbar — 비회원의 ⋮ 메뉴', () => {
   });
 });
 
-describe('Navbar — 운영 원칙', () => {
+describe('Navbar — 키보드 단축키와 운영 원칙', () => {
   it.each([
     ['회원의 프로필', true, TEXTS.ariaLabels.accountMenu],
     ['비회원의 ⋮', false, TEXTS.ariaLabels.moreMenu],
-  ])('%s 메뉴에서 "새로운 기능" 바로 아래에 있다', async (_, isAuthenticated, menuName) => {
+  ])('%s 메뉴에서 "새로운 기능" 아래에 차례로 있다', async (_, isAuthenticated, menuName) => {
     useAuthStore.setState({ isAuthenticated });
     renderNavbar();
     await userEvent.click(screen.getByRole('button', { name: menuName }));
@@ -215,7 +215,13 @@ describe('Navbar — 운영 원칙', () => {
     const whatsNewIndex = names.findIndex((name) => name.startsWith(TEXTS.whatsNew.pageTitle));
 
     expect(whatsNewIndex).toBeGreaterThanOrEqual(0);
-    expect(names[whatsNewIndex + 1]).toBe('운영 원칙');
+    expect(names[whatsNewIndex + 1]).toMatch(/^키보드 단축키/);
+    expect(names[whatsNewIndex + 2]).toBe('운영 원칙');
+    // 옆에 적은 키는 읽는 이름에 섞이지 않는다
+    expect(screen.getByRole('menuitem', { name: '키보드 단축키' })).toHaveAttribute(
+      'aria-keyshortcuts',
+      'Control+/'
+    );
   });
 });
 

@@ -37,6 +37,8 @@ export const BACK_CLOSABLE_OVERLAYS = {
   loginDialogOpen: { whenAnotherOpens: 'keep', whenSignInNeeded: 'close' },
   /** 이미지 확대 창 */
   imageViewerOpen: { whenAnotherOpens: 'replace' },
+  /** 키보드 단축키 도움말 창 */
+  shortcutDialogOpen: { whenAnotherOpens: 'replace' },
   /** 폰의 검색창 */
   mobileSearchOpen: { whenAnotherOpens: 'replace' },
 } as const satisfies Record<string, OverlayPolicy>;

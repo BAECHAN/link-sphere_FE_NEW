@@ -10,7 +10,7 @@
 > 이유, 부품의 속성 이름과 `className`을 어떻게 맞추는지, 어느 부품이 `ref`와 나머지 속성을 받는지, 지금 부품이 어느 분류에
 > 속하는지 안다.
 >
-> **마지막 검토**: 2027-01-02 (앱 전용 부품 `QueryErrorFallback`을 더하며 §1.4·§1.5·§5의 부품 수와 §5.2의 줄, §6 4번만). 그 전 2026-12-31 (§1.5의 관리자 사이트가 쓰는 버전만). 그 전 2026-12-28 (`FormRadioGroup`을 더하며 §1.5·§5의 부품 수와 §5.2·§5.5의 줄만. 그 전은 2026-12-24 안내 토스트를 패키지로 옮긴 것에 맞춰 §1.5와 §5.5만. 그 전은 2026-12-23 코드와 대조해 §1.2~§2·§4·§5의 개수와 낡은 서술만. 같은 날 앞서 `FormTextarea`를 더하며 §1.4의 조립 부품 수, §1.5·§5의 부품 수와 §5.2의 줄만. 같은 날 앞서 §1.4의 계약 테스트가 도는 곳만. 2026-12-21에는 `FieldMessage`를 더하며 §1.4의 조립 부품 수, §1.5·§5의 부품 수와 §5.2의 줄만. 같은 날 앞서 §1.4의 `Badge` `destructive` 삭제 문장과, `Popover`를 더하며 §1.5·§5의 부품 수와 §5.1의 줄만. 2026-12-17에는 §1.4의 `tone`, §1.5의 포장본 명령·묶음 목록·검사, Radix 버전, "AI가 읽을 글", 예제 앱 CI 조건과 §4만. 2026-12-16에는 §1.5의 원본 수와 묶음 목록, §1.5의 패키지 이름 "다시 볼 조건"과 게시 서술, §4의 부품 문서·배지 자리·`Ready` 전환, §1과 §1.5의 공개 경로만. 2026-12-15에는 범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
+> **마지막 검토**: 2027-01-02 (앱 전용 부품 `ShortcutHint`를 더하며 §1.4·§1.5·§5의 부품 수와 §5.2의 줄, §5.5의 `useKeydown`만. 같은 날 앞서 앱 전용 부품 `QueryErrorFallback`을 더하며 §1.4·§1.5·§5의 부품 수와 §5.2의 줄, §6 4번만). 그 전 2026-12-31 (§1.5의 관리자 사이트가 쓰는 버전만). 그 전 2026-12-28 (`FormRadioGroup`을 더하며 §1.5·§5의 부품 수와 §5.2·§5.5의 줄만. 그 전은 2026-12-24 안내 토스트를 패키지로 옮긴 것에 맞춰 §1.5와 §5.5만. 그 전은 2026-12-23 코드와 대조해 §1.2~§2·§4·§5의 개수와 낡은 서술만. 같은 날 앞서 `FormTextarea`를 더하며 §1.4의 조립 부품 수, §1.5·§5의 부품 수와 §5.2의 줄만. 같은 날 앞서 §1.4의 계약 테스트가 도는 곳만. 2026-12-21에는 `FieldMessage`를 더하며 §1.4의 조립 부품 수, §1.5·§5의 부품 수와 §5.2의 줄만. 같은 날 앞서 §1.4의 `Badge` `destructive` 삭제 문장과, `Popover`를 더하며 §1.5·§5의 부품 수와 §5.1의 줄만. 2026-12-17에는 §1.4의 `tone`, §1.5의 포장본 명령·묶음 목록·검사, Radix 버전, "AI가 읽을 글", 예제 앱 CI 조건과 §4만. 2026-12-16에는 §1.5의 원본 수와 묶음 목록, §1.5의 패키지 이름 "다시 볼 조건"과 게시 서술, §4의 부품 문서·배지 자리·`Ready` 전환, §1과 §1.5의 공개 경로만. 2026-12-15에는 범용 부품을 패키지로 모두 옮긴 것과 포장본·상태 태그에 맞춰 §1·§1.1·§1.3·§1.4·§1.5·§2·§3·§4·§5. 그 전 검토는 2026-11-30)
 
 **읽는 법**
 
@@ -431,7 +431,7 @@ Badge.displayName = 'Badge';
 
 #### 계약 테스트가 보는 것과 못 보는 것
 
-범용 부품은 `packages/ui/src/ApiContract.test.tsx`, 앱 전용 6개는 `src/shared/ui/ApiContract.test.tsx`가 본다(2026-12-15에
+범용 부품은 `packages/ui/src/ApiContract.test.tsx`, 앱 전용 7개는 `src/shared/ui/ApiContract.test.tsx`가 본다(2026-12-15에
 나눴다). 둘 다 `pnpm test`에 들어 있어 CI에서 돌고, push 전 훅에서는 바뀐 파일과 이어질 때만 돈다(2026-12-23). 앱 쪽 테스트는 `src/shared/ui`의 부품 파일이 앱 전용
 목록(`scripts/lib/ui-boundary-rule.js`의 `APP_ONLY_UI_FILES`)과 같은지도 봐서, 범용 부품을 앱에 만들면 실패한다. 아래 표는
 두 테스트를 합친 것이다. jsdom에서 부품을 실제로 그린
@@ -546,7 +546,7 @@ SEED의 알림 상자와 다르다 — `FeaturedIcon`은 `tone`이 아니라 `va
 | 타입 검사               | 패키지 `tsconfig.json`으로 따로 돈다                                                                                                                                                                                                                                                                                                                                                                                                   | `pnpm type-check`가 앱 `tsc -b` 뒤에 패키지 `tsc --noEmit`을 돌린다                                                                                                                         |
 | 테스트                  | 앱 setup·`@` 별칭 없이 도는 Vitest 프로젝트 `ui`(jsdom + jest-dom)                                                                                                                                                                                                                                                                                                                                                                     | `pnpm test`가 `unit`과 함께 돌린다(`packages/ui/vitest.config.ts`)                                                                                                                          |
 | 스토리                  | 앱 Storybook 하나가 함께 읽는다. 제목과 주소는 옮기기 전과 같다(`Shared/UI/Atoms/Button`). 3a PR 4에서 앱 쪽으로 나눈 견본 4개만 주소가 바뀌었다                                                                                                                                                                                                                                                                                       | 제목 규칙 `custom-storybook/title-matches-path`가 `packages/ui/src/`를 `shared/ui/`로 읽는다                                                                                                |
-| 앱에 남는 부품          | 앱 전용 부품 6개와 이미지 확대 창 스토어만 `src/shared/ui`에 둔다. 새 범용 부품은 패키지에 만든다(2026-12-15부터)                                                                                                                                                                                                                                                                                                                      | 앱 계약 테스트 `src/shared/ui/ApiContract.test.tsx`가 폴더의 파일과 앱 전용 목록을 비교한다                                                                                                 |
+| 앱에 남는 부품          | 앱 전용 부품 7개와 이미지 확대 창 스토어만 `src/shared/ui`에 둔다. 새 범용 부품은 패키지에 만든다(2026-12-15부터)                                                                                                                                                                                                                                                                                                                      | 앱 계약 테스트 `src/shared/ui/ApiContract.test.tsx`가 폴더의 파일과 앱 전용 목록을 비교한다                                                                                                 |
 
 #### 원본과 포장본
 
@@ -979,9 +979,9 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 그 뒤�
 | 분류    | 뜻                                                                                                         | 개수   |
 | ------- | ---------------------------------------------------------------------------------------------------------- | ------ |
 | 범용    | 패키지 대상. 0단계의 39개, 1단계 첫 PR에서 고친 12개, 둘째 PR에서 나눈 `ImageViewer`, 그 뒤에 늘어난 8개다 | 60     |
-| 앱 전용 | 앱에 남긴다                                                                                                | 6      |
+| 앱 전용 | 앱에 남긴다                                                                                                | 7      |
 | 보류    | 지금은 없다                                                                                                | 0      |
-| **합**  |                                                                                                            | **66** |
+| **합**  |                                                                                                            | **67** |
 
 - 0단계에는 55개였고 "범용(1단계 수정)"이 12개 있었다. 1단계 첫 PR에서 12개를 모두 고쳐 범용이 됐고("1단계에서 할 일" 칸이
   "끝"인 줄), 라우터와 잇는 앱 전용 부품 `RouteAlertDialogs`가 하나 늘었다.
@@ -997,7 +997,8 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 그 뒤�
   만들었다, [계획](./plans/2026-12-23-post-memo-any-post.md)). 2026-12-28에 여러 항목을 펼쳐 보이고 하나를 고르는 `FormRadioGroup`을
   더했다(회원 사이트의 신고 창과 관리자 사이트의 숨기는 창에서 이유를 고르는 데 쓰려고 만들었다,
   [계획](./plans/2026-12-26-report-and-hide.md)). 2027-01-02에 첫 조회 실패를 알리고 스스로 다시 받는 앱 전용 부품
-  `QueryErrorFallback`을 더했다([계획](./plans/2027-01-02-query-auto-recovery.md)).
+  `QueryErrorFallback`을 더했다([계획](./plans/2027-01-02-query-auto-recovery.md)). 같은 날 왼쪽 메뉴 안에 있던 단축키 배지를 앱 전용
+  부품 `ShortcutHint`로 떼어 냈다([계획](./plans/2027-01-02-shortcut-registry.md)).
 - "묶인 것" 칸에는 `cn()`(`packages/ui/src/lib/tailwind/utils.ts`, 부품 대부분이 쓴다)과 다른 부품을 적지 않았다.
 - "문구"는 범용 부품이면 `packages/ui/src/texts/ui-texts.ts`의 `UiTexts` 키이고([§1.2](#12-부품이-스스로-보여-주는-글자)), 앱
   전용 부품이면 `src/shared/config/texts.ts`의 `TEXTS` 키다.
@@ -1037,7 +1038,7 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 그 뒤�
 | `Textarea`       | `packages/ui/src/atoms/textarea.tsx`        | 범용 | —                                                                                                                                                                | 없음                                                                       |
 | `Tooltip`        | `packages/ui/src/atoms/tooltip.tsx`         | 범용 | —                                                                                                                                                                | 없음                                                                       |
 
-### 5.2 elements (39개)
+### 5.2 elements (40개)
 
 | 부품                      | 파일                                                                  | 분류    | 묶인 것                                                                                                                                                                                      | 1단계에서 할 일                                                                       |
 | ------------------------- | --------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -1065,6 +1066,7 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 그 뒤�
 | `QueryErrorFallback`      | `src/shared/ui/elements/QueryErrorFallback.tsx`                       | 앱 전용 | 실패한 조회를 다시 받는 훅(`useFailedQueryRecovery` — React Query와 `ErrorUtil`을 쓴다), 문구 3개                                                                                            | 앱에 남긴다(2027-01-02에 더했다)                                                      |
 | `RelativeTime`            | `packages/ui/src/elements/RelativeTime.tsx`                           | 범용    | —. 글자는 쓰는 쪽이 `format` 함수로 넘긴다. 외부 패키지 `dayjs`로 지금 시각을 읽는다                                                                                                         | 없음(2026-11-24에 더했다)                                                             |
 | `SearchInput`             | `packages/ui/src/elements/SearchInput.tsx`                            | 범용    | —                                                                                                                                                                                            | 없음                                                                                  |
+| `ShortcutHint`            | `src/shared/ui/elements/ShortcutHint.tsx`                             | 앱 전용 | 단축키 등록부(`src/shared/shortcut`)                                                                                                                                                         | 앱에 남긴다(2027-01-02에 더했다)                                                      |
 | `ToggleButton`            | `packages/ui/src/elements/ToggleButton.tsx`                           | 범용    | 보조: `useClickGuard`                                                                                                                                                                        | 보조 모듈과 함께 옮긴다                                                               |
 | `TooltipWrapper`          | `packages/ui/src/elements/TooltipWrapper.tsx`                         | 범용    | 보조: 토스트 래퍼 `toast`. 터치에서는 툴팁 대신 토스트로 이유를 알린다 — 받는 쪽이 패키지의 토스트(`Toaster`)를 함께 장착해야 보인다                                                         | 옮겼다. 범용으로 확정했다(§1.5)                                                       |
 | `SheetDialogContent`      | `packages/ui/src/elements/dialog/SheetDialogContent.tsx`              | 범용    | —                                                                                                                                                                                            | 없음                                                                                  |
@@ -1103,7 +1105,7 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 그 뒤�
 - **2026-12-01(3a단계 PR 2)에 이 표의 앱 모듈을 모두 패키지 `lib/`로 옮겼다.** 앱 것과 섞인 세 파일은 부품이 쓰는 이름만
   떼어 옮겼고, 앱도 새 자리에서 가져다 쓴다. 경계 린트가 앱 모듈을 이름까지 가려 허용하던 목록(9개)은 쓰는 곳이 없어져
   2026-12-15(3a단계 PR 4)에 지웠다. 이제 범용 부품은 앱 모듈을 하나도 가져다 쓸 수 없다. 2026-12-16에 `useKeydown`은
-  `SearchInput`의 단축키를 없애면서 앱(`src/shared/hooks/`)으로 되돌렸다.
+  `SearchInput`의 단축키를 없애면서 앱(`src/shared/hooks/`)으로 되돌렸고, 2027-01-02에 단축키 등록부의 `useShortcut`으로 바꾸며 지웠다.
 - **옮긴 방식.** 분리 리허설에서 `cn()`·토스트 래퍼로 해 본 대로 패키지 `lib/`로 옮기고 앱도 패키지에서 가져다 쓴다. 앱 것과
   섞인 세 파일에서는 상수 둘, 타입 `SelectOptionType`, `commaizeNumber`만 떼어 옮겼다(2026-11-23 사용자 답,
   [§1.5 "미뤄 둔 항목의 답"](#미뤄-둔-항목의-답)).
@@ -1146,7 +1148,7 @@ PR 6(2026-12-15)부터 그때까지는 모두 `Experimental`이었다. 그 뒤�
    `route-paths`, `back-closable-overlay`, `useBackClosableOverlay`, `supabaseImage`, `navigation`, `auth.store`,
    `chunk-reload.util`, `error.util`), `codeBlock`은 앱 전용 부품 `MarkdownContent`만 써서 보조 모듈 표에 넣지 않았다.
 4. 범용 부품이 앱 전용 부품과 스토어를 가져다 쓰지 않는지(2026-11-19):
-   `grep -rlE "(AppErrorFallback|AsyncBoundary|QueryErrorFallback|MarkdownContent|RouteAlertDialogs|GlobalImageViewer|imageViewer\.store)'" src/shared/ui`에서
+   `grep -rlE "(AppErrorFallback|AsyncBoundary|QueryErrorFallback|MarkdownContent|ShortcutHint|RouteAlertDialogs|GlobalImageViewer|imageViewer\.store)'" src/shared/ui`에서
    스토리·테스트 파일을 뺀 것 → `MarkdownContent.tsx`, `GlobalImageViewer.tsx` 둘뿐이다(둘 다 앱 전용이고 이미지 확대 창
    스토어를 쓴다).
 5. 경계 린트가 지금 코드에서 통과하는지: `pnpm lint` → 오류 없음. 규칙이 실제로 막는지는 범용 부품 파일에
