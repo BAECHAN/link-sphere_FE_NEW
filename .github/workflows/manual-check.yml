@@ -50,7 +50,7 @@ jobs:
           # 답에 적힌 빌드가 main에 있고 확인할 빌드를 포함하는지 git 기록으로 본다
           fetch-depth: 0
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
 

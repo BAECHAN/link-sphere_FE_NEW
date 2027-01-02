@@ -75,7 +75,7 @@ jobs:
 
       - name: Set up Node.js
         if: steps.version.outputs.published == 'false'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           # 다른 실행이 채운 캐시가 게시할 묶음에 섞이지 않게 한다 - npm 문서 예제도 게시 빌드에서 캐시를 끈다
@@ -111,7 +111,7 @@ jobs:
       id-token: write
     steps:
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ needs.pack.outputs.node }}
           package-manager-cache: false
