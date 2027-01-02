@@ -105,10 +105,11 @@ const createRateLimited = () =>
     { status: 429 }
   );
 
+// 번호가 와도 떠난 뒤의 안내 문구는 그대로다
 const createServerError = () =>
   HttpResponse.json(
     { status: 500, code: 'INTERNAL_SERVER_ERROR', message: 'Internal Server Error' },
-    { status: 500 }
+    { status: 500, headers: { 'x-amzn-requestid': '163ba7af-b9da-48bb-9e14-1d7f289b4c9f' } }
   );
 
 const createUrlUnresolvable = () =>

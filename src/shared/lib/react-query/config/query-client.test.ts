@@ -43,6 +43,38 @@ describe('queryClient 전역 조회 에러 토스트', () => {
     expect(secondId).toBe(firstId);
   });
 
+  // 번호는 요청마다 다르다 - 글자 그대로 id를 만들면 같은 안내가 요청 수만큼 쌓인다
+  it('오류 번호만 다른 실패는 같은 id로 띄운다', async () => {
+    const failWithRequestId = (key: string, requestId: string) =>
+      queryClient.prefetchQuery({
+        queryKey: [key],
+        queryFn: () => {
+          const error = new ApiError({
+            status: 500,
+            code: 'SERVER_ERROR',
+            message: 'fail',
+            timestamp: '',
+          });
+
+          error.requestId = requestId;
+
+          return Promise.reject(error);
+        },
+        retry: false,
+      });
+
+    await failWithRequestId('a', 'aaaaaaaa-0000');
+    await failWithRequestId('b', 'bbbbbbbb-0000');
+
+    const [first, second] = toastError.mock.calls;
+
+    expect(first?.[0]).toContain('aaaaaaaa');
+    expect(second?.[0]).toContain('bbbbbbbb');
+    expect(toastIds(toastError)[0]).toEqual(expect.any(String));
+    expect(toastIds(toastError)[1]).toBe(toastIds(toastError)[0]);
+    expect(toastError.mock.calls.map(([, options]) => options?.duration)).toEqual([8000, 8000]);
+  });
+
   it('문구가 다르면 다른 id로 띄운다', async () => {
     await fetchFailing('a', 500);
     await fetchFailing('b', 500, { errorMessage: TEXTS.messages.error.fetchPosts });

@@ -100,7 +100,7 @@ export const useCreateReportMutation = () => {
       const decision = resolveErrorToast(error, undefined, MUTATION_ERROR_POLICY);
 
       if (!decision.silent) {
-        toast.error(decision.message, { id: decision.id });
+        toast.error(decision.message, { id: decision.id, duration: decision.duration });
       }
     },
   });

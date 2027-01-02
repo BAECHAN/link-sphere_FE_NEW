@@ -777,6 +777,8 @@ export const TEXTS = {
       // 공통
       defaultError: '오류가 발생했어요.',
       serverError: '서버 오류가 발생했어요.',
+      // 서버 오류 안내 뒤에 붙는 번호 - 운영 로그에서 그 요청을 찾는 데 쓴다(ErrorUtil.withErrorReference)
+      reference: (id: string) => `오류 번호: ${id}`,
       unknownError: '알 수 없는 오류가 발생했어요.',
       apiRequestFailed: 'API 요청 실패', // 콘솔 로그 전용 - 톤 규칙 대상 아님
       loginRequired: '로그인이 필요해요.',

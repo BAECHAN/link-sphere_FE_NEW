@@ -28,6 +28,7 @@ import { RouterEvents } from '@/shared/lib/router/router-events';
 // 매칭되지 않는다(comment.queries.test.ts와 동일한 이유) - url()로 명시 등록.
 const url = (endpoint: string) => `${API_BASE_URL}${endpoint}`;
 const POST_ID = 'post-uuid-1';
+const REQUEST_ID = '163ba7af-b9da-48bb-9e14-1d7f289b4c9f';
 
 function createWrapper(queryClient: QueryClient) {
   return function Wrapper({ children }: { children: ReactNode }) {
@@ -389,6 +390,30 @@ describe('useCreateComment', () => {
     expect(result.current.failureMessage).toBeNull();
   });
 
+  it('서버 오류에 요청 번호가 있으면 안내 뒤에 오류 번호를 붙인다', async () => {
+    server.use(
+      http.post(url(API_ENDPOINTS.post.postComment(POST_ID)), () =>
+        HttpResponse.json({}, { status: 500, headers: { 'x-amzn-requestid': REQUEST_ID } })
+      )
+    );
+
+    const result = await renderLoggedIn(queryClient);
+
+    act(() => {
+      result.current.form.setValue('content', '실패할 댓글', { shouldDirty: true });
+    });
+
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+
+    await waitFor(() =>
+      expect(result.current.failureMessage).toBe(
+        `${TEXTS.messages.error.commentSubmit.createFailed} ${TEXTS.messages.error.reference('163ba7af')}`
+      )
+    );
+  });
+
   // 넣으려던 파일이 검증에 걸려 들어가지 않았으면 고친 게 없다(#491 6번)
   it('실패 뒤 첨부가 검증에 걸려 들어가지 않으면 안내를 남기고, 실제로 들어가면 지운다', async () => {
     server.use(
@@ -552,7 +577,8 @@ describe('useCreateComment', () => {
           respond = resolve;
         });
 
-        return HttpResponse.json({}, { status: 500 });
+        // 번호가 와도 떠난 뒤의 안내 문구는 그대로다
+        return HttpResponse.json({}, { status: 500, headers: { 'x-amzn-requestid': REQUEST_ID } });
       })
     );
     const errorSpy = vi.spyOn(toast, 'error');

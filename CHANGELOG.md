@@ -19,6 +19,14 @@
 
   </details>
 
+- `shared` 서버 오류 안내에 오류 번호를 붙여 운영 로그에서 바로 찾게 함
+  <details><summary>배경·구현</summary>
+
+  서버에서 오류가 나면 "서버 오류가 발생했어요."만 보여, 어느 요청이었는지 시각으로 어림잡아 로그를 뒤져야 했다. 이제 공용 오류 토스트와 글·댓글 폼의 안내 뒤에 `오류 번호: 163ba7af`가 붙는다. Lambda가 응답에 싣는 요청 번호의 앞 8자리이고, 전체 번호는 콘솔에 남는다. 번호가 오지 않거나 서버 오류가 아니면 문구는 전과 같다. 응답을 못 받은 실패(504·연결 끊김)에는 붙지 않는다. 번호가 요청마다 달라도 같은 조회 실패 안내는 지금처럼 한 장으로 합쳐진다. 번호를 옮겨 적을 수 있게 번호가 붙은 토스트는 4초 대신 8초 떠 있다.
+  (`shared/config/const.ts`, `shared/utils/error.util.ts`, `shared/api/client.ts`, `shared/lib/react-query/config/error-toast.ts`, `shared/lib/react-query/config/queryClient.ts`, `entities/post/utils/post.util.ts`, `entities/report/api/report.queries.ts`, `features/comment/create/hooks/useCreateComment.ts`, `features/comment/update/hooks/useUpdateComment.ts`, `docs/FE-ARCHITECTURE.md` §13, [PR #937](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/937))
+
+  </details>
+
 - `auth` 계정 설정에서 모든 기기를 한 번에 로그아웃하기
   <details><summary>배경·구현</summary>
 

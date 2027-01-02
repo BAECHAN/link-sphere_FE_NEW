@@ -137,7 +137,11 @@ export class PostUtil {
       return { kind: 'form', message: TEXTS.messages.error.postSubmit.notOwner, retryable: false };
     }
 
-    return { kind: 'form', message: fallback, unclassified: true };
+    return {
+      kind: 'form',
+      message: ErrorUtil.withErrorReference(fallback, error),
+      unclassified: true,
+    };
   }
 
   /**

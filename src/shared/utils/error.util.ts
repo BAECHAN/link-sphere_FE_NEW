@@ -10,6 +10,9 @@ import { TEXTS } from '@/shared/config/texts';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { DateUtil } from '@/shared/utils/date.util';
 
+// 화면에 보여 줄 오류 번호의 길이 - 옮겨 적을 만큼 짧고, 로그에서 그 요청을 찾기에는 충분하다
+const ERROR_REFERENCE_LENGTH = 8;
+
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60 * MS_PER_SECOND;
 
@@ -54,6 +57,25 @@ export class ErrorUtil {
     unknownMessage: string = TEXTS.messages.error.outcomeUnknown
   ): string {
     return ErrorUtil.isOutcomeUnknown(error) ? unknownMessage : failedMessage;
+  }
+
+  /**
+   * 서버 오류의 안내 뒤에 오류 번호를 붙인다 - 그 번호로 운영 로그를 바로 찾는다(BE docs/DEPLOY.md "운영 로그 읽기").
+   * 번호를 못 받았거나 서버 오류가 아니면 문구를 그대로 돌려준다. 504는 CloudFront가 기다림을 끊은 것이라 뺀다
+   */
+  static withErrorReference(message: string, error: unknown): string {
+    if (
+      !(error instanceof ApiError) ||
+      !error.requestId ||
+      error.status < 500 ||
+      ErrorUtil.isOutcomeUnknown(error)
+    ) {
+      return message;
+    }
+
+    const reference = error.requestId.slice(0, ERROR_REFERENCE_LENGTH);
+
+    return `${message} ${TEXTS.messages.error.reference(reference)}`;
   }
 
   /**
