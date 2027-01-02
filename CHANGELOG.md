@@ -11,6 +11,14 @@
 
 ### Added
 
+- `shared` 단축키로 메뉴를 열고, ⌘를 누르고 있으면 메뉴에 단축키 보여주기
+  <details><summary>배경·구현</summary>
+
+  홈·링크 공유·북마크로 가는 단축키가 없었고, 메뉴를 접는 ⌘B는 화면 어디에도 보이지 않았다. 이제 Mac은 ⌘⌥1·2·3, Windows는 Ctrl+Shift+1·2·3으로 세 메뉴를 연다. ⌘(Windows는 Ctrl)를 0.4초 누르고 있으면 왼쪽 메뉴와 접기 버튼에 더 누를 키가 배지로 뜨고, 떼면 사라진다. 배지는 겹쳐 그려 메뉴의 크기와 자리는 그대로다. 글을 쓰는 중이거나 창·메뉴가 열려 있으면 배지와 이동이 꺼진다. ⌘/Ctrl+숫자는 브라우저가 탭 이동에 써서 피했다. 화면 읽기 프로그램에는 `aria-keyshortcuts`로 알린다. Windows 실제 키보드로는 확인하지 못했다. "새로운 기능" 화면에도 올렸다.
+  (`widgets/layout/sidebar/hooks/useSidebarShortcuts.ts`(신규), `widgets/layout/sidebar/ui/Sidebar.tsx`, `shared/config/texts.ts`, `shared/config/whats-new-entries.ts`, `docs/FE-ARCHITECTURE.md` §32, [PR #936](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/936))
+
+  </details>
+
 - `auth` 계정 설정에서 모든 기기를 한 번에 로그아웃하기
   <details><summary>배경·구현</summary>
 

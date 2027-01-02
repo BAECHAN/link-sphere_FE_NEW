@@ -23,7 +23,7 @@ type UseKeydownOptions = {
 /**
  * 입력 필드 요소인지 확인하는 함수
  */
-function isInputElement(element: EventTarget | null): boolean {
+export function isInputElement(element: EventTarget | null): boolean {
   if (!element || !(element instanceof HTMLElement)) {
     return false;
   }
