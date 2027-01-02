@@ -3,6 +3,7 @@ import { ApiError, SessionChangedError, SessionExpiredError } from '@/shared/typ
 import { TEXTS } from '@/shared/config/texts';
 import { ErrorUtil } from '@/shared/utils/error.util';
 import { LogoutGraceUtil } from '@/shared/utils/logout-grace.util';
+import { ERROR_REFERENCE_TOAST_DURATION_MS } from '@/shared/config/const';
 import { SERVER_ERROR_CODE } from '@/shared/config/error-code';
 import { useAuthStore } from '@/shared/store/auth.store';
 
@@ -25,10 +26,19 @@ declare module '@tanstack/react-query' {
 
 /**
  * 전역 에러 토스트를 띄울지, 띄운다면 어떤 문구로 띄울지에 대한 판정 결과. id가 있으면 같은 id의
- * 토스트가 떠 있는 동안 새로 띄우지 않고 그 토스트를 갱신한다(sonner).
+ * 토스트가 떠 있는 동안 새로 띄우지 않고 그 토스트를 갱신한다(sonner). messageWithoutReference는 오류 번호가 붙은
+ * 안내에만 있다 - 번호는 요청마다 달라, 같은 안내인지 가릴 때는 이 문구로 본다. duration도 그 안내에만 있다.
  */
 export type ErrorToastDecision =
-  { silent: true } | { silent: false; message: string; log?: readonly unknown[]; id?: string };
+  | { silent: true }
+  | {
+      silent: false;
+      message: string;
+      messageWithoutReference?: string;
+      duration?: number;
+      log?: readonly unknown[];
+      id?: string;
+    };
 
 // 요청 한도 초과·보안 정책 차단은 요청 하나가 아니라 지금 앱 상태에 대한 안내라, 같은 순간 여러 요청이
 // 함께 실패해도 하나만 보이게 고정 id를 단다. 재시도하지 않는 실패라(retry-policy.ts) 미리 받기가 먼저
@@ -65,6 +75,22 @@ export const QUERY_ERROR_POLICY: ErrorToastPolicy = {
 
 const isSessionInvalidCode = (code: string): boolean => {
   return code === SERVER_ERROR_CODE.NOT_LOGGED_IN || code === SERVER_ERROR_CODE.INVALID_TOKEN;
+};
+
+/** 안내 문구에 오류 번호를 붙인다(서버 오류에 번호가 있을 때만, ErrorUtil.withErrorReference) */
+const withReference = (
+  message: string,
+  error: unknown
+): { message: string; messageWithoutReference?: string; duration?: number } => {
+  const referenced = ErrorUtil.withErrorReference(message, error);
+
+  return referenced === message
+    ? { message }
+    : {
+        message: referenced,
+        messageWithoutReference: message,
+        duration: ERROR_REFERENCE_TOAST_DURATION_MS,
+      };
 };
 
 /**
@@ -133,7 +159,7 @@ export function resolveErrorToast(
   }
 
   if (meta?.errorMessage) {
-    return { silent: false, message: meta.errorMessage };
+    return { silent: false, ...withReference(meta.errorMessage, error) };
   }
 
   if (error instanceof ApiError) {
@@ -157,7 +183,7 @@ export function resolveErrorToast(
     // 상세 에러는 콘솔에 남기고 사용자에게는 일반적인 에러 메시지 표시
     return {
       silent: false,
-      message: TEXTS.messages.error.serverError,
+      ...withReference(TEXTS.messages.error.serverError, error),
       log: [`[API ${policy.logLabel} Error] ${error.message}`, error.data],
     };
   }

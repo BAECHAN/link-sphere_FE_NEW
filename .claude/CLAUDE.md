@@ -383,6 +383,9 @@ git merge --abort   # 확인 끝나면 되돌리기 (커밋 안 남음)
 | `onError`/컴포넌트에서 **직접** toast | `meta: { manualErrorHandling: true }` | 내 토스트만 1개                                                           |
 | 옵티미스틱 토글(실패 시 롤백만)       | `meta: { manualErrorHandling: true }` | 토스트 없이 롤백                                                          |
 
+서버 오류(504를 뺀 5xx)면 전역 토스트의 문구 뒤에 오류 번호가 붙는다(`ErrorUtil.withErrorReference`). 직접 띄우는 토스트에는 붙지
+않는다(전역과 같은 판정을 빌려 쓰는 신고·공개 설정 변경은 붙는다).
+
 전역 자동 처리 규칙 상세와 `manualErrorHandling` 코드 예제는
 [`docs/FE-ARCHITECTURE.md`](../docs/FE-ARCHITECTURE.md) §13을 먼저 읽는다.
 

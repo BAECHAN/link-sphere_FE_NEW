@@ -26,6 +26,9 @@ export const LOADING_INDICATOR_MIN_DURATION_MS = 400;
 /** 파괴적 조작의 되돌리기 토스트 노출 시간 */
 export const UNDO_TOAST_DURATION_MS = 8000;
 
+/** 오류 번호가 붙은 토스트의 노출 시간 - 기본값(4초)은 번호를 옮겨 적거나 화면을 캡처하기에 짧다(2027-01-02 사용자 결정) */
+export const ERROR_REFERENCE_TOAST_DURATION_MS = 8000;
+
 // JS에서 Tailwind md 경계(--breakpoint-md: 48rem, tailwindcss/theme.css)를 판정할 때 쓴다. px(768px)로
 // 적으면 안 된다 - 미디어 쿼리의 rem은 사용자가 브라우저에서 정한 기본 글꼴 크기를 따라서, 그 설정을
 // 바꾼 사용자에게서 CSS 배치와 JS 판정이 갈린다(근거는 responsive-ux skill "브레이크포인트").

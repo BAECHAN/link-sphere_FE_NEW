@@ -57,6 +57,8 @@ function expectLeftFormFailureToast(
   expect(container).toHaveTextContent(description);
 }
 
+const REQUEST_ID = '163ba7af-b9da-48bb-9e14-1d7f289b4c9f';
+
 describe('useUpdateComment', () => {
   let queryClient: QueryClient;
 
@@ -319,6 +321,33 @@ describe('useUpdateComment', () => {
     expect(result.current.failureMessage).toBeNull();
   });
 
+  it('서버 오류에 요청 번호가 있으면 안내 뒤에 오류 번호를 붙인다', async () => {
+    server.use(
+      http.patch(url(API_ENDPOINTS.post.comment(mockComment.id)), () =>
+        HttpResponse.json({}, { status: 500, headers: { 'x-amzn-requestid': REQUEST_ID } })
+      )
+    );
+
+    const { result } = renderHook(
+      () => useUpdateComment({ comment: mockComment, postId: mockPost.id }),
+      { wrapper: createWrapper(queryClient) }
+    );
+
+    act(() => {
+      result.current.form.setValue('content', '수정된 내용', { shouldDirty: true });
+    });
+
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+
+    await waitFor(() =>
+      expect(result.current.failureMessage).toBe(
+        `${TEXTS.messages.error.commentSubmit.updateFailed} ${TEXTS.messages.error.reference('163ba7af')}`
+      )
+    );
+  });
+
   // 넣으려던 파일이 검증에 걸려 들어가지 않았으면 고친 게 없다(#491 6번)
   it('실패 뒤 첨부가 검증에 걸려 들어가지 않으면 안내를 남기고, 실제로 들어가면 지운다', async () => {
     server.use(
@@ -367,7 +396,8 @@ describe('useUpdateComment', () => {
           respond = resolve;
         });
 
-        return HttpResponse.json({}, { status: 500 });
+        // 번호가 와도 떠난 뒤의 안내 문구는 그대로다
+        return HttpResponse.json({}, { status: 500, headers: { 'x-amzn-requestid': REQUEST_ID } });
       })
     );
     const errorSpy = vi.spyOn(toast, 'error');

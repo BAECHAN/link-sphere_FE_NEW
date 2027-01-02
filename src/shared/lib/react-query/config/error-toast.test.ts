@@ -268,6 +268,53 @@ describe('resolveErrorToast', () => {
     expect(decision).toEqual({ silent: true });
   });
 
+  describe('오류 번호', () => {
+    const withRequestId = (overrides: Partial<ApiErrorResponse>): ApiError => {
+      const error = apiError(overrides);
+
+      error.requestId = '163ba7af-b9da-48bb-9e14-1d7f289b4c9f';
+
+      return error;
+    };
+    const REFERENCE = TEXTS.messages.error.reference('163ba7af');
+
+    it.each([
+      ['mutation', MUTATION_ERROR_POLICY],
+      ['query', QUERY_ERROR_POLICY],
+    ])('%s의 서버 오류 안내 뒤에 붙인다', (_name, policy) => {
+      expect(resolveErrorToast(withRequestId({}), undefined, policy)).toMatchObject({
+        message: `${TEXTS.messages.error.serverError} ${REFERENCE}`,
+      });
+      expect(
+        resolveErrorToast(withRequestId({}), { errorMessage: '저장하지 못했어요.' }, policy)
+      ).toMatchObject({ message: `저장하지 못했어요. ${REFERENCE}` });
+    });
+
+    it('번호를 옮겨 적을 수 있게 번호가 붙은 안내만 8초 띄운다', () => {
+      expect(resolveErrorToast(withRequestId({}), undefined, MUTATION_ERROR_POLICY)).toMatchObject({
+        duration: 8000,
+      });
+      expect(resolveErrorToast(apiError({}), undefined, MUTATION_ERROR_POLICY)).not.toHaveProperty(
+        'duration'
+      );
+    });
+
+    it('원인을 따로 안내하는 실패에는 붙이지 않는다', () => {
+      const messageOf = (error: ApiError) => {
+        const decision = resolveErrorToast(error, undefined, MUTATION_ERROR_POLICY);
+
+        return decision.silent ? null : decision.message;
+      };
+
+      expect(messageOf(withRequestId({ status: 504 }))).toBe(TEXTS.messages.error.outcomeUnknown);
+      expect(messageOf(withRequestId({ status: 429 }))).toBe(TEXTS.messages.error.rateLimited);
+      expect(messageOf(withRequestId({ status: 403, code: SERVER_ERROR_CODE.ACCESS_DENIED }))).toBe(
+        TEXTS.messages.error.accessDenied
+      );
+      expect(messageOf(withRequestId({ status: 404 }))).toBe(TEXTS.messages.error.serverError);
+    });
+  });
+
   describe('meta.outcomeUnknownMessage (응답을 못 받아 결과를 모름)', () => {
     const meta = { errorMessage: 'failed', outcomeUnknownMessage: 'unknown' };
 

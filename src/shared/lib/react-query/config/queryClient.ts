@@ -21,7 +21,7 @@ const applyErrorToast = (decision: ReturnType<typeof resolveErrorToast>) => {
     console.error(...decision.log);
   }
 
-  toast.error(decision.message, { id: decision.id });
+  toast.error(decision.message, { id: decision.id, duration: decision.duration });
 };
 
 /**
@@ -35,7 +35,11 @@ const withQueryErrorToastId = (decision: ErrorToastDecision): ErrorToastDecision
     return decision;
   }
 
-  return { ...decision, id: `query-error:${decision.message}` };
+  // 오류 번호는 요청마다 다르다 - 번호까지 넣으면 같은 안내가 합쳐지지 않는다
+  return {
+    ...decision,
+    id: `query-error:${decision.messageWithoutReference ?? decision.message}`,
+  };
 };
 
 /**

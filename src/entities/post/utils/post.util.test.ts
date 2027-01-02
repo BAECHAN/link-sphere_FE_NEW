@@ -141,6 +141,18 @@ describe('PostUtil.resolveSubmitError', () => {
     });
   });
 
+  it('서버 오류에 요청 번호가 있으면 안내 뒤에 오류 번호를 붙인다', () => {
+    const serverError = apiError({ status: 500, code: SERVER_ERROR_CODE.INTERNAL_SERVER_ERROR });
+
+    serverError.requestId = '163ba7af-b9da-48bb-9e14-1d7f289b4c9f';
+
+    expect(PostUtil.resolveSubmitError(serverError, CREATE)).toEqual({
+      kind: 'form',
+      message: `${MESSAGES.createFailed} ${TEXTS.messages.error.reference('163ba7af')}`,
+      unclassified: true,
+    });
+  });
+
   it('ApiError도 네트워크 단절도 아닌 예외도 원인을 특정하지 못한 실패로 표시한다', () => {
     expect(PostUtil.resolveSubmitError(new Error('unexpected'), CREATE)).toEqual({
       kind: 'form',

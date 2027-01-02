@@ -201,7 +201,8 @@ export function useUpdateComment({ comment, postId, onSuccess }: UseUpdateCommen
           description: CommentUtil.toLeftFormFailureDescription(message, 'update'),
         });
       } else {
-        setFailureMessage(message);
+        // 오류 번호는 여기서만 붙인다 - useCreateComment.ts와 같은 이유
+        setFailureMessage(ErrorUtil.withErrorReference(message, error));
       }
 
       return;

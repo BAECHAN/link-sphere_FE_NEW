@@ -43,6 +43,8 @@ export class ApiError extends Error {
   data: ApiErrorResponse;
   /** 429 응답의 Retry-After(초). 헤더가 없거나 초 단위가 아니면 undefined - client.ts가 채운다 */
   retryAfterSeconds?: number;
+  /** 서버 로그에서 이 요청을 찾는 번호(응답 헤더 x-amzn-requestid = 로그의 awsRequestId) - client.ts가 채운다 */
+  requestId?: string;
 
   constructor(data: ApiErrorResponse) {
     super(data.message);

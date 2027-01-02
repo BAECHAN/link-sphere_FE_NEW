@@ -476,6 +476,14 @@ class ApiClient {
         // 429면 다시 할 수 있는 시각을 안내할 수 있게 Retry-After(초)를 함께 넘긴다. API는 같은
         // 출처(CloudFront 한 도메인)라 CORS 노출 헤더 설정 없이도 읽힌다.
         error.retryAfterSeconds = parseRetryAfterSeconds(response.headers.get('Retry-After'));
+        // Lambda가 붙이는 번호다. AWS가 함수 URL 응답에 늘 준다고 적은 문서는 찾지 못해 없을 수 있다고 본다
+        error.requestId = response.headers.get('x-amzn-requestid') ?? undefined;
+
+        // 화면에는 앞 8자리만 보이므로(ErrorUtil.withErrorReference) 전체 번호는 여기에 남긴다
+        if (error.requestId && ErrorUtil.isServerError(error)) {
+          console.error(`[API Error] x-amzn-requestid: ${error.requestId}`);
+        }
+
         throw error;
       }
 

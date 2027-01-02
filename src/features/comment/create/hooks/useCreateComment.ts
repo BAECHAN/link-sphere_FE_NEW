@@ -209,8 +209,9 @@ export function useCreateComment({
       }
 
       setImages((prev) => (prev.length > 0 ? prev : submittedImages));
-      // 위 reset이 입력 변경 구독(clearFailureOnEdit)을 거쳐 안내를 지우므로 그 뒤에 남긴다
-      setFailureMessage(message);
+      // 위 reset이 입력 변경 구독(clearFailureOnEdit)을 거쳐 안내를 지우므로 그 뒤에 남긴다. 오류 번호는 여기서만
+      // 붙인다 - 떠난 뒤 토스트는 원래 문구와 비교해 설명을 고른다(CommentUtil.toLeftFormFailureDescription)
+      setFailureMessage(message && ErrorUtil.withErrorReference(message, error));
 
       return;
     }

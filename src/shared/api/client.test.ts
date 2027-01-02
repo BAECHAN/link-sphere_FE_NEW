@@ -1196,6 +1196,55 @@ describe('ApiClient — 인증 오류 처리', () => {
   });
 });
 
+describe('ApiClient — 오류 응답의 요청 번호', () => {
+  const REQUEST_ID = '163ba7af-b9da-48bb-9e14-1d7f289b4c9f';
+
+  const failWith = (status: number, headers?: Record<string, string>) => {
+    server.use(
+      http.get(COMMENT_HANDLER_URL, () =>
+        HttpResponse.json(
+          { status, code: 'SOME_ERROR', message: 'fail', timestamp: '' },
+          { status, headers }
+        )
+      )
+    );
+
+    return apiClient.get(COMMENT_PATH).catch((error: unknown) => error);
+  };
+
+  let consoleError: MockInstance<typeof console.error>;
+
+  beforeEach(() => {
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const loggedText = () => consoleError.mock.calls.flat().filter((arg) => typeof arg === 'string');
+
+  it('서버 오류면 에러에 담고 전체 번호를 콘솔에 남긴다', async () => {
+    const error = await failWith(500, { 'x-amzn-requestid': REQUEST_ID });
+
+    expect(error).toMatchObject({ status: 500, requestId: REQUEST_ID });
+    expect(loggedText().join(' ')).toContain(REQUEST_ID);
+  });
+
+  it('헤더가 없으면 비워 둔다', async () => {
+    const error = await failWith(500);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).requestId).toBeUndefined();
+  });
+
+  it('서버 오류가 아니면 번호를 콘솔에 따로 남기지 않는다', async () => {
+    await failWith(404, { 'x-amzn-requestid': REQUEST_ID });
+
+    expect(loggedText().join(' ')).not.toContain(REQUEST_ID);
+  });
+});
+
 // ─────────────────────────────────────────────────────────────
 // CloudFront OAC 대응 (docs/plans/2026-09-29-oac-lockdown.md FE Phase 6) -
 // 인증 헤더가 Authorization 대신 X-Access-Token인지, 문자열 바디에

@@ -73,6 +73,43 @@ describe('ErrorUtil.resolveFailureMessage', () => {
   });
 });
 
+describe('ErrorUtil.withErrorReference', () => {
+  const REQUEST_ID = '163ba7af-b9da-48bb-9e14-1d7f289b4c9f';
+
+  function makeErrorWithRequestId(status: number): ApiError {
+    const error = makeApiError(status);
+
+    error.requestId = REQUEST_ID;
+
+    return error;
+  }
+
+  it('서버 오류면 요청 번호의 앞 8자리를 문구 뒤에 붙인다', () => {
+    expect(ErrorUtil.withErrorReference('실패했어요.', makeErrorWithRequestId(500))).toBe(
+      '실패했어요. 오류 번호: 163ba7af'
+    );
+    expect(ErrorUtil.withErrorReference('실패했어요.', makeErrorWithRequestId(503))).toBe(
+      '실패했어요. 오류 번호: 163ba7af'
+    );
+  });
+
+  it('요청 번호를 못 받았으면 문구를 그대로 둔다', () => {
+    expect(ErrorUtil.withErrorReference('실패했어요.', makeApiError(500))).toBe('실패했어요.');
+  });
+
+  // 504는 처리됐는지 모르는 실패고, 4xx는 이유가 이미 분명해 로그를 찾을 일이 없다
+  it.each([504, 429, 404, 403, 401])('%i에는 번호를 붙이지 않는다', (status) => {
+    expect(ErrorUtil.withErrorReference('실패했어요.', makeErrorWithRequestId(status))).toBe(
+      '실패했어요.'
+    );
+  });
+
+  it('서버가 답한 오류가 아니면 붙이지 않는다', () => {
+    expect(ErrorUtil.withErrorReference('실패했어요.', new NetworkError())).toBe('실패했어요.');
+    expect(ErrorUtil.withErrorReference('실패했어요.', new Error('boom'))).toBe('실패했어요.');
+  });
+});
+
 // 승인된 문구(docs/plans/2026-12-17-password-lockout-domestic.md)를 글자 그대로 본다
 describe('ErrorUtil.resolvePasswordMismatchMessage', () => {
   function makeMismatchError(attempts: { failedAttempts?: number; maxAttempts?: number }) {
