@@ -1,3 +1,6 @@
+### 2027-01-02 (FE)
+- 단축키 가이드 모달 구현을 통한 사용자 인터페이스 개선 ([#946](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/946))
+
 ### 2027-01-02 (BE)
 - 회원 탈퇴 및 로그아웃 기능의 로직 고립성 검증 ([#385](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/385))
 로그:
