@@ -1,3 +1,6 @@
+### 2027-01-02 (FE)
+- 게시글 상세 페이지 내 조회수 옆 게시일 표시 기능 추가 ([#939](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/939))
+
 ### 2027-01-02 (BE)
 - 내 목록 조회 시 타인의 데이터가 노출되지 않도록 필터링 로직 검증 및 테스트 코드 추가 ([#382](https://github.com/BAECHAN/link-sphere_BE_NEW/pull/382))
 
