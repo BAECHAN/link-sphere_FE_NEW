@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   measureElement,
@@ -15,12 +7,6 @@ import {
   type Virtualizer,
 } from '@tanstack/react-virtual';
 import { loadVirtualSnapshot, saveVirtualSnapshot } from '@/shared/lib/virtual/virtual-snapshot';
-
-export interface GapBreakpoint {
-  /** 이 뷰포트 폭(rem) 이상에서 gap을 쓴다 - Tailwind 브레이크포인트와 같은 rem 단위 */
-  minWidthRem: number;
-  gap: number;
-}
 
 /**
  * 카드 그리드 한 종류의 치수 묶음. 목록 위젯은 어떤 카드를 그리는지 모르므로, 카드를
@@ -31,7 +17,9 @@ export interface CardGridSpec {
   className: string;
   minColumnWidth: number;
   maxColumns: number;
-  rowGap: readonly GapBreakpoint[];
+  /** 행 사이 간격(px). 폭마다 다르게 두지 않는다 - 폭이 바뀌는 순간 위에 있는 행 수만큼 쌓여, 열 수가
+   * 바뀔 때 보던 카드 위치를 잘못 기억한다(docs/FE-ARCHITECTURE.md §25) */
+  rowGap: number;
   /** 열 수별 행 높이 추정치(px) - 실측 전 초기값 */
   rowHeightEstimate: Readonly<Record<number, number>>;
 }
@@ -44,7 +32,8 @@ interface UseWindowGridVirtualizerOptions<T> {
   /** 이 폭보다 좁아지면 열 하나를 줄인다 - resolveColumnCount 참고 */
   minColumnWidth: number;
   maxColumns: number;
-  gapBreakpoints: readonly GapBreakpoint[];
+  /** 행 사이 간격(px) - CardGridSpec.rowGap 참고 */
+  gap: number;
   /** 열 수별 행 높이 추정치(px) - 실측 전 초기값일 뿐, measureElement가 곧 실제 높이로 대체한다 */
   estimateRowHeight: (columnCount: number) => number;
   overscan?: number;
@@ -90,59 +79,6 @@ export function resolveColumnCount(
   const count = Math.floor((containerWidth + gap) / (minColumnWidth + gap));
 
   return Math.min(Math.max(count, 1), maxColumns);
-}
-
-function minWidthQuery(minWidthRem: number) {
-  return `(width >= ${minWidthRem}rem)`;
-}
-
-function resolveByViewport<T extends { minWidthRem: number }>(breakpoints: readonly T[]): T {
-  const sorted = [...breakpoints].sort((a, b) => b.minWidthRem - a.minWidthRem);
-
-  // 항상 minWidthRem: 0인 항목이 하나 포함돼 있어(post-card-grid.const.ts 등 호출부 계약) 마지막
-  // 원소가 비어있을 일은 없다
-  return (
-    sorted.find((bp) => window.matchMedia(minWidthQuery(bp.minWidthRem)).matches) ??
-    sorted[sorted.length - 1]!
-  );
-}
-
-/** Tailwind 반응형 클래스(md:, lg: 등)와 같은 rem 조건으로 뷰포트 너비별 값을 추적한다.
- * innerWidth(px)와 비교하지 않는다 - 미디어 쿼리의 rem은 브라우저 기본 글꼴 크기를 따라서,
- * 그 설정을 바꾼 사용자에게서 CSS gap과 갈린다(responsive-ux skill "브레이크포인트").
- * matchMedia 기반 감지는 useIsMobile.ts의 선례를 따른다. gap은 간격일 뿐 열 수에 영향을
- * 주지 않아 뷰포트 기준으로 남겨둔다 - 열 수만 컨테이너 실측 폭 기준(아래 참고).
- * 브라우저 API 구독이라 useSyncExternalStore로 읽는다 - effect 안에서 setState하면 낡은 값으로
- * 한 번 더 렌더된다(https://react.dev/reference/react/useSyncExternalStore#subscribing-to-a-browser-api).
- * resolveByViewport는 breakpoints 배열의 원소 자체를 돌려줘 같은 너비 구간이면 참조가 같다 -
- * getSnapshot이 매번 새 객체를 돌려주면 무한 재렌더가 나므로 이 성질에 기댄다. */
-function useResponsiveValue<T extends { minWidthRem: number }>(breakpoints: readonly T[]): T {
-  const subscribe = useCallback(
-    (onChange: () => void) => {
-      const queries = breakpoints.map((bp) => window.matchMedia(minWidthQuery(bp.minWidthRem)));
-
-      queries.forEach((mediaQuery) => {
-        if (mediaQuery.addEventListener) {
-          mediaQuery.addEventListener('change', onChange);
-        } else {
-          mediaQuery.addListener(onChange);
-        }
-      });
-
-      return () => {
-        queries.forEach((mediaQuery) => {
-          if (mediaQuery.removeEventListener) {
-            mediaQuery.removeEventListener('change', onChange);
-          } else {
-            mediaQuery.removeListener(onChange);
-          }
-        });
-      };
-    },
-    [breakpoints]
-  );
-
-  return useSyncExternalStore(subscribe, () => resolveByViewport(breakpoints));
 }
 
 /**
@@ -198,9 +134,11 @@ function readNavbarHeight(): number {
 }
 
 /** 목록 컨테이너의 문서 최상단으로부터의 거리(scrollMargin)를 추적한다. 검색 안내
- * 문구·pull-to-refresh 인디케이터처럼 컨테이너 위 콘텐츠 높이가 바뀔 수 있어, 마운트·
- * 리사이즈 시 자동으로 재측정하고 그 외 시점은 remeasureScrollMargin을 노출해 호출부가
- * 직접 트리거하게 한다(당김 동작 중 매 프레임 재측정하지 않기 위함). */
+ * 문구·pull-to-refresh 인디케이터처럼 컨테이너 위 콘텐츠 높이가 바뀔 수 있어, 마운트할 때 재고
+ * 그 외 시점은 remeasureScrollMargin을 노출해 부르는 쪽이 직접 트리거하게 한다(당김 동작 중 매
+ * 프레임 재측정하지 않기 위함). 창 크기가 바뀔 때는 아래 update()가 컨테이너 폭이 바뀐 것을 보고
+ * 부른다. resize 이벤트로 재지 않는다 - update()보다 먼저 와서, 보던 카드의 위치를 기억하기 전에
+ * 기준이 바뀐다(폰을 눕히면 38px 어긋났다, docs/FE-ARCHITECTURE.md §25). */
 function useScrollMargin() {
   const containerNodeRef = useRef<HTMLDivElement | null>(null);
   const [scrollMargin, setScrollMargin] = useState(0);
@@ -221,12 +159,6 @@ function useScrollMargin() {
     remeasureScrollMargin();
   }, [remeasureScrollMargin]);
 
-  useEffect(() => {
-    window.addEventListener('resize', remeasureScrollMargin);
-
-    return () => window.removeEventListener('resize', remeasureScrollMargin);
-  }, [remeasureScrollMargin]);
-
   return { containerRef, scrollMargin, remeasureScrollMargin };
 }
 
@@ -236,12 +168,11 @@ export function useWindowGridVirtualizer<T>({
   getItemId,
   minColumnWidth,
   maxColumns,
-  gapBreakpoints,
+  gap,
   estimateRowHeight,
   overscan = 2,
 }: UseWindowGridVirtualizerOptions<T>): UseWindowGridVirtualizerResult<T> {
   const location = useLocation();
-  const gap = useResponsiveValue(gapBreakpoints).gap;
 
   // 뒤로가기로 돌아왔을 때 스냅샷의 columnCount로 첫 렌더부터 맞춰야 스냅샷의
   // 측정값·오프셋이 낭비되지 않는다(virtual-core가 첫 getVirtualItems() 호출에서
@@ -352,7 +283,7 @@ export function useWindowGridVirtualizer<T>({
 
   // 컨테이너 실측 폭으로 열 수를 정한다(뷰포트가 아니라) - 사이드바 접기/펴기, 북마크
   // 폴더 사이드바처럼 목록이 실제로 받는 폭이 뷰포트보다 좁아지는 레이아웃을 반영하기 위함.
-  // 열 수가 바뀔 때는(사이드바 토글, 태블릿 회전 등) 상단바 아래에 처음 보이는 행의 첫 카드
+  // 열 수가 바뀔 때는(사이드바 토글, 폰·태블릿 회전 등) 상단바 아래에 처음 보이는 행의 기준 카드
   // index와 그 행이 상단바에서 떨어진 거리를 저장해뒀다가, 아래 두 번째 이펙트에서 재청크된 새
   // 행을 같은 거리에 다시 놓는다 - 보던 카드가 화면의 같은 높이에 남는다. 브라우저 스크롤
   // 앵커링(CSS Scroll Anchoring)·Android RecyclerView가 지키는 것과 같은 "항목 + px 위치"다
@@ -361,7 +292,10 @@ export function useWindowGridVirtualizer<T>({
   // 있다 - 그러면 옮겨진 위치를 기억해 보던 카드가 그만큼 밀린다. 고치지 않은 이유는
   // docs/FE-ARCHITECTURE.md §25 "남은 한계"
   const hasMeasuredRef = useRef(false);
+  // 아래 두 번째 이펙트가 옮길 카드. 옮긴 뒤 비운다
   const anchorItemIndexRef = useRef<number | null>(null);
+  // 마지막으로 기준이 됐던 카드. 그 카드가 아직 맨 윗줄에 있으면 다음에도 기준으로 쓴다
+  const lastAnchorItemIndexRef = useRef<number | null>(null);
 
   useLayoutEffect(() => {
     if (!containerNode) {
@@ -392,7 +326,18 @@ export function useWindowGridVirtualizer<T>({
         // 화면 꼭대기로 끌어올렸다(scrollY 0 → 318 직접 측정). 목록 위 영역의 높이는 열 수와
         // 상관없어 scrollY를 그대로 두면 보던 화면이 유지된다
         if (topRow && viewTop >= topRow.start) {
-          anchorItemIndexRef.current = topRow.index * columnCountRef.current;
+          // 행의 첫 카드만 기준으로 삼으면, 폰을 눕혀 오른쪽에 놓인 카드는 다시 세울 때 한 장 밀리고 사이드바를
+          // 거듭 접었다 펴면 계속 내려간다(docs/FE-ARCHITECTURE.md §25). 스크롤해서 그 행을 벗어났으면 첫 카드다
+          const lastAnchorItemIndex = lastAnchorItemIndexRef.current;
+          const isLastAnchorInTopRow =
+            lastAnchorItemIndex !== null &&
+            Math.floor(lastAnchorItemIndex / columnCountRef.current) === topRow.index;
+          const anchorItemIndex = isLastAnchorInTopRow
+            ? lastAnchorItemIndex
+            : topRow.index * columnCountRef.current;
+
+          anchorItemIndexRef.current = anchorItemIndex;
+          lastAnchorItemIndexRef.current = anchorItemIndex;
           // 행이 상단바 아래로 반쯤 올라가 있었으면(topRow.start < viewTop) 그만큼 올라간 채로 둔다
           setAnchorScrollPadding(navbarHeight + topRow.start - viewTop);
         }
@@ -400,6 +345,7 @@ export function useWindowGridVirtualizer<T>({
 
       hasMeasuredRef.current = true;
       setColumnCount(nextColumnCount);
+      // 위에서 보던 위치를 기억한 뒤에 잰다(useScrollMargin 주석)
       remeasureScrollMargin();
     }
 

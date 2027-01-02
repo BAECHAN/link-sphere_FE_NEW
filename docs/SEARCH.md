@@ -849,7 +849,7 @@ nav 안(뷰포트 상단 인근)에 있어 `nearest`가 찾는 가장 가까운 
 - 같은 함정이 다른 곳에 있는지(2026-10-16 점검): suspense 쿼리는 이 목록 외에 게시글 상세·댓글 목록·내 댓글
   목록 3개뿐이고, 키는 각각 URL 파라미터(`usePostDetail.ts`), 상세 조회 결과의 `post.id`(`PostDetailPage.tsx`),
   상수(`commentKeys.myRoot`)라 store 값이 들어가지 않는다. 앱 코드에서 `useSyncExternalStore`를 직접 쓰는 곳은
-  `useWindowGridVirtualizer.ts`의 창 폭 구독뿐인데, 이 값은 쿼리 키가 아니다.
+  `useWindowGridVirtualizer.ts`의 창 폭 구독뿐인데, 이 값은 쿼리 키가 아니다(그 구독은 2027-01-02에 없앴다).
 
 **필터 카드 카테고리 칩이 늦게 떠 그 아래가 밀림 → 피드 라우트에서 미리 받기(2026-10-16).** `/post`에 처음
 들어오면 이 칩이 게시글 카드보다 늦게 그려져 범위 필터 행·하단 행·목록이 칩 줄 수만큼 밀렸다. 운영에서 직접

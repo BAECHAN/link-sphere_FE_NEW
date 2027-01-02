@@ -8,19 +8,23 @@ import { mockPost } from '@/mocks/fixtures/post.fixtures';
 import type { Post, PostListResponse } from '@/entities/post/model/post.schema';
 
 // useWindowGridVirtualizer.ts의 스크롤 보정 두 가지를 본다.
-// - ⌘B 테스트 두 개: 열 수가 바뀌어도 상단바 아래 첫 행의 카드를 같은 화면 높이에 다시 놓는 앵커
-//   (update()·앵커 이펙트·measureRow, 근거 docs/DECISIONS.md 2026-10-28)
+// - ⌘B 테스트 세 개와 폰 눕히기 테스트 세 개: 열 수가 바뀌어도 상단바 아래 첫 행의 카드를 같은 화면 높이에
+//   다시 놓는 앵커(update()·앵커 이펙트·measureRow, 근거 docs/DECISIONS.md 2026-10-28)
 // - 늦은 높이 변화 테스트: shouldAdjustScrollOnItemResize 가드("캐시된 스크롤 위치가 실제와 한 화면
 //   넘게 벌어졌으면 보정 생략", #261)가 정상 보정까지 막지 않는지
-// ⌘B 두 테스트는 정해 둔 행(ANCHOR_POST_INDEX)에서 시작한다. 사진 있는 행에서 시작하면 앱에 남아 있는
+// 앵커 테스트는 모두 글만 있는 정해 둔 행(18~23번)에서 시작한다. 사진 있는 행에서 시작하면 앱에 남아 있는
 // 밀림에 걸려 가끔 실패했다 - 그래서 이 테스트는 그 밀림을 보지 못한다(docs/E2E-FLAKY.md §9.8).
-// 직접 확인한 변이(⌘B 두 테스트, 2027-01-02, 각 10회):
+// 직접 확인한 변이(한 번씩 누르는 ⌘B 두 테스트, 2027-01-02, 각 10회):
 // - 행을 화면 꼭대기에 붙이면 20/20 실패(136px — 상단바 아래 변 64에서 200px 위, 즉 -136에 있던 행을
 //   0에 붙였다), 잘린 위치만 무시하면 20/20 실패(200px)
 // - 상단바 높이만 빼지 않으면: 통과한다 — 200px 잘린 이 행은 화면 꼭대기에도 걸쳐 있어 같은 행이 골라진다
 // - 앵커 이펙트를 빼면: 1200 10/10 실패(306px), 800 10/10 실패(앵커 카드가 화면 밖으로)
 // - measureRow를 빼면(열 수가 바뀌는 프레임의 측정이 캐시에 남음): 통과한다. 2026-10-28에는 800 테스트가
 //   10/10 잡았지만 지금은 시작 행을 정하기 전의 테스트로도 1/20이다. useWindowGridVirtualizer.test.ts가 본다
+// 폰 눕히기와 거듭 누르기 테스트의 변이(2027-01-02):
+// - resize 이벤트로 목록 위치를 다시 재면: 768px 미만 테스트 10/10 실패(38px)
+// - 행 간격을 폭마다 다르게(12px↔16px) 하면: 768px 이상 테스트 10/10 실패(73~76px)
+// - 지난번 기준 카드를 이어 쓰지 않으면: 오른쪽 카드 테스트 5/5 실패(314px), 거듭 누르기 5/5 실패(332px)
 // 늦은 높이 변화 테스트의 변이(2026-10-28, 각 10회):
 // - 가드가 항상 보정을 생략하게 바꾸면: 늦은 높이 변화 테스트 10/10 실패(216px 밀림). ⌘B 두 테스트는
 //   통과한다 — measureRow 뒤로는 앵커가 재측정 보정에 기대지 않는다(그 전엔 ⌘B도 8/10 실패)
@@ -30,12 +34,14 @@ import type { Post, PostListResponse } from '@/entities/post/model/post.schema';
 const POST_COUNT = 60;
 
 /**
- * ⌘B 테스트가 시작하는 행의 첫 카드. 글만 있는 블록(18~23번)의 첫 글이라 1·2·3열 어디서나 행의 첫 카드다.
+ * 앵커 테스트가 따로 정하지 않으면 시작하는 행의 첫 카드. 글만 있는 블록(18~23번)의 첫 글이라 1·2·3열 어디서나 행의 첫 카드다.
  * 휠로 내린 자리에서 바로 시작하면 부하에 따라 멈추는 행이 달라지고, 사진 있는 행에 걸리면 앱에 남아 있는
  * 밀림(브라우저 스크롤 앵커링, docs/FE-ARCHITECTURE.md §25 "남은 한계")으로 가끔만 실패했다
  * (docs/E2E-FLAKY.md §9.8).
  */
 const ANCHOR_POST_INDEX = 18;
+
+const PHONE_PORTRAIT = { width: 390, height: 844 };
 
 function adjustPostTitle(index: number): string {
   return `Adjust post ${String(index).padStart(3, '0')}`;
@@ -137,7 +143,11 @@ async function scrollRowUnderNavbar(page: Page, postIndex: number, cut: number):
 
         return Infinity;
       },
-      { message: `${adjustPostTitle(postIndex)} 행을 상단바 뒤로 ${cut}px 넣는다` }
+      {
+        message: `${adjustPostTitle(postIndex)} 행을 상단바 뒤로 ${cut}px 넣는다`,
+        // 폰 1열에서는 열 화면 넘게 내려가야 해, 기본 간격(뒤로 갈수록 1초)이면 제한 시간을 넘는다
+        intervals: [100],
+      }
     )
     .toBeLessThanOrEqual(1);
   await waitForScrollSettled(page);
@@ -172,20 +182,35 @@ async function waitForScrollSettled(page: Page): Promise<void> {
     .toBe(true);
 }
 
+interface ColumnChange {
+  direction: string;
+  /** 열 수를 바꾸는 동작 */
+  run: () => Promise<void>;
+  /** 앵커 행이 움직여도 되는 거리(px). 기본 2px는 서브픽셀 반올림 여유다 */
+  tolerance?: number;
+}
+
 /**
- * 정해 둔 행의 윗부분이 상단바 뒤로 200px 들어간(잘려 보이는) 상태에서 ⌘B를 차례로 누르고, 그때마다 상단바
- * 아래 첫 행의 첫 카드가 토글 전과 같은 뷰포트 높이에 있는지 본다 — 잘린 만큼의 위치까지 지키는지를
+ * postIndex번 글로 시작하는 행의 윗부분이 상단바 뒤로 200px 들어간(잘려 보이는) 상태에서 열 수를 차례로
+ * 바꾸고, 그때마다 그 글이 바꾸기 전과 같은 뷰포트 높이에 있는지 본다 — 잘린 만큼의 위치까지 지키는지를
  * 함께 본다.
  */
-async function expectAnchorKeptAcrossToggle(page: Page, directions: string[]): Promise<void> {
-  await scrollRowUnderNavbar(page, ANCHOR_POST_INDEX, 200);
+async function expectAnchorKeptAcrossColumnChange(
+  page: Page,
+  changes: ColumnChange[],
+  postIndex = ANCHOR_POST_INDEX
+): Promise<void> {
+  const anchorTitle = adjustPostTitle(postIndex);
 
-  for (const direction of directions) {
+  await scrollRowUnderNavbar(page, postIndex, 200);
+
+  for (const { direction, run, tolerance = 2 } of changes) {
     const columnsBefore = await countColumns(page);
     const anchor = await readTopRow(page);
-    const anchorTitle = anchor.titles[0]!;
 
-    await page.keyboard.press('Control+b');
+    expect(anchor.titles, `${direction}: 바꾸기 전 맨 윗줄`).toContain(anchorTitle);
+
+    await run();
     await expect.poll(() => countColumns(page), { message: direction }).not.toBe(columnsBefore);
     await waitForScrollSettled(page);
 
@@ -193,13 +218,25 @@ async function expectAnchorKeptAcrossToggle(page: Page, directions: string[]): P
     const anchorRow = rows.find((row) => row.titles.includes(anchorTitle));
 
     expect(anchorRow, `${direction}: 앵커 카드(${anchorTitle})가 렌더돼 있어야 한다`).toBeDefined();
-    // 앵커 카드가 든 새 행을 토글 전 행과 같은 뷰포트 높이에 둔다(scrollToIndex + scrollPaddingStart).
-    // 허용치 2px는 서브픽셀 반올림 여유다
+    // 앵커 카드가 든 새 행을 바꾸기 전 행과 같은 뷰포트 높이에 둔다(scrollToIndex + scrollPaddingStart)
     expect(
       Math.abs(anchorRow!.top - anchor.top),
       `${direction}: 앵커 행 top 이동량(px)`
-    ).toBeLessThanOrEqual(2);
+    ).toBeLessThanOrEqual(tolerance);
   }
+}
+
+function pressSidebarToggle(page: Page, direction: string): ColumnChange {
+  return { direction, run: () => page.keyboard.press('Control+b') };
+}
+
+function rotateTo(
+  page: Page,
+  direction: string,
+  size: { width: number; height: number },
+  tolerance?: number
+): ColumnChange {
+  return { direction, run: () => page.setViewportSize(size), tolerance };
 }
 
 /** 제목 링크만 — 썸네일 링크도 이미지 alt(제목)가 이름에 들어가 부분 일치로는 두 개가 잡힌다 */
@@ -242,7 +279,10 @@ test.describe('가상 스크롤 보정 가드가 정상 보정을 막지 않는�
     await expect(firstCardLink(page)).toBeVisible();
 
     await scrollDown(page, 2700);
-    await expectAnchorKeptAcrossToggle(page, ['접기', '펴기']);
+    await expectAnchorKeptAcrossColumnChange(page, [
+      pressSidebarToggle(page, '접기'),
+      pressSidebarToggle(page, '펴기'),
+    ]);
   });
 
   test('800px(세로 태블릿)에서 레일을 펼쳐 2열이 1열이 돼도 보던 카드가 같은 높이에 남는다', async ({
@@ -256,7 +296,77 @@ test.describe('가상 스크롤 보정 가드가 정상 보정을 막지 않는�
     await expect(firstCardLink(page)).toBeVisible();
 
     await scrollDown(page, 2700);
-    await expectAnchorKeptAcrossToggle(page, ['펴기', '접기']);
+    await expectAnchorKeptAcrossColumnChange(page, [
+      pressSidebarToggle(page, '펴기'),
+      pressSidebarToggle(page, '접기'),
+    ]);
+  });
+
+  test('폰을 눕혔다 세워도 보던 카드가 같은 높이에 남는다 (눕힌 폭이 768px 미만)', async ({
+    page,
+  }) => {
+    // 눕히면 필터 칩이 한 줄로 펴져 목록이 위로 올라온다. 보던 카드의 위치를 기억하기 전에 목록 위치를 다시
+    // 재면 그만큼(38px, 직접 측정) 어긋난다
+    await page.setViewportSize(PHONE_PORTRAIT);
+    await page.goto('/post');
+    await expect(firstCardLink(page)).toBeVisible();
+
+    await expectAnchorKeptAcrossColumnChange(page, [
+      rotateTo(page, '눕히기', { width: 750, height: 342 }),
+      rotateTo(page, '세우기', PHONE_PORTRAIT),
+    ]);
+  });
+
+  test('폰을 눕혔다 세우면, 눕혔을 때 오른쪽에 놓인 카드도 같은 높이로 돌아온다', async ({
+    page,
+  }) => {
+    // 19번은 눕히면 [18, 19] 행의 오른쪽 카드가 된다. 그때마다 행의 첫 카드를 새 기준으로 삼으면 세웠을 때
+    // 18번이 그 자리에 오고 19번은 카드 한 장만큼 아래로 간다
+    await page.setViewportSize(PHONE_PORTRAIT);
+    await page.goto('/post');
+    await expect(firstCardLink(page)).toBeVisible();
+
+    await expectAnchorKeptAcrossColumnChange(
+      page,
+      [
+        rotateTo(page, '눕히기', { width: 750, height: 342 }),
+        rotateTo(page, '세우기', PHONE_PORTRAIT),
+      ],
+      19
+    );
+  });
+
+  test('⌘B를 거듭 눌러도 보던 카드가 내려가지 않는다', async ({ page }) => {
+    // 22번은 2열에서 행의 첫 카드지만 3열에서는 [21, 22, 23]의 가운데다. 누를 때마다 행의 첫 카드를 새 기준으로
+    // 삼으면 두 번 접었다 펴는 동안 두 행만큼 내려간다(20 → 684px, 직접 측정)
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await page.goto('/post');
+    await expect(firstCardLink(page)).toBeVisible();
+
+    await scrollDown(page, 2700);
+    await expectAnchorKeptAcrossColumnChange(
+      page,
+      ['접기', '펴기', '다시 접기', '다시 펴기'].map((direction) =>
+        pressSidebarToggle(page, direction)
+      ),
+      22
+    );
+  });
+
+  test('폰을 눕혔다 세워도 보던 카드가 같은 높이에 남는다 (눕힌 폭이 768px 이상)', async ({
+    page,
+  }) => {
+    // 768px을 넘나들 때 행 간격까지 바뀌면 위에 있는 행 수만큼 쌓여 어긋난다 — 간격이 12px↔16px이던 때
+    // 60번째 글에서 258px, 110번째 글은 화면 밖이었다(직접 측정). 필터 칩 크기가 전환되는 동안 목록이 0~8px 더
+    // 움직여 허용치를 20px로 둔다
+    await page.setViewportSize(PHONE_PORTRAIT);
+    await page.goto('/post');
+    await expect(firstCardLink(page)).toBeVisible();
+
+    await expectAnchorKeptAcrossColumnChange(page, [
+      rotateTo(page, '눕히기', { width: 844, height: 390 }, 20),
+      rotateTo(page, '세우기', PHONE_PORTRAIT, 20),
+    ]);
   });
 
   test('화면 위쪽 행의 높이가 늦게 바뀌어도 보던 카드 위치가 그대로다', async ({ page }) => {
