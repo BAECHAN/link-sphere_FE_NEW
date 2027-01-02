@@ -1053,6 +1053,72 @@ flowchart LR
 **운영을 브라우저에서 잴 때**: 시크릿 창에서 확장 프로그램을 끄고(시크릿에서 허용한 확장은 따로 꺼야 한다), 측정하는 동안 마우스를 페이지 밖에
 둔다. 그러지 않으면 확장 프로그램의 JS가 "안 쓰는 JS"에, 카드 미리 받기가 요청 사슬에 섞인다.
 
+### Radix 업데이트로 커진 vendor (직접 측정, 2027-01-02)
+
+npm 패키지 43개를 올린 [#931](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/931) 배포 뒤 `vendor`가 brotli 기준 8,250B(10.6%)
+커졌다. 원인은 Radix 부품들의 새 버전이고, 옛 버전으로 고정하지 않고 그대로 두기로 했다(2027-01-02 사용자 결정).
+
+| brotli 품질 11                       | 전(335653e6) | 후(050fed76)    |
+| ------------------------------------ | ------------ | --------------- |
+| `vendor`                             | 77,999B      | 86,249B(+10.6%) |
+| 첫 로딩 JS 6개(진입 + modulepreload) | 185,736B     | 194,020B(+4.5%) |
+| `/post` 첫 화면이 받는 JS 50개 전체  | 277,158B     | 288,482B(+4.1%) |
+
+- `/post` 전체의 증가분 11,324B 중 `vendor`가 8,250B, 가상 스크롤이 든 청크가 2,356B, `form-vendor`가 510B다. 뒤의 둘은 바로 다음
+  [#934](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/934)에서 라이브러리 버전이 또 올라 지금 값과 다를 수 있다.
+- FCP·LCP가 얼마나 달라졌는지는 재지 않았다.
+
+**패키지별 증가분**: terser를 거친 `vendor` 안의 원본 바이트다. 합은 파일의 증가분 29,824B와 같고, 그중 Radix가 29,505B(98.9%)다.
+
+| 패키지                              | 전      | 후      | 차이     |
+| ----------------------------------- | ------- | ------- | -------- |
+| `@radix-ui/utils`                   | 6,221B  | 16,492B | +10,271B |
+| `@radix-ui/react-popover`           | 5,147B  | 10,329B | +5,182B  |
+| `@radix-ui/react-dismissable-layer` | 6,027B  | 8,797B  | +2,770B  |
+| `@radix-ui/react-tooltip`           | 8,390B  | 11,125B | +2,735B  |
+| `@radix-ui/react-dialog`            | 5,543B  | 8,099B  | +2,556B  |
+| `@radix-ui/react-menu`              | 13,241B | 14,916B | +1,675B  |
+| `@radix-ui/react-roving-focus`      | 3,657B  | 5,247B  | +1,590B  |
+| `@radix-ui/react-focus-scope`       | 4,537B  | 5,548B  | +1,011B  |
+| `@radix-ui/react-portal`            | 672B    | 1,436B  | +764B    |
+| 그 밖의 Radix                       |         |         | +951B    |
+| `tailwind-merge`                    | 31,013B | 31,733B | +720B    |
+| `@floating-ui/*` 4개                | 22,300B | 21,599B | −701B    |
+| 나머지                              |         |         | +300B    |
+
+- **패키지 자체의 코드가 늘었다.** 두 버전이 함께 들어간 패키지는 늘지 않았다. 폼 초기화 코드 693B는 select·switch·checkbox(`vendor` 밖)에
+  있던 것이 `@radix-ui/utils`(`vendor` 안)로 옮겨 온 것으로 보인다(전·후 코드를 견준 추정).
+- **늘어난 이유**: 변경 기록에는 다른 창·iframe·shadow root 안에서의 동작, 겹친 모달이 접근성 트리에서 숨겨지던 문제, Popover의 새
+  `loopFocus` 속성이 적혀 있다([popover](https://github.com/radix-ui/primitives/blob/main/packages/react/popover/CHANGELOG.md),
+  [utils](https://github.com/radix-ui/primitives/blob/main/packages/core/utils/CHANGELOG.md)). 이 앱 코드에는 iframe·`window.open`·
+  shadow root·`loopFocus`가 없다. 늘어난 코드 중 앱이 쓰지 않는 비율은 재지 않았다.
+- **되돌려서 확인**: 후 커밋에서 Radix 직접 의존성 12개만 전 버전으로 내리니 `vendor`가 78,245B가 됐다(증가분의 97%가 사라짐).
+
+**비교한 안**(줄어드는 양은 brotli)
+
+| 안                                                   | 판정 | 줄어드는 양            | 이유                                                                                |
+| ---------------------------------------------------- | ---- | ---------------------- | ----------------------------------------------------------------------------------- |
+| 그대로 둔다                                          | 채택 | 0                      | 새 버전의 버그 수정을 받는다                                                        |
+| Radix 12개를 전 버전으로 고정                        | 기각 | `vendor` 8,004B        | 아래 버그 수정을 잃고 업데이트를 계속 막아야 한다                                   |
+| Popover 하나만 전 버전으로                           | 기각 | 오히려 1,831B 늘어남   | Radix는 하위 패키지를 정확한 버전으로 고정해, 16개 패키지가 두 버전으로 들어간다    |
+| 알림 종의 Popover를 따로 받기                        | 기각 | 첫 로딩 최대 1,878B    | 로그인한 사람에게 종이 늦게 뜰 수 있다. 값은 Popover를 빈 부품으로 바꿔 잰 상한이다 |
+| `@radix-ui/utils`의 폼 전용 모듈을 `vendor`에서 빼기 | 기각 | 첫 로딩 437B           | 얻는 것에 비해 `manualChunks` 예외가 는다. 전체 JS는 415B 늘어난다                  |
+| Popover나 메뉴를 `vendor`에서 빼기                   | 기각 | 오히려 810~915B 늘어남 | 진입 청크의 앱 모듈이 바로 써서 진입 청크로 옮겨 갈 뿐이다                          |
+
+고정하면 잃는 수정에는 브라우저 탭으로 돌아올 때 툴팁이 열리던 문제
+([tooltip 1.5.2](https://github.com/radix-ui/primitives/blob/main/packages/react/tooltip/CHANGELOG.md))와 바깥을 터치하면 탭이 끝나기 전에
+창이 닫히던 문제([dismissable-layer 1.3.1](https://github.com/radix-ui/primitives/blob/main/packages/react/dismissable-layer/CHANGELOG.md))가
+있다. 이 앱에서 실제로 겪었는지는 확인하지 않았다.
+
+**측정 방법**
+
+- 커밋마다 `pnpm install --frozen-lockfile` 뒤 Node 24.24.0으로 `pnpm exec vite build --mode production`을 돌렸다. 두 커밋의 `vendor`는
+  운영 파일과 해시·크기가 같았다.
+- `dist/stats.html`의 크기는 terser를 거치기 전 값이라 실제 파일의 증가분과 맞지 않는다. 패키지별 크기는
+  `vite build --sourcemap hidden`으로 만든 소스맵에서 압축된 코드의 구간을 원본 패키지별로 더했다. 이 옵션을 켜도 JS 파일은 그대로다.
+- `/post` 전체는 빌드를 로컬 서버로 띄우고 API를 목으로 막아 Playwright Chromium으로 비로그인 화면을 열고, 글이 보인 뒤 3초까지 받은 JS를
+  더했다. 데스크톱과 모바일(Pixel 7) 값이 같았다.
+
 ## Best Practices 77점 사례 (2026-10-26)
 
 사용자가 평소 쓰는 Chrome(로그인 상태)의 DevTools Lighthouse 13.4.1로 운영 `/post/:id`를 재자 Best
