@@ -190,6 +190,9 @@ describe('shouldAdjustScrollOnItemResize — virtual-core 기본 판정과의 �
   // 최신 크기 캐시로 계산하고, 콜백에 넘어오는 item.end는 마지막 측정 재계산 때의 값이다.
   it('같은 행이 다시 그려지기 전에 크기가 두 번 바뀌어도 라이브러리 기본과 같은 보정을 한다', () => {
     const run = (adjust: Adjust | undefined) => {
+      // virtual-core는 시작할 때 창의 현재 스크롤 위치를 읽는다 - 앞 실행이 남긴 값을 지운다
+      setWindowScrollY(0);
+
       const { virtualizer, scrollWrites, emitOffset } = createVirtualizer(adjust);
 
       emitOffset(1050, false);
