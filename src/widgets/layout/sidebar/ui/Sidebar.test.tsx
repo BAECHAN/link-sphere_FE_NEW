@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { renderWithDataRouter, renderWithProviders } from '@/test/utils';
@@ -342,4 +342,70 @@ describe('Sidebar — 폭이 64rem을 넘나들면 그 폭의 기본값으로 �
 
     expect(useSidebarStore.getState().isOpen).toBe(false);
   });
+});
+
+// 언제 뜨고 꺼지는지는 useSidebarShortcuts.test.tsx가, 메뉴가 밀리지 않는지는 e2e/sidebar-shortcuts.spec.ts가 본다
+describe('Sidebar — 단축키 알림', () => {
+  const MENU_NAMES = [TEXTS.nav.feed, TEXTS.nav.submit, TEXTS.nav.bookmark];
+
+  function renderSidebarOn(userAgent: string) {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      () =>
+        ({
+          matches: true,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList
+    );
+    useSidebarStore.setState({ isOpen: true });
+    renderWithProviders(<Sidebar />, { wrapperOptions: { initialEntries: ['/post'] } });
+
+    const [desktop, drawer] = screen.getAllByRole('complementary', { hidden: true });
+
+    return { desktop: within(desktop!), drawer: drawer! };
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['Mac', 'Macintosh', 'Meta', { metaKey: true }, 'Meta+Alt', 'Meta+B', '⌥'],
+    [
+      'Windows',
+      'Windows NT 10.0',
+      'Control',
+      { ctrlKey: true },
+      'Control+Shift',
+      'Control+B',
+      'Shift+',
+    ],
+  ])(
+    '%s의 단축키를 메뉴와 접기 버튼에 알리고, 배지가 떠도 읽는 이름은 그대로다',
+    (_name, userAgent, key, modifier, navKeys, toggleKeys, hintPrefix) => {
+      vi.useFakeTimers();
+
+      const { desktop, drawer } = renderSidebarOn(userAgent);
+
+      fireEvent.keyDown(document.body, { key, ...modifier });
+      act(() => vi.advanceTimersByTime(400));
+
+      MENU_NAMES.forEach((name, index) => {
+        const link = desktop.getByRole('link', { name, hidden: true });
+
+        expect(link).toHaveAttribute('aria-keyshortcuts', `${navKeys}+${index + 1}`);
+        expect(link).toHaveTextContent(`${hintPrefix}${index + 1}`);
+      });
+
+      const toggle = desktop.getByRole('button', { name: TEXTS.nav.collapseMenu, hidden: true });
+
+      expect(toggle).toHaveAttribute('aria-keyshortcuts', toggleKeys);
+      expect(toggle).toHaveTextContent(TEXTS.shortcuts.sidebarToggleHint);
+
+      // 폰 메뉴에는 단축키를 알리지 않는다
+      expect(drawer.querySelectorAll('[aria-keyshortcuts], kbd')).toHaveLength(0);
+    }
+  );
 });

@@ -3,6 +3,7 @@ import { Menu, X } from 'lucide-react';
 import { RemoveScroll } from 'react-remove-scroll';
 import { Slot } from '@radix-ui/react-slot';
 import { Button } from '@baechan/ui/atoms/button';
+import { Kbd } from '@baechan/ui/atoms/kbd';
 import { ToggleButton } from '@baechan/ui/elements/ToggleButton';
 import { Link, useLocation } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
@@ -16,7 +17,9 @@ import {
   useBackClosableOverlay,
   useLeavingLinkReplace,
 } from '@/shared/hooks/useBackClosableOverlay';
+import { PlatformUtil } from '@/shared/utils/platform.util';
 import { useProtectedNavigate } from '@/entities/auth/hooks/useProtectedNavigate';
+import { useSidebarShortcuts } from '@/widgets/layout/sidebar/hooks/useSidebarShortcuts';
 
 // 모바일 드로어 안의 링크가 드로어 엔트리를 떠나는 방식. 드로어 엔트리를 남기면 뒤로 왔을 때 드로어가 다시 열리므로
 // 이동할 화면으로 교체하고(useLeavingLinkReplace), 지금 화면을 가리키면 드로어만 닫는다 - 교체하면 같은
@@ -40,6 +43,21 @@ function useDrawerLink(to: string, inDrawer: boolean) {
   return { replace, closeIfCurrentScreen };
 }
 
+// 단축키 배지. 메뉴 위에 겹쳐 그려 자리를 차지하지 않는다. 화면 읽기 프로그램에는 배지 대신 aria-keyshortcuts로 알린다
+function ShortcutHint({ className, children }: { className: string; children: string }) {
+  return (
+    <Kbd
+      aria-hidden="true"
+      className={cn(
+        'absolute whitespace-nowrap bg-bg-neutral-solid text-fg-on-neutral-solid pointer-coarse:hidden',
+        className
+      )}
+    >
+      {children}
+    </Kbd>
+  );
+}
+
 function NavItem({
   to,
   icon: Icon,
@@ -48,11 +66,23 @@ function NavItem({
   requiresAuth,
   expanded,
   inDrawer = false,
-}: NavItemConfig & { expanded: boolean; inDrawer?: boolean }) {
+  shortcutOrder,
+  isHintVisible = false,
+}: NavItemConfig & {
+  expanded: boolean;
+  inDrawer?: boolean;
+  /** 이동 단축키의 숫자. 데스크톱 메뉴에만 넘긴다 */
+  shortcutOrder?: number;
+  isHintVisible?: boolean;
+}) {
   const { pathname } = useLocation();
   const protectedNavigate = useProtectedNavigate();
   const { replace, closeIfCurrentScreen } = useDrawerLink(to, inDrawer);
   const active = isActive(pathname);
+  const isMac = PlatformUtil.isMac();
+  const keyShortcuts = shortcutOrder
+    ? `${isMac ? 'Meta+Alt' : 'Control+Shift'}+${shortcutOrder}`
+    : undefined;
 
   // 이동할 때는 모바일 드로어를 별도로 닫지 않는다 - 아래 두 분기 모두 어차피 새 위치로 navigate하고,
   // 그 위치의 location.state엔 sidebarOpen이 없어 드로어는 자연히 사라진다. 여기서
@@ -74,8 +104,9 @@ function NavItem({
       to={to}
       replace={replace}
       onClick={handleClick}
+      aria-keyshortcuts={keyShortcuts}
       className={cn(
-        'flex items-center rounded-xl w-full select-none hover:bg-bg-transparent-pressed',
+        'relative flex items-center rounded-xl w-full select-none hover:bg-bg-transparent-pressed',
         expanded ? 'flex-row gap-3 px-4 py-3' : 'flex-col gap-1 justify-center py-3 px-2',
         active && 'bg-bg-transparent-pressed'
       )}
@@ -92,6 +123,15 @@ function NavItem({
       >
         {label}
       </span>
+      {shortcutOrder && isHintVisible && (
+        <ShortcutHint
+          className={expanded ? 'right-3 top-1/2 -translate-y-1/2' : 'right-0.5 top-0.5'}
+        >
+          {isMac
+            ? TEXTS.shortcuts.navItemHintMac(shortcutOrder)
+            : TEXTS.shortcuts.navItemHint(shortcutOrder)}
+        </ShortcutHint>
+      )}
     </Link>
   );
 }
@@ -112,6 +152,7 @@ interface SidebarHeaderProps {
   showCloseIcon?: boolean;
   /** 모바일 드로어가 열릴 때 포커스를 받을 X 버튼 */
   toggleRef?: Ref<HTMLButtonElement>;
+  isHintVisible?: boolean;
 }
 
 function SidebarHeader({
@@ -119,8 +160,10 @@ function SidebarHeader({
   onToggle,
   showCloseIcon = false,
   toggleRef,
+  isHintVisible = false,
 }: SidebarHeaderProps) {
   const Icon = showCloseIcon ? X : Menu;
+  const toggleKeyShortcut = PlatformUtil.isMac() ? 'Meta+B' : 'Control+B';
   // 데스크톱 햄버거는 펼침/접힘을 뒤집으므로 더블클릭 가드가 있는 ToggleButton을 쓴다.
   // 모바일 드로어의 X는 항상 "닫기"라 토글이 아니므로 일반 Button으로 둔다.
   const ToggleOrCloseButton = showCloseIcon ? Button : ToggleButton;
@@ -137,12 +180,18 @@ function SidebarHeader({
         // Button의 transition-all은 드로어에서 물려받는 visibility까지 트랜지션한다. 그러면 드로어가 열린
         // 직후 X는 아직 hidden이라 focus()가 실패하므로 X만 실제로 바뀌는 속성으로 좁힌다
         className={
-          showCloseIcon ? 'transition-[color,background-color,border-color,box-shadow]' : undefined
+          showCloseIcon ? 'transition-[color,background-color,border-color,box-shadow]' : 'relative'
         }
+        aria-keyshortcuts={showCloseIcon ? undefined : toggleKeyShortcut}
         onClick={onToggle}
       >
         <Icon className="size-6" />
         <span className="sr-only">{getToggleLabel(showCloseIcon, expanded)}</span>
+        {isHintVisible && (
+          <ShortcutHint className="left-1/2 top-full -translate-x-1/2 -translate-y-1.5">
+            {TEXTS.shortcuts.sidebarToggleHint}
+          </ShortcutHint>
+        )}
       </ToggleOrCloseButton>
       {expanded && (
         <Link
@@ -176,6 +225,8 @@ export function Sidebar() {
   // 쓰는 것과 같은 이유("Content가 Overlay 안에 안 살아도 스크롤 가능해야 한다").
   const drawerRef = useRef<HTMLElement>(null);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const desktopNavRef = useRef<HTMLElement>(null);
+  const { isHintVisible } = useSidebarShortcuts(desktopNavRef);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -257,13 +308,20 @@ export function Sidebar() {
           isOpen ? 'w-60' : 'w-20'
         )}
       >
-        <SidebarHeader expanded={isOpen} onToggle={toggle} />
+        <SidebarHeader expanded={isOpen} onToggle={toggle} isHintVisible={isHintVisible} />
         <nav
+          ref={desktopNavRef}
           aria-label={TEXTS.ariaLabels.sideMenu}
           className="flex flex-col items-stretch gap-1 py-4 px-1"
         >
-          {NAV_ITEMS.map((item) => (
-            <NavItem key={item.to} {...item} expanded={isOpen} />
+          {NAV_ITEMS.map((item, index) => (
+            <NavItem
+              key={item.to}
+              {...item}
+              expanded={isOpen}
+              shortcutOrder={index + 1}
+              isHintVisible={isHintVisible}
+            />
           ))}
         </nav>
       </aside>

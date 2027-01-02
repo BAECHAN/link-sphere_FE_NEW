@@ -1052,6 +1052,10 @@ export const TEXTS = {
     sidebarToggleMac: '⌘ + B',
     commentSubmit: 'Ctrl + Enter',
     commentSubmitMac: '⌘ + Enter',
+    // 왼쪽 메뉴의 배지. ⌘(Mac 밖은 Ctrl)를 누르고 있을 때만 보여 더 누를 키만 적는다
+    sidebarToggleHint: 'B',
+    navItemHint: (order: number) => `Shift+${order}`,
+    navItemHintMac: (order: number) => `⌥${order}`,
     // 헤더 검색 최근 검색어 드롭다운의 안내 줄
     arrowUpDown: '↑↓',
     arrowLeftRight: '←→',

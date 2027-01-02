@@ -23,6 +23,17 @@ export interface WhatsNewDay {
  */
 export const WHATS_NEW_DAYS: WhatsNewDay[] = [
   {
+    date: '2027-01-02',
+    features: [
+      {
+        id: 'menu-shortcuts',
+        title: '키보드로 메뉴를 바로 열 수 있어요',
+        body: '⌘(Windows는 Ctrl)를 잠깐 누르고 있으면 메뉴 옆에 단축키가 보여요.',
+      },
+    ],
+    fixes: [],
+  },
+  {
     date: '2026-12-31',
     features: [
       {
