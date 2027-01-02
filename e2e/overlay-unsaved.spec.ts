@@ -24,6 +24,7 @@ import { DOUBLE_CLICK_GUARD_MS } from '@baechan/ui/lib/config/timing';
 // Esc, 뒤로가기)은 모두 같은 히스토리 칸을 빼므로, 막혔다 되돌아오는 것까지 실제 브라우저로 본다.
 
 const TEXT = '쓰던 글이에요';
+const OTHER_TAB_PATH = '/other-tab.html';
 const { closeOverlay } = TEXTS.unsavedChanges;
 
 interface WritableOverlay {
@@ -245,8 +246,12 @@ test.describe('창에 글을 쓰는 중에 로그인이 풀릴 때', () => {
   async function changeAuthFromOtherTab(page: Page, epoch: string) {
     const otherTab = await page.context().newPage();
 
-    await installCatchAll(otherTab);
-    await otherTab.goto('/other-tab.html');
+    // 앱을 띄우지 않는 같은 출처의 빈 문서다(auth-tab-sync.spec.ts의 signInFromOtherTab과 같은 방식). 앱이 뜨면 이 탭에는
+    // 로그인 복원 모킹이 없어 has-session 표시를 지우고, 그러면 원래 탭이 새 계정을 받지 못한다
+    await otherTab.route(OTHER_TAB_PATH, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<!doctype html>' })
+    );
+    await otherTab.goto(OTHER_TAB_PATH);
     await otherTab.evaluate(
       ([key, value]) => window.localStorage.setItem(key, JSON.stringify(value)),
       [STORAGE_KEYS.AUTH.EPOCH, epoch] as const
