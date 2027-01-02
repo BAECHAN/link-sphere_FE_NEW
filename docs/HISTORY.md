@@ -1,4 +1,9 @@
 ### 2027-01-02 (FE)
+- 검색창 내 키보드 탐색 기능 개선
+- 로그:
+  - fix(shared): 검색창에서 Tab을 누르면 초점이 사라지던 문제 수정 ([#945](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/945))
+
+### 2027-01-02 (FE)
 - 프론트엔드 오류 코드 체계 고도화 및 백엔드 연동 표준화 ([#944](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/944))
 
 ### 2027-01-02 (BE)
