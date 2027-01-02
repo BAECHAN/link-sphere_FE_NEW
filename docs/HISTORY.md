@@ -1,4 +1,9 @@
 ### 2027-01-02 (FE)
+- 피드 스크롤 위치 유지 로직 개선
+로그:
+- fix(post): 폰을 눕혔다 세워도 피드에서 보던 글이 제자리에 남게 함 ([#947](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/947))
+
+### 2027-01-02 (FE)
 - 단축키 가이드 모달 구현을 통한 사용자 인터페이스 개선 ([#946](https://github.com/BAECHAN/link-sphere_FE_NEW/pull/946))
 
 ### 2027-01-02 (BE)
