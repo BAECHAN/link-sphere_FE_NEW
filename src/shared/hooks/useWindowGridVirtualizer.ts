@@ -356,8 +356,10 @@ export function useWindowGridVirtualizer<T>({
   // index와 그 행이 상단바에서 떨어진 거리를 저장해뒀다가, 아래 두 번째 이펙트에서 재청크된 새
   // 행을 같은 거리에 다시 놓는다 - 보던 카드가 화면의 같은 높이에 남는다. 브라우저 스크롤
   // 앵커링(CSS Scroll Anchoring)·Android RecyclerView가 지키는 것과 같은 "항목 + px 위치"다
-  // (근거: docs/DECISIONS.md 2026-10-28). 브라우저 앵커링은 카드 폭·transform이 바뀌면 꺼져
-  // 여기서 직접 한다.
+  // (근거: docs/DECISIONS.md 2026-10-28). 열 수가 바뀌면 행의 transform이 바뀌어 브라우저 앵커링이
+  // 꺼지므로 여기서 직접 한다. 다만 그 직전, 목록 폭만 바뀐 순간에는 브라우저가 먼저 scrollY를 옮길 수
+  // 있다 - 그러면 옮겨진 위치를 기억해 보던 카드가 그만큼 밀린다. 고치지 않은 이유는
+  // docs/FE-ARCHITECTURE.md §25 "남은 한계"
   const hasMeasuredRef = useRef(false);
   const anchorItemIndexRef = useRef<number | null>(null);
 
